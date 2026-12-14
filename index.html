@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>কুইজ চর্চা ৩× — কাস্টম কুইজ ও ৩-জন লাইভ ব্যাটেল</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for crisp Bengali UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for optional Math/Physics formulas if user writes $...$ -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: #0D0F17;
+      color: #F1F5F9;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0D0F17; }
+    ::-webkit-scrollbar-thumb { background: #252A3B; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #37405A; }
+
+    .shield-glow {
+      filter: drop-shadow(0 0 28px rgba(168, 85, 247, 0.55));
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(20px) scale(0.75); }
+      15% { opacity: 1; transform: translateY(0px) scale(1.08); }
+      80% { opacity: 1; transform: translateY(-130px) scale(1); }
+      100% { opacity: 0; transform: translateY(-185px) scale(0.9); }
+    }
+    .reaction-float {
+      animation: floatUpFade 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes scorePop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+      25% { opacity: 1; transform: translateY(-12px) scale(1.15); }
+      80% { opacity: 1; transform: translateY(-22px) scale(1); }
+      100% { opacity: 0; transform: translateY(-32px) scale(0.9); }
+    }
+    .score-pop {
+      animation: scorePop 1.6s ease-out forwards;
+    }
+
+    .victory-gradient {
+      background: linear-gradient(180deg, #A855F7 0%, #C084FC 32%, #E9D5FF 72%, #FAF5FF 100%);
+    }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .soft-pulse {
+      animation: softPulse 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0D0F17] text-slate-100 antialiased selection:bg-violet-500/30 selection:text-violet-200">
+
+  <!-- Floating Live Reactions Layer -->
+  <div id="reaction-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#151823]/95 backdrop-blur-md border-b border-[#252A3B]">
+    <div class="flex items-center gap-2.5">
+      <button id="mobile-menu-btn" class="p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-slate-200 hover:bg-[#252A3B] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-violet-500/20 text-sm">৩×</div>
+        <span class="font-bold text-lg tracking-tight text-white">কুইজ চর্চা ৩×</span>
+      </div>
+    </div>
+    <button id="mobile-profile-btn" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#1C2030] border border-violet-500/40">
+      <span id="mobile-avatar-preview" class="text-lg">🧑‍🎓</span>
+      <span id="mobile-name-preview" class="text-xs font-semibold text-slate-200 max-w-[95px] truncate">প্রোফাইল বাছো</span>
+    </button>
+  </header>
+
+  <!-- Sidebar Overlay for Mobile -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+  <!-- Main App Shell -->
+  <div class="flex min-h-screen">
+
+    <!-- Left Sidebar (Chorcha Inspired) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#11141E] border-r border-[#252A3B] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+      <div>
+        <!-- Brand Header -->
+        <div class="px-5 py-5 flex items-center justify-between border-b border-[#252A3B]/70">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 via-purple-500 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-violet-600/25 text-base">
+              ৩×
+            </div>
+            <div>
+              <h1 class="font-bold text-lg leading-tight text-white">কুইজ চর্চা ৩×</h1>
+              <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-emerald-400 mt-0.5">৩-জন লাইভ ব্যাটেল</span>
+            </div>
+          </div>
+          <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Navigation Items -->
+        <nav class="p-3 space-y-1.5">
+          <button data-nav="home" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition bg-[#1C2030] text-white border border-[#252A3B]">
+            <span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center text-base">⚔️</span>
+            <span>ব্যাটেল ও প্রশ্ন তৈরি</span>
+          </button>
+
+          <button data-nav="rooms" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base">🌐</span>
+              <span>চলমান রুম</span>
+            </div>
+            <span id="sidebar-open-rooms-count" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">০</span>
+          </button>
+
+          <button data-nav="saved-quizzes" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center text-base">📚</span>
+              <span>সেভ করা কুইজ</span>
+            </div>
+            <span id="sidebar-saved-quizzes-count" class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 text-[11px] font-bold">০</span>
+          </button>
+
+          <button data-nav="profiles" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-base">👥</span>
+              <span>প্লেয়ার প্রোফাইল ও স্কোর</span>
+            </div>
+            <span id="sidebar-profiles-count" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[11px] font-bold">০</span>
+          </button>
+        </nav>
+
+        <!-- Live Server Status Badge -->
+        <div class="px-4 mt-2">
+          <div id="cloud-status-pill" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] text-xs text-slate-400">
+            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="cloud-status-text">সার্ভার সংযুক্ত হচ্ছে...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Active User Profile Card -->
+      <div class="p-3 border-t border-[#252A3B]/70">
+        <button id="open-profile-switcher-btn" class="w-full flex items-center justify-between p-2.5 rounded-2xl bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 transition group">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-violet-500/20 border-2 border-violet-500/60 flex items-center justify-center text-xl shrink-0">
+              🧑‍🎓
+            </div>
+            <div class="text-left min-w-0">
+              <div id="sidebar-username" class="text-sm font-bold text-white truncate">প্রোফাইল সেট করো</div>
+              <div class="text-xs text-slate-400 flex items-center gap-1">
+                <span>মোট পয়েন্ট:</span>
+                <span id="sidebar-total-points" class="text-emerald-400 font-semibold">০</span>
+              </div>
+            </div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-[10px] font-bold group-hover:bg-violet-500/25 transition shrink-0">
+            বদলাও
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 min-w-0 flex flex-col min-h-screen">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: BATTLE HUB & EXACT QUESTION BUILDER               -->
+      <!-- ========================================================= -->
+      <section id="view-home" class="view-section flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+
+        <!-- Active Profile Strip (Highlights who is currently logged in & lets 3 players switch/save easily) -->
+        <div class="mb-6 rounded-2xl bg-gradient-to-r from-[#151823] via-[#191D2E] to-[#151823] border border-violet-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="banner-profile-avatar" class="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-400/50 flex items-center justify-center text-2xl shrink-0">🧑‍🎓</div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold text-violet-300 bg-violet-500/15 px-2 py-0.5 rounded-full">বর্তমান প্রোফাইল</span>
+                <span id="banner-profile-tag" class="text-xs text-slate-400"></span>
+              </div>
+              <div class="text-base sm:text-lg font-bold text-white mt-0.5">
+                <span id="banner-profile-name">কোনো প্রোফাইল বেছে নেওয়া হয়নি</span>
+                <span class="text-xs font-normal text-emerald-400 ml-2">⭐ <span id="banner-profile-points">০</span> পয়েন্ট</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="banner-switch-profile-btn" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-violet-600/25 transition">
+              👤 প্রোফাইল তৈরি / পরিবর্তন করো
+            </button>
+          </div>
+        </div>
+
+        <!-- TWO SIDE-BY-SIDE CARDS: EXACT QUESTION BUILDER (7 cols) + JOIN ROOM & OPEN ROOMS (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+
+          <!-- LEFT CARD: EXACT CUSTOM QUESTION BUILDER (HOST) -->
+          <div class="lg:col-span-7 rounded-2xl bg-[#151823] border border-[#252A3B] p-5 sm:p-6 shadow-xl flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/40 flex items-center justify-center text-lg">✍️</span>
+                <div>
+                  <h2 class="text-lg font-bold text-white">নিজের প্রশ্ন দিয়ে রুম তৈরি করো (হোস্ট)</h2>
+                  <p class="text-xs text-slate-400">তুমি হুবহু যে ফরম্যাটে প্রশ্ন ও অপশন দেবে, ঠিক সেভাবেই কুইজে দেখাবে</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold shrink-0">
+                প্রশ্ন: <span id="draft-question-count">০</span>টি
+              </span>
+            </div>
+
+            <!-- Quiz Title & Battle Settings -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
+              <div class="sm:col-span-6">
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">কুইজের শিরোনাম *</label>
+                <input
+                  id="quiz-title-input"
+                  type="text"
+                  placeholder="যেমন: জীববিজ্ঞান অধ্যায় ২ — লাইভ টেস্ট"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-sm"
+                />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">প্রতি প্রশ্নে সময়</label>
+                <select id="setting-time" class="w-full bg-[#0D0F17] text-white text-sm font-semibold rounded-xl px-3 py-2.5 border border-[#252A3B] outline-none">
+                  <option value="10">১০ সেকেন্ড</option>
+                  <option value="15">১৫ সেকেন্ড</option>
+                  <option value="20" selected>২০ সেকেন্ড</option>
+                  <option value="30">৩০ সেকেন্ড</option>
+                  <option value="45">৪৫ সেকেন্ড</option>
+                  <option value="60">৬০ সেকেন্ড</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">পরবর্তী প্রশ্নে সময়</label>
+                <select id="setting-autonext" class="w-full bg-[#0D0F17] text-white text-sm font-semibold rounded-xl px-3 py-2.5 border border-[#252A3B] outline-none">
+                  <option value="1.5">১.৫ সেকেন্ড</option>
+                  <option value="2" selected>২ সেকেন্ড</option>
+                  <option value="3">৩ সেকেন্ড</option>
+                  <option value="5">৫ সেকেন্ড</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Input Mode Tabs: Form Builder vs Exact Bulk Paste -->
+            <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] mb-4">
+              <button type="button" data-builder-tab="manual" class="builder-tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition bg-violet-600 text-white shadow">
+                ✍️ একটা করে প্রশ্ন লেখো
+              </button>
+              <button type="button" data-builder-tab="bulk" class="builder-tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white hover:bg-[#1C2030]">
+                📋 ফরম্যাট পেস্ট করো (একসাথে)
+              </button>
+            </div>
+
+            <!-- TAB 1: MANUAL FORM BUILDER -->
+            <div id="builder-panel-manual" class="space-y-3 mb-4 p-4 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+              <div class="flex items-center justify-between">
+                <span id="manual-editor-mode-label" class="text-xs font-bold text-violet-300">নতুন প্রশ্ন যোগ করো</span>
+                <button id="cancel-edit-q-btn" type="button" class="hidden text-xs text-rose-400 hover:text-rose-300 font-semibold">✕ এডিট বাতিল</button>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">প্রশ্ন (হুবহু যেভাবে দেখাবে) *</label>
+                <textarea
+                  id="manual-q-text"
+                  rows="2"
+                  placeholder="তোমার প্রশ্নটি এখানে লেখো..."
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-sm resize-y"
+                ></textarea>
+              </div>
+
+              <!-- 4 Exact Option Inputs + Correct Answer Selector -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-semibold text-slate-300">অপশনসমূহ (কমপক্ষে ২টি) এবং সঠিক উত্তর চিহ্নিত করো *</label>
+                  <span class="text-[11px] text-emerald-400">সবুজ বাটনে ক্লিক করে সঠিক উত্তর বেছে নাও</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <!-- Option 0 -->
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-correct-idx="0" class="correct-pick-btn w-9 h-10 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-bold text-sm shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">ক</button>
+                    <input id="manual-opt-0" type="text" placeholder="অপশন ক *" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                  </div>
+                  <!-- Option 1 -->
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-correct-idx="1" class="correct-pick-btn w-9 h-10 rounded-xl border-2 border-[#252A3B] bg-[#151823] text-slate-400 font-bold text-sm shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">খ</button>
+                    <input id="manual-opt-1" type="text" placeholder="অপশন খ *" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                  </div>
+                  <!-- Option 2 -->
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-correct-idx="2" class="correct-pick-btn w-9 h-10 rounded-xl border-2 border-[#252A3B] bg-[#151823] text-slate-400 font-bold text-sm shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">গ</button>
+                    <input id="manual-opt-2" type="text" placeholder="অপশন গ (ঐচ্ছিক)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                  </div>
+                  <!-- Option 3 -->
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-correct-idx="3" class="correct-pick-btn w-9 h-10 rounded-xl border-2 border-[#252A3B] bg-[#151823] text-slate-400 font-bold text-sm shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">ঘ</button>
+                    <input id="manual-opt-3" type="text" placeholder="অপশন ঘ (ঐচ্ছিক)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">ব্যাখ্যা (ঐচ্ছিক — উত্তর দেখানোর পর নিচে দেখাবে)</label>
+                <input
+                  id="manual-q-exp"
+                  type="text"
+                  placeholder="সংক্ষিপ্ত ব্যাখ্যা (না দিলেও চলবে)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs"
+                />
+              </div>
+
+              <button id="add-manual-q-btn" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm transition">
+                ➕ প্রশ্নটি তালিকায় যোগ করো
+              </button>
+            </div>
+
+            <!-- TAB 2: EXACT BULK FORMAT PASTE -->
+            <div id="builder-panel-bulk" class="hidden space-y-3 mb-4 p-4 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <label class="text-xs font-bold text-violet-300">একসাথে অনেক প্রশ্ন পেস্ট করো (হুবহু ফরম্যাট থাকবে)</label>
+                <button id="fill-sample-format-btn" type="button" class="px-2.5 py-1 rounded-lg bg-[#1C2030] hover:bg-violet-500/25 border border-[#252A3B] text-[11px] font-semibold text-violet-300 transition">
+                  ✨ নমুনা ফরম্যাট বসাও
+                </button>
+              </div>
+              <textarea
+                id="bulk-paste-input"
+                rows="8"
+                placeholder="উদাহরণ ফরম্যাট:&#10;১. হাইড্রার বহিঃত্বকে সমগ্র অংশ জুড়ে অবস্থান করে কোনটি?&#10;ক) সংবেদী কোষ&#10;খ) নিডোব্লাস্ট কোষ&#10;গ) স্নায়ু কোষ&#10;ঘ) পেশি-আবরণী কোষ&#10;উত্তর: ঘ&#10;ব্যাখ্যা: পেশি-আবরণী কোষ সমগ্র বহিঃত্বক জুড়ে থাকে।&#10;&#10;(বাংলা ক/খ/গ/ঘ অথবা ইংরেজি A/B/C/D এবং Answer: / * চিহ্ন সব কাজ করবে)"
+                class="w-full px-3.5 py-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs sm:text-sm font-mono leading-relaxed resize-y"
+              ></textarea>
+              <div class="flex flex-wrap gap-2">
+                <button id="parse-bulk-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm transition">
+                  📥 প্রশ্নগুলো হুবহু তালিকায় যোগ করো
+                </button>
+                <button id="clear-bulk-btn" type="button" class="py-2.5 px-3.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] text-slate-300 text-xs font-bold transition">
+                  মুছো
+                </button>
+              </div>
+            </div>
+
+            <!-- LIVE PREVIEW OF ADDED EXACT QUESTIONS -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-300">যুক্ত করা প্রশ্নগুলোর প্রিভিউ (ঠিক এইভাবেই শো করবে)</span>
+                <button id="clear-all-drafts-btn" type="button" class="hidden text-[11px] font-semibold text-rose-400 hover:text-rose-300">সব প্রশ্ন মুছো</button>
+              </div>
+              <div id="draft-questions-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- HOST LAUNCH & SAVE BUTTONS -->
+            <div class="mt-auto grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-[#252A3B]">
+              <button id="save-quiz-set-btn" type="button" class="sm:col-span-4 py-3.5 px-4 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 font-bold text-sm transition">
+                💾 কুইজ সেভ করো
+              </button>
+              <button id="create-room-btn" type="button" class="sm:col-span-8 py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+                <span>🚀</span>
+                <span>৩-জনের লাইভ রুম খোলো</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT CARD: JOIN ROOM WITH CODE + 3-PLAYER GUIDE -->
+          <div class="lg:col-span-5 flex flex-col gap-5">
+
+            <!-- Join with Code Card -->
+            <div class="rounded-2xl bg-[#151823] border border-[#252A3B] p-5 sm:p-6 shadow-xl">
+              <div class="flex items-center gap-2.5 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-lg">🔗</span>
+                <div>
+                  <h3 class="text-lg font-bold text-white">রুম কোড দিয়ে জয়েন করো (বন্ধু)</h3>
+                  <p class="text-xs text-slate-400">হোস্টের দেওয়া ৬-অক্ষরের কোড বা লিংক বসাও</p>
+                </div>
+              </div>
+
+              <input
+                id="home-join-input"
+                type="text"
+                placeholder="যেমন: CH7K2M বা ইনভাইট লিংক"
+                class="w-full text-center tracking-widest uppercase font-bold text-xl py-4 px-4 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-white placeholder-slate-600 mb-3.5 transition"
+              />
+
+              <button id="home-join-btn" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition">
+                রুমে জয়েন করো
+              </button>
+            </div>
+
+            <!-- Saved 3-Player Profiles Quick Preview Card -->
+            <div class="rounded-2xl bg-[#151823] border border-[#252A3B] p-5 shadow-xl">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-sm font-bold text-amber-300 flex items-center gap-2">
+                  <span>👥</span> <span>সেভ করা প্লেয়ার প্রোফাইল</span>
+                </h4>
+                <button id="quick-new-profile-btn" class="text-xs font-bold text-violet-400 hover:text-violet-300">+ নতুন প্রোফাইল</button>
+              </div>
+              <div id="home-profiles-strip" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- 3-Step Multiplayer Guide -->
+            <div class="rounded-2xl bg-[#151823] border border-[#252A3B] p-5 shadow-xl flex-1">
+              <h4 class="text-sm font-bold text-violet-300 mb-3 flex items-center gap-2">
+                <span>💡</span> <span>৩ জন আলাদা নামে কিভাবে একসাথে খেলবে?</span>
+              </h4>
+              <ol class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-violet-500/25 text-violet-300 font-bold flex items-center justify-center shrink-0 mt-0.5">১</span>
+                  <span>প্রত্যেকে নিজের ডিভাইস বা ট্যাবে এসে নিজের নামে <strong>প্রোফাইল তৈরি ও সেভ</strong> করবে (৩ জন ৩টি আলাদা নামে)।</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 font-bold flex items-center justify-center shrink-0 mt-0.5">২</span>
+                  <span>একজন <strong>(হোস্ট)</strong> নিজের প্রশ্নগুলো দিয়ে <strong>"৩-জনের লাইভ রুম খোলো"</strong> চাপবে এবং রুম কোড পাবে।</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-amber-500/25 text-amber-300 font-bold flex items-center justify-center shrink-0 mt-0.5">৩</span>
+                  <span>বাকি ২ জন কোড দিয়ে অথবা নিচের <strong>চলমান ওপেন রুম</strong> থেকে ১-ক্লিকে জয়েন করলেই ৩ জন একসাথে লাইভ খেলতে পারবে!</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE OPEN ROOMS LIST (1-CLICK JOIN) -->
+        <div class="rounded-2xl bg-[#151823] border border-[#252A3B] p-5 sm:p-6 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h3 class="text-base sm:text-lg font-bold text-white">চলমান ওপেন রুম (১-ক্লিকে জয়েন)</h3>
+            </div>
+            <span class="text-xs text-slate-400">রিয়েল-টাইম আপডেট</span>
+          </div>
+          <div id="home-open-rooms-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: DEDICATED OPEN ROOMS VIEW                         -->
+      <!-- ========================================================= -->
+      <section id="view-rooms" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold text-white">চলমান ওপেন রুম</h2>
+          <p class="text-sm text-slate-400 mt-1">অপেক্ষমাণ যেকোনো রুমে ১-ক্লিকে জয়েন করে ৩-জনের ব্যাটেলে অংশ নিন।</p>
+        </div>
+        <div id="full-open-rooms-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: SAVED CUSTOM QUIZZES LIBRARY                      -->
+      <!-- ========================================================= -->
+      <section id="view-saved-quizzes" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-white">সেভ করা কাস্টম কুইজ</h2>
+            <p class="text-sm text-slate-400 mt-1">আগে তৈরি করা কুইজগুলো থেকে ১-ক্লিকে নতুন ৩-জনের রুম খুলুন বা এডিট করুন।</p>
+          </div>
+          <button id="go-create-new-quiz-btn" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold transition">
+            + নতুন কুইজ তৈরি করো
+          </button>
+        </div>
+        <div id="saved-quizzes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: PLAYER PROFILES & LEADERBOARD                     -->
+      <!-- ========================================================= -->
+      <section id="view-profiles" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-white">প্লেয়ার প্রোফাইল ও লিডারবোর্ড</h2>
+            <p class="text-sm text-slate-400 mt-1">৩ জন বন্ধু নিজেদের আলাদা নামে প্রোফাইল সেভ করে রাখো এবং মোট পয়েন্ট দেখো।</p>
+          </div>
+          <button id="profiles-page-add-btn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">
+            + নতুন প্রোফাইল সেভ করো
+          </button>
+        </div>
+        <div id="profiles-leaderboard-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 5: 3-PLAYER CHALLENGE WAITING LOBBY                  -->
+      <!-- ========================================================= -->
+      <section id="view-lobby" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto w-full flex flex-col items-center justify-center">
+        <div class="w-full flex items-center justify-between mb-4">
+          <button id="lobby-back-btn" class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white hover:bg-[#1C2030] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="text-center">
+            <div class="text-xs font-semibold text-violet-400 uppercase tracking-wider">চ্যালেঞ্জ ওয়েটিং লবি</div>
+            <h2 id="lobby-topic-title" class="text-lg sm:text-xl font-bold text-white">কুইজ</h2>
+            <div id="lobby-q-info" class="text-xs text-slate-400 mt-0.5"></div>
+          </div>
+          <div class="w-10"></div>
+        </div>
+
+        <!-- Glowing Purple Crossed-Swords Shield Emblem -->
+        <div class="my-2 flex flex-col items-center">
+          <div class="shield-glow">
+            <svg width="92" height="102" viewBox="0 0 116 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="shieldGrad" x1="58" y1="6" x2="58" y2="104" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#C084FC"/>
+                  <stop offset="1" stop-color="#7C3AED"/>
+                </linearGradient>
+              </defs>
+              <path d="M22 18C22 12.4772 26.4772 8 32 8H84C89.5228 8 94 12.4772 94 18V54C94 78 58 98 58 98C58 98 22 78 22 54V18Z" fill="url(#shieldGrad)" stroke="#DDD6FE" stroke-width="3"/>
+              <path d="M40 34L76 70M76 34L40 70" stroke="white" stroke-width="6" stroke-linecap="round"/>
+              <path d="M36 62L46 72M70 72L80 62" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="58" cy="114" rx="34" ry="8" fill="#8B5CF6" fill-opacity="0.35"/>
+              <rect x="30" y="108" width="56" height="9" rx="4.5" fill="#C4B5FD"/>
+            </svg>
+          </div>
+          <div id="lobby-status-text" class="text-sm font-semibold text-slate-300 mt-1 soft-pulse">প্লেয়ারদের জন্য অপেক্ষা করা হচ্ছে...</div>
+        </div>
+
+        <!-- Shareable Room Code & Invite Link Box -->
+        <div class="w-full rounded-2xl bg-[#151823] border border-emerald-500/35 p-4 sm:p-5 my-4 text-center">
+          <div class="text-xs text-slate-400 mb-1">বাকি ২ বন্ধুকে ইনভাইট করতে এই ৬-অক্ষরের রুম কোড বা লিংক দাও</div>
+          <div id="lobby-room-code" class="text-3xl sm:text-4xl font-extrabold tracking-[0.3em] text-emerald-400 mb-3">------</div>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="copy-code-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              📋 কোড কপি করো
+            </button>
+            <button id="copy-link-btn" class="px-4 py-2 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-xs font-bold transition">
+              🔗 ইনভাইট লিংক কপি করো
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Player Slots -->
+        <div id="lobby-slots" class="grid grid-cols-3 gap-3 sm:gap-4 w-full mb-5"></div>
+
+        <!-- Host Controls -->
+        <div id="lobby-host-controls" class="w-full space-y-2.5">
+          <button id="start-battle-btn" class="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition">
+            ⚔️ ব্যাটেল শুরু করো
+          </button>
+          <button id="fill-bots-btn" class="w-full py-3 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-300 font-semibold text-xs sm:text-sm transition">
+            🤖 টেস্ট করার জন্য ফাঁকা স্লটে বট যোগ করো
+          </button>
+        </div>
+
+        <!-- Guest Waiting Notice -->
+        <div id="lobby-guest-notice" class="hidden w-full text-center p-4 rounded-xl bg-[#151823] border border-[#252A3B] text-sm text-slate-300">
+          হোস্ট <strong>"ব্যাটেল শুরু করো"</strong> চাপলেই সবার স্ক্রিনে একসাথে কুইজ শুরু হয়ে যাবে...
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 6: LIVE 3-PLAYER QUIZ BATTLE & POLL SCREEN           -->
+      <!-- ========================================================= -->
+      <section id="view-battle" class="view-section hidden flex-1 flex flex-col justify-between min-h-screen lg:min-h-0">
+        <!-- Top Battle HUD -->
+        <div class="sticky top-0 z-20 bg-[#0D0F17]/95 backdrop-blur-md border-b border-[#252A3B] px-4 sm:px-6 pt-3 pb-3">
+          <div class="max-w-4xl mx-auto">
+            <!-- Row 1: Exit, Smooth Green Timer Bar, Numeric Timer, Q Counter, Sound -->
+            <div class="flex items-center gap-3 mb-3">
+              <button id="battle-exit-btn" class="p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-400 hover:text-white hover:bg-[#1C2030] transition" title="ব্যাটেল ছাড়ুন">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+
+              <div class="flex-1 h-3 bg-[#1C2030] rounded-full overflow-hidden border border-[#252A3B]">
+                <div id="battle-timer-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-100" style="width: 100%"></div>
+              </div>
+
+              <div id="battle-timer-num" class="text-sm font-bold text-emerald-400 w-9 text-center tabular-nums">২০s</div>
+
+              <div id="battle-q-counter" class="px-3 py-1 rounded-full bg-[#151823] border border-[#252A3B] text-xs font-bold text-slate-200 shrink-0">
+                ১/৫
+              </div>
+
+              <button id="sound-toggle-btn" class="p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white transition" title="সাউন্ড চালু/বন্ধ">
+                🔊
+              </button>
+            </div>
+
+            <!-- Row 2: Live 3-Player Scoreboard Strip -->
+            <div id="live-scoreboard-strip" class="grid grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Center Exact Question & Option Cards -->
+        <div class="flex-1 px-4 sm:px-6 py-5 max-w-4xl mx-auto w-full">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="battle-topic-badge" class="text-xs font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/25 px-2.5 py-0.5 rounded-full truncate">কুইজ</span>
+            <span id="battle-answered-progress" class="text-xs font-semibold text-slate-400">০/৩ উত্তর দিয়েছে</span>
+          </div>
+
+          <!-- whitespace-pre-wrap preserves user's exact line breaks and formatting -->
+          <h2 id="battle-question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed mb-5 whitespace-pre-wrap">
+            প্রশ্ন লোড হচ্ছে...
+          </h2>
+
+          <!-- Exact Options Container -->
+          <div id="battle-options-container" class="space-y-3"></div>
+
+          <!-- Expandable "ব্যাখ্যা" Accordion (shown only if explanation exists) -->
+          <div id="battle-explanation-wrap" class="hidden mt-4 rounded-xl bg-[#102922] border border-emerald-500/40 overflow-hidden transition">
+            <button id="toggle-explanation-btn" class="w-full px-4 py-3 flex items-center justify-between text-left">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✦</span>
+                <span class="text-sm font-bold text-emerald-300">ব্যাখ্যা</span>
+              </div>
+              <svg id="explanation-chevron" class="w-4 h-4 text-emerald-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="battle-explanation-body" class="px-4 pb-3.5 text-sm text-emerald-100/90 leading-relaxed border-t border-emerald-500/20 pt-2.5 whitespace-pre-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Signature Bottom Sticky 3-Player Result Strip -->
+        <div class="sticky bottom-0 z-20 bg-[#11141E]/95 backdrop-blur-md border-t border-[#252A3B] px-3 sm:px-6 py-3">
+          <div class="max-w-4xl mx-auto">
+            <!-- Auto-Advance Progress Bar -->
+            <div id="auto-next-wrap" class="hidden mb-2.5 flex items-center justify-center gap-2">
+              <div class="relative flex-1 max-w-md h-6 bg-emerald-950/80 border border-emerald-500/40 rounded-full overflow-hidden">
+                <div id="auto-next-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width: 0%"></div>
+                <span id="auto-next-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">পরবর্তী প্রশ্নে যাওয়া হচ্ছে...</span>
+              </div>
+              <button id="pause-autonext-btn" class="hidden px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] transition shrink-0">
+                ⏸ থামাও
+              </button>
+            </div>
+
+            <!-- 3 Player Cards + Live Reaction Button -->
+            <div class="flex items-stretch gap-2">
+              <div id="bottom-player-cards" class="flex-1 grid grid-cols-3 gap-2"></div>
+
+              <div class="relative flex items-center">
+                <button id="reaction-picker-btn" class="h-full px-3 sm:px-3.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white shadow-lg shadow-fuchsia-600/25 flex items-center justify-center transition" title="লাইভ রিঅ্যাকশন পাঠাও">
+                  <span class="text-lg">💬</span>
+                </button>
+
+                <div id="reaction-popover" class="hidden absolute bottom-full right-0 mb-2 p-2 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl flex items-center gap-1.5 z-30">
+                  <button data-react="দারুণ! 👏" class="react-send-btn px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-violet-500/25 text-xs font-bold text-white whitespace-nowrap transition">দারুণ! 👏</button>
+                  <button data-react="উহ্! 😅" class="react-send-btn px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-violet-500/25 text-xs font-bold text-white whitespace-nowrap transition">উহ্! 😅</button>
+                  <button data-react="কেমন? 😎" class="react-send-btn px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-violet-500/25 text-xs font-bold text-white whitespace-nowrap transition">কেমন? 😎</button>
+                  <button data-react="দেখছি :') 👀" class="react-send-btn px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-violet-500/25 text-xs font-bold text-white whitespace-nowrap transition">দেখছি :')</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 7: CHORCHA-STYLE VICTORY PODIUM SCREEN               -->
+      <!-- ========================================================= -->
+      <section id="view-victory" class="view-section hidden flex-1 p-3 sm:p-6 max-w-4xl mx-auto w-full flex flex-col justify-center">
+        <div class="victory-gradient rounded-3xl p-5 sm:p-8 shadow-2xl text-slate-900 relative overflow-hidden">
+          <div class="text-center mb-6">
+            <div id="victory-subtitle" class="text-xs font-bold uppercase tracking-wider text-purple-900/80 mb-1">ম্যাচ ফলাফল</div>
+            <h2 id="victory-title" class="text-2xl sm:text-3xl font-bold text-white drop-shadow-sm">অভিনন্দন!</h2>
+          </div>
+
+          <!-- 3-Player Podium -->
+          <div id="victory-podium" class="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto mb-7"></div>
+
+          <!-- Interactive Emoji Sticker Reactions -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6">
+            <button data-react="দারুণ! 👏" class="react-send-btn flex flex-col items-center p-2 rounded-2xl bg-white/85 hover:bg-white shadow-sm border border-purple-200 transition active:scale-95">
+              <span class="text-2xl">🥳</span>
+              <span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full mt-1">দারুণ!</span>
+            </button>
+            <button data-react="উহ্! 😅" class="react-send-btn flex flex-col items-center p-2 rounded-2xl bg-white/85 hover:bg-white shadow-sm border border-purple-200 transition active:scale-95">
+              <span class="text-2xl">😅</span>
+              <span class="text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full mt-1">উহ্!</span>
+            </button>
+            <button data-react="কেমন? 😎" class="react-send-btn flex flex-col items-center p-2 rounded-2xl bg-white/85 hover:bg-white shadow-sm border border-purple-200 transition active:scale-95">
+              <span class="text-2xl">😎</span>
+              <span class="text-[11px] font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full mt-1">কেমন?</span>
+            </button>
+            <button data-react="দেখছি :') 👀" class="react-send-btn flex flex-col items-center p-2 rounded-2xl bg-white/85 hover:bg-white shadow-sm border border-purple-200 transition active:scale-95">
+              <span class="text-2xl">😏</span>
+              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full mt-1">দেখছি :')</span>
+            </button>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="max-w-lg mx-auto space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="victory-rematch-btn" class="py-3 px-4 rounded-xl bg-blue-100 hover:bg-blue-200 border border-blue-400 text-blue-800 font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                <span>🔄</span> <span>রিম্যাচ (আবার খেলো)</span>
+              </button>
+              <button id="victory-review-btn" class="py-3 px-4 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-500 text-emerald-800 font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                <span>📖</span> <span>সব প্রশ্ন ও ব্যাখ্যা</span>
+              </button>
+            </div>
+            <button id="victory-home-btn" class="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-purple-50 border border-purple-300 text-purple-900 font-bold text-sm shadow-sm transition">
+              হোমে ফিরে যাও
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: 3-PLAYER PROFILE CREATOR & SWITCHER              -->
+  <!-- ========================================================= -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg max-h-[90vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">প্লেয়ার প্রোফাইল সেভ ও নির্বাচন</h3>
+          <p class="text-xs text-slate-400">৩ জন বন্ধু নিজের আলাদা আলাদা নামে প্রোফাইল সেভ করে খেলতে পারবে</p>
+        </div>
+        <button id="close-profile-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- Existing Saved Profiles -->
+        <div>
+          <div class="text-xs font-bold text-amber-300 mb-2">সেভ করা প্রোফাইল থেকে নিজের নাম বেছে নাও:</div>
+          <div id="modal-saved-profiles-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Divider -->
+        <div class="relative flex items-center">
+          <div class="flex-grow border-t border-[#252A3B]"></div>
+          <span class="px-3 text-xs font-semibold text-slate-400">অথবা নতুন প্রোফাইল সেভ করো</span>
+          <div class="flex-grow border-t border-[#252A3B]"></div>
+        </div>
+
+        <!-- Create / Edit Profile Form -->
+        <div class="space-y-3 bg-[#0D0F17] border border-[#252A3B] rounded-xl p-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">প্লেয়ারের নাম *</label>
+              <input id="new-profile-name" type="text" maxlength="22" placeholder="যেমন: রিয়াদুল / তাসনিম" class="w-full px-3.5 py-2.5 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">পরিচিতি / ব্যাচ (ঐচ্ছিক)</label>
+              <input id="new-profile-tag" type="text" maxlength="18" placeholder="যেমন: HSC 26 / টিম ১" class="w-full px-3.5 py-2.5 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">অ্যাভাটার বেছে নাও</label>
+            <div id="avatar-grid" class="grid grid-cols-6 gap-2"></div>
+          </div>
+
+          <button id="save-new-profile-btn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+            ✓ নতুন প্রোফাইল সেভ ও চালু করো
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: FULL Q&A REVIEW                                  -->
+  <!-- ========================================================= -->
+  <div id="review-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">সব প্রশ্ন ও ব্যাখ্যা</h3>
+        <button id="close-review-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+      </div>
+      <div id="review-modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: CUSTOM CONFIRMATION DIALOG (NO alert/confirm)    -->
+  <!-- ========================================================= -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#151823] border border-[#252A3B] p-6 shadow-2xl text-center">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h3 id="confirm-modal-title" class="text-base font-bold text-white mb-1">নিশ্চিত করুন</h3>
+      <p id="confirm-modal-msg" class="text-xs text-slate-400 mb-5">আপনি কি এটি মুছে ফেলতে চান?</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="confirm-cancel-btn" class="py-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] text-slate-200 text-sm font-bold transition">না, থাক</button>
+        <button id="confirm-ok-btn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition">হ্যাঁ, মুছো</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC (PURE CUSTOM QUESTIONS + 3-PLAYER SYNC) -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. UTILITIES & BENGALI HELPERS
+    // =========================================================================
+    const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+    const AVATARS = ['🧑‍🎓', '👩‍🎓', '🦊', '🐼', '🦁', '🤖', '🧙‍♂️', '👩‍🚀', '🐯', '🦅', '⚡', '👑'];
+
+    function toBnNum(num) {
+      return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function copyTextToClipboard(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+    }
+
+    function renderMath(el) {
+      if (window.renderMathInElement && el) {
+        try {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-[#1C2030] border-violet-500/50 text-slate-100',
+        success: 'bg-[#102922] border-emerald-500/60 text-emerald-200',
+        error: 'bg-[#2D161D] border-rose-500/60 text-rose-200'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    let confirmActionCallback = null;
+    function showConfirmDialog(title, msg, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-msg').textContent = msg;
+      confirmActionCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 2. WEB AUDIO SOUND EFFECTS
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      playTone(freq, duration, type = 'sine', gainVal = 0.11, delay = 0) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      },
+      click() { this.playTone(520, 0.06, 'triangle', 0.08); },
+      lock() { this.playTone(660, 0.08, 'sine', 0.1); this.playTone(880, 0.1, 'sine', 0.08, 0.06); },
+      correct() { this.playTone(523.25, 0.12, 'sine', 0.12, 0); this.playTone(659.25, 0.12, 'sine', 0.12, 0.09); this.playTone(783.99, 0.22, 'sine', 0.14, 0.18); },
+      wrong() { this.playTone(260, 0.16, 'sawtooth', 0.08, 0); this.playTone(195, 0.25, 'sawtooth', 0.08, 0.14); },
+      tick() { this.playTone(900, 0.04, 'square', 0.04); },
+      victory() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, 0.24, 'triangle', 0.13, i * 0.11)); }
+    };
+
+    // =========================================================================
+    // 3. APPLICATION STATE (IN-MEMORY + CLOUD FIRESTORE SYNC)
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'quiz-chorcha-3x-custom';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let firebaseReady = false;
+
+    const BOT_PROFILES = [
+      { id: 'bot_alpha', name: 'বট প্লেয়ার ১', avatar: '🤖', tag: 'AI বট', isBot: true },
+      { id: 'bot_beta', name: 'বট প্লেয়ার ২', avatar: '🦊', tag: 'AI বট', isBot: true }
+    ];
+
+    const state = {
+      // Active player profile (one of the saved profiles)
+      activeProfile: null,
+      savedProfiles: [],
+      selectedNewAvatar: AVATARS[0],
+
+      // Custom Question Builder State
+      builderTab: 'manual', // 'manual' | 'bulk'
+      manualCorrectIdx: 0,
+      editingQuestionIdx: null,
+      draftQuestions: [],
+      savedQuizzes: [],
+
+      // Live Room State
+      roomCode: null,
+      roomData: null,
+      isOfflineMode: false,
+      unsubscribeRoom: null,
+      lastReactionId: null,
+      timerInterval: null,
+      autoNextInterval: null,
+      autoNextPaused: false,
+      autoNextElapsed: 0,
+      botTimeouts: [],
+      hasUpdatedStatsForMatch: false
+    };
+
+    // =========================================================================
+    // 4. FIREBASE INITIALIZATION & LIVE COLLECTIONS
+    // =========================================================================
+    async function initFirebase() {
+      const dot = document.getElementById('cloud-status-dot');
+      const txt = document.getElementById('cloud-status-text');
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('Firebase config missing');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // Rule 3: Auth BEFORE any Firestore queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        firebaseReady = true;
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        txt.textContent = 'লাইভ সার্ভার যুক্ত';
+
+        subscribeToSavedProfiles();
+        subscribeToSavedQuizzes();
+        subscribeToOpenRooms();
+        checkUrlRoomParam();
+      } catch (err) {
+        firebaseReady = false;
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = 'লোকাল সেশন মোড';
+        // Seed 3 starter local profiles so user can immediately see how 3 profiles work offline
+        if (state.savedProfiles.length === 0) {
+          state.savedProfiles = [
+            { id: generateId('p'), name: 'প্লেয়ার ১', avatar: '🧑‍🎓', tag: 'হোস্ট', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() },
+            { id: generateId('p'), name: 'প্লেয়ার ২', avatar: '👩‍🎓', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 1 },
+            { id: generateId('p'), name: 'প্লেয়ার ৩', avatar: '🦁', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 2 }
+          ];
+          selectActiveProfile(state.savedProfiles[0]);
+        }
+        renderProfilesUI();
+        renderSavedQuizzesUI();
+        renderOpenRooms([]);
+      }
+    }
+
+    // --- A. Saved Player Profiles Subscription (Public so all 3 players can save & pick profiles) ---
+    function subscribeToSavedProfiles() {
+      if (!firebaseReady || !currentUser) return;
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'player_profiles');
+      onSnapshot(
+        colRef,
+        (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push(d.data()));
+          list.sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+          state.savedProfiles = list;
+
+          // Keep activeProfile synced with latest stats
+          if (state.activeProfile) {
+            const updated = list.find((p) => p.id === state.activeProfile.id);
+            if (updated) state.activeProfile = updated;
+          } else if (list.length === 0) {
+            // Prompt first-time user to create their profile
+            openProfileModal();
+          }
+
+          renderProfilesUI();
+        },
+        () => showToast('প্রোফাইল তালিকা লোড করতে সমস্যা হয়েছে।', 'error')
+      );
+    }
+
+    // --- B. Saved Custom Quizzes Subscription ---
+    function subscribeToSavedQuizzes() {
+      if (!firebaseReady || !currentUser) return;
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes');
+      onSnapshot(
+        colRef,
+        (snap) => {
+          const list = [];
+          snap.forEach((d) => list.push(d.data()));
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.savedQuizzes = list;
+          renderSavedQuizzesUI();
+        },
+        () => {}
+      );
+    }
+
+    // --- C. Live Open Rooms Subscription ---
+    function subscribeToOpenRooms() {
+      if (!firebaseReady || !currentUser) return;
+      const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms');
+      onSnapshot(
+        roomsCol,
+        (snapshot) => {
+          const openRooms = [];
+          const now = Date.now();
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data();
+            const players = getOrderedPlayers(d);
+            // Filter in JS memory (Rule 2): lobby rooms created within last 3 hours with < 3 players
+            if (d.status === 'lobby' && players.length < 3 && (now - (d.createdAt || 0) < 10800000)) {
+              openRooms.push(d);
+            }
+          });
+          openRooms.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          renderOpenRooms(openRooms);
+        },
+        () => renderOpenRooms([])
+      );
+    }
+
+    // =========================================================================
+    // 5. PROFILE MANAGEMENT (3 SEPARATE SAVED PROFILES)
+    // =========================================================================
+    function selectActiveProfile(profile) {
+      state.activeProfile = profile;
+      renderProfilesUI();
+    }
+
+    async function createAndSaveNewProfile(name, tag, avatar) {
+      const cleanName = name.trim();
+      if (!cleanName) {
+        showToast('দয়া করে প্লেয়ারের একটি নাম লিখুন!', 'error');
+        return;
+      }
+
+      // Check duplicate name nicely
+      const exists = state.savedProfiles.find((p) => p.name.toLowerCase() === cleanName.toLowerCase());
+      if (exists) {
+        selectActiveProfile(exists);
+        document.getElementById('profile-modal').classList.add('hidden');
+        showToast(`"${exists.name}" প্রোফাইলটি আগে থেকেই সেভ আছে — এটি চালু করা হলো!`, 'info');
+        return;
+      }
+
+      const newProfile = {
+        id: generateId('prof'),
+        name: cleanName,
+        tag: tag.trim() || 'প্লেয়ার',
+        avatar: avatar || AVATARS[0],
+        totalPoints: 0,
+        matchesPlayed: 0,
+        wins: 0,
+        createdAt: Date.now()
+      };
+
+      if (firebaseReady && currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', newProfile.id);
+          await setDoc(ref, newProfile);
+        } catch (e) {
+          showToast('প্রোফাইল সেভ করতে সমস্যা হয়েছে।', 'error');
+          return;
+        }
+      } else {
+        state.savedProfiles.push(newProfile);
+      }
+
+      selectActiveProfile(newProfile);
+      document.getElementById('new-profile-name').value = '';
+      document.getElementById('new-profile-tag').value = '';
+      document.getElementById('profile-modal').classList.add('hidden');
+      showToast(`"${newProfile.name}" প্রোফাইল সফলভাবে সেভ হয়েছে!`, 'success');
+    }
+
+    async function deleteSavedProfile(profileId) {
+      const target = state.savedProfiles.find((p) => p.id === profileId);
+      if (!target) return;
+      showConfirmDialog(
+        'প্রোফাইল মুছুন',
+        `আপনি কি "${target.name}" প্রোফাইলটি মুছে ফেলতে চান?`,
+        async () => {
+          if (firebaseReady && currentUser) {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', profileId));
+          } else {
+            state.savedProfiles = state.savedProfiles.filter((p) => p.id !== profileId);
+          }
+          if (state.activeProfile?.id === profileId) {
+            state.activeProfile = state.savedProfiles[0] || null;
+          }
+          renderProfilesUI();
+          showToast('প্রোফাইল মুছে ফেলা হয়েছে।', 'info');
+        }
+      );
+    }
+
+    function ensureProfileSelected() {
+      if (state.activeProfile) return true;
+      showToast('প্রথমে নিজের নামে একটি প্রোফাইল সেভ বা নির্বাচন করুন!', 'error');
+      openProfileModal();
+      return false;
+    }
+
+    function openProfileModal() {
+      renderAvatarPicker();
+      renderModalSavedProfiles();
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function renderAvatarPicker() {
+      const grid = document.getElementById('avatar-grid');
+      grid.innerHTML = AVATARS.map((av) => `
+        <button type="button" data-av="${av}" class="av-choice p-2 rounded-xl text-xl border ${av === state.selectedNewAvatar ? 'bg-violet-500/30 border-violet-400 scale-105' : 'bg-[#151823] border-[#252A3B]'} hover:border-violet-400 transition">
+          ${av}
+        </button>`).join('');
+    }
+
+    function renderModalSavedProfiles() {
+      const container = document.getElementById('modal-saved-profiles-list');
+      if (!state.savedProfiles.length) {
+        container.innerHTML = `<div class="col-span-full text-xs text-slate-500 bg-[#0D0F17] border border-dashed border-[#252A3B] rounded-xl p-4 text-center">এখনো কোনো প্রোফাইল সেভ করা নেই। নিচে নাম লিখে প্রথম প্রোফাইল সেভ করো!</div>`;
+        return;
+      }
+
+      container.innerHTML = state.savedProfiles.map((p) => {
+        const isActive = state.activeProfile?.id === p.id;
+        return `
+          <button type="button" data-pick-profile="${escapeHtml(p.id)}" class="pick-profile-btn flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left transition ${isActive ? 'bg-violet-500/20 border-violet-400' : 'bg-[#0D0F17] border-[#252A3B] hover:border-emerald-500/50'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-full bg-[#151823] border border-white/15 flex items-center justify-center text-lg shrink-0">${p.avatar}</span>
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white truncate">${escapeHtml(p.name)}</div>
+                <div class="text-[11px] text-emerald-400">⭐ ${toBnNum(p.totalPoints || 0)} পয়েন্ট</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-500/25 text-emerald-300' : 'bg-[#1C2030] text-slate-400'} shrink-0">
+              ${isActive ? 'চালু ✓' : 'বেছে নাও'}
+            </span>
+          </button>`;
+      }).join('');
+    }
+
+    function renderProfilesUI() {
+      const p = state.activeProfile;
+      // Sidebar & Mobile Header & Home Banner
+      document.getElementById('sidebar-avatar').textContent = p ? p.avatar : '👤';
+      document.getElementById('sidebar-username').textContent = p ? p.name : 'প্রোফাইল বাছো';
+      document.getElementById('sidebar-total-points').textContent = toBnNum(p?.totalPoints || 0);
+      document.getElementById('mobile-avatar-preview').textContent = p ? p.avatar : '👤';
+      document.getElementById('mobile-name-preview').textContent = p ? p.name : 'প্রোফাইল বাছো';
+      document.getElementById('banner-profile-avatar').textContent = p ? p.avatar : '👤';
+      document.getElementById('banner-profile-name').textContent = p ? p.name : 'কোনো প্রোফাইল বেছে নেওয়া হয়নি';
+      document.getElementById('banner-profile-tag').textContent = p?.tag ? `• ${p.tag}` : '';
+      document.getElementById('banner-profile-points').textContent = toBnNum(p?.totalPoints || 0);
+      document.getElementById('sidebar-profiles-count').textContent = toBnNum(state.savedProfiles.length);
+
+      // Home Right-Side Quick Profiles Strip
+      const homeStrip = document.getElementById('home-profiles-strip');
+      if (!state.savedProfiles.length) {
+        homeStrip.innerHTML = `<div class="text-xs text-slate-500 text-center py-4 bg-[#0D0F17] rounded-xl border border-dashed border-[#252A3B]">এখনো কোনো প্রোফাইল সেভ হয়নি। "+ নতুন প্রোফাইল" চাপো।</div>`;
+      } else {
+        homeStrip.innerHTML = state.savedProfiles.map((prof) => {
+          const isActive = state.activeProfile?.id === prof.id;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0D0F17] border ${isActive ? 'border-violet-500/60' : 'border-[#252A3B]'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-[#151823] flex items-center justify-center text-base shrink-0">${prof.avatar}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${escapeHtml(prof.name)} <span class="text-[10px] text-slate-400 font-normal">(${escapeHtml(prof.tag || 'প্লেয়ার')})</span></div>
+                  <div class="text-[11px] text-emerald-400">⭐ ${toBnNum(prof.totalPoints || 0)} • 🏆 ${toBnNum(prof.wins || 0)} জয়</div>
+                </div>
+              </div>
+              <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition shrink-0 ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#1C2030] hover:bg-violet-600 text-slate-200'}">
+                ${isActive ? 'সক্রিয় ✓' : 'এই নামে খেলো'}
+              </button>
+            </div>`;
+        }).join('');
+      }
+
+      // Dedicated Profiles & Leaderboard Page
+      const lbEl = document.getElementById('profiles-leaderboard-list');
+      if (!state.savedProfiles.length) {
+        lbEl.innerHTML = `<div class="col-span-full rounded-2xl bg-[#151823] border border-[#252A3B] p-8 text-center text-sm text-slate-400">এখনো কোনো প্রোফাইল সেভ করা হয়নি। উপরে "+ নতুন প্রোফাইল সেভ করো" বাটনে ক্লিক করে ৩ জনের প্রোফাইল সেভ করুন।</div>`;
+      } else {
+        lbEl.innerHTML = state.savedProfiles.map((prof, idx) => {
+          const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${toBnNum(idx + 1)}`;
+          const isActive = state.activeProfile?.id === prof.id;
+          return `
+            <div class="rounded-2xl bg-[#151823] border ${isActive ? 'border-violet-500' : 'border-[#252A3B]'} p-5 flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-2xl shrink-0">${prof.avatar}</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-sm">${medal}</span>
+                      <h4 class="font-bold text-white text-base truncate">${escapeHtml(prof.name)}</h4>
+                    </div>
+                    <span class="text-xs text-slate-400">${escapeHtml(prof.tag || 'প্লেয়ার')}</span>
+                  </div>
+                </div>
+                <button data-delete-profile="${escapeHtml(prof.id)}" class="delete-profile-btn p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition" title="প্রোফাইল মুছুন">🗑️</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center bg-[#0D0F17] rounded-xl p-2.5 border border-[#252A3B]">
+                <div>
+                  <div class="text-[10px] text-slate-400">মোট পয়েন্ট</div>
+                  <div class="text-sm font-bold text-emerald-400">${toBnNum(prof.totalPoints || 0)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-400">ম্যাচ</div>
+                  <div class="text-sm font-bold text-white">${toBnNum(prof.matchesPlayed || 0)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-400">জয়</div>
+                  <div class="text-sm font-bold text-amber-400">${toBnNum(prof.wins || 0)}</div>
+                </div>
+              </div>
+              <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn w-full py-2.5 rounded-xl font-bold text-xs transition ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-violet-600 hover:bg-violet-500 text-white'}">
+                ${isActive ? 'বর্তমানে এই প্রোফাইল চালু আছে ✓' : 'এই প্রোফাইল দিয়ে খেলো'}
+              </button>
+            </div>`;
+        }).join('');
+      }
+
+      renderModalSavedProfiles();
+    }
+
+    // =========================================================================
+    // 6. EXACT CUSTOM QUESTION BUILDER & BULK FORMAT PARSER (ZERO AI)
+    // =========================================================================
+    function setManualCorrectIdx(idx) {
+      state.manualCorrectIdx = idx;
+      document.querySelectorAll('.correct-pick-btn').forEach((btn) => {
+        const isSel = Number(btn.dataset.correctIdx) === idx;
+        btn.className = isSel
+          ? 'correct-pick-btn w-9 h-10 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-bold text-sm shrink-0 transition'
+          : 'correct-pick-btn w-9 h-10 rounded-xl border-2 border-[#252A3B] bg-[#151823] text-slate-400 hover:border-slate-500 font-bold text-sm shrink-0 transition';
+      });
+    }
+
+    function clearManualQuestionForm() {
+      document.getElementById('manual-q-text').value = '';
+      for (let i = 0; i < 4; i++) document.getElementById(`manual-opt-${i}`).value = '';
+      document.getElementById('manual-q-exp').value = '';
+      setManualCorrectIdx(0);
+      state.editingQuestionIdx = null;
+      document.getElementById('manual-editor-mode-label').textContent = 'নতুন প্রশ্ন যোগ করো';
+      document.getElementById('add-manual-q-btn').textContent = '➕ প্রশ্নটি তালিকায় যোগ করো';
+      document.getElementById('cancel-edit-q-btn').classList.add('hidden');
+    }
+
+    function saveManualQuestion() {
+      const qText = document.getElementById('manual-q-text').value.trim();
+      const rawOpts = [0, 1, 2, 3].map((i) => document.getElementById(`manual-opt-${i}`).value.trim());
+      const expText = document.getElementById('manual-q-exp').value.trim();
+
+      if (!qText) {
+        showToast('দয়া করে প্রশ্নটি লিখুন!', 'error');
+        return;
+      }
+
+      // Preserve exact non-empty options in order while remapping correctIndex safely
+      const finalOptions = [];
+      let mappedCorrectIdx = 0;
+      rawOpts.forEach((opt, i) => {
+        if (opt !== '') {
+          if (i === state.manualCorrectIdx) mappedCorrectIdx = finalOptions.length;
+          finalOptions.push(opt);
+        }
+      });
+
+      if (finalOptions.length < 2) {
+        showToast('কমপক্ষে ২টি অপশন (ক এবং খ) দিতে হবে!', 'error');
+        return;
+      }
+
+      if (rawOpts[state.manualCorrectIdx] === '') {
+        showToast('যে অপশনটি সঠিক হিসেবে চিহ্নিত করেছেন, সেটিতে টেক্সট লিখুন!', 'error');
+        return;
+      }
+
+      const questionObj = {
+        question: qText,
+        options: finalOptions,
+        correctIndex: mappedCorrectIdx,
+        explanation: expText
+      };
+
+      if (state.editingQuestionIdx !== null) {
+        state.draftQuestions[state.editingQuestionIdx] = questionObj;
+        showToast('প্রশ্নটি আপডেট হয়েছে!', 'success');
+      } else {
+        state.draftQuestions.push(questionObj);
+        showToast(`প্রশ্ন #${toBnNum(state.draftQuestions.length)} তালিকায় যুক্ত হয়েছে!`, 'success');
+      }
+
+      SoundFX.click();
+      clearManualQuestionForm();
+      renderDraftQuestions();
+    }
+
+    /**
+     * Exact Bulk Parser:
+     * Keeps user's exact question wording, option wording, and explanation verbatim.
+     * Supports Bengali (ক/খ/গ/ঘ, উত্তর:, ব্যাখ্যা:) and English (A/B/C/D, Answer:, Explanation:) and * marker.
+     */
+    function parseExactBulkQuestions(rawText) {
+      const text = rawText.replace(/\r\n/g, '\n').trim();
+      if (!text) return [];
+
+      // Try JSON array directly if user pasted valid JSON
+      if (text.startsWith('[') || text.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(text);
+          const arr = Array.isArray(parsed) ? parsed : parsed.questions;
+          if (Array.isArray(arr)) {
+            return arr
+              .filter((q) => q && q.question && Array.isArray(q.options) && q.options.length >= 2)
+              .map((q) => ({
+                question: String(q.question).trim(),
+                options: q.options.slice(0, 4).map((o) => String(o).trim()),
+                correctIndex: Math.min(q.options.length - 1, Math.max(0, Number(q.correctIndex) || 0)),
+                explanation: q.explanation ? String(q.explanation).trim() : ''
+              }));
+          }
+        } catch (e) {}
+      }
+
+      const lines = text.split('\n');
+      const questions = [];
+      let current = null;
+
+      const optRegex = /^\s*(\*?)\s*(?:\(?([কখগঘA-Da-d1-4])[\)\.\:]\s+)(.+)$/;
+      const ansRegex = /^\s*(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*[:\-–—]\s*(.+)$/i;
+      const expRegex = /^\s*(?:ব্যাখ্যা|Explanation|Exp)\s*[:\-–—]\s*(.+)$/i;
+      const qPrefixRegex = /^\s*(?:প্রশ্ন\s*[\d০-৯]*\s*[:\.\-]|Q\s*\d*[\.\:\-]|[\d০-৯]+[\.\)])\s*/i;
+
+      const letterToIdx = (token) => {
+        const t = token.trim().toLowerCase();
+        if (/^(ক|a|1|১)/.test(t)) return 0;
+        if (/^(খ|b|2|২)/.test(t)) return 1;
+        if (/^(গ|c|3|৩)/.test(t)) return 2;
+        if (/^(ঘ|d|4|৪)/.test(t)) return 3;
+        return -1;
+      };
+
+      const pushCurrent = () => {
+        if (current && current.question && current.options.length >= 2) {
+          questions.push({
+            question: current.question.trim(),
+            options: current.options.slice(0, 4),
+            correctIndex: Math.min(current.options.length - 1, Math.max(0, current.correctIndex)),
+            explanation: current.explanation.trim()
+          });
+        }
+        current = null;
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) {
+          if (current && current.options.length >= 2) pushCurrent();
+          continue;
+        }
+
+        const expMatch = line.match(expRegex);
+        if (expMatch && current) {
+          current.explanation = current.explanation ? `${current.explanation}\n${expMatch[1].trim()}` : expMatch[1].trim();
+          continue;
+        }
+
+        const ansMatch = line.match(ansRegex);
+        if (ansMatch && current) {
+          const val = ansMatch[1].trim();
+          const idx = letterToIdx(val);
+          if (idx !== -1) {
+            current.correctIndex = idx;
+          } else {
+            // Also check if user wrote the exact text of the correct option after "উত্তর:"
+            const textMatchIdx = current.options.findIndex((o) => o.toLowerCase() === val.toLowerCase());
+            if (textMatchIdx !== -1) current.correctIndex = textMatchIdx;
+          }
+          continue;
+        }
+
+        const optMatch = line.match(optRegex);
+        if (optMatch && current) {
+          let isMarkedCorrect = optMatch[1] === '*';
+          let optContent = optMatch[3].trim();
+          if (optContent.endsWith('*')) {
+            isMarkedCorrect = true;
+            optContent = optContent.slice(0, -1).trim();
+          }
+          if (isMarkedCorrect) current.correctIndex = current.options.length;
+          current.options.push(optContent);
+          continue;
+        }
+
+        // Otherwise it's a new question (or continuation of question text before options start)
+        if (current && current.options.length >= 2) {
+          pushCurrent();
+        }
+        if (!current) {
+          current = {
+            question: line.replace(qPrefixRegex, '').trim() || line,
+            options: [],
+            correctIndex: 0,
+            explanation: ''
+          };
+        } else {
+          current.question += '\n' + line;
+        }
+      }
+      pushCurrent();
+      return questions;
+    }
+
+    function renderDraftQuestions() {
+      const listEl = document.getElementById('draft-questions-list');
+      const countEl = document.getElementById('draft-question-count');
+      const clearAllBtn = document.getElementById('clear-all-drafts-btn');
+
+      countEl.textContent = toBnNum(state.draftQuestions.length);
+      clearAllBtn.classList.toggle('hidden', state.draftQuestions.length === 0);
+
+      if (!state.draftQuestions.length) {
+        listEl.innerHTML = `
+          <div class="rounded-xl bg-[#0D0F17] border border-dashed border-[#252A3B] p-5 text-center text-xs text-slate-400">
+            এখনো কোনো প্রশ্ন যুক্ত করা হয়নি। উপরে ফর্ম পূরণ করে অথবা ফরম্যাট পেস্ট করে প্রশ্ন যোগ করো।
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.draftQuestions.map((q, idx) => `
+        <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-3.5">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div class="text-xs sm:text-sm font-bold text-white whitespace-pre-wrap">
+              <span class="text-violet-400 mr-1">${toBnNum(idx + 1)}.</span>${escapeHtml(q.question)}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-move-q="${idx}" data-dir="-1" class="move-q-btn p-1 rounded-md bg-[#151823] hover:bg-[#1C2030] text-slate-400 hover:text-white text-xs" title="উপরে নাও">↑</button>
+              <button type="button" data-move-q="${idx}" data-dir="1" class="move-q-btn p-1 rounded-md bg-[#151823] hover:bg-[#1C2030] text-slate-400 hover:text-white text-xs" title="নিচে নাও">↓</button>
+              <button type="button" data-edit-q="${idx}" class="edit-q-btn p-1 rounded-md bg-[#151823] hover:bg-violet-500/25 text-violet-300 text-xs" title="এডিট">✏️</button>
+              <button type="button" data-del-q="${idx}" class="del-q-btn p-1 rounded-md bg-[#151823] hover:bg-rose-500/25 text-rose-400 text-xs" title="মুছো">✕</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${q.options.map((opt, oIdx) => `
+              <div class="px-2.5 py-1.5 rounded-lg text-xs border ${oIdx === q.correctIndex ? 'bg-[#102922] border-emerald-500/60 text-emerald-200 font-semibold' : 'bg-[#151823] border-[#252A3B] text-slate-300'}">
+                <span class="font-bold mr-1">${OPTION_LABELS[oIdx]})</span> ${escapeHtml(opt)} ${oIdx === q.correctIndex ? '<span class="text-emerald-400 ml-1">✓</span>' : ''}
+              </div>`).join('')}
+          </div>
+          ${q.explanation ? `<div class="mt-2 text-[11px] text-emerald-300/80 bg-[#102922]/50 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 whitespace-pre-wrap">ব্যাখ্যা: ${escapeHtml(q.explanation)}</div>` : ''}
+        </div>`).join('');
+    }
+
+    // --- Saved Quiz Library ---
+    async function saveCurrentQuizSet() {
+      if (!ensureProfileSelected()) return;
+      if (!state.draftQuestions.length) {
+        showToast('সেভ করার আগে অন্তত ১টি প্রশ্ন যোগ করুন!', 'error');
+        return;
+      }
+      const title = document.getElementById('quiz-title-input').value.trim() || `কাস্টম কুইজ (${toBnNum(state.draftQuestions.length)} প্রশ্ন)`;
+      const quizObj = {
+        id: generateId('quiz'),
+        title,
+        authorName: state.activeProfile.name,
+        authorAvatar: state.activeProfile.avatar,
+        questions: state.draftQuestions,
+        timePerQuestion: Number(document.getElementById('setting-time').value),
+        autoNextSec: Number(document.getElementById('setting-autonext').value),
+        createdAt: Date.now()
+      };
+
+      if (firebaseReady && currentUser) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes', quizObj.id), quizObj);
+      } else {
+        state.savedQuizzes.unshift(quizObj);
+        renderSavedQuizzesUI();
+      }
+      SoundFX.click();
+      showToast(`"${title}" সেভ করা কুইজ তালিকায় সংরক্ষিত হয়েছে!`, 'success');
+    }
+
+    function renderSavedQuizzesUI() {
+      document.getElementById('sidebar-saved-quizzes-count').textContent = toBnNum(state.savedQuizzes.length);
+      const grid = document.getElementById('saved-quizzes-grid');
+      if (!state.savedQuizzes.length) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-[#151823] border border-[#252A3B] p-8 text-center">
+            <div class="text-4xl mb-2">📚</div>
+            <div class="text-base font-bold text-white">কোনো কুইজ সেভ করা নেই</div>
+            <p class="text-xs text-slate-400 mt-1">হোম পেজে নিজের প্রশ্ন লিখে "💾 কুইজ সেভ করো" চাপলে সেটি এখানে জমা থাকবে।</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = state.savedQuizzes.map((qz) => `
+        <div class="rounded-2xl bg-[#151823] border border-[#252A3B] p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-bold text-white text-base">${escapeHtml(qz.title)}</h4>
+              <button data-delete-quiz="${escapeHtml(qz.id)}" class="delete-saved-quiz-btn p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 text-xs">🗑️</button>
+            </div>
+            <div class="text-xs text-slate-400 mt-1.5 flex items-center gap-2 flex-wrap">
+              <span>${qz.authorAvatar || '🧑‍🎓'} ${escapeHtml(qz.authorName || 'হোস্ট')}</span>
+              <span>•</span>
+              <span class="text-emerald-400 font-semibold">${toBnNum(qz.questions?.length || 0)}টি প্রশ্ন</span>
+              <span>•</span>
+              <span>${toBnNum(qz.timePerQuestion || 20)} সেকেন্ড</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-load-quiz="${escapeHtml(qz.id)}" class="load-saved-quiz-btn py-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-xs font-bold transition">
+              ✏️ এডিটরে লোড করো
+            </button>
+            <button data-launch-quiz="${escapeHtml(qz.id)}" class="launch-saved-quiz-btn py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              🚀 রুম খোলো
+            </button>
+          </div>
+        </div>`).join('');
+    }
+
+    // =========================================================================
+    // 7. ATOMIC 3-PLAYER ROOM SYNC ENGINE (ZERO RACE CONDITIONS)
+    // =========================================================================
+    function getOrderedPlayers(room) {
+      if (!room) return [];
+      const map = room.playersMap || {};
+      return Object.values(map).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    }
+
+    /**
+     * Computes each player's total score and correctCount directly from room.answers.
+     * Because answers are written atomically per-player (`answers.0.prof_xyz`),
+     * concurrent answers from all 3 devices NEVER overwrite each other!
+     */
+    function computePlayerStats(room) {
+      const players = getOrderedPlayers(room);
+      const statsMap = {};
+      players.forEach((p) => {
+        statsMap[p.id] = { ...p, score: 0, correctCount: 0 };
+      });
+      const allAnswers = room.answers || {};
+      Object.values(allAnswers).forEach((qAnsMap) => {
+        if (!qAnsMap) return;
+        Object.entries(qAnsMap).forEach(([pid, ans]) => {
+          if (statsMap[pid] && ans) {
+            statsMap[pid].score += Number(ans.pointsEarned || 0);
+            if (ans.isCorrect) statsMap[pid].correctCount += 1;
+          }
+        });
+      });
+      return players.map((p) => statsMap[p.id]);
+    }
+
+    function renderOpenRooms(rooms) {
+      document.getElementById('sidebar-open-rooms-count').textContent = toBnNum(rooms.length);
+
+      const emptyHtml = `
+        <div class="col-span-full rounded-xl bg-[#0D0F17] border border-dashed border-[#252A3B] p-6 text-center">
+          <div class="text-sm font-semibold text-slate-300">এই মুহূর্তে কোনো ওপেন রুম নেই</div>
+          <p class="text-xs text-slate-500 mt-1">হোস্ট নতুন রুম খুললেই সেটি এখানে লাইভ দেখা যাবে এবং বাকি ২ বন্ধু ১-ক্লিকে জয়েন করতে পারবে!</p>
+        </div>`;
+
+      const cardsHtml = rooms.length === 0 ? emptyHtml : rooms.map((r) => {
+        const players = getOrderedPlayers(r);
+        const host = players[0] || { name: 'হোস্ট', avatar: '🧑‍🎓' };
+        return `
+          <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] hover:border-emerald-500/50 p-4 flex flex-col justify-between gap-3 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-violet-500/15 text-violet-300 text-[11px] font-bold tracking-wider">${escapeHtml(r.code)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">${toBnNum(players.length)}/৩ জন</span>
+              </div>
+              <h4 class="font-bold text-white text-sm truncate">${escapeHtml(r.title)}</h4>
+              <div class="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
+                <span>${host.avatar}</span>
+                <span class="truncate">হোস্ট: ${escapeHtml(host.name)} • ${toBnNum(r.questions?.length || 0)} প্রশ্ন</span>
+              </div>
+            </div>
+            <button data-join-code="${escapeHtml(r.code)}" class="quick-join-room-btn w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+              জয়েন করো →
+            </button>
+          </div>`;
+      }).join('');
+
+      document.getElementById('home-open-rooms-list').innerHTML = cardsHtml;
+      document.getElementById('full-open-rooms-list').innerHTML = cardsHtml;
+    }
+
+    function cleanupRoomListeners() {
+      if (state.unsubscribeRoom) {
+        state.unsubscribeRoom();
+        state.unsubscribeRoom = null;
+      }
+      clearInterval(state.timerInterval);
+      clearInterval(state.autoNextInterval);
+      state.botTimeouts.forEach((t) => clearTimeout(t));
+      state.botTimeouts = [];
+      lastRenderedKey = '';
+    }
+
+    async function createLiveRoom(title, questions, settings) {
+      if (!ensureProfileSelected()) return;
+      if (!questions || questions.length === 0) {
+        showToast('রুম খোলার আগে অন্তত ১টি প্রশ্ন যোগ করুন!', 'error');
+        return;
+      }
+
+      cleanupRoomListeners();
+      state.hasUpdatedStatsForMatch = false;
+      const code = generateRoomCode();
+      state.roomCode = code;
+      state.isOfflineMode = !firebaseReady;
+
+      const hostObj = {
+        id: state.activeProfile.id,
+        name: state.activeProfile.name,
+        avatar: state.activeProfile.avatar,
+        tag: state.activeProfile.tag || 'হোস্ট',
+        isBot: false,
+        joinedAt: Date.now()
+      };
+
+      const roomPayload = {
+        code,
+        hostId: state.activeProfile.id,
+        title: title.trim() || 'কাস্টম ৩-জন কুইজ ব্যাটেল',
+        settings,
+        questions,
+        playersMap: { [hostObj.id]: hostObj },
+        status: 'lobby',
+        currentQuestionIndex: 0,
+        phase: 'answering',
+        questionStartedAt: Date.now(),
+        answers: {},
+        lastReaction: null,
+        createdAt: Date.now()
+      };
+
+      state.roomData = roomPayload;
+
+      if (!state.isOfflineMode && firebaseReady && currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', code);
+          await setDoc(roomRef, roomPayload);
+          subscribeToRoom(code);
+          showToast(`রুম ${code} তৈরি হয়েছে! বন্ধুদের কোডটি শেয়ার করুন।`, 'success');
+        } catch (e) {
+          showToast('রুম তৈরি করতে সমস্যা হয়েছে।', 'error');
+        }
+      } else {
+        handleRoomUpdate(roomPayload);
+      }
+    }
+
+    function extractRoomCode(input) {
+      const trimmed = input.trim();
+      const urlMatch = trimmed.match(/[?&]room=([A-Za-z0-9]{6})/i);
+      if (urlMatch) return urlMatch[1].toUpperCase();
+      return trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    }
+
+    async function joinRoomByCode(rawInput) {
+      if (!ensureProfileSelected()) return;
+      const code = extractRoomCode(rawInput);
+      if (code.length !== 6) {
+        showToast('সঠিক ৬-অক্ষরের রুম কোড বা ইনভাইট লিংক দিন।', 'error');
+        return;
+      }
+      if (!firebaseReady || !currentUser) {
+        showToast('অন্য ডিভাইস থেকে রুমে জয়েন করতে লাইভ সার্ভার সংযোগ প্রয়োজন।', 'error');
+        return;
+      }
+
+      try {
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', code);
+        const snap = await getDoc(roomRef);
+        if (!snap.exists()) {
+          showToast(`"${code}" কোডের কোনো রুম পাওয়া যায়নি!`, 'error');
+          return;
+        }
+
+        const data = snap.data();
+        const players = getOrderedPlayers(data);
+        const myId = state.activeProfile.id;
+        const alreadyIn = Boolean(data.playersMap && data.playersMap[myId]);
+
+        if (!alreadyIn) {
+          if (players.length >= 3) {
+            showToast('দুঃখিত, এই রুমে ইতিমধ্যেই ৩ জন প্লেয়ার যুক্ত হয়ে গেছে!', 'error');
+            return;
+          }
+          if (data.status !== 'lobby') {
+            showToast('এই রুমের খেলা ইতিমধ্যেই শুরু হয়ে গেছে।', 'error');
+            return;
+          }
+
+          const newPlayer = {
+            id: myId,
+            name: state.activeProfile.name,
+            avatar: state.activeProfile.avatar,
+            tag: state.activeProfile.tag || 'প্লেয়ার',
+            isBot: false,
+            joinedAt: Date.now()
+          };
+          // Atomic field update prevents concurrent join overwrites
+          await updateDoc(roomRef, { [`playersMap.${myId}`]: newPlayer });
+        }
+
+        cleanupRoomListeners();
+        state.roomCode = code;
+        state.isOfflineMode = false;
+        state.hasUpdatedStatsForMatch = false;
+        subscribeToRoom(code);
+        showToast(`${state.activeProfile.name} হিসেবে রুম ${code}-এ জয়েন করেছেন!`, 'success');
+      } catch (e) {
+        showToast('রুমে জয়েন করতে সমস্যা হয়েছে।', 'error');
+      }
+    }
+
+    function subscribeToRoom(code) {
+      if (!firebaseReady || !currentUser) return;
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', code);
+      state.unsubscribeRoom = onSnapshot(
+        roomRef,
+        (snap) => {
+          if (snap.exists()) handleRoomUpdate(snap.data());
+        },
+        () => showToast('রুম লাইভ সিঙ্ক করতে সমস্যা হচ্ছে।', 'error')
+      );
+    }
+
+    async function updateRoomFields(dotPatch) {
+      if (!state.roomData) return;
+      if (!state.isOfflineMode && firebaseReady && currentUser && state.roomCode) {
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', state.roomCode);
+        await updateDoc(roomRef, dotPatch);
+      } else {
+        // Apply dot-notation patch locally for offline mode
+        const clone = JSON.parse(JSON.stringify(state.roomData));
+        Object.entries(dotPatch).forEach(([path, val]) => {
+          const keys = path.split('.');
+          let curr = clone;
+          for (let i = 0; i < keys.length - 1; i++) {
+            if (!curr[keys[i]] || typeof curr[keys[i]] !== 'object') curr[keys[i]] = {};
+            curr = curr[keys[i]];
+          }
+          curr[keys[keys.length - 1]] = val;
+        });
+        handleRoomUpdate(clone);
+      }
+    }
+
+    function checkUrlRoomParam() {
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      if (roomParam && roomParam.length === 6) {
+        document.getElementById('home-join-input').value = roomParam.toUpperCase();
+        showToast(`রুম কোড ${roomParam.toUpperCase()} পাওয়া গেছে! নিজের প্রোফাইল বেছে নিয়ে জয়েন করুন।`, 'info');
+      }
+    }
+
+    // =========================================================================
+    // 8. ROOM ROUTER, LOBBY & BATTLE RENDERING
+    // =========================================================================
+    let lastRenderedKey = '';
+
+    function handleRoomUpdate(room) {
+      state.roomData = room;
+
+      if (room.lastReaction && room.lastReaction.id !== state.lastReactionId) {
+        state.lastReactionId = room.lastReaction.id;
+        spawnFloatingReaction(room.lastReaction.text, room.lastReaction.senderName);
+      }
+
+      if (room.status === 'lobby') {
+        showView('lobby');
+        renderLobby(room);
+      } else if (room.status === 'playing') {
+        showView('battle');
+        renderBattle(room);
+      } else if (room.status === 'finished') {
+        showView('victory');
+        renderVictory(room);
+      }
+    }
+
+    function renderLobby(room) {
+      const players = getOrderedPlayers(room);
+      document.getElementById('lobby-topic-title').textContent = room.title;
+      document.getElementById('lobby-q-info').textContent = `${toBnNum(room.questions.length)}টি প্রশ্ন • প্রতি প্রশ্নে ${toBnNum(room.settings.timePerQuestion)} সেকেন্ড`;
+      document.getElementById('lobby-room-code').textContent = room.code;
+
+      const slotsEl = document.getElementById('lobby-slots');
+      let slotsHtml = '';
+      for (let i = 0; i < 3; i++) {
+        const p = players[i];
+        if (p) {
+          const isHostSlot = p.id === room.hostId;
+          slotsHtml += `
+            <div class="rounded-2xl bg-[#151823] border border-emerald-500/45 p-3.5 text-center flex flex-col items-center">
+              <div class="w-14 h-14 rounded-full bg-violet-500/20 border-2 border-emerald-400 flex items-center justify-center text-2xl mb-2">
+                ${p.avatar}
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-white truncate w-full">${escapeHtml(p.name)}</div>
+              <span class="mt-1.5 px-2 py-0.5 rounded-full ${isHostSlot ? 'bg-violet-500/20 text-violet-300' : 'bg-emerald-500/15 text-emerald-400'} text-[10px] font-bold">
+                ${isHostSlot ? 'হোস্ট ★' : 'যুক্ত হয়েছে ✓'}
+              </span>
+            </div>`;
+        } else {
+          slotsHtml += `
+            <div class="rounded-2xl bg-[#11141E] border border-dashed border-[#252A3B] p-3.5 text-center flex flex-col items-center justify-center">
+              <div class="w-14 h-14 rounded-full bg-[#1C2030] flex items-center justify-center text-xl text-slate-500 mb-2 soft-pulse">?</div>
+              <div class="text-xs font-semibold text-slate-500">বন্ধুর অপেক্ষায়...</div>
+              <span class="mt-1.5 text-[10px] text-slate-600">প্লেয়ার ${toBnNum(i + 1)}</span>
+            </div>`;
+        }
+      }
+      slotsEl.innerHTML = slotsHtml;
+
+      const isHost = state.activeProfile && room.hostId === state.activeProfile.id;
+      document.getElementById('lobby-host-controls').classList.toggle('hidden', !isHost);
+      document.getElementById('lobby-guest-notice').classList.toggle('hidden', isHost);
+
+      const startBtn = document.getElementById('start-battle-btn');
+      const fillBtn = document.getElementById('fill-bots-btn');
+
+      if (players.length === 3) {
+        document.getElementById('lobby-status-text').textContent = '৩ জন প্লেয়ারই যুক্ত হয়েছে! এখন ব্যাটেল শুরু করো।';
+        startBtn.disabled = false;
+        fillBtn.classList.add('hidden');
+      } else {
+        document.getElementById('lobby-status-text').textContent = `${toBnNum(players.length)}/৩ জন প্লেয়ার যুক্ত হয়েছে...`;
+        startBtn.disabled = players.length < 2;
+        fillBtn.classList.remove('hidden');
+      }
+    }
+
+    function renderBattle(room) {
+      const qIdx = room.currentQuestionIndex;
+      const question = room.questions[qIdx];
+      if (!question) return;
+
+      const players = computePlayerStats(room);
+      const qAnswers = (room.answers && room.answers[String(qIdx)]) || {};
+      const myId = state.activeProfile?.id;
+      const myAnswer = myId ? qAnswers[myId] : null;
+      const isRevealed = room.phase === 'revealed';
+      const renderKey = `${room.code}_${qIdx}_${room.phase}`;
+      const isHost = myId === room.hostId;
+
+      // Auto-reveal safety check on Host if all active players have submitted atomically
+      if (isHost && !isRevealed && Object.keys(qAnswers).length >= players.length && players.length > 0) {
+        updateRoomFields({ phase: 'revealed', revealedAt: Date.now() });
+        return;
+      }
+
+      document.getElementById('battle-q-counter').textContent = `${toBnNum(qIdx + 1)}/${toBnNum(room.questions.length)}`;
+      document.getElementById('battle-topic-badge').textContent = room.title;
+      document.getElementById('battle-answered-progress').textContent = `${toBnNum(Object.keys(qAnswers).length)}/${toBnNum(players.length)} উত্তর দিয়েছে`;
+
+      const qTextEl = document.getElementById('battle-question-text');
+      if (qTextEl.dataset.qIdx !== String(qIdx) || qTextEl.dataset.roomCode !== room.code) {
+        qTextEl.dataset.qIdx = String(qIdx);
+        qTextEl.dataset.roomCode = room.code;
+        qTextEl.textContent = question.question;
+        renderMath(qTextEl);
+      }
+
+      // Top Live 3-Player Scoreboard Strip (Ranked live!)
+      const rankedPlayers = [...players].sort((a, b) => b.score - a.score);
+      document.getElementById('live-scoreboard-strip').innerHTML = rankedPlayers.map((p, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉';
+        const isMe = p.id === myId;
+        const locked = Boolean(qAnswers[p.id]);
+        return `
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-[#151823] border ${isMe ? 'border-violet-500/60' : 'border-[#252A3B]'}">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-xs">${medal}</span>
+              <span class="text-sm">${p.avatar}</span>
+              <span class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(p.name)}</span>
+              ${!isRevealed && locked ? '<span class="text-emerald-400 text-[11px] font-bold">✓</span>' : ''}
+            </div>
+            <span class="text-xs font-bold text-emerald-400 shrink-0 ml-1">${toBnNum(p.score)}</span>
+          </div>`;
+      }).join('');
+
+      // Exact Option Cards with Live Poll Overlay on Reveal
+      const optionsContainer = document.getElementById('battle-options-container');
+      const totalVoters = Object.keys(qAnswers).length;
+
+      optionsContainer.innerHTML = question.options.map((opt, optIdx) => {
+        const voters = players.filter((p) => qAnswers[p.id]?.optionIndex === optIdx);
+        const isMyPick = myAnswer?.optionIndex === optIdx;
+        const isCorrectOpt = optIdx === question.correctIndex;
+
+        let cardClass = 'bg-[#151823] border-[#252A3B] hover:border-slate-500 text-slate-100';
+        let pollBarClass = 'bg-slate-600/20';
+
+        if (!isRevealed) {
+          if (isMyPick) cardClass = 'bg-violet-500/15 border-violet-500 text-white shadow-lg shadow-violet-500/15';
+        } else {
+          if (isCorrectOpt) {
+            cardClass = 'bg-[#102922] border-emerald-500 text-emerald-100';
+            pollBarClass = 'bg-emerald-500/25';
+          } else if (isMyPick || voters.length > 0) {
+            cardClass = 'bg-[#2D161D] border-rose-500 text-rose-100';
+            pollBarClass = 'bg-rose-500/25';
+          } else {
+            cardClass = 'bg-[#151823]/60 border-[#252A3B]/60 text-slate-400';
+          }
+        }
+
+        const pct = isRevealed && totalVoters > 0 ? Math.round((voters.length / players.length) * 100) : 0;
+        const voterBadges = isRevealed && voters.length > 0
+          ? `<div class="flex items-center gap-1.5 ml-2 shrink-0">
+              <span class="text-[11px] font-bold text-slate-300">${toBnNum(pct)}%</span>
+              <div class="flex items-center -space-x-1.5">
+                ${voters.map((v) => `<span title="${escapeHtml(v.name)}" class="w-6 h-6 rounded-full bg-[#0D0F17] border border-white/30 flex items-center justify-center text-xs shadow">${v.avatar}</span>`).join('')}
+              </div>
+            </div>`
+          : '';
+
+        return `
+          <button
+            data-opt-idx="${optIdx}"
+            ${myAnswer || isRevealed ? 'disabled' : ''}
+            class="battle-option-btn relative w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 transition overflow-hidden flex items-center justify-between gap-3 ${cardClass}"
+          >
+            ${isRevealed ? `<div class="absolute inset-y-0 left-0 ${pollBarClass} transition-all duration-500" style="width: ${pct}%"></div>` : ''}
+            <div class="relative z-10 flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-lg bg-[#0D0F17]/70 border border-white/10 flex items-center justify-center text-xs font-bold shrink-0">
+                ${OPTION_LABELS[optIdx]}
+              </span>
+              <span class="text-sm sm:text-base font-medium leading-snug whitespace-pre-wrap option-math-text">${escapeHtml(opt)}</span>
+            </div>
+            <div class="relative z-10 flex items-center gap-2 shrink-0">
+              ${isRevealed && isCorrectOpt ? '<span class="text-emerald-400 font-bold text-sm">✓</span>' : ''}
+              ${isRevealed && !isCorrectOpt && isMyPick ? '<span class="text-rose-400 font-bold text-sm">✕</span>' : ''}
+              ${voterBadges}
+            </div>
+          </button>`;
+      }).join('');
+
+      optionsContainer.querySelectorAll('.option-math-text').forEach((el) => renderMath(el));
+
+      // Optional Explanation Accordion
+      const expWrap = document.getElementById('battle-explanation-wrap');
+      const expBody = document.getElementById('battle-explanation-body');
+      if (isRevealed && question.explanation) {
+        expWrap.classList.remove('hidden');
+        expBody.textContent = question.explanation;
+        renderMath(expBody);
+      } else {
+        expWrap.classList.add('hidden');
+      }
+
+      // Bottom 3-Player Result Strip (Shows exactly who got সঠিক উত্তর vs ভুল উত্তর!)
+      document.getElementById('bottom-player-cards').innerHTML = players.map((p) => {
+        const ans = qAnswers[p.id];
+        let cardStyle = 'bg-[#151823] border-[#252A3B]';
+        let statusHtml = '<span class="text-[11px] text-slate-400 soft-pulse">উত্তর দিচ্ছে...</span>';
+        let popHtml = '';
+
+        if (!isRevealed) {
+          if (ans) {
+            cardStyle = 'bg-violet-500/15 border-violet-500/60';
+            statusHtml = '<span class="text-[11px] font-bold text-violet-300">উত্তর লক করেছে ✓</span>';
+          }
+        } else {
+          if (!ans) {
+            cardStyle = 'bg-amber-500/10 border-amber-500/50';
+            statusHtml = '<span class="text-[11px] font-bold text-amber-400">সময় শেষ</span>';
+          } else if (ans.isCorrect) {
+            cardStyle = 'bg-[#102922] border-emerald-500';
+            statusHtml = `<span class="text-[11px] font-bold text-emerald-400">সঠিক উত্তর (+${toBnNum(ans.pointsEarned)})</span>`;
+            if (ans.pointsEarned > 0 && lastRenderedKey !== renderKey) {
+              popHtml = `<span class="score-pop absolute -top-4 right-2 text-xs font-extrabold text-emerald-300 bg-emerald-950/90 px-1.5 py-0.5 rounded-full border border-emerald-400">+${toBnNum(ans.pointsEarned)}</span>`;
+            }
+          } else {
+            cardStyle = 'bg-[#2D161D] border-rose-500';
+            statusHtml = '<span class="text-[11px] font-bold text-rose-400">ভুল উত্তর</span>';
+          }
+        }
+
+        return `
+          <div class="relative rounded-xl border p-2 sm:p-2.5 flex items-center gap-2 transition ${cardStyle}">
+            ${popHtml}
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#0D0F17] border border-white/15 flex items-center justify-center text-base sm:text-lg shrink-0">
+              ${p.avatar}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] sm:text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                <span class="text-[11px] font-bold text-emerald-400 shrink-0">${toBnNum(p.score)}</span>
+              </div>
+              <div class="leading-tight mt-0.5 truncate">${statusHtml}</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      if (lastRenderedKey !== renderKey) {
+        lastRenderedKey = renderKey;
+        if (room.phase === 'answering') {
+          startQuestionTimer(room);
+          scheduleBotAnswersIfHost(room);
+        } else if (room.phase === 'revealed') {
+          clearInterval(state.timerInterval);
+          if (myAnswer?.isCorrect) SoundFX.correct();
+          else SoundFX.wrong();
+          startAutoNextCountdown(room);
+        }
+      }
+    }
+
+    function startQuestionTimer(room) {
+      clearInterval(state.timerInterval);
+      clearInterval(state.autoNextInterval);
+      document.getElementById('auto-next-wrap').classList.add('hidden');
+
+      const totalSec = room.settings.timePerQuestion || 20;
+      const startedAt = room.questionStartedAt || Date.now();
+      const bar = document.getElementById('battle-timer-bar');
+      const numEl = document.getElementById('battle-timer-num');
+
+      state.timerInterval = setInterval(() => {
+        const elapsed = (Date.now() - startedAt) / 1000;
+        const remaining = Math.max(0, totalSec - elapsed);
+        const pct = Math.max(0, (remaining / totalSec) * 100);
+
+        bar.style.width = `${pct}%`;
+        bar.className = remaining <= 5
+          ? 'h-full bg-rose-500 rounded-full transition-all duration-100'
+          : 'h-full bg-emerald-500 rounded-full transition-all duration-100';
+
+        const ceilSec = Math.ceil(remaining);
+        if (numEl.textContent !== `${toBnNum(ceilSec)}s`) {
+          numEl.textContent = `${toBnNum(ceilSec)}s`;
+          if (ceilSec <= 5 && ceilSec > 0) SoundFX.tick();
+        }
+
+        if (remaining <= 0) {
+          clearInterval(state.timerInterval);
+          if (state.activeProfile && room.hostId === state.activeProfile.id && state.roomData.phase === 'answering') {
+            updateRoomFields({ phase: 'revealed', revealedAt: Date.now() });
+          }
+        }
+      }, 100);
+    }
+
+    function scheduleBotAnswersIfHost(room) {
+      state.botTimeouts.forEach((t) => clearTimeout(t));
+      state.botTimeouts = [];
+      if (!state.activeProfile || room.hostId !== state.activeProfile.id) return;
+
+      const qIdx = room.currentQuestionIndex;
+      const question = room.questions[qIdx];
+      const maxSec = room.settings.timePerQuestion || 20;
+      const players = getOrderedPlayers(room);
+
+      players.filter((p) => p.isBot).forEach((bot, idx) => {
+        const delayMs = (1.8 + Math.random() * Math.min(6, Math.max(2, maxSec - 3))) * 1000;
+        const t = setTimeout(() => {
+          if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.currentQuestionIndex !== qIdx || state.roomData.phase !== 'answering') {
+            return;
+          }
+          const isSmartCorrect = Math.random() < (idx === 0 ? 0.7 : 0.6);
+          let optIdx = question.correctIndex;
+          if (!isSmartCorrect) {
+            const wrongOpts = question.options.map((_, i) => i).filter((o) => o !== question.correctIndex);
+            optIdx = wrongOpts[Math.floor(Math.random() * wrongOpts.length)];
+          }
+          submitPlayerAnswer(bot.id, optIdx);
+        }, delayMs);
+        state.botTimeouts.push(t);
+      });
+    }
+
+    async function submitPlayerAnswer(playerId, optionIndex) {
+      const room = state.roomData;
+      if (!room || room.phase !== 'answering') return;
+
+      const qIdx = room.currentQuestionIndex;
+      const qKey = String(qIdx);
+      const qAnswers = (room.answers && room.answers[qKey]) || {};
+      if (qAnswers[playerId]) return;
+
+      const question = room.questions[qIdx];
+      const isCorrect = optionIndex === question.correctIndex;
+      const totalSec = room.settings.timePerQuestion || 20;
+      const elapsedSec = Math.max(0, (Date.now() - (room.questionStartedAt || Date.now())) / 1000);
+      const speedRatio = Math.max(0, 1 - elapsedSec / totalSec);
+      const pointsEarned = isCorrect ? 100 + Math.round(speedRatio * 50) : 0;
+
+      const ansObj = {
+        optionIndex,
+        isCorrect,
+        pointsEarned,
+        timeTaken: Number(elapsedSec.toFixed(1)),
+        answeredAt: Date.now()
+      };
+
+      const players = getOrderedPlayers(room);
+      const willCompleteAll = (Object.keys(qAnswers).length + 1) >= players.length;
+
+      // Atomic dot-notation update guarantees 3 simultaneous clicks NEVER collide
+      const patch = {
+        [`answers.${qKey}.${playerId}`]: ansObj,
+        ...(willCompleteAll ? { phase: 'revealed', revealedAt: Date.now() } : {})
+      };
+
+      if (playerId === state.activeProfile?.id) SoundFX.lock();
+      await updateRoomFields(patch);
+    }
+
+    function startAutoNextCountdown(room) {
+      clearInterval(state.autoNextInterval);
+      state.autoNextPaused = false;
+      state.autoNextElapsed = 0;
+
+      const wrap = document.getElementById('auto-next-wrap');
+      const bar = document.getElementById('auto-next-bar');
+      const label = document.getElementById('auto-next-label');
+      const pauseBtn = document.getElementById('pause-autonext-btn');
+      const isHost = state.activeProfile && room.hostId === state.activeProfile.id;
+
+      wrap.classList.remove('hidden');
+      pauseBtn.classList.toggle('hidden', !isHost);
+      pauseBtn.textContent = '⏸ থামাও';
+
+      const isLast = room.currentQuestionIndex >= room.questions.length - 1;
+      label.textContent = isLast ? 'ফলাফল তৈরি হচ্ছে...' : 'পরবর্তী প্রশ্নে যাওয়া হচ্ছে...';
+
+      const durationMs = (room.settings.autoNextSec || 2) * 1000;
+      const stepMs = 50;
+
+      state.autoNextInterval = setInterval(() => {
+        if (state.autoNextPaused) return;
+        state.autoNextElapsed += stepMs;
+        bar.style.width = `${Math.min(100, (state.autoNextElapsed / durationMs) * 100)}%`;
+
+        if (state.autoNextElapsed >= durationMs) {
+          clearInterval(state.autoNextInterval);
+          if (isHost) advanceToNextQuestion();
+        }
+      }, stepMs);
+    }
+
+    async function advanceToNextQuestion() {
+      const room = state.roomData;
+      if (!room) return;
+      const nextIdx = room.currentQuestionIndex + 1;
+      if (nextIdx >= room.questions.length) {
+        await updateRoomFields({ status: 'finished' });
+      } else {
+        await updateRoomFields({
+          currentQuestionIndex: nextIdx,
+          phase: 'answering',
+          questionStartedAt: Date.now()
+        });
+      }
+    }
+
+    // =========================================================================
+    // 9. LIVE REACTIONS & VICTORY PODIUM + PROFILE STATS UPDATE
+    // =========================================================================
+    function spawnFloatingReaction(text, senderName) {
+      const layer = document.getElementById('reaction-layer');
+      const el = document.createElement('div');
+      el.style.left = `${15 + Math.random() * 70}%`;
+      el.style.bottom = '110px';
+      el.className = 'reaction-float absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border border-violet-400/60 shadow-xl text-white text-sm font-bold flex items-center gap-1.5 whitespace-nowrap';
+      el.innerHTML = `<span class="text-xs text-violet-300">${escapeHtml(senderName)}:</span> <span>${escapeHtml(text)}</span>`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 2700);
+    }
+
+    async function sendReaction(text) {
+      SoundFX.click();
+      document.getElementById('reaction-popover').classList.add('hidden');
+      const senderName = state.activeProfile?.name || 'প্লেয়ার';
+      const reactionObj = {
+        id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        text,
+        senderName
+      };
+      if (state.roomData) await updateRoomFields({ lastReaction: reactionObj });
+      else spawnFloatingReaction(text, senderName);
+    }
+
+    async function persistMyProfileMatchStats(me, myRank) {
+      if (!me || me.isBot || !state.activeProfile || me.id !== state.activeProfile.id) return;
+      const newPoints = (state.activeProfile.totalPoints || 0) + me.score;
+      const newMatches = (state.activeProfile.matchesPlayed || 0) + 1;
+      const newWins = (state.activeProfile.wins || 0) + (myRank === 1 ? 1 : 0);
+
+      state.activeProfile.totalPoints = newPoints;
+      state.activeProfile.matchesPlayed = newMatches;
+      state.activeProfile.wins = newWins;
+
+      if (firebaseReady && currentUser) {
+        try {
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', me.id);
+          await updateDoc(ref, {
+            totalPoints: newPoints,
+            matchesPlayed: newMatches,
+            wins: newWins,
+            updatedAt: Date.now()
+          });
+        } catch (e) {}
+      }
+      renderProfilesUI();
+    }
+
+    function renderVictory(room) {
+      SoundFX.victory();
+      const sorted = computePlayerStats(room).sort((a, b) => b.score - a.score);
+      const myId = state.activeProfile?.id;
+      const myRank = sorted.findIndex((p) => p.id === myId) + 1;
+      const me = sorted.find((p) => p.id === myId);
+
+      const titleMap = {
+        1: 'অভিনন্দন তুমি জিতেছো! 🏆',
+        2: 'দারুণ খেলেছো! তুমি ২য় হয়েছো 🥈',
+        3: 'ভালো চেষ্টা! পরেরবার জিতবে 🥉'
+      };
+      document.getElementById('victory-title').textContent = titleMap[myRank] || 'ম্যাচ ফলাফল';
+      document.getElementById('victory-subtitle').textContent = room.title;
+
+      if (!state.hasUpdatedStatsForMatch && me) {
+        state.hasUpdatedStatsForMatch = true;
+        persistMyProfileMatchStats(me, myRank);
+      }
+
+      const podiumOrder = [
+        { player: sorted[1], rank: 2, label: 'RUNNER-UP', badgeBg: 'from-slate-400 to-slate-600', ribbon: 'bg-slate-200 text-slate-800', height: 'pt-6' },
+        { player: sorted[0], rank: 1, label: 'WINNER', badgeBg: 'from-blue-600 to-indigo-700', ribbon: 'bg-amber-400 text-slate-900', height: 'pt-0 -mt-3' },
+        { player: sorted[2], rank: 3, label: '3RD PLACE', badgeBg: 'from-amber-700 to-orange-800', ribbon: 'bg-orange-200 text-orange-900', height: 'pt-10' }
+      ];
+
+      document.getElementById('victory-podium').innerHTML = podiumOrder.map((slot) => {
+        const p = slot.player;
+        if (!p) return '<div></div>';
+        const acc = Math.round((p.correctCount / room.questions.length) * 100);
+        return `
+          <div class="flex flex-col items-center ${slot.height}">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 ${slot.rank === 1 ? 'border-amber-400' : 'border-white/80'} shadow-lg flex items-center justify-center text-3xl sm:text-4xl z-10 -mb-3">
+              ${p.avatar}
+            </div>
+            <div class="w-full rounded-2xl bg-gradient-to-b ${slot.badgeBg} p-3 pt-5 text-center text-white shadow-xl border-2 ${slot.rank === 1 ? 'border-amber-300' : 'border-white/40'}">
+              <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(p.name)}</div>
+              <div class="inline-block px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold tracking-wider mt-1 ${slot.ribbon}">
+                ${slot.label}
+              </div>
+              <div class="mt-2 flex items-center justify-center gap-1 text-lg sm:text-xl font-extrabold">
+                <span>⭐</span>
+                <span>${toBnNum(p.score)}</span>
+              </div>
+              <div class="text-[10px] text-white/80 mt-0.5">সঠিক: ${toBnNum(p.correctCount)}/${toBnNum(room.questions.length)} (${toBnNum(acc)}%)</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const isHost = myId === room.hostId;
+      document.getElementById('victory-rematch-btn').classList.toggle('opacity-50', !isHost);
+      document.getElementById('victory-rematch-btn').disabled = !isHost;
+    }
+
+    function openReviewModal() {
+      const room = state.roomData;
+      if (!room) return;
+      const myId = state.activeProfile?.id;
+      const body = document.getElementById('review-modal-body');
+
+      body.innerHTML = room.questions.map((q, idx) => {
+        const myAns = room.answers?.[String(idx)]?.[myId];
+        const statusBadge = !myAns
+          ? '<span class="text-xs font-bold text-amber-400">উত্তর দেওয়া হয়নি</span>'
+          : myAns.isCorrect
+          ? '<span class="text-xs font-bold text-emerald-400">✓ সঠিক</span>'
+          : '<span class="text-xs font-bold text-rose-400">✕ ভুল</span>';
+
+        return `
+          <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-violet-400">প্রশ্ন ${toBnNum(idx + 1)}</span>
+              ${statusBadge}
+            </div>
+            <div class="text-sm sm:text-base font-bold text-white mb-2.5 whitespace-pre-wrap review-math">${escapeHtml(q.question)}</div>
+            <div class="text-xs sm:text-sm text-emerald-300 font-semibold mb-2">সঠিক উত্তর: <span class="review-math">${OPTION_LABELS[q.correctIndex]}) ${escapeHtml(q.options[q.correctIndex])}</span></div>
+            ${q.explanation ? `<div class="text-xs text-slate-300 bg-[#151823] p-3 rounded-lg border border-[#252A3B] leading-relaxed whitespace-pre-wrap review-math">${escapeHtml(q.explanation)}</div>` : ''}
+          </div>`;
+      }).join('');
+
+      body.querySelectorAll('.review-math').forEach((el) => renderMath(el));
+      document.getElementById('review-modal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 10. NAVIGATION & EVENT LISTENERS
+    // =========================================================================
+    function showView(viewId) {
+      document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        const active = btn.dataset.nav === viewId;
+        btn.className = active
+          ? 'nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition bg-[#1C2030] text-white border border-[#252A3B]'
+          : 'nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
+      });
+      closeMobileSidebar();
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-overlay').classList.add('hidden');
+    }
+
+    function initEventListeners() {
+      // Navigation
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => { SoundFX.click(); showView(btn.dataset.nav); });
+      });
+      document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebar-overlay').addEventListener('click', closeMobileSidebar);
+
+      // Profile Modal Triggers
+      document.getElementById('open-profile-switcher-btn').addEventListener('click', openProfileModal);
+      document.getElementById('mobile-profile-btn').addEventListener('click', openProfileModal);
+      document.getElementById('banner-switch-profile-btn').addEventListener('click', openProfileModal);
+      document.getElementById('quick-new-profile-btn').addEventListener('click', openProfileModal);
+      document.getElementById('profiles-page-add-btn').addEventListener('click', openProfileModal);
+      document.getElementById('close-profile-modal').addEventListener('click', () => {
+        document.getElementById('profile-modal').classList.add('hidden');
+      });
+
+      // Avatar selection inside Profile Modal
+      document.getElementById('avatar-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.av-choice');
+        if (!btn) return;
+        SoundFX.click();
+        state.selectedNewAvatar = btn.dataset.av;
+        renderAvatarPicker();
+      });
+
+      // Save New Profile
+      document.getElementById('save-new-profile-btn').addEventListener('click', () => {
+        createAndSaveNewProfile(
+          document.getElementById('new-profile-name').value,
+          document.getElementById('new-profile-tag').value,
+          state.selectedNewAvatar
+        );
+      });
+
+      // Builder Mode Tabs (Manual Form vs Bulk Format Paste)
+      document.querySelectorAll('.builder-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          const tab = btn.dataset.builderTab;
+          state.builderTab = tab;
+          document.querySelectorAll('.builder-tab-btn').forEach((b) => {
+            const active = b.dataset.builderTab === tab;
+            b.className = active
+              ? 'builder-tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition bg-violet-600 text-white shadow'
+              : 'builder-tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-400 hover:text-white hover:bg-[#1C2030]';
+          });
+          document.getElementById('builder-panel-manual').classList.toggle('hidden', tab !== 'manual');
+          document.getElementById('builder-panel-bulk').classList.toggle('hidden', tab !== 'bulk');
+        });
+      });
+
+      // Manual Correct Option Pick Buttons
+      document.querySelectorAll('.correct-pick-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          setManualCorrectIdx(Number(btn.dataset.correctIdx));
+        });
+      });
+
+      document.getElementById('add-manual-q-btn').addEventListener('click', saveManualQuestion);
+      document.getElementById('cancel-edit-q-btn').addEventListener('click', clearManualQuestionForm);
+
+      // Bulk Format Sample Helper & Parser
+      document.getElementById('fill-sample-format-btn').addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('bulk-paste-input').value =
+`১. হাইড্রার বহিঃত্বকে সমগ্র অংশ জুড়ে অবস্থান করে কোনটি?
+ক) সংবেদী কোষ
+খ) নিডোব্লাস্ট কোষ
+গ) স্নায়ু কোষ
+ঘ) পেশি-আবরণী কোষ
+উত্তর: ঘ
+ব্যাখ্যা: পেশি-আবরণী কোষ হাইড্রার বহিঃত্বকের সমগ্র অংশ জুড়ে অবস্থান করে।
+
+২. নিচের কোনটি ভেক্টর রাশি?
+ক) কাজ
+খ) শক্তি
+গ) সরণ
+ঘ) দ্রুতি
+উত্তর: গ
+ব্যাখ্যা: সরণের মান ও দিক উভয়ই আছে।`;
+      });
+
+      document.getElementById('parse-bulk-btn').addEventListener('click', () => {
+        const raw = document.getElementById('bulk-paste-input').value;
+        const parsed = parseExactBulkQuestions(raw);
+        if (!parsed.length) {
+          showToast('সঠিক ফরম্যাটে কোনো প্রশ্ন পাওয়া যায়নি। নমুনা ফরম্যাট দেখে চেষ্টা করুন।', 'error');
+          return;
+        }
+        state.draftQuestions.push(...parsed);
+        document.getElementById('bulk-paste-input').value = '';
+        SoundFX.click();
+        renderDraftQuestions();
+        showToast(`${toBnNum(parsed.length)}টি প্রশ্ন হুবহু তালিকায় যুক্ত হয়েছে!`, 'success');
+      });
+
+      document.getElementById('clear-bulk-btn').addEventListener('click', () => {
+        document.getElementById('bulk-paste-input').value = '';
+      });
+
+      document.getElementById('clear-all-drafts-btn').addEventListener('click', () => {
+        showConfirmDialog('সব প্রশ্ন মুছুন', 'তালিকার সব প্রশ্ন মুছে ফেলতে চান?', () => {
+          state.draftQuestions = [];
+          clearManualQuestionForm();
+          renderDraftQuestions();
+        });
+      });
+
+      // Save Quiz & Launch 3-Player Room
+      document.getElementById('save-quiz-set-btn').addEventListener('click', saveCurrentQuizSet);
+      document.getElementById('create-room-btn').addEventListener('click', () => {
+        SoundFX.click();
+        const title = document.getElementById('quiz-title-input').value.trim() || 'কাস্টম ৩-জন লাইভ কুইজ';
+        const timePerQuestion = Number(document.getElementById('setting-time').value);
+        const autoNextSec = Number(document.getElementById('setting-autonext').value);
+        createLiveRoom(title, state.draftQuestions, { timePerQuestion, autoNextSec });
+      });
+
+      document.getElementById('go-create-new-quiz-btn').addEventListener('click', () => showView('home'));
+
+      // Join Room by Code/Link
+      document.getElementById('home-join-btn').addEventListener('click', () => {
+        SoundFX.click();
+        joinRoomByCode(document.getElementById('home-join-input').value);
+      });
+
+      // Global Delegated Clicks (Profiles, Draft Q Actions, Saved Quizzes, Quick Open Room Join)
+      document.body.addEventListener('click', async (e) => {
+        // Pick Saved Profile
+        const pickBtn = e.target.closest('.pick-profile-btn');
+        if (pickBtn) {
+          const found = state.savedProfiles.find((p) => p.id === pickBtn.dataset.pickProfile);
+          if (found) {
+            SoundFX.click();
+            selectActiveProfile(found);
+            document.getElementById('profile-modal').classList.add('hidden');
+            showToast(`"${found.name}" প্রোফাইল চালু হয়েছে!`, 'success');
+          }
+          return;
+        }
+
+        // Delete Saved Profile
+        const delProfBtn = e.target.closest('.delete-profile-btn');
+        if (delProfBtn) {
+          deleteSavedProfile(delProfBtn.dataset.deleteProfile);
+          return;
+        }
+
+        // Draft Question Edit
+        const editQBtn = e.target.closest('.edit-q-btn');
+        if (editQBtn) {
+          const idx = Number(editQBtn.dataset.editQ);
+          const q = state.draftQuestions[idx];
+          if (!q) return;
+          // Switch to manual tab
+          document.querySelector('[data-builder-tab="manual"]').click();
+          state.editingQuestionIdx = idx;
+          document.getElementById('manual-q-text').value = q.question;
+          for (let i = 0; i < 4; i++) document.getElementById(`manual-opt-${i}`).value = q.options[i] || '';
+          document.getElementById('manual-q-exp').value = q.explanation || '';
+          setManualCorrectIdx(q.correctIndex);
+          document.getElementById('manual-editor-mode-label').textContent = `প্রশ্ন #${toBnNum(idx + 1)} এডিট করা হচ্ছে`;
+          document.getElementById('add-manual-q-btn').textContent = '✓ পরিবর্তন সেভ করো';
+          document.getElementById('cancel-edit-q-btn').classList.remove('hidden');
+          return;
+        }
+
+        // Draft Question Delete
+        const delQBtn = e.target.closest('.del-q-btn');
+        if (delQBtn) {
+          const idx = Number(delQBtn.dataset.delQ);
+          state.draftQuestions.splice(idx, 1);
+          if (state.editingQuestionIdx === idx) clearManualQuestionForm();
+          renderDraftQuestions();
+          return;
+        }
+
+        // Draft Question Reorder
+        const moveQBtn = e.target.closest('.move-q-btn');
+        if (moveQBtn) {
+          const idx = Number(moveQBtn.dataset.moveQ);
+          const dir = Number(moveQBtn.dataset.dir);
+          const targetIdx = idx + dir;
+          if (targetIdx < 0 || targetIdx >= state.draftQuestions.length) return;
+          const temp = state.draftQuestions[idx];
+          state.draftQuestions[idx] = state.draftQuestions[targetIdx];
+          state.draftQuestions[targetIdx] = temp;
+          renderDraftQuestions();
+          return;
+        }
+
+        // Quick Join Open Room
+        const joinBtn = e.target.closest('.quick-join-room-btn');
+        if (joinBtn) {
+          SoundFX.click();
+          joinRoomByCode(joinBtn.dataset.joinCode);
+          return;
+        }
+
+        // Saved Quiz Actions
+        const loadQuizBtn = e.target.closest('.load-saved-quiz-btn');
+        if (loadQuizBtn) {
+          const qz = state.savedQuizzes.find((x) => x.id === loadQuizBtn.dataset.loadQuiz);
+          if (qz) {
+            document.getElementById('quiz-title-input').value = qz.title;
+            document.getElementById('setting-time').value = String(qz.timePerQuestion || 20);
+            document.getElementById('setting-autonext').value = String(qz.autoNextSec || 2);
+            state.draftQuestions = JSON.parse(JSON.stringify(qz.questions || []));
+            renderDraftQuestions();
+            showView('home');
+            showToast(`"${qz.title}" এডিটরে লোড করা হয়েছে!`, 'success');
+          }
+          return;
+        }
+
+        const launchQuizBtn = e.target.closest('.launch-saved-quiz-btn');
+        if (launchQuizBtn) {
+          const qz = state.savedQuizzes.find((x) => x.id === launchQuizBtn.dataset.launchQuiz);
+          if (qz) {
+            SoundFX.click();
+            createLiveRoom(qz.title, qz.questions, {
+              timePerQuestion: qz.timePerQuestion || 20,
+              autoNextSec: qz.autoNextSec || 2
+            });
+          }
+          return;
+        }
+
+        const delQuizBtn = e.target.closest('.delete-saved-quiz-btn');
+        if (delQuizBtn) {
+          const qid = delQuizBtn.dataset.deleteQuiz;
+          showConfirmDialog('কুইজ মুছুন', 'সেভ করা এই কুইজটি মুছে ফেলতে চান?', async () => {
+            if (firebaseReady && currentUser) {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes', qid));
+            } else {
+              state.savedQuizzes = state.savedQuizzes.filter((x) => x.id !== qid);
+              renderSavedQuizzesUI();
+            }
+            showToast('কুইজ মুছে ফেলা হয়েছে।', 'info');
+          });
+          return;
+        }
+      });
+
+      // Lobby Controls
+      document.getElementById('lobby-back-btn').addEventListener('click', () => {
+        cleanupRoomListeners();
+        showView('home');
+      });
+
+      document.getElementById('copy-code-btn').addEventListener('click', () => {
+        if (!state.roomCode) return;
+        copyTextToClipboard(state.roomCode);
+        SoundFX.click();
+        showToast(`রুম কোড "${state.roomCode}" কপি হয়েছে!`, 'success');
+      });
+
+      document.getElementById('copy-link-btn').addEventListener('click', () => {
+        if (!state.roomCode) return;
+        const link = `${window.location.href.split('?')[0]}?room=${state.roomCode}`;
+        copyTextToClipboard(link);
+        SoundFX.click();
+        showToast('ইনভাইট লিংক কপি হয়েছে! বন্ধুদের পাঠিয়ে দাও।', 'success');
+      });
+
+      document.getElementById('start-battle-btn').addEventListener('click', async () => {
+        SoundFX.click();
+        await updateRoomFields({
+          status: 'playing',
+          phase: 'answering',
+          currentQuestionIndex: 0,
+          questionStartedAt: Date.now()
+        });
+      });
+
+      document.getElementById('fill-bots-btn').addEventListener('click', async () => {
+        SoundFX.click();
+        const players = getOrderedPlayers(state.roomData);
+        const patch = {};
+        let botIdx = 0;
+        let count = players.length;
+        while (count < 3 && botIdx < BOT_PROFILES.length) {
+          const bot = { ...BOT_PROFILES[botIdx], joinedAt: Date.now() + botIdx + 10 };
+          patch[`playersMap.${bot.id}`] = bot;
+          count++;
+          botIdx++;
+        }
+        await updateRoomFields(patch);
+        showToast('ফাঁকা স্লটে বট যুক্ত হয়েছে! এখন "ব্যাটেল শুরু করো" চাপো।', 'success');
+      });
+
+      // Battle Option Click
+      document.getElementById('battle-options-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('.battle-option-btn');
+        if (!btn || btn.disabled || !state.activeProfile) return;
+        submitPlayerAnswer(state.activeProfile.id, Number(btn.dataset.optIdx));
+      });
+
+      document.getElementById('toggle-explanation-btn').addEventListener('click', () => {
+        document.getElementById('battle-explanation-body').classList.toggle('hidden');
+        document.getElementById('explanation-chevron').classList.toggle('rotate-180');
+      });
+
+      document.getElementById('pause-autonext-btn').addEventListener('click', (e) => {
+        state.autoNextPaused = !state.autoNextPaused;
+        e.target.textContent = state.autoNextPaused ? '▶ চালু করো' : '⏸ থামাও';
+      });
+
+      document.getElementById('sound-toggle-btn').addEventListener('click', (e) => {
+        SoundFX.muted = !SoundFX.muted;
+        e.target.textContent = SoundFX.muted ? '🔇' : '🔊';
+      });
+
+      document.getElementById('battle-exit-btn').addEventListener('click', () => {
+        cleanupRoomListeners();
+        showView('home');
+      });
+
+      // Reactions
+      document.getElementById('reaction-picker-btn').addEventListener('click', () => {
+        document.getElementById('reaction-popover').classList.toggle('hidden');
+      });
+      document.querySelectorAll('.react-send-btn').forEach((btn) => {
+        btn.addEventListener('click', () => sendReaction(btn.dataset.react));
+      });
+
+      // Victory Buttons
+      document.getElementById('victory-rematch-btn').addEventListener('click', async () => {
+        if (!state.activeProfile || state.roomData.hostId !== state.activeProfile.id) return;
+        SoundFX.click();
+        state.hasUpdatedStatsForMatch = false;
+        await updateRoomFields({
+          status: 'playing',
+          currentQuestionIndex: 0,
+          phase: 'answering',
+          answers: {},
+          questionStartedAt: Date.now()
+        });
+      });
+
+      document.getElementById('victory-review-btn').addEventListener('click', openReviewModal);
+      document.getElementById('close-review-modal').addEventListener('click', () => {
+        document.getElementById('review-modal').classList.add('hidden');
+      });
+      document.getElementById('victory-home-btn').addEventListener('click', () => {
+        cleanupRoomListeners();
+        showView('home');
+      });
+
+      // Custom Confirmation Modal
+      document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        confirmActionCallback = null;
+      });
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        if (confirmActionCallback) confirmActionCallback();
+        confirmActionCallback = null;
+      });
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDraftQuestions();
+      renderProfilesUI();
+      initEventListeners();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
