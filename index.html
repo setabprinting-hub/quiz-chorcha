@@ -994,17 +994,21 @@
     // =========================================================================
     // 4. FIREBASE INITIALIZATION & LIVE COLLECTIONS
     // =========================================================================
-    async function initFirebase() {
-      const dot = document.getElementById('cloud-status-dot');
-      const txt = document.getElementById('cloud-status-text');
-      try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          throw new Error('Firebase config missing');
-        }
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
+      async function initFirebase() {
+    const dot = document.getElementById('cloud-status-dot');
+    const txt = document.getElementById('cloud-status-text');
+    try {
+      const firebaseConfig = {
+        apiKey: "AIzaSyDB05u2dcl-8rkTSfQ2AWj7G_i2ezN7dKM",
+        authDomain: "quiz-chorcha.firebaseapp.com",
+        projectId: "quiz-chorcha",
+        storageBucket: "quiz-chorcha.firebasestorage.app",
+        messagingSenderId: "890149026684",
+        appId: "1:890149026684:web:fdb501f3e564ad307382f9"
+      };
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
 
         // Rule 3: Auth BEFORE any Firestore queries
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
