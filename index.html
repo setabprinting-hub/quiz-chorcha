@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- KaTeX for optional Math/Physics formulas if user writes $...$ -->
+  <!-- KaTeX for optional Math/Physics formulas if user writes $$...$$ or $...$ -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -51,12 +51,12 @@
 
     @keyframes floatUpFade {
       0% { opacity: 0; transform: translateY(20px) scale(0.75); }
-      15% { opacity: 1; transform: translateY(0px) scale(1.08); }
-      80% { opacity: 1; transform: translateY(-130px) scale(1); }
-      100% { opacity: 0; transform: translateY(-185px) scale(0.9); }
+      15% { opacity: 1; transform: translateY(0px) scale(1.06); }
+      80% { opacity: 1; transform: translateY(-135px) scale(1); }
+      100% { opacity: 0; transform: translateY(-195px) scale(0.92); }
     }
     .reaction-float {
-      animation: floatUpFade 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: floatUpFade 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes scorePop {
@@ -84,7 +84,7 @@
 </head>
 <body class="min-h-screen bg-[#0D0F17] text-slate-100 antialiased selection:bg-violet-500/30 selection:text-violet-200">
 
-  <!-- Floating Live Reactions Layer -->
+  <!-- Floating Live Reactions & Custom Chat Layer -->
   <div id="reaction-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
 
   <!-- Toast Notification Container -->
@@ -113,7 +113,7 @@
   <!-- Main App Shell -->
   <div class="flex min-h-screen">
 
-    <!-- Left Sidebar (Chorcha Inspired) -->
+    <!-- Left Sidebar -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#11141E] border-r border-[#252A3B] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
       <div>
         <!-- Brand Header -->
@@ -162,6 +162,14 @@
             </div>
             <span id="sidebar-profiles-count" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[11px] font-bold">০</span>
           </button>
+
+          <button id="sidebar-custom-chat-btn" class="w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-fuchsia-500/20 text-fuchsia-400 flex items-center justify-center text-base">💬</span>
+              <span>কাস্টম কুইক চ্যাট</span>
+            </div>
+            <span id="sidebar-custom-chat-count" class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 text-[11px] font-bold">০</span>
+          </button>
         </nav>
 
         <!-- Live Server Status Badge -->
@@ -203,7 +211,7 @@
       <!-- ========================================================= -->
       <section id="view-home" class="view-section flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
 
-        <!-- Active Profile Strip (Highlights who is currently logged in & lets 3 players switch/save easily) -->
+        <!-- Active Profile & Custom Chat Quick Strip -->
         <div class="mb-6 rounded-2xl bg-gradient-to-r from-[#151823] via-[#191D2E] to-[#151823] border border-violet-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div id="banner-profile-avatar" class="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-400/50 flex items-center justify-center text-2xl shrink-0">🧑‍🎓</div>
@@ -218,29 +226,37 @@
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="banner-custom-chat-btn" class="px-3.5 py-2.5 rounded-xl bg-fuchsia-600/20 hover:bg-fuchsia-600/35 border border-fuchsia-500/40 text-fuchsia-200 text-xs sm:text-sm font-bold transition">
+              💬 চ্যাট মেসেজ সাজাও
+            </button>
             <button id="banner-switch-profile-btn" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-violet-600/25 transition">
-              👤 প্রোফাইল তৈরি / পরিবর্তন করো
+              👤 প্রোফাইল পরিবর্তন
             </button>
           </div>
         </div>
 
-        <!-- TWO SIDE-BY-SIDE CARDS: EXACT QUESTION BUILDER (7 cols) + JOIN ROOM & OPEN ROOMS (5 cols) -->
+        <!-- TWO SIDE-BY-SIDE CARDS: CUSTOM QUESTION BUILDER (7 cols) + JOIN ROOM & PROFILES (5 cols) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
 
           <!-- LEFT CARD: EXACT CUSTOM QUESTION BUILDER (HOST) -->
           <div class="lg:col-span-7 rounded-2xl bg-[#151823] border border-[#252A3B] p-5 sm:p-6 shadow-xl flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
               <div class="flex items-center gap-2.5">
                 <span class="w-9 h-9 rounded-xl bg-violet-500/20 border border-violet-500/40 flex items-center justify-center text-lg">✍️</span>
                 <div>
                   <h2 class="text-lg font-bold text-white">নিজের প্রশ্ন দিয়ে রুম তৈরি করো (হোস্ট)</h2>
-                  <p class="text-xs text-slate-400">তুমি হুবহু যে ফরম্যাটে প্রশ্ন ও অপশন দেবে, ঠিক সেভাবেই কুইজে দেখাবে</p>
+                  <p class="text-xs text-slate-400">প্রতিটি অপশনের আলাদা ব্যাখ্যাসহ প্রশ্ন যোগ করো</p>
                 </div>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold shrink-0">
-                প্রশ্ন: <span id="draft-question-count">০</span>টি
-              </span>
+              <div class="flex items-center gap-2">
+                <button id="load-demo-quiz-btn" type="button" class="px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-300 text-xs font-bold transition">
+                  🧪 নমুনা কুইজ
+                </button>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold shrink-0">
+                  প্রশ্ন: <span id="draft-question-count">০</span>টি
+                </span>
+              </div>
             </div>
 
             <!-- Quiz Title & Battle Settings -->
@@ -250,7 +266,7 @@
                 <input
                   id="quiz-title-input"
                   type="text"
-                  placeholder="যেমন: জীববিজ্ঞান অধ্যায় ২ — লাইভ টেস্ট"
+                  placeholder="যেমন: রুই মাছ কুইজ — অধ্যায় ২"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-sm"
                 />
               </div>
@@ -286,7 +302,7 @@
               </button>
             </div>
 
-            <!-- TAB 1: MANUAL FORM BUILDER -->
+            <!-- TAB 1: MANUAL FORM BUILDER (WITH PER-OPTION EXPLANATIONS & HINT) -->
             <div id="builder-panel-manual" class="space-y-3 mb-4 p-4 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
               <div class="flex items-center justify-between">
                 <span id="manual-editor-mode-label" class="text-xs font-bold text-violet-300">নতুন প্রশ্ন যোগ করো</span>
@@ -303,45 +319,71 @@
                 ></textarea>
               </div>
 
-              <!-- 4 Exact Option Inputs + Correct Answer Selector -->
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <label class="text-xs font-semibold text-slate-300">অপশনসমূহ (কমপক্ষে ২টি) এবং সঠিক উত্তর চিহ্নিত করো *</label>
-                  <span class="text-[11px] text-emerald-400">সবুজ বাটনে ক্লিক করে সঠিক উত্তর বেছে নাও</span>
+              <!-- 4 Exact Option Inputs + Individual Option Explanation + Correct Answer Selector -->
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between flex-wrap gap-1">
+                  <label class="text-xs font-semibold text-slate-300">অপশনসমূহ ও প্রতিটি অপশনের আলাদা ব্যাখ্যা *</label>
+                  <span class="text-[11px] text-emerald-400">সবুজ বাটনে ক্লিক করে সঠিক উত্তর চিহ্নিত করো</span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <!-- Option 0 -->
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" data-correct-idx="0" class="correct-pick-btn w-9 h-10 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-bold text-sm shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">ক</button>
-                    <input id="manual-opt-0" type="text" placeholder="অপশন ক *" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                  <div class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-correct-idx="0" class="correct-pick-btn w-8 h-9 rounded-lg border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">ক</button>
+                      <input id="manual-opt-0" type="text" placeholder="অপশন ক *" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                    </div>
+                    <input id="manual-opt-exp-0" type="text" placeholder="ক-এর ব্যাখ্যা (কেন সঠিক/ভুল - ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
                   </div>
+
                   <!-- Option 1 -->
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" data-correct-idx="1" class="correct-pick-btn w-9 h-10 rounded-xl border-2 border-[#252A3B] bg-[#151823] text-slate-400 font-bold text-sm shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">খ</button>
-                    <input id="manual-opt-1" type="text" placeholder="অপশন খ *" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                  <div class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-correct-idx="1" class="correct-pick-btn w-8 h-9 rounded-lg border-2 border-[#252A3B] bg-[#0D0F17] text-slate-400 font-bold text-xs shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">খ</button>
+                      <input id="manual-opt-1" type="text" placeholder="অপশন খ *" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                    </div>
+                    <input id="manual-opt-exp-1" type="text" placeholder="খ-এর ব্যাখ্যা (কেন সঠিক/ভুল - ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
                   </div>
+
                   <!-- Option 2 -->
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" data-correct-idx="2" class="correct-pick-btn w-9 h-10 rounded-xl border-2 border-[#252A3B] bg-[#151823] text-slate-400 font-bold text-sm shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">গ</button>
-                    <input id="manual-opt-2" type="text" placeholder="অপশন গ (ঐচ্ছিক)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                  <div class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-correct-idx="2" class="correct-pick-btn w-8 h-9 rounded-lg border-2 border-[#252A3B] bg-[#0D0F17] text-slate-400 font-bold text-xs shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">গ</button>
+                      <input id="manual-opt-2" type="text" placeholder="অপশন গ (ঐচ্ছিক)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                    </div>
+                    <input id="manual-opt-exp-2" type="text" placeholder="গ-এর ব্যাখ্যা (কেন সঠিক/ভুল - ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
                   </div>
+
                   <!-- Option 3 -->
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" data-correct-idx="3" class="correct-pick-btn w-9 h-10 rounded-xl border-2 border-[#252A3B] bg-[#151823] text-slate-400 font-bold text-sm shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">ঘ</button>
-                    <input id="manual-opt-3" type="text" placeholder="অপশন ঘ (ঐচ্ছিক)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                  <div class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-correct-idx="3" class="correct-pick-btn w-8 h-9 rounded-lg border-2 border-[#252A3B] bg-[#0D0F17] text-slate-400 font-bold text-xs shrink-0 transition" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">ঘ</button>
+                      <input id="manual-opt-3" type="text" placeholder="অপশন ঘ (ঐচ্ছিক)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                    </div>
+                    <input id="manual-opt-exp-3" type="text" placeholder="ঘ-এর ব্যাখ্যা (কেন সঠিক/ভুল - ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
                   </div>
                 </div>
               </div>
 
-              <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">ব্যাখ্যা (ঐচ্ছিক — উত্তর দেখানোর পর নিচে দেখাবে)</label>
-                <input
-                  id="manual-q-exp"
-                  type="text"
-                  placeholder="সংক্ষিপ্ত ব্যাখ্যা (না দিলেও চলবে)"
-                  class="w-full px-3.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs"
-                />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">হিন্ট / ক্লু (ঐচ্ছিক — উত্তর দেওয়ার আগে দেখা যাবে)</label>
+                  <input
+                    id="manual-q-hint"
+                    type="text"
+                    placeholder="যেমন: হৃৎপিণ্ডের কপাটিকার কাজ মনে করো"
+                    class="w-full px-3.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-amber-500 outline-none text-white placeholder-slate-500 text-xs"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">সামগ্রিক ব্যাখ্যা (ঐচ্ছিক)</label>
+                  <input
+                    id="manual-q-exp"
+                    type="text"
+                    placeholder="প্রশ্নের মূল সারসংক্ষেপ ব্যাখ্যা"
+                    class="w-full px-3.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs"
+                  />
+                </div>
               </div>
 
               <button id="add-manual-q-btn" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm transition">
@@ -352,15 +394,15 @@
             <!-- TAB 2: EXACT BULK FORMAT PASTE -->
             <div id="builder-panel-bulk" class="hidden space-y-3 mb-4 p-4 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
               <div class="flex items-center justify-between flex-wrap gap-2">
-                <label class="text-xs font-bold text-violet-300">একসাথে অনেক প্রশ্ন পেস্ট করো (হুবহু ফরম্যাট থাকবে)</label>
+                <label class="text-xs font-bold text-violet-300">একসাথে অনেক প্রশ্ন পেস্ট করো (প্রতিটি অপশনের ব্যাখ্যাসহ)</label>
                 <button id="fill-sample-format-btn" type="button" class="px-2.5 py-1 rounded-lg bg-[#1C2030] hover:bg-violet-500/25 border border-[#252A3B] text-[11px] font-semibold text-violet-300 transition">
                   ✨ নমুনা ফরম্যাট বসাও
                 </button>
               </div>
               <textarea
                 id="bulk-paste-input"
-                rows="8"
-                placeholder="উদাহরণ ফরম্যাট:&#10;১. হাইড্রার বহিঃত্বকে সমগ্র অংশ জুড়ে অবস্থান করে কোনটি?&#10;ক) সংবেদী কোষ&#10;খ) নিডোব্লাস্ট কোষ&#10;গ) স্নায়ু কোষ&#10;ঘ) পেশি-আবরণী কোষ&#10;উত্তর: ঘ&#10;ব্যাখ্যা: পেশি-আবরণী কোষ সমগ্র বহিঃত্বক জুড়ে থাকে।&#10;&#10;(বাংলা ক/খ/গ/ঘ অথবা ইংরেজি A/B/C/D এবং Answer: / * চিহ্ন সব কাজ করবে)"
+                rows="9"
+                placeholder="উদাহরণ ফরম্যাট (প্রতিটি অপশনের নিচে '-' দিয়ে ব্যাখ্যা দিতে পারো):&#10;১. রুই মাছের রক্ত সংবহনতন্ত্রে হৃৎপিণ্ড থেকে রক্ত বের হয়ে সারা দেহে পৌঁছানোর রক্তপ্রবাহের দিক কেমন?&#10;ক) স্বচ্ছন্দ বা উন্মুক্ত&#10;- বদ্ধ সংবহনে নালির ভেতর অনিয়মিত প্রবাহের সুযোগ নেই।&#10;খ) দ্বিমুখী (Bidirectional)&#10;- রক্ত পেছনে বিপরীত দিকে প্রবাহিত হতে পারে না।&#10;গ) একমুখী (Unidirectional)&#10;- কপাটিকাগুলোর উপস্থিতির কারণে রক্ত একমুখীভাবে প্রবাহিত হয়।&#10;ঘ) স্পন্দনহীন শ্লথ প্রবাহ&#10;- হৃৎপিণ্ড ছন্দোবদ্ধ স্পন্দনের মাধ্যমে নির্দিষ্ট গতিতে রক্ত ঠেলে দেয়।&#10;উত্তর: গ&#10;হিন্ট: কপাটিকা রক্তকে পেছনে ফিরতে বাধা দেয়।"
                 class="w-full px-3.5 py-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs sm:text-sm font-mono leading-relaxed resize-y"
               ></textarea>
               <div class="flex flex-wrap gap-2">
@@ -379,9 +421,7 @@
                 <span class="text-xs font-bold text-slate-300">যুক্ত করা প্রশ্নগুলোর প্রিভিউ (ঠিক এইভাবেই শো করবে)</span>
                 <button id="clear-all-drafts-btn" type="button" class="hidden text-[11px] font-semibold text-rose-400 hover:text-rose-300">সব প্রশ্ন মুছো</button>
               </div>
-              <div id="draft-questions-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-                <!-- Populated dynamically -->
-              </div>
+              <div id="draft-questions-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
             </div>
 
             <!-- HOST LAUNCH & SAVE BUTTONS -->
@@ -396,7 +436,7 @@
             </div>
           </div>
 
-          <!-- RIGHT CARD: JOIN ROOM WITH CODE + 3-PLAYER GUIDE -->
+          <!-- RIGHT CARD: JOIN ROOM WITH CODE + 3-PLAYER PROFILES -->
           <div class="lg:col-span-5 flex flex-col gap-5">
 
             <!-- Join with Code Card -->
@@ -429,35 +469,33 @@
                 </h4>
                 <button id="quick-new-profile-btn" class="text-xs font-bold text-violet-400 hover:text-violet-300">+ নতুন প্রোফাইল</button>
               </div>
-              <div id="home-profiles-strip" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-                <!-- Populated dynamically -->
-              </div>
+              <div id="home-profiles-strip" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
             </div>
 
             <!-- 3-Step Multiplayer Guide -->
             <div class="rounded-2xl bg-[#151823] border border-[#252A3B] p-5 shadow-xl flex-1">
               <h4 class="text-sm font-bold text-violet-300 mb-3 flex items-center gap-2">
-                <span>💡</span> <span>৩ জন আলাদা নামে কিভাবে একসাথে খেলবে?</span>
+                <span>💡</span> <span>নতুন ফিচারসমূহ</span>
               </h4>
-              <ol class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
-                <li class="flex items-start gap-2.5">
-                  <span class="w-5 h-5 rounded-full bg-violet-500/25 text-violet-300 font-bold flex items-center justify-center shrink-0 mt-0.5">১</span>
-                  <span>প্রত্যেকে নিজের ডিভাইস বা ট্যাবে এসে নিজের নামে <strong>প্রোফাইল তৈরি ও সেভ</strong> করবে (৩ জন ৩টি আলাদা নামে)।</span>
+              <ul class="space-y-2 text-xs text-slate-300 leading-relaxed">
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400 font-bold">✓</span>
+                  <span><strong>তাৎক্ষণিক ব্যক্তিগত উত্তর:</strong> যে উত্তর দিবে তার স্ক্রিনে সাথে সাথেই সঠিক/ভুল উত্তর ও অপশনভিত্তিক ব্যাখ্যা চলে আসবে; বাকিদের স্ক্রিনে উত্তর গোপন থাকবে।</span>
                 </li>
-                <li class="flex items-start gap-2.5">
-                  <span class="w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 font-bold flex items-center justify-center shrink-0 mt-0.5">২</span>
-                  <span>একজন <strong>(হোস্ট)</strong> নিজের প্রশ্নগুলো দিয়ে <strong>"৩-জনের লাইভ রুম খোলো"</strong> চাপবে এবং রুম কোড পাবে।</span>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400 font-bold">✓</span>
+                  <span><strong>সম্মিলিত ফলাফল:</strong> সবাই উত্তর দেওয়া মাত্রই সবার ভোট ও রেজাল্ট একসাথে দেখাবে।</span>
                 </li>
-                <li class="flex items-start gap-2.5">
-                  <span class="w-5 h-5 rounded-full bg-amber-500/25 text-amber-300 font-bold flex items-center justify-center shrink-0 mt-0.5">৩</span>
-                  <span>বাকি ২ জন কোড দিয়ে অথবা নিচের <strong>চলমান ওপেন রুম</strong> থেকে ১-ক্লিকে জয়েন করলেই ৩ জন একসাথে লাইভ খেলতে পারবে!</span>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400 font-bold">✓</span>
+                  <span><strong>সময় ও প্রশ্ন বিশ্লেষণ:</strong> ম্যাচ শেষে কে কোন প্রশ্নে কত সময় নিল, মোট ও গড় সময় এবং উত্তরপত্র গ্রিডসহ ফিল্টার পাওয়া যাবে।</span>
                 </li>
-              </ol>
+              </ul>
             </div>
           </div>
         </div>
 
-        <!-- LIVE OPEN ROOMS LIST (1-CLICK JOIN) -->
+        <!-- LIVE OPEN ROOMS LIST -->
         <div class="rounded-2xl bg-[#151823] border border-[#252A3B] p-5 sm:p-6 shadow-xl">
           <div class="flex items-center justify-between gap-2 mb-4">
             <div class="flex items-center gap-2.5">
@@ -583,7 +621,7 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- VIEW 6: LIVE 3-PLAYER QUIZ BATTLE & POLL SCREEN           -->
+      <!-- VIEW 6: LIVE 3-PLAYER QUIZ BATTLE & INDIVIDUAL REVEAL     -->
       <!-- ========================================================= -->
       <section id="view-battle" class="view-section hidden flex-1 flex flex-col justify-between min-h-screen lg:min-h-0">
         <!-- Top Battle HUD -->
@@ -617,25 +655,40 @@
 
         <!-- Center Exact Question & Option Cards -->
         <div class="flex-1 px-4 sm:px-6 py-5 max-w-4xl mx-auto w-full">
-          <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
             <span id="battle-topic-badge" class="text-xs font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/25 px-2.5 py-0.5 rounded-full truncate">কুইজ</span>
             <span id="battle-answered-progress" class="text-xs font-semibold text-slate-400">০/৩ উত্তর দিয়েছে</span>
           </div>
 
-          <!-- whitespace-pre-wrap preserves user's exact line breaks and formatting -->
+          <!-- Individual Answered Waiting Banner (shown only after you click, while waiting for others) -->
+          <div id="individual-waiting-banner" class="hidden mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 flex items-center justify-between gap-2">
+            <span>✨ তোমার উত্তর ও ব্যাখ্যা নিচে দেখানো হয়েছে। বাকি প্লেয়ারদের উত্তর শেষ হলেই সম্মিলিত ফলাফল আসবে...</span>
+            <span class="font-bold text-emerald-300 shrink-0 soft-pulse">অপেক্ষমাণ</span>
+          </div>
+
+          <!-- Question Text -->
           <h2 id="battle-question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed mb-5 whitespace-pre-wrap">
             প্রশ্ন লোড হচ্ছে...
           </h2>
 
-          <!-- Exact Options Container -->
+          <!-- Exact Options Container (Shows Individual Instant Reveal + Per-Option Explanations!) -->
           <div id="battle-options-container" class="space-y-3"></div>
 
-          <!-- Expandable "ব্যাখ্যা" Accordion (shown only if explanation exists) -->
+          <!-- Optional Hint Button & Panel (Before Answering) -->
+          <div id="battle-hint-wrap" class="hidden mt-4">
+            <button id="toggle-hint-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-xs font-bold text-amber-300 transition">
+              <span>💡 হিন্ট দেখো (Hint)</span>
+              <svg id="hint-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="battle-hint-body" class="hidden mt-2 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs sm:text-sm text-amber-100 leading-relaxed whitespace-pre-wrap"></div>
+          </div>
+
+          <!-- Expandable Overall "ব্যাখ্যা" Accordion (shown once revealed for you or all) -->
           <div id="battle-explanation-wrap" class="hidden mt-4 rounded-xl bg-[#102922] border border-emerald-500/40 overflow-hidden transition">
             <button id="toggle-explanation-btn" class="w-full px-4 py-3 flex items-center justify-between text-left">
               <div class="flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✦</span>
-                <span class="text-sm font-bold text-emerald-300">ব্যাখ্যা</span>
+                <span class="text-sm font-bold text-emerald-300">সামগ্রিক ব্যাখ্যা</span>
               </div>
               <svg id="explanation-chevron" class="w-4 h-4 text-emerald-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
@@ -643,10 +696,10 @@
           </div>
         </div>
 
-        <!-- Signature Bottom Sticky 3-Player Result Strip -->
+        <!-- Bottom Sticky 3-Player Result Strip & Customized Chat -->
         <div class="sticky bottom-0 z-20 bg-[#11141E]/95 backdrop-blur-md border-t border-[#252A3B] px-3 sm:px-6 py-3">
           <div class="max-w-4xl mx-auto">
-            <!-- Auto-Advance Progress Bar -->
+            <!-- Auto-Advance Progress Bar (appears only when ALL players finish) -->
             <div id="auto-next-wrap" class="hidden mb-2.5 flex items-center justify-center gap-2">
               <div class="relative flex-1 max-w-md h-6 bg-emerald-950/80 border border-emerald-500/40 rounded-full overflow-hidden">
                 <div id="auto-next-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width: 0%"></div>
@@ -655,22 +708,31 @@
               <button id="pause-autonext-btn" class="hidden px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] transition shrink-0">
                 ⏸ থামাও
               </button>
+              <button id="skip-autonext-btn" class="hidden px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white transition shrink-0">
+                পরবর্তী →
+              </button>
             </div>
 
-            <!-- 3 Player Cards + Live Reaction Button -->
+            <!-- 3 Player Cards + Customized Chat Button -->
             <div class="flex items-stretch gap-2">
               <div id="bottom-player-cards" class="flex-1 grid grid-cols-3 gap-2"></div>
 
               <div class="relative flex items-center">
-                <button id="reaction-picker-btn" class="h-full px-3 sm:px-3.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white shadow-lg shadow-fuchsia-600/25 flex items-center justify-center transition" title="লাইভ রিঅ্যাকশন পাঠাও">
+                <button id="reaction-picker-btn" class="h-full px-3 sm:px-3.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white shadow-lg shadow-fuchsia-600/25 flex items-center justify-center transition" title="কাস্টমাইজড কুইক চ্যাট ও রিঅ্যাকশন">
                   <span class="text-lg">💬</span>
                 </button>
 
-                <div id="reaction-popover" class="hidden absolute bottom-full right-0 mb-2 p-2 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl flex items-center gap-1.5 z-30">
-                  <button data-react="দারুণ! 👏" class="react-send-btn px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-violet-500/25 text-xs font-bold text-white whitespace-nowrap transition">দারুণ! 👏</button>
-                  <button data-react="উহ্! 😅" class="react-send-btn px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-violet-500/25 text-xs font-bold text-white whitespace-nowrap transition">উহ্! 😅</button>
-                  <button data-react="কেমন? 😎" class="react-send-btn px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-violet-500/25 text-xs font-bold text-white whitespace-nowrap transition">কেমন? 😎</button>
-                  <button data-react="দেখছি :') 👀" class="react-send-btn px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-violet-500/25 text-xs font-bold text-white whitespace-nowrap transition">দেখছি :')</button>
+                <!-- Customized Pre-written Messages + Live Input Popover -->
+                <div id="reaction-popover" class="hidden absolute bottom-full right-0 mb-2 w-72 sm:w-80 p-3 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl z-30 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-fuchsia-300">💬 কুইক চ্যাট (আগে থেকে সেভ করা)</span>
+                    <button id="open-custom-chat-from-popover" type="button" class="text-[11px] font-bold text-violet-300 hover:text-white underline">+ মেসেজ যোগ/এডিট</button>
+                  </div>
+                  <div id="battle-preset-chats-list" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+                  <div class="flex items-center gap-1.5 pt-1 border-t border-[#252A3B]">
+                    <input id="battle-live-chat-input" type="text" maxlength="50" placeholder="তাৎক্ষণিক মেসেজ লেখো..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-fuchsia-500 outline-none text-xs text-white" />
+                    <button id="battle-live-chat-send" type="button" class="px-2.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold shrink-0">পাঠাও</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -679,51 +741,45 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- VIEW 7: CHORCHA-STYLE VICTORY PODIUM SCREEN               -->
+      <!-- VIEW 7: ULTIMATE RESULT SCREEN + TIME BREAKDOWN + ANALYSIS-->
       <!-- ========================================================= -->
       <section id="view-victory" class="view-section hidden flex-1 p-3 sm:p-6 max-w-4xl mx-auto w-full flex flex-col justify-center">
         <div class="victory-gradient rounded-3xl p-5 sm:p-8 shadow-2xl text-slate-900 relative overflow-hidden">
           <div class="text-center mb-6">
-            <div id="victory-subtitle" class="text-xs font-bold uppercase tracking-wider text-purple-900/80 mb-1">ম্যাচ ফলাফল</div>
+            <div id="victory-subtitle" class="text-xs font-bold uppercase tracking-wider text-purple-900/80 mb-1">আল্টিমেট ম্যাচ ফলাফল</div>
             <h2 id="victory-title" class="text-2xl sm:text-3xl font-bold text-white drop-shadow-sm">অভিনন্দন!</h2>
           </div>
 
-          <!-- 3-Player Podium -->
-          <div id="victory-podium" class="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto mb-7"></div>
+          <!-- 3-Player Podium (Now includes Total Time & Average Time on each card!) -->
+          <div id="victory-podium" class="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto mb-6"></div>
 
-          <!-- Interactive Emoji Sticker Reactions -->
-          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6">
-            <button data-react="দারুণ! 👏" class="react-send-btn flex flex-col items-center p-2 rounded-2xl bg-white/85 hover:bg-white shadow-sm border border-purple-200 transition active:scale-95">
-              <span class="text-2xl">🥳</span>
-              <span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full mt-1">দারুণ!</span>
-            </button>
-            <button data-react="উহ্! 😅" class="react-send-btn flex flex-col items-center p-2 rounded-2xl bg-white/85 hover:bg-white shadow-sm border border-purple-200 transition active:scale-95">
-              <span class="text-2xl">😅</span>
-              <span class="text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full mt-1">উহ্!</span>
-            </button>
-            <button data-react="কেমন? 😎" class="react-send-btn flex flex-col items-center p-2 rounded-2xl bg-white/85 hover:bg-white shadow-sm border border-purple-200 transition active:scale-95">
-              <span class="text-2xl">😎</span>
-              <span class="text-[11px] font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full mt-1">কেমন?</span>
-            </button>
-            <button data-react="দেখছি :') 👀" class="react-send-btn flex flex-col items-center p-2 rounded-2xl bg-white/85 hover:bg-white shadow-sm border border-purple-200 transition active:scale-95">
-              <span class="text-2xl">😏</span>
-              <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full mt-1">দেখছি :')</span>
-            </button>
+          <!-- DETAILED PER-PLAYER & PER-QUESTION TIME BREAKDOWN -->
+          <div class="max-w-2xl mx-auto mb-6 rounded-2xl bg-[#11141E]/95 text-slate-100 p-4 sm:p-5 border border-purple-300/40 shadow-xl">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <span>⏱️</span> <span>সময় ও গতি বিশ্লেষণ (মোট সময়, গড় সময় ও প্রতি প্রশ্নে সময়)</span>
+              </h3>
+            </div>
+            <div id="victory-time-breakdown" class="space-y-3"></div>
           </div>
 
-          <!-- Action Buttons -->
-          <div class="max-w-lg mx-auto space-y-2.5">
+          <!-- Interactive Preset Reactions & Custom Chat Strip -->
+          <div id="victory-quick-chats" class="flex flex-wrap items-center justify-center gap-2 mb-6"></div>
+
+          <!-- Action Buttons (Includes Question Analysis & OMR Sheet Button) -->
+          <div class="max-w-xl mx-auto space-y-2.5">
+            <button id="victory-analysis-btn" class="w-full py-3.5 px-4 rounded-xl bg-[#0D0F17] hover:bg-[#1C2030] border-2 border-violet-500 text-white font-bold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 transition">
+              <span>📊</span> <span>প্রশ্ন বিশ্লেষণ ও উত্তরপত্র (OMR গ্রিড ও ফিল্টার)</span>
+            </button>
+
             <div class="grid grid-cols-2 gap-2.5">
               <button id="victory-rematch-btn" class="py-3 px-4 rounded-xl bg-blue-100 hover:bg-blue-200 border border-blue-400 text-blue-800 font-bold text-sm flex items-center justify-center gap-1.5 transition">
                 <span>🔄</span> <span>রিম্যাচ (আবার খেলো)</span>
               </button>
-              <button id="victory-review-btn" class="py-3 px-4 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-500 text-emerald-800 font-bold text-sm flex items-center justify-center gap-1.5 transition">
-                <span>📖</span> <span>সব প্রশ্ন ও ব্যাখ্যা</span>
+              <button id="victory-home-btn" class="py-3 px-4 rounded-xl bg-white hover:bg-purple-50 border border-purple-300 text-purple-900 font-bold text-sm shadow-sm transition">
+                🏠 হোমে ফিরে যাও
               </button>
             </div>
-            <button id="victory-home-btn" class="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-purple-50 border border-purple-300 text-purple-900 font-bold text-sm shadow-sm transition">
-              হোমে ফিরে যাও
-            </button>
           </div>
         </div>
       </section>
@@ -745,20 +801,17 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5">
-        <!-- Existing Saved Profiles -->
         <div>
           <div class="text-xs font-bold text-amber-300 mb-2">সেভ করা প্রোফাইল থেকে নিজের নাম বেছে নাও:</div>
           <div id="modal-saved-profiles-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- Divider -->
         <div class="relative flex items-center">
           <div class="flex-grow border-t border-[#252A3B]"></div>
           <span class="px-3 text-xs font-semibold text-slate-400">অথবা নতুন প্রোফাইল সেভ করো</span>
           <div class="flex-grow border-t border-[#252A3B]"></div>
         </div>
 
-        <!-- Create / Edit Profile Form -->
         <div class="space-y-3 bg-[#0D0F17] border border-[#252A3B] rounded-xl p-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
@@ -785,20 +838,112 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 2: FULL Q&A REVIEW                                  -->
+  <!-- MODAL 2: CUSTOMIZED QUICK CHAT MANAGER                    -->
   <!-- ========================================================= -->
-  <div id="review-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+  <div id="custom-chat-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[88vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
-        <h3 class="text-lg font-bold text-white">সব প্রশ্ন ও ব্যাখ্যা</h3>
-        <button id="close-review-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+        <div>
+          <h3 class="text-lg font-bold text-white">💬 কাস্টমাইজড কুইক চ্যাট মেসেজ</h3>
+          <p class="text-xs text-slate-400">খেলার সময় ১-ক্লিকে পাঠানোর জন্য নিজের মেসেজ আগে থেকে সেভ রাখো</p>
+        </div>
+        <button id="close-custom-chat-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
       </div>
-      <div id="review-modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="flex gap-2">
+          <input id="new-custom-chat-input" type="text" maxlength="45" placeholder="যেমন: ভাই ক্যামনে পারলি এটা?! 😱" class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-fuchsia-500 outline-none text-sm text-white" />
+          <button id="add-custom-chat-btn" type="button" class="px-4 py-2.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-bold shrink-0 transition">
+            + যোগ করো
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-300">তোমার সেভ করা মেসেজ তালিকা:</span>
+            <button id="reset-default-chats-btn" type="button" class="text-[11px] text-slate-400 hover:text-violet-300">ডিফল্ট ফিরিয়ে আনো</button>
+          </div>
+          <div id="custom-chat-manager-list" class="space-y-2"></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 3: CUSTOM CONFIRMATION DIALOG (NO alert/confirm)    -->
+  <!-- MODAL 3: QUESTION ANALYSIS, OMR GRID SHEET & FILTERS      -->
+  <!-- ========================================================= -->
+  <div id="analysis-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-4 sm:px-6 py-4 border-b border-[#252A3B] flex items-center justify-between gap-2 bg-[#11141E]">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>📊</span> <span>প্রশ্ন বিশ্লেষণ, উত্তরপত্র গ্রিড ও ফিল্টার</span>
+          </h3>
+          <p class="text-xs text-slate-400">যেকোনো প্রশ্ন নম্বরে ক্লিক করলে নিচে বিস্তারিত উত্তর ও ব্যাখ্যায় চলে যাবে</p>
+        </div>
+        <button id="close-analysis-modal" class="p-2 rounded-xl bg-[#1C2030] text-slate-300 hover:text-white transition">✕</button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div id="analysis-modal-scroll" class="p-4 sm:p-6 overflow-y-auto space-y-5">
+
+        <!-- 1. OMR / QUESTION GRID SHEET -->
+        <div class="rounded-2xl bg-[#0D0F17] border border-[#252A3B] p-4">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <span class="text-xs sm:text-sm font-bold text-violet-300">🗂️ প্রশ্ন উত্তরপত্র গ্রিড (সব প্রশ্নের মার্ক করা অবস্থা)</span>
+            <div class="flex items-center gap-3 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> তোমার সঠিক</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> তোমার ভুল</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> উত্তরহীন</span>
+            </div>
+          </div>
+          <div id="analysis-omr-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
+        </div>
+
+        <!-- 2. RICH FILTER BAR (MY CORRECT/WRONG, MOST WRONG, & PER-PLAYER FILTERS) -->
+        <div class="rounded-2xl bg-[#0D0F17] border border-[#252A3B] p-4 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-bold text-slate-300">🔍 ফলাফল ফিল্টার করো:</span>
+            <span id="analysis-filter-count-badge" class="text-xs font-bold text-emerald-400">সব প্রশ্ন দেখানো হচ্ছে</span>
+          </div>
+
+          <!-- Primary Category Filter Pills -->
+          <div id="analysis-filter-pills" class="flex flex-wrap gap-1.5">
+            <button data-afilter="all" class="afilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white transition">সব প্রশ্ন</button>
+            <button data-afilter="my_correct" class="afilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-emerald-500 transition">✅ আমার সঠিক</button>
+            <button data-afilter="my_wrong" class="afilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-rose-500 transition">❌ আমার ভুল</button>
+            <button data-afilter="my_unanswered" class="afilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-amber-500 transition">⏳ উত্তর দেইনি</button>
+            <button data-afilter="most_wrong" class="afilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-orange-500 transition">🔥 সবচেয়ে বেশি ভুল হয়েছে</button>
+            <button data-afilter="all_correct" class="afilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-sky-500 transition">🎯 সবাই সঠিক দিয়েছে</button>
+          </div>
+
+          <!-- Player-Specific Filter (কার কোনটা ভুল হলো / কার কোনটা সঠিক হলো) -->
+          <div class="pt-2.5 border-t border-[#252A3B] flex flex-col sm:flex-row sm:items-center gap-2">
+            <span class="text-xs font-semibold text-slate-400 shrink-0">👤 নির্দিষ্ট প্লেয়ার অনুযায়ী দেখো:</span>
+            <div class="flex flex-wrap gap-2 flex-1">
+              <select id="analysis-player-select" class="px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-white outline-none">
+                <option value="all">সব প্লেয়ার</option>
+              </select>
+              <select id="analysis-player-status-select" class="px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-white outline-none">
+                <option value="any">সব উত্তর</option>
+                <option value="wrong">❌ শুধুমাত্র ভুলগুলো</option>
+                <option value="correct">✅ শুধুমাত্র সঠিকগুলো</option>
+                <option value="unanswered">⏳ উত্তর দেয়নি যেগুলো</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. DETAILED QUESTION BREAKDOWN LIST -->
+        <div id="analysis-questions-list" class="space-y-4"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: CUSTOM CONFIRMATION DIALOG                       -->
   <!-- ========================================================= -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-[#151823] border border-[#252A3B] p-6 shadow-2xl text-center">
@@ -813,7 +958,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- APPLICATION LOGIC (PURE CUSTOM QUESTIONS + 3-PLAYER SYNC) -->
+  <!-- APPLICATION LOGIC                                         -->
   <!-- ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -835,6 +980,14 @@
     const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
     const AVATARS = ['🧑‍🎓', '👩‍🎓', '🦊', '🐼', '🦁', '🤖', '🧙‍♂️', '👩‍🚀', '🐯', '🦅', '⚡', '👑'];
+    const DEFAULT_CUSTOM_CHATS = [
+      'দারুণ! 👏',
+      'উহ্! 😅',
+      'কেমন? 😎',
+      "দেখছি :') 👀",
+      'সহজ প্রশ্ন ছিল! 🔥',
+      'পরেরটায় দেখা হবে! ⚡'
+    ];
 
     function toBnNum(num) {
       return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
@@ -876,9 +1029,7 @@
           window.renderMathInElement(el, {
             delimiters: [
               { left: '$$', right: '$$', display: true },
-              { left: '$', right: '$', display: false },
-              { left: '\\(', right: '\\)', display: false },
-              { left: '\\[', right: '\\]', display: true }
+              { left: '$', right: '$', display: false }
             ],
             throwOnError: false
           });
@@ -951,7 +1102,7 @@
     };
 
     // =========================================================================
-    // 3. APPLICATION STATE (IN-MEMORY + CLOUD FIRESTORE SYNC)
+    // 3. APPLICATION STATE
     // =========================================================================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'quiz-chorcha-3x-custom';
     let db = null;
@@ -964,14 +1115,27 @@
       { id: 'bot_beta', name: 'বট প্লেয়ার ২', avatar: '🦊', tag: 'AI বট', isBot: true }
     ];
 
+    function loadSavedCustomChats() {
+      try {
+        const raw = localStorage.getItem('qc3x_custom_chats');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_CUSTOM_CHATS];
+    }
+
     const state = {
-      // Active player profile (one of the saved profiles)
       activeProfile: null,
       savedProfiles: [],
       selectedNewAvatar: AVATARS[0],
 
+      // Customized Quick Chats
+      customChats: loadSavedCustomChats(),
+
       // Custom Question Builder State
-      builderTab: 'manual', // 'manual' | 'bulk'
+      builderTab: 'manual',
       manualCorrectIdx: 0,
       editingQuestionIdx: null,
       draftQuestions: [],
@@ -988,29 +1152,34 @@
       autoNextPaused: false,
       autoNextElapsed: 0,
       botTimeouts: [],
-      hasUpdatedStatsForMatch: false
+      hasUpdatedStatsForMatch: false,
+      soundPlayedForQ: -1,
+
+      // Analysis Filter State
+      analysisFilter: 'all',
+      analysisPlayerId: 'all',
+      analysisPlayerStatus: 'any'
     };
 
     // =========================================================================
     // 4. FIREBASE INITIALIZATION & LIVE COLLECTIONS
     // =========================================================================
-      async function initFirebase() {
-    const dot = document.getElementById('cloud-status-dot');
-    const txt = document.getElementById('cloud-status-text');
-    try {
-      const firebaseConfig = {
-        apiKey: "AIzaSyDB05u2dcl-8rkTSfQ2AWj7G_i2ezN7dKM",
-        authDomain: "quiz-chorcha.firebaseapp.com",
-        projectId: "quiz-chorcha",
-        storageBucket: "quiz-chorcha.firebasestorage.app",
-        messagingSenderId: "890149026684",
-        appId: "1:890149026684:web:fdb501f3e564ad307382f9"
-      };
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      auth = getAuth(app);
+    async function initFirebase() {
+      const dot = document.getElementById('cloud-status-dot');
+      const txt = document.getElementById('cloud-status-text');
+      try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyDB05u2dcl-8rkTSfQ2AWj7G_i2ezN7dKM",
+          authDomain: "quiz-chorcha.firebaseapp.com",
+          projectId: "quiz-chorcha",
+          storageBucket: "quiz-chorcha.firebasestorage.app",
+          messagingSenderId: "890149026684",
+          appId: "1:890149026684:web:fdb501f3e564ad307382f9"
+        };
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
 
-        // Rule 3: Auth BEFORE any Firestore queries
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           currentUser = cred.user;
@@ -1031,7 +1200,6 @@
         firebaseReady = false;
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         txt.textContent = 'লোকাল সেশন মোড';
-        // Seed 3 starter local profiles so user can immediately see how 3 profiles work offline
         if (state.savedProfiles.length === 0) {
           state.savedProfiles = [
             { id: generateId('p'), name: 'প্লেয়ার ১', avatar: '🧑‍🎓', tag: 'হোস্ট', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() },
@@ -1046,7 +1214,6 @@
       }
     }
 
-    // --- A. Saved Player Profiles Subscription (Public so all 3 players can save & pick profiles) ---
     function subscribeToSavedProfiles() {
       if (!firebaseReady || !currentUser) return;
       const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'player_profiles');
@@ -1058,12 +1225,10 @@
           list.sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
           state.savedProfiles = list;
 
-          // Keep activeProfile synced with latest stats
           if (state.activeProfile) {
             const updated = list.find((p) => p.id === state.activeProfile.id);
             if (updated) state.activeProfile = updated;
           } else if (list.length === 0) {
-            // Prompt first-time user to create their profile
             openProfileModal();
           }
 
@@ -1073,7 +1238,6 @@
       );
     }
 
-    // --- B. Saved Custom Quizzes Subscription ---
     function subscribeToSavedQuizzes() {
       if (!firebaseReady || !currentUser) return;
       const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes');
@@ -1090,7 +1254,6 @@
       );
     }
 
-    // --- C. Live Open Rooms Subscription ---
     function subscribeToOpenRooms() {
       if (!firebaseReady || !currentUser) return;
       const roomsCol = collection(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms');
@@ -1102,7 +1265,6 @@
           snapshot.forEach((docSnap) => {
             const d = docSnap.data();
             const players = getOrderedPlayers(d);
-            // Filter in JS memory (Rule 2): lobby rooms created within last 3 hours with < 3 players
             if (d.status === 'lobby' && players.length < 3 && (now - (d.createdAt || 0) < 10800000)) {
               openRooms.push(d);
             }
@@ -1115,10 +1277,53 @@
     }
 
     // =========================================================================
-    // 5. PROFILE MANAGEMENT (3 SEPARATE SAVED PROFILES)
+    // 5. PROFILE MANAGEMENT & CUSTOMIZED QUICK CHATS
     // =========================================================================
+    function saveCustomChatsToStorage() {
+      try {
+        localStorage.setItem('qc3x_custom_chats', JSON.stringify(state.customChats));
+      } catch (e) {}
+      renderCustomChatsUI();
+    }
+
+    function renderCustomChatsUI() {
+      document.getElementById('sidebar-custom-chat-count').textContent = toBnNum(state.customChats.length);
+
+      // Modal Manager List
+      const managerList = document.getElementById('custom-chat-manager-list');
+      if (managerList) {
+        managerList.innerHTML = state.customChats.map((msg, idx) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+            <span class="text-xs sm:text-sm text-white font-medium">${escapeHtml(msg)}</span>
+            <button type="button" data-del-chat="${idx}" class="del-custom-chat-btn px-2 py-0.5 rounded-lg text-rose-400 hover:bg-rose-500/15 text-xs font-bold">✕</button>
+          </div>`).join('');
+      }
+
+      // Battle Popover List
+      const popoverList = document.getElementById('battle-preset-chats-list');
+      if (popoverList) {
+        popoverList.innerHTML = state.customChats.map((msg) => `
+          <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-fuchsia-500/25 border border-[#252A3B] text-xs font-bold text-white transition">
+            ${escapeHtml(msg)}
+          </button>`).join('');
+      }
+
+      // Victory Quick Chats Strip
+      const victoryChats = document.getElementById('victory-quick-chats');
+      if (victoryChats) {
+        victoryChats.innerHTML = state.customChats.slice(0, 6).map((msg) => `
+          <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn px-3 py-1.5 rounded-full bg-white/90 hover:bg-white shadow-sm border border-purple-200 text-xs font-bold text-purple-900 transition active:scale-95">
+            ${escapeHtml(msg)}
+          </button>`).join('');
+      }
+    }
+
     function selectActiveProfile(profile) {
       state.activeProfile = profile;
+      if (profile && Array.isArray(profile.customChats) && profile.customChats.length > 0) {
+        state.customChats = [...profile.customChats];
+        saveCustomChatsToStorage();
+      }
       renderProfilesUI();
     }
 
@@ -1129,7 +1334,6 @@
         return;
       }
 
-      // Check duplicate name nicely
       const exists = state.savedProfiles.find((p) => p.name.toLowerCase() === cleanName.toLowerCase());
       if (exists) {
         selectActiveProfile(exists);
@@ -1146,6 +1350,7 @@
         totalPoints: 0,
         matchesPlayed: 0,
         wins: 0,
+        customChats: [...state.customChats],
         createdAt: Date.now()
       };
 
@@ -1237,7 +1442,6 @@
 
     function renderProfilesUI() {
       const p = state.activeProfile;
-      // Sidebar & Mobile Header & Home Banner
       document.getElementById('sidebar-avatar').textContent = p ? p.avatar : '👤';
       document.getElementById('sidebar-username').textContent = p ? p.name : 'প্রোফাইল বাছো';
       document.getElementById('sidebar-total-points').textContent = toBnNum(p?.totalPoints || 0);
@@ -1249,7 +1453,6 @@
       document.getElementById('banner-profile-points').textContent = toBnNum(p?.totalPoints || 0);
       document.getElementById('sidebar-profiles-count').textContent = toBnNum(state.savedProfiles.length);
 
-      // Home Right-Side Quick Profiles Strip
       const homeStrip = document.getElementById('home-profiles-strip');
       if (!state.savedProfiles.length) {
         homeStrip.innerHTML = `<div class="text-xs text-slate-500 text-center py-4 bg-[#0D0F17] rounded-xl border border-dashed border-[#252A3B]">এখনো কোনো প্রোফাইল সেভ হয়নি। "+ নতুন প্রোফাইল" চাপো।</div>`;
@@ -1272,7 +1475,6 @@
         }).join('');
       }
 
-      // Dedicated Profiles & Leaderboard Page
       const lbEl = document.getElementById('profiles-leaderboard-list');
       if (!state.savedProfiles.length) {
         lbEl.innerHTML = `<div class="col-span-full rounded-2xl bg-[#151823] border border-[#252A3B] p-8 text-center text-sm text-slate-400">এখনো কোনো প্রোফাইল সেভ করা হয়নি। উপরে "+ নতুন প্রোফাইল সেভ করো" বাটনে ক্লিক করে ৩ জনের প্রোফাইল সেভ করুন।</div>`;
@@ -1320,21 +1522,25 @@
     }
 
     // =========================================================================
-    // 6. EXACT CUSTOM QUESTION BUILDER & BULK FORMAT PARSER (ZERO AI)
+    // 6. EXACT CUSTOM QUESTION BUILDER (WITH PER-OPTION EXPLANATIONS & HINT)
     // =========================================================================
     function setManualCorrectIdx(idx) {
       state.manualCorrectIdx = idx;
       document.querySelectorAll('.correct-pick-btn').forEach((btn) => {
         const isSel = Number(btn.dataset.correctIdx) === idx;
         btn.className = isSel
-          ? 'correct-pick-btn w-9 h-10 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-bold text-sm shrink-0 transition'
-          : 'correct-pick-btn w-9 h-10 rounded-xl border-2 border-[#252A3B] bg-[#151823] text-slate-400 hover:border-slate-500 font-bold text-sm shrink-0 transition';
+          ? 'correct-pick-btn w-8 h-9 rounded-lg border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0 transition'
+          : 'correct-pick-btn w-8 h-9 rounded-lg border-2 border-[#252A3B] bg-[#0D0F17] text-slate-400 hover:border-slate-500 font-bold text-xs shrink-0 transition';
       });
     }
 
     function clearManualQuestionForm() {
       document.getElementById('manual-q-text').value = '';
-      for (let i = 0; i < 4; i++) document.getElementById(`manual-opt-${i}`).value = '';
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`manual-opt-${i}`).value = '';
+        document.getElementById(`manual-opt-exp-${i}`).value = '';
+      }
+      document.getElementById('manual-q-hint').value = '';
       document.getElementById('manual-q-exp').value = '';
       setManualCorrectIdx(0);
       state.editingQuestionIdx = null;
@@ -1346,6 +1552,8 @@
     function saveManualQuestion() {
       const qText = document.getElementById('manual-q-text').value.trim();
       const rawOpts = [0, 1, 2, 3].map((i) => document.getElementById(`manual-opt-${i}`).value.trim());
+      const rawOptExps = [0, 1, 2, 3].map((i) => document.getElementById(`manual-opt-exp-${i}`).value.trim());
+      const hintText = document.getElementById('manual-q-hint').value.trim();
       const expText = document.getElementById('manual-q-exp').value.trim();
 
       if (!qText) {
@@ -1353,13 +1561,14 @@
         return;
       }
 
-      // Preserve exact non-empty options in order while remapping correctIndex safely
       const finalOptions = [];
+      const finalOptExps = [];
       let mappedCorrectIdx = 0;
       rawOpts.forEach((opt, i) => {
         if (opt !== '') {
           if (i === state.manualCorrectIdx) mappedCorrectIdx = finalOptions.length;
           finalOptions.push(opt);
+          finalOptExps.push(rawOptExps[i] || '');
         }
       });
 
@@ -1376,7 +1585,9 @@
       const questionObj = {
         question: qText,
         options: finalOptions,
+        optionExplanations: finalOptExps,
         correctIndex: mappedCorrectIdx,
+        hint: hintText,
         explanation: expText
       };
 
@@ -1395,14 +1606,15 @@
 
     /**
      * Exact Bulk Parser:
-     * Keeps user's exact question wording, option wording, and explanation verbatim.
-     * Supports Bengali (ক/খ/গ/ঘ, উত্তর:, ব্যাখ্যা:) and English (A/B/C/D, Answer:, Explanation:) and * marker.
+     * Supports per-option explanations via:
+     * - Next line starting with `- ` or `• ` or `>` right below an option
+     * - Inline `||` separator (e.g., `ক) অপশন || অপশনের ব্যাখ্যা`)
+     * - `উত্তর:` / `Answer:`, `হিন্ট:` / `Hint:`, `ব্যাখ্যা:` / `Explanation:`
      */
     function parseExactBulkQuestions(rawText) {
       const text = rawText.replace(/\r\n/g, '\n').trim();
       if (!text) return [];
 
-      // Try JSON array directly if user pasted valid JSON
       if (text.startsWith('[') || text.startsWith('{')) {
         try {
           const parsed = JSON.parse(text);
@@ -1413,7 +1625,11 @@
               .map((q) => ({
                 question: String(q.question).trim(),
                 options: q.options.slice(0, 4).map((o) => String(o).trim()),
+                optionExplanations: Array.isArray(q.optionExplanations)
+                  ? q.optionExplanations.slice(0, 4).map((e) => String(e || '').trim())
+                  : ['', '', '', ''],
                 correctIndex: Math.min(q.options.length - 1, Math.max(0, Number(q.correctIndex) || 0)),
+                hint: q.hint ? String(q.hint).trim() : '',
                 explanation: q.explanation ? String(q.explanation).trim() : ''
               }));
           }
@@ -1425,7 +1641,9 @@
       let current = null;
 
       const optRegex = /^\s*(\*?)\s*(?:\(?([কখগঘA-Da-d1-4])[\)\.\:]\s+)(.+)$/;
+      const optSubExpRegex = /^\s*(?:[\-–—•>]\s+|(?:অপশন\s*ব্যাখ্যা|Option\s*Exp)\s*[:\-]\s*)(.+)$/i;
       const ansRegex = /^\s*(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*[:\-–—]\s*(.+)$/i;
+      const hintRegex = /^\s*(?:হিন্ট|ক্লু|Hint|Clue)\s*[:\-–—]\s*(.+)$/i;
       const expRegex = /^\s*(?:ব্যাখ্যা|Explanation|Exp)\s*[:\-–—]\s*(.+)$/i;
       const qPrefixRegex = /^\s*(?:প্রশ্ন\s*[\d০-৯]*\s*[:\.\-]|Q\s*\d*[\.\:\-]|[\d০-৯]+[\.\)])\s*/i;
 
@@ -1443,7 +1661,9 @@
           questions.push({
             question: current.question.trim(),
             options: current.options.slice(0, 4),
+            optionExplanations: current.optionExplanations.slice(0, 4),
             correctIndex: Math.min(current.options.length - 1, Math.max(0, current.correctIndex)),
+            hint: current.hint.trim(),
             explanation: current.explanation.trim()
           });
         }
@@ -1454,6 +1674,12 @@
         const line = rawLine.trim();
         if (!line) {
           if (current && current.options.length >= 2) pushCurrent();
+          continue;
+        }
+
+        const hintMatch = line.match(hintRegex);
+        if (hintMatch && current) {
+          current.hint = hintMatch[1].trim();
           continue;
         }
 
@@ -1470,7 +1696,6 @@
           if (idx !== -1) {
             current.correctIndex = idx;
           } else {
-            // Also check if user wrote the exact text of the correct option after "উত্তর:"
             const textMatchIdx = current.options.findIndex((o) => o.toLowerCase() === val.toLowerCase());
             if (textMatchIdx !== -1) current.correctIndex = textMatchIdx;
           }
@@ -1480,17 +1705,34 @@
         const optMatch = line.match(optRegex);
         if (optMatch && current) {
           let isMarkedCorrect = optMatch[1] === '*';
-          let optContent = optMatch[3].trim();
-          if (optContent.endsWith('*')) {
+          let rawOptBody = optMatch[3].trim();
+          let inlineOptExp = '';
+
+          if (rawOptBody.includes('||')) {
+            const parts = rawOptBody.split('||');
+            rawOptBody = parts[0].trim();
+            inlineOptExp = parts.slice(1).join('||').trim();
+          }
+
+          if (rawOptBody.endsWith('*')) {
             isMarkedCorrect = true;
-            optContent = optContent.slice(0, -1).trim();
+            rawOptBody = rawOptBody.slice(0, -1).trim();
           }
           if (isMarkedCorrect) current.correctIndex = current.options.length;
-          current.options.push(optContent);
+          current.options.push(rawOptBody);
+          current.optionExplanations.push(inlineOptExp);
           continue;
         }
 
-        // Otherwise it's a new question (or continuation of question text before options start)
+        // Per-option explanation line directly underneath the most recently added option
+        const subExpMatch = line.match(optSubExpRegex);
+        if (subExpMatch && current && current.options.length > 0 && !current.explanation) {
+          const lastIdx = current.options.length - 1;
+          const prev = current.optionExplanations[lastIdx];
+          current.optionExplanations[lastIdx] = prev ? `${prev} ${subExpMatch[1].trim()}` : subExpMatch[1].trim();
+          continue;
+        }
+
         if (current && current.options.length >= 2) {
           pushCurrent();
         }
@@ -1498,7 +1740,9 @@
           current = {
             question: line.replace(qPrefixRegex, '').trim() || line,
             options: [],
+            optionExplanations: [],
             correctIndex: 0,
+            hint: '',
             explanation: ''
           };
         } else {
@@ -1520,7 +1764,7 @@
       if (!state.draftQuestions.length) {
         listEl.innerHTML = `
           <div class="rounded-xl bg-[#0D0F17] border border-dashed border-[#252A3B] p-5 text-center text-xs text-slate-400">
-            এখনো কোনো প্রশ্ন যুক্ত করা হয়নি। উপরে ফর্ম পূরণ করে অথবা ফরম্যাট পেস্ট করে প্রশ্ন যোগ করো।
+            এখনো কোনো প্রশ্ন যুক্ত করা হয়নি। উপরে ফর্ম পূরণ করে অথবা "🧪 নমুনা কুইজ" চেপে টেস্ট করো।
           </div>`;
         return;
       }
@@ -1539,16 +1783,20 @@
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            ${q.options.map((opt, oIdx) => `
-              <div class="px-2.5 py-1.5 rounded-lg text-xs border ${oIdx === q.correctIndex ? 'bg-[#102922] border-emerald-500/60 text-emerald-200 font-semibold' : 'bg-[#151823] border-[#252A3B] text-slate-300'}">
-                <span class="font-bold mr-1">${OPTION_LABELS[oIdx]})</span> ${escapeHtml(opt)} ${oIdx === q.correctIndex ? '<span class="text-emerald-400 ml-1">✓</span>' : ''}
-              </div>`).join('')}
+            ${q.options.map((opt, oIdx) => {
+              const optExp = q.optionExplanations?.[oIdx] || '';
+              return `
+                <div class="px-2.5 py-1.5 rounded-lg text-xs border ${oIdx === q.correctIndex ? 'bg-[#102922] border-emerald-500/60 text-emerald-200' : 'bg-[#151823] border-[#252A3B] text-slate-300'}">
+                  <div class="font-semibold"><span class="font-bold mr-1">${OPTION_LABELS[oIdx]})</span> ${escapeHtml(opt)} ${oIdx === q.correctIndex ? '<span class="text-emerald-400 ml-1">✓</span>' : ''}</div>
+                  ${optExp ? `<div class="text-[11px] text-slate-400 mt-0.5 leading-snug">↳ ${escapeHtml(optExp)}</div>` : ''}
+                </div>`;
+            }).join('')}
           </div>
-          ${q.explanation ? `<div class="mt-2 text-[11px] text-emerald-300/80 bg-[#102922]/50 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 whitespace-pre-wrap">ব্যাখ্যা: ${escapeHtml(q.explanation)}</div>` : ''}
+          ${q.hint ? `<div class="mt-2 text-[11px] text-amber-300/90 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">💡 হিন্ট: ${escapeHtml(q.hint)}</div>` : ''}
+          ${q.explanation ? `<div class="mt-1.5 text-[11px] text-emerald-300/80 bg-[#102922]/50 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 whitespace-pre-wrap">ব্যাখ্যা: ${escapeHtml(q.explanation)}</div>` : ''}
         </div>`).join('');
     }
 
-    // --- Saved Quiz Library ---
     async function saveCurrentQuizSet() {
       if (!ensureProfileSelected()) return;
       if (!state.draftQuestions.length) {
@@ -1617,7 +1865,7 @@
     }
 
     // =========================================================================
-    // 7. ATOMIC 3-PLAYER ROOM SYNC ENGINE (ZERO RACE CONDITIONS)
+    // 7. ATOMIC 3-PLAYER ROOM SYNC ENGINE
     // =========================================================================
     function getOrderedPlayers(room) {
       if (!room) return [];
@@ -1625,28 +1873,60 @@
       return Object.values(map).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
     }
 
-    /**
-     * Computes each player's total score and correctCount directly from room.answers.
-     * Because answers are written atomically per-player (`answers.0.prof_xyz`),
-     * concurrent answers from all 3 devices NEVER overwrite each other!
-     */
     function computePlayerStats(room) {
       const players = getOrderedPlayers(room);
+      const totalQ = room.questions?.length || 1;
+      const defaultTime = room.settings?.timePerQuestion || 20;
       const statsMap = {};
+
       players.forEach((p) => {
-        statsMap[p.id] = { ...p, score: 0, correctCount: 0 };
+        statsMap[p.id] = {
+          ...p,
+          score: 0,
+          correctCount: 0,
+          totalTimeTaken: 0,
+          avgTimeTaken: 0,
+          perQuestionTimes: [] // { qIdx, timeTaken, isCorrect, answered, optionIndex }
+        };
       });
+
       const allAnswers = room.answers || {};
-      Object.values(allAnswers).forEach((qAnsMap) => {
-        if (!qAnsMap) return;
-        Object.entries(qAnsMap).forEach(([pid, ans]) => {
-          if (statsMap[pid] && ans) {
-            statsMap[pid].score += Number(ans.pointsEarned || 0);
-            if (ans.isCorrect) statsMap[pid].correctCount += 1;
+      for (let qIdx = 0; qIdx < totalQ; qIdx++) {
+        const qAnsMap = allAnswers[String(qIdx)] || {};
+        players.forEach((p) => {
+          const ans = qAnsMap[p.id];
+          if (ans) {
+            const t = Number(ans.timeTaken || 0);
+            statsMap[p.id].score += Number(ans.pointsEarned || 0);
+            if (ans.isCorrect) statsMap[p.id].correctCount += 1;
+            statsMap[p.id].totalTimeTaken += t;
+            statsMap[p.id].perQuestionTimes.push({
+              qIdx,
+              timeTaken: t,
+              isCorrect: Boolean(ans.isCorrect),
+              answered: true,
+              optionIndex: ans.optionIndex
+            });
+          } else {
+            // Timed out / unanswered counts full question time in total time
+            statsMap[p.id].totalTimeTaken += defaultTime;
+            statsMap[p.id].perQuestionTimes.push({
+              qIdx,
+              timeTaken: defaultTime,
+              isCorrect: false,
+              answered: false,
+              optionIndex: null
+            });
           }
         });
+      }
+
+      return players.map((p) => {
+        const st = statsMap[p.id];
+        st.totalTimeTaken = Number(st.totalTimeTaken.toFixed(1));
+        st.avgTimeTaken = Number((st.totalTimeTaken / totalQ).toFixed(2));
+        return st;
       });
-      return players.map((p) => statsMap[p.id]);
     }
 
     function renderOpenRooms(rooms) {
@@ -1694,6 +1974,7 @@
       state.botTimeouts.forEach((t) => clearTimeout(t));
       state.botTimeouts = [];
       lastRenderedKey = '';
+      state.soundPlayedForQ = -1;
     }
 
     async function createLiveRoom(title, questions, settings) {
@@ -1800,7 +2081,6 @@
             isBot: false,
             joinedAt: Date.now()
           };
-          // Atomic field update prevents concurrent join overwrites
           await updateDoc(roomRef, { [`playersMap.${myId}`]: newPlayer });
         }
 
@@ -1833,7 +2113,6 @@
         const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', state.roomCode);
         await updateDoc(roomRef, dotPatch);
       } else {
-        // Apply dot-notation patch locally for offline mode
         const clone = JSON.parse(JSON.stringify(state.roomData));
         Object.entries(dotPatch).forEach(([path, val]) => {
           const keys = path.split('.');
@@ -1858,7 +2137,7 @@
     }
 
     // =========================================================================
-    // 8. ROOM ROUTER, LOBBY & BATTLE RENDERING
+    // 8. ROOM ROUTER, LOBBY & INDIVIDUAL + COLLECTIVE BATTLE RENDERING
     // =========================================================================
     let lastRenderedKey = '';
 
@@ -1942,12 +2221,14 @@
       const qAnswers = (room.answers && room.answers[String(qIdx)]) || {};
       const myId = state.activeProfile?.id;
       const myAnswer = myId ? qAnswers[myId] : null;
-      const isRevealed = room.phase === 'revealed';
+      const isCollectiveRevealed = room.phase === 'revealed';
+      // Individual immediate reveal: true for ME as soon as I answer OR when collective reveal happens!
+      const isRevealedForMe = Boolean(myAnswer) || isCollectiveRevealed;
       const renderKey = `${room.code}_${qIdx}_${room.phase}`;
       const isHost = myId === room.hostId;
 
       // Auto-reveal safety check on Host if all active players have submitted atomically
-      if (isHost && !isRevealed && Object.keys(qAnswers).length >= players.length && players.length > 0) {
+      if (isHost && !isCollectiveRevealed && Object.keys(qAnswers).length >= players.length && players.length > 0) {
         updateRoomFields({ phase: 'revealed', revealedAt: Date.now() });
         return;
       }
@@ -1956,15 +2237,22 @@
       document.getElementById('battle-topic-badge').textContent = room.title;
       document.getElementById('battle-answered-progress').textContent = `${toBnNum(Object.keys(qAnswers).length)}/${toBnNum(players.length)} উত্তর দিয়েছে`;
 
+      // Individual waiting notice (only when you answered, but others haven't finished yet)
+      const indivBanner = document.getElementById('individual-waiting-banner');
+      indivBanner.classList.toggle('hidden', !(myAnswer && !isCollectiveRevealed));
+
       const qTextEl = document.getElementById('battle-question-text');
       if (qTextEl.dataset.qIdx !== String(qIdx) || qTextEl.dataset.roomCode !== room.code) {
         qTextEl.dataset.qIdx = String(qIdx);
         qTextEl.dataset.roomCode = room.code;
         qTextEl.textContent = question.question;
         renderMath(qTextEl);
+        // Reset hint box on new question
+        document.getElementById('battle-hint-body').classList.add('hidden');
+        document.getElementById('hint-chevron').classList.remove('rotate-180');
       }
 
-      // Top Live 3-Player Scoreboard Strip (Ranked live!)
+      // Top Live 3-Player Scoreboard Strip
       const rankedPlayers = [...players].sort((a, b) => b.score - a.score);
       document.getElementById('live-scoreboard-strip').innerHTML = rankedPlayers.map((p, idx) => {
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉';
@@ -1976,13 +2264,13 @@
               <span class="text-xs">${medal}</span>
               <span class="text-sm">${p.avatar}</span>
               <span class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(p.name)}</span>
-              ${!isRevealed && locked ? '<span class="text-emerald-400 text-[11px] font-bold">✓</span>' : ''}
+              ${!isCollectiveRevealed && locked ? '<span class="text-emerald-400 text-[11px] font-bold">✓</span>' : ''}
             </div>
             <span class="text-xs font-bold text-emerald-400 shrink-0 ml-1">${toBnNum(p.score)}</span>
           </div>`;
       }).join('');
 
-      // Exact Option Cards with Live Poll Overlay on Reveal
+      // Option Cards: NotebookLM-style Immediate Per-Option Feedback + Collective Poll Overlay
       const optionsContainer = document.getElementById('battle-options-container');
       const totalVoters = Object.keys(qAnswers).length;
 
@@ -1990,61 +2278,97 @@
         const voters = players.filter((p) => qAnswers[p.id]?.optionIndex === optIdx);
         const isMyPick = myAnswer?.optionIndex === optIdx;
         const isCorrectOpt = optIdx === question.correctIndex;
+        const perOptionExp = question.optionExplanations?.[optIdx] || '';
 
         let cardClass = 'bg-[#151823] border-[#252A3B] hover:border-slate-500 text-slate-100';
         let pollBarClass = 'bg-slate-600/20';
 
-        if (!isRevealed) {
-          if (isMyPick) cardClass = 'bg-violet-500/15 border-violet-500 text-white shadow-lg shadow-violet-500/15';
-        } else {
+        if (isRevealedForMe) {
           if (isCorrectOpt) {
-            cardClass = 'bg-[#102922] border-emerald-500 text-emerald-100';
+            cardClass = 'bg-[#102922] border-emerald-500 text-emerald-100 shadow-lg shadow-emerald-950/30';
             pollBarClass = 'bg-emerald-500/25';
-          } else if (isMyPick || voters.length > 0) {
-            cardClass = 'bg-[#2D161D] border-rose-500 text-rose-100';
+          } else if (isMyPick) {
+            cardClass = 'bg-[#2D161D] border-rose-500 text-rose-100 shadow-lg shadow-rose-950/30';
             pollBarClass = 'bg-rose-500/25';
+          } else if (isCollectiveRevealed && voters.length > 0) {
+            cardClass = 'bg-[#231922] border-rose-500/60 text-slate-200';
+            pollBarClass = 'bg-rose-500/20';
           } else {
-            cardClass = 'bg-[#151823]/60 border-[#252A3B]/60 text-slate-400';
+            cardClass = 'bg-[#151823]/85 border-[#252A3B] text-slate-300';
           }
         }
 
-        const pct = isRevealed && totalVoters > 0 ? Math.round((voters.length / players.length) * 100) : 0;
-        const voterBadges = isRevealed && voters.length > 0
+        // Collective voter percentage & avatars (only shown once ALL players finish!)
+        const pct = isCollectiveRevealed && totalVoters > 0 ? Math.round((voters.length / players.length) * 100) : 0;
+        const voterBadges = isCollectiveRevealed && voters.length > 0
           ? `<div class="flex items-center gap-1.5 ml-2 shrink-0">
               <span class="text-[11px] font-bold text-slate-300">${toBnNum(pct)}%</span>
               <div class="flex items-center -space-x-1.5">
-                ${voters.map((v) => `<span title="${escapeHtml(v.name)}" class="w-6 h-6 rounded-full bg-[#0D0F17] border border-white/30 flex items-center justify-center text-xs shadow">${v.avatar}</span>`).join('')}
+                ${voters.map((v) => `<span title="${escapeHtml(v.name)} (${toBnNum(qAnswers[v.id]?.timeTaken || 0)}s)" class="w-6 h-6 rounded-full bg-[#0D0F17] border border-white/30 flex items-center justify-center text-xs shadow">${v.avatar}</span>`).join('')}
               </div>
             </div>`
           : '';
 
+        // NotebookLM-style Status Tag & Per-Option Explanation block (shown immediately for ME when I click!)
+        let feedbackBlockHtml = '';
+        if (isRevealedForMe) {
+          let statusLine = '';
+          if (isCorrectOpt) {
+            statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1.5"><span>✓</span><span>সঠিক উত্তর (Right answer)${isMyPick ? ' • তোমার নির্বাচন' : ''}</span></div>`;
+          } else if (isMyPick) {
+            statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1.5"><span>✕</span><span>সঠিক নয় (Not quite) • তোমার নির্বাচন</span></div>`;
+          }
+
+          const expLine = perOptionExp
+            ? `<div class="text-xs sm:text-[13px] ${isCorrectOpt ? 'text-emerald-100/90' : isMyPick ? 'text-rose-100/90' : 'text-slate-400'} mt-1.5 leading-relaxed whitespace-pre-wrap option-math-text">${escapeHtml(perOptionExp)}</div>`
+            : '';
+
+          if (statusLine || expLine) {
+            feedbackBlockHtml = `<div class="pl-10 pr-2">${statusLine}${expLine}</div>`;
+          }
+        }
+
         return `
           <button
             data-opt-idx="${optIdx}"
-            ${myAnswer || isRevealed ? 'disabled' : ''}
-            class="battle-option-btn relative w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 transition overflow-hidden flex items-center justify-between gap-3 ${cardClass}"
+            ${isRevealedForMe ? 'disabled' : ''}
+            class="battle-option-btn relative w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 transition overflow-hidden flex flex-col justify-center ${cardClass}"
           >
-            ${isRevealed ? `<div class="absolute inset-y-0 left-0 ${pollBarClass} transition-all duration-500" style="width: ${pct}%"></div>` : ''}
-            <div class="relative z-10 flex items-center gap-3 min-w-0">
-              <span class="w-7 h-7 rounded-lg bg-[#0D0F17]/70 border border-white/10 flex items-center justify-center text-xs font-bold shrink-0">
-                ${OPTION_LABELS[optIdx]}
-              </span>
-              <span class="text-sm sm:text-base font-medium leading-snug whitespace-pre-wrap option-math-text">${escapeHtml(opt)}</span>
+            ${isCollectiveRevealed ? `<div class="absolute inset-y-0 left-0 ${pollBarClass} transition-all duration-500" style="width: ${pct}%"></div>` : ''}
+            <div class="relative z-10 w-full flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-[#0D0F17]/75 border border-white/10 flex items-center justify-center text-xs font-bold shrink-0">
+                  ${OPTION_LABELS[optIdx]}
+                </span>
+                <span class="text-sm sm:text-base font-semibold leading-snug whitespace-pre-wrap option-math-text">${escapeHtml(opt)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${voterBadges}
+              </div>
             </div>
-            <div class="relative z-10 flex items-center gap-2 shrink-0">
-              ${isRevealed && isCorrectOpt ? '<span class="text-emerald-400 font-bold text-sm">✓</span>' : ''}
-              ${isRevealed && !isCorrectOpt && isMyPick ? '<span class="text-rose-400 font-bold text-sm">✕</span>' : ''}
-              ${voterBadges}
+            <div class="relative z-10 w-full">
+              ${feedbackBlockHtml}
             </div>
           </button>`;
       }).join('');
 
       optionsContainer.querySelectorAll('.option-math-text').forEach((el) => renderMath(el));
 
-      // Optional Explanation Accordion
+      // Optional Hint Box (visible before you answer if question has a hint)
+      const hintWrap = document.getElementById('battle-hint-wrap');
+      const hintBody = document.getElementById('battle-hint-body');
+      if (!isRevealedForMe && question.hint) {
+        hintWrap.classList.remove('hidden');
+        hintBody.textContent = question.hint;
+        renderMath(hintBody);
+      } else {
+        hintWrap.classList.add('hidden');
+      }
+
+      // Overall Explanation Accordion (shown immediately for ME when I answer, if overall explanation exists)
       const expWrap = document.getElementById('battle-explanation-wrap');
       const expBody = document.getElementById('battle-explanation-body');
-      if (isRevealed && question.explanation) {
+      if (isRevealedForMe && question.explanation) {
         expWrap.classList.remove('hidden');
         expBody.textContent = question.explanation;
         renderMath(expBody);
@@ -2052,14 +2376,18 @@
         expWrap.classList.add('hidden');
       }
 
-      // Bottom 3-Player Result Strip (Shows exactly who got সঠিক উত্তর vs ভুল উত্তর!)
+      // Bottom 3-Player Result Strip
       document.getElementById('bottom-player-cards').innerHTML = players.map((p) => {
         const ans = qAnswers[p.id];
+        const isMe = p.id === myId;
         let cardStyle = 'bg-[#151823] border-[#252A3B]';
         let statusHtml = '<span class="text-[11px] text-slate-400 soft-pulse">উত্তর দিচ্ছে...</span>';
         let popHtml = '';
 
-        if (!isRevealed) {
+        // Reveal individual card if collective reveal happened OR if this card is ME and I already answered!
+        const showThisPlayersResult = isCollectiveRevealed || (isMe && Boolean(ans));
+
+        if (!showThisPlayersResult) {
           if (ans) {
             cardStyle = 'bg-violet-500/15 border-violet-500/60';
             statusHtml = '<span class="text-[11px] font-bold text-violet-300">উত্তর লক করেছে ✓</span>';
@@ -2070,13 +2398,13 @@
             statusHtml = '<span class="text-[11px] font-bold text-amber-400">সময় শেষ</span>';
           } else if (ans.isCorrect) {
             cardStyle = 'bg-[#102922] border-emerald-500';
-            statusHtml = `<span class="text-[11px] font-bold text-emerald-400">সঠিক উত্তর (+${toBnNum(ans.pointsEarned)})</span>`;
-            if (ans.pointsEarned > 0 && lastRenderedKey !== renderKey) {
+            statusHtml = `<span class="text-[11px] font-bold text-emerald-400">সঠিক (+${toBnNum(ans.pointsEarned)}) • ${toBnNum(ans.timeTaken)}s</span>`;
+            if (isMe && ans.pointsEarned > 0 && state.soundPlayedForQ !== qIdx) {
               popHtml = `<span class="score-pop absolute -top-4 right-2 text-xs font-extrabold text-emerald-300 bg-emerald-950/90 px-1.5 py-0.5 rounded-full border border-emerald-400">+${toBnNum(ans.pointsEarned)}</span>`;
             }
           } else {
             cardStyle = 'bg-[#2D161D] border-rose-500';
-            statusHtml = '<span class="text-[11px] font-bold text-rose-400">ভুল উত্তর</span>';
+            statusHtml = `<span class="text-[11px] font-bold text-rose-400">ভুল উত্তর • ${toBnNum(ans.timeTaken)}s</span>`;
           }
         }
 
@@ -2096,6 +2424,13 @@
           </div>`;
       }).join('');
 
+      // Play feedback sound once as soon as user sees their own result (either on click or on timeout reveal)
+      if (isRevealedForMe && state.soundPlayedForQ !== qIdx) {
+        state.soundPlayedForQ = qIdx;
+        if (myAnswer?.isCorrect) SoundFX.correct();
+        else SoundFX.wrong();
+      }
+
       if (lastRenderedKey !== renderKey) {
         lastRenderedKey = renderKey;
         if (room.phase === 'answering') {
@@ -2103,8 +2438,6 @@
           scheduleBotAnswersIfHost(room);
         } else if (room.phase === 'revealed') {
           clearInterval(state.timerInterval);
-          if (myAnswer?.isCorrect) SoundFX.correct();
-          else SoundFX.wrong();
           startAutoNextCountdown(room);
         }
       }
@@ -2156,7 +2489,7 @@
       const players = getOrderedPlayers(room);
 
       players.filter((p) => p.isBot).forEach((bot, idx) => {
-        const delayMs = (1.8 + Math.random() * Math.min(6, Math.max(2, maxSec - 3))) * 1000;
+        const delayMs = (2.2 + Math.random() * Math.min(6.5, Math.max(2.5, maxSec - 3))) * 1000;
         const t = setTimeout(() => {
           if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.currentQuestionIndex !== qIdx || state.roomData.phase !== 'answering') {
             return;
@@ -2185,7 +2518,7 @@
       const question = room.questions[qIdx];
       const isCorrect = optionIndex === question.correctIndex;
       const totalSec = room.settings.timePerQuestion || 20;
-      const elapsedSec = Math.max(0, (Date.now() - (room.questionStartedAt || Date.now())) / 1000);
+      const elapsedSec = Math.max(0.1, (Date.now() - (room.questionStartedAt || Date.now())) / 1000);
       const speedRatio = Math.max(0, 1 - elapsedSec / totalSec);
       const pointsEarned = isCorrect ? 100 + Math.round(speedRatio * 50) : 0;
 
@@ -2193,20 +2526,18 @@
         optionIndex,
         isCorrect,
         pointsEarned,
-        timeTaken: Number(elapsedSec.toFixed(1)),
+        timeTaken: Number(Math.min(totalSec, elapsedSec).toFixed(1)),
         answeredAt: Date.now()
       };
 
       const players = getOrderedPlayers(room);
       const willCompleteAll = (Object.keys(qAnswers).length + 1) >= players.length;
 
-      // Atomic dot-notation update guarantees 3 simultaneous clicks NEVER collide
       const patch = {
         [`answers.${qKey}.${playerId}`]: ansObj,
         ...(willCompleteAll ? { phase: 'revealed', revealedAt: Date.now() } : {})
       };
 
-      if (playerId === state.activeProfile?.id) SoundFX.lock();
       await updateRoomFields(patch);
     }
 
@@ -2219,14 +2550,16 @@
       const bar = document.getElementById('auto-next-bar');
       const label = document.getElementById('auto-next-label');
       const pauseBtn = document.getElementById('pause-autonext-btn');
+      const skipBtn = document.getElementById('skip-autonext-btn');
       const isHost = state.activeProfile && room.hostId === state.activeProfile.id;
 
       wrap.classList.remove('hidden');
       pauseBtn.classList.toggle('hidden', !isHost);
+      skipBtn.classList.toggle('hidden', !isHost);
       pauseBtn.textContent = '⏸ থামাও';
 
       const isLast = room.currentQuestionIndex >= room.questions.length - 1;
-      label.textContent = isLast ? 'ফলাফল তৈরি হচ্ছে...' : 'পরবর্তী প্রশ্নে যাওয়া হচ্ছে...';
+      label.textContent = isLast ? 'আল্টিমেট রেজাল্ট তৈরি হচ্ছে...' : 'পরবর্তী প্রশ্নে যাওয়া হচ্ছে...';
 
       const durationMs = (room.settings.autoNextSec || 2) * 1000;
       const stepMs = 50;
@@ -2244,6 +2577,7 @@
     }
 
     async function advanceToNextQuestion() {
+      clearInterval(state.autoNextInterval);
       const room = state.roomData;
       if (!room) return;
       const nextIdx = room.currentQuestionIndex + 1;
@@ -2259,30 +2593,32 @@
     }
 
     // =========================================================================
-    // 9. LIVE REACTIONS & VICTORY PODIUM + PROFILE STATS UPDATE
+    // 9. LIVE REACTIONS & ULTIMATE VICTORY PODIUM + TIME STATS
     // =========================================================================
     function spawnFloatingReaction(text, senderName) {
       const layer = document.getElementById('reaction-layer');
       const el = document.createElement('div');
-      el.style.left = `${15 + Math.random() * 70}%`;
-      el.style.bottom = '110px';
-      el.className = 'reaction-float absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border border-violet-400/60 shadow-xl text-white text-sm font-bold flex items-center gap-1.5 whitespace-nowrap';
-      el.innerHTML = `<span class="text-xs text-violet-300">${escapeHtml(senderName)}:</span> <span>${escapeHtml(text)}</span>`;
+      el.style.left = `${12 + Math.random() * 72}%`;
+      el.style.bottom = '115px';
+      el.className = 'reaction-float absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border border-fuchsia-400/70 shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw]';
+      el.innerHTML = `<span class="text-xs text-fuchsia-300 shrink-0">${escapeHtml(senderName)}:</span> <span class="truncate">${escapeHtml(text)}</span>`;
       layer.appendChild(el);
-      setTimeout(() => el.remove(), 2700);
+      setTimeout(() => el.remove(), 3100);
     }
 
     async function sendReaction(text) {
+      const clean = text.trim();
+      if (!clean) return;
       SoundFX.click();
       document.getElementById('reaction-popover').classList.add('hidden');
       const senderName = state.activeProfile?.name || 'প্লেয়ার';
       const reactionObj = {
         id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        text,
+        text: clean,
         senderName
       };
       if (state.roomData) await updateRoomFields({ lastReaction: reactionObj });
-      else spawnFloatingReaction(text, senderName);
+      else spawnFloatingReaction(clean, senderName);
     }
 
     async function persistMyProfileMatchStats(me, myRank) {
@@ -2311,7 +2647,10 @@
 
     function renderVictory(room) {
       SoundFX.victory();
-      const sorted = computePlayerStats(room).sort((a, b) => b.score - a.score);
+      const sorted = computePlayerStats(room).sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.totalTimeTaken - b.totalTimeTaken; // Tie-breaker: faster total time wins!
+      });
       const myId = state.activeProfile?.id;
       const myRank = sorted.findIndex((p) => p.id === myId) + 1;
       const me = sorted.find((p) => p.id === myId);
@@ -2321,7 +2660,7 @@
         2: 'দারুণ খেলেছো! তুমি ২য় হয়েছো 🥈',
         3: 'ভালো চেষ্টা! পরেরবার জিতবে 🥉'
       };
-      document.getElementById('victory-title').textContent = titleMap[myRank] || 'ম্যাচ ফলাফল';
+      document.getElementById('victory-title').textContent = titleMap[myRank] || 'আল্টিমেট ম্যাচ ফলাফল';
       document.getElementById('victory-subtitle').textContent = room.title;
 
       if (!state.hasUpdatedStatsForMatch && me) {
@@ -2329,10 +2668,11 @@
         persistMyProfileMatchStats(me, myRank);
       }
 
+      // 1. Podium Cards (With Total Time & Average Time directly under score!)
       const podiumOrder = [
-        { player: sorted[1], rank: 2, label: 'RUNNER-UP', badgeBg: 'from-slate-400 to-slate-600', ribbon: 'bg-slate-200 text-slate-800', height: 'pt-6' },
-        { player: sorted[0], rank: 1, label: 'WINNER', badgeBg: 'from-blue-600 to-indigo-700', ribbon: 'bg-amber-400 text-slate-900', height: 'pt-0 -mt-3' },
-        { player: sorted[2], rank: 3, label: '3RD PLACE', badgeBg: 'from-amber-700 to-orange-800', ribbon: 'bg-orange-200 text-orange-900', height: 'pt-10' }
+        { player: sorted[1], rank: 2, label: 'RUNNER-UP', badgeBg: 'from-slate-500 to-slate-700', ribbon: 'bg-slate-200 text-slate-900', height: 'pt-6' },
+        { player: sorted[0], rank: 1, label: 'WINNER', badgeBg: 'from-blue-600 to-indigo-800', ribbon: 'bg-amber-400 text-slate-900', height: 'pt-0 -mt-3' },
+        { player: sorted[2], rank: 3, label: '3RD PLACE', badgeBg: 'from-amber-700 to-orange-900', ribbon: 'bg-orange-200 text-orange-900', height: 'pt-10' }
       ];
 
       document.getElementById('victory-podium').innerHTML = podiumOrder.map((slot) => {
@@ -2353,7 +2693,52 @@
                 <span>⭐</span>
                 <span>${toBnNum(p.score)}</span>
               </div>
-              <div class="text-[10px] text-white/80 mt-0.5">সঠিক: ${toBnNum(p.correctCount)}/${toBnNum(room.questions.length)} (${toBnNum(acc)}%)</div>
+              <div class="text-[10px] text-white/90 mt-0.5">সঠিক: ${toBnNum(p.correctCount)}/${toBnNum(room.questions.length)} (${toBnNum(acc)}%)</div>
+              <div class="mt-2 pt-1.5 border-t border-white/20 text-[10px] sm:text-[11px] text-amber-200 font-semibold space-y-0.5">
+                <div>⏱️ মোট: ${toBnNum(p.totalTimeTaken)}s</div>
+                <div>⚡ গড়: ${toBnNum(p.avgTimeTaken)}s</div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // 2. Detailed Per-Player Time & Per-Question Time Breakdown Section
+      document.getElementById('victory-time-breakdown').innerHTML = sorted.map((p, idx) => {
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉';
+        const qChips = p.perQuestionTimes.map((qt) => {
+          const chipStyle = !qt.answered
+            ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+            : qt.isCorrect
+            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+            : 'bg-rose-500/15 border-rose-500/40 text-rose-300';
+          const mark = !qt.answered ? '⏳' : qt.isCorrect ? '✓' : '✕';
+          return `
+            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold ${chipStyle}">
+              <span>প্রশ্ন ${toBnNum(qt.qIdx + 1)}:</span>
+              <span class="font-bold">${toBnNum(qt.timeTaken)}s</span>
+              <span>${mark}</span>
+            </span>`;
+        }).join('');
+
+        return `
+          <div class="rounded-xl bg-[#151823] border border-[#252A3B] p-3.5">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-sm">${medal}</span>
+                <span class="text-lg">${p.avatar}</span>
+                <span class="text-sm font-bold text-white">${escapeHtml(p.name)}</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span class="px-2.5 py-1 rounded-lg bg-violet-500/20 text-violet-300 border border-violet-500/30">
+                  ⏱️ মোট সময়: ${toBnNum(p.totalTimeTaken)}s
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  ⚡ গড় সময়: ${toBnNum(p.avgTimeTaken)}s
+                </span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${qChips}
             </div>
           </div>`;
       }).join('');
@@ -2363,38 +2748,239 @@
       document.getElementById('victory-rematch-btn').disabled = !isHost;
     }
 
-    function openReviewModal() {
+    // =========================================================================
+    // 10. POST-QUIZ QUESTION ANALYSIS, OMR GRID SHEET & ADVANCED FILTERS
+    // =========================================================================
+    function openAnalysisModal() {
       const room = state.roomData;
       if (!room) return;
-      const myId = state.activeProfile?.id;
-      const body = document.getElementById('review-modal-body');
 
-      body.innerHTML = room.questions.map((q, idx) => {
-        const myAns = room.answers?.[String(idx)]?.[myId];
-        const statusBadge = !myAns
-          ? '<span class="text-xs font-bold text-amber-400">উত্তর দেওয়া হয়নি</span>'
-          : myAns.isCorrect
-          ? '<span class="text-xs font-bold text-emerald-400">✓ সঠিক</span>'
-          : '<span class="text-xs font-bold text-rose-400">✕ ভুল</span>';
+      state.analysisFilter = 'all';
+      state.analysisPlayerId = 'all';
+      state.analysisPlayerStatus = 'any';
+
+      // Populate player dropdown in filter bar
+      const players = getOrderedPlayers(room);
+      const pSelect = document.getElementById('analysis-player-select');
+      pSelect.innerHTML = `<option value="all">সব প্লেয়ার</option>` + players.map((p) =>
+        `<option value="${escapeHtml(p.id)}">${p.avatar} ${escapeHtml(p.name)}</option>`
+      ).join('');
+      document.getElementById('analysis-player-status-select').value = 'any';
+
+      renderAnalysisView();
+      document.getElementById('analysis-modal').classList.remove('hidden');
+    }
+
+    function renderAnalysisView() {
+      const room = state.roomData;
+      if (!room) return;
+
+      const players = getOrderedPlayers(room);
+      const myId = state.activeProfile?.id;
+      const totalPlayers = players.length;
+
+      // Update active style on primary filter pills
+      document.querySelectorAll('.afilter-btn').forEach((btn) => {
+        const active = btn.dataset.afilter === state.analysisFilter;
+        btn.className = active
+          ? 'afilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white shadow transition'
+          : 'afilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-violet-400 transition';
+      });
+
+      // Build enriched question analysis items
+      const analyzed = room.questions.map((q, qIdx) => {
+        const qAnsMap = room.answers?.[String(qIdx)] || {};
+        const myAns = myId ? qAnsMap[myId] : null;
+        let wrongCount = 0;
+        let correctCount = 0;
+        players.forEach((p) => {
+          const a = qAnsMap[p.id];
+          if (a && a.isCorrect) correctCount++;
+          else wrongCount++;
+        });
+        return {
+          q,
+          qIdx,
+          qAnsMap,
+          myAns,
+          wrongCount,
+          correctCount
+        };
+      });
+
+      // 1. Render OMR / Question Navigator Grid Sheet (ALL questions marked clearly)
+      const omrGrid = document.getElementById('analysis-omr-grid');
+      omrGrid.innerHTML = analyzed.map((item) => {
+        const { q, qIdx, qAnsMap, myAns, wrongCount } = item;
+        let boxBorder = 'border-amber-500/60 bg-amber-500/10 text-amber-200';
+        let myStatusIcon = '⏳';
+        if (myAns) {
+          if (myAns.isCorrect) {
+            boxBorder = 'border-emerald-500/70 bg-[#102922] text-emerald-200';
+            myStatusIcon = '✓';
+          } else {
+            boxBorder = 'border-rose-500/70 bg-[#2D161D] text-rose-200';
+            myStatusIcon = '✕';
+          }
+        }
+
+        // Player mini dots for each question
+        const playerDots = players.map((p) => {
+          const a = qAnsMap[p.id];
+          const dotColor = !a ? 'bg-amber-400' : a.isCorrect ? 'bg-emerald-400' : 'bg-rose-500';
+          return `<span title="${escapeHtml(p.name)}: ${!a ? 'উত্তর দেয়নি' : a.isCorrect ? 'সঠিক' : 'ভুল'}" class="w-2 h-2 rounded-full ${dotColor}"></span>`;
+        }).join('');
+
+        const shortTitle = q.question.replace(/\s+/g, ' ').slice(0, 18) + (q.question.length > 18 ? '…' : '');
+        const isHardest = wrongCount >= Math.max(2, totalPlayers);
 
         return `
-          <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-4">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-bold text-violet-400">প্রশ্ন ${toBnNum(idx + 1)}</span>
-              ${statusBadge}
+          <button type="button" data-jump-q="${qIdx}" class="omr-jump-btn p-2 rounded-xl border ${boxBorder} hover:scale-[1.03] transition text-left flex flex-col justify-between gap-1">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-extrabold">#${toBnNum(qIdx + 1)}</span>
+              <span class="text-xs font-bold">${myStatusIcon}</span>
             </div>
-            <div class="text-sm sm:text-base font-bold text-white mb-2.5 whitespace-pre-wrap review-math">${escapeHtml(q.question)}</div>
-            <div class="text-xs sm:text-sm text-emerald-300 font-semibold mb-2">সঠিক উত্তর: <span class="review-math">${OPTION_LABELS[q.correctIndex]}) ${escapeHtml(q.options[q.correctIndex])}</span></div>
-            ${q.explanation ? `<div class="text-xs text-slate-300 bg-[#151823] p-3 rounded-lg border border-[#252A3B] leading-relaxed whitespace-pre-wrap review-math">${escapeHtml(q.explanation)}</div>` : ''}
+            <div class="text-[10px] opacity-80 truncate w-full">${escapeHtml(shortTitle)}</div>
+            <div class="flex items-center justify-between w-full pt-0.5">
+              <div class="flex items-center gap-1">${playerDots}</div>
+              ${isHardest ? '<span class="text-[9px] font-bold text-orange-300">🔥</span>' : ''}
+            </div>
+          </button>`;
+      }).join('');
+
+      // 2. Apply Filters
+      let filtered = [...analyzed];
+
+      if (state.analysisFilter === 'my_correct') {
+        filtered = filtered.filter((x) => x.myAns && x.myAns.isCorrect);
+      } else if (state.analysisFilter === 'my_wrong') {
+        filtered = filtered.filter((x) => x.myAns && !x.myAns.isCorrect);
+      } else if (state.analysisFilter === 'my_unanswered') {
+        filtered = filtered.filter((x) => !x.myAns);
+      } else if (state.analysisFilter === 'most_wrong') {
+        filtered = filtered
+          .filter((x) => x.wrongCount > 0)
+          .sort((a, b) => b.wrongCount - a.wrongCount);
+      } else if (state.analysisFilter === 'all_correct') {
+        filtered = filtered.filter((x) => x.correctCount === totalPlayers);
+      }
+
+      // Apply Player-Specific Filter
+      if (state.analysisPlayerId !== 'all') {
+        const pid = state.analysisPlayerId;
+        const pStatus = state.analysisPlayerStatus;
+        filtered = filtered.filter((x) => {
+          const pAns = x.qAnsMap[pid];
+          if (pStatus === 'wrong') return pAns && !pAns.isCorrect;
+          if (pStatus === 'correct') return pAns && pAns.isCorrect;
+          if (pStatus === 'unanswered') return !pAns;
+          return true;
+        });
+      }
+
+      document.getElementById('analysis-filter-count-badge').textContent = `মোট ${toBnNum(filtered.length)}/${toBnNum(analyzed.length)}টি প্রশ্ন দেখানো হচ্ছে`;
+
+      // 3. Render Detailed Question Cards
+      const listEl = document.getElementById('analysis-questions-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-[#0D0F17] border border-dashed border-[#252A3B] p-8 text-center text-sm text-slate-400">
+            এই ফিল্টারে কোনো প্রশ্ন পাওয়া যায়নি। অন্য ফিল্টার বেছে দেখুন।
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const { q, qIdx, qAnsMap, myAns, wrongCount } = item;
+        const myBadge = !myAns
+          ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold">তুমি উত্তর দাওনি</span>'
+          : myAns.isCorrect
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">✓ তোমার সঠিক (${toBnNum(myAns.timeTaken)}s)</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 text-[11px] font-bold">✕ তোমার ভুল (${toBnNum(myAns.timeTaken)}s)</span>`;
+
+        const wrongRateBadge = wrongCount > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-300 text-[11px] font-bold">🔥 ${toBnNum(wrongCount)}/${toBnNum(totalPlayers)} জন ভুল করেছে</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[11px] font-bold">🎯 সবাই সঠিক দিয়েছে</span>`;
+
+        // Options with player tags & per-option explanations
+        const optionsHtml = q.options.map((opt, optIdx) => {
+          const isCorrectOpt = optIdx === q.correctIndex;
+          const pickers = players.filter((p) => qAnsMap[p.id]?.optionIndex === optIdx);
+          const optExp = q.optionExplanations?.[optIdx] || '';
+
+          const optBoxClass = isCorrectOpt
+            ? 'bg-[#102922] border-emerald-500 text-emerald-100'
+            : pickers.length > 0
+            ? 'bg-[#2D161D]/80 border-rose-500/70 text-rose-100'
+            : 'bg-[#151823] border-[#252A3B] text-slate-300';
+
+          const pickersHtml = pickers.length > 0
+            ? `<div class="flex flex-wrap items-center gap-1.5 mt-1.5 pl-7">
+                ${pickers.map((pk) => {
+                  const t = qAnsMap[pk.id]?.timeTaken ?? 0;
+                  return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0D0F17] border border-white/15 text-[11px] font-semibold text-white">
+                    <span>${pk.avatar}</span>
+                    <span>${escapeHtml(pk.name)}</span>
+                    <span class="text-slate-400">(${toBnNum(t)}s)</span>
+                  </span>`;
+                }).join('')}
+              </div>`
+            : '';
+
+          return `
+            <div class="p-3 rounded-xl border ${optBoxClass}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs sm:text-sm font-semibold analysis-math">
+                  <span class="font-bold mr-1.5">${OPTION_LABELS[optIdx]}.</span>${escapeHtml(opt)}
+                </div>
+                ${isCorrectOpt ? '<span class="text-xs font-bold text-emerald-400 shrink-0">✓ সঠিক উত্তর</span>' : ''}
+              </div>
+              ${optExp ? `<div class="text-xs text-slate-300/90 mt-1 pl-5 leading-relaxed analysis-math">↳ ${escapeHtml(optExp)}</div>` : ''}
+              ${pickersHtml}
+            </div>`;
+        }).join('');
+
+        // Per-player response summary bar for this question
+        const playerSummaryBar = players.map((p) => {
+          const a = qAnsMap[p.id];
+          if (!a) {
+            return `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300">${p.avatar} ${escapeHtml(p.name)}: উত্তর দেয়নি</span>`;
+          }
+          const chosenLetter = OPTION_LABELS[a.optionIndex] || '?';
+          return `<span class="text-[11px] px-2.5 py-1 rounded-lg border ${a.isCorrect ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300' : 'bg-rose-500/10 border-rose-500/35 text-rose-300'}">
+            ${p.avatar} ${escapeHtml(p.name)}: <strong>${chosenLetter}</strong> (${a.isCorrect ? '✓' : '✕'} • ${toBnNum(a.timeTaken)}s)
+          </span>`;
+        }).join('');
+
+        return `
+          <div id="analysis-card-${qIdx}" class="rounded-2xl bg-[#0D0F17] border border-[#252A3B] p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-extrabold text-violet-400 bg-violet-500/15 px-2.5 py-1 rounded-lg">প্রশ্ন #${toBnNum(qIdx + 1)}</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${wrongRateBadge}
+                ${myBadge}
+              </div>
+            </div>
+
+            <div class="text-sm sm:text-base font-bold text-white leading-relaxed whitespace-pre-wrap analysis-math">${escapeHtml(q.question)}</div>
+
+            <div class="space-y-2">
+              ${optionsHtml}
+            </div>
+
+            <div class="pt-2 border-t border-[#252A3B] flex flex-wrap gap-1.5">
+              ${playerSummaryBar}
+            </div>
+
+            ${q.explanation ? `<div class="text-xs sm:text-sm text-emerald-100/90 bg-[#102922]/70 p-3 rounded-xl border border-emerald-500/30 leading-relaxed whitespace-pre-wrap analysis-math"><strong>সামগ্রিক ব্যাখ্যা:</strong> ${escapeHtml(q.explanation)}</div>` : ''}
           </div>`;
       }).join('');
 
-      body.querySelectorAll('.review-math').forEach((el) => renderMath(el));
-      document.getElementById('review-modal').classList.remove('hidden');
+      listEl.querySelectorAll('.analysis-math').forEach((el) => renderMath(el));
     }
 
     // =========================================================================
-    // 10. NAVIGATION & EVENT LISTENERS
+    // 11. NAVIGATION & EVENT LISTENERS
     // =========================================================================
     function showView(viewId) {
       document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
@@ -2420,6 +3006,74 @@
       document.getElementById('sidebar-overlay').classList.add('hidden');
     }
 
+    function openCustomChatModal() {
+      renderCustomChatsUI();
+      document.getElementById('custom-chat-modal').classList.remove('hidden');
+    }
+
+    function loadDemoRuiFishQuiz() {
+      SoundFX.click();
+      document.getElementById('quiz-title-input').value = 'রুই মাছ কুইজ — রক্ত সংবহনতন্ত্র';
+      state.draftQuestions = [
+        {
+          question: 'রুই মাছের রক্ত সংবহনতন্ত্রে হৃৎপিণ্ড থেকে রক্ত বের হয়ে সারা দেহে পৌঁছানোর রক্তপ্রবাহের দিক কেমন ?',
+          options: [
+            'স্বচ্ছন্দ বা উন্মুক্ত',
+            'দ্বিমুখী (Bidirectional)',
+            'একমুখী (Unidirectional)',
+            'স্পন্দনহীন শ্লথ প্রবাহ'
+          ],
+          optionExplanations: [
+            'বদ্ধ সংবহনে নালির ভেতর অনিয়মিত প্রবাহের সুযোগ নেই।',
+            'রক্ত পেছনে বিপরীত দিকে প্রবাহিত হতে পারে না।',
+            'কপাটিকাগুলোর উপস্থিতির কারণে শিরা → সাইনাস ভেনোসাস → অ্যাট্রিয়াম → ভেন্ট্রিকল → বালবাস আর্টারিওসাস → ফুলকা একমুখীভাবে ঘটে।',
+            'হৃৎপিণ্ড ছন্দোবদ্ধ স্পন্দনের মাধ্যমে নির্দিষ্ট গতিতে রক্ত ঠেলে দেয়।'
+          ],
+          correctIndex: 2,
+          hint: 'হৃৎপিণ্ডের প্রকোষ্ঠগুলোর মাঝে থাকা কপাটিকার কাজ কী তা মনে করো।',
+          explanation: 'রুই মাছের হৃৎপিণ্ডকে ভেনাস হার্ট বলা হয় এবং কপাটিকা থাকার কারণে রক্ত সর্বদা একমুখীভাবে প্রবাহিত হয়।'
+        },
+        {
+          question: 'রুই মাছের হৃৎপিণ্ডে কয়টি প্রকোষ্ঠ থাকে?',
+          options: [
+            '২টি (১টি অ্যাট্রিয়াম ও ১টি ভেন্ট্রিকল)',
+            '৩টি (২টি অ্যাট্রিয়াম ও ১টি ভেন্ট্রিকল)',
+            '৪টি (২টি অ্যাট্রিয়াম ও ২টি ভেন্ট্রিকল)',
+            '১টি মাত্র প্রকোষ্ঠ'
+          ],
+          optionExplanations: [
+            'সঠিক! রুই মাছের প্রকৃত প্রকোষ্ঠ ২টি — অ্যাট্রিয়াম ও ভেন্ট্রিকল (এছাড়া সাইনাস ভেনোসাস ও বালবাস আর্টারিওসাস উপপ্রকোষ্ঠ থাকে)।',
+            '৩ প্রকোষ্ঠবিশিষ্ট হৃৎপিণ্ড উভচর প্রাণীতে (যেমন: ব্যাঙ) দেখা যায়।',
+            '৪ প্রকোষ্ঠবিশিষ্ট হৃৎপিণ্ড পাখি ও স্তন্যপায়ী প্রাণীতে থাকে।',
+            'মাছের হৃৎপিণ্ড এক প্রকোষ্ঠবিশিষ্ট নয়।'
+          ],
+          correctIndex: 0,
+          hint: 'সাইনাস ভেনোসাস ও বালবাস আর্টারিওসাস হলো উপপ্রকোষ্ঠ।',
+          explanation: 'রুই মাছের হৃৎপিণ্ডে ২টি প্রকৃত প্রকোষ্ঠ এবং ২টি উপপ্রকোষ্ঠ থাকে।'
+        },
+        {
+          question: 'নিচের কোনটি ভেক্টর রাশি?',
+          options: [
+            'কাজ',
+            'শক্তি',
+            'সরণ',
+            'দ্রুতি'
+          ],
+          optionExplanations: [
+            'কাজ দুটি ভেক্টরের স্কেলার গুণফল, তাই এটি স্কেলার রাশি।',
+            'শক্তির কোনো নির্দিষ্ট দিক নেই, এটি স্কেলার রাশি।',
+            'সরণের মান ও নির্দিষ্ট দিক উভয়ই আছে, তাই এটি ভেক্টর রাশি।',
+            'দ্রুতি কেবল দূরত্বের পরিবর্তনের হার নির্দেশ করে, দিক নেই।'
+          ],
+          correctIndex: 2,
+          hint: 'যার মান ও দিক উভয়ই আছে সেটিই ভেক্টর রাশি।',
+          explanation: 'সরণ একটি ভেক্টর রাশি এবং এর SI একক মিটার (m)।'
+        }
+      ];
+      renderDraftQuestions();
+      showToast('নমুনা কুইজ (প্রতিটি অপশনের ব্যাখ্যাসহ) লোড হয়েছে!', 'success');
+    }
+
     function initEventListeners() {
       // Navigation
       document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -2439,6 +3093,37 @@
         document.getElementById('profile-modal').classList.add('hidden');
       });
 
+      // Custom Quick Chat Modal Triggers
+      document.getElementById('sidebar-custom-chat-btn').addEventListener('click', () => { closeMobileSidebar(); openCustomChatModal(); });
+      document.getElementById('banner-custom-chat-btn').addEventListener('click', openCustomChatModal);
+      document.getElementById('open-custom-chat-from-popover').addEventListener('click', () => {
+        document.getElementById('reaction-popover').classList.add('hidden');
+        openCustomChatModal();
+      });
+      document.getElementById('close-custom-chat-modal').addEventListener('click', () => {
+        document.getElementById('custom-chat-modal').classList.add('hidden');
+      });
+
+      document.getElementById('add-custom-chat-btn').addEventListener('click', () => {
+        const inp = document.getElementById('new-custom-chat-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        state.customChats.unshift(val);
+        inp.value = '';
+        SoundFX.click();
+        saveCustomChatsToStorage();
+        showToast('নতুন কুইক চ্যাট মেসেজ সেভ হয়েছে!', 'success');
+      });
+
+      document.getElementById('reset-default-chats-btn').addEventListener('click', () => {
+        state.customChats = [...DEFAULT_CUSTOM_CHATS];
+        saveCustomChatsToStorage();
+        showToast('ডিফল্ট মেসেজ তালিকা ফিরিয়ে আনা হয়েছে।', 'info');
+      });
+
+      // Demo Quiz Loader
+      document.getElementById('load-demo-quiz-btn').addEventListener('click', loadDemoRuiFishQuiz);
+
       // Avatar selection inside Profile Modal
       document.getElementById('avatar-grid').addEventListener('click', (e) => {
         const btn = e.target.closest('.av-choice');
@@ -2457,7 +3142,7 @@
         );
       });
 
-      // Builder Mode Tabs (Manual Form vs Bulk Format Paste)
+      // Builder Mode Tabs
       document.querySelectorAll('.builder-tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           SoundFX.click();
@@ -2489,21 +3174,17 @@
       document.getElementById('fill-sample-format-btn').addEventListener('click', () => {
         SoundFX.click();
         document.getElementById('bulk-paste-input').value =
-`১. হাইড্রার বহিঃত্বকে সমগ্র অংশ জুড়ে অবস্থান করে কোনটি?
-ক) সংবেদী কোষ
-খ) নিডোব্লাস্ট কোষ
-গ) স্নায়ু কোষ
-ঘ) পেশি-আবরণী কোষ
-উত্তর: ঘ
-ব্যাখ্যা: পেশি-আবরণী কোষ হাইড্রার বহিঃত্বকের সমগ্র অংশ জুড়ে অবস্থান করে।
-
-২. নিচের কোনটি ভেক্টর রাশি?
-ক) কাজ
-খ) শক্তি
-গ) সরণ
-ঘ) দ্রুতি
+`১. রুই মাছের রক্ত সংবহনতন্ত্রে হৃৎপিণ্ড থেকে রক্ত বের হয়ে সারা দেহে পৌঁছানোর রক্তপ্রবাহের দিক কেমন?
+ক) স্বচ্ছন্দ বা উন্মুক্ত
+- বদ্ধ সংবহনে নালির ভেতর অনিয়মিত প্রবাহের সুযোগ নেই।
+খ) দ্বিমুখী (Bidirectional)
+- রক্ত পেছনে বিপরীত দিকে প্রবাহিত হতে পারে না।
+গ) একমুখী (Unidirectional)
+- কপাটিকাগুলোর উপস্থিতির কারণে রক্ত একমুখীভাবে প্রবাহিত হয়।
+ঘ) স্পন্দনহীন শ্লথ প্রবাহ
+- হৃৎপিণ্ড ছন্দোবদ্ধ স্পন্দনের মাধ্যমে নির্দিষ্ট গতিতে রক্ত ঠেলে দেয়।
 উত্তর: গ
-ব্যাখ্যা: সরণের মান ও দিক উভয়ই আছে।`;
+হিন্ট: কপাটিকা রক্তকে পেছনে ফিরতে বাধা দেয়।`;
       });
 
       document.getElementById('parse-bulk-btn').addEventListener('click', () => {
@@ -2550,8 +3231,47 @@
         joinRoomByCode(document.getElementById('home-join-input').value);
       });
 
-      // Global Delegated Clicks (Profiles, Draft Q Actions, Saved Quizzes, Quick Open Room Join)
+      // Global Delegated Clicks
       document.body.addEventListener('click', async (e) => {
+        // Send Reaction / Custom Chat Preset
+        const reactBtn = e.target.closest('.react-send-btn');
+        if (reactBtn) {
+          sendReaction(reactBtn.dataset.react);
+          return;
+        }
+
+        // Delete Custom Chat Message
+        const delChatBtn = e.target.closest('.del-custom-chat-btn');
+        if (delChatBtn) {
+          const idx = Number(delChatBtn.dataset.delChat);
+          state.customChats.splice(idx, 1);
+          saveCustomChatsToStorage();
+          return;
+        }
+
+        // OMR Grid Jump to Question Card inside Analysis Modal
+        const omrJumpBtn = e.target.closest('.omr-jump-btn');
+        if (omrJumpBtn) {
+          const qIdx = omrJumpBtn.dataset.jumpQ;
+          const targetCard = document.getElementById(`analysis-card-${qIdx}`);
+          if (targetCard) {
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            targetCard.classList.add('ring-2', 'ring-violet-400');
+            setTimeout(() => targetCard.classList.remove('ring-2', 'ring-violet-400'), 1400);
+          } else {
+            // If current filter hid that question, switch to 'all' first then scroll
+            state.analysisFilter = 'all';
+            state.analysisPlayerId = 'all';
+            state.analysisPlayerStatus = 'any';
+            document.getElementById('analysis-player-select').value = 'all';
+            document.getElementById('analysis-player-status-select').value = 'any';
+            renderAnalysisView();
+            const cardAfter = document.getElementById(`analysis-card-${qIdx}`);
+            if (cardAfter) cardAfter.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          return;
+        }
+
         // Pick Saved Profile
         const pickBtn = e.target.closest('.pick-profile-btn');
         if (pickBtn) {
@@ -2578,11 +3298,14 @@
           const idx = Number(editQBtn.dataset.editQ);
           const q = state.draftQuestions[idx];
           if (!q) return;
-          // Switch to manual tab
           document.querySelector('[data-builder-tab="manual"]').click();
           state.editingQuestionIdx = idx;
           document.getElementById('manual-q-text').value = q.question;
-          for (let i = 0; i < 4; i++) document.getElementById(`manual-opt-${i}`).value = q.options[i] || '';
+          for (let i = 0; i < 4; i++) {
+            document.getElementById(`manual-opt-${i}`).value = q.options[i] || '';
+            document.getElementById(`manual-opt-exp-${i}`).value = q.optionExplanations?.[i] || '';
+          }
+          document.getElementById('manual-q-hint').value = q.hint || '';
           document.getElementById('manual-q-exp').value = q.explanation || '';
           setManualCorrectIdx(q.correctIndex);
           document.getElementById('manual-editor-mode-label').textContent = `প্রশ্ন #${toBnNum(idx + 1)} এডিট করা হচ্ছে`;
@@ -2691,6 +3414,7 @@
 
       document.getElementById('start-battle-btn').addEventListener('click', async () => {
         SoundFX.click();
+        state.soundPlayedForQ = -1;
         await updateRoomFields({
           status: 'playing',
           phase: 'answering',
@@ -2715,11 +3439,17 @@
         showToast('ফাঁকা স্লটে বট যুক্ত হয়েছে! এখন "ব্যাটেল শুরু করো" চাপো।', 'success');
       });
 
-      // Battle Option Click
+      // Battle Option Click (Immediate Individual Reveal!)
       document.getElementById('battle-options-container').addEventListener('click', (e) => {
         const btn = e.target.closest('.battle-option-btn');
         if (!btn || btn.disabled || !state.activeProfile) return;
         submitPlayerAnswer(state.activeProfile.id, Number(btn.dataset.optIdx));
+      });
+
+      // Hint & Explanation Toggles
+      document.getElementById('toggle-hint-btn').addEventListener('click', () => {
+        document.getElementById('battle-hint-body').classList.toggle('hidden');
+        document.getElementById('hint-chevron').classList.toggle('rotate-180');
       });
 
       document.getElementById('toggle-explanation-btn').addEventListener('click', () => {
@@ -2732,6 +3462,13 @@
         e.target.textContent = state.autoNextPaused ? '▶ চালু করো' : '⏸ থামাও';
       });
 
+      document.getElementById('skip-autonext-btn').addEventListener('click', () => {
+        if (state.activeProfile && state.roomData?.hostId === state.activeProfile.id) {
+          SoundFX.click();
+          advanceToNextQuestion();
+        }
+      });
+
       document.getElementById('sound-toggle-btn').addEventListener('click', (e) => {
         SoundFX.muted = !SoundFX.muted;
         e.target.textContent = SoundFX.muted ? '🔇' : '🔊';
@@ -2742,12 +3479,24 @@
         showView('home');
       });
 
-      // Reactions
+      // Battle Live Chat Popover & Live Send
       document.getElementById('reaction-picker-btn').addEventListener('click', () => {
+        renderCustomChatsUI();
         document.getElementById('reaction-popover').classList.toggle('hidden');
       });
-      document.querySelectorAll('.react-send-btn').forEach((btn) => {
-        btn.addEventListener('click', () => sendReaction(btn.dataset.react));
+
+      document.getElementById('battle-live-chat-send').addEventListener('click', () => {
+        const inp = document.getElementById('battle-live-chat-input');
+        sendReaction(inp.value);
+        inp.value = '';
+      });
+
+      document.getElementById('battle-live-chat-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendReaction(e.target.value);
+          e.target.value = '';
+        }
       });
 
       // Victory Buttons
@@ -2755,6 +3504,7 @@
         if (!state.activeProfile || state.roomData.hostId !== state.activeProfile.id) return;
         SoundFX.click();
         state.hasUpdatedStatsForMatch = false;
+        state.soundPlayedForQ = -1;
         await updateRoomFields({
           status: 'playing',
           currentQuestionIndex: 0,
@@ -2764,10 +3514,34 @@
         });
       });
 
-      document.getElementById('victory-review-btn').addEventListener('click', openReviewModal);
-      document.getElementById('close-review-modal').addEventListener('click', () => {
-        document.getElementById('review-modal').classList.add('hidden');
+      document.getElementById('victory-analysis-btn').addEventListener('click', () => {
+        SoundFX.click();
+        openAnalysisModal();
       });
+
+      document.getElementById('close-analysis-modal').addEventListener('click', () => {
+        document.getElementById('analysis-modal').classList.add('hidden');
+      });
+
+      // Analysis Filter Controls
+      document.getElementById('analysis-filter-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('.afilter-btn');
+        if (!btn) return;
+        SoundFX.click();
+        state.analysisFilter = btn.dataset.afilter;
+        renderAnalysisView();
+      });
+
+      document.getElementById('analysis-player-select').addEventListener('change', (e) => {
+        state.analysisPlayerId = e.target.value;
+        renderAnalysisView();
+      });
+
+      document.getElementById('analysis-player-status-select').addEventListener('change', (e) => {
+        state.analysisPlayerStatus = e.target.value;
+        renderAnalysisView();
+      });
+
       document.getElementById('victory-home-btn').addEventListener('click', () => {
         cleanupRoomListeners();
         showView('home');
@@ -2787,6 +3561,7 @@
 
     // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
+      renderCustomChatsUI();
       renderDraftQuestions();
       renderProfilesUI();
       initEventListeners();
