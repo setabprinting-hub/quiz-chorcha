@@ -8,10 +8,10 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Hind Siliguri for crisp Bengali UI -->
+  <!-- Google Fonts: Clean Geometric Inter + Sharp Noto Sans Bengali -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- KaTeX for Math/Physics/Chemistry LaTeX Equations -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -24,7 +24,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Hind Siliguri"', 'sans-serif'],
+            sans: ['"Inter"', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
           },
         },
       },
@@ -35,7 +35,8 @@
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; overflow-x: clip; }
     body {
-      font-family: 'Hind Siliguri', sans-serif;
+      font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
       background-color: #0D0F17;
       color: #F1F5F9;
       overflow-x: clip;
@@ -734,15 +735,11 @@
       transform: translateY(-2px);
     }
 
-    /* Putty Minimal Aesthetic SVG Avatars */
+    /* Minimal 2D Outline Vector Profile Avatars */
     .putty-av-svg {
       display: inline-block;
       vertical-align: middle;
-      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.28));
       flex-shrink: 0;
-    }
-    html.light-mode .putty-av-svg {
-      filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.16));
     }
 
     @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
@@ -862,7 +859,7 @@
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <span id="edge-circular-sec" class="text-lg font-black text-emerald-400 tabular-nums leading-none">৪৫s</span>
-            <span class="text-[9px] font-bold text-slate-400 tracking-wide mt-0.5">বাকি</span>
+            <span id="edge-circular-label" class="text-[9px] font-bold text-slate-400 tracking-wide mt-0.5">বাকি</span>
           </div>
         </div>
 
@@ -910,17 +907,22 @@
       </div>
     </div>
 
-    <!-- Large Upper-Side Overall Explanation Spotlight Card (Locked width & position before + after answer -> zero shift!) -->
+    <!-- Large Upper-Side Overall Explanation Spotlight Card (Locked width & position + Auto-Fit Font + Size Stepper!) -->
     <div id="side-explanation-card" class="hidden flex-1 min-h-0 w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl backdrop-blur-md flex flex-col overflow-hidden transition-colors duration-200">
-      <div class="px-3.5 py-2.5 border-b border-emerald-500/25 flex items-center justify-between gap-2 shrink-0">
+      <div class="px-3 py-2 border-b border-emerald-500/25 flex items-center justify-between gap-1.5 shrink-0">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">✦</span>
           <span class="text-xs font-extrabold text-emerald-300 truncate">সামগ্রিক ব্যাখ্যা</span>
           <kbd class="kbd-cap">A</kbd>
         </div>
-        <button id="side-exp-to-bottom-btn" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/35 shrink-0 transition" title="ব্যাখ্যা অপশনের নিচে নিয়ে যাও">নিচে ↓</button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" data-exp-step="-1" class="exp-font-step-btn w-6 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-200 flex items-center justify-center" title="ব্যাখ্যার লেখা ছোট করো">A-</button>
+          <button type="button" data-exp-step="auto" class="exp-font-badge-btn px-1.5 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[9px] font-bold text-emerald-300 flex items-center justify-center" title="অটো-ফিট চালু করো">অটো</button>
+          <button type="button" data-exp-step="1" class="exp-font-step-btn w-6 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-200 flex items-center justify-center" title="ব্যাখ্যার লেখা বড় করো">A+</button>
+          <button id="side-exp-to-bottom-btn" type="button" class="text-[10px] font-bold px-2 h-6 rounded-md bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/35 shrink-0 transition" title="ব্যাখ্যা অপশনের নিচে নিয়ে যাও">নিচে ↓</button>
+        </div>
       </div>
-      <div id="side-explanation-body" class="math-render p-3.5 text-xs sm:text-[13px] text-emerald-100/90 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px]"></div>
+      <div id="side-explanation-body" class="math-render p-4 text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px] transition-[font-size] duration-150"></div>
     </div>
 
     <!-- Non-Overlapping Dedicated Side Commentary Stack (Strictly inside side rail, NEVER touches options!) -->
@@ -999,13 +1001,9 @@
   <!-- Main App Shell -->
   <div class="relative flex min-h-screen">
 
-    <!-- PC Floating Corner Button to Restore Minimized Sidebar -->
-    <button id="desktop-expand-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden fixed top-3 left-3 z-40 btn-fx items-center gap-2 px-3 py-2 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/45 shadow-xl text-xs font-bold text-white backdrop-blur-md" title="সাইড মেনু খুলুন [J]">
-      <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-violet-600 to-emerald-500 text-white flex items-center justify-center text-[11px] font-extrabold">৩×</span>
-      <span class="inline-flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-        <span>মেনু</span>
-      </span>
+    <!-- PC Minimal Corner Icon to Restore Minimized Sidebar (Docked cleanly in non-battle margin; Battle uses inline/HUD icon) -->
+    <button id="desktop-expand-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden fixed top-3 left-2.5 z-40 btn-fx w-10 h-10 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/45 shadow-xl text-violet-300 hover:text-white items-center justify-center backdrop-blur-md" title="সাইড মেনু খুলুন [J]">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
     </button>
 
     <!-- Left Sidebar -->
@@ -1175,7 +1173,7 @@
     </aside>
 
     <!-- Main Content Viewport -->
-    <main class="flex-1 min-w-0 flex flex-col min-h-screen">
+    <main id="app-main" class="flex-1 min-w-0 flex flex-col min-h-screen transition-[padding] duration-200">
 
       <!-- ========================================================= -->
       <!-- VIEW 1: BATTLE HUB & EXACT QUESTION BUILDER               -->
@@ -1839,6 +1837,9 @@
           <div id="battle-stage" class="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-2 pt-3.5 pb-6 sm:pt-4 lg:py-2 max-w-4xl mx-auto w-full transition-[padding] duration-200">
           <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
             <div class="flex items-center gap-2 min-w-0 flex-wrap">
+              <button id="battle-stage-menu-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 text-violet-300 hover:text-white items-center justify-center shrink-0" title="সাইড মেনু খুলুন [J]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+              </button>
               <span id="battle-topic-badge" class="text-[11px] sm:text-xs font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/25 px-2.5 py-0.5 rounded-full truncate">কুইজ</span>
               <!-- Inline Waiting Status Badge (Zero vertical layout shift on click!) -->
               <span id="individual-waiting-banner" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200">
@@ -1868,15 +1869,20 @@
 
           <!-- Expandable Overall "ব্যাখ্যা" Accordion (shown once revealed for you or all) -->
           <div id="battle-explanation-wrap" class="hidden mt-4 rounded-xl bg-[#102922] border border-emerald-500/40 overflow-hidden">
-            <button id="toggle-explanation-btn" data-kbd="A" class="btn-fx w-full px-4 py-3 flex items-center justify-between text-left" title="সামগ্রিক ব্যাখ্যা খুলুন/বন্ধ করুন [A]">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✦</span>
-                <span class="text-sm font-bold text-emerald-300">সামগ্রিক ব্যাখ্যা</span>
+            <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+              <button id="toggle-explanation-btn" data-kbd="A" class="btn-fx flex items-center gap-2 text-left flex-1 min-w-0" title="সামগ্রিক ব্যাখ্যা খুলুন/বন্ধ করুন [A]">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0">✦</span>
+                <span class="text-sm font-bold text-emerald-300 truncate">সামগ্রিক ব্যাখ্যা</span>
                 <kbd class="kbd-cap hidden lg:inline-flex">A</kbd>
+                <svg id="explanation-chevron" class="w-4 h-4 text-emerald-400 transition-transform duration-200 ml-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-exp-step="-1" class="exp-font-step-btn w-6 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-200 flex items-center justify-center" title="ব্যাখ্যার লেখা ছোট করো">A-</button>
+                <button type="button" data-exp-step="auto" class="exp-font-badge-btn px-1.5 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[9px] font-bold text-emerald-300 flex items-center justify-center" title="অটো সাইজ">অটো</button>
+                <button type="button" data-exp-step="1" class="exp-font-step-btn w-6 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-200 flex items-center justify-center" title="ব্যাখ্যার লেখা বড় করো">A+</button>
               </div>
-              <svg id="explanation-chevron" class="w-4 h-4 text-emerald-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-            <div id="battle-explanation-body" class="math-render px-4 pb-3.5 text-sm text-emerald-100/90 leading-relaxed border-t border-emerald-500/20 pt-2.5 whitespace-pre-wrap"></div>
+            </div>
+            <div id="battle-explanation-body" class="math-render px-4 pb-4 text-base text-emerald-100/95 leading-relaxed border-t border-emerald-500/20 pt-3 whitespace-pre-wrap transition-[font-size] duration-150"></div>
           </div>
         </div>
 
@@ -2173,58 +2179,58 @@
             </div>
           </div>
 
-          <!-- Putty Minimal Avatars + Custom Add -->
+          <!-- Minimal 2D Vector Profile Icons + Custom Add -->
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <label class="text-xs font-semibold text-slate-300">অ্যাভাটার (পুটি মিনিমাল এস্থেটিক)</label>
+              <label class="text-xs font-semibold text-slate-300">অ্যাভাটার (মিনিমাল ২ডি আইকন)</label>
               <button id="toggle-putty-maker-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-[11px] font-bold text-violet-300">
-                ✨ নতুন পুটি অ্যাভাটার বানাও
+                ✨ নতুন ২ডি আইকন বানাও
               </button>
             </div>
             <div id="avatar-grid" class="grid grid-cols-6 sm:grid-cols-8 gap-1.5"></div>
 
-            <!-- Putty Minimal Custom Emoji Creator Drawer -->
+            <!-- Minimal 2D Custom Icon Creator Drawer -->
             <div id="putty-maker-panel" class="hidden rounded-xl bg-[#151823] border border-violet-500/35 p-3 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                   <div id="putty-maker-preview" class="w-11 h-11 rounded-2xl bg-[#0D0F17] border border-[#252A3B] flex items-center justify-center shrink-0"></div>
                   <div>
-                    <div class="text-xs font-bold text-violet-200">কাস্টম পুটি মিনিমাল মেকার</div>
-                    <div class="text-[10px] text-slate-400">শেপ, অভিব্যক্তি ও সফট ম্যাট কালার বেছে প্রোফাইলে যোগ করো</div>
+                    <div class="text-xs font-bold text-violet-200">কাস্টম মিনিমাল ২ডি আইকন মেকার</div>
+                    <div class="text-[10px] text-slate-400">আইকন শেপ, লাইন স্টাইল ও কালার বেছে প্রোফাইলে যোগ করো</div>
                   </div>
                 </div>
                 <button id="add-custom-putty-btn" type="button" class="btn-fx px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shrink-0">+ যোগ করো</button>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                 <div>
-                  <label class="block text-slate-400 mb-1">পুটি শেপ</label>
+                  <label class="block text-slate-400 mb-1">২ডি আইকন শেপ</label>
                   <select id="putty-shape-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-white outline-none">
-                    <option value="pebble">মসৃণ পেবল</option>
-                    <option value="cat">মিনিমাল বিড়াল</option>
-                    <option value="bear">প্যাস্টেল বেয়ার</option>
-                    <option value="cloud">পুটি মেঘলা</option>
-                    <option value="star">সফট তারা</option>
-                    <option value="bloom">ক্লে ব্লুম</option>
-                    <option value="moon">চাঁদনী ডিস্ক</option>
-                    <option value="ghost">সফট গোস্ট</option>
+                    <option value="sparkle">ঝিলিক তারা (Sparkle)</option>
+                    <option value="crown">মিনিমাল ক্রাউন</option>
+                    <option value="cat">জ্যামিতিক বিড়াল</option>
+                    <option value="moon">ক্রিসেন্ট চাঁদ</option>
+                    <option value="bloom">মিনিমাল পদ্ম</option>
+                    <option value="bolt">বজ্রপাত (Zap)</option>
+                    <option value="atom">অ্যাটম রিং</option>
+                    <option value="prism">হীরক প্রিজম</option>
+                    <option value="flame">শিখা (Flame)</option>
+                    <option value="cloud">মেঘলা লাইন</option>
+                    <option value="compass">কম্পাস টার্গেট</option>
+                    <option value="ghost">মিনিমাল স্পিরিট</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block text-slate-400 mb-1">মিনিমাল অভিব্যক্তি</label>
+                  <label class="block text-slate-400 mb-1">২ডি লাইন স্টাইল</label>
                   <select id="putty-face-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-white outline-none">
-                    <option value="calm">শান্ত হাসি</option>
-                    <option value="blush">লাজুক মিষ্টি</option>
-                    <option value="wink">চোখ টিপ (Wink)</option>
-                    <option value="spark">ঝিলিক তারা</option>
-                    <option value="heart">ছোট হার্ট</option>
-                    <option value="sleep">নরম ঘুম</option>
-                    <option value="none">একেবারে সিম্পল</option>
+                    <option value="stroke">পিওর ২ডি আউটলাইন</option>
+                    <option value="tinted">সফট গ্লো ও আউটলাইন</option>
+                    <option value="ring">কনসেন্ট্রিক রিং ফ্রেম</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block text-slate-400 mb-1">সফট পুটি কালার</label>
+                  <label class="block text-slate-400 mb-1">আইকন লাইন কালার</label>
                   <div class="flex items-center gap-1.5">
-                    <input id="putty-tint-input" type="color" value="#C4B5FD" class="w-9 h-8 rounded-lg bg-transparent border border-[#252A3B] cursor-pointer shrink-0" />
+                    <input id="putty-tint-input" type="color" value="#C084FC" class="w-9 h-8 rounded-lg bg-transparent border border-[#252A3B] cursor-pointer shrink-0" />
                     <button id="putty-match-profile-color-btn" type="button" class="flex-1 py-1.5 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-slate-300 hover:text-white truncate">প্রোফাইল কালার</button>
                   </div>
                 </div>
@@ -3019,8 +3025,31 @@
               <div class="font-bold text-slate-200">মেনু বাটনের অবস্থান ও লেআউট</div>
               <div class="grid grid-cols-3 gap-1">
                 <button type="button" data-layout-opt="menuPlacement" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">লেআউটে অটো</button>
-                <button type="button" data-layout-opt="menuPlacement" data-layout-val="opposite" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বিপরীত কোণায়</button>
+                <button type="button" data-layout-opt="menuPlacement" data-layout-val="opposite" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">ব্যাটারি/কোণায়</button>
                 <button type="button" data-layout-opt="menuPlacement" data-layout-val="hidden" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">লুকাও (J)</button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="font-bold text-slate-200">UI সংখ্যার ধরন</div>
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" data-layout-opt="uiNumberStyle" data-layout-val="bn" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বাংলা (১০)</button>
+                <button type="button" data-layout-opt="uiNumberStyle" data-layout-val="en" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">English (10)</button>
+              </div>
+            </div>
+            <div class="sm:col-span-2 space-y-2 pt-2 border-t border-[#252A3B]/80">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-emerald-300">সামগ্রিক ব্যাখ্যার ফন্ট সাইজ</span>
+                <span id="studio-exp-font-readout" class="text-[11px] font-bold text-slate-300">অটো ফিট (বক্স অনুযায়ী)</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">অটো ফিট</button>
+                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="md" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">মাঝারি (১৬px)</button>
+                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="lg" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বড় (১৯px)</button>
+                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="xl" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">অতিরিক্ত বড় (২২px)</button>
+              </div>
+              <div class="flex items-center gap-2.5 pt-1">
+                <span class="text-[11px] text-slate-400 shrink-0">কাস্টম সাইজ:</span>
+                <input id="studio-exp-font-slider" type="range" min="13" max="26" step="1" value="18" class="flex-1 accent-emerald-500 cursor-pointer" />
               </div>
             </div>
           </div>
@@ -3072,18 +3101,18 @@
     const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
     const PUTTY_AVATAR_PRESETS = {
-      'putty:pebble':      { shape: 'pebble', face: 'calm',  tint: '#C4B5FD', sym: '🫧' },
-      'putty:cat':         { shape: 'cat',    face: 'blush', tint: '#FDBA74', sym: '🐱' },
-      'putty:bear':        { shape: 'bear',   face: 'calm',  tint: '#A7F3D0', sym: '🐻' },
-      'putty:cloud':       { shape: 'cloud',  face: 'blush', tint: '#BAE6FD', sym: '☁️' },
-      'putty:bloom':       { shape: 'bloom',  face: 'heart', tint: '#FBCFE8', sym: '🌸' },
-      'putty:moon':        { shape: 'moon',   face: 'sleep', tint: '#FDE68A', sym: '🌙' },
-      'putty:star':        { shape: 'star',   face: 'spark', tint: '#99F6E4', sym: '✦' },
-      'putty:ghost':       { shape: 'ghost',  face: 'wink',  tint: '#A5B4FC', sym: '👻' },
-      'putty:pebble_rose': { shape: 'pebble', face: 'wink',  tint: '#FDA4AF', sym: '🩷' },
-      'putty:cat_mint':    { shape: 'cat',    face: 'spark', tint: '#6EE7B7', sym: '✨' },
-      'putty:cloud_lilac': { shape: 'cloud',  face: 'sleep', tint: '#DDD6FE', sym: '💜' },
-      'putty:star_peach':  { shape: 'star',   face: 'blush', tint: '#FED7AA', sym: '⭐' }
+      'putty:pebble':      { shape: 'sparkle', style: 'stroke', tint: '#C084FC', sym: '✦' },
+      'putty:cat':         { shape: 'cat',     style: 'stroke', tint: '#FB923C', sym: '🐱' },
+      'putty:bear':        { shape: 'crown',   style: 'stroke', tint: '#34D399', sym: '👑' },
+      'putty:cloud':       { shape: 'cloud',   style: 'stroke', tint: '#38BDF8', sym: '☁' },
+      'putty:bloom':       { shape: 'bloom',   style: 'stroke', tint: '#F472B6', sym: '✿' },
+      'putty:moon':        { shape: 'moon',    style: 'stroke', tint: '#FACC15', sym: '☾' },
+      'putty:star':        { shape: 'bolt',    style: 'stroke', tint: '#2DD4BF', sym: '⚡' },
+      'putty:ghost':       { shape: 'atom',    style: 'stroke', tint: '#A5B4FC', sym: '⚛' },
+      'putty:pebble_rose': { shape: 'prism',   style: 'stroke', tint: '#FB7185', sym: '◇' },
+      'putty:cat_mint':    { shape: 'flame',   style: 'stroke', tint: '#34D399', sym: '▲' },
+      'putty:cloud_lilac': { shape: 'compass', style: 'stroke', tint: '#C084FC', sym: '◎' },
+      'putty:star_peach':  { shape: 'ghost',   style: 'stroke', tint: '#FDBA74', sym: '◌' }
     };
     const AVATARS = Object.keys(PUTTY_AVATAR_PRESETS);
 
@@ -3108,10 +3137,13 @@
       if (PUTTY_AVATAR_PRESETS[raw]) return PUTTY_AVATAR_PRESETS[raw];
       if (raw.startsWith('putty:custom:')) {
         const parts = raw.split(':');
+        const legacyShapeMap = { pebble: 'prism', bear: 'crown', star: 'sparkle' };
+        const rawStyle = parts[3] || 'stroke';
+        const validStyle = ['stroke', 'tinted', 'ring'].includes(rawStyle) ? rawStyle : 'stroke';
         return {
-          shape: parts[2] || 'pebble',
-          face: parts[3] || 'calm',
-          tint: normalizeHexColor(parts[4], '#C4B5FD'),
+          shape: legacyShapeMap[parts[2]] || parts[2] || 'sparkle',
+          style: validStyle,
+          tint: normalizeHexColor(parts[4], '#C084FC'),
           sym: '✦'
         };
       }
@@ -3119,115 +3151,54 @@
     }
 
     function buildPuttyAvatarSvg(spec, sizeCls = 'w-6 h-6') {
-      const base = normalizeHexColor(spec?.tint, '#C4B5FD');
-      const hi = mixHex(base, '#FFFFFF', 0.42);
-      const rim = mixHex(base, '#1E1B2E', 0.16);
-      const ink = '#1E1B2E';
-      const blush = mixHex(base, '#F43F5E', 0.36);
+      const col = normalizeHexColor(spec?.tint, '#C084FC');
+      const mode = spec?.style || 'stroke';
+      const fillAttr = mode === 'tinted' ? `fill="${col}" fill-opacity="0.16"` : 'fill="none"';
+      const ringHtml = mode === 'ring'
+        ? `<circle cx="12" cy="12" r="10.2" stroke="${col}" stroke-width="1.35" stroke-opacity="0.45" fill="none"/>`
+        : '';
 
-      let bodyHtml = '';
-      switch (spec?.shape) {
-        case 'cat':
-          bodyHtml = `
-            <path d="M10 19L12.5 8.5Q13 6.5 15 8L20 13.2Q24 12.2 28 13.2L33 8Q35 6.5 35.5 8.5L38 19Q42.5 23 42.5 29.5C42.5 38.5 35 42.5 24 42.5C13 42.5 5.5 38.5 5.5 29.5Q5.5 23 10 19Z" fill="${rim}"/>
-            <path d="M10.5 18.5L13 9Q13.4 7.3 15.2 8.7L20 13.6Q24 12.6 28 13.6L32.8 8.7Q34.6 7.3 35 9L37.5 18.5Q41.5 22.3 41.5 28.4C41.5 36.8 34.4 40.2 24 40.2C13.6 40.2 6.5 36.8 6.5 28.4Q6.5 22.3 10.5 18.5Z" fill="${base}"/>
-            <path d="M13 18.5Q16 14 23 14.5" stroke="${hi}" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.72"/>`;
+      const shape = spec?.shape || 'sparkle';
+      let paths = '';
+      switch (shape) {
+        case 'crown':
+          paths = `<path d="m3 17 2.2-9.2 4.3 4.1L12 5.5l2.5 6.4 4.3-4.1L21 17z"/><line x1="4" y1="20" x2="20" y2="20"/>`;
           break;
-        case 'bear':
-          bodyHtml = `
-            <circle cx="13" cy="14" r="6.5" fill="${rim}"/><circle cx="35" cy="14" r="6.5" fill="${rim}"/>
-            <circle cx="13" cy="13.5" r="6" fill="${base}"/><circle cx="35" cy="13.5" r="6" fill="${base}"/>
-            <circle cx="13" cy="13.5" r="3" fill="${hi}" opacity="0.65"/><circle cx="35" cy="13.5" r="3" fill="${hi}" opacity="0.65"/>
-            <rect x="6" y="10.5" width="36" height="32" rx="16.5" fill="${rim}"/>
-            <rect x="6.8" y="10.2" width="34.4" height="30.2" rx="15.8" fill="${base}"/>
-            <path d="M14 14.5Q19 12.2 25 13" stroke="${hi}" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.72"/>`;
+        case 'cat':
+          paths = `<path d="M5 10.5 6.2 4.5 9.8 7.6a7.8 7.8 0 0 1 4.4 0L17.8 4.5 19 10.5A7.2 7.2 0 0 1 12 20a7.2 7.2 0 0 1-7-9.5Z"/><circle cx="9.6" cy="12.2" r="0.9" fill="${col}" stroke="none"/><circle cx="14.4" cy="12.2" r="0.9" fill="${col}" stroke="none"/>`;
           break;
         case 'cloud':
-          bodyHtml = `
-            <path d="M13 38.5H35.5C40.2 38.5 43.5 35 43.5 30.8C43.5 27 40.8 24 37.2 23.3C36.4 16.5 30.8 11.5 24 11.5C18 11.5 13 15.6 11.5 21.2C7.4 21.9 4.5 25.3 4.5 29.6C4.5 34.8 8.2 38.5 13 38.5Z" fill="${rim}"/>
-            <path d="M13.3 36.8H35.2C39.6 36.8 42.6 33.7 42.6 29.8C42.6 26.2 40 23.4 36.6 22.8C35.8 16.3 30.4 11.8 24 11.8C18.3 11.8 13.5 15.6 12.1 20.9C8.2 21.6 5.4 24.8 5.4 28.8C5.4 33.5 8.8 36.8 13.3 36.8Z" fill="${base}"/>
-            <path d="M15.5 18.2Q19.5 14 25.5 14.8" stroke="${hi}" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.75"/>`;
-          break;
-        case 'star':
-          bodyHtml = `
-            <path d="M24 6.2C25.6 6.2 27.6 13 28.9 14.8C30.4 16.5 38.5 16.7 39.8 18.6C41 20.4 35.8 26.5 35.4 28.8C35 31 38.2 38.3 36.4 39.8C34.7 41.3 26.8 37.8 24 37.8C21.2 37.8 13.3 41.3 11.6 39.8C9.8 38.3 13 31 12.6 28.8C12.2 26.5 7 20.4 8.2 18.6C9.5 16.7 17.6 16.5 19.1 14.8C20.4 13 22.4 6.2 24 6.2Z" fill="${rim}" stroke="${rim}" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M24 6.6C25.4 6.6 27.2 13 28.5 14.7C29.9 16.3 37.5 16.5 38.8 18.3C40 20 35 25.8 34.7 28C34.3 30.1 37.3 37 35.6 38.4C34 39.8 26.5 36.4 24 36.4C21.5 36.4 14 39.8 12.4 38.4C10.7 37 13.7 30.1 13.3 28C13 25.8 8 20 9.2 18.3C10.5 16.5 18.1 16.3 19.5 14.7C20.8 13 22.6 6.6 24 6.6Z" fill="${base}"/>
-            <path d="M18.2 17.8Q21.2 14.2 24 11.4" stroke="${hi}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.72"/>`;
+          paths = `<path d="M17.5 19H7a4.5 4.5 0 0 1-.4-8.98A5.5 5.5 0 0 1 17.3 9.2 4.2 4.2 0 0 1 17.5 19Z"/>`;
           break;
         case 'bloom':
-          bodyHtml = `
-            <g fill="${rim}">
-              <circle cx="24" cy="13.5" r="8.4"/><circle cx="34.5" cy="20.8" r="8.4"/>
-              <circle cx="30.6" cy="33" r="8.4"/><circle cx="17.4" cy="33" r="8.4"/><circle cx="13.5" cy="20.8" r="8.4"/>
-            </g>
-            <g fill="${base}">
-              <circle cx="24" cy="12.8" r="8"/><circle cx="34.1" cy="20" r="8"/>
-              <circle cx="30.3" cy="31.8" r="8"/><circle cx="17.7" cy="31.8" r="8"/><circle cx="13.9" cy="20" r="8"/>
-              <circle cx="24" cy="24" r="10"/>
-            </g>
-            <path d="M19.5 11.5Q23.5 8.8 27.8 10.5" stroke="${hi}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.72"/>`;
+          paths = `<circle cx="12" cy="12" r="2.6"/><path d="M12 4.5c1.8 0 2.5 2.4 2 4.5 2-.8 4.2.5 4.2 2.4s-2 3-3.8 2.6c1.1 1.7.1 4-1.7 4.4-1.6.4-2.8-1-2.7-2.6 0 1.6-1.1 3-2.7 2.6-1.8-.4-2.8-2.7-1.7-4.4C4 14.4 2.8 13.3 2.8 11.4S5 8.2 7 9c-.5-2.1.2-4.5 2-4.5z" fill="none"/>`;
           break;
         case 'moon':
-          bodyHtml = `
-            <circle cx="24" cy="25.2" r="18" fill="${rim}"/>
-            <circle cx="24" cy="24" r="17.5" fill="${base}"/>
-            <path d="M13 15.8Q17 10.2 25 10.4" stroke="${hi}" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.75"/>
-            <circle cx="34.5" cy="14.5" r="2.2" fill="${hi}" opacity="0.88"/>`;
+          paths = `<path d="M12.5 3.5a8.5 8.5 0 1 0 8 11.3A6.8 6.8 0 0 1 12.5 3.5Z"/><path d="M17.5 5.5v3M16 7h3" stroke-width="1.8"/>`;
+          break;
+        case 'bolt':
+          paths = `<polygon points="13 2.5 4.5 13.5 11.5 13.5 10.5 21.5 19.5 10.5 12.5 10.5 13 2.5"/>`;
+          break;
+        case 'atom':
+          paths = `<circle cx="12" cy="12" r="1.8" fill="${col}" stroke="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(32 12 12)" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-32 12 12)" fill="none"/>`;
+          break;
+        case 'prism':
+          paths = `<polygon points="12 3 20.5 10.5 12 21 3.5 10.5 12 3"/><path d="M3.5 10.5h17M12 3v18" stroke-opacity="0.45" stroke-width="1.5"/>`;
+          break;
+        case 'flame':
+          paths = `<path d="M12 2.8c.5 3.2 4.5 4.7 5.5 8.4A6 6 0 1 1 6.5 12c0-2.1 1-4.1 2.4-5.4.1 1.6.9 2.7 1.9 3-.2-2.2.3-4.6 1.2-6.8Z"/>`;
+          break;
+        case 'compass':
+          paths = `<circle cx="12" cy="12" r="8.5"/><polygon points="15.2 8.8 13.5 13.5 8.8 15.2 10.5 10.5 15.2 8.8"/>`;
           break;
         case 'ghost':
-          bodyHtml = `
-            <path d="M9 24C9 13.5 15.5 7 24 7C32.5 7 39 13.5 39 24V37.5C39 40 35.8 41.2 33.8 39.3L31.2 36.8C30 35.7 28.4 35.7 27.2 36.8L25.4 38.6C24.6 39.4 23.4 39.4 22.6 38.6L20.8 36.8C19.6 35.7 18 35.7 16.8 36.8L14.2 39.3C12.2 41.2 9 40 9 37.5V24Z" fill="${rim}"/>
-            <path d="M9.6 23.4C9.6 13.4 15.8 7.4 24 7.4C32.2 7.4 38.4 13.4 38.4 23.4V35.8C38.4 38 35.5 39 33.6 37.3L31.1 35C29.9 33.9 28.3 33.9 27.1 35L25.3 36.6C24.6 37.3 23.4 37.3 22.7 36.6L20.9 35C19.7 33.9 18.1 33.9 16.9 35L14.4 37.3C12.5 39 9.6 38 9.6 35.8V23.4Z" fill="${base}"/>
-            <path d="M14 14.5Q17.5 10.6 23 10.5" stroke="${hi}" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>`;
+          paths = `<path d="M6.5 19V11a5.5 5.5 0 0 1 11 0v8l-2.2-1.8-2 1.8L12 17.5 10.7 19l-2-1.8Z"/><circle cx="10" cy="11" r="0.9" fill="${col}" stroke="none"/><circle cx="14" cy="11" r="0.9" fill="${col}" stroke="none"/>`;
           break;
-        default: // pebble
-          bodyHtml = `
-            <rect x="6" y="7.5" width="36" height="35" rx="17" fill="${rim}"/>
-            <rect x="6.5" y="7" width="35" height="33.5" rx="16.5" fill="${base}"/>
-            <path d="M13.5 14Q18.2 10 25.5 10.8" stroke="${hi}" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.78"/>`;
+        default: // sparkle
+          paths = `<path d="m12 3 1.9 5.9L20 10.8l-6.1 1.9L12 18.6l-1.9-5.9L4 10.8l6.1-1.9Z"/><circle cx="18.2" cy="5.5" r="1.1" fill="${col}" stroke="none"/>`;
       }
 
-      let faceHtml = '';
-      switch (spec?.face) {
-        case 'calm':
-          faceHtml = `
-            <circle cx="18.5" cy="23.5" r="2" fill="${ink}"/>
-            <circle cx="29.5" cy="23.5" r="2" fill="${ink}"/>
-            <path d="M20.5 28.2Q24 31.3 27.5 28.2" stroke="${ink}" stroke-width="2" stroke-linecap="round" fill="none"/>`;
-          break;
-        case 'blush':
-          faceHtml = `
-            <ellipse cx="15" cy="27" rx="3" ry="1.7" fill="${blush}" opacity="0.65"/>
-            <ellipse cx="33" cy="27" rx="3" ry="1.7" fill="${blush}" opacity="0.65"/>
-            <circle cx="18.5" cy="23.2" r="2" fill="${ink}"/>
-            <circle cx="29.5" cy="23.2" r="2" fill="${ink}"/>
-            <path d="M21 28Q24 30.6 27 28" stroke="${ink}" stroke-width="1.9" stroke-linecap="round" fill="none"/>`;
-          break;
-        case 'wink':
-          faceHtml = `
-            <circle cx="18.3" cy="23.5" r="2" fill="${ink}"/>
-            <path d="M27.2 23.8Q29.7 21.4 32 23.8" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" fill="none"/>
-            <path d="M20.8 28.5Q24 31.4 27.4 28.5" stroke="${ink}" stroke-width="2" stroke-linecap="round" fill="none"/>`;
-          break;
-        case 'sleep':
-          faceHtml = `
-            <path d="M16 24Q18.5 26 21 24" stroke="${ink}" stroke-width="2" stroke-linecap="round" fill="none"/>
-            <path d="M27 24Q29.5 26 32 24" stroke="${ink}" stroke-width="2" stroke-linecap="round" fill="none"/>
-            <ellipse cx="24" cy="28.8" rx="1.6" ry="1.2" fill="${ink}" opacity="0.78"/>`;
-          break;
-        case 'heart':
-          faceHtml = `
-            <path d="M24 29.8C24 29.8 18 25.8 18 22.1C18 20.1 19.6 18.8 21.4 18.8C22.6 18.8 23.5 19.5 24 20.4C24.5 19.5 25.4 18.8 26.6 18.8C28.4 18.8 30 20.1 30 22.1C30 25.8 24 29.8 24 29.8Z" fill="#FFFDFD" opacity="0.92"/>`;
-          break;
-        case 'spark':
-          faceHtml = `
-            <path d="M24 17.5Q24.8 23.2 30.5 24Q24.8 24.8 24 30.5Q23.2 24.8 17.5 24Q23.2 23.2 24 17.5Z" fill="#FFFDFD" opacity="0.94"/>`;
-          break;
-        default:
-          faceHtml = '';
-      }
-
-      return `<svg viewBox="0 0 48 48" class="putty-av-svg ${sizeCls}" aria-hidden="true">${bodyHtml}${faceHtml}</svg>`;
+      return `<svg viewBox="0 0 24 24" class="putty-av-svg ${sizeCls}" ${fillAttr} stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ringHtml}${paths}</svg>`;
     }
 
     function renderAvatarHtml(av, sizeCls = 'w-6 h-6') {
@@ -3314,6 +3285,9 @@
       topHudMode: 'full',
       showCircularTimer: 'auto',
       explanationPlacement: 'auto',
+      explanationFontSize: 'auto',
+      explanationFontPx: 18,
+      uiNumberStyle: 'bn',
       questionAlign: 'fill',
       menuPlacement: 'auto',
       pcLayoutPreset: 'custom',
@@ -3415,7 +3389,11 @@
     ];
 
     function toBnNum(num) {
-      return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+      const s = String(num);
+      if (typeof state !== 'undefined' && state?.gamePrefs?.uiNumberStyle === 'en') {
+        return s;
+      }
+      return s.replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
     }
 
     function roundScore(val) {
@@ -3427,14 +3405,14 @@
 
     function formatScore(val, showPlus = false) {
       const n = roundScore(val);
-      if (n === 0) return '০';
+      if (n === 0) return toBnNum(0);
       const sign = n < 0 ? '-' : (showPlus ? '+' : '');
       return sign + toBnNum(Math.abs(n));
     }
 
     function formatSecondsBn(sec) {
       const n = Number(sec);
-      if (!Number.isFinite(n) || n < 0) return '০s';
+      if (!Number.isFinite(n) || n < 0) return `${toBnNum(0)}s`;
       const rounded = Math.round(n * 10) / 10;
       return `${toBnNum(rounded)}s`;
     }
@@ -4489,6 +4467,13 @@
                 if (['auto', 'always', 'off'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'explanationPlacement') {
                 if (['auto', 'side', 'bottom'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'explanationFontSize') {
+                if (['auto', 'md', 'lg', 'xl', 'custom'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'explanationFontPx') {
+                const n = Number(parsed[k]);
+                if (Number.isFinite(n) && n >= 12 && n <= 28) prefs[k] = Math.round(n);
+              } else if (k === 'uiNumberStyle') {
+                if (['bn', 'en'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'questionAlign') {
                 if (['fill', 'corner', 'center'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'menuPlacement') {
@@ -4922,106 +4907,81 @@
 
     function syncDesktopMenuBtnVisibility() {
       const expandBtn = document.getElementById('desktop-expand-sidebar-btn');
+      const appMain = document.getElementById('app-main');
       const topMenuBtn = document.getElementById('battle-top-menu-btn');
       const sideMenuBtn = document.getElementById('side-menu-btn');
+      const stageMenuBtn = document.getElementById('battle-stage-menu-btn');
+      const sideControlsEl = document.getElementById('edge-side-controls');
+      const edgeRailEl = document.getElementById('battle-edge-rail');
       const collapsed = Boolean(state.sidebarCollapsed);
       const inBattle = Boolean(state.currentViewId === 'battle' && state.roomData && state.roomData.status === 'playing');
       const p = state.gamePrefs;
       const menuMode = p.menuPlacement || 'auto';
 
-      const resetFloatingCorner = (side) => {
-        if (!expandBtn) return;
-        expandBtn.classList.remove('left-3', 'right-3', 'left-auto', 'right-auto', 'bottom-3', 'top-3');
-        if (side === 'right') {
-          expandBtn.classList.add('top-3', 'right-3', 'left-auto');
+      const setInlineBtnVisible = (btn, visible, desktopDisplayCls = 'lg:inline-flex') => {
+        if (!btn) return;
+        btn.classList.remove('lg:inline-flex', 'lg:flex', 'hidden');
+        if (visible) {
+          btn.classList.add('hidden', desktopDisplayCls);
         } else {
-          expandBtn.classList.add('top-3', 'left-3', 'right-auto');
+          btn.classList.add('hidden');
         }
       };
 
       if (!collapsed) {
-        if (expandBtn) {
-          expandBtn.classList.add('hidden');
-          expandBtn.classList.remove('lg:inline-flex');
-        }
-        if (topMenuBtn) {
-          topMenuBtn.classList.add('hidden');
-          topMenuBtn.classList.remove('lg:inline-flex');
-        }
+        if (appMain) appMain.classList.remove('lg:pl-14');
+        setInlineBtnVisible(expandBtn, false);
+        setInlineBtnVisible(topMenuBtn, false);
+        setInlineBtnVisible(stageMenuBtn, false);
         if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
         return;
       }
 
+      // Non-battle screens: reserve 56px left gutter on PC so minimal corner menu icon NEVER overlaps any card or back button
       if (!inBattle) {
-        resetFloatingCorner('left');
-        if (expandBtn) {
-          expandBtn.classList.remove('hidden');
-          expandBtn.classList.add('hidden', 'lg:inline-flex');
-        }
-        if (topMenuBtn) {
-          topMenuBtn.classList.add('hidden');
-          topMenuBtn.classList.remove('lg:inline-flex');
-        }
+        if (appMain) appMain.classList.add('lg:pl-14');
+        expandBtn?.classList.remove('right-3', 'left-auto', 'bottom-3');
+        expandBtn?.classList.add('top-3', 'left-2');
+        setInlineBtnVisible(expandBtn, true);
+        setInlineBtnVisible(topMenuBtn, false);
+        setInlineBtnVisible(stageMenuBtn, false);
         if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
         return;
       }
 
-      const hideDock = Boolean(state.battleDockCollapsed);
-      const isSideOnLeft = hideDock
-        ? (p.autoNextPosition || 'bottom-right') === 'bottom-left'
-        : Boolean(p.battleLayoutSwap);
-      const oppositeSide = isSideOnLeft ? 'right' : 'left';
+      // Inside active Battle: NEVER float #desktop-expand-sidebar-btn over top-left content!
+      if (appMain) appMain.classList.remove('lg:pl-14');
+      setInlineBtnVisible(expandBtn, false);
 
       if (menuMode === 'hidden') {
-        if (expandBtn) {
-          expandBtn.classList.add('hidden');
-          expandBtn.classList.remove('lg:inline-flex');
-        }
-        if (topMenuBtn) {
-          topMenuBtn.classList.add('hidden');
-          topMenuBtn.classList.remove('lg:inline-flex');
-        }
+        setInlineBtnVisible(topMenuBtn, false);
+        setInlineBtnVisible(stageMenuBtn, false);
         if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
         return;
       }
 
       if (menuMode === 'auto' && p.topHudMode === 'full') {
-        if (topMenuBtn) {
-          topMenuBtn.classList.remove('hidden');
-          topMenuBtn.classList.add('hidden', 'lg:inline-flex');
-        }
+        setInlineBtnVisible(topMenuBtn, true);
+        setInlineBtnVisible(stageMenuBtn, false);
         if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
-        if (expandBtn) {
-          expandBtn.classList.add('hidden');
-          expandBtn.classList.remove('lg:inline-flex');
-        }
         return;
       }
 
-      if (menuMode === 'auto' && p.topHudMode === 'side' && hideDock) {
+      const sideHudControlsActuallyVisible = Boolean(
+        edgeRailEl && !edgeRailEl.classList.contains('hidden') &&
+        sideControlsEl && !sideControlsEl.classList.contains('hidden')
+      );
+      if (menuMode === 'auto' && p.topHudMode === 'side' && sideHudControlsActuallyVisible) {
         if (sideMenuBtn) sideMenuBtn.classList.remove('hidden');
-        if (topMenuBtn) {
-          topMenuBtn.classList.add('hidden');
-          topMenuBtn.classList.remove('lg:inline-flex');
-        }
-        if (expandBtn) {
-          expandBtn.classList.add('hidden');
-          expandBtn.classList.remove('lg:inline-flex');
-        }
+        setInlineBtnVisible(topMenuBtn, false);
+        setInlineBtnVisible(stageMenuBtn, false);
         return;
       }
 
-      // Zen / hidden HUD or explicit 'opposite' placement: float compact menu pill on opposite corner
-      if (topMenuBtn) {
-        topMenuBtn.classList.add('hidden');
-        topMenuBtn.classList.remove('lg:inline-flex');
-      }
+      // Zen / Hidden HUD or custom corner: dock cleanly inline beside #battle-topic-badge -> 0% overlap!
+      setInlineBtnVisible(topMenuBtn, false);
       if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
-      resetFloatingCorner(oppositeSide);
-      if (expandBtn) {
-        expandBtn.classList.remove('hidden');
-        expandBtn.classList.add('hidden', 'lg:inline-flex');
-      }
+      setInlineBtnVisible(stageMenuBtn, true);
     }
 
     function setSidebarCollapsed(collapsed) {
@@ -5639,6 +5599,9 @@
       if (typeof syncBattleDockVisibility === 'function') {
         syncBattleDockVisibility(false);
       }
+      if (typeof applyExplanationTypography === 'function') {
+        applyExplanationTypography();
+      }
       if (typeof VoiceEngine !== 'undefined') {
         VoiceEngine.refreshVoiceControlsUI();
       }
@@ -5669,6 +5632,74 @@
       </div>`;
     }
 
+    function applyExplanationTypography() {
+      const p = state.gamePrefs;
+      const mode = p.explanationFontSize || 'auto';
+      const customPx = Number(p.explanationFontPx) || 18;
+      const presetMap = { md: 16, lg: 19, xl: 22, custom: customPx };
+      const sideCard = document.getElementById('side-explanation-card');
+      const sideBody = document.getElementById('side-explanation-body');
+      const bottomBody = document.getElementById('battle-explanation-body');
+
+      let resolvedSidePx = presetMap[mode] || 18;
+      if (sideBody && sideCard && !sideCard.classList.contains('hidden')) {
+        if (sideBody.dataset.isWaiting === '1') {
+          sideBody.style.fontSize = '15.5px';
+          sideBody.style.lineHeight = '1.6';
+        } else if (mode === 'auto') {
+          const availH = sideBody.clientHeight;
+          const availW = sideBody.clientWidth;
+          if (availH > 40 && availW > 80) {
+            const candidates = [23, 21, 19.5, 18, 17, 16, 15, 14];
+            let picked = 15;
+            sideBody.style.lineHeight = '1.62';
+            for (const sz of candidates) {
+              sideBody.style.fontSize = `${sz}px`;
+              if (sideBody.scrollHeight <= availH + 2 && sideBody.scrollWidth <= availW + 2) {
+                picked = sz;
+                break;
+              }
+            }
+            resolvedSidePx = picked;
+            sideBody.style.fontSize = `${picked}px`;
+          } else {
+            resolvedSidePx = 18;
+            sideBody.style.fontSize = '18px';
+            sideBody.style.lineHeight = '1.62';
+          }
+        } else {
+          sideBody.style.fontSize = `${resolvedSidePx}px`;
+          sideBody.style.lineHeight = '1.62';
+        }
+      }
+
+      const bottomPx = mode === 'auto' ? 16.5 : (presetMap[mode] || 18);
+      if (bottomBody) {
+        bottomBody.style.fontSize = `${bottomPx}px`;
+        bottomBody.style.lineHeight = '1.65';
+      }
+
+      const labelText = mode === 'auto'
+        ? 'অটো'
+        : `${toBnNum(Math.round(resolvedSidePx))}px`;
+      document.querySelectorAll('.exp-font-badge-btn').forEach((el) => {
+        el.textContent = labelText;
+        el.classList.toggle('bg-emerald-600', mode === 'auto');
+        el.classList.toggle('text-white', mode === 'auto');
+      });
+
+      const readout = document.getElementById('studio-exp-font-readout');
+      if (readout) {
+        readout.textContent = mode === 'auto'
+          ? 'অটো ফিট (বক্স অনুযায়ী বড়-ছোট হবে)'
+          : `ফিক্সড সাইজ: ${toBnNum(Math.round(resolvedSidePx))}px`;
+      }
+      const slider = document.getElementById('studio-exp-font-slider');
+      if (slider) {
+        slider.value = String(Math.round(mode === 'auto' ? resolvedSidePx : (presetMap[mode] || 18)));
+      }
+    }
+
     function renderLayoutStudioUI() {
       const p = state.gamePrefs;
       const presetsGrid = document.getElementById('layout-presets-grid');
@@ -5697,6 +5728,7 @@
           ? 'layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow'
           : 'layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white';
       });
+      applyExplanationTypography();
     }
 
     function applyLayoutPreset(presetId) {
@@ -6087,10 +6119,10 @@
     function renderPuttyMakerPreview() {
       const prevEl = document.getElementById('putty-maker-preview');
       if (!prevEl) return;
-      const shape = document.getElementById('putty-shape-select')?.value || 'pebble';
-      const face = document.getElementById('putty-face-select')?.value || 'calm';
-      const tint = document.getElementById('putty-tint-input')?.value || '#C4B5FD';
-      prevEl.innerHTML = renderAvatarHtml(`putty:custom:${shape}:${face}:${tint}`, 'w-8 h-8');
+      const shape = document.getElementById('putty-shape-select')?.value || 'sparkle';
+      const style = document.getElementById('putty-face-select')?.value || 'stroke';
+      const tint = document.getElementById('putty-tint-input')?.value || '#C084FC';
+      prevEl.innerHTML = renderAvatarHtml(`putty:custom:${shape}:${style}:${tint}`, 'w-8 h-8');
     }
 
     function renderProfileColorPicker() {
@@ -7599,7 +7631,8 @@
         }
         if (sideExpBody && sideExpBody.dataset.expSig !== expSig) {
           sideExpBody.dataset.expSig = expSig;
-          sideExpBody.className = 'math-render p-3.5 text-xs sm:text-[13px] text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px]';
+          sideExpBody.dataset.isWaiting = '0';
+          sideExpBody.className = 'math-render p-4 text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px] transition-[font-size] duration-150';
           sideExpBody.textContent = question.explanation;
           renderMath(sideExpBody);
         }
@@ -7607,7 +7640,8 @@
         const waitSig = `${qAnimKey}_waiting`;
         if (sideExpBody.dataset.expSig !== waitSig) {
           sideExpBody.dataset.expSig = waitSig;
-          sideExpBody.className = 'p-3.5 text-xs text-emerald-300/65 leading-relaxed flex-1 min-h-[72px] flex items-center justify-center text-center';
+          sideExpBody.dataset.isWaiting = '1';
+          sideExpBody.className = 'p-4 text-emerald-300/70 leading-relaxed flex-1 min-h-[72px] flex items-center justify-center text-center';
           sideExpBody.textContent = 'উত্তর দেওয়ার পর সামগ্রিক ব্যাখ্যা এখানে দেখা যাবে...';
         }
       }
@@ -7617,6 +7651,7 @@
         sideExpCard.classList.toggle('opacity-80', questionHasExp && !hasExp);
       }
       syncBattleDockVisibility(false);
+      requestAnimationFrame(() => applyExplanationTypography());
 
       // Bottom 3-Player Result Strip (update only when state actually changes)
       const bottomCardsHtml = players.map((p) => {
@@ -7779,10 +7814,13 @@
       const numEl = document.getElementById('battle-timer-num');
       const circRing = document.getElementById('edge-circular-ring');
       const circSec = document.getElementById('edge-circular-sec');
+      const circLabel = document.getElementById('edge-circular-label');
+      const circWrap = document.getElementById('edge-circular-timer');
       bar.style.transition = 'none';
       bar.style.transformOrigin = 'left center';
       if (circRing) circRing.style.strokeDashoffset = '0';
-      let lastUrgentState = null;
+      if (circWrap) circWrap.title = 'প্রশ্নের বাকি সময়';
+      let lastUrgentTier = '';
 
       const step = () => {
         if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.phase !== 'answering') {
@@ -7797,16 +7835,31 @@
         if (circRing) {
           circRing.style.strokeDashoffset = String((213.63 * (1 - ratio)).toFixed(2));
         }
-        const isUrgent = remaining <= 5;
-        if (lastUrgentState !== isUrgent) {
-          lastUrgentState = isUrgent;
-          bar.className = isUrgent
-            ? 'h-full w-full bg-gradient-to-r from-rose-500 via-pink-500 to-rose-400 rounded-full shadow-[0_0_14px_rgba(244,63,94,0.6)]'
-            : 'h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
-          if (circRing) circRing.setAttribute('stroke', isUrgent ? '#F43F5E' : '#10B981');
+        const tier = remaining <= 3 ? 'final3' : (remaining <= 5 ? 'warn5' : 'normal');
+        if (lastUrgentTier !== tier) {
+          lastUrgentTier = tier;
+          bar.className = tier === 'final3'
+            ? 'h-full w-full bg-gradient-to-r from-rose-600 via-pink-500 to-rose-400 rounded-full shadow-[0_0_16px_rgba(244,63,94,0.75)]'
+            : tier === 'warn5'
+              ? 'h-full w-full bg-gradient-to-r from-amber-500 via-orange-400 to-rose-400 rounded-full shadow-[0_0_14px_rgba(245,158,11,0.55)]'
+              : 'h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
+
+          if (numEl) {
+            numEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300');
+            numEl.classList.add(tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
+          }
+          if (circRing) {
+            circRing.setAttribute('stroke', tier === 'final3' ? '#F43F5E' : tier === 'warn5' ? '#F59E0B' : '#10B981');
+          }
           if (circSec) {
-            circSec.classList.toggle('text-rose-400', isUrgent);
-            circSec.classList.toggle('text-emerald-400', !isUrgent);
+            circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'soft-pulse');
+            circSec.classList.add(tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
+            if (tier === 'final3') circSec.classList.add('soft-pulse');
+          }
+          if (circLabel) {
+            circLabel.classList.remove('text-slate-400', 'text-amber-300', 'text-rose-300', 'text-violet-300');
+            circLabel.classList.add(tier === 'final3' ? 'text-rose-300' : tier === 'warn5' ? 'text-amber-300' : 'text-slate-400');
+            circLabel.textContent = tier === 'final3' ? `শেষ ${toBnNum(3)}s` : tier === 'warn5' ? 'দ্রুত দাও' : 'বাকি';
           }
         }
 
@@ -7938,10 +7991,23 @@
       bar.style.transformOrigin = 'left center';
       bar.style.transform = 'scaleX(0)';
 
+      const topTimerBar = document.getElementById('battle-timer-bar');
+      const topTimerNum = document.getElementById('battle-timer-num');
+      const circRing = document.getElementById('edge-circular-ring');
+      const circSec = document.getElementById('edge-circular-sec');
+      const circLabel = document.getElementById('edge-circular-label');
+      const circWrap = document.getElementById('edge-circular-timer');
+      if (topTimerBar) {
+        topTimerBar.style.transition = 'none';
+        topTimerBar.style.transformOrigin = 'left center';
+      }
+      if (circWrap) circWrap.title = 'বিশ্লেষণ / পরবর্তী প্রশ্নের কাউন্টডাউন';
+
       const isLast = room.currentQuestionIndex >= room.questions.length - 1;
       const durationSec = room.settings.autoNextSec || DEFAULT_AUTONEXT_TIME;
       const durationMs = durationSec * 1000;
       let lastTs = performance.now();
+      let lastReviewTier = '';
 
       const step = (now) => {
         if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.phase !== 'revealed') {
@@ -7955,6 +8021,7 @@
         }
 
         const ratio = Math.min(1, state.autoNextElapsed / durationMs);
+        const remainRatio = Math.max(0, 1 - ratio);
         const leftSec = Math.max(0, Math.ceil((durationMs - state.autoNextElapsed) / 1000));
         bar.style.transform = `scaleX(${ratio})`;
         const nextText = isLast
@@ -7971,6 +8038,39 @@
         if (edgeNextRing) {
           edgeNextRing.style.strokeDashoffset = String((150.80 * (1 - ratio)).toFixed(2));
         }
+
+        // Drive main dial & top timer bar in distinct Violet/Amber review colors so 3s/2s countdown is clearly visible
+        const reviewTier = state.autoNextPaused ? 'paused' : (leftSec <= 3 ? 'final3' : 'review');
+        if (lastReviewTier !== reviewTier) {
+          lastReviewTier = reviewTier;
+          if (topTimerBar) {
+            topTimerBar.className = reviewTier === 'paused'
+              ? 'h-full w-full bg-gradient-to-r from-slate-500 to-slate-400 rounded-full opacity-75'
+              : reviewTier === 'final3'
+                ? 'h-full w-full bg-gradient-to-r from-amber-500 via-orange-400 to-amber-300 rounded-full shadow-[0_0_14px_rgba(245,158,11,0.65)]'
+                : 'h-full w-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-purple-400 rounded-full shadow-[0_0_14px_rgba(168,85,247,0.55)]';
+          }
+          if (topTimerNum) {
+            topTimerNum.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300');
+            topTimerNum.classList.add(reviewTier === 'paused' ? 'text-slate-300' : reviewTier === 'final3' ? 'text-amber-400' : 'text-violet-300');
+          }
+          if (circRing) {
+            circRing.setAttribute('stroke', reviewTier === 'paused' ? '#94A3B8' : reviewTier === 'final3' ? '#F59E0B' : '#A855F7');
+          }
+          if (circSec) {
+            circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'soft-pulse');
+            circSec.classList.add(reviewTier === 'paused' ? 'text-slate-300' : reviewTier === 'final3' ? 'text-amber-400' : 'text-violet-300');
+          }
+          if (circLabel) {
+            circLabel.classList.remove('text-slate-400', 'text-amber-300', 'text-rose-300', 'text-violet-300');
+            circLabel.classList.add(reviewTier === 'paused' ? 'text-slate-400' : reviewTier === 'final3' ? 'text-amber-300' : 'text-violet-300');
+            circLabel.textContent = reviewTier === 'paused' ? 'বিরতি' : (isLast ? 'রেজাল্ট' : 'পরবর্তী');
+          }
+        }
+        if (topTimerBar) topTimerBar.style.transform = `scaleX(${remainRatio})`;
+        if (topTimerNum && topTimerNum.textContent !== shortSec) topTimerNum.textContent = shortSec;
+        if (circRing) circRing.style.strokeDashoffset = String((213.63 * ratio).toFixed(2));
+        if (circSec && circSec.textContent !== shortSec) circSec.textContent = shortSec;
 
         if (state.autoNextElapsed >= durationMs) {
           state.autoNextRafId = null;
@@ -9688,6 +9788,9 @@
       }
 
       syncDesktopMenuBtnVisibility();
+      if (typeof applyExplanationTypography === 'function') {
+        requestAnimationFrame(applyExplanationTypography);
+      }
     }
 
     function showView(viewId) {
@@ -9838,6 +9941,13 @@
         state.gamePrefs.autoNextPosition = cur === 'bottom-right' ? 'bottom-left' : 'bottom-right';
         state.gamePrefs.pcLayoutPreset = 'custom';
         SoundFX.click();
+        saveGamePrefs();
+      });
+      document.getElementById('studio-exp-font-slider')?.addEventListener('input', (e) => {
+        const px = Math.min(26, Math.max(13, Number(e.target.value) || 18));
+        state.gamePrefs.explanationFontSize = 'custom';
+        state.gamePrefs.explanationFontPx = px;
+        state.gamePrefs.pcLayoutPreset = 'custom';
         saveGamePrefs();
       });
       document.getElementById('side-exit-btn')?.addEventListener('click', () => {
@@ -10365,9 +10475,9 @@
         }
       });
       document.getElementById('add-custom-putty-btn')?.addEventListener('click', () => {
-        const shape = document.getElementById('putty-shape-select')?.value || 'pebble';
-        const face = document.getElementById('putty-face-select')?.value || 'calm';
-        const tint = document.getElementById('putty-tint-input')?.value || '#C4B5FD';
+        const shape = document.getElementById('putty-shape-select')?.value || 'sparkle';
+        const face = document.getElementById('putty-face-select')?.value || 'stroke';
+        const tint = document.getElementById('putty-tint-input')?.value || '#C084FC';
         const token = `putty:custom:${shape}:${face}:${tint}`;
         if (!state.customProfileAvatars.includes(token)) {
           state.customProfileAvatars.unshift(token);
@@ -10376,7 +10486,7 @@
         state.selectedNewAvatar = token;
         SoundFX.click();
         renderAvatarPicker();
-        showToast('নতুন পুটি অ্যাভাটার প্রোফাইল তালিকায় যোগ হয়েছে!', 'success');
+        showToast('নতুন ২ডি আইকন প্রোফাইল তালিকায় যোগ হয়েছে!', 'success');
       });
 
       document.getElementById('apply-custom-profile-emoji-btn').addEventListener('click', () => {
@@ -10655,6 +10765,11 @@
         if (edgePause) {
           edgePause.innerHTML = state.autoNextPaused ? uiSvg('play', 'w-4 h-4') : uiSvg('pause', 'w-4 h-4');
         }
+        const circLabel = document.getElementById('edge-circular-label');
+        if (circLabel && state.roomData && state.roomData.phase === 'revealed') {
+          const isLastQ = state.roomData.currentQuestionIndex >= state.roomData.questions.length - 1;
+          circLabel.textContent = state.autoNextPaused ? 'বিরতি' : (isLastQ ? 'রেজাল্ট' : 'পরবর্তী');
+        }
         SoundFX.click();
       };
 
@@ -10896,15 +11011,64 @@
           return;
         }
 
+        const expStepBtn = e.target.closest('.exp-font-step-btn');
+        if (expStepBtn) {
+          const stepVal = expStepBtn.dataset.expStep;
+          SoundFX.click();
+          if (stepVal === 'auto') {
+            state.gamePrefs.explanationFontSize = 'auto';
+          } else {
+            const delta = Number(stepVal) || 0;
+            const curMode = state.gamePrefs.explanationFontSize || 'auto';
+            const presetBase = { md: 16, lg: 19, xl: 22, custom: Number(state.gamePrefs.explanationFontPx) || 18 };
+            const curPx = curMode === 'auto'
+              ? (parseFloat(document.getElementById('side-explanation-body')?.style.fontSize) || 18)
+              : (presetBase[curMode] || 18);
+            state.gamePrefs.explanationFontSize = 'custom';
+            state.gamePrefs.explanationFontPx = Math.min(28, Math.max(12, Math.round(curPx + delta)));
+          }
+          state.gamePrefs.pcLayoutPreset = 'custom';
+          saveGamePrefs();
+          return;
+        }
+
+        const expBadgeBtn = e.target.closest('.exp-font-badge-btn');
+        if (expBadgeBtn) {
+          SoundFX.click();
+          state.gamePrefs.explanationFontSize = 'auto';
+          saveGamePrefs();
+          return;
+        }
+
         const layoutSegBtn = e.target.closest('.layout-seg-btn');
         if (layoutSegBtn) {
           const opt = layoutSegBtn.dataset.layoutOpt;
           const val = layoutSegBtn.dataset.layoutVal;
           if (opt && val && opt in state.gamePrefs) {
             state.gamePrefs[opt] = val;
-            state.gamePrefs.pcLayoutPreset = 'custom';
+            if (opt !== 'uiNumberStyle') {
+              state.gamePrefs.pcLayoutPreset = 'custom';
+            }
             SoundFX.click();
             saveGamePrefs();
+            if (opt === 'uiNumberStyle') {
+              renderProfilesUI();
+              renderSavedQuizzesUI();
+              renderOpenRooms(state.openRoomsCache);
+              renderDraftQuestions();
+              if (typeof renderCustomChatsUI === 'function') renderCustomChatsUI();
+              renderHistoryView();
+              if (state.roomData) {
+                state.lastOptionsRenderKey = '';
+                state.lastLobbySlotsSig = '';
+                state.lastVictoryKey = '';
+                ['live-scoreboard-strip', 'bottom-player-cards', 'edge-players-strip'].forEach((id) => {
+                  const el = document.getElementById(id);
+                  if (el) el.dataset.htmlSig = '';
+                });
+                handleRoomUpdate(state.roomData);
+              }
+            }
           }
           return;
         }
