@@ -109,6 +109,36 @@
       animation: optionLockPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }
 
+    /* Smooth Wrong Option Horizontal Vibrate & Error Indicator */
+    @keyframes wrongOptionShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      16% { transform: translate3d(-7px, 0, 0); }
+      33% { transform: translate3d(6px, 0, 0); }
+      50% { transform: translate3d(-5px, 0, 0); }
+      66% { transform: translate3d(4px, 0, 0); }
+      83% { transform: translate3d(-2px, 0, 0); }
+    }
+    @keyframes wrongGlowPulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      65% { box-shadow: 0 0 0 9px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .option-wrong-shake {
+      animation:
+        wrongOptionShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both,
+        wrongGlowPulse 0.65s ease-out both;
+      will-change: transform;
+    }
+
+    @keyframes pollFillGrow {
+      0% { transform: scaleX(0); opacity: 0.45; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+    .poll-bar-fill {
+      transform-origin: left center;
+      animation: pollFillGrow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     @keyframes modalPopIn {
       0% { opacity: 0; transform: scale(0.96) translateY(8px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
@@ -395,6 +425,7 @@
     /* Keep readable saturated semantic colors on light backgrounds */
     html.light-mode .text-emerald-400,
     html.light-mode .text-emerald-300,
+    html.light-mode .text-emerald-300\/80,
     html.light-mode .text-emerald-200,
     html.light-mode .text-emerald-100,
     html.light-mode .text-emerald-100\/90 {
@@ -422,7 +453,8 @@
       color: #0369A1 !important;
     }
     html.light-mode .text-fuchsia-300,
-    html.light-mode .text-fuchsia-200 {
+    html.light-mode .text-fuchsia-200,
+    html.light-mode .text-fuchsia-200\/90 {
       color: #A21CAF !important;
     }
 
@@ -539,7 +571,7 @@
 
     <!-- Left Sidebar -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#11141E]/95 backdrop-blur-md border-r border-[#252A3B] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
-      <div>
+      <div class="flex-1 overflow-y-auto">
         <!-- Brand Header -->
         <div class="px-5 py-5 flex items-center justify-between border-b border-[#252A3B]/70">
           <div class="flex items-center gap-3">
@@ -563,9 +595,11 @@
 
         <!-- Navigation Items -->
         <nav class="p-3 space-y-1.5">
-          <button data-nav="home" class="nav-item btn-fx w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]">
-            <span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center text-base">⚔️</span>
-            <span>ব্যাটেল ও প্রশ্ন তৈরি</span>
+          <button data-nav="home" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center text-base">⚔️</span>
+              <span>ব্যাটেল ও প্রশ্ন তৈরি</span>
+            </div>
           </button>
 
           <button data-nav="rooms" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
@@ -587,7 +621,7 @@
           <button data-nav="profiles" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-3">
               <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center text-base">👥</span>
-              <span>প্লেয়ার প্রোফাইল ও স্কোর</span>
+              <span>প্লেয়ার প্রোফাইল</span>
             </div>
             <span id="sidebar-profiles-count" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[11px] font-bold">০</span>
           </button>
@@ -606,6 +640,21 @@
               <span>কাস্টম কুইক চ্যাট</span>
             </div>
             <span id="sidebar-custom-chat-count" class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 text-[11px] font-bold">০</span>
+          </button>
+
+          <button id="sidebar-commentary-btn" class="open-commentary-btn btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center text-base">🎙️</span>
+              <span>কমেন্টারি কাস্টমাইজ</span>
+            </div>
+            <span id="sidebar-commentary-status-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">চালু</span>
+          </button>
+
+          <button id="sidebar-game-toggles-btn" class="open-game-toggles-btn btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center text-base">🎛️</span>
+              <span>গেম কন্ট্রোল (ON/OFF)</span>
+            </div>
           </button>
         </nav>
 
@@ -680,6 +729,9 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="banner-commentary-btn" class="open-commentary-btn btn-fx px-3 py-2.5 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-xs sm:text-sm font-bold">
+              🎙️ কমেন্টারি
+            </button>
             <button id="banner-custom-chat-btn" class="btn-fx px-3.5 py-2.5 rounded-xl bg-fuchsia-600/20 hover:bg-fuchsia-600/35 border border-fuchsia-500/40 text-fuchsia-200 text-xs sm:text-sm font-bold">
               💬 চ্যাট মেসেজ সাজাও
             </button>
@@ -978,14 +1030,19 @@
           </div>
         </div>
 
-        <!-- LIVE OPEN ROOMS LIST (WITH DELETE OPTION) -->
+        <!-- LIVE OPEN ROOMS LIST (WITH DELETE & CLEAR ALL OPTION) -->
         <div class="rounded-2xl glass-card border border-[#252A3B] p-5 sm:p-6">
           <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
             <div class="flex items-center gap-2.5">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
               <h3 class="text-base sm:text-lg font-bold text-white">চলমান ওপেন রুম (১-ক্লিকে জয়েন বা মুছুন)</h3>
             </div>
-            <span class="text-xs text-slate-400">রিয়েল-টাইম আপডেট</span>
+            <div class="flex items-center gap-2">
+              <button type="button" class="clear-all-rooms-btn hidden btn-fx px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-xs font-bold">
+                🧹 সব রুম খালি করো
+              </button>
+              <span class="text-xs text-slate-400">রিয়েল-টাইম আপডেট</span>
+            </div>
           </div>
           <div id="home-open-rooms-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
@@ -995,9 +1052,14 @@
       <!-- VIEW 2: DEDICATED OPEN ROOMS VIEW                         -->
       <!-- ========================================================= -->
       <section id="view-rooms" class="view-section view-enter hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
-        <div class="mb-6">
-          <h2 class="text-2xl font-bold text-white">চলমান ওপেন রুম</h2>
-          <p class="text-sm text-slate-400 mt-1">অপেক্ষমাণ যেকোনো রুমে ১-ক্লিকে জয়েন করুন অথবা অপ্রয়োজনীয়/পুরনো রুম মুছে ফেলুন।</p>
+        <div class="mb-6 flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-white">চলমান ওপেন রুম</h2>
+            <p class="text-sm text-slate-400 mt-1">অপেক্ষমাণ যেকোনো রুমে ১-ক্লিকে জয়েন করুন অথবা অপ্রয়োজনীয়/পুরনো রুম মুছে ফেলুন।</p>
+          </div>
+          <button type="button" class="clear-all-rooms-btn hidden btn-fx px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-bold">
+            🧹 সব রুম খালি করো
+          </button>
         </div>
         <div id="full-open-rooms-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
@@ -1080,7 +1142,12 @@
             <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
               <span>🗂️</span> <span>আগের সেভ করা ম্যাচ অ্যানালাইসিস</span>
             </h3>
-            <span id="history-matches-total-badge" class="text-xs font-bold text-emerald-400">মোট ০টি ম্যাচ</span>
+            <div class="flex items-center gap-2.5">
+              <button id="clear-all-history-btn" type="button" class="hidden btn-fx px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-xs font-bold">
+                🧹 সব খেলা খালি করো
+              </button>
+              <span id="history-matches-total-badge" class="text-xs font-bold text-emerald-400">মোট ০টি ম্যাচ</span>
+            </div>
           </div>
           <div id="history-matches-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
@@ -1185,6 +1252,10 @@
                 🎨
               </button>
 
+              <button id="game-toggles-battle-btn" class="open-game-toggles-btn btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-teal-300 hover:text-white" title="গেম কন্ট্রোল (কমেন্টারি/রিঅ্যাকশন/শেক ON-OFF)">
+                🎛️
+              </button>
+
               <button id="sound-toggle-btn" class="btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white" title="সাউন্ড চালু/বন্ধ">
                 🔊
               </button>
@@ -1250,7 +1321,7 @@
             </div>
 
             <!-- Bottom Quick Big-Emoji & Sticker Bar -->
-            <div class="mb-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <div id="battle-emoji-bar" class="mb-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
               <span class="text-[10px] font-bold text-slate-400 shrink-0 mr-0.5">ইমোজি:</span>
               <button type="button" data-react="🔥" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="আগুন!">🔥</button>
               <button type="button" data-react="👏" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="দারুণ!">👏</button>
@@ -1277,9 +1348,12 @@
 
                 <!-- Customized Pre-written Messages + Live Input Popover -->
                 <div id="reaction-popover" class="hidden modal-pop-in absolute bottom-full right-0 mb-2 w-72 sm:w-80 p-3 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl z-30 space-y-2.5">
-                  <div class="flex items-center justify-between">
+                  <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-fuchsia-300">💬 কুইক চ্যাট (স্থায়ীভাবে সেভ)</span>
-                    <button id="open-custom-chat-from-popover" type="button" class="text-[11px] font-bold text-violet-300 hover:text-white underline">+ মেসেজ যোগ/এডিট</button>
+                    <div class="flex items-center gap-2">
+                      <button id="open-commentary-from-popover" type="button" class="open-commentary-btn text-[11px] font-bold text-pink-300 hover:text-white underline">🎙️ কমেন্টারি</button>
+                      <button id="open-custom-chat-from-popover" type="button" class="text-[11px] font-bold text-violet-300 hover:text-white underline">+ চ্যাট</button>
+                    </div>
                   </div>
                   <div id="battle-preset-chats-list" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
                   <div class="space-y-1.5 pt-1 border-t border-[#252A3B]">
@@ -1329,13 +1403,29 @@
             <div id="victory-summary-table" class="overflow-x-auto"></div>
           </div>
 
+          <!-- VICTORY INLINE NUMBERED OMR GRID BOX (HOVER ON PC / TAP ON MOBILE-TABLET) -->
+          <div class="max-w-4xl mx-auto mb-5 rounded-2xl bg-[#11141E]/95 text-slate-100 p-4 sm:p-5 border border-purple-300/40 shadow-xl">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <span>🗂️</span> <span>উত্তরপত্র গ্রিড বক্স (হোভার বা ক্লিক করলে উত্তর দেখাবে)</span>
+              </h3>
+              <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> সঠিক (+১)</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> ভুল (-০.২৫)</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> ফাঁকা (০)</span>
+              </div>
+            </div>
+            <div id="victory-omr-grid" class="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-12 gap-2"></div>
+            <div id="victory-omr-tap-preview" class="hidden mt-3.5 p-3.5 rounded-xl bg-[#151823] border border-violet-500/45 space-y-2.5 modal-pop-in"></div>
+          </div>
+
           <!-- DETAILED PER-PLAYER & PER-QUESTION ANSWERING + ANALYSIS TIME BREAKDOWN -->
           <div class="max-w-4xl mx-auto mb-6 rounded-2xl bg-[#11141E]/95 text-slate-100 p-4 sm:p-5 border border-purple-300/40 shadow-xl">
             <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
               <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                 <span>⏱️</span> <span>প্রশ্নভিত্তিক উত্তর সময়, সাশ্রয় ও অ্যানালাইসিস/রিভিউ সময়</span>
               </h3>
-              <span class="text-[11px] text-slate-400">উত্তর সময় + রিভিল পরবর্তী বিশ্লেষণ সময়</span>
+              <span class="text-[11px] text-slate-400">বক্সে হোভার (Hover) বা ক্লিক করলে উত্তর ও প্রশ্ন দেখাবে</span>
             </div>
             <div id="victory-time-breakdown" class="space-y-3"></div>
           </div>
@@ -1473,9 +1563,6 @@
           <button id="close-analysis-modal" class="btn-fx p-2 rounded-xl bg-[#1C2030] text-slate-300 hover:text-white">✕</button>
         </div>
       </div>
-
-      <!-- PC Floating Hover Tooltip for OMR Grid -->
-      <div id="omr-hover-tooltip" class="hidden fixed z-[60] pointer-events-none w-72 sm:w-80 p-3.5 rounded-2xl bg-[#11141E]/95 border border-violet-500/60 shadow-2xl backdrop-blur-md space-y-2"></div>
 
       <!-- Scrollable Body -->
       <div id="analysis-modal-scroll" class="p-4 sm:p-6 overflow-y-auto space-y-4">
@@ -1643,6 +1730,128 @@
     </div>
   </div>
 
+  <!-- Global Floating Hover Tooltip (Shared by Victory Grid, Time Chips & Analysis Modal) -->
+  <div id="omr-hover-tooltip" class="hidden fixed z-[70] pointer-events-none w-72 sm:w-80 p-3.5 rounded-2xl bg-[#11141E]/95 border border-violet-500/60 shadow-2xl backdrop-blur-md space-y-2"></div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: CUSTOMIZABLE LIVE COMMENTARY MANAGER             -->
+  <!-- ========================================================= -->
+  <div id="commentary-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop-in w-full max-w-lg max-h-[88vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>🎙️</span> <span>লাইভ কমেন্টারি কাস্টমাইজ করো</span>
+          </h3>
+          <p class="text-xs text-slate-400">সঠিক, ভুল বা স্টিকার কমেন্টারি নিজের মতো লিখো ({name} দিলে প্লেয়ারের নাম বসবে)</p>
+        </div>
+        <button id="close-commentary-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Enable / Disable Toggle Inside Modal -->
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">খেলার সময় লাইভ কমেন্টারি স্টিকার</div>
+            <div class="text-[11px] text-slate-400">প্রয়োজনে এক ক্লিকেই কমেন্টারি চালু বা বন্ধ করো</div>
+          </div>
+          <button id="commentary-modal-toggle-btn" type="button" class="toggle-commentary-pref-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white">
+            চালু আছে ✓
+          </button>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <button type="button" data-comm-cat="cheerStreak" class="comm-cat-tab btn-fx py-2 px-2 rounded-lg text-xs font-bold bg-violet-600 text-white">✨ চিয়ার / সঠিক</button>
+          <button type="button" data-comm-cat="heartbreak" class="comm-cat-tab btn-fx py-2 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white">💔 ভুল / হার্টব্রেক</button>
+          <button type="button" data-comm-cat="comeback" class="comm-cat-tab btn-fx py-2 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white">💪 কামব্যাক</button>
+        </div>
+
+        <!-- Add New Commentary Line -->
+        <div class="flex gap-2">
+          <input id="new-commentary-input" type="text" maxlength="80" placeholder="যেমন: বাহ {name}! একদম পারফেক্ট শট! 🔥" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-pink-500 outline-none text-xs sm:text-sm text-white" />
+          <button id="add-commentary-line-btn" type="button" class="btn-fx px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs sm:text-sm font-bold shrink-0">
+            + যোগ করো
+          </button>
+        </div>
+
+        <!-- Existing Lines List -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span id="commentary-cat-list-label" class="text-xs font-bold text-slate-300">সেভ করা কমেন্টারি:</span>
+            <button id="reset-default-commentary-btn" type="button" class="text-[11px] text-slate-400 hover:text-violet-300">ডিফল্ট ফিরিয়ে আনো</button>
+          </div>
+          <div id="commentary-lines-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 7: IN-GAME TOGGLES (OFF / ON OPTIONS)               -->
+  <!-- ========================================================= -->
+  <div id="game-toggles-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop-in w-full max-w-md rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>🎛️</span> <span>গেম কন্ট্রোল ও অফ করার অপশন</span>
+          </h3>
+          <p class="text-xs text-slate-400">খেলার সময় যেকোনো এফেক্ট বা অপশন চালু/বন্ধ রাখো</p>
+        </div>
+        <button id="close-game-toggles-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+      </div>
+
+      <div class="p-5 space-y-3">
+        <!-- Toggle 1: Live Commentary -->
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">🎙️ লাইভ কমেন্টারি ও স্টিকার</div>
+            <div class="text-[11px] text-slate-400">সঠিক/ভুল উত্তরে ভাসমান কমেন্টারি কার্ড</div>
+          </div>
+          <button type="button" data-pref-key="commentaryEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+        </div>
+
+        <!-- Toggle 2: Floating Reactions & Emoji Bar -->
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">✨ ভাসমান ইমোজি ও চ্যাট বাবল</div>
+            <div class="text-[11px] text-slate-400">ইমোজি বার ও স্ক্রিনে ভাসমান রিঅ্যাকশন</div>
+          </div>
+          <button type="button" data-pref-key="reactionsEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+        </div>
+
+        <!-- Toggle 3: Wrong Answer Vibrate/Shake -->
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">📳 ভুল উত্তরে শেক অ্যানিমেশন</div>
+            <div class="text-[11px] text-slate-400">ভুল অপশন ক্লিক করলে পাশাপাশি ভাইব্রেট এফেক্ট</div>
+          </div>
+          <button type="button" data-pref-key="wrongShakeEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+        </div>
+
+        <!-- Toggle 4: Sound Effects -->
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">🔊 গেম সাউন্ড এফেক্ট</div>
+            <div class="text-[11px] text-slate-400">ক্লিক, সঠিক/ভুল উত্তর ও টাইমার সাউন্ড</div>
+          </div>
+          <button type="button" data-pref-key="soundEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+        </div>
+
+        <!-- Quick Danger/Cleanup Actions inside Game Controls -->
+        <div class="pt-2 border-t border-[#252A3B] grid grid-cols-2 gap-2">
+          <button type="button" id="toggles-open-commentary-btn" class="btn-fx py-2.5 px-3 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-xs font-bold">
+            🎙️ কমেন্টারি সাজাও
+          </button>
+          <button type="button" id="toggles-clear-rooms-btn" class="clear-all-rooms-btn btn-fx py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-xs font-bold">
+            🧹 রুম খালি করো
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ========================================================= -->
   <!-- APPLICATION LOGIC (NO HOSTING / SERVER CONFIG CHANGED)    -->
   <!-- ========================================================= -->
@@ -1680,6 +1889,30 @@
       'সহজ প্রশ্ন ছিল! 🔥',
       'পরেরটায় দেখা হবে! ⚡'
     ];
+
+    const DEFAULT_CUSTOM_COMMENTARY = {
+      cheerStreak: [
+        'সাবাশ {name}! টানা সঠিক উত্তর! 🔥✨',
+        'বাহ {name}! দুর্দান্ত স্পিড ও নির্ভুলতা! 🌟👏',
+        'অসাধারণ খেলছো {name}! একদম ফর্মে আছো! 👑'
+      ],
+      heartbreak: [
+        'উহ্ {name}! একটু ভুল হয়ে গেল! পরেরটা ঠিক হবে 💔💪',
+        'ইশ {name}! অল্পের জন্য মিস হলো, মন খারাপ করো না 💔',
+        'ধ্যাৎ! স্ট্রিক ভেঙে গেল তো {name}! পরেরটায় কামব্যাক চাই 💔🔥'
+      ],
+      comeback: [
+        'দারুণ কামব্যাক {name}! এবার একদম ঠিক ধরেছো! 🎉💪',
+        'এই তো চাই {name}! ভুলের পর দারুণ জবাব! ✨👏'
+      ]
+    };
+
+    const DEFAULT_GAME_PREFS = {
+      commentaryEnabled: true,
+      reactionsEnabled: true,
+      wrongShakeEnabled: true,
+      soundEnabled: true
+    };
 
     function toBnNum(num) {
       return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
@@ -1918,12 +2151,53 @@
       return [...DEFAULT_CUSTOM_CHATS];
     }
 
+    function loadSavedCustomCommentary() {
+      const base = {
+        cheerStreak: [...DEFAULT_CUSTOM_COMMENTARY.cheerStreak],
+        heartbreak: [...DEFAULT_CUSTOM_COMMENTARY.heartbreak],
+        comeback: [...DEFAULT_CUSTOM_COMMENTARY.comeback]
+      };
+      try {
+        const raw = localStorage.getItem('qc3x_custom_commentary');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            ['cheerStreak', 'heartbreak', 'comeback'].forEach((k) => {
+              if (Array.isArray(parsed[k]) && parsed[k].length > 0) {
+                base[k] = parsed[k].map((s) => String(s || '').trim()).filter(Boolean);
+              }
+            });
+          }
+        }
+      } catch (e) {}
+      return base;
+    }
+
+    function loadGamePrefs() {
+      const prefs = { ...DEFAULT_GAME_PREFS };
+      try {
+        const raw = localStorage.getItem('qc3x_game_prefs');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(DEFAULT_GAME_PREFS).forEach((k) => {
+              if (typeof parsed[k] === 'boolean') prefs[k] = parsed[k];
+            });
+          }
+        }
+      } catch (e) {}
+      return prefs;
+    }
+
     const state = {
       activeProfile: null,
       savedProfiles: [],
       selectedNewAvatar: AVATARS[0],
 
       customChats: loadSavedCustomChats(),
+      customCommentary: loadSavedCustomCommentary(),
+      activeCommentaryCategory: 'cheerStreak',
+      gamePrefs: loadGamePrefs(),
 
       builderTab: 'manual',
       manualCorrectIdx: 0,
@@ -1937,8 +2211,12 @@
           return Array.isArray(parsed) ? parsed : [];
         } catch (e) { return []; }
       })(),
+      cloudHistoryIds: new Set(),
       analysisTargetRoom: null,
       historyPlayerFilter: 'all',
+      selectedVictoryOmrIdx: null,
+      selectedOmrIdx: null,
+      detailedAnalysisOpen: false,
 
       roomCode: null,
       roomData: null,
@@ -1964,6 +2242,8 @@
       triggeredCommentaryKeys: new Set(),
       pendingSubmissions: new Set(),
       revealingKey: '',
+      advancingFromKey: '',
+      joinedRoomAt: 0,
 
       // Local skew-resistant timing maps
       localQuestionStartMap: {},
@@ -1974,6 +2254,8 @@
       analysisPlayerId: 'all',
       analysisPlayerStatus: 'any'
     };
+
+    SoundFX.muted = !state.gamePrefs.soundEnabled;
 
     // =========================================================================
     // 3B. MULTI-COLOR PALETTE SYSTEM & CUSTOM COLOR SAVER
@@ -2338,6 +2620,7 @@
         subscribeToSavedQuizzes();
         subscribeToOpenRooms();
         subscribeToPermanentCustomChats();
+        subscribeToPermanentCommentaries();
         subscribeToSavedPalettes();
         subscribeToMatchHistory();
         checkUrlRoomParam();
@@ -2372,8 +2655,22 @@
 
           if (state.activeProfile) {
             const updated = list.find((p) => p.id === state.activeProfile.id);
-            if (updated) state.activeProfile = updated;
-          } else if (list.length === 0) {
+            if (updated) {
+              state.activeProfile = updated;
+            } else {
+              state.activeProfile = null;
+            }
+          }
+          if (!state.activeProfile && list.length > 0) {
+            let savedPid = '';
+            try { savedPid = localStorage.getItem('qc3x_active_profile_id') || ''; } catch (e) {}
+            const restored = list.find((p) => p.id === savedPid) || null;
+            if (restored) {
+              selectActiveProfile(restored);
+              return;
+            }
+          }
+          if (list.length === 0 && !state.activeProfile) {
             openProfileModal();
           }
 
@@ -2501,8 +2798,153 @@
       }
     }
 
+    // =========================================================================
+    // 5B. GAME PREFERENCES (ON/OFF TOGGLES) & CUSTOMIZABLE COMMENTARY
+    // =========================================================================
+    function saveGamePrefs() {
+      try {
+        localStorage.setItem('qc3x_game_prefs', JSON.stringify(state.gamePrefs));
+      } catch (e) {}
+      SoundFX.muted = !state.gamePrefs.soundEnabled;
+      renderGamePrefsUI();
+    }
+
+    function renderGamePrefsUI() {
+      const p = state.gamePrefs;
+      const commBadge = document.getElementById('sidebar-commentary-status-badge');
+      if (commBadge) {
+        commBadge.textContent = p.commentaryEnabled ? 'চালু' : 'বন্ধ';
+        commBadge.className = p.commentaryEnabled
+          ? 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold'
+          : 'px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold';
+      }
+
+      const commModalBtn = document.getElementById('commentary-modal-toggle-btn');
+      if (commModalBtn) {
+        commModalBtn.textContent = p.commentaryEnabled ? 'চালু আছে ✓' : 'বন্ধ আছে ✕';
+        commModalBtn.className = p.commentaryEnabled
+          ? 'toggle-commentary-pref-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white'
+          : 'toggle-commentary-pref-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600/80 text-white';
+      }
+
+      document.querySelectorAll('.game-pref-toggle-btn').forEach((btn) => {
+        const key = btn.dataset.prefKey;
+        const on = Boolean(p[key]);
+        btn.textContent = on ? 'চালু ✓' : 'বন্ধ ✕';
+        btn.className = on
+          ? 'game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-emerald-600 text-white'
+          : 'game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-[#1C2030] border border-[#252A3B] text-slate-400';
+      });
+
+      const soundBtn = document.getElementById('sound-toggle-btn');
+      if (soundBtn) soundBtn.textContent = SoundFX.muted ? '🔇' : '🔊';
+
+      const emojiBar = document.getElementById('battle-emoji-bar');
+      if (emojiBar) emojiBar.classList.toggle('hidden', !p.reactionsEnabled);
+
+      const victoryChats = document.getElementById('victory-quick-chats');
+      if (victoryChats) victoryChats.classList.toggle('hidden', !p.reactionsEnabled);
+    }
+
+    function subscribeToPermanentCommentaries() {
+      if (!firebaseReady || !currentUser) return;
+      onSnapshot(
+        doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'global_commentaries'),
+        (snap) => {
+          if (snap.exists() && snap.data()?.commentaries && !state.activeProfile?.customCommentary) {
+            const data = snap.data().commentaries;
+            ['cheerStreak', 'heartbreak', 'comeback'].forEach((k) => {
+              if (Array.isArray(data[k]) && data[k].length > 0) {
+                state.customCommentary[k] = [...data[k]];
+              }
+            });
+            try { localStorage.setItem('qc3x_custom_commentary', JSON.stringify(state.customCommentary)); } catch (e) {}
+            renderCommentaryModalUI();
+          }
+        },
+        () => {}
+      );
+    }
+
+    async function saveCustomCommentaryToStorage(syncCloud = true) {
+      ['cheerStreak', 'heartbreak', 'comeback'].forEach((k) => {
+        const arr = Array.isArray(state.customCommentary[k]) ? state.customCommentary[k] : [];
+        const cleaned = Array.from(new Set(arr.map((s) => String(s || '').trim()).filter(Boolean)));
+        state.customCommentary[k] = cleaned.length ? cleaned : [...DEFAULT_CUSTOM_COMMENTARY[k]];
+      });
+      try {
+        localStorage.setItem('qc3x_custom_commentary', JSON.stringify(state.customCommentary));
+      } catch (e) {}
+      renderCommentaryModalUI();
+
+      if (syncCloud && firebaseReady && currentUser) {
+        try {
+          if (state.activeProfile?.id) {
+            state.activeProfile.customCommentary = JSON.parse(JSON.stringify(state.customCommentary));
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', state.activeProfile.id), {
+              customCommentary: state.customCommentary,
+              updatedAt: Date.now()
+            });
+          }
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'global_commentaries'), {
+            commentaries: state.customCommentary,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (e) {}
+      }
+    }
+
+    function renderCommentaryModalUI() {
+      const cat = state.activeCommentaryCategory || 'cheerStreak';
+      const labels = {
+        cheerStreak: '✨ চিয়ার / সঠিক উত্তরের কমেন্টারি:',
+        heartbreak: '💔 ভুল / হার্টব্রেক কমেন্টারি:',
+        comeback: '💪 কামব্যাক কমেন্টারি:'
+      };
+
+      document.querySelectorAll('.comm-cat-tab').forEach((btn) => {
+        const active = btn.dataset.commCat === cat;
+        btn.className = active
+          ? 'comm-cat-tab btn-fx py-2 px-2 rounded-lg text-xs font-bold bg-violet-600 text-white'
+          : 'comm-cat-tab btn-fx py-2 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+
+      const lblEl = document.getElementById('commentary-cat-list-label');
+      if (lblEl) lblEl.textContent = labels[cat] || 'কমেন্টারি তালিকা:';
+
+      const listEl = document.getElementById('commentary-lines-list');
+      if (!listEl) return;
+      const lines = state.customCommentary[cat] || [];
+      if (!lines.length) {
+        listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-3">কোনো কমেন্টারি নেই। উপরে নতুন লাইন যোগ করো!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = lines.map((line, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <span class="text-xs text-white leading-snug">${escapeHtml(line)}</span>
+          <button type="button" data-del-comm-idx="${idx}" class="del-comm-line-btn btn-fx px-2 py-0.5 rounded-lg text-rose-400 hover:bg-rose-500/15 text-xs font-bold shrink-0">✕</button>
+        </div>`).join('');
+    }
+
+    function openCommentaryModal() {
+      renderGamePrefsUI();
+      renderCommentaryModalUI();
+      document.getElementById('commentary-modal').classList.remove('hidden');
+    }
+
+    function openGameTogglesModal() {
+      renderGamePrefsUI();
+      document.getElementById('game-toggles-modal').classList.remove('hidden');
+    }
+
     function selectActiveProfile(profile) {
       state.activeProfile = profile;
+      try {
+        if (profile?.id) localStorage.setItem('qc3x_active_profile_id', profile.id);
+        else localStorage.removeItem('qc3x_active_profile_id');
+      } catch (e) {}
+
       if (profile && Array.isArray(profile.customChats) && profile.customChats.length > 0) {
         state.customChats = [...profile.customChats];
         saveCustomChatsToStorage(false);
@@ -2517,6 +2959,15 @@
             }
           }
         } catch (e) {}
+      }
+
+      if (profile && profile.customCommentary && typeof profile.customCommentary === 'object') {
+        ['cheerStreak', 'heartbreak', 'comeback'].forEach((k) => {
+          if (Array.isArray(profile.customCommentary[k]) && profile.customCommentary[k].length > 0) {
+            state.customCommentary[k] = [...profile.customCommentary[k]];
+          }
+        });
+        saveCustomCommentaryToStorage(false);
       }
       renderProfilesUI();
     }
@@ -2910,10 +3361,28 @@
         current = null;
       };
 
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
+      for (let li = 0; li < lines.length; li++) {
+        const line = lines[li].trim();
         if (!line) {
-          if (current && current.options.length >= 2) pushCurrent();
+          if (current && current.options.length >= 2) {
+            // Peek ahead at next non-empty line so blank lines before উত্তর:/ব্যাখ্যা:/অপশন don't cut the question early
+            let nextNonEmpty = '';
+            for (let k = li + 1; k < lines.length; k++) {
+              if (lines[k].trim()) {
+                nextNonEmpty = lines[k].trim();
+                break;
+              }
+            }
+            const continuesSameQ = nextNonEmpty && (
+              ansRegex.test(nextNonEmpty) ||
+              expRegex.test(nextNonEmpty) ||
+              hintSkipRegex.test(nextNonEmpty) ||
+              rightTagRegex.test(nextNonEmpty) ||
+              wrongTagRegex.test(nextNonEmpty) ||
+              (!current.ansSeen && (optRegex.test(nextNonEmpty) || optSubExpRegex.test(nextNonEmpty)))
+            );
+            if (!continuesSameQ) pushCurrent();
+          }
           continue;
         }
 
@@ -3354,6 +3823,45 @@
 
       document.getElementById('home-open-rooms-list').innerHTML = cardsHtml;
       document.getElementById('full-open-rooms-list').innerHTML = cardsHtml;
+      document.querySelectorAll('.clear-all-rooms-btn').forEach((btn) => {
+        btn.classList.toggle('hidden', rooms.length === 0);
+      });
+    }
+
+    async function clearAllOpenRooms() {
+      const targets = [...state.openRoomsCache];
+      if (!targets.length) {
+        showToast('খালি করার মতো কোনো ওপেন রুম নেই!', 'info');
+        return;
+      }
+      showConfirmDialog(
+        'সব চলমান রুম খালি করুন',
+        `আপনি কি সব (${toBnNum(targets.length)}টি) চলমান রুম মুছে খালি করতে চান?`,
+        async () => {
+          try {
+            if (firebaseReady && currentUser) {
+              await Promise.all(
+                targets.map((r) => deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', r.code)).catch(() => {}))
+              );
+            } else {
+              state.openRoomsCache = [];
+              renderOpenRooms([]);
+            }
+            if (state.roomCode && targets.some((t) => t.code === state.roomCode)) {
+              cleanupRoomListeners();
+              state.roomCode = null;
+              state.roomData = null;
+              showView('home');
+            }
+            document.getElementById('game-toggles-modal').classList.add('hidden');
+            SoundFX.click();
+            showToast('সব চলমান রুম খালি করা হয়েছে!', 'success');
+          } catch (e) {
+            showToast('রুমগুলো খালি করতে সমস্যা হয়েছে।', 'error');
+          }
+        },
+        'হ্যাঁ, সব খালি করো'
+      );
     }
 
     async function deleteOpenRoom(roomCode, roomTitle = '') {
@@ -3400,9 +3908,12 @@
       state.lastLobbySlotsSig = '';
       state.lastVictoryKey = '';
       state.revealingKey = '';
+      state.advancingFromKey = '';
       state.triggeredCommentaryKeys = new Set();
       state.pendingSubmissions = new Set();
       state.postMatchStartedAt = null;
+      state.selectedVictoryOmrIdx = null;
+      state.joinedRoomAt = 0;
       const sbEl = document.getElementById('live-scoreboard-strip');
       if (sbEl) sbEl.dataset.htmlSig = '';
       const btEl = document.getElementById('bottom-player-cards');
@@ -3421,6 +3932,7 @@
       state.localQuestionStartMap = {};
       const code = generateRoomCode();
       state.roomCode = code;
+      state.joinedRoomAt = Date.now();
       state.isOfflineMode = !firebaseReady;
 
       const hostObj = {
@@ -3525,6 +4037,7 @@
 
         cleanupRoomListeners();
         state.roomCode = code;
+        state.joinedRoomAt = Date.now();
         state.isOfflineMode = false;
         state.hasUpdatedStatsForMatch = false;
         state.localQuestionStartMap = {};
@@ -3605,11 +4118,18 @@
         showView('lobby');
         renderLobby(room);
       } else if (room.status === 'playing') {
-        if (state.hasUpdatedStatsForMatch) {
+        if (state.hasUpdatedStatsForMatch || state.currentViewId === 'victory') {
           state.hasUpdatedStatsForMatch = false;
           state.pendingSubmissions = new Set();
           state.revealingKey = '';
+          state.advancingFromKey = '';
           state.triggeredCommentaryKeys = new Set();
+          state.localQuestionStartMap = {};
+          state.postMatchStartedAt = null;
+          state.selectedVictoryOmrIdx = null;
+          clearInterval(state.postMatchClockInterval);
+          document.getElementById('analysis-modal').classList.add('hidden');
+          document.getElementById('omr-hover-tooltip').classList.add('hidden');
           const sbEl = document.getElementById('live-scoreboard-strip');
           if (sbEl) sbEl.dataset.htmlSig = '';
           const btEl = document.getElementById('bottom-player-cards');
@@ -3734,6 +4254,11 @@
         void battleStage.offsetWidth;
         battleStage.classList.add('question-enter');
 
+        const expBodyReset = document.getElementById('battle-explanation-body');
+        const expChevReset = document.getElementById('explanation-chevron');
+        if (expBodyReset) expBodyReset.classList.remove('hidden');
+        if (expChevReset) expChevReset.classList.remove('rotate-180');
+
         qTextEl.textContent = question.question || '';
         renderMath(qTextEl);
 
@@ -3801,7 +4326,9 @@
             } else if (isMyPick) {
               cardClass = 'bg-[#2D161D] border-rose-500 text-rose-100 shadow-lg shadow-rose-950/30';
               pollBarClass = 'bg-rose-500/25';
-              if (shouldPopNow) popClass = 'option-lock-pop';
+              if (shouldPopNow) {
+                popClass = state.gamePrefs.wrongShakeEnabled ? 'option-wrong-shake' : 'option-lock-pop';
+              }
             } else if (isCollectiveRevealed && voters.length > 0) {
               cardClass = 'bg-[#231922] border-rose-500/60 text-slate-200';
               pollBarClass = 'bg-rose-500/20';
@@ -3826,7 +4353,7 @@
             if (isCorrectOpt) {
               statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1.5"><span>✓</span><span>সঠিক উত্তর${isMyPick ? ' • +১ পয়েন্ট' : ''}</span></div>`;
             } else if (isMyPick) {
-              statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1.5"><span>✕</span><span>সঠিক নয় • -০.২৫ পয়েন্ট</span></div>`;
+              statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1.5"><span>✕</span><span>ভুল উত্তর! সঠিক নয় • -০.২৫ পয়েন্ট</span></div>`;
             }
 
             const expLine = perOptionExp
@@ -3847,7 +4374,7 @@
               ${isRevealedForMe ? 'disabled' : ''}
               class="battle-option-btn btn-fx ${staggerClass} ${popClass} relative w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 overflow-hidden flex flex-col justify-center ${cardClass}"
             >
-              ${isCollectiveRevealed ? `<div class="absolute inset-y-0 left-0 ${pollBarClass} transition-all duration-700 ease-out" style="width: ${pct}%"></div>` : ''}
+              ${isCollectiveRevealed ? `<div class="poll-bar-fill absolute inset-y-0 left-0 ${pollBarClass} transition-all duration-700 ease-out" style="width: ${pct}%"></div>` : ''}
               <div class="relative z-10 w-full flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
                   <span class="w-7 h-7 rounded-lg bg-[#0D0F17]/75 border border-white/10 flex items-center justify-center text-xs font-bold shrink-0">
@@ -4123,6 +4650,10 @@
       if (!room) return;
 
       const curIdx = room.currentQuestionIndex;
+      const advKey = `${room.code}_${curIdx}_${room.questionStartedAt}`;
+      if (state.advancingFromKey === advKey) return;
+      state.advancingFromKey = advKey;
+
       const actualReviewSec = room.revealedAt
         ? Math.max(0.1, Number(((Date.now() - room.revealedAt) / 1000).toFixed(1)))
         : (room.settings?.autoNextSec || DEFAULT_AUTONEXT_TIME);
@@ -4216,6 +4747,10 @@
       setTimeout(() => el.remove(), 3700);
     }
 
+    function formatCommentaryLine(template, playerName) {
+      return String(template || '').replace(/\{name\}/gi, playerName);
+    }
+
     function checkAndSpawnAnswerCommentary(room, players, qAnswers, qIdx) {
       if (!room || room.status !== 'playing') return;
 
@@ -4226,36 +4761,39 @@
         if (state.triggeredCommentaryKeys.has(cKey)) return;
         state.triggeredCommentaryKeys.add(cKey);
 
-        // Only trigger live commentary for recent answers (within last 12s) so page reload doesn't flood
-        if (ans.answeredAt && (Date.now() - ans.answeredAt > 12000)) return;
+        if (!state.gamePrefs.commentaryEnabled) return;
+
+        // Skip pre-existing answers from before joining / >20s stale
+        if (ans.answeredAt && state.joinedRoomAt && ans.answeredAt < state.joinedRoomAt - 2000) return;
+        if (ans.answeredAt && (Date.now() - ans.answeredAt > 20000)) return;
 
         const prevAns = qIdx > 0 ? room.answers?.[String(qIdx - 1)]?.[p.id] : null;
         const slotPct = idx === 0 ? 10 : idx === 1 ? 38 : 66;
 
-        if (!ans.isCorrect && prevAns?.isCorrect) {
-          const lines = [
-            `আগেরটা তো দারুণ পেরেছিলে, এটা মিস হলো! 💔`,
-            `উহ্! স্ট্রিক ভেঙে গেল তো! পরেরটা হবে 💪💔`,
-            `ইশ! অল্পের জন্য ভুল হলো! মন খারাপ করো না 💔`
-          ];
-          const msg = lines[(qIdx + idx) % lines.length];
+        if (!ans.isCorrect) {
+          const lines = state.customCommentary.heartbreak?.length
+            ? state.customCommentary.heartbreak
+            : DEFAULT_CUSTOM_COMMENTARY.heartbreak;
+          const rawMsg = lines[(qIdx + idx) % lines.length];
+          const msg = formatCommentaryLine(rawMsg, p.name);
+          const badgeTitle = prevAns?.isCorrect ? `${p.name} • স্ট্রিক ভাঙল!` : `${p.name} • ভুল উত্তর!`;
           SoundFX.heartbreak();
-          spawnStickerCommentary('heartbreak', `${p.name} • হার্টব্রেক!`, msg, slotPct);
+          spawnStickerCommentary('heartbreak', badgeTitle, msg, slotPct);
         } else if (ans.isCorrect) {
           if (prevAns && !prevAns.isCorrect) {
-            const msg = `দারুণ কামব্যাক ${p.name}! এবার ঠিক ধরেছো! 🎉💪`;
+            const lines = state.customCommentary.comeback?.length
+              ? state.customCommentary.comeback
+              : DEFAULT_CUSTOM_COMMENTARY.comeback;
+            const msg = formatCommentaryLine(lines[(qIdx + idx) % lines.length], p.name);
             SoundFX.cheer();
             spawnStickerCommentary('cheer', `${p.name} • কামব্যাক!`, msg, slotPct);
-          } else if (prevAns?.isCorrect) {
-            const streakLines = [
-              `সাবাশ ${p.name}! টানা সঠিক উত্তর! 🔥✨`,
-              `বাহ! দুর্দান্ত স্পিড ও নির্ভুলতা! 🌟👏`
-            ];
-            const msg = streakLines[(qIdx + idx) % streakLines.length];
+          } else if (prevAns?.isCorrect || qIdx === 0) {
+            const lines = state.customCommentary.cheerStreak?.length
+              ? state.customCommentary.cheerStreak
+              : DEFAULT_CUSTOM_COMMENTARY.cheerStreak;
+            const msg = formatCommentaryLine(lines[(qIdx + idx) % lines.length], p.name);
             SoundFX.cheer();
-            spawnStickerCommentary('cheer', `${p.name} • স্ট্রিক!`, msg, slotPct);
-          } else if (qIdx === 0) {
-            spawnStickerCommentary('cheer', `${p.name} • শাবাশ!`, `চমৎকার শুরু করেছো! ✨👏`, slotPct);
+            spawnStickerCommentary('cheer', prevAns?.isCorrect ? `${p.name} • স্ট্রিক!` : `${p.name} • শাবাশ!`, msg, slotPct);
           }
         }
       });
@@ -4263,15 +4801,21 @@
 
     function spawnFloatingReaction(text, senderName) {
       if (text === '__STICKER_CHEER__') {
+        if (!state.gamePrefs.commentaryEnabled || !state.gamePrefs.reactionsEnabled) return;
         SoundFX.cheer();
-        spawnStickerCommentary('cheer', `${senderName} চিয়ার করছে!`, 'দারুণ খেলছো সবাই! এগিয়ে চলো ✨🔥');
+        const lines = state.customCommentary.cheerStreak?.length ? state.customCommentary.cheerStreak : DEFAULT_CUSTOM_COMMENTARY.cheerStreak;
+        spawnStickerCommentary('cheer', `${senderName} চিয়ার করছে!`, formatCommentaryLine(lines[0], senderName));
         return;
       }
       if (text === '__STICKER_HEARTBREAK__') {
+        if (!state.gamePrefs.commentaryEnabled || !state.gamePrefs.reactionsEnabled) return;
         SoundFX.heartbreak();
-        spawnStickerCommentary('heartbreak', `${senderName} বলছে ইশ!`, 'এটা একটু কঠিন ছিল, পরেরটা পারব! 💔💪');
+        const lines = state.customCommentary.heartbreak?.length ? state.customCommentary.heartbreak : DEFAULT_CUSTOM_COMMENTARY.heartbreak;
+        spawnStickerCommentary('heartbreak', `${senderName} বলছে ইশ!`, formatCommentaryLine(lines[0], senderName));
         return;
       }
+
+      if (!state.gamePrefs.reactionsEnabled) return;
 
       const layer = document.getElementById('reaction-layer');
       const el = document.createElement('div');
@@ -4497,18 +5041,50 @@
           </tbody>
         </table>`;
 
-      // 3. Detailed Per-Player & Per-Question Answering + Analysis Time Breakdown
+      // 3. Inline Compact Numbered OMR Grid inside Victory Screen
+      const vGridEl = document.getElementById('victory-omr-grid');
+      const vTapCard = document.getElementById('victory-omr-tap-preview');
+      if (vTapCard) vTapCard.classList.add('hidden');
+      state.selectedVictoryOmrIdx = null;
+      if (vGridEl) {
+        vGridEl.innerHTML = room.questions.map((q, qIdx) => {
+          const qAnsMap = room.answers?.[String(qIdx)] || {};
+          const myAns = myId ? qAnsMap[myId] : null;
+          let boxBorder = 'border-amber-500/60 bg-amber-500/15 text-amber-300 hover:border-amber-400';
+          if (myAns) {
+            boxBorder = myAns.isCorrect
+              ? 'border-emerald-500/70 bg-[#102922] text-emerald-300 hover:border-emerald-400'
+              : 'border-rose-500/70 bg-[#2D161D] text-rose-300 hover:border-rose-400';
+          }
+          return `
+            <button
+              type="button"
+              data-victory-q="${qIdx}"
+              class="victory-omr-btn btn-fx h-10 rounded-xl border ${boxBorder} flex items-center justify-center font-extrabold text-sm tabular-nums"
+              title="প্রশ্ন #${toBnNum(qIdx + 1)} দেখো"
+            >
+              ${toBnNum(qIdx + 1)}
+            </button>`;
+        }).join('');
+      }
+
+      // 4. Detailed Per-Player & Per-Question Answering + Analysis Time Breakdown (Hover/Tap Interactive)
       document.getElementById('victory-time-breakdown').innerHTML = sorted.map((p, idx) => {
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉';
         const qChips = p.perQuestionTimes.map((qt) => {
           const chipStyle = !qt.answered
-            ? 'bg-amber-500/15 border-amber-500/40 text-amber-200'
+            ? 'bg-amber-500/15 border-amber-500/40 text-amber-200 hover:border-amber-300'
             : qt.isCorrect
-            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
-            : 'bg-rose-500/15 border-rose-500/40 text-rose-200';
+            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 hover:border-emerald-300'
+            : 'bg-rose-500/15 border-rose-500/40 text-rose-200 hover:border-rose-300';
           const markText = !qt.answered ? '০' : formatScore(qt.pointsEarned, true);
           return `
-            <div class="px-2.5 py-1.5 rounded-xl border text-[11px] ${chipStyle}">
+            <button
+              type="button"
+              data-victory-q="${qt.qIdx}"
+              data-victory-player="${escapeHtml(p.id)}"
+              class="victory-q-chip btn-fx w-full text-left px-2.5 py-1.5 rounded-xl border text-[11px] cursor-pointer transition ${chipStyle}"
+            >
               <div class="flex items-center justify-between gap-2 font-bold">
                 <span>প্র.${toBnNum(qt.qIdx + 1)} ${qt.isFastest ? '⚡' : ''}</span>
                 <span>(${markText})</span>
@@ -4519,7 +5095,7 @@
               <div class="text-[10px] text-fuchsia-200/90 mt-0.5">
                 বিশ্লেষণ: <strong>${formatSecondsBn(qt.analysisTime)}</strong>
               </div>
-            </div>`;
+            </button>`;
         }).join('');
 
         return `
@@ -4550,8 +5126,10 @@
       }).join('');
 
       const isHost = myId === room.hostId;
-      document.getElementById('victory-rematch-btn').classList.toggle('opacity-50', !isHost);
-      document.getElementById('victory-rematch-btn').disabled = !isHost;
+      const rematchBtn = document.getElementById('victory-rematch-btn');
+      rematchBtn.classList.toggle('opacity-50', !isHost);
+      rematchBtn.disabled = !isHost;
+      rematchBtn.title = isHost ? 'আবার খেলো' : 'শুধু হোস্ট রিম্যাচ শুরু করতে পারবে';
     }
 
     // =========================================================================
@@ -4644,10 +5222,20 @@
         collection(db, 'artifacts', appId, 'public', 'data', 'match_history'),
         (snap) => {
           const cloudList = [];
-          snap.forEach((d) => cloudList.push(d.data()));
+          const nextCloudIds = new Set();
+          snap.forEach((d) => {
+            const data = d.data();
+            cloudList.push(data);
+            nextCloudIds.add(data.id || d.id);
+          });
+
+          // Keep locally created entries not yet in previous cloud snapshot, drop ones removed from cloud
+          const localOnly = state.matchHistory.filter((h) => !nextCloudIds.has(h.id) && !state.cloudHistoryIds.has(h.id));
+          state.cloudHistoryIds = nextCloudIds;
+
           const byId = new Map();
-          state.matchHistory.forEach((h) => byId.set(h.id, h));
           cloudList.forEach((h) => byId.set(h.id, h));
+          localOnly.forEach((h) => byId.set(h.id, h));
           state.matchHistory = Array.from(byId.values()).sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0));
           saveLocalMatchHistory();
         },
@@ -4663,6 +5251,7 @@
         `আপনি কি "${target.title}" ম্যাচের অ্যানালাইসিস হিস্ট্রি মুছে ফেলতে চান?`,
         async () => {
           state.matchHistory = state.matchHistory.filter((h) => h.id !== historyId);
+          state.cloudHistoryIds.delete(historyId);
           saveLocalMatchHistory();
           if (firebaseReady && currentUser) {
             try {
@@ -4671,6 +5260,30 @@
           }
           showToast('ম্যাচ হিস্ট্রি মুছে ফেলা হয়েছে।', 'info');
         }
+      );
+    }
+
+    function clearAllMatchHistory() {
+      if (!state.matchHistory.length) return;
+      const targets = [...state.matchHistory];
+      showConfirmDialog(
+        'সব ম্যাচ হিস্ট্রি খালি করুন',
+        `আপনি কি সব (${toBnNum(targets.length)}টি) সেভ করা ম্যাচ অ্যানালাইসিস স্থায়ীভাবে মুছে খালি করতে চান?`,
+        async () => {
+          state.matchHistory = [];
+          state.cloudHistoryIds.clear();
+          saveLocalMatchHistory();
+          if (firebaseReady && currentUser) {
+            try {
+              await Promise.all(
+                targets.map((m) => deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'match_history', m.id)).catch(() => {}))
+              );
+            } catch (e) {}
+          }
+          SoundFX.click();
+          showToast('সব ম্যাচ হিস্ট্রি খালি করা হয়েছে!', 'success');
+        },
+        'হ্যাঁ, সব খালি করো'
       );
     }
 
@@ -4693,6 +5306,8 @@
       if (countBadge) countBadge.textContent = toBnNum(state.matchHistory.length);
       const totalBadge = document.getElementById('history-matches-total-badge');
       if (totalBadge) totalBadge.textContent = `মোট ${toBnNum(state.matchHistory.length)}টি ম্যাচ`;
+      const clearHistBtn = document.getElementById('clear-all-history-btn');
+      if (clearHistBtn) clearHistBtn.classList.toggle('hidden', state.matchHistory.length === 0);
 
       const playerSelect = document.getElementById('history-player-select');
       const matchesEl = document.getElementById('history-matches-list');
@@ -4908,13 +5523,37 @@
       return state.analysisTargetRoom || state.roomData;
     }
 
-    function buildOmrPreviewHtml(room, qIdx, includeJumpBtn = false) {
+    function buildOmrPreviewHtml(room, qIdx, opts = {}) {
+      const { includeJumpBtn = false, focusPlayerId = null, detailedOptions = false, jumpSource = 'modal' } =
+        typeof opts === 'boolean' ? { includeJumpBtn: opts } : (opts || {});
       const q = room.questions?.[qIdx];
       if (!q) return '';
       const players = getOrderedPlayers(room);
       const qAnsMap = room.answers?.[String(qIdx)] || {};
       const correctLetter = OPTION_LABELS[q.correctIndex] || 'ক';
       const correctText = q.options?.[q.correctIndex] || '';
+
+      let focusBannerHtml = '';
+      if (focusPlayerId) {
+        const fp = players.find((p) => p.id === focusPlayerId);
+        const fa = qAnsMap[focusPlayerId];
+        if (fp) {
+          if (!fa) {
+            focusBannerHtml = `
+              <div class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-200 font-semibold">
+                ${fp.avatar} ${escapeHtml(fp.name)}: উত্তর দেয়নি (০)
+              </div>`;
+          } else {
+            const pLetter = OPTION_LABELS[fa.optionIndex] || '?';
+            const pOptText = q.options?.[fa.optionIndex] || '';
+            const pts = formatScore(getAnswerPoints(fa), true);
+            focusBannerHtml = `
+              <div class="px-2.5 py-1.5 rounded-lg ${fa.isCorrect ? 'bg-[#102922] border-emerald-500/50 text-emerald-200' : 'bg-[#2D161D] border-rose-500/50 text-rose-200'} border text-[11px] math-render">
+                <strong>${fp.avatar} ${escapeHtml(fp.name)} ${fa.isCorrect ? 'দিয়েছে' : 'ভুল দিয়েছে'} (${pLetter}):</strong> ${escapeHtml(pOptText)} <span class="opacity-85">(${pts} • ${toBnNum(fa.timeTaken)}s)</span>
+              </div>`;
+          }
+        }
+      }
 
       const playersHtml = players.map((p) => {
         const a = qAnsMap[p.id];
@@ -4934,22 +5573,73 @@
           </div>`;
       }).join('');
 
+      const correctExp = q.optionExplanations?.[q.correctIndex] || q.explanation || '';
+
       return `
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-violet-300">প্রশ্ন #${toBnNum(qIdx + 1)}</span>
-          <span class="text-[11px] font-bold text-emerald-400">সঠিক: ${correctLetter})</span>
+          <span class="text-[11px] font-bold text-emerald-400">সঠিক উত্তর: ${correctLetter})</span>
         </div>
-        <div class="text-xs font-semibold text-white leading-snug line-clamp-2 math-render">${escapeHtml(q.question || 'চিত্র প্রশ্ন')}</div>
+        <div class="text-xs font-semibold text-white leading-snug ${detailedOptions ? '' : 'line-clamp-3'} math-render">${escapeHtml(q.question || 'চিত্র প্রশ্ন')}</div>
+        ${focusBannerHtml}
         <div class="px-2.5 py-1.5 rounded-lg bg-[#102922] border border-emerald-500/40 text-[11px] text-emerald-200 math-render">
-          <strong>উত্তর (${correctLetter}):</strong> ${escapeHtml(correctText)}
+          <strong>✓ সঠিক (${correctLetter}):</strong> ${escapeHtml(correctText)}
+          ${detailedOptions && correctExp ? `<div class="mt-1 opacity-90">↳ ${escapeHtml(correctExp)}</div>` : ''}
         </div>
         <div class="space-y-1">${playersHtml}</div>
         ${includeJumpBtn ? `
           <div class="pt-1 flex justify-end">
-            <button type="button" data-open-detail-q="${qIdx}" class="omr-open-detail-btn btn-fx px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-bold">
+            <button type="button" data-open-detail-q="${qIdx}" data-detail-source="${jumpSource}" class="omr-open-detail-btn btn-fx px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-bold">
               📋 বিস্তারিত ব্যাখ্যা ও অপশন দেখো ↓
             </button>
           </div>` : ''}`;
+    }
+
+    function showFloatingOmrTooltip(targetEl, room, qIdx, focusPlayerId = null) {
+      const hoverTooltip = document.getElementById('omr-hover-tooltip');
+      if (!hoverTooltip || !targetEl || !room) return;
+      hoverTooltip.innerHTML = buildOmrPreviewHtml(room, qIdx, { includeJumpBtn: false, focusPlayerId });
+      hoverTooltip.classList.remove('hidden');
+      renderMathAll(hoverTooltip);
+
+      const rect = targetEl.getBoundingClientRect();
+      const tipW = hoverTooltip.offsetWidth || 300;
+      const tipH = hoverTooltip.offsetHeight || 220;
+      const left = Math.min(window.innerWidth - tipW - 12, Math.max(12, rect.left + rect.width / 2 - tipW / 2));
+      const showAbove = rect.bottom + tipH + 16 > window.innerHeight;
+      const top = showAbove ? Math.max(12, rect.top - tipH - 10) : rect.bottom + 10;
+      hoverTooltip.style.left = `${left}px`;
+      hoverTooltip.style.top = `${top}px`;
+    }
+
+    function hideFloatingOmrTooltip() {
+      const hoverTooltip = document.getElementById('omr-hover-tooltip');
+      if (hoverTooltip) hoverTooltip.classList.add('hidden');
+    }
+
+    function selectVictoryOmrPreviewBox(qIdx, focusPlayerId = null) {
+      const room = state.roomData;
+      if (!room) return;
+      state.selectedVictoryOmrIdx = qIdx;
+
+      document.querySelectorAll('.victory-omr-btn').forEach((b) => {
+        const active = Number(b.dataset.victoryQ) === qIdx;
+        b.classList.toggle('ring-2', active);
+        b.classList.toggle('ring-violet-400', active);
+        b.classList.toggle('scale-105', active);
+      });
+
+      const tapCard = document.getElementById('victory-omr-tap-preview');
+      if (tapCard) {
+        tapCard.innerHTML = buildOmrPreviewHtml(room, qIdx, {
+          includeJumpBtn: true,
+          focusPlayerId,
+          detailedOptions: true,
+          jumpSource: 'victory'
+        });
+        tapCard.classList.remove('hidden');
+        renderMathAll(tapCard);
+      }
     }
 
     function setDetailedAnalysisOpen(isOpen) {
@@ -4980,7 +5670,7 @@
 
       const tapCard = document.getElementById('omr-tap-preview');
       if (tapCard) {
-        tapCard.innerHTML = buildOmrPreviewHtml(room, qIdx, true);
+        tapCard.innerHTML = buildOmrPreviewHtml(room, qIdx, { includeJumpBtn: true, detailedOptions: true, jumpSource: 'modal' });
         tapCard.classList.remove('hidden');
         renderMathAll(tapCard);
       }
@@ -5208,6 +5898,7 @@
     // 11. NAVIGATION & COMPLETE EVENT LISTENERS
     // =========================================================================
     function showView(viewId) {
+      hideFloatingOmrTooltip();
       if (state.currentViewId === viewId) {
         const currentEl = document.getElementById(`view-${viewId}`);
         if (currentEl && !currentEl.classList.contains('hidden')) {
@@ -5322,13 +6013,13 @@
       });
 
       // Smooth Modal Backdrop Click & Escape Key Close
-      ['profile-modal', 'custom-chat-modal', 'palette-modal', 'analysis-modal', 'confirm-modal'].forEach((mid) => {
+      ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal'].forEach((mid) => {
         const modalEl = document.getElementById(mid);
         if (modalEl) {
           modalEl.addEventListener('click', (e) => {
             if (e.target === modalEl) {
               modalEl.classList.add('hidden');
-              if (mid === 'analysis-modal') document.getElementById('omr-hover-tooltip').classList.add('hidden');
+              if (mid === 'analysis-modal') hideFloatingOmrTooltip();
               if (mid === 'confirm-modal') confirmActionCallback = null;
             }
           });
@@ -5336,15 +6027,81 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        ['profile-modal', 'custom-chat-modal', 'palette-modal', 'analysis-modal', 'confirm-modal'].forEach((mid) => {
+        ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal'].forEach((mid) => {
           const modalEl = document.getElementById(mid);
           if (modalEl && !modalEl.classList.contains('hidden')) {
             modalEl.classList.add('hidden');
           }
         });
-        document.getElementById('omr-hover-tooltip').classList.add('hidden');
+        hideFloatingOmrTooltip();
         document.getElementById('reaction-popover').classList.add('hidden');
         confirmActionCallback = null;
+      });
+
+      // Customizable Commentary Modal & Game Toggles Modal Listeners
+      document.querySelectorAll('.open-commentary-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          closeMobileSidebar();
+          document.getElementById('reaction-popover').classList.add('hidden');
+          document.getElementById('game-toggles-modal').classList.add('hidden');
+          openCommentaryModal();
+        });
+      });
+      document.getElementById('close-commentary-modal').addEventListener('click', () => {
+        document.getElementById('commentary-modal').classList.add('hidden');
+      });
+
+      document.querySelectorAll('.open-game-toggles-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          closeMobileSidebar();
+          openGameTogglesModal();
+        });
+      });
+      document.getElementById('close-game-toggles-modal').addEventListener('click', () => {
+        document.getElementById('game-toggles-modal').classList.add('hidden');
+      });
+      document.getElementById('toggles-open-commentary-btn').addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('game-toggles-modal').classList.add('hidden');
+        openCommentaryModal();
+      });
+
+      document.querySelectorAll('.comm-cat-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          state.activeCommentaryCategory = btn.dataset.commCat;
+          renderCommentaryModalUI();
+        });
+      });
+
+      document.getElementById('add-commentary-line-btn').addEventListener('click', () => {
+        const inp = document.getElementById('new-commentary-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        const cat = state.activeCommentaryCategory || 'cheerStreak';
+        if (!Array.isArray(state.customCommentary[cat])) state.customCommentary[cat] = [];
+        state.customCommentary[cat].unshift(val);
+        inp.value = '';
+        SoundFX.click();
+        saveCustomCommentaryToStorage(true);
+        showToast('নতুন কমেন্টারি সেভ হয়েছে!', 'success');
+      });
+      document.getElementById('new-commentary-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('add-commentary-line-btn').click();
+      });
+      document.getElementById('reset-default-commentary-btn').addEventListener('click', () => {
+        const cat = state.activeCommentaryCategory || 'cheerStreak';
+        state.customCommentary[cat] = [...DEFAULT_CUSTOM_COMMENTARY[cat]];
+        SoundFX.click();
+        saveCustomCommentaryToStorage(true);
+        showToast('ডিফল্ট কমেন্টারি ফিরিয়ে আনা হয়েছে।', 'info');
+      });
+
+      document.getElementById('clear-all-history-btn').addEventListener('click', () => {
+        SoundFX.click();
+        clearAllMatchHistory();
       });
 
       // Multi-Color Theme & Palette Modal Listeners
@@ -5669,9 +6426,9 @@
       });
 
       document.getElementById('sound-toggle-btn').addEventListener('click', () => {
-        SoundFX.muted = !SoundFX.muted;
-        document.getElementById('sound-toggle-btn').textContent = SoundFX.muted ? '🔇' : '🔊';
-        if (!SoundFX.muted) SoundFX.click();
+        state.gamePrefs.soundEnabled = !state.gamePrefs.soundEnabled;
+        saveGamePrefs();
+        if (state.gamePrefs.soundEnabled) SoundFX.click();
       });
 
       document.getElementById('toggle-explanation-btn').addEventListener('click', () => {
@@ -5779,7 +6536,7 @@
       });
 
       document.getElementById('close-analysis-modal').addEventListener('click', () => {
-        document.getElementById('omr-hover-tooltip').classList.add('hidden');
+        hideFloatingOmrTooltip();
         document.getElementById('analysis-modal').classList.add('hidden');
       });
 
@@ -5788,34 +6545,45 @@
         setDetailedAnalysisOpen(!state.detailedAnalysisOpen);
       });
 
-      // PC Hover Tooltip on Compact Numbered OMR Grid
-      const omrGridEl = document.getElementById('analysis-omr-grid');
-      const hoverTooltip = document.getElementById('omr-hover-tooltip');
+      // PC Hover Tooltip on Analysis OMR Grid, Victory OMR Grid, and Victory Breakdown Chips
       const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+      const omrGridEl = document.getElementById('analysis-omr-grid');
       omrGridEl.addEventListener('mouseover', (e) => {
         if (!canHover) return;
         const btn = e.target.closest('.omr-jump-btn');
         const room = getAnalysisRoom();
         if (!btn || !room) return;
-        const qIdx = Number(btn.dataset.jumpQ);
-        hoverTooltip.innerHTML = buildOmrPreviewHtml(room, qIdx, false);
-        hoverTooltip.classList.remove('hidden');
-        renderMathAll(hoverTooltip);
-
-        const rect = btn.getBoundingClientRect();
-        const tipW = hoverTooltip.offsetWidth || 300;
-        const tipH = hoverTooltip.offsetHeight || 200;
-        const left = Math.min(window.innerWidth - tipW - 12, Math.max(12, rect.left + rect.width / 2 - tipW / 2));
-        const showAbove = rect.bottom + tipH + 16 > window.innerHeight;
-        const top = showAbove ? Math.max(12, rect.top - tipH - 10) : rect.bottom + 10;
-        hoverTooltip.style.left = `${left}px`;
-        hoverTooltip.style.top = `${top}px`;
+        showFloatingOmrTooltip(btn, room, Number(btn.dataset.jumpQ));
       });
+      omrGridEl.addEventListener('mouseleave', hideFloatingOmrTooltip);
 
-      omrGridEl.addEventListener('mouseleave', () => {
-        hoverTooltip.classList.add('hidden');
-      });
+      const victoryGridEl = document.getElementById('victory-omr-grid');
+      if (victoryGridEl) {
+        victoryGridEl.addEventListener('mouseover', (e) => {
+          if (!canHover) return;
+          const btn = e.target.closest('.victory-omr-btn');
+          if (!btn || !state.roomData) return;
+          showFloatingOmrTooltip(btn, state.roomData, Number(btn.dataset.victoryQ));
+        });
+        victoryGridEl.addEventListener('mouseleave', hideFloatingOmrTooltip);
+      }
+
+      const victoryBreakdownEl = document.getElementById('victory-time-breakdown');
+      if (victoryBreakdownEl) {
+        victoryBreakdownEl.addEventListener('mouseover', (e) => {
+          if (!canHover) return;
+          const chip = e.target.closest('.victory-q-chip');
+          if (!chip || !state.roomData) return;
+          showFloatingOmrTooltip(
+            chip,
+            state.roomData,
+            Number(chip.dataset.victoryQ),
+            chip.dataset.victoryPlayer || null
+          );
+        });
+        victoryBreakdownEl.addEventListener('mouseleave', hideFloatingOmrTooltip);
+      }
 
       document.getElementById('analysis-filter-pills').addEventListener('click', (e) => {
         const btn = e.target.closest('.afilter-btn');
@@ -6076,11 +6844,68 @@
         const openDetailBtn = e.target.closest('.omr-open-detail-btn');
         if (openDetailBtn) {
           const qIdx = openDetailBtn.dataset.openDetailQ;
+          const src = openDetailBtn.dataset.detailSource;
           SoundFX.click();
+          if (src === 'victory') {
+            openAnalysisModal(null);
+          }
           setDetailedAnalysisOpen(true);
           const card = document.getElementById(`analysis-card-${qIdx}`);
           if (card) {
-            setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+            setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+          }
+          return;
+        }
+
+        const vOmrBtn = e.target.closest('.victory-omr-btn');
+        if (vOmrBtn) {
+          SoundFX.click();
+          selectVictoryOmrPreviewBox(Number(vOmrBtn.dataset.victoryQ), null);
+          return;
+        }
+
+        const vChipBtn = e.target.closest('.victory-q-chip');
+        if (vChipBtn) {
+          SoundFX.click();
+          selectVictoryOmrPreviewBox(Number(vChipBtn.dataset.victoryQ), vChipBtn.dataset.victoryPlayer || null);
+          return;
+        }
+
+        const clearAllRoomsBtn = e.target.closest('.clear-all-rooms-btn');
+        if (clearAllRoomsBtn) {
+          SoundFX.click();
+          clearAllOpenRooms();
+          return;
+        }
+
+        const toggleCommPrefBtn = e.target.closest('.toggle-commentary-pref-btn');
+        if (toggleCommPrefBtn) {
+          state.gamePrefs.commentaryEnabled = !state.gamePrefs.commentaryEnabled;
+          saveGamePrefs();
+          SoundFX.click();
+          showToast(state.gamePrefs.commentaryEnabled ? 'লাইভ কমেন্টারি চালু করা হয়েছে!' : 'লাইভ কমেন্টারি বন্ধ করা হয়েছে!', 'info');
+          return;
+        }
+
+        const gamePrefBtn = e.target.closest('.game-pref-toggle-btn');
+        if (gamePrefBtn) {
+          const key = gamePrefBtn.dataset.prefKey;
+          if (key && key in state.gamePrefs) {
+            state.gamePrefs[key] = !state.gamePrefs[key];
+            saveGamePrefs();
+            if (state.gamePrefs.soundEnabled) SoundFX.click();
+          }
+          return;
+        }
+
+        const delCommBtn = e.target.closest('.del-comm-line-btn');
+        if (delCommBtn) {
+          const cat = state.activeCommentaryCategory || 'cheerStreak';
+          const idx = Number(delCommBtn.dataset.delCommIdx);
+          if (Array.isArray(state.customCommentary[cat])) {
+            state.customCommentary[cat].splice(idx, 1);
+            SoundFX.click();
+            saveCustomCommentaryToStorage(true);
           }
           return;
         }
@@ -6107,8 +6932,10 @@
     // Boot Application
     applyTheme(state.activeThemeId || 'dark');
     setSidebarCollapsed(state.sidebarCollapsed);
+    renderGamePrefsUI();
     renderDraftQuestions();
     renderCustomChatsUI();
+    renderCommentaryModalUI();
     renderHistoryView();
     initEventListeners();
     initFirebase();
