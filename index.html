@@ -1552,7 +1552,7 @@
                   <span class="w-2 h-2 rounded-full bg-sky-400"></span>
                   <span id="banner-online-others-text">অন্য ডিভাইসে সক্রিয়</span>
                 </span>
-                <span id="voice-link-chip" class="hidden inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-emerald-300"></span>
+                <button id="voice-link-chip" type="button" class="hidden inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-emerald-300 cursor-pointer btn-fx" title="ট্যাপ করলে ক্লাউড রিলে / অটো মোড বদলাবে"></button>
               </div>
               <div class="text-base sm:text-lg font-bold text-white mt-0.5">
                 <span id="banner-profile-name">কোনো প্রোফাইল বেছে নেওয়া হয়নি</span>
@@ -4617,7 +4617,9 @@
       relaySeq: 0,
       relaySilentTail: 0,
       relayFlushInFlight: false,
+      relayPendingWrite: null,
       relayActive: false,
+      forceCloudRelay: false,
       lastUIStateSig: '',
 
       getAudioContext() {
@@ -4839,17 +4841,32 @@
       shouldStreamRelayAudio() {
         if (!this.micEnabled || !this.localStream || !firebaseReady || !currentUser || this.peers.size === 0) return false;
         if (!this.localStream.getAudioTracks().some((t) => t.readyState === 'live')) return false;
-        if (typeof RTCPeerConnection === 'undefined') return true;
+        if (this.forceCloudRelay || typeof RTCPeerConnection === 'undefined') return true;
         const now = Date.now();
         for (const ps of this.peers.values()) {
           if (ps.closed) continue;
           const ice = ps.pc?.iceConnectionState || 'new';
           if (ice === 'failed' || ice === 'disconnected') return true;
-          if (ice !== 'connected' && ice !== 'completed' && (now - (ps.createdAt || now)) >= 1800) {
+          if (ice !== 'connected' && ice !== 'completed' && (now - (ps.createdAt || now)) >= 1500) {
             return true;
           }
         }
         return false;
+      },
+
+      toggleForceCloudRelay() {
+        this.forceCloudRelay = !this.forceCloudRelay;
+        this.syncRelayCaptureState();
+        this.refreshVoiceControlsUI();
+        if (typeof SoundFX !== 'undefined') SoundFX.click();
+        if (typeof showToast === 'function') {
+          showToast(
+            this.forceCloudRelay
+              ? 'ক্লাউড ভয়েস রিলে জোরপূর্বক চালু করা হয়েছে (যেকোনো Wi-Fi/মোবাইল ডাটায় কাজ করবে)!'
+              : 'অটো ভয়েস মোড চালু (আগে P2P চেষ্টা করবে, না হলে ক্লাউড রিলে)।',
+            'info'
+          );
+        }
       },
 
       syncRelayCaptureState() {
@@ -4870,7 +4887,15 @@
         if (!ctx || typeof ctx.createScriptProcessor !== 'function') return;
         try {
           if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-          this.relaySrc = ctx.createMediaStreamSource(this.localStream);
+          // Reuse existing MediaStreamSourceNode if attached in the same AudioContext (Safari/Android WebKit safe)
+          const existingEntry = this.analysers.get(this.myId);
+          if (existingEntry && existingEntry.ctx === ctx && existingEntry.streamId === this.localStream.id && existingEntry.src) {
+            this.relaySrc = existingEntry.src;
+            this.relayReusedSrc = true;
+          } else {
+            this.relaySrc = ctx.createMediaStreamSource(this.localStream);
+            this.relayReusedSrc = false;
+          }
           this.relayProc = ctx.createScriptProcessor(2048, 1, 1);
           this.relayZeroGain = ctx.createGain();
           this.relayZeroGain.gain.value = 0;
@@ -4888,9 +4913,13 @@
             const rms = Math.sqrt(sumSq / (input.length || 1));
             if (rms > this.relayPeakRms) this.relayPeakRms = rms;
 
+            // Box-averaged downsample to 8kHz mono for clear speech without aliasing hiss
             for (let pos = 0; pos < input.length; pos += step) {
-              const s = input[Math.floor(pos)] || 0;
-              this.relayAcc.push(encodeMuLawSample(s));
+              const startIdx = Math.floor(pos);
+              const endIdx = Math.min(input.length, Math.max(startIdx + 1, Math.floor(pos + step)));
+              let accSample = 0;
+              for (let j = startIdx; j < endIdx; j++) accSample += input[j];
+              this.relayAcc.push(encodeMuLawSample(accSample / (endIdx - startIdx)));
             }
             if (this.relayAcc.length >= 2560) {
               const bytes = new Uint8Array(this.relayAcc.splice(0, this.relayAcc.length));
@@ -4914,7 +4943,7 @@
       },
 
       stopRelayCapture() {
-        const hadRemaining = this.relayActive && this.relayAcc.length >= 400 && this.relayPeakRms >= 0.002;
+        const hadRemaining = this.relayActive && this.relayAcc.length >= 320 && this.relayPeakRms >= 0.002;
         if (hadRemaining) {
           const tailBytes = new Uint8Array(this.relayAcc.splice(0, this.relayAcc.length));
           this.publishRelayAudioChunk(tailBytes, 8000, this.relayPeakRms);
@@ -4922,17 +4951,37 @@
         this.relayActive = false;
         this.relayAcc = [];
         this.relayPeakRms = 0;
-        try { this.relaySrc?.disconnect(); } catch (e) {}
+        if (this.relaySrc && this.relayProc) {
+          try {
+            if (this.relayReusedSrc) {
+              this.relaySrc.disconnect(this.relayProc);
+            } else {
+              this.relaySrc.disconnect();
+            }
+          } catch (e) {}
+        }
         try { this.relayProc?.disconnect(); } catch (e) {}
         try { this.relayZeroGain?.disconnect(); } catch (e) {}
         this.relaySrc = null;
+        this.relayReusedSrc = false;
         this.relayProc = null;
         this.relayZeroGain = null;
         this.refreshVoiceControlsUI();
       },
 
       async publishRelayAudioChunk(u8Bytes, sr = 8000, rms = 0) {
-        if (!firebaseReady || !currentUser || !this.channelKey || !this.myId || this.relayFlushInFlight) return;
+        if (!firebaseReady || !currentUser || !this.channelKey || !this.myId) return;
+        if (this.relayFlushInFlight) {
+          if (this.relayPendingWrite && this.relayPendingWrite.bytes.length < 7200) {
+            const merged = new Uint8Array(this.relayPendingWrite.bytes.length + u8Bytes.length);
+            merged.set(this.relayPendingWrite.bytes);
+            merged.set(u8Bytes, this.relayPendingWrite.bytes.length);
+            this.relayPendingWrite = { bytes: merged, sr, rms: Math.max(this.relayPendingWrite.rms, rms) };
+          } else {
+            this.relayPendingWrite = { bytes: u8Bytes, sr, rms };
+          }
+          return;
+        }
         const b64 = uint8ToBase64(u8Bytes);
         if (!b64) return;
         const packet = {
@@ -4942,6 +4991,7 @@
           seq: ++this.relaySeq,
           sr,
           rms: Number(rms.toFixed(4)),
+          forced: Boolean(this.forceCloudRelay),
           ts: Date.now(),
           b64
         };
@@ -4993,6 +5043,11 @@
           }
         } finally {
           this.relayFlushInFlight = false;
+          if (this.relayPendingWrite) {
+            const next = this.relayPendingWrite;
+            this.relayPendingWrite = null;
+            this.publishRelayAudioChunk(next.bytes, next.sr, next.rms);
+          }
         }
       },
 
@@ -5014,16 +5069,17 @@
         peerState.relayLastRxAt = Date.now();
 
         const peerObj = this.roomPeersCache.find((p) => p.id === peerId) || state.savedProfiles.find((p) => p.id === peerId);
-        if (isFirstForPeer && peerObj && !peerObj.micOn) {
-          return; // Skip stale pre-join trailing clip when peer mic is off
+        const ageMs = Date.now() - (Number(packet.ts) || 0);
+        if (isFirstForPeer && peerObj && !peerObj.micOn && ageMs > 15000) {
+          return; // Skip stale pre-join clip only if truly old while peer mic is off
         }
 
         const muted = Boolean(state.gamePrefs.muteAllVoices) || this.mutedPeers.has(peerId);
         if (muted) return;
 
-        // If native WebRTC P2P ICE is connected cleanly, don't double-play cloud relay
+        // Skip cloud relay ONLY when native WebRTC P2P ICE is connected cleanly AND relay wasn't forced
         const p2pConnected = peerState.pc && (peerState.pc.iceConnectionState === 'connected' || peerState.pc.iceConnectionState === 'completed');
-        if (p2pConnected) return;
+        if (p2pConnected && !this.forceCloudRelay && !packet.forced) return;
 
         if ((Number(packet.rms) || 0) > 0.0025) {
           peerState.relayLastActiveAt = Date.now();
@@ -6148,28 +6204,31 @@
             linkChip.classList.add('hidden');
           } else {
             let p2pOk = false;
-            let relayOn = this.relayActive;
+            let relayOn = this.relayActive || this.forceCloudRelay;
             const now = Date.now();
             this.peers.forEach((ps) => {
               const ice = ps.pc?.iceConnectionState || 'new';
               if (ice === 'connected' || ice === 'completed') p2pOk = true;
-              if ((ps.relayLastRxAt && (now - ps.relayLastRxAt) < 12000) || (ice !== 'connected' && ice !== 'completed' && (now - (ps.createdAt || now)) >= 1800)) {
+              if ((ps.relayLastRxAt && (now - ps.relayLastRxAt) < 12000) || (ice !== 'connected' && ice !== 'completed' && (now - (ps.createdAt || now)) >= 1500)) {
                 relayOn = true;
               }
             });
             linkChip.classList.remove('hidden');
-            const chipSig = p2pOk ? 'p2p' : (relayOn ? 'relay' : 'conn');
+            const chipSig = this.forceCloudRelay ? 'force' : (p2pOk ? 'p2p' : (relayOn ? 'relay' : 'conn'));
             if (linkChip.dataset.chipSig !== chipSig) {
               linkChip.dataset.chipSig = chipSig;
-              if (p2pOk) {
+              if (this.forceCloudRelay) {
+                linkChip.textContent = 'ভয়েস: ক্লাউড রিলে (ফোর্স)';
+                linkChip.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/60 text-sky-200 cursor-pointer btn-fx';
+              } else if (p2pOk) {
                 linkChip.textContent = 'ভয়েস: P2P লাইভ';
-                linkChip.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-emerald-300';
+                linkChip.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-emerald-300 cursor-pointer btn-fx';
               } else if (relayOn) {
                 linkChip.textContent = 'ভয়েস: ক্লাউড রিলে';
-                linkChip.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/45 text-sky-300';
+                linkChip.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/45 text-sky-300 cursor-pointer btn-fx';
               } else {
                 linkChip.textContent = 'ভয়েস যুক্ত হচ্ছে...';
-                linkChip.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-amber-300';
+                linkChip.className = 'inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-amber-300 cursor-pointer btn-fx';
               }
             }
           }
@@ -12257,6 +12316,9 @@
       });
       document.getElementById('voice-unlock-pill')?.addEventListener('click', () => {
         VoiceEngine.unlockAudioPlayback();
+      });
+      document.getElementById('voice-link-chip')?.addEventListener('click', () => {
+        VoiceEngine.toggleForceCloudRelay();
       });
       document.getElementById('fs-home-menu-btn')?.addEventListener('click', () => {
         SoundFX.click();
