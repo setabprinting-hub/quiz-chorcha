@@ -159,10 +159,15 @@
 
     @media (min-width: 1024px) {
       #sidebar {
-        transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
       }
       #sidebar.pc-collapsed {
-        margin-left: -16rem;
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        transform: translateX(-110%) !important;
+        opacity: 0;
+        pointer-events: none;
       }
     }
 
@@ -301,6 +306,7 @@
       background-color: var(--t-surface-inner) !important;
     }
     html.themed-surface .bg-\[\#11141E\],
+    html.themed-surface .bg-\[\#11141E\]\/85,
     html.themed-surface .bg-\[\#11141E\]\/95 {
       background-color: var(--t-header) !important;
     }
@@ -310,6 +316,8 @@
       background-color: var(--t-surface) !important;
     }
     html.themed-surface .bg-\[\#1C2030\],
+    html.themed-surface .bg-\[\#1C2030\]\/92,
+    html.themed-surface .bg-\[\#1C2030\]\/95,
     html.themed-surface .hover\:bg-\[\#1C2030\]:hover,
     html.themed-surface .hover\:bg-\[\#181C2A\]:hover,
     html.themed-surface .hover\:bg-\[\#252A3B\]:hover {
@@ -341,12 +349,14 @@
 
     /* Correct / Wrong option & explanation surfaces */
     html.light-mode .bg-\[\#102922\],
+    html.light-mode .bg-\[\#102922\]\/95,
     html.light-mode .bg-\[\#102922\]\/90,
     html.light-mode .bg-\[\#102922\]\/70,
     html.light-mode .bg-\[\#102922\]\/50 {
       background-color: #ECFDF5 !important;
     }
     html.light-mode .bg-\[\#2D161D\],
+    html.light-mode .bg-\[\#2D161D\]\/95,
     html.light-mode .bg-\[\#2D161D\]\/80 {
       background-color: #FFF1F2 !important;
     }
@@ -419,6 +429,7 @@
     /* Preserve white text inside solid colored buttons, gradient badges, podium & floating layers */
     html.light-mode .bg-emerald-600,
     html.light-mode .bg-violet-600,
+    html.light-mode .bg-indigo-600,
     html.light-mode .bg-fuchsia-600,
     html.light-mode .bg-rose-600,
     html.light-mode .bg-gradient-to-br,
@@ -581,6 +592,14 @@
             <span id="sidebar-profiles-count" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[11px] font-bold">০</span>
           </button>
 
+          <button data-nav="history" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-base">📜</span>
+              <span>ম্যাচ ও ভুলের হিস্ট্রি</span>
+            </div>
+            <span id="sidebar-history-count" class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[11px] font-bold">০</span>
+          </button>
+
           <button id="sidebar-custom-chat-btn" class="btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-3">
               <span class="w-7 h-7 rounded-lg bg-fuchsia-500/20 text-fuchsia-400 flex items-center justify-center text-base">💬</span>
@@ -598,11 +617,11 @@
               <span class="theme-badge-pill px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-[10px]">ডার্ক</span>
             </button>
             <div id="sidebar-quick-palettes" class="flex items-center justify-between gap-1.5 pt-1 border-t border-[#252A3B]/70">
-              <button type="button" data-preset-theme="dark" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-violet-400 bg-[#0D0F17] flex items-center justify-center text-xs transition hover:scale-105" title="ডার্ক মোড">🌙</button>
-              <button type="button" data-preset-theme="light" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-slate-300 bg-[#FFFFFF] flex items-center justify-center text-xs transition hover:scale-105" title="হোয়াইট মোড">☀️</button>
-              <button type="button" data-preset-theme="pink" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-pink-300 bg-[#FCE7F3] flex items-center justify-center text-xs transition hover:scale-105" title="পিংক থিম">🌸</button>
-              <button type="button" data-preset-theme="green" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-emerald-300 bg-[#DCFCE7] flex items-center justify-center text-xs transition hover:scale-105" title="হালকা সবুজ থিম">🌿</button>
-              <button type="button" data-preset-theme="sky" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-sky-300 bg-[#E0F2FE] flex items-center justify-center text-xs transition hover:scale-105" title="স্কাই ব্লু থিম">🩵</button>
+              <button type="button" data-preset-theme="dark" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-violet-400 flex items-center justify-center text-xs transition hover:scale-105" style="background-color: #0D0F17;" title="ডার্ক মোড">🌙</button>
+              <button type="button" data-preset-theme="light" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-slate-300 flex items-center justify-center text-xs transition hover:scale-105" style="background-color: #FFFFFF;" title="হোয়াইট মোড">☀️</button>
+              <button type="button" data-preset-theme="pink" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-pink-300 flex items-center justify-center text-xs transition hover:scale-105" style="background-color: #FCE7F3;" title="পিংক থিম">🌸</button>
+              <button type="button" data-preset-theme="green" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-emerald-300 flex items-center justify-center text-xs transition hover:scale-105" style="background-color: #DCFCE7;" title="হালকা সবুজ থিম">🌿</button>
+              <button type="button" data-preset-theme="sky" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-sky-300 flex items-center justify-center text-xs transition hover:scale-105" style="background-color: #E0F2FE;" title="স্কাই ব্লু থিম">🩵</button>
             </div>
           </div>
 
@@ -628,10 +647,7 @@
             </div>
             <div class="text-left min-w-0">
               <div id="sidebar-username" class="text-sm font-bold text-white truncate">প্রোফাইল সেট করো</div>
-              <div class="text-xs text-slate-400 flex items-center gap-1">
-                <span>মোট পয়েন্ট:</span>
-                <span id="sidebar-total-points" class="text-emerald-400 font-semibold">০</span>
-              </div>
+              <div id="sidebar-profile-sub" class="text-xs text-slate-400 truncate">প্লেয়ার প্রোফাইল</div>
             </div>
           </div>
           <span class="px-2 py-1 rounded-lg bg-violet-500/15 text-violet-300 text-[10px] font-bold group-hover:bg-violet-500/25 transition shrink-0">
@@ -660,7 +676,6 @@
               </div>
               <div class="text-base sm:text-lg font-bold text-white mt-0.5">
                 <span id="banner-profile-name">কোনো প্রোফাইল বেছে নেওয়া হয়নি</span>
-                <span class="text-xs font-normal text-emerald-400 ml-2">⭐ <span id="banner-profile-points">০</span> পয়েন্ট</span>
               </div>
             </div>
           </div>
@@ -1009,14 +1024,66 @@
       <section id="view-profiles" class="view-section view-enter hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
         <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
-            <h2 class="text-2xl font-bold text-white">প্লেয়ার প্রোফাইল ও লিডারবোর্ড</h2>
-            <p class="text-sm text-slate-400 mt-1">৩ জন বন্ধু নিজেদের আলাদা নামে প্রোফাইল সেভ করে রাখো এবং মোট পয়েন্ট দেখো।</p>
+            <h2 class="text-2xl font-bold text-white">প্লেয়ার প্রোফাইল ও ম্যাচ রেকর্ড</h2>
+            <p class="text-sm text-slate-400 mt-1">৩ জন বন্ধু নিজেদের আলাদা নামে প্রোফাইল সেভ করে রাখো; প্রতিটি ম্যাচের স্কোর ম্যাচের ভেতরেই হিসাব হবে।</p>
           </div>
           <button id="profiles-page-add-btn" class="btn-fx btn-sheen px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">
             + নতুন প্রোফাইল সেভ করো
           </button>
         </div>
         <div id="profiles-leaderboard-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4B: PERMANENT ANALYSIS HISTORY & MISTAKE TRACKER     -->
+      <!-- ========================================================= -->
+      <section id="view-history" class="view-section view-enter hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+              <span>📜</span> <span>ম্যাচ অ্যানালাইসিস হিস্ট্রি ও ভুলের ধরন</span>
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">আগের সব ম্যাচের স্থায়ী ফলাফল দেখো এবং কোন প্লেয়ার কী ধরনের ভুল করছে তা আলাদাভাবে যাচাই করো।</p>
+          </div>
+        </div>
+
+        <!-- Section 1: Per-Player Mistake & Weakness Analyzer -->
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span>🎯</span> <span>কার ভুল কিরকম হচ্ছে (ভুলের বিশ্লেষণ)</span>
+              </h3>
+              <p class="text-xs text-slate-400">প্লেয়ার বেছে নিয়ে তার মোট পারফরম্যান্স ও ভুল করা প্রশ্নগুলো দেখো</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="history-player-select" class="px-3.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs sm:text-sm font-bold text-white outline-none">
+                <option value="all">সব প্লেয়ারের ভুল</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="history-player-stats-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-rose-300">❌ ভুল ও মিস হওয়া প্রশ্নসমূহের তালিকা:</span>
+              <span id="history-mistakes-count" class="text-xs font-bold text-slate-400">০টি</span>
+            </div>
+            <div id="history-mistakes-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Section 2: Saved Previous Match Analyses -->
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-5 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span>🗂️</span> <span>আগের সেভ করা ম্যাচ অ্যানালাইসিস</span>
+            </h3>
+            <span id="history-matches-total-badge" class="text-xs font-bold text-emerald-400">মোট ০টি ম্যাচ</span>
+          </div>
+          <div id="history-matches-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
       </section>
 
       <!-- ========================================================= -->
@@ -1282,6 +1349,10 @@
               <span>📊</span> <span>প্রশ্ন বিশ্লেষণ ও উত্তরপত্র (OMR গ্রিড, সময় ও ফিল্টার)</span>
             </button>
 
+            <button id="victory-save-history-btn" class="btn-fx w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow flex items-center justify-center gap-2">
+              <span>💾</span> <span id="victory-save-history-label">এই অ্যানালাইসিস হিস্ট্রিতে স্থায়ীভাবে সেভ করো</span>
+            </button>
+
             <div class="grid grid-cols-2 gap-2.5">
               <button id="victory-rematch-btn" class="btn-fx py-3 px-4 rounded-xl bg-blue-100 hover:bg-blue-200 border border-blue-400 text-blue-800 font-bold text-sm flex items-center justify-center gap-1.5">
                 <span>🔄</span> <span>রিম্যাচ (আবার খেলো)</span>
@@ -1393,6 +1464,9 @@
           <p class="text-xs text-slate-400">পিসিতে নম্বরের ওপর হোভার (Hover) অথবা ট্যাব/মোবাইলে ট্যাপ করে উত্তর দেখো</p>
         </div>
         <div class="flex items-center gap-2">
+          <button id="analysis-save-history-btn" type="button" class="btn-fx px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">
+            💾 <span id="analysis-save-history-label">হিস্ট্রিতে সেভ</span>
+          </button>
           <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1C2030] border border-[#252A3B] text-xs font-bold text-emerald-300">
             ⏱️ অ্যানালাইসিস: <span id="analysis-modal-live-clock" class="tabular-nums">০s</span>
           </span>
@@ -1496,23 +1570,23 @@
           <div class="text-xs font-bold text-slate-300 mb-2">প্রিসেট থিমসমূহ:</div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <button type="button" data-preset-theme="dark" class="preset-theme-card btn-fx flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs font-bold text-white">
-              <span class="w-4 h-4 rounded-full bg-[#0D0F17] border border-violet-400 shrink-0"></span>
+              <span class="w-4 h-4 rounded-full border border-violet-400 shrink-0" style="background-color: #0D0F17;"></span>
               <span>🌙 ডার্ক</span>
             </button>
             <button type="button" data-preset-theme="light" class="preset-theme-card btn-fx flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs font-bold text-white">
-              <span class="w-4 h-4 rounded-full bg-white border border-slate-400 shrink-0"></span>
+              <span class="w-4 h-4 rounded-full border border-slate-400 shrink-0" style="background-color: #FFFFFF;"></span>
               <span>☀️ হোয়াইট</span>
             </button>
             <button type="button" data-preset-theme="pink" class="preset-theme-card btn-fx flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs font-bold text-white">
-              <span class="w-4 h-4 rounded-full bg-[#FBCFE8] border border-[#EC4899] shrink-0"></span>
+              <span class="w-4 h-4 rounded-full border border-[#EC4899] shrink-0" style="background-color: #FBCFE8;"></span>
               <span>🌸 পিংক</span>
             </button>
             <button type="button" data-preset-theme="green" class="preset-theme-card btn-fx flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs font-bold text-white">
-              <span class="w-4 h-4 rounded-full bg-[#BBF7D0] border border-[#10B981] shrink-0"></span>
+              <span class="w-4 h-4 rounded-full border border-[#10B981] shrink-0" style="background-color: #BBF7D0;"></span>
               <span>🌿 হালকা সবুজ</span>
             </button>
             <button type="button" data-preset-theme="sky" class="preset-theme-card btn-fx flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs font-bold text-white">
-              <span class="w-4 h-4 rounded-full bg-[#BAE6FD] border border-[#0EA5E9] shrink-0"></span>
+              <span class="w-4 h-4 rounded-full border border-[#0EA5E9] shrink-0" style="background-color: #BAE6FD;"></span>
               <span>🩵 স্কাই ব্লু</span>
             </button>
           </div>
@@ -1856,6 +1930,15 @@
       editingQuestionIdx: null,
       draftQuestions: [],
       savedQuizzes: [],
+      matchHistory: (() => {
+        try {
+          const raw = localStorage.getItem('qc3x_match_history');
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      })(),
+      analysisTargetRoom: null,
+      historyPlayerFilter: 'all',
 
       roomCode: null,
       roomData: null,
@@ -1879,6 +1962,8 @@
         try { return localStorage.getItem('qc3x_sidebar_collapsed') === '1'; } catch (e) { return false; }
       })(),
       triggeredCommentaryKeys: new Set(),
+      pendingSubmissions: new Set(),
+      revealingKey: '',
 
       // Local skew-resistant timing maps
       localQuestionStartMap: {},
@@ -2204,6 +2289,8 @@
       const expandBtn = document.getElementById('desktop-expand-sidebar-btn');
       if (sidebar) {
         sidebar.classList.toggle('pc-collapsed', state.sidebarCollapsed);
+        sidebar.classList.toggle('lg:sticky', !state.sidebarCollapsed);
+        sidebar.classList.toggle('lg:translate-x-0', !state.sidebarCollapsed);
       }
       if (expandBtn) {
         if (state.sidebarCollapsed) {
@@ -2252,6 +2339,7 @@
         subscribeToOpenRooms();
         subscribeToPermanentCustomChats();
         subscribeToSavedPalettes();
+        subscribeToMatchHistory();
         checkUrlRoomParam();
       } catch (err) {
         firebaseReady = false;
@@ -2279,7 +2367,7 @@
         (snap) => {
           const list = [];
           snap.forEach((d) => list.push(d.data()));
-          list.sort((a, b) => (Number(b.totalPoints) || 0) - (Number(a.totalPoints) || 0));
+          list.sort((a, b) => ((Number(b.wins) || 0) - (Number(a.wins) || 0)) || ((Number(b.matchesPlayed) || 0) - (Number(a.matchesPlayed) || 0)));
           state.savedProfiles = list;
 
           if (state.activeProfile) {
@@ -2486,16 +2574,20 @@
         'প্রোফাইল মুছুন',
         `আপনি কি "${target.name}" প্রোফাইলটি মুছে ফেলতে চান?`,
         async () => {
-          if (firebaseReady && currentUser) {
-            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', profileId));
-          } else {
-            state.savedProfiles = state.savedProfiles.filter((p) => p.id !== profileId);
+          try {
+            if (firebaseReady && currentUser) {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', profileId));
+            } else {
+              state.savedProfiles = state.savedProfiles.filter((p) => p.id !== profileId);
+            }
+            if (state.activeProfile?.id === profileId) {
+              state.activeProfile = state.savedProfiles[0] || null;
+            }
+            renderProfilesUI();
+            showToast('প্রোফাইল মুছে ফেলা হয়েছে।', 'info');
+          } catch (e) {
+            showToast('প্রোফাইল মুছতে সমস্যা হয়েছে।', 'error');
           }
-          if (state.activeProfile?.id === profileId) {
-            state.activeProfile = state.savedProfiles[0] || null;
-          }
-          renderProfilesUI();
-          showToast('প্রোফাইল মুছে ফেলা হয়েছে।', 'info');
         }
       );
     }
@@ -2504,21 +2596,18 @@
       const target = state.savedProfiles.find((p) => p.id === profileId);
       if (!target) return;
       showConfirmDialog(
-        'প্রোফাইল স্কোর রিসেট',
-        `আপনি কি "${target.name}"-এর সর্বমোট পয়েন্ট (${formatScore(target.totalPoints)}), ম্যাচ এবং জয় শূন্য (০) করতে চান?`,
+        'প্রোফাইল রেকর্ড রিসেট',
+        `আপনি কি "${target.name}"-এর ম্যাচ ও জয়ের সংখ্যা শূন্য (০) করতে চান?`,
         async () => {
-          target.totalPoints = 0;
           target.matchesPlayed = 0;
           target.wins = 0;
           if (state.activeProfile?.id === profileId) {
-            state.activeProfile.totalPoints = 0;
             state.activeProfile.matchesPlayed = 0;
             state.activeProfile.wins = 0;
           }
           if (firebaseReady && currentUser) {
             try {
               await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', profileId), {
-                totalPoints: 0,
                 matchesPlayed: 0,
                 wins: 0,
                 updatedAt: Date.now()
@@ -2526,7 +2615,7 @@
             } catch (e) {}
           }
           renderProfilesUI();
-          showToast(`"${target.name}"-এর পয়েন্ট ০ করা হয়েছে!`, 'success');
+          showToast(`"${target.name}"-এর ম্যাচ রেকর্ড ০ করা হয়েছে!`, 'success');
         },
         'হ্যাঁ, ০ করো'
       );
@@ -2568,7 +2657,7 @@
               <span class="w-9 h-9 rounded-full bg-[#151823] border border-white/15 flex items-center justify-center text-lg shrink-0">${p.avatar}</span>
               <div class="min-w-0">
                 <div class="text-sm font-bold text-white truncate">${escapeHtml(p.name)}</div>
-                <div class="text-[11px] ${getScoreColorClass(p.totalPoints)}">⭐ ${formatScore(p.totalPoints)} পয়েন্ট</div>
+                <div class="text-[11px] text-slate-400 truncate">${escapeHtml(p.tag || 'প্লেয়ার')} • 🏆 ${toBnNum(p.wins || 0)} জয়</div>
               </div>
             </div>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-500/25 text-emerald-300' : 'bg-[#1C2030] text-slate-400'} shrink-0">
@@ -2582,13 +2671,12 @@
       const p = state.activeProfile;
       document.getElementById('sidebar-avatar').textContent = p ? p.avatar : '👤';
       document.getElementById('sidebar-username').textContent = p ? p.name : 'প্রোফাইল বাছো';
-      document.getElementById('sidebar-total-points').textContent = formatScore(p?.totalPoints || 0);
+      document.getElementById('sidebar-profile-sub').textContent = p ? (p.tag || '৩× প্লেয়ার') : 'প্রোফাইল নির্বাচন করো';
       document.getElementById('mobile-avatar-preview').textContent = p ? p.avatar : '👤';
       document.getElementById('mobile-name-preview').textContent = p ? p.name : 'প্রোফাইল বাছো';
       document.getElementById('banner-profile-avatar').textContent = p ? p.avatar : '👤';
       document.getElementById('banner-profile-name').textContent = p ? p.name : 'কোনো প্রোফাইল বেছে নেওয়া হয়নি';
       document.getElementById('banner-profile-tag').textContent = p?.tag ? `• ${p.tag}` : '';
-      document.getElementById('banner-profile-points').textContent = formatScore(p?.totalPoints || 0);
       document.getElementById('sidebar-profiles-count').textContent = toBnNum(state.savedProfiles.length);
 
       const homeStrip = document.getElementById('home-profiles-strip');
@@ -2603,7 +2691,7 @@
                 <span class="w-8 h-8 rounded-full bg-[#151823] flex items-center justify-center text-base shrink-0">${prof.avatar}</span>
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-white truncate">${escapeHtml(prof.name)} <span class="text-[10px] text-slate-400 font-normal">(${escapeHtml(prof.tag || 'প্লেয়ার')})</span></div>
-                  <div class="text-[11px] text-emerald-400">⭐ ${formatScore(prof.totalPoints)} • 🏆 ${toBnNum(prof.wins || 0)} জয়</div>
+                  <div class="text-[11px] text-slate-400">🎮 ${toBnNum(prof.matchesPlayed || 0)} ম্যাচ • 🏆 ${toBnNum(prof.wins || 0)} জয়</div>
                 </div>
               </div>
               <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#1C2030] hover:bg-violet-600 text-slate-200'}">
@@ -2634,22 +2722,18 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-1">
-                  <button data-reset-profile="${escapeHtml(prof.id)}" class="reset-profile-btn btn-fx p-1.5 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-amber-500/10 text-xs" title="স্কোর ০ রিসেট করো">🔄</button>
+                  <button data-reset-profile="${escapeHtml(prof.id)}" class="reset-profile-btn btn-fx p-1.5 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-amber-500/10 text-xs" title="ম্যাচ ও জয় ০ রিসেট করো">🔄</button>
                   <button data-delete-profile="${escapeHtml(prof.id)}" class="delete-profile-btn btn-fx p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10" title="প্রোফাইল মুছুন">🗑️</button>
                 </div>
               </div>
-              <div class="grid grid-cols-3 gap-2 text-center bg-[#0D0F17] rounded-xl p-2.5 border border-[#252A3B]">
+              <div class="grid grid-cols-2 gap-2 text-center bg-[#0D0F17] rounded-xl p-2.5 border border-[#252A3B]">
                 <div>
-                  <div class="text-[10px] text-slate-400">মোট পয়েন্ট</div>
-                  <div class="text-sm font-bold ${getScoreColorClass(prof.totalPoints)}">${formatScore(prof.totalPoints)}</div>
-                </div>
-                <div>
-                  <div class="text-[10px] text-slate-400">ম্যাচ</div>
+                  <div class="text-[10px] text-slate-400">খেলা ম্যাচ</div>
                   <div class="text-sm font-bold text-white">${toBnNum(prof.matchesPlayed || 0)}</div>
                 </div>
                 <div>
                   <div class="text-[10px] text-slate-400">জয়</div>
-                  <div class="text-sm font-bold text-amber-400">${toBnNum(prof.wins || 0)}</div>
+                  <div class="text-sm font-bold text-amber-400">🏆 ${toBnNum(prof.wins || 0)}</div>
                 </div>
               </div>
               <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx w-full py-2.5 rounded-xl font-bold text-xs ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-violet-600 hover:bg-violet-500 text-white'}">
@@ -2997,14 +3081,18 @@
         createdAt: Date.now()
       };
 
-      if (firebaseReady && currentUser) {
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes', quizObj.id), quizObj);
-      } else {
-        state.savedQuizzes.unshift(quizObj);
-        renderSavedQuizzesUI();
+      try {
+        if (firebaseReady && currentUser) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes', quizObj.id), quizObj);
+        } else {
+          state.savedQuizzes.unshift(quizObj);
+          renderSavedQuizzesUI();
+        }
+        SoundFX.click();
+        showToast(`"${title}" সেভ করা কুইজ তালিকায় সংরক্ষিত হয়েছে!`, 'success');
+      } catch (e) {
+        showToast('কুইজটি সেভ করতে সমস্যা হয়েছে।', 'error');
       }
-      SoundFX.click();
-      showToast(`"${title}" সেভ করা কুইজ তালিকায় সংরক্ষিত হয়েছে!`, 'success');
     }
 
     function renderSavedQuizzesUI() {
@@ -3311,8 +3399,14 @@
       state.lastOptionsRenderKey = '';
       state.lastLobbySlotsSig = '';
       state.lastVictoryKey = '';
+      state.revealingKey = '';
       state.triggeredCommentaryKeys = new Set();
+      state.pendingSubmissions = new Set();
       state.postMatchStartedAt = null;
+      const sbEl = document.getElementById('live-scoreboard-strip');
+      if (sbEl) sbEl.dataset.htmlSig = '';
+      const btEl = document.getElementById('bottom-player-cards');
+      if (btEl) btEl.dataset.htmlSig = '';
     }
 
     async function createLiveRoom(title, questions, settings) {
@@ -3464,8 +3558,12 @@
     async function updateRoomFields(dotPatch) {
       if (!state.roomData) return;
       if (!state.isOfflineMode && firebaseReady && currentUser && state.roomCode) {
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', state.roomCode);
-        await updateDoc(roomRef, dotPatch);
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', state.roomCode);
+          await updateDoc(roomRef, dotPatch);
+        } catch (e) {
+          showToast('সার্ভারের সাথে সিঙ্ক করতে সমস্যা হয়েছে।', 'error');
+        }
       } else {
         const clone = JSON.parse(JSON.stringify(state.roomData));
         Object.entries(dotPatch).forEach(([path, val]) => {
@@ -3509,6 +3607,13 @@
       } else if (room.status === 'playing') {
         if (state.hasUpdatedStatsForMatch) {
           state.hasUpdatedStatsForMatch = false;
+          state.pendingSubmissions = new Set();
+          state.revealingKey = '';
+          state.triggeredCommentaryKeys = new Set();
+          const sbEl = document.getElementById('live-scoreboard-strip');
+          if (sbEl) sbEl.dataset.htmlSig = '';
+          const btEl = document.getElementById('bottom-player-cards');
+          if (btEl) btEl.dataset.htmlSig = '';
         }
         state.lastVictoryKey = '';
         showView('battle');
@@ -3604,8 +3709,10 @@
       }
 
       if (isHost && !isCollectiveRevealed && Object.keys(qAnswers).length >= players.length && players.length > 0) {
-        updateRoomFields({ phase: 'revealed', revealedAt: Date.now() });
-        return;
+        if (state.revealingKey !== qAnimKey) {
+          state.revealingKey = qAnimKey;
+          updateRoomFields({ phase: 'revealed', revealedAt: Date.now() });
+        }
       }
 
       document.getElementById('battle-q-counter').textContent = `${toBnNum(qIdx + 1)}/${toBnNum(room.questions.length)}`;
@@ -3866,6 +3973,8 @@
       const startedAt = state.localQuestionStartMap[qKey] || room.questionStartedAt || Date.now();
       const bar = document.getElementById('battle-timer-bar');
       const numEl = document.getElementById('battle-timer-num');
+      bar.style.transition = 'width 0.22s linear';
+      let lastUrgentState = null;
 
       state.timerInterval = setInterval(() => {
         const elapsed = (Date.now() - startedAt) / 1000;
@@ -3873,9 +3982,13 @@
         const pct = Math.max(0, (remaining / totalSec) * 100);
 
         bar.style.width = `${pct}%`;
-        bar.className = remaining <= 5
-          ? 'h-full bg-rose-500 rounded-full transition-all duration-100 shadow-[0_0_12px_rgba(244,63,94,0.6)]'
-          : 'h-full bg-emerald-500 rounded-full transition-all duration-100 shadow-[0_0_12px_rgba(16,185,129,0.45)]';
+        const isUrgent = remaining <= 5;
+        if (lastUrgentState !== isUrgent) {
+          lastUrgentState = isUrgent;
+          bar.className = isUrgent
+            ? 'h-full bg-rose-500 rounded-full shadow-[0_0_12px_rgba(244,63,94,0.6)]'
+            : 'h-full bg-emerald-500 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
+        }
 
         const ceilSec = Math.ceil(remaining);
         if (numEl.textContent !== `${toBnNum(ceilSec)}s`) {
@@ -3927,7 +4040,13 @@
       const qIdx = room.currentQuestionIndex;
       const qKey = String(qIdx);
       const qAnswers = (room.answers && room.answers[qKey]) || {};
-      if (qAnswers[playerId]) return;
+      const subKey = `${room.code}_${qIdx}_${playerId}`;
+      if (qAnswers[playerId] || state.pendingSubmissions.has(subKey)) return;
+      state.pendingSubmissions.add(subKey);
+
+      if (!playerId.startsWith('bot_') && state.activeProfile?.id === playerId) {
+        document.querySelectorAll('.battle-option-btn').forEach((b) => { b.disabled = true; });
+      }
 
       const question = room.questions[qIdx];
       const isCorrect = optionIndex === question.correctIndex;
@@ -4198,11 +4317,9 @@
       try { localStorage.setItem(`qc3x_rec_${matchStamp}`, '1'); } catch (e) {}
 
       const latestProf = state.savedProfiles.find((p) => p.id === me.id) || state.activeProfile;
-      const newPoints = roundScore((Number(latestProf.totalPoints) || 0) + roundScore(me.score));
       const newMatches = (Number(latestProf.matchesPlayed) || 0) + 1;
       const newWins = (Number(latestProf.wins) || 0) + (myRank === 1 ? 1 : 0);
 
-      state.activeProfile.totalPoints = newPoints;
       state.activeProfile.matchesPlayed = newMatches;
       state.activeProfile.wins = newWins;
 
@@ -4210,7 +4327,6 @@
         try {
           const ref = doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', me.id);
           await updateDoc(ref, {
-            totalPoints: newPoints,
             matchesPlayed: newMatches,
             wins: newWins,
             updatedAt: Date.now()
@@ -4278,6 +4394,12 @@
         state.hasUpdatedStatsForMatch = true;
         persistMyProfileMatchStats(me, myRank, room);
       }
+
+      // Automatically save full match analysis permanently to History
+      if (isFirstVictoryRender) {
+        saveMatchToHistory(room, true);
+      }
+      updateHistorySaveButtonsState(room);
 
       if (!isFirstVictoryRender) return;
 
@@ -4433,8 +4555,359 @@
     }
 
     // =========================================================================
-    // 10. POST-QUIZ QUESTION ANALYSIS, COMPACT OMR GRID & HOVER/TAP PREVIEW
+    // 10. POST-QUIZ QUESTION ANALYSIS, COMPACT OMR GRID & PERMANENT HISTORY
     // =========================================================================
+    function getMatchHistoryId(room) {
+      if (!room) return '';
+      return room.historyId || `${room.code || 'match'}_${room.finishedAt || room.createdAt || Date.now()}`;
+    }
+
+    function isMatchInHistory(room) {
+      const hid = getMatchHistoryId(room);
+      return Boolean(hid && state.matchHistory.some((h) => h.id === hid));
+    }
+
+    function updateHistorySaveButtonsState(room) {
+      const saved = isMatchInHistory(room);
+      const lbl1 = document.getElementById('victory-save-history-label');
+      const lbl2 = document.getElementById('analysis-save-history-label');
+      if (lbl1) lbl1.textContent = saved ? '✓ অ্যানালাইসিস হিস্ট্রিতে স্থায়ীভাবে সেভ আছে' : 'এই অ্যানালাইসিস হিস্ট্রিতে স্থায়ীভাবে সেভ করো';
+      if (lbl2) lbl2.textContent = saved ? '✓ সেভ করা আছে' : 'হিস্ট্রিতে সেভ';
+    }
+
+    function saveLocalMatchHistory() {
+      try {
+        localStorage.setItem('qc3x_match_history', JSON.stringify(state.matchHistory.slice(0, 60)));
+      } catch (e) {}
+      renderHistoryView();
+    }
+
+    async function saveMatchToHistory(room, silent = false) {
+      if (!room || !Array.isArray(room.questions) || room.questions.length === 0) return;
+      const hid = getMatchHistoryId(room);
+      const computed = computePlayerStats(room).sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.correctCount !== a.correctCount) return b.correctCount - a.correctCount;
+        return a.totalTimeTaken - b.totalTimeTaken;
+      });
+
+      const entry = {
+        id: hid,
+        historyId: hid,
+        code: room.code || 'LOCAL',
+        title: room.title || 'কুইজ ম্যাচ',
+        status: 'finished',
+        hostId: room.hostId || '',
+        settings: room.settings || { timePerQuestion: DEFAULT_QUESTION_TIME, autoNextSec: DEFAULT_AUTONEXT_TIME },
+        questions: room.questions,
+        playersMap: room.playersMap || {},
+        answers: room.answers || {},
+        reviewTimes: room.reviewTimes || {},
+        summary: computed.map((p) => ({
+          id: p.id,
+          name: p.name,
+          avatar: p.avatar,
+          score: p.score,
+          correctCount: p.correctCount,
+          wrongCount: p.wrongCount,
+          unansweredCount: p.unansweredCount,
+          totalTimeTaken: p.totalTimeTaken,
+          avgTimeTaken: p.avgTimeTaken,
+          totalAnalysisTime: p.totalAnalysisTime
+        })),
+        createdAt: room.createdAt || Date.now(),
+        finishedAt: room.finishedAt || Date.now()
+      };
+
+      const existingIdx = state.matchHistory.findIndex((h) => h.id === hid);
+      if (existingIdx !== -1) state.matchHistory[existingIdx] = entry;
+      else state.matchHistory.unshift(entry);
+
+      state.matchHistory.sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0));
+      saveLocalMatchHistory();
+      updateHistorySaveButtonsState(room);
+
+      if (firebaseReady && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'match_history', hid), entry);
+        } catch (e) {}
+      }
+      if (!silent) {
+        SoundFX.click();
+        showToast('ম্যাচ অ্যানালাইসিস স্থায়ীভাবে হিস্ট্রিতে সেভ হয়েছে!', 'success');
+      }
+    }
+
+    function subscribeToMatchHistory() {
+      if (!firebaseReady || !currentUser) return;
+      onSnapshot(
+        collection(db, 'artifacts', appId, 'public', 'data', 'match_history'),
+        (snap) => {
+          const cloudList = [];
+          snap.forEach((d) => cloudList.push(d.data()));
+          const byId = new Map();
+          state.matchHistory.forEach((h) => byId.set(h.id, h));
+          cloudList.forEach((h) => byId.set(h.id, h));
+          state.matchHistory = Array.from(byId.values()).sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0));
+          saveLocalMatchHistory();
+        },
+        () => {}
+      );
+    }
+
+    function deleteMatchFromHistory(historyId) {
+      const target = state.matchHistory.find((h) => h.id === historyId);
+      if (!target) return;
+      showConfirmDialog(
+        'হিস্ট্রি থেকে মুছুন',
+        `আপনি কি "${target.title}" ম্যাচের অ্যানালাইসিস হিস্ট্রি মুছে ফেলতে চান?`,
+        async () => {
+          state.matchHistory = state.matchHistory.filter((h) => h.id !== historyId);
+          saveLocalMatchHistory();
+          if (firebaseReady && currentUser) {
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'match_history', historyId));
+            } catch (e) {}
+          }
+          showToast('ম্যাচ হিস্ট্রি মুছে ফেলা হয়েছে।', 'info');
+        }
+      );
+    }
+
+    function formatHistoryDateBn(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleString('bn-BD', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function renderHistoryView() {
+      const countBadge = document.getElementById('sidebar-history-count');
+      if (countBadge) countBadge.textContent = toBnNum(state.matchHistory.length);
+      const totalBadge = document.getElementById('history-matches-total-badge');
+      if (totalBadge) totalBadge.textContent = `মোট ${toBnNum(state.matchHistory.length)}টি ম্যাচ`;
+
+      const playerSelect = document.getElementById('history-player-select');
+      const matchesEl = document.getElementById('history-matches-list');
+      const statsCardsEl = document.getElementById('history-player-stats-cards');
+      const mistakesListEl = document.getElementById('history-mistakes-list');
+      const mistakesCountEl = document.getElementById('history-mistakes-count');
+      if (!matchesEl || !playerSelect) return;
+
+      // Collect all unique players seen across history
+      const knownPlayersMap = new Map();
+      state.matchHistory.forEach((m) => {
+        getOrderedPlayers(m).forEach((p) => {
+          if (!knownPlayersMap.has(p.id)) {
+            knownPlayersMap.set(p.id, { id: p.id, name: p.name, avatar: p.avatar });
+          }
+        });
+      });
+
+      const prevFilter = state.historyPlayerFilter || 'all';
+      playerSelect.innerHTML = `<option value="all">সব প্লেয়ারের ভুল</option>` + Array.from(knownPlayersMap.values()).map((p) =>
+        `<option value="${escapeHtml(p.id)}">${p.avatar} ${escapeHtml(p.name)}</option>`
+      ).join('');
+      if (prevFilter === 'all' || knownPlayersMap.has(prevFilter)) {
+        playerSelect.value = prevFilter;
+      } else {
+        state.historyPlayerFilter = 'all';
+        playerSelect.value = 'all';
+      }
+
+      // Compute aggregate stats & list of mistakes for selected player (or all)
+      let totalMatchesCount = 0;
+      let totalQuestionsSeen = 0;
+      let totalCorrect = 0;
+      let totalWrong = 0;
+      let totalSkipped = 0;
+      let totalScoreSum = 0;
+      const mistakes = [];
+
+      state.matchHistory.forEach((m) => {
+        const players = getOrderedPlayers(m);
+        const targetPlayers = state.historyPlayerFilter === 'all'
+          ? players
+          : players.filter((p) => p.id === state.historyPlayerFilter);
+
+        if (targetPlayers.length > 0) totalMatchesCount += 1;
+
+        targetPlayers.forEach((p) => {
+          (m.questions || []).forEach((q, qIdx) => {
+            totalQuestionsSeen += 1;
+            const ans = m.answers?.[String(qIdx)]?.[p.id];
+            if (!ans) {
+              totalSkipped += 1;
+              mistakes.push({
+                matchId: m.id,
+                matchTitle: m.title,
+                finishedAt: m.finishedAt,
+                player: p,
+                qIdx,
+                q,
+                ans: null,
+                type: 'unanswered'
+              });
+            } else if (ans.isCorrect) {
+              totalCorrect += 1;
+              totalScoreSum = roundScore(totalScoreSum + SCORE_CORRECT);
+            } else {
+              totalWrong += 1;
+              totalScoreSum = roundScore(totalScoreSum + SCORE_WRONG);
+              mistakes.push({
+                matchId: m.id,
+                matchTitle: m.title,
+                finishedAt: m.finishedAt,
+                player: p,
+                qIdx,
+                q,
+                ans,
+                type: 'wrong'
+              });
+            }
+          });
+        });
+      });
+
+      const accPct = totalQuestionsSeen > 0 ? Math.round((totalCorrect / totalQuestionsSeen) * 100) : 0;
+      statsCardsEl.innerHTML = `
+        <div class="p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-center">
+          <div class="text-[11px] text-slate-400">ম্যাচ / প্রশ্ন</div>
+          <div class="text-base font-extrabold text-white mt-0.5">${toBnNum(totalMatchesCount)} / ${toBnNum(totalQuestionsSeen)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#102922] border border-emerald-500/40 text-center">
+          <div class="text-[11px] text-emerald-300">মোট সঠিক (+১)</div>
+          <div class="text-base font-extrabold text-emerald-400 mt-0.5">${toBnNum(totalCorrect)} <span class="text-xs font-semibold">(${toBnNum(accPct)}%)</span></div>
+        </div>
+        <div class="p-3 rounded-xl bg-[#2D161D] border border-rose-500/40 text-center">
+          <div class="text-[11px] text-rose-300">মোট ভুল (-০.২৫)</div>
+          <div class="text-base font-extrabold text-rose-400 mt-0.5">${toBnNum(totalWrong)}টি</div>
+        </div>
+        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-center">
+          <div class="text-[11px] text-amber-300">উত্তরহীন (০)</div>
+          <div class="text-base font-extrabold text-amber-300 mt-0.5">${toBnNum(totalSkipped)}টি</div>
+        </div>`;
+
+      // Sort actual wrong answers first, then skipped, newest first
+      mistakes.sort((a, b) => {
+        if (a.type !== b.type) return a.type === 'wrong' ? -1 : 1;
+        return (b.finishedAt || 0) - (a.finishedAt || 0);
+      });
+      mistakesCountEl.textContent = `${toBnNum(mistakes.length)}টি ভুল/মিস`;
+
+      if (!mistakes.length) {
+        mistakesListEl.innerHTML = `
+          <div class="rounded-xl bg-[#0D0F17] border border-dashed border-[#252A3B] p-5 text-center text-xs text-slate-400">
+            ${state.matchHistory.length === 0 ? 'এখনো কোনো ম্যাচ সেভ হয়নি। ম্যাচ শেষ হলেই এখানে ভুলের বিশ্লেষণ জমা হবে।' : 'দারুণ! নির্বাচিত প্লেয়ারের কোনো ভুল/মিস করা প্রশ্ন নেই।'}
+          </div>`;
+      } else {
+        mistakesListEl.innerHTML = mistakes.slice(0, 40).map((mk) => {
+          const correctLetter = OPTION_LABELS[mk.q.correctIndex] || 'ক';
+          const correctOptText = mk.q.options?.[mk.q.correctIndex] || '';
+          const wrongLetter = mk.ans ? (OPTION_LABELS[mk.ans.optionIndex] || '?') : null;
+          const wrongOptText = mk.ans ? (mk.q.options?.[mk.ans.optionIndex] || '') : '';
+          const wrongExp = mk.ans ? (mk.q.optionExplanations?.[mk.ans.optionIndex] || '') : '';
+
+          return `
+            <div class="rounded-xl bg-[#0D0F17] border ${mk.type === 'wrong' ? 'border-rose-500/45' : 'border-amber-500/40'} p-3.5 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 text-xs font-bold">
+                  <span>${mk.player.avatar}</span>
+                  <span class="text-white">${escapeHtml(mk.player.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] ${mk.type === 'wrong' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">
+                    ${mk.type === 'wrong' ? `ভুল (-০.২৫ • ${toBnNum(mk.ans.timeTaken)}s)` : 'উত্তর দেয়নি (০)'}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-400">${escapeHtml(mk.matchTitle)} • প্র.${toBnNum(mk.qIdx + 1)}</span>
+                  <button type="button" data-open-history="${escapeHtml(mk.matchId)}" class="open-history-analysis-btn text-[11px] font-bold text-violet-300 hover:text-white underline">ম্যাচ দেখো</button>
+                </div>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-white math-render">${escapeHtml(mk.q.question || 'চিত্র প্রশ্ন')}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                ${mk.type === 'wrong' ? `
+                  <div class="p-2 rounded-lg bg-[#2D161D] border border-rose-500/50 text-rose-200 math-render">
+                    <div class="font-bold">✕ যেটি ভুল দিয়েছিল (${wrongLetter}):</div>
+                    <div>${escapeHtml(wrongOptText)}</div>
+                    ${wrongExp ? `<div class="text-[11px] opacity-85 mt-1">↳ ${escapeHtml(wrongExp)}</div>` : ''}
+                  </div>` : `
+                  <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/40 text-amber-200">
+                    ⏳ সময় শেষ হওয়ার আগে উত্তর দেওয়া হয়নি
+                  </div>`}
+                <div class="p-2 rounded-lg bg-[#102922] border border-emerald-500/50 text-emerald-200 math-render">
+                  <div class="font-bold">✓ সঠিক উত্তর (${correctLetter}):</div>
+                  <div>${escapeHtml(correctOptText)}</div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+        renderMathAll(mistakesListEl);
+      }
+
+      // Render Saved Matches List
+      if (!state.matchHistory.length) {
+        matchesEl.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-[#0D0F17] border border-dashed border-[#252A3B] p-8 text-center">
+            <div class="text-3xl mb-2">📜</div>
+            <div class="text-sm font-bold text-white">এখনো কোনো ম্যাচ অ্যানালাইসিস সেভ করা নেই</div>
+            <p class="text-xs text-slate-400 mt-1">প্রতিটি ম্যাচ শেষ হলেই ফলাফল ও উত্তরপত্র এখানে স্থায়ীভাবে সেভ থাকবে।</p>
+          </div>`;
+        return;
+      }
+
+      matchesEl.innerHTML = state.matchHistory.map((m) => {
+        const playersSummary = (m.summary && m.summary.length) ? m.summary : computePlayerStats(m).sort((a, b) => b.score - a.score);
+        const dateStr = formatHistoryDateBn(m.finishedAt || m.createdAt);
+        return `
+          <div class="rounded-2xl bg-[#0D0F17] border border-[#252A3B] p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                    <span class="px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 text-[10px] font-bold">${escapeHtml(m.code || 'QUIZ')}</span>
+                    <span class="text-[11px] text-slate-400">${dateStr} • ${toBnNum((m.questions || []).length)} প্রশ্ন</span>
+                  </div>
+                  <h4 class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(m.title)}</h4>
+                </div>
+                <button type="button" data-del-history="${escapeHtml(m.id)}" class="del-history-btn btn-fx p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 text-xs" title="হিস্ট্রি মুছুন">🗑️</button>
+              </div>
+              <div class="mt-3 space-y-1.5">
+                ${playersSummary.map((p, idx) => {
+                  const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉';
+                  return `
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span>${medal}</span>
+                        <span>${p.avatar}</span>
+                        <span class="font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[11px] text-emerald-400 font-bold">✓${toBnNum(p.correctCount)}</span>
+                        <span class="text-[11px] text-rose-400 font-bold">✕${toBnNum(p.wrongCount)}</span>
+                        <span class="font-extrabold ${getScoreColorClass(p.score)}">⭐ ${formatScore(p.score)}</span>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+            <button type="button" data-open-history="${escapeHtml(m.id)}" class="open-history-analysis-btn btn-fx btn-sheen w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">
+              📊 OMR গ্রিড ও পূর্ণ অ্যানালাইসিস দেখো
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function getAnalysisRoom() {
+      return state.analysisTargetRoom || state.roomData;
+    }
+
     function buildOmrPreviewHtml(room, qIdx, includeJumpBtn = false) {
       const q = room.questions?.[qIdx];
       if (!q) return '';
@@ -4494,7 +4967,7 @@
     }
 
     function selectOmrPreviewBox(qIdx) {
-      const room = state.roomData;
+      const room = getAnalysisRoom();
       if (!room) return;
       state.selectedOmrIdx = qIdx;
 
@@ -4513,8 +4986,9 @@
       }
     }
 
-    function openAnalysisModal() {
-      const room = state.roomData;
+    function openAnalysisModal(targetRoom = null) {
+      state.analysisTargetRoom = targetRoom || null;
+      const room = getAnalysisRoom();
       if (!room) return;
 
       state.analysisFilter = 'all';
@@ -4522,6 +4996,7 @@
       state.analysisPlayerStatus = 'any';
       state.selectedOmrIdx = null;
       setDetailedAnalysisOpen(false);
+      updateHistorySaveButtonsState(room);
 
       const tapCard = document.getElementById('omr-tap-preview');
       if (tapCard) tapCard.classList.add('hidden');
@@ -4540,7 +5015,7 @@
     }
 
     function renderAnalysisView() {
-      const room = state.roomData;
+      const room = getAnalysisRoom();
       if (!room) return;
 
       const players = getOrderedPlayers(room);
@@ -4844,6 +5319,32 @@
       document.addEventListener('pointerdown', (e) => {
         const fxBtn = e.target.closest('.btn-sheen');
         if (fxBtn) spawnButtonRipple(e, fxBtn);
+      });
+
+      // Smooth Modal Backdrop Click & Escape Key Close
+      ['profile-modal', 'custom-chat-modal', 'palette-modal', 'analysis-modal', 'confirm-modal'].forEach((mid) => {
+        const modalEl = document.getElementById(mid);
+        if (modalEl) {
+          modalEl.addEventListener('click', (e) => {
+            if (e.target === modalEl) {
+              modalEl.classList.add('hidden');
+              if (mid === 'analysis-modal') document.getElementById('omr-hover-tooltip').classList.add('hidden');
+              if (mid === 'confirm-modal') confirmActionCallback = null;
+            }
+          });
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        ['profile-modal', 'custom-chat-modal', 'palette-modal', 'analysis-modal', 'confirm-modal'].forEach((mid) => {
+          const modalEl = document.getElementById(mid);
+          if (modalEl && !modalEl.classList.contains('hidden')) {
+            modalEl.classList.add('hidden');
+          }
+        });
+        document.getElementById('omr-hover-tooltip').classList.add('hidden');
+        document.getElementById('reaction-popover').classList.add('hidden');
+        confirmActionCallback = null;
       });
 
       // Multi-Color Theme & Palette Modal Listeners
@@ -5225,7 +5726,18 @@
       // Victory & Analysis Controls
       document.getElementById('victory-analysis-btn').addEventListener('click', () => {
         SoundFX.click();
-        openAnalysisModal();
+        openAnalysisModal(null);
+      });
+      document.getElementById('victory-save-history-btn').addEventListener('click', () => {
+        if (state.roomData) saveMatchToHistory(state.roomData, false);
+      });
+      document.getElementById('analysis-save-history-btn').addEventListener('click', () => {
+        const room = getAnalysisRoom();
+        if (room) saveMatchToHistory(room, false);
+      });
+      document.getElementById('history-player-select').addEventListener('change', (e) => {
+        state.historyPlayerFilter = e.target.value;
+        renderHistoryView();
       });
 
       document.getElementById('victory-rematch-btn').addEventListener('click', async () => {
@@ -5238,8 +5750,14 @@
         state.lastVictoryKey = '';
         state.lastOptionsRenderKey = '';
         state.lastQuestionAnimKey = '';
+        state.revealingKey = '';
         state.triggeredCommentaryKeys = new Set();
+        state.pendingSubmissions = new Set();
         state.localQuestionStartMap = {};
+        const sbEl = document.getElementById('live-scoreboard-strip');
+        if (sbEl) sbEl.dataset.htmlSig = '';
+        const btEl = document.getElementById('bottom-player-cards');
+        if (btEl) btEl.dataset.htmlSig = '';
         await updateRoomFields({
           status: 'playing',
           currentQuestionIndex: 0,
@@ -5278,9 +5796,10 @@
       omrGridEl.addEventListener('mouseover', (e) => {
         if (!canHover) return;
         const btn = e.target.closest('.omr-jump-btn');
-        if (!btn || !state.roomData) return;
+        const room = getAnalysisRoom();
+        if (!btn || !room) return;
         const qIdx = Number(btn.dataset.jumpQ);
-        hoverTooltip.innerHTML = buildOmrPreviewHtml(state.roomData, qIdx, false);
+        hoverTooltip.innerHTML = buildOmrPreviewHtml(room, qIdx, false);
         hoverTooltip.classList.remove('hidden');
         renderMathAll(hoverTooltip);
 
@@ -5485,13 +6004,17 @@
             'সেভ করা কুইজ মুছুন',
             `আপনি কি "${qz?.title || 'এই কুইজটি'}" মুছে ফেলতে চান?`,
             async () => {
-              if (firebaseReady && currentUser) {
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes', qid));
-              } else {
-                state.savedQuizzes = state.savedQuizzes.filter((x) => x.id !== qid);
-                renderSavedQuizzesUI();
+              try {
+                if (firebaseReady && currentUser) {
+                  await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes', qid));
+                } else {
+                  state.savedQuizzes = state.savedQuizzes.filter((x) => x.id !== qid);
+                  renderSavedQuizzesUI();
+                }
+                showToast('কুইজটি মুছে ফেলা হয়েছে।', 'info');
+              } catch (err) {
+                showToast('কুইজটি মুছতে সমস্যা হয়েছে।', 'error');
               }
-              showToast('কুইজটি মুছে ফেলা হয়েছে।', 'info');
             }
           );
           return;
@@ -5559,6 +6082,24 @@
           if (card) {
             setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
           }
+          return;
+        }
+
+        const openHistoryBtn = e.target.closest('.open-history-analysis-btn');
+        if (openHistoryBtn) {
+          const hid = openHistoryBtn.dataset.openHistory;
+          const matchObj = state.matchHistory.find((h) => h.id === hid);
+          if (matchObj) {
+            SoundFX.click();
+            openAnalysisModal(matchObj);
+          }
+          return;
+        }
+
+        const delHistoryBtn = e.target.closest('.del-history-btn');
+        if (delHistoryBtn) {
+          SoundFX.click();
+          deleteMatchFromHistory(delHistoryBtn.dataset.delHistory);
         }
       });
     }
@@ -5568,6 +6109,7 @@
     setSidebarCollapsed(state.sidebarCollapsed);
     renderDraftQuestions();
     renderCustomChatsUI();
+    renderHistoryView();
     initEventListeners();
     initFirebase();
   </script>
