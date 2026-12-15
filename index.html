@@ -91,16 +91,18 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
+    if (typeof window !== 'undefined' && typeof window.tailwind !== 'undefined') {
+      window.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Inter"', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
+            },
           },
         },
-      },
-    };
+      };
+    }
   </script>
 
   <style>
@@ -111,15 +113,17 @@
       --m3-standard: cubic-bezier(0.2, 0, 0, 1);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { scroll-behavior: smooth; overflow-x: clip; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
       font-variant-numeric: tabular-nums;
       background-color: #0D0F17;
       color: #F1F5F9;
-      overflow-x: clip;
       overscroll-behavior-y: contain;
-      transition: background-color 0.26s var(--m3-emph-decel), color 0.22s ease;
+      transition: background-color 0.24s var(--m3-standard), color 0.2s ease;
+    }
+    #app-main {
+      overflow-x: clip;
     }
     button, a, select, summary, [role="button"], [role="switch"], .btn-fx, .m3-switch, .voice-profile-card {
       touch-action: manipulation;
@@ -195,13 +199,12 @@
     }
 
     @keyframes optionStaggerIn {
-      0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.985); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      0% { opacity: 0; transform: translate3d(0, 6px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     .option-stagger {
-      animation: optionStaggerIn 0.3s var(--m3-emph-decel) both;
-      animation-delay: calc(var(--opt-i, 0) * 24ms);
-      will-change: opacity, transform;
+      animation: optionStaggerIn 0.24s var(--m3-emph-decel) both;
+      animation-delay: calc(var(--opt-i, 0) * 20ms);
     }
 
     @keyframes feedbackRevealFade {
@@ -239,7 +242,6 @@
       animation:
         wrongOptionShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both,
         wrongGlowPulse 0.65s ease-out both;
-      will-change: transform;
     }
 
     @keyframes pollFillGrow {
@@ -264,9 +266,8 @@
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     .podium-rise {
-      animation: podiumRise 0.48s var(--m3-spring) both;
+      animation: podiumRise 0.44s var(--m3-spring) both;
       animation-delay: var(--podium-delay, 0ms);
-      will-change: opacity, transform;
     }
 
     @keyframes floatUpFade {
@@ -277,7 +278,6 @@
     }
     .reaction-float {
       animation: floatUpFade 3.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      will-change: opacity, transform;
     }
 
     @keyframes bigEmojiFloat {
@@ -289,20 +289,21 @@
     }
     .big-emoji-float {
       animation: bigEmojiFloat 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      will-change: opacity, transform;
     }
 
-    @media (min-width: 1024px) {
+    @media (max-width: 1023px) {
       #sidebar {
-        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-        will-change: transform, opacity;
+        transition: transform 0.22s var(--m3-emph-decel);
       }
+    }
+    @media (min-width: 1024px) {
       #sidebar.pc-collapsed {
         position: fixed !important;
         top: 0;
         left: 0;
         transform: translate3d(-110%, 0, 0) !important;
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
       }
     }
@@ -315,7 +316,6 @@
     }
     .score-pop {
       animation: scorePop 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      will-change: opacity, transform;
     }
 
     @keyframes softPulse {
@@ -326,78 +326,62 @@
       animation: softPulse 1.6s ease-in-out infinite;
     }
 
-    /* Google Material 3 Expressive Tactile Spring & Shape Physics */
+    /* Blink-Free, Compositor-Safe Material 3 Expressive Button & Option Feedback */
     .btn-fx:not(.fixed):not(.absolute):not(.sticky) {
       position: relative;
     }
     .btn-fx {
       transition:
-        transform 0.22s var(--m3-spring),
-        box-shadow 0.2s var(--m3-standard),
-        background-color 0.18s var(--m3-standard),
-        border-color 0.18s var(--m3-standard),
-        border-radius 0.22s var(--m3-spring),
-        color 0.16s ease;
-      backface-visibility: hidden;
+        background-color 0.16s var(--m3-standard),
+        border-color 0.16s var(--m3-standard),
+        box-shadow 0.18s var(--m3-standard),
+        color 0.14s ease,
+        transform 0.14s var(--m3-standard);
     }
     .btn-fx:active:not(:disabled) {
-      transform: scale(0.962);
+      transform: scale(0.975);
     }
     .nav-item {
-      border-radius: 16px;
-      overflow: hidden;
+      border-radius: 14px;
       transition:
-        transform 0.22s var(--m3-spring),
-        background-color 0.18s var(--m3-standard),
-        border-color 0.18s var(--m3-standard),
-        border-radius 0.26s var(--m3-spring),
-        color 0.16s ease !important;
+        background-color 0.14s var(--m3-standard),
+        border-color 0.14s var(--m3-standard),
+        color 0.14s ease !important;
     }
-    .nav-item .nav-icon {
-      transition: transform 0.28s var(--m3-spring);
-    }
-    .nav-item:hover .nav-icon {
-      transform: scale(1.09) rotate(-3deg);
+    .nav-item:active:not(:disabled) {
+      transform: none;
     }
     .battle-option-btn {
       border-radius: 16px !important;
       transition:
-        transform 0.24s var(--m3-spring),
-        background-color 0.2s var(--m3-standard),
-        border-color 0.2s var(--m3-standard),
-        box-shadow 0.22s var(--m3-standard),
-        color 0.16s ease !important;
+        background-color 0.16s var(--m3-standard),
+        border-color 0.16s var(--m3-standard),
+        box-shadow 0.18s var(--m3-standard),
+        color 0.14s ease !important;
       contain: layout style;
     }
     @media (hover: hover) and (pointer: fine) {
       .battle-option-btn:hover:not(:disabled) {
         border-color: rgba(167, 139, 250, 0.85);
-        transform: translate3d(0, -1.5px, 0);
-        box-shadow: 0 10px 24px -10px rgba(139, 92, 246, 0.32);
+        box-shadow: 0 8px 20px -10px rgba(139, 92, 246, 0.32);
       }
       .glass-card:hover {
-        border-color: rgba(139, 92, 246, 0.38);
+        border-color: rgba(139, 92, 246, 0.34);
       }
     }
     .battle-option-btn:active:not(:disabled) {
-      transform: scale(0.985) !important;
-      filter: brightness(1.06);
+      transform: scale(0.988) !important;
     }
     .layout-preset-card {
       border-radius: 18px !important;
       transition:
-        transform 0.26s var(--m3-spring),
-        border-color 0.2s var(--m3-standard),
-        background-color 0.2s var(--m3-standard),
-        box-shadow 0.22s var(--m3-standard) !important;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .layout-preset-card:hover {
-        transform: translate3d(0, -2px, 0) scale(1.01);
-      }
+        border-color 0.16s var(--m3-standard),
+        background-color 0.16s var(--m3-standard),
+        box-shadow 0.18s var(--m3-standard),
+        transform 0.14s var(--m3-standard) !important;
     }
     .layout-preset-card:active {
-      transform: scale(0.975) !important;
+      transform: scale(0.98) !important;
     }
     @keyframes m3ToastIn {
       0% { opacity: 0; transform: translate3d(18px, -4px, 0) scale(0.94); }
@@ -529,7 +513,6 @@
       background: linear-gradient(180deg, #6EE7B7 0%, #2DD4BF 100%);
       transform: scaleY(0.32);
       transform-origin: center;
-      will-change: transform;
       transition: transform 0.14s var(--m3-spring);
     }
     .voice-speaking .voice-wave-bar:nth-child(1) { animation: m3WaveDanceMid 0.58s var(--m3-standard) infinite; }
@@ -556,7 +539,6 @@
       border: 1.5px solid rgba(167, 243, 208, 0.9);
       box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.65);
       transition: opacity 0.18s var(--m3-standard), transform 0.24s var(--m3-spring);
-      will-change: opacity, transform;
     }
     .m3-avatar-wave-pill .voice-wave-bars {
       height: 10px;
@@ -605,8 +587,7 @@
       border-radius: 9999px;
       background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 72%);
       pointer-events: none;
-      will-change: transform, opacity;
-      animation: rippleBurst 0.48s var(--m3-emph-decel) forwards;
+      animation: rippleBurst 0.45s var(--m3-emph-decel) forwards;
       z-index: 5;
     }
     html.light-mode .click-ripple {
@@ -650,7 +631,6 @@
     /* Smooth Recent Comment Pill Hover Highlight (Zero Layout Shift or Clipping) */
     .recent-comment-pill {
       transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.18s ease, color 0.16s ease;
-      backface-visibility: hidden;
     }
     .recent-comment-pill:hover {
       box-shadow: 0 4px 12px -2px rgba(217, 70, 239, 0.26);
@@ -665,7 +645,6 @@
     }
     #omr-hover-tooltip {
       transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform;
     }
     .battle-question-glow {
       background:
@@ -739,7 +718,7 @@
       height: 0;
     }
 
-    /* Mobile & Tablet Fullscreen / Immersive Fallback & Pure MCQ Focus Layout */
+    /* Fullscreen Mode: Remove Browser & App Top/Side Chrome while keeping ALL essential MCQ/Battle elements intact! */
     html.immersive-fullscreen,
     html.immersive-fullscreen body {
       min-height: 100dvh;
@@ -749,37 +728,20 @@
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    html.mcq-fullscreen-focus #mobile-top-header,
-    html.mcq-fullscreen-focus #sidebar,
-    html.mcq-fullscreen-focus #sidebar-overlay,
-    html.mcq-fullscreen-focus #desktop-expand-sidebar-btn,
-    html.mcq-fullscreen-focus #battle-top-hud,
-    html.mcq-fullscreen-focus #mobile-commentary-dock,
-    html.mcq-fullscreen-focus #battle-bottom-dock,
-    html.mcq-fullscreen-focus #battle-stage-header-row,
-    html.mcq-fullscreen-focus #edge-hud-box,
-    html.mcq-fullscreen-focus #edge-commentary-dock,
-    html.mcq-fullscreen-focus #edge-players-strip,
-    html.mcq-fullscreen-focus #edge-controls-row {
+    html.immersive-fullscreen #mobile-top-header {
       display: none !important;
     }
-    html.mcq-fullscreen-focus #fullscreen-mcq-minibar {
-      display: flex !important;
+    html.immersive-fullscreen:not(.in-battle-active) #fullscreen-home-pill {
+      display: inline-flex !important;
+    }
+    html.mcq-fullscreen-focus #mobile-commentary-dock,
+    html.mcq-fullscreen-focus #battle-quick-comms-wrap {
+      display: none !important;
     }
     html.mcq-fullscreen-focus #battle-workspace {
       min-height: 100dvh;
-      padding-top: max(6px, env(safe-area-inset-top, 0px)) !important;
-      padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important;
-      justify-content: center;
-    }
-    html.mcq-fullscreen-focus #battle-stage {
-      padding-top: 4px !important;
-      padding-bottom: 68px !important;
-      padding-left: max(12px, env(safe-area-inset-left, 12px)) !important;
-      padding-right: max(12px, env(safe-area-inset-right, 12px)) !important;
-      max-width: 56rem !important;
-      margin-left: auto !important;
-      margin-right: auto !important;
+      padding-top: max(4px, env(safe-area-inset-top, 0px)) !important;
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
     }
 
     :root {
@@ -1091,13 +1053,6 @@
       content: none !important;
     }
 
-    .layout-preset-card {
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .layout-preset-card:hover {
-      transform: translateY(-2px);
-    }
-
     /* Minimal 2D Outline Vector Profile Avatars */
     .putty-av-svg {
       display: inline-block;
@@ -1106,15 +1061,15 @@
     }
 
     @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-      [data-kbd]:not(.fixed):not(.absolute):not(.sticky) {
+      [data-kbd]:not(.fixed):not(.absolute):not(.sticky):not(.nav-item):not(.btn-sheen) {
         position: relative;
       }
-      [data-kbd]::after {
+      [data-kbd]:not(.nav-item):not(.btn-sheen)::after {
         content: attr(data-kbd);
         position: absolute;
         bottom: calc(100% + 6px);
         left: 50%;
-        transform: translate3d(-50%, 4px, 0) scale(0.95);
+        transform: translate3d(-50%, 0, 0);
         padding: 4px 10px;
         border-radius: 9999px;
         background: rgba(15, 23, 42, 0.96);
@@ -1129,12 +1084,11 @@
         opacity: 0;
         pointer-events: none;
         z-index: 60;
-        transition: opacity 0.16s var(--m3-standard), transform 0.22s var(--m3-spring);
+        transition: opacity 0.14s var(--m3-standard);
       }
-      [data-kbd]:hover:not(:disabled)::after,
-      [data-kbd]:focus-visible:not(:disabled)::after {
+      [data-kbd]:not(.nav-item):not(.btn-sheen):hover:not(:disabled)::after,
+      [data-kbd]:not(.nav-item):not(.btn-sheen):focus-visible:not(:disabled)::after {
         opacity: 1;
-        transform: translate3d(-50%, 0, 0) scale(1);
       }
       [data-kbd][data-kbd-pos="bottom"]::after {
         bottom: auto;
@@ -1201,18 +1155,18 @@
   <div class="ambient-bg"></div>
 
   <!-- Floating Live Reactions & Custom Chat Layer -->
-  <div id="reaction-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+  <div id="reaction-layer" class="fixed inset-0 pointer-events-none z-[60] overflow-hidden"></div>
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-  <!-- Off-screen Managed WebRTC Audio Sink Pool (Never display:none so mobile iOS/Android allows playback) -->
-  <div id="voice-audio-sink" class="fixed -left-[9999px] top-0 w-px h-px opacity-0 pointer-events-none overflow-hidden" aria-hidden="true"></div>
+  <!-- Managed WebRTC Audio Sink Pool (Never offscreen or display:none so mobile iOS/Android allows playback) -->
+  <div id="voice-audio-sink" class="fixed bottom-0 right-0 w-px h-px opacity-[0.001] pointer-events-none overflow-hidden" aria-hidden="true"></div>
 
   <!-- Truly Fixed Viewport Action, Side Cockpit & Live Vertical Rail (Zero movement on scroll; swappable Right <-> Left) -->
   <div id="battle-edge-rail" class="hidden fixed bottom-4 right-2.5 z-30 flex flex-col items-end gap-2">
     <!-- Top Side HUD Box: Larger Circular Green Timer Dial + Compact Migrated Header Controls -->
-    <div id="edge-hud-box" class="hidden w-full rounded-2xl bg-[#151823]/95 border border-[#252A3B] p-3 shadow-xl backdrop-blur-md space-y-2.5">
+    <div id="edge-hud-box" class="hidden w-full rounded-2xl bg-[#151823] border border-[#252A3B] p-3 shadow-xl space-y-2.5">
       <div class="flex items-center justify-between gap-3">
         <!-- Enlarged Floating Circular Green Countdown Dial -->
         <div id="edge-circular-timer" class="hidden relative w-[76px] h-[76px] shrink-0 flex items-center justify-center rounded-full bg-[#0D0F17]/75 shadow-inner border border-white/5" title="প্রশ্নের বাকি সময়">
@@ -1274,7 +1228,7 @@
     </div>
 
     <!-- Compact Pill Before Answer -> Smoothly Expands After Answer (Zero clutter!) -->
-    <div id="side-explanation-card" class="hidden w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
+    <div id="side-explanation-card" class="hidden w-full rounded-2xl bg-[#102922] border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-colors duration-200">
       <div id="side-explanation-header" class="px-3 py-2 border-b border-emerald-500/25 flex items-center justify-between gap-1.5 shrink-0">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">✦</span>
@@ -1301,27 +1255,27 @@
     <div id="edge-actions-footer" class="flex items-center justify-end gap-2 w-full">
       <!-- Compact Corner Control Cluster (Shows Layout/Swap ONLY when Top Bar & Side Controls are hidden -> ZERO duplicates!) -->
       <div id="edge-controls-row" class="flex items-center gap-1.5 flex-wrap justify-end">
-        <button id="edge-layout-btn" type="button" data-kbd="লেআউট" data-kbd-pos="left" class="open-layout-studio-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="লেআউট স্টুডিও ও কাস্টমাইজেশন">
+        <button id="edge-layout-btn" type="button" data-kbd="লেআউট" data-kbd-pos="left" class="open-layout-studio-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="লেআউট স্টুডিও ও কাস্টমাইজেশন">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
         </button>
 
-        <button id="edge-self-mic-btn" type="button" data-kbd="M" data-kbd-pos="left" class="toggle-self-mic-icon-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="পার্মানেন্ট মাইক্রোফোন চালু / বন্ধ [M]">
+        <button id="edge-self-mic-btn" type="button" data-kbd="M" data-kbd-pos="left" class="toggle-self-mic-icon-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="পার্মানেন্ট মাইক্রোফোন চালু / বন্ধ [M]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
         </button>
 
-        <button id="edge-muteall-btn" type="button" data-kbd="N" data-kbd-pos="left" class="toggle-mute-all-voices-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="সবাইকে মিউট / আনমিউট রাখো [N]">
+        <button id="edge-muteall-btn" type="button" data-kbd="N" data-kbd-pos="left" class="toggle-mute-all-voices-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="সবাইকে মিউট / আনমিউট রাখো [N]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
         </button>
 
-        <button id="edge-swap-side-btn" type="button" data-kbd="L" data-kbd-pos="left" class="unified-swap-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
+        <button id="edge-swap-side-btn" type="button" data-kbd="L" data-kbd-pos="left" class="unified-swap-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
 
-        <button id="edge-pause-btn" type="button" data-kbd="P" data-kbd-pos="left" class="hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg btn-fx" title="অটো-নেক্সট থামাও / চালু করো [P]">
+        <button id="edge-pause-btn" type="button" data-kbd="P" data-kbd-pos="left" class="hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg btn-fx" title="অটো-নেক্সট থামাও / চালু করো [P]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
 
-        <button id="edge-restore-btn" type="button" data-kbd="H" data-kbd-pos="left" class="w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/50 text-fuchsia-400 flex items-center justify-center shadow-[0_8px_22px_-6px_rgba(139,92,246,0.45)] backdrop-blur-md btn-fx" title="চ্যাট ও ইমোজি প্যানেল খোলো">
+        <button id="edge-restore-btn" type="button" data-kbd="H" data-kbd-pos="left" class="w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-violet-500/50 text-fuchsia-400 flex items-center justify-center shadow-[0_8px_22px_-6px_rgba(139,92,246,0.45)] btn-fx" title="চ্যাট ও ইমোজি প্যানেল খোলো">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </button>
       </div>
@@ -1337,14 +1291,14 @@
       </button>
 
       <!-- Guest-only Countdown Ring Pill (Revealed Phase) -->
-      <div id="edge-guest-countdown" class="hidden relative w-12 h-12 rounded-2xl bg-[#151823]/95 border border-emerald-500/45 text-emerald-300 flex items-center justify-center shadow-lg backdrop-blur-md shrink-0" title="পরবর্তী প্রশ্নের সময়">
+      <div id="edge-guest-countdown" class="hidden relative w-12 h-12 rounded-2xl bg-[#151823] border border-emerald-500/45 text-emerald-300 flex items-center justify-center shadow-lg shrink-0" title="পরবর্তী প্রশ্নের সময়">
         <span id="edge-guest-sec" class="text-xs font-extrabold tabular-nums">০s</span>
       </div>
     </div>
   </div>
 
   <!-- Mobile Top Header -->
-  <header id="mobile-top-header" class="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 sm:py-3 bg-[#151823]/95 backdrop-blur-md border-b border-[#252A3B]">
+  <header id="mobile-top-header" class="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 sm:py-3 bg-[#151823] border-b border-[#252A3B]">
     <div class="flex items-center gap-2 min-w-0">
       <button id="mobile-menu-btn" type="button" class="btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-slate-200 hover:bg-[#252A3B] shrink-0" aria-label="মেনু খুলুন">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -1380,12 +1334,25 @@
   <div class="relative flex min-h-screen">
 
     <!-- PC Minimal Corner Icon to Restore Minimized Sidebar (Docked cleanly in non-battle margin; Battle uses inline/HUD icon) -->
-    <button id="desktop-expand-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action fixed top-3 left-2.5 z-40 btn-fx w-10 h-10 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/45 shadow-xl text-violet-300 hover:text-white items-center justify-center backdrop-blur-md" title="সাইড মেনু খুলুন [J]" aria-label="সাইড মেনু খুলুন">
+    <button id="desktop-expand-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action fixed top-3 left-2.5 z-40 btn-fx w-10 h-10 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-violet-500/45 shadow-xl text-violet-300 hover:text-white items-center justify-center" title="সাইড মেনু খুলুন [J]" aria-label="সাইড মেনু খুলুন">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
     </button>
 
-    <!-- Left Sidebar -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-[45] h-screen h-[100dvh] w-64 bg-[#11141E] lg:backdrop-blur-md border-r border-[#252A3B] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+    <!-- Minimal Non-Battle Fullscreen Navigation Pill (Appears when Top Header is hidden in Fullscreen outside Battle) -->
+    <div id="fullscreen-home-pill" class="hidden lg:hidden fixed top-2.5 right-2.5 z-40 items-center gap-1.5 px-2 py-1 rounded-full bg-[#151823] border border-[#252A3B] shadow-xl">
+      <button id="fs-home-menu-btn" type="button" class="btn-fx p-1.5 rounded-full bg-[#1C2030] text-slate-200 flex items-center justify-center" title="মেনু খুলুন" aria-label="মেনু">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button type="button" class="toggle-self-mic-icon-btn btn-fx p-1.5 rounded-full bg-[#1C2030] text-slate-300 flex items-center justify-center" title="মাইক্রোফোন" aria-label="মাইক্রোফোন">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/></svg>
+      </button>
+      <button type="button" class="toggle-fullscreen-btn btn-fx inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/60 text-cyan-200 text-[11px] font-bold">
+        <span>বের হও</span>
+      </button>
+    </div>
+
+    <!-- Left Sidebar (Solid high-contrast panel with ZERO hover blur/transform flicker) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen h-[100dvh] w-64 bg-[#11141E] border-r border-[#252A3B] flex flex-col justify-between -translate-x-full lg:translate-x-0 shrink-0">
       <div class="flex-1 min-h-0 overflow-y-auto">
         <!-- Brand Header -->
         <div class="px-4 py-4 flex items-center justify-between gap-2 border-b border-[#252A3B]/70">
@@ -1510,19 +1477,19 @@
               <span class="theme-badge-pill px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-[10px]">ডার্ক</span>
             </button>
             <div id="sidebar-quick-palettes" class="flex items-center justify-between gap-1.5 pt-1 border-t border-[#252A3B]/70">
-              <button type="button" data-preset-theme="dark" class="preset-theme-dot w-7 h-7 rounded-lg border border-violet-400/50 flex items-center justify-center transition-transform duration-200 ease-out hover:scale-105 text-violet-300" style="background-color: #0D0F17;" title="ডার্ক মোড">
+              <button type="button" data-preset-theme="dark" class="preset-theme-dot w-7 h-7 rounded-lg border border-violet-400/50 flex items-center justify-center transition-colors text-violet-300" style="background-color: #0D0F17;" title="ডার্ক মোড">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
               </button>
-              <button type="button" data-preset-theme="light" class="preset-theme-dot w-7 h-7 rounded-lg border border-slate-300/80 flex items-center justify-center transition-transform duration-200 ease-out hover:scale-105 text-amber-500" style="background-color: #FFFFFF;" title="হোয়াইট মোড">
+              <button type="button" data-preset-theme="light" class="preset-theme-dot w-7 h-7 rounded-lg border border-slate-300/80 flex items-center justify-center transition-colors text-amber-500" style="background-color: #FFFFFF;" title="হোয়াইট মোড">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
               </button>
-              <button type="button" data-preset-theme="pink" class="preset-theme-dot w-7 h-7 rounded-lg border border-pink-300/80 flex items-center justify-center transition-transform duration-200 ease-out hover:scale-105 text-pink-500" style="background-color: #FCE7F3;" title="পিংক থিম">
+              <button type="button" data-preset-theme="pink" class="preset-theme-dot w-7 h-7 rounded-lg border border-pink-300/80 flex items-center justify-center transition-colors text-pink-500" style="background-color: #FCE7F3;" title="পিংক থিম">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
               </button>
-              <button type="button" data-preset-theme="green" class="preset-theme-dot w-7 h-7 rounded-lg border border-emerald-300/80 flex items-center justify-center transition-transform duration-200 ease-out hover:scale-105 text-emerald-600" style="background-color: #DCFCE7;" title="হালকা সবুজ থিম">
+              <button type="button" data-preset-theme="green" class="preset-theme-dot w-7 h-7 rounded-lg border border-emerald-300/80 flex items-center justify-center transition-colors text-emerald-600" style="background-color: #DCFCE7;" title="হালকা সবুজ থিম">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
               </button>
-              <button type="button" data-preset-theme="sky" class="preset-theme-dot w-7 h-7 rounded-lg border border-sky-300/80 flex items-center justify-center transition-transform duration-200 ease-out hover:scale-105 text-sky-500" style="background-color: #E0F2FE;" title="স্কাই ব্লু থিম">
+              <button type="button" data-preset-theme="sky" class="preset-theme-dot w-7 h-7 rounded-lg border border-sky-300/80 flex items-center justify-center transition-colors text-sky-500" style="background-color: #E0F2FE;" title="স্কাই ব্লু থিম">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
               </button>
             </div>
@@ -1566,7 +1533,7 @@
       <!-- ========================================================= -->
       <!-- VIEW 1: BATTLE HUB & EXACT QUESTION BUILDER               -->
       <!-- ========================================================= -->
-      <section id="view-home" class="view-section view-enter flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+      <section id="view-home" class="view-section flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
 
         <!-- Active Profile & Custom Chat Quick Strip -->
         <div id="banner-profile-card" class="mb-6 rounded-2xl glass-card border border-violet-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1579,7 +1546,7 @@
                 <span class="text-xs font-semibold text-violet-300 bg-violet-500/15 px-2 py-0.5 rounded-full">বর্তমান প্রোফাইল</span>
                 <span id="banner-profile-tag" class="text-xs text-slate-400"></span>
                 <span id="banner-online-others-pill" class="hidden inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 shadow-sm shadow-sky-500/15">
-                  <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+                  <span class="w-2 h-2 rounded-full bg-sky-400"></span>
                   <span id="banner-online-others-text">অন্য ডিভাইসে সক্রিয়</span>
                 </span>
               </div>
@@ -1951,7 +1918,7 @@
       <!-- ========================================================= -->
       <!-- VIEW 2: DEDICATED OPEN ROOMS VIEW                         -->
       <!-- ========================================================= -->
-      <section id="view-rooms" class="view-section view-enter hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+      <section id="view-rooms" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
         <div class="mb-6 flex items-center justify-between flex-wrap gap-3">
           <div>
             <h2 class="text-2xl font-bold text-white">চলমান ওপেন রুম</h2>
@@ -1968,7 +1935,7 @@
       <!-- ========================================================= -->
       <!-- VIEW 3: SAVED CUSTOM QUIZZES LIBRARY                      -->
       <!-- ========================================================= -->
-      <section id="view-saved-quizzes" class="view-section view-enter hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+      <section id="view-saved-quizzes" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
         <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
             <h2 class="text-2xl font-bold text-white">সেভ করা কাস্টম কুইজ</h2>
@@ -1984,7 +1951,7 @@
       <!-- ========================================================= -->
       <!-- VIEW 4: PLAYER PROFILES & LEADERBOARD                     -->
       <!-- ========================================================= -->
-      <section id="view-profiles" class="view-section view-enter hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+      <section id="view-profiles" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
         <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
             <h2 class="text-2xl font-bold text-white">প্লেয়ার প্রোফাইল ও ম্যাচ রেকর্ড</h2>
@@ -2000,7 +1967,7 @@
       <!-- ========================================================= -->
       <!-- VIEW 4B: PERMANENT ANALYSIS HISTORY & MISTAKE TRACKER     -->
       <!-- ========================================================= -->
-      <section id="view-history" class="view-section view-enter hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+      <section id="view-history" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
         <div class="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h2 class="text-2xl font-bold text-white flex items-center gap-2.5">
@@ -2079,7 +2046,7 @@
       <!-- ========================================================= -->
       <!-- VIEW 5: 3-PLAYER CHALLENGE WAITING LOBBY                  -->
       <!-- ========================================================= -->
-      <section id="view-lobby" class="view-section view-enter hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto w-full flex flex-col items-center justify-center">
+      <section id="view-lobby" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto w-full flex flex-col items-center justify-center">
         <div class="w-full flex items-center justify-between mb-4">
           <button id="lobby-back-btn" class="btn-fx p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white hover:bg-[#1C2030]">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
@@ -2173,9 +2140,9 @@
       <!-- ========================================================= -->
       <!-- VIEW 6: LIVE 3-PLAYER QUIZ BATTLE & INDIVIDUAL REVEAL     -->
       <!-- ========================================================= -->
-      <section id="view-battle" class="view-section view-enter hidden flex-1 flex flex-col justify-between min-h-screen lg:min-h-0">
-        <!-- Top Battle HUD (Ultra-slim & clean on Mobile; integrated menu button on PC -> zero corner clash) -->
-        <div id="battle-top-hud" class="sticky top-0 z-20 bg-[#0D0F17]/95 backdrop-blur-md border-b border-[#252A3B] px-3 sm:px-6 py-2 transition-colors duration-200">
+      <section id="view-battle" class="view-section hidden flex-1 flex flex-col justify-between min-h-screen lg:min-h-0">
+        <!-- Top Battle HUD (Ultra-slim & clean; always keeps essential timer bar, scores & controls in Fullscreen too!) -->
+        <div id="battle-top-hud" class="sticky top-0 z-20 bg-[#0D0F17] border-b border-[#252A3B] px-3 sm:px-6 py-2 transition-colors duration-200">
           <div class="max-w-4xl lg:max-w-[1680px] mx-auto space-y-2 lg:space-y-0">
             <!-- Row 1: Integrated Menu, Exit, Smooth Green Timer Bar, Numeric Timer, Q Counter, Layout Studio, Unified Swap, Palette, Controls, Sound -->
             <div class="flex items-center gap-1 sm:gap-2.5">
@@ -2212,7 +2179,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
               </button>
 
-              <button type="button" class="toggle-fullscreen-btn xl:hidden btn-fx p-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="শুধু এমসিকিউ ফুল-স্ক্রিন মোড" aria-label="শুধু এমসিকিউ ফুল-স্ক্রিন মোড">
+              <button type="button" class="toggle-fullscreen-btn btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="ফুল-স্ক্রিন মোড (উপরের সাইডবার ও ব্রাউজার বার সরাও)" aria-label="ফুল-স্ক্রিন মোড">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
               </button>
 
@@ -2254,8 +2221,8 @@
 
           <!-- Center Exact Question & Option Cards (Steady Width + Unobstructed Full Visibility) -->
           <div id="battle-stage" class="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-2 pt-3.5 pb-6 sm:pt-4 lg:py-2 max-w-4xl mx-auto w-full transition-[padding] duration-200">
-          <!-- Ultra-Minimal Pure MCQ Fullscreen Top Bar (Hidden unless MCQ Fullscreen Focus is ON) -->
-          <div id="fullscreen-mcq-minibar" class="hidden items-center justify-between gap-2 mb-2.5 px-3 py-1.5 rounded-full bg-[#151823]/95 border border-[#252A3B] backdrop-blur-md shadow-md">
+          <!-- Ultra-Minimal Pure MCQ Fullscreen Top Bar (Optional extra-compact pill) -->
+          <div id="fullscreen-mcq-minibar" class="hidden items-center justify-between gap-2 mb-2.5 px-3 py-1.5 rounded-full bg-[#151823] border border-[#252A3B] shadow-md">
             <div class="flex items-center gap-2">
               <span id="fs-mcq-q-counter" class="text-[11px] font-extrabold text-slate-200 tabular-nums">১/৫</span>
               <span class="text-slate-600 text-[10px]">•</span>
@@ -2324,7 +2291,7 @@
         </div>
 
         <!-- Side Dock on PC (lg:) / Sticky Bottom Strip on Mobile -->
-        <div id="battle-bottom-dock" class="dock-glow-shell sticky bottom-0 z-20 bg-[#11141E]/95 backdrop-blur-md border-t border-[#252A3B] px-3 sm:px-6 pt-2.5 pb-3 w-full lg:sticky lg:top-16 lg:bottom-auto lg:w-72 xl:w-[340px] lg:shrink-0 lg:rounded-2xl lg:border lg:p-4 transition-colors duration-200">
+        <div id="battle-bottom-dock" class="dock-glow-shell sticky bottom-0 z-20 bg-[#11141E] border-t border-[#252A3B] px-3 sm:px-6 pt-2.5 pb-3 w-full lg:sticky lg:top-16 lg:bottom-auto lg:w-72 xl:w-[340px] lg:shrink-0 lg:rounded-2xl lg:border lg:p-4 transition-colors duration-200">
           <div id="battle-dock-inner" class="max-w-4xl mx-auto flex flex-col gap-2 lg:gap-2.5">
             <!-- Neat Inline Header Controls Inside Dock (Zero Overlapping Tabs) -->
             <div class="flex items-center justify-between gap-2 pb-1 border-b border-[#252A3B]/60">
@@ -2444,7 +2411,7 @@
       <!-- ========================================================= -->
       <!-- VIEW 7: CHAMPIONSHIP RESULT & ANALYTICS DASHBOARD         -->
       <!-- ========================================================= -->
-      <section id="view-victory" class="view-section view-enter hidden flex-1 p-3 sm:p-6 max-w-5xl mx-auto w-full flex flex-col justify-center">
+      <section id="view-victory" class="view-section hidden flex-1 p-3 sm:p-6 max-w-5xl mx-auto w-full flex flex-col justify-center">
         <div class="victory-board-shell rounded-3xl p-4 sm:p-8 text-slate-100 overflow-hidden">
           <!-- Championship Top Header -->
           <div class="text-center mb-6">
@@ -2574,7 +2541,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 1: PROFILE SWITCHER & PUTTY CUSTOMIZER              -->
   <!-- ========================================================= -->
-  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="profile-modal" class="fixed inset-0 z-[55] hidden bg-black/80 flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-xl max-h-[92vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
         <div>
@@ -2716,7 +2683,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 2: CUSTOMIZED QUICK CHAT & EMOJI MANAGER            -->
   <!-- ========================================================= -->
-  <div id="custom-chat-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="custom-chat-modal" class="fixed inset-0 z-[55] hidden bg-black/80 flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-md max-h-[88vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
         <div>
@@ -2790,7 +2757,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 3: QUESTION ANALYSIS, OMR GRID SHEET & FILTERS      -->
   <!-- ========================================================= -->
-  <div id="analysis-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div id="analysis-modal" class="fixed inset-0 z-[55] hidden bg-black/85 flex items-center justify-center p-2 sm:p-4">
     <div class="modal-pop-in w-full max-w-4xl max-h-[92vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
       <!-- Header -->
       <div class="px-4 sm:px-6 py-4 border-b border-[#252A3B] flex items-center justify-between gap-2 bg-[#11141E]">
@@ -2906,7 +2873,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 5: COMPACT MULTI-COLOR PALETTE PICKER & SAVER       -->
   <!-- ========================================================= -->
-  <div id="palette-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="palette-modal" class="fixed inset-0 z-[55] hidden bg-black/75 flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-md max-h-[88vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
         <div>
@@ -2999,7 +2966,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 4: CUSTOM CONFIRMATION DIALOG                       -->
   <!-- ========================================================= -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="confirm-modal" class="fixed inset-0 z-[55] hidden bg-black/80 flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-sm rounded-2xl bg-[#151823] border border-[#252A3B] p-6 shadow-2xl text-center">
       <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center mx-auto mb-3">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -3014,12 +2981,12 @@
   </div>
 
   <!-- Global Floating Hover Tooltip (Shared by Victory Grid, Time Chips & Analysis Modal) -->
-  <div id="omr-hover-tooltip" class="hidden fixed z-[70] pointer-events-none w-72 sm:w-80 p-3.5 rounded-2xl bg-[#11141E]/95 border border-violet-500/60 shadow-2xl backdrop-blur-md space-y-2"></div>
+  <div id="omr-hover-tooltip" class="hidden fixed z-[75] pointer-events-none w-72 sm:w-80 p-3.5 rounded-2xl bg-[#11141E] border border-violet-500/60 shadow-2xl space-y-2"></div>
 
   <!-- ========================================================= -->
   <!-- MODAL 6: CUSTOMIZABLE LIVE COMMENTARY MANAGER             -->
   <!-- ========================================================= -->
-  <div id="commentary-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="commentary-modal" class="fixed inset-0 z-[55] hidden bg-black/80 flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-lg max-h-[88vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between gap-2">
         <div>
@@ -3091,7 +3058,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 7: IN-GAME TOGGLES (OFF / ON OPTIONS)               -->
   <!-- ========================================================= -->
-  <div id="game-toggles-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="game-toggles-modal" class="fixed inset-0 z-[55] hidden bg-black/80 flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-md max-h-[90vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
         <div>
@@ -3290,10 +3257,10 @@
 
           <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
             <div>
-              <div class="text-xs font-bold text-slate-200">ফুল-স্ক্রিনে শুধু এমসিকিউ দেখাও</div>
-              <div class="text-[10.5px] text-slate-400">চ্যাট, স্কোরকার্ড ও উপরের-নিচের বার লুকিয়ে কেবল প্রশ্ন ও অপশন রাখবে</div>
+              <div class="text-xs font-bold text-slate-200">ফুল-স্ক্রিনে চ্যাট ও নিচের ডক হাইড রাখো</div>
+              <div class="text-[10.5px] text-slate-400">বন্ধ থাকলে ফুল-স্ক্রিনে সব স্কোর, টাইমার, ব্যাখ্যা ও অটো-নেক্সট দৃশ্যমান থাকবে</div>
             </div>
-            <button type="button" data-pref-key="fullscreenMcqOnly" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+            <button type="button" data-pref-key="fullscreenMcqOnly" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
           </div>
 
           <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
@@ -3342,7 +3309,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 8: KEYBOARD SHORTCUTS CHEAT SHEET (?)               -->
   <!-- ========================================================= -->
-  <div id="shortcuts-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="shortcuts-modal" class="fixed inset-0 z-[55] hidden bg-black/80 flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-lg max-h-[90vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
         <div>
@@ -3467,7 +3434,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 9: MATERIAL 3 LAYOUT STUDIO & WORKSPACE PRESETS     -->
   <!-- ========================================================= -->
-  <div id="layout-studio-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="layout-studio-modal" class="fixed inset-0 z-[55] hidden bg-black/80 flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-2xl max-h-[90vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-3 min-w-0">
@@ -3653,7 +3620,7 @@
   <!-- ========================================================= -->
   <!-- MODAL 10: STANDALONE APP / BROWSER-FREE FULLSCREEN GUIDE  -->
   <!-- ========================================================= -->
-  <div id="pwa-guide-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="pwa-guide-modal" class="fixed inset-0 z-[55] hidden bg-black/80 flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-md rounded-2xl bg-[#151823] border border-cyan-500/40 flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
