@@ -192,17 +192,6 @@
       will-change: opacity, transform;
     }
 
-    @keyframes stickerCommentFloat {
-      0% { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.76); }
-      14% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.02); }
-      82% { opacity: 1; transform: translate3d(0, -155px, 0) scale(1); }
-      100% { opacity: 0; transform: translate3d(0, -215px, 0) scale(0.94); }
-    }
-    .sticker-comment-float {
-      animation: stickerCommentFloat 3.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      will-change: opacity, transform;
-    }
-
     @media (min-width: 1024px) {
       #sidebar {
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
@@ -238,8 +227,10 @@
     }
 
     /* Tactile Button Click & Ripple Mechanics (Zero Jitter) */
-    .btn-fx {
+    .btn-fx:not(.fixed):not(.absolute):not(.sticky) {
       position: relative;
+    }
+    .btn-fx {
       transition:
         transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.22s ease,
@@ -571,7 +562,8 @@
     html.light-mode .text-white,
     html.light-mode .text-slate-100,
     html.light-mode .text-slate-200,
-    html.light-mode .text-slate-200\/90 {
+    html.light-mode .text-slate-200\/90,
+    html.light-mode .hover\:text-white:hover {
       color: #0F172A !important;
     }
     html.light-mode .text-slate-300,
@@ -772,7 +764,7 @@
     }
 
     @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-      [data-kbd] {
+      [data-kbd]:not(.fixed):not(.absolute):not(.sticky) {
         position: relative;
       }
       [data-kbd]::after {
@@ -906,7 +898,7 @@
 
       <!-- Migrated Compact Header Control Icons (Strict single-owner when Top Bar is in Side mode) -->
       <div id="edge-side-controls" class="hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#252A3B]/80">
-        <button id="side-menu-btn" type="button" data-kbd="J" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="সাইড মেনু খুলুন [J]">
+        <button id="side-menu-btn" type="button" data-kbd="J" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="সাইড মেনু খুলুন [J]">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
         <button id="side-exit-btn" type="button" data-kbd="ব্যাটেল ছাড়ুন" class="btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-slate-400 hover:text-rose-300 flex items-center justify-center" title="ব্যাটেল ছাড়ুন">
@@ -1003,9 +995,9 @@
   </div>
 
   <!-- Mobile Top Header -->
-  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#151823]/95 backdrop-blur-md border-b border-[#252A3B]">
+  <header id="mobile-top-header" class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#151823]/95 backdrop-blur-md border-b border-[#252A3B]">
     <div class="flex items-center gap-2.5">
-      <button id="mobile-menu-btn" class="btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-slate-200 hover:bg-[#252A3B]">
+      <button id="mobile-menu-btn" type="button" class="btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-slate-200 hover:bg-[#252A3B]" aria-label="মেনু খুলুন">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <div class="flex items-center gap-2">
@@ -1027,35 +1019,35 @@
   </header>
 
   <!-- Sidebar Overlay for Mobile -->
-  <div id="sidebar-overlay" class="fixed inset-0 bg-black/55 z-30 hidden lg:hidden"></div>
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/55 z-40 hidden lg:hidden"></div>
 
   <!-- Main App Shell -->
   <div class="relative flex min-h-screen">
 
     <!-- PC Minimal Corner Icon to Restore Minimized Sidebar (Docked cleanly in non-battle margin; Battle uses inline/HUD icon) -->
-    <button id="desktop-expand-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden fixed top-3 left-2.5 z-40 btn-fx w-10 h-10 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/45 shadow-xl text-violet-300 hover:text-white items-center justify-center backdrop-blur-md" title="সাইড মেনু খুলুন [J]">
+    <button id="desktop-expand-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action fixed top-3 left-2.5 z-40 btn-fx w-10 h-10 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/45 shadow-xl text-violet-300 hover:text-white items-center justify-center backdrop-blur-md" title="সাইড মেনু খুলুন [J]" aria-label="সাইড মেনু খুলুন">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
     </button>
 
     <!-- Left Sidebar -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#11141E] lg:backdrop-blur-md border-r border-[#252A3B] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
-      <div class="flex-1 overflow-y-auto">
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-[45] h-screen h-[100dvh] w-64 bg-[#11141E] lg:backdrop-blur-md border-r border-[#252A3B] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+      <div class="flex-1 min-h-0 overflow-y-auto">
         <!-- Brand Header -->
-        <div class="px-5 py-5 flex items-center justify-between border-b border-[#252A3B]/70">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 via-purple-500 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-violet-600/25 text-base">
+        <div class="px-4 py-4 flex items-center justify-between gap-2 border-b border-[#252A3B]/70">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-purple-500 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-violet-600/25 text-base shrink-0">
               ৩×
             </div>
-            <div>
-              <h1 class="font-bold text-lg leading-tight text-white">কুইজ চর্চা ৩×</h1>
+            <div class="min-w-0">
+              <h1 class="font-bold text-base leading-tight text-white truncate">কুইজ চর্চা ৩×</h1>
               <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-emerald-400 mt-0.5">৩-জন লাইভ ব্যাটেল</span>
             </div>
           </div>
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-1 shrink-0">
             <button id="desktop-collapse-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden lg:inline-flex btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]" title="সাইডবার কোণায় লুকাও [J]">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
             </button>
-            <button id="close-sidebar-btn" class="lg:hidden btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">
+            <button id="close-sidebar-btn" type="button" class="lg:hidden btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]" aria-label="মেনু বন্ধ করুন">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
@@ -1804,7 +1796,11 @@
         <div id="battle-top-hud" class="sticky top-0 z-20 bg-[#0D0F17]/95 backdrop-blur-md border-b border-[#252A3B] px-3 sm:px-6 py-2 transition-colors duration-200">
           <div class="max-w-4xl lg:max-w-[1680px] mx-auto space-y-2 lg:space-y-0">
             <!-- Row 1: Integrated Menu, Exit, Smooth Green Timer Bar, Numeric Timer, Q Counter, Layout Studio, Unified Swap, Palette, Controls, Sound -->
-            <div class="flex items-center gap-2 sm:gap-2.5">
+            <div class="flex items-center gap-1 sm:gap-2.5">
+              <button id="battle-mobile-menu-btn" type="button" class="lg:hidden btn-fx p-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-200 hover:bg-[#1C2030] flex items-center justify-center shrink-0" title="মেনু খুলুন" aria-label="মেনু খুলুন">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+
               <button id="battle-top-menu-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden pc-menu-toggle-action btn-fx px-2.5 py-1.5 rounded-xl bg-[#151823] border border-violet-500/40 text-slate-200 hover:text-white hover:bg-[#1C2030] items-center gap-1.5 text-xs font-bold shrink-0" title="সাইড মেনু খুলুন [J]">
                 <svg class="w-3.5 h-3.5 text-violet-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
                 <span class="hidden xl:inline">মেনু</span>
@@ -1818,11 +1814,11 @@
                 <div id="battle-timer-bar" class="h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]" style="transform-origin: left center; transform: scaleX(1); will-change: transform;"></div>
               </div>
 
-              <div id="battle-timer-num" class="text-xs sm:text-sm font-bold text-emerald-400 w-9 sm:w-10 text-center tabular-nums">৪৫s</div>
+              <div id="battle-timer-num" class="text-xs sm:text-sm font-bold text-emerald-400 w-8 sm:w-10 text-center tabular-nums">৪৫s</div>
 
               <div id="battle-timer-spacer" class="hidden flex-1"></div>
 
-              <div id="battle-q-counter" class="px-2.5 sm:px-3 py-1 rounded-full bg-[#151823] border border-[#252A3B] text-[11px] sm:text-xs font-bold text-slate-200 shrink-0">
+              <div id="battle-q-counter" class="px-2 sm:px-3 py-1 rounded-full bg-[#151823] border border-[#252A3B] text-[11px] sm:text-xs font-bold text-slate-200 shrink-0">
                 ১/৫
               </div>
 
@@ -2159,8 +2155,6 @@
     </main>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL 1: 3-PLAYER PROFILE CREATOR & SWITCHER              -->
   <!-- ========================================================= -->
   <!-- MODAL 1: PROFILE SWITCHER & PUTTY CUSTOMIZER              -->
   <!-- ========================================================= -->
@@ -3058,7 +3052,7 @@
               <div class="font-bold text-slate-200">মেনু বাটনের অবস্থান ও লেআউট</div>
               <div class="grid grid-cols-3 gap-1">
                 <button type="button" data-layout-opt="menuPlacement" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">লেআউটে অটো</button>
-                <button type="button" data-layout-opt="menuPlacement" data-layout-val="opposite" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">ব্যাটারি/কোণায়</button>
+                <button type="button" data-layout-opt="menuPlacement" data-layout-val="opposite" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">প্রশ্নের পাশে</button>
                 <button type="button" data-layout-opt="menuPlacement" data-layout-val="hidden" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">লুকাও (J)</button>
               </div>
             </div>
