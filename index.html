@@ -129,11 +129,41 @@
     @keyframes floatUpFade {
       0% { opacity: 0; transform: translateY(20px) scale(0.75); }
       15% { opacity: 1; transform: translateY(0px) scale(1.06); }
-      80% { opacity: 1; transform: translateY(-135px) scale(1); }
-      100% { opacity: 0; transform: translateY(-195px) scale(0.92); }
+      80% { opacity: 1; transform: translateY(-145px) scale(1); }
+      100% { opacity: 0; transform: translateY(-205px) scale(0.92); }
     }
     .reaction-float {
-      animation: floatUpFade 3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: floatUpFade 3.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes bigEmojiFloat {
+      0% { opacity: 0; transform: translateY(26px) scale(0.5) rotate(-8deg); }
+      16% { opacity: 1; transform: translateY(-6px) scale(1.18) rotate(5deg); }
+      35% { transform: translateY(-55px) scale(1) rotate(-4deg); }
+      82% { opacity: 1; transform: translateY(-175px) scale(1.04) rotate(3deg); }
+      100% { opacity: 0; transform: translateY(-235px) scale(0.88) rotate(0deg); }
+    }
+    .big-emoji-float {
+      animation: bigEmojiFloat 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes stickerCommentFloat {
+      0% { opacity: 0; transform: translateY(24px) scale(0.72); }
+      14% { opacity: 1; transform: translateY(0px) scale(1.03); }
+      82% { opacity: 1; transform: translateY(-155px) scale(1); }
+      100% { opacity: 0; transform: translateY(-215px) scale(0.94); }
+    }
+    .sticker-comment-float {
+      animation: stickerCommentFloat 3.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (min-width: 1024px) {
+      #sidebar {
+        transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #sidebar.pc-collapsed {
+        margin-left: -16rem;
+      }
     }
 
     @keyframes scorePop {
@@ -235,63 +265,78 @@
       overflow-x: auto;
     }
 
+    :root {
+      --t-bg: #0D0F17;
+      --t-header: rgba(17, 20, 30, 0.95);
+      --t-surface: #151823;
+      --t-surface-2: #1C2030;
+      --t-surface-inner: #0D0F17;
+      --t-border: #252A3B;
+      --t-accent: #7C3AED;
+      --t-glow-1: rgba(139, 92, 246, 0.11);
+      --t-glow-2: rgba(16, 185, 129, 0.09);
+      --t-glow-3: rgba(192, 132, 252, 0.06);
+    }
+
     /* ===================================================================== */
-    /* WHITE / LIGHT MODE THEME OVERRIDES (html.light-mode)                  */
+    /* MULTI-THEME & CUSTOM COLOR PALETTE OVERRIDES                          */
     /* ===================================================================== */
+    html.themed-surface body,
+    html.themed-surface body.bg-\[\#0D0F17\] {
+      background-color: var(--t-bg) !important;
+    }
+    html.themed-surface .ambient-bg {
+      background:
+        radial-gradient(circle at 12% 14%, var(--t-glow-1), transparent 38%),
+        radial-gradient(circle at 86% 20%, var(--t-glow-2), transparent 36%),
+        radial-gradient(circle at 50% 88%, var(--t-glow-3), transparent 44%);
+    }
+    html.themed-surface .glass-card {
+      background: var(--t-surface) !important;
+    }
+    html.themed-surface .bg-\[\#0D0F17\],
+    html.themed-surface .bg-\[\#0D0F17\]\/95,
+    html.themed-surface .bg-\[\#0D0F17\]\/80,
+    html.themed-surface .bg-\[\#0D0F17\]\/75 {
+      background-color: var(--t-surface-inner) !important;
+    }
+    html.themed-surface .bg-\[\#11141E\],
+    html.themed-surface .bg-\[\#11141E\]\/95 {
+      background-color: var(--t-header) !important;
+    }
+    html.themed-surface .bg-\[\#151823\],
+    html.themed-surface .bg-\[\#151823\]\/95,
+    html.themed-surface .bg-\[\#151823\]\/85 {
+      background-color: var(--t-surface) !important;
+    }
+    html.themed-surface .bg-\[\#1C2030\],
+    html.themed-surface .hover\:bg-\[\#1C2030\]:hover,
+    html.themed-surface .hover\:bg-\[\#181C2A\]:hover,
+    html.themed-surface .hover\:bg-\[\#252A3B\]:hover {
+      background-color: var(--t-surface-2) !important;
+    }
+    html.themed-surface .hover\:bg-\[\#191D2C\]:hover {
+      background-color: var(--t-surface-2) !important;
+    }
+    html.themed-surface .border-\[\#252A3B\],
+    html.themed-surface .border-\[\#252A3B\]\/70,
+    html.themed-surface .border-\[\#252A3B\]\/80 {
+      border-color: var(--t-border) !important;
+    }
+    html.themed-surface .bg-violet-600 {
+      background-color: var(--t-accent) !important;
+    }
+
+    /* Light-surface readability rules (White, Pink, Light Green, Sky Blue & Light Custom Colors) */
     html.light-mode body {
-      background-color: #F4F6FB;
       color: #0F172A;
     }
-    html.light-mode ::-webkit-scrollbar-track { background: #F1F5F9; }
-    html.light-mode ::-webkit-scrollbar-thumb { background: #CBD5E1; }
+    html.light-mode ::-webkit-scrollbar-track { background: var(--t-bg); }
+    html.light-mode ::-webkit-scrollbar-thumb { background: var(--t-border); }
     html.light-mode ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
-    html.light-mode .ambient-bg {
-      background:
-        radial-gradient(circle at 12% 14%, rgba(139, 92, 246, 0.08), transparent 36%),
-        radial-gradient(circle at 86% 20%, rgba(16, 185, 129, 0.07), transparent 34%),
-        radial-gradient(circle at 50% 88%, rgba(192, 132, 252, 0.05), transparent 42%);
-    }
-
     html.light-mode .glass-card {
-      background: #FFFFFF;
       box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.05);
-    }
-
-    /* Core dark surfaces -> crisp white / soft slate */
-    html.light-mode .bg-\[\#0D0F17\],
-    html.light-mode .bg-\[\#0D0F17\]\/95,
-    html.light-mode .bg-\[\#0D0F17\]\/80,
-    html.light-mode .bg-\[\#0D0F17\]\/75 {
-      background-color: #F1F5F9 !important;
-    }
-    html.light-mode body.bg-\[\#0D0F17\] {
-      background-color: #F4F6FB !important;
-    }
-    html.light-mode .bg-\[\#11141E\],
-    html.light-mode .bg-\[\#11141E\]\/95 {
-      background-color: rgba(255, 255, 255, 0.96) !important;
-    }
-    html.light-mode .bg-\[\#151823\],
-    html.light-mode .bg-\[\#151823\]\/95,
-    html.light-mode .bg-\[\#151823\]\/85 {
-      background-color: #FFFFFF !important;
-    }
-    html.light-mode .bg-\[\#1C2030\],
-    html.light-mode .hover\:bg-\[\#1C2030\]:hover,
-    html.light-mode .hover\:bg-\[\#181C2A\]:hover,
-    html.light-mode .hover\:bg-\[\#252A3B\]:hover {
-      background-color: #E2E8F0 !important;
-    }
-    html.light-mode .hover\:bg-\[\#191D2C\]:hover {
-      background-color: #F8FAFC !important;
-    }
-
-    /* Borders */
-    html.light-mode .border-\[\#252A3B\],
-    html.light-mode .border-\[\#252A3B\]\/70,
-    html.light-mode .border-\[\#252A3B\]\/80 {
-      border-color: #CBD5E1 !important;
     }
 
     /* Correct / Wrong option & explanation surfaces */
@@ -393,10 +438,19 @@
     html.light-mode #victory-analysis-btn {
       background-color: #1E1B4B !important;
     }
-    html.light-mode #reaction-layer > div {
+    html.light-mode #reaction-layer > .reaction-bubble-card {
       background-color: rgba(255, 255, 255, 0.97) !important;
       color: #0F172A !important;
       border-color: #C026D3 !important;
+    }
+    html.light-mode #reaction-layer .reaction-sender-pill {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      color: #6D28D9 !important;
+      border-color: #CBD5E1 !important;
+    }
+    html.light-mode #reaction-layer .sticker-comment-card {
+      background-color: rgba(255, 255, 255, 0.98) !important;
+      color: #0F172A !important;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -408,9 +462,21 @@
   </style>
   <script>
     try {
-      if (localStorage.getItem('qc3x_theme') === 'light') {
-        document.documentElement.classList.remove('dark');
-        document.documentElement.classList.add('light-mode');
+      const savedTheme = localStorage.getItem('qc3x_theme') || 'dark';
+      const payloadRaw = localStorage.getItem('qc3x_theme_payload');
+      if (savedTheme !== 'dark') {
+        document.documentElement.classList.add('themed-surface');
+        let isLight = ['light', 'pink', 'green', 'sky'].includes(savedTheme);
+        if (payloadRaw) {
+          try {
+            const p = JSON.parse(payloadRaw);
+            if (typeof p?.isLight === 'boolean') isLight = p.isLight;
+          } catch (err) {}
+        }
+        if (isLight) {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light-mode');
+        }
       }
     } catch (e) {}
   </script>
@@ -438,8 +504,8 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <button id="theme-toggle-mobile-btn" class="theme-toggle-btn btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-amber-300" title="ডার্ক / হোয়াইট মোড">
-        ☀️
+      <button id="palette-open-mobile-btn" class="open-palette-btn btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-amber-300" title="থিম ও কালার প্যালেট">
+        🎨
       </button>
       <button id="mobile-profile-btn" class="btn-fx flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#1C2030] border border-violet-500/40">
         <span id="mobile-avatar-preview" class="text-lg">🧑‍🎓</span>
@@ -453,6 +519,12 @@
 
   <!-- Main App Shell -->
   <div class="relative z-10 flex min-h-screen">
+
+    <!-- PC Floating Corner Button to Restore Minimized Sidebar -->
+    <button id="desktop-expand-sidebar-btn" type="button" class="hidden fixed top-3 left-3 z-40 btn-fx items-center gap-2 px-3 py-2 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/45 shadow-xl text-xs font-bold text-white backdrop-blur-md" title="সাইড মেনু খুলুন">
+      <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-violet-600 to-emerald-500 text-white flex items-center justify-center text-[11px] font-extrabold">৩×</span>
+      <span>☰ মেনু</span>
+    </button>
 
     <!-- Left Sidebar -->
     <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#11141E]/95 backdrop-blur-md border-r border-[#252A3B] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
@@ -468,9 +540,14 @@
               <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-emerald-400 mt-0.5">৩-জন লাইভ ব্যাটেল</span>
             </div>
           </div>
-          <button id="close-sidebar-btn" class="lg:hidden btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
+          <div class="flex items-center gap-1">
+            <button id="desktop-collapse-sidebar-btn" type="button" class="hidden lg:inline-flex btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]" title="সাইডবার কোণায় লুকাও">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+            </button>
+            <button id="close-sidebar-btn" class="lg:hidden btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
         </div>
 
         <!-- Navigation Items -->
@@ -513,12 +590,21 @@
           </button>
         </nav>
 
-        <!-- Scoring Rule Pill & Theme Toggle -->
+        <!-- Scoring Rule Pill & Multi-Color Theme Palette -->
         <div class="px-4 mt-2 space-y-2">
-          <button id="theme-toggle-sidebar-btn" type="button" class="theme-toggle-btn btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-slate-200 hover:border-violet-500/50">
-            <span class="theme-label-text">☀️ হোয়াইট মোড চালু করো</span>
-            <span class="theme-badge-pill px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-[10px]">ডার্ক</span>
-          </button>
+          <div class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] space-y-2">
+            <button id="theme-toggle-sidebar-btn" type="button" class="open-palette-btn btn-fx w-full flex items-center justify-between text-xs font-bold text-slate-200 hover:text-violet-300">
+              <span>🎨 কালার ও থিম প্যালেট</span>
+              <span class="theme-badge-pill px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-[10px]">ডার্ক</span>
+            </button>
+            <div id="sidebar-quick-palettes" class="flex items-center justify-between gap-1.5 pt-1 border-t border-[#252A3B]/70">
+              <button type="button" data-preset-theme="dark" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-violet-400 bg-[#0D0F17] flex items-center justify-center text-xs transition hover:scale-105" title="ডার্ক মোড">🌙</button>
+              <button type="button" data-preset-theme="light" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-slate-300 bg-[#FFFFFF] flex items-center justify-center text-xs transition hover:scale-105" title="হোয়াইট মোড">☀️</button>
+              <button type="button" data-preset-theme="pink" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-pink-300 bg-[#FCE7F3] flex items-center justify-center text-xs transition hover:scale-105" title="পিংক থিম">🌸</button>
+              <button type="button" data-preset-theme="green" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-emerald-300 bg-[#DCFCE7] flex items-center justify-center text-xs transition hover:scale-105" title="হালকা সবুজ থিম">🌿</button>
+              <button type="button" data-preset-theme="sky" class="preset-theme-dot w-7 h-7 rounded-lg border-2 border-sky-300 bg-[#E0F2FE] flex items-center justify-center text-xs transition hover:scale-105" title="স্কাই ব্লু থিম">🩵</button>
+            </div>
+          </div>
 
           <div class="px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] text-[11px] text-slate-300 flex items-center justify-between">
             <span class="text-emerald-400 font-bold">সঠিক: +১</span>
@@ -1028,8 +1114,8 @@
                 ১/৫
               </div>
 
-              <button id="theme-toggle-battle-btn" class="theme-toggle-btn btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-amber-300 hover:text-white" title="ডার্ক / হোয়াইট মোড">
-                ☀️
+              <button id="palette-open-battle-btn" class="open-palette-btn btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-amber-300 hover:text-white" title="থিম ও কালার প্যালেট">
+                🎨
               </button>
 
               <button id="sound-toggle-btn" class="btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white" title="সাউন্ড চালু/বন্ধ">
@@ -1096,6 +1182,23 @@
               </button>
             </div>
 
+            <!-- Bottom Quick Big-Emoji & Sticker Bar -->
+            <div class="mb-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <span class="text-[10px] font-bold text-slate-400 shrink-0 mr-0.5">ইমোজি:</span>
+              <button type="button" data-react="🔥" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="আগুন!">🔥</button>
+              <button type="button" data-react="👏" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="দারুণ!">👏</button>
+              <button type="button" data-react="😂" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="হাহা!">😂</button>
+              <button type="button" data-react="😱" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="ওরে বাবা!">😱</button>
+              <button type="button" data-react="🥳" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="পার্টি!">🥳</button>
+              <button type="button" data-react="💔" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-rose-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="হার্টব্রেক!">💔</button>
+              <button type="button" data-react="😭" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-rose-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="কান্না!">😭</button>
+              <button type="button" data-react="😎" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="কুল!">😎</button>
+              <button type="button" data-react="⚡" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-amber-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="সুপার ফাস্ট!">⚡</button>
+              <button type="button" data-react="👑" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-amber-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="কিং/কুইন!">👑</button>
+              <button type="button" data-react="__STICKER_CHEER__" class="react-send-btn btn-fx px-2.5 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-bold text-emerald-300 shrink-0" title="গাল স্টিকার চিয়ার">👧🏻✨ চিয়ার</button>
+              <button type="button" data-react="__STICKER_HEARTBREAK__" class="react-send-btn btn-fx px-2.5 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold text-rose-300 shrink-0" title="হার্টব্রেক স্টিকার">💔👧🏻 ইশ!</button>
+            </div>
+
             <!-- 3 Player Cards + Customized Chat Button -->
             <div class="flex items-stretch gap-2">
               <div id="bottom-player-cards" class="flex-1 grid grid-cols-3 gap-2"></div>
@@ -1108,13 +1211,18 @@
                 <!-- Customized Pre-written Messages + Live Input Popover -->
                 <div id="reaction-popover" class="hidden modal-pop-in absolute bottom-full right-0 mb-2 w-72 sm:w-80 p-3 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl z-30 space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-fuchsia-300">💬 কুইক চ্যাট (আগে থেকে সেভ করা)</span>
+                    <span class="text-xs font-bold text-fuchsia-300">💬 কুইক চ্যাট (স্থায়ীভাবে সেভ)</span>
                     <button id="open-custom-chat-from-popover" type="button" class="text-[11px] font-bold text-violet-300 hover:text-white underline">+ মেসেজ যোগ/এডিট</button>
                   </div>
                   <div id="battle-preset-chats-list" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
-                  <div class="flex items-center gap-1.5 pt-1 border-t border-[#252A3B]">
-                    <input id="battle-live-chat-input" type="text" maxlength="50" placeholder="তাৎক্ষণিক মেসেজ লেখো..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-fuchsia-500 outline-none text-xs text-white" />
-                    <button id="battle-live-chat-send" type="button" class="btn-fx px-2.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold shrink-0">পাঠাও</button>
+                  <div class="space-y-1.5 pt-1 border-t border-[#252A3B]">
+                    <div class="flex items-center gap-1.5">
+                      <input id="battle-live-chat-input" type="text" maxlength="50" placeholder="তাৎক্ষণিক মেসেজ লেখো..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-fuchsia-500 outline-none text-xs text-white" />
+                      <button id="battle-live-chat-send" type="button" class="btn-fx px-2.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold shrink-0">পাঠাও</button>
+                    </div>
+                    <button id="battle-live-chat-save-send" type="button" class="btn-fx w-full py-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/25 border border-violet-500/40 text-[11px] font-bold text-violet-300">
+                      💾 লিখে পাঠানো মেসেজটি স্থায়ীভাবে সেভও করো
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1247,7 +1355,7 @@
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
         <div>
           <h3 class="text-lg font-bold text-white">💬 কাস্টমাইজড কুইক চ্যাট মেসেজ</h3>
-          <p class="text-xs text-slate-400">খেলার সময় ১-ক্লিকে পাঠানোর জন্য নিজের মেসেজ আগে থেকে সেভ রাখো</p>
+          <p class="text-xs text-slate-400">খেলার সময় ১-ক্লিকে পাঠানোর জন্য মেসেজ সেভ রাখো (☁️ প্রোফাইল ও ক্লাউডে স্থায়ীভাবে সেভ থাকে)</p>
         </div>
         <button id="close-custom-chat-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
       </div>
@@ -1280,9 +1388,9 @@
       <div class="px-4 sm:px-6 py-4 border-b border-[#252A3B] flex items-center justify-between gap-2 bg-[#11141E]">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <span>📊</span> <span>প্রশ্ন বিশ্লেষণ, উত্তরপত্র গ্রিড ও সময়</span>
+            <span>📊</span> <span>প্রশ্ন বিশ্লেষণ ও উত্তরপত্র</span>
           </h3>
-          <p class="text-xs text-slate-400">যেকোনো প্রশ্ন নম্বরে ক্লিক করলে নিচে বিস্তারিত উত্তর, সমীকরণ ও ব্যাখ্যায় চলে যাবে</p>
+          <p class="text-xs text-slate-400">পিসিতে নম্বরের ওপর হোভার (Hover) অথবা ট্যাব/মোবাইলে ট্যাপ করে উত্তর দেখো</p>
         </div>
         <div class="flex items-center gap-2">
           <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1C2030] border border-[#252A3B] text-xs font-bold text-emerald-300">
@@ -1292,59 +1400,156 @@
         </div>
       </div>
 
-      <!-- Scrollable Body -->
-      <div id="analysis-modal-scroll" class="p-4 sm:p-6 overflow-y-auto space-y-5">
+      <!-- PC Floating Hover Tooltip for OMR Grid -->
+      <div id="omr-hover-tooltip" class="hidden fixed z-[60] pointer-events-none w-72 sm:w-80 p-3.5 rounded-2xl bg-[#11141E]/95 border border-violet-500/60 shadow-2xl backdrop-blur-md space-y-2"></div>
 
-        <!-- 1. OMR / QUESTION GRID SHEET -->
+      <!-- Scrollable Body -->
+      <div id="analysis-modal-scroll" class="p-4 sm:p-6 overflow-y-auto space-y-4">
+
+        <!-- 1. COMPACT NUMBER-ONLY OMR GRID -->
         <div class="rounded-2xl bg-[#0D0F17] border border-[#252A3B] p-4">
           <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
-            <span class="text-xs sm:text-sm font-bold text-violet-300">🗂️ প্রশ্ন উত্তরপত্র গ্রিড (সব প্রশ্নের মার্ক করা অবস্থা)</span>
+            <span class="text-xs sm:text-sm font-bold text-violet-300">🗂️ উত্তরপত্র গ্রিড (নম্বর বক্স)</span>
             <div class="flex items-center gap-3 text-[11px] text-slate-400">
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> তোমার সঠিক (+১)</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> তোমার ভুল (-০.২৫)</span>
-              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> উত্তরহীন (০)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> সঠিক (+১)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> ভুল (-০.২৫)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> ফাঁকা (০)</span>
             </div>
           </div>
-          <div id="analysis-omr-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
+          <div id="analysis-omr-grid" class="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-12 gap-2"></div>
+
+          <!-- Android / iPad / Tablet Click Preview Card (Also works on PC Click) -->
+          <div id="omr-tap-preview" class="hidden mt-4 p-3.5 rounded-xl bg-[#151823] border border-violet-500/45 space-y-2.5 modal-pop-in"></div>
         </div>
 
-        <!-- 2. RICH FILTER BAR -->
-        <div class="rounded-2xl bg-[#0D0F17] border border-[#252A3B] p-4 space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <span class="text-xs font-bold text-slate-300">🔍 ফলাফল ফিল্টার করো:</span>
-            <span id="analysis-filter-count-badge" class="text-xs font-bold text-emerald-400">সব প্রশ্ন দেখানো হচ্ছে</span>
-          </div>
+        <!-- 2. TOGGLE BUTTON FOR DETAILED FORM BELOW -->
+        <div class="flex items-center justify-center">
+          <button id="toggle-detailed-analysis-btn" type="button" class="btn-fx btn-sheen w-full py-3 px-4 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-violet-500/40 text-xs sm:text-sm font-bold text-violet-200 flex items-center justify-center gap-2">
+            <span id="detailed-analysis-btn-icon">📋</span>
+            <span id="detailed-analysis-btn-label">বিস্তারিত প্রশ্ন ও উত্তরপত্র ফর্ম দেখো (ফিল্টার ও ব্যাখ্যাসহ)</span>
+            <span id="detailed-analysis-chevron" class="transition-transform duration-200">▾</span>
+          </button>
+        </div>
 
-          <!-- Primary Category Filter Pills -->
-          <div id="analysis-filter-pills" class="flex flex-wrap gap-1.5">
-            <button data-afilter="all" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white">সব প্রশ্ন</button>
-            <button data-afilter="my_correct" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-emerald-500">✅ আমার সঠিক</button>
-            <button data-afilter="my_wrong" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-rose-500">❌ আমার ভুল</button>
-            <button data-afilter="my_unanswered" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-amber-500">⏳ উত্তর দেইনি</button>
-            <button data-afilter="most_wrong" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-orange-500">🔥 সবচেয়ে বেশি ভুল হয়েছে</button>
-            <button data-afilter="all_correct" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-sky-500">🎯 সবাই সঠিক দিয়েছে</button>
-          </div>
+        <!-- 3. COLLAPSIBLE DETAILED ANALYSIS FORM (FILTERS + FULL BREAKDOWN) -->
+        <div id="analysis-detailed-section" class="hidden space-y-4">
+          <!-- RICH FILTER BAR -->
+          <div class="rounded-2xl bg-[#0D0F17] border border-[#252A3B] p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-bold text-slate-300">🔍 ফলাফল ফিল্টার করো:</span>
+              <span id="analysis-filter-count-badge" class="text-xs font-bold text-emerald-400">সব প্রশ্ন দেখানো হচ্ছে</span>
+            </div>
 
-          <!-- Player-Specific Filter -->
-          <div class="pt-2.5 border-t border-[#252A3B] flex flex-col sm:flex-row sm:items-center gap-2">
-            <span class="text-xs font-semibold text-slate-400 shrink-0">👤 নির্দিষ্ট প্লেয়ার অনুযায়ী দেখো:</span>
-            <div class="flex flex-wrap gap-2 flex-1">
-              <select id="analysis-player-select" class="px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-white outline-none">
-                <option value="all">সব প্লেয়ার</option>
-              </select>
-              <select id="analysis-player-status-select" class="px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-white outline-none">
-                <option value="any">সব উত্তর</option>
-                <option value="wrong">❌ শুধুমাত্র ভুলগুলো</option>
-                <option value="correct">✅ শুধুমাত্র সঠিকগুলো</option>
-                <option value="unanswered">⏳ উত্তর দেয়নি যেগুলো</option>
-              </select>
+            <!-- Primary Category Filter Pills -->
+            <div id="analysis-filter-pills" class="flex flex-wrap gap-1.5">
+              <button data-afilter="all" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-600 text-white">সব প্রশ্ন</button>
+              <button data-afilter="my_correct" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-emerald-500">✅ আমার সঠিক</button>
+              <button data-afilter="my_wrong" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-rose-500">❌ আমার ভুল</button>
+              <button data-afilter="my_unanswered" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-amber-500">⏳ উত্তর দেইনি</button>
+              <button data-afilter="most_wrong" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-orange-500">🔥 সবচেয়ে বেশি ভুল হয়েছে</button>
+              <button data-afilter="all_correct" class="afilter-btn btn-fx px-3 py-1.5 rounded-xl text-xs font-bold bg-[#151823] text-slate-300 border border-[#252A3B] hover:border-sky-500">🎯 সবাই সঠিক দিয়েছে</button>
+            </div>
+
+            <!-- Player-Specific Filter -->
+            <div class="pt-2.5 border-t border-[#252A3B] flex flex-col sm:flex-row sm:items-center gap-2">
+              <span class="text-xs font-semibold text-slate-400 shrink-0">👤 নির্দিষ্ট প্লেয়ার অনুযায়ী দেখো:</span>
+              <div class="flex flex-wrap gap-2 flex-1">
+                <select id="analysis-player-select" class="px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-white outline-none">
+                  <option value="all">সব প্লেয়ার</option>
+                </select>
+                <select id="analysis-player-status-select" class="px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-white outline-none">
+                  <option value="any">সব উত্তর</option>
+                  <option value="wrong">❌ শুধুমাত্র ভুলগুলো</option>
+                  <option value="correct">✅ শুধুমাত্র সঠিকগুলো</option>
+                  <option value="unanswered">⏳ উত্তর দেয়নি যেগুলো</option>
+                </select>
+              </div>
             </div>
           </div>
+
+          <!-- DETAILED QUESTION BREAKDOWN LIST -->
+          <div id="analysis-questions-list" class="space-y-4"></div>
         </div>
 
-        <!-- 3. DETAILED QUESTION BREAKDOWN LIST -->
-        <div id="analysis-questions-list" class="space-y-4"></div>
+      </div>
+    </div>
+  </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 5: COMPACT MULTI-COLOR PALETTE PICKER & SAVER       -->
+  <!-- ========================================================= -->
+  <div id="palette-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop-in w-full max-w-md max-h-[88vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span>🎨</span> <span>থিম ও কালার প্যালেট</span>
+          </h3>
+          <p class="text-xs text-slate-400">প্রিসেট থিম বেছে নাও অথবা নিজের পছন্দের কালার সেভ করো</p>
+        </div>
+        <button id="close-palette-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- 1. Built-in Presets -->
+        <div>
+          <div class="text-xs font-bold text-slate-300 mb-2">প্রিসেট থিমসমূহ:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" data-preset-theme="dark" class="preset-theme-card btn-fx flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs font-bold text-white">
+              <span class="w-4 h-4 rounded-full bg-[#0D0F17] border border-violet-400 shrink-0"></span>
+              <span>🌙 ডার্ক</span>
+            </button>
+            <button type="button" data-preset-theme="light" class="preset-theme-card btn-fx flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs font-bold text-white">
+              <span class="w-4 h-4 rounded-full bg-white border border-slate-400 shrink-0"></span>
+              <span>☀️ হোয়াইট</span>
+            </button>
+            <button type="button" data-preset-theme="pink" class="preset-theme-card btn-fx flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs font-bold text-white">
+              <span class="w-4 h-4 rounded-full bg-[#FBCFE8] border border-[#EC4899] shrink-0"></span>
+              <span>🌸 পিংক</span>
+            </button>
+            <button type="button" data-preset-theme="green" class="preset-theme-card btn-fx flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs font-bold text-white">
+              <span class="w-4 h-4 rounded-full bg-[#BBF7D0] border border-[#10B981] shrink-0"></span>
+              <span>🌿 হালকা সবুজ</span>
+            </button>
+            <button type="button" data-preset-theme="sky" class="preset-theme-card btn-fx flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs font-bold text-white">
+              <span class="w-4 h-4 rounded-full bg-[#BAE6FD] border border-[#0EA5E9] shrink-0"></span>
+              <span>🩵 স্কাই ব্লু</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Saved Custom Palettes -->
+        <div>
+          <div class="text-xs font-bold text-amber-300 mb-2">তোমার সেভ করা কাস্টম কালার:</div>
+          <div id="saved-palettes-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 3. Pick & Save Custom Color from Palette -->
+        <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-3.5 space-y-3">
+          <div class="text-xs font-bold text-violet-300">প্যালেট থেকে নতুন কালার বেছে সেভ করো:</div>
+
+          <!-- Quick Swatches -->
+          <div id="palette-swatches-grid" class="flex flex-wrap gap-2"></div>
+
+          <!-- Fine-tune Color Pickers -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] cursor-pointer">
+              <span class="text-xs font-semibold text-slate-300">ব্যাকগ্রাউন্ড:</span>
+              <input id="custom-bg-color-input" type="color" value="#FFF1F6" class="w-8 h-7 rounded cursor-pointer bg-transparent border-0" />
+            </label>
+            <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] cursor-pointer">
+              <span class="text-xs font-semibold text-slate-300">হাইলাইট/বাটন:</span>
+              <input id="custom-accent-color-input" type="color" value="#DB2777" class="w-8 h-7 rounded cursor-pointer bg-transparent border-0" />
+            </label>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="custom-palette-name-input" type="text" maxlength="16" placeholder="কালারের নাম (যেমন: রোজ)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-violet-500 outline-none text-xs text-white" />
+            <button id="save-custom-palette-btn" type="button" class="btn-fx btn-sheen px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">
+              💾 সেভ ও চালু
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1609,6 +1814,8 @@
       correct() { this.playTone(523.25, 0.12, 'sine', 0.12, 0); this.playTone(659.25, 0.12, 'sine', 0.12, 0.09); this.playTone(783.99, 0.22, 'sine', 0.14, 0.18); },
       wrong() { this.playTone(260, 0.16, 'sawtooth', 0.08, 0); this.playTone(195, 0.25, 'sawtooth', 0.08, 0.14); },
       tick() { this.playTone(900, 0.04, 'square', 0.04); },
+      heartbreak() { this.playTone(392, 0.14, 'triangle', 0.1, 0); this.playTone(349.23, 0.16, 'triangle', 0.1, 0.12); this.playTone(293.66, 0.28, 'sine', 0.09, 0.24); },
+      cheer() { this.playTone(587.33, 0.1, 'sine', 0.09, 0); this.playTone(783.99, 0.14, 'triangle', 0.1, 0.08); },
       victory() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, 0.24, 'triangle', 0.13, i * 0.11)); }
     };
 
@@ -1668,6 +1875,10 @@
       lastLobbySlotsSig: '',
       lastVictoryKey: '',
       currentViewId: 'home',
+      sidebarCollapsed: (() => {
+        try { return localStorage.getItem('qc3x_sidebar_collapsed') === '1'; } catch (e) { return false; }
+      })(),
+      triggeredCommentaryKeys: new Set(),
 
       // Local skew-resistant timing maps
       localQuestionStartMap: {},
@@ -1680,31 +1891,329 @@
     };
 
     // =========================================================================
-    // 3B. THEME SWITCHER (DARK MODE / WHITE MODE)
+    // 3B. MULTI-COLOR PALETTE SYSTEM & CUSTOM COLOR SAVER
     // =========================================================================
-    function applyTheme(theme) {
-      const isLight = theme === 'light';
-      document.documentElement.classList.toggle('light-mode', isLight);
-      document.documentElement.classList.toggle('dark', !isLight);
-      try { localStorage.setItem('qc3x_theme', isLight ? 'light' : 'dark'); } catch (e) {}
+    const THEME_PRESETS = {
+      dark: {
+        id: 'dark',
+        label: 'ডার্ক',
+        isLight: false,
+        bg: '#0D0F17',
+        header: 'rgba(17, 20, 30, 0.95)',
+        surface: '#151823',
+        surface2: '#1C2030',
+        surfaceInner: '#0D0F17',
+        border: '#252A3B',
+        accent: '#7C3AED',
+        glow1: 'rgba(139, 92, 246, 0.11)',
+        glow2: 'rgba(16, 185, 129, 0.09)'
+      },
+      light: {
+        id: 'light',
+        label: 'হোয়াইট',
+        isLight: true,
+        bg: '#F4F6FB',
+        header: 'rgba(255, 255, 255, 0.96)',
+        surface: '#FFFFFF',
+        surface2: '#E2E8F0',
+        surfaceInner: '#F1F5F9',
+        border: '#CBD5E1',
+        accent: '#7C3AED',
+        glow1: 'rgba(139, 92, 246, 0.08)',
+        glow2: 'rgba(16, 185, 129, 0.07)'
+      },
+      pink: {
+        id: 'pink',
+        label: 'পিংক',
+        isLight: true,
+        bg: '#FDF2F8',
+        header: 'rgba(255, 247, 251, 0.96)',
+        surface: '#FFF9FC',
+        surface2: '#FCE7F3',
+        surfaceInner: '#FCE7F3',
+        border: '#F9A8D4',
+        accent: '#DB2777',
+        glow1: 'rgba(236, 72, 153, 0.14)',
+        glow2: 'rgba(168, 85, 247, 0.08)'
+      },
+      green: {
+        id: 'green',
+        label: 'হালকা সবুজ',
+        isLight: true,
+        bg: '#ECFDF5',
+        header: 'rgba(247, 254, 249, 0.96)',
+        surface: '#F7FEF9',
+        surface2: '#DCFCE7',
+        surfaceInner: '#DCFCE7',
+        border: '#86EFAC',
+        accent: '#059669',
+        glow1: 'rgba(16, 185, 129, 0.14)',
+        glow2: 'rgba(52, 211, 153, 0.1)'
+      },
+      sky: {
+        id: 'sky',
+        label: 'স্কাই ব্লু',
+        isLight: true,
+        bg: '#EFF8FF',
+        header: 'rgba(248, 252, 255, 0.96)',
+        surface: '#F8FCFF',
+        surface2: '#E0F2FE',
+        surfaceInner: '#E0F2FE',
+        border: '#7DD3FC',
+        accent: '#0284C7',
+        glow1: 'rgba(14, 165, 233, 0.14)',
+        glow2: 'rgba(56, 189, 248, 0.1)'
+      }
+    };
 
-      const mobBtn = document.getElementById('theme-toggle-mobile-btn');
-      const batBtn = document.getElementById('theme-toggle-battle-btn');
-      if (mobBtn) mobBtn.textContent = isLight ? '🌙' : '☀️';
-      if (batBtn) batBtn.textContent = isLight ? '🌙' : '☀️';
+    const PALETTE_SWATCHES = [
+      { label: 'সফট পিংক', bg: '#FDF2F8', accent: '#DB2777' },
+      { label: 'হালকা সবুজ', bg: '#ECFDF5', accent: '#059669' },
+      { label: 'স্কাই ব্লু', bg: '#EFF8FF', accent: '#0284C7' },
+      { label: 'ল্যাভেন্ডার', bg: '#F5F3FF', accent: '#7C3AED' },
+      { label: 'পিচ ক্রিম', bg: '#FFF7ED', accent: '#EA580C' },
+      { label: 'আইস টিল', bg: '#F0FDFA', accent: '#0D9488' },
+      { label: 'বাটার ইয়েলো', bg: '#FEFCE8', accent: '#CA8A04' },
+      { label: 'রোজ কোরাল', bg: '#FFF1F2', accent: '#E11D48' },
+      { label: 'মিডনাইট ব্লু', bg: '#0B1324', accent: '#38BDF8' },
+      { label: 'ডিপ প্লাম', bg: '#180E26', accent: '#C084FC' },
+      { label: 'ফরেস্ট ডার্ক', bg: '#0B1914', accent: '#10B981' },
+      { label: 'চারকোল গোল্ড', bg: '#141418', accent: '#F59E0B' }
+    ];
 
-      document.querySelectorAll('.theme-label-text').forEach((el) => {
-        el.textContent = isLight ? '🌙 ডার্ক মোড চালু করো' : '☀️ হোয়াইট মোড চালু করো';
-      });
+    function hexToRgb(hex) {
+      const clean = String(hex || '#0D0F17').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean.padEnd(6, '0').slice(0, 6);
+      const num = parseInt(full, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function rgbToHex(r, g, b) {
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      return '#' + [clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function mixHex(hexA, hexB, ratio = 0.5) {
+      const a = hexToRgb(hexA);
+      const b = hexToRgb(hexB);
+      return rgbToHex(
+        a.r + (b.r - a.r) * ratio,
+        a.g + (b.g - a.g) * ratio,
+        a.b + (b.b - a.b) * ratio
+      );
+    }
+
+    function getHexLuminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    function buildPaletteTheme(id, label, bgHex, accentHex) {
+      const isLight = getHexLuminance(bgHex) >= 0.52;
+      const surface = isLight ? mixHex(bgHex, '#FFFFFF', 0.65) : mixHex(bgHex, '#FFFFFF', 0.055);
+      const surface2 = isLight ? mixHex(bgHex, accentHex, 0.13) : mixHex(bgHex, '#FFFFFF', 0.11);
+      const surfaceInner = isLight ? mixHex(bgHex, accentHex, 0.08) : mixHex(bgHex, '#000000', 0.18);
+      const border = isLight ? mixHex(bgHex, accentHex, 0.28) : mixHex(bgHex, '#FFFFFF', 0.16);
+      const { r, g, b } = hexToRgb(accentHex);
+      const sRgb = hexToRgb(surface);
+
+      return {
+        id,
+        label: label || 'কাস্টম',
+        isLight,
+        bg: bgHex,
+        header: `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, 0.95)`,
+        surface,
+        surface2,
+        surfaceInner,
+        border,
+        accent: accentHex,
+        glow1: `rgba(${r}, ${g}, ${b}, ${isLight ? 0.14 : 0.16})`,
+        glow2: `rgba(16, 185, 129, ${isLight ? 0.08 : 0.09})`
+      };
+    }
+
+    function loadSavedCustomPalettes() {
+      try {
+        const raw = localStorage.getItem('qc3x_saved_palettes');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    state.savedPalettes = loadSavedCustomPalettes();
+    state.activeThemeId = (() => {
+      try { return localStorage.getItem('qc3x_theme') || 'dark'; } catch (e) { return 'dark'; }
+    })();
+
+    function applyThemeConfig(themeObj, persist = true) {
+      const cfg = themeObj || THEME_PRESETS.dark;
+      const root = document.documentElement;
+
+      if (cfg.id === 'dark') {
+        root.classList.remove('light-mode', 'themed-surface');
+        root.classList.add('dark');
+      } else {
+        root.classList.add('themed-surface');
+        root.classList.toggle('light-mode', Boolean(cfg.isLight));
+        root.classList.toggle('dark', !cfg.isLight);
+      }
+
+      root.style.setProperty('--t-bg', cfg.bg);
+      root.style.setProperty('--t-header', cfg.header);
+      root.style.setProperty('--t-surface', cfg.surface);
+      root.style.setProperty('--t-surface-2', cfg.surface2);
+      root.style.setProperty('--t-surface-inner', cfg.surfaceInner);
+      root.style.setProperty('--t-border', cfg.border);
+      root.style.setProperty('--t-accent', cfg.accent);
+      root.style.setProperty('--t-glow-1', cfg.glow1 || 'rgba(139, 92, 246, 0.1)');
+      root.style.setProperty('--t-glow-2', cfg.glow2 || 'rgba(16, 185, 129, 0.08)');
+
+      if (persist) {
+        state.activeThemeId = cfg.id;
+        try {
+          localStorage.setItem('qc3x_theme', cfg.id);
+          localStorage.setItem('qc3x_theme_payload', JSON.stringify(cfg));
+        } catch (e) {}
+      }
+
       document.querySelectorAll('.theme-badge-pill').forEach((el) => {
-        el.textContent = isLight ? 'হোয়াইট' : 'ডার্ক';
+        el.textContent = cfg.label || 'কাস্টম';
+      });
+      document.querySelectorAll('.preset-theme-dot').forEach((dot) => {
+        const active = dot.dataset.presetTheme === cfg.id;
+        dot.classList.toggle('ring-2', active);
+        dot.classList.toggle('ring-violet-500', active);
+        dot.classList.toggle('scale-110', active);
+      });
+      document.querySelectorAll('.preset-theme-card').forEach((card) => {
+        const active = card.dataset.presetTheme === cfg.id;
+        card.classList.toggle('ring-2', active);
+        card.classList.toggle('ring-emerald-400', active);
       });
     }
 
-    function toggleTheme() {
-      const isCurrentlyLight = document.documentElement.classList.contains('light-mode');
-      SoundFX.click();
-      applyTheme(isCurrentlyLight ? 'dark' : 'light');
+    function applyTheme(themeIdOrPayload) {
+      if (typeof themeIdOrPayload === 'string') {
+        if (THEME_PRESETS[themeIdOrPayload]) {
+          applyThemeConfig(THEME_PRESETS[themeIdOrPayload], true);
+          return;
+        }
+        const savedMatch = state.savedPalettes.find((p) => p.id === themeIdOrPayload);
+        if (savedMatch) {
+          applyThemeConfig(buildPaletteTheme(savedMatch.id, savedMatch.label, savedMatch.bg, savedMatch.accent), true);
+          return;
+        }
+        try {
+          const payloadRaw = localStorage.getItem('qc3x_theme_payload');
+          if (payloadRaw) {
+            const parsed = JSON.parse(payloadRaw);
+            if (parsed && parsed.bg) {
+              applyThemeConfig(parsed, true);
+              return;
+            }
+          }
+        } catch (e) {}
+        applyThemeConfig(THEME_PRESETS.dark, true);
+      } else if (themeIdOrPayload && themeIdOrPayload.bg) {
+        applyThemeConfig(themeIdOrPayload, true);
+      }
+    }
+
+    async function persistSavedPalettes(syncCloud = true) {
+      try {
+        localStorage.setItem('qc3x_saved_palettes', JSON.stringify(state.savedPalettes));
+      } catch (e) {}
+      renderPaletteModalContent();
+
+      if (syncCloud && firebaseReady && currentUser) {
+        try {
+          if (state.activeProfile?.id) {
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', state.activeProfile.id), {
+              savedPalettes: state.savedPalettes
+            });
+          }
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'global_palettes'), {
+            palettes: state.savedPalettes,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (e) {}
+      }
+    }
+
+    function subscribeToSavedPalettes() {
+      if (!firebaseReady || !currentUser) return;
+      onSnapshot(
+        doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'global_palettes'),
+        (snap) => {
+          if (snap.exists() && Array.isArray(snap.data()?.palettes) && state.savedPalettes.length === 0) {
+            state.savedPalettes = snap.data().palettes;
+            try { localStorage.setItem('qc3x_saved_palettes', JSON.stringify(state.savedPalettes)); } catch (e) {}
+            renderPaletteModalContent();
+          }
+        },
+        () => {}
+      );
+    }
+
+    function renderPaletteModalContent() {
+      const swatchesEl = document.getElementById('palette-swatches-grid');
+      if (swatchesEl) {
+        swatchesEl.innerHTML = PALETTE_SWATCHES.map((sw, idx) => `
+          <button
+            type="button"
+            data-swatch-idx="${idx}"
+            class="swatch-pick-btn btn-fx w-8 h-8 rounded-xl border-2 shadow-sm flex items-center justify-center transition hover:scale-110"
+            style="background: linear-gradient(135deg, ${sw.bg} 55%, ${sw.accent} 55%); border-color: ${sw.accent};"
+            title="${escapeHtml(sw.label)}"
+          ></button>`).join('');
+      }
+
+      const savedListEl = document.getElementById('saved-palettes-list');
+      if (savedListEl) {
+        if (!state.savedPalettes.length) {
+          savedListEl.innerHTML = `<div class="text-[11px] text-slate-400">এখনো কোনো কাস্টম কালার সেভ করা হয়নি। নিচে থেকে বেছে সেভ করো!</div>`;
+        } else {
+          savedListEl.innerHTML = state.savedPalettes.map((pal) => {
+            const active = state.activeThemeId === pal.id;
+            return `
+              <div class="inline-flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-xl bg-[#0D0F17] border ${active ? 'border-emerald-400 ring-1 ring-emerald-400' : 'border-[#252A3B]'}">
+                <button type="button" data-pick-palette="${escapeHtml(pal.id)}" class="pick-saved-palette-btn flex items-center gap-1.5 text-xs font-bold text-white">
+                  <span class="w-4 h-4 rounded-full border border-white/30 shrink-0" style="background: linear-gradient(135deg, ${escapeHtml(pal.bg)} 50%, ${escapeHtml(pal.accent)} 50%);"></span>
+                  <span>${escapeHtml(pal.label)}</span>
+                </button>
+                <button type="button" data-del-palette="${escapeHtml(pal.id)}" class="del-saved-palette-btn px-1 text-[11px] text-rose-400 hover:text-rose-300" title="মুছো">✕</button>
+              </div>`;
+          }).join('');
+        }
+      }
+    }
+
+    function openPaletteModal() {
+      renderPaletteModalContent();
+      document.getElementById('palette-modal').classList.remove('hidden');
+    }
+
+    function setSidebarCollapsed(collapsed) {
+      state.sidebarCollapsed = Boolean(collapsed);
+      try { localStorage.setItem('qc3x_sidebar_collapsed', state.sidebarCollapsed ? '1' : '0'); } catch (e) {}
+      const sidebar = document.getElementById('sidebar');
+      const expandBtn = document.getElementById('desktop-expand-sidebar-btn');
+      if (sidebar) {
+        sidebar.classList.toggle('pc-collapsed', state.sidebarCollapsed);
+      }
+      if (expandBtn) {
+        if (state.sidebarCollapsed) {
+          expandBtn.classList.remove('hidden');
+          expandBtn.classList.add('hidden', 'lg:inline-flex');
+        } else {
+          expandBtn.classList.add('hidden');
+          expandBtn.classList.remove('lg:inline-flex');
+        }
+      }
     }
 
     // =========================================================================
@@ -1741,6 +2250,8 @@
         subscribeToSavedProfiles();
         subscribeToSavedQuizzes();
         subscribeToOpenRooms();
+        subscribeToPermanentCustomChats();
+        subscribeToSavedPalettes();
         checkUrlRoomParam();
       } catch (err) {
         firebaseReady = false;
@@ -1824,13 +2335,53 @@
     }
 
     // =========================================================================
-    // 5. PROFILE MANAGEMENT & CUSTOMIZED QUICK CHATS
+    // 5. PROFILE MANAGEMENT & PERMANENT CUSTOMIZED QUICK CHATS
     // =========================================================================
-    function saveCustomChatsToStorage() {
+    function subscribeToPermanentCustomChats() {
+      if (!firebaseReady || !currentUser) return;
+      const globalChatRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'global_custom_chats');
+      onSnapshot(
+        globalChatRef,
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (Array.isArray(data?.messages) && data.messages.length > 0 && !state.activeProfile?.customChats?.length) {
+              state.customChats = [...data.messages];
+              try { localStorage.setItem('qc3x_custom_chats', JSON.stringify(state.customChats)); } catch (e) {}
+              renderCustomChatsUI();
+            }
+          }
+        },
+        () => {}
+      );
+    }
+
+    async function saveCustomChatsToStorage(syncCloud = true) {
+      const cleaned = Array.from(new Set(state.customChats.map((m) => String(m || '').trim()).filter(Boolean)));
+      state.customChats = cleaned;
       try {
-        localStorage.setItem('qc3x_custom_chats', JSON.stringify(state.customChats));
+        localStorage.setItem('qc3x_custom_chats', JSON.stringify(cleaned));
+        if (state.activeProfile?.id) {
+          localStorage.setItem(`qc3x_custom_chats_${state.activeProfile.id}`, JSON.stringify(cleaned));
+        }
       } catch (e) {}
       renderCustomChatsUI();
+
+      if (syncCloud && firebaseReady && currentUser) {
+        try {
+          if (state.activeProfile?.id) {
+            state.activeProfile.customChats = [...cleaned];
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', state.activeProfile.id), {
+              customChats: cleaned,
+              updatedAt: Date.now()
+            });
+          }
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'global_custom_chats'), {
+            messages: cleaned,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (e) {}
+      }
     }
 
     function renderCustomChatsUI() {
@@ -1866,7 +2417,18 @@
       state.activeProfile = profile;
       if (profile && Array.isArray(profile.customChats) && profile.customChats.length > 0) {
         state.customChats = [...profile.customChats];
-        saveCustomChatsToStorage();
+        saveCustomChatsToStorage(false);
+      } else if (profile?.id) {
+        try {
+          const perProf = localStorage.getItem(`qc3x_custom_chats_${profile.id}`);
+          if (perProf) {
+            const parsed = JSON.parse(perProf);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              state.customChats = parsed;
+              renderCustomChatsUI();
+            }
+          }
+        } catch (e) {}
       }
       renderProfilesUI();
     }
@@ -2749,6 +3311,7 @@
       state.lastOptionsRenderKey = '';
       state.lastLobbySlotsSig = '';
       state.lastVictoryKey = '';
+      state.triggeredCommentaryKeys = new Set();
       state.postMatchStartedAt = null;
     }
 
@@ -3020,8 +3583,9 @@
 
       const myId = state.activeProfile?.id;
       const isCollectiveRevealed = room.phase === 'revealed';
+      // Live scores & green/red status are immediately visible to all; chosen options remain hidden until all finish
       const players = computePlayerStats(room, {
-        hideCurrentOthers: !isCollectiveRevealed,
+        hideCurrentOthers: false,
         myId
       });
       const qAnswers = (room.answers && room.answers[String(qIdx)]) || {};
@@ -3219,28 +3783,28 @@
         let statusHtml = '<span class="text-[11px] text-slate-400 soft-pulse">উত্তর দিচ্ছে...</span>';
         let popHtml = '';
 
-        const showThisPlayersResult = isCollectiveRevealed || (isMe && Boolean(ans));
+        // Instant public Green/Red status for everyone as soon as a player answers,
+        // while keeping WHICH specific option they chose secret until collective reveal!
+        const showThisPlayersResult = isCollectiveRevealed || Boolean(ans);
 
         if (!showThisPlayersResult) {
-          if (ans) {
-            cardStyle = 'bg-violet-500/15 border-violet-500/60';
-            statusHtml = '<span class="text-[11px] font-bold text-violet-300">উত্তর লক করেছে ✓</span>';
-          }
+          cardStyle = 'bg-[#151823] border-[#252A3B]';
+          statusHtml = '<span class="text-[11px] text-slate-400 soft-pulse">উত্তর দিচ্ছে...</span>';
         } else {
           if (!ans) {
             cardStyle = 'bg-amber-500/10 border-amber-500/50';
             statusHtml = '<span class="text-[11px] font-bold text-amber-400">সময় শেষ (০)</span>';
           } else if (ans.isCorrect) {
             const pts = getAnswerPoints(ans);
-            cardStyle = 'bg-[#102922] border-emerald-500';
-            statusHtml = `<span class="text-[11px] font-bold text-emerald-400">সঠিক (${formatScore(pts, true)}) • ${toBnNum(ans.timeTaken)}s</span>`;
+            cardStyle = 'bg-[#102922] border-emerald-500 shadow-sm shadow-emerald-500/15';
+            statusHtml = `<span class="text-[11px] font-bold text-emerald-400">✓ সঠিক (${formatScore(pts, true)}) • ${toBnNum(ans.timeTaken)}s</span>`;
             if (isMe && shouldPopNow) {
               popHtml = `<span class="score-pop absolute -top-4 right-2 text-xs font-extrabold text-emerald-300 bg-emerald-950/90 px-2 py-0.5 rounded-full border border-emerald-400">${formatScore(pts, true)}</span>`;
             }
           } else {
             const pts = getAnswerPoints(ans);
-            cardStyle = 'bg-[#2D161D] border-rose-500';
-            statusHtml = `<span class="text-[11px] font-bold text-rose-400">ভুল (${formatScore(pts, true)}) • ${toBnNum(ans.timeTaken)}s</span>`;
+            cardStyle = 'bg-[#2D161D] border-rose-500 shadow-sm shadow-rose-500/15';
+            statusHtml = `<span class="text-[11px] font-bold text-rose-400">✕ ভুল (${formatScore(pts, true)}) • ${toBnNum(ans.timeTaken)}s</span>`;
             if (isMe && shouldPopNow) {
               popHtml = `<span class="score-pop absolute -top-4 right-2 text-xs font-extrabold text-rose-300 bg-rose-950/90 px-2 py-0.5 rounded-full border border-rose-400">${formatScore(pts, true)}</span>`;
             }
@@ -3275,6 +3839,9 @@
         if (myAnswer?.isCorrect) SoundFX.correct();
         else SoundFX.wrong();
       }
+
+      // Live Girl Sticker Cheer / Streak-Break Heartbreak Floating Commentary
+      checkAndSpawnAnswerCommentary(room, players, qAnswers, qIdx);
 
       if (lastRenderedKey !== renderKey) {
         lastRenderedKey = renderKey;
@@ -3459,17 +4026,150 @@
     }
 
     // =========================================================================
-    // 9. LIVE REACTIONS & ULTIMATE VICTORY PODIUM + ACCURATE TIME BREAKDOWN
+    // 9. LIVE BIG EMOJIS, GIRL STICKER COMMENTARY & VICTORY PODIUM
     // =========================================================================
+    function getGirlStickerSvg(mood = 'cheer') {
+      if (mood === 'heartbreak') {
+        return `
+          <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 drop-shadow-lg" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="40" r="36" fill="#FFE4E6" stroke="#FB7185" stroke-width="3"/>
+            <path d="M16 40C16 20 26 12 40 12C54 12 64 20 64 40V54C64 58 58 60 56 54V36C56 26 24 26 24 36V54C22 60 16 58 16 54V40Z" fill="#3B2F4A"/>
+            <circle cx="40" cy="40" r="18" fill="#FDE0C8"/>
+            <path d="M22 34C24 22 34 19 40 20C46 19 56 22 58 34C52 28 45 27 40 31C35 27 28 28 22 34Z" fill="#3B2F4A"/>
+            <rect x="49" y="23" width="8" height="3.5" rx="1.5" fill="#F43F5E" transform="rotate(15 49 23)"/>
+            <path d="M30 39Q33 36 36 39" stroke="#2D1E2F" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M44 39Q47 36 50 39" stroke="#2D1E2F" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M32 42C30.5 45 31 48 33 48C35 48 35.5 45 32 42Z" fill="#38BDF8"/>
+            <path d="M36 49Q40 46 44 49" stroke="#BE123C" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <circle cx="62" cy="60" r="13" fill="#FFF1F2" stroke="#F43F5E" stroke-width="2"/>
+            <text x="62" y="65" text-anchor="middle" font-size="14">💔</text>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 drop-shadow-lg" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="36" fill="#EDE9FE" stroke="#A855F7" stroke-width="3"/>
+          <path d="M16 40C16 20 26 12 40 12C54 12 64 20 64 40V54C64 58 58 60 56 54V36C56 26 24 26 24 36V54C22 60 16 58 16 54V40Z" fill="#2E1065"/>
+          <circle cx="40" cy="40" r="18" fill="#FDE0C8"/>
+          <path d="M22 34C24 22 34 19 40 20C46 19 56 22 58 34C52 28 45 27 40 31C35 27 28 28 22 34Z" fill="#2E1065"/>
+          <circle cx="53" cy="24" r="4" fill="#EC4899"/>
+          <circle cx="33" cy="39" r="2.3" fill="#1E1B4B"/>
+          <circle cx="47" cy="39" r="2.3" fill="#1E1B4B"/>
+          <ellipse cx="29" cy="44" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.75"/>
+          <ellipse cx="51" cy="44" rx="3.2" ry="1.8" fill="#FDA4AF" opacity="0.75"/>
+          <path d="M35 46Q40 52 45 46" stroke="#BE185D" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <circle cx="62" cy="60" r="13" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+          <text x="62" y="65" text-anchor="middle" font-size="14">✨</text>
+        </svg>`;
+    }
+
+    function isPureEmojiReaction(text) {
+      const stripped = String(text || '').replace(/\s+/g, '');
+      if (!stripped || stripped.length > 12) return false;
+      return /^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200d\ufe0f]+$/u.test(stripped);
+    }
+
+    function spawnStickerCommentary(mood, titleText, commentText, slotPercent = null) {
+      const layer = document.getElementById('reaction-layer');
+      if (!layer) return;
+      const el = document.createElement('div');
+      const leftPct = slotPercent !== null ? slotPercent : (14 + Math.random() * 54);
+      el.style.left = `clamp(8px, ${leftPct}%, calc(100vw - 290px))`;
+      el.style.bottom = '112px';
+
+      const isHeartbreak = mood === 'heartbreak';
+      const borderClass = isHeartbreak
+        ? 'border-rose-500/80 bg-[#2D161D]/95 shadow-rose-900/40'
+        : 'border-emerald-400/80 bg-[#102922]/95 shadow-emerald-900/40';
+      const titleColor = isHeartbreak ? 'text-rose-300' : 'text-emerald-300';
+
+      el.className = `sticker-comment-float sticker-comment-card absolute flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border-2 shadow-2xl max-w-[280px] sm:max-w-xs ${borderClass}`;
+      el.innerHTML = `
+        ${getGirlStickerSvg(mood)}
+        <div class="min-w-0">
+          <div class="text-[11px] font-extrabold ${titleColor} flex items-center gap-1">
+            <span>${isHeartbreak ? '💔' : '👧🏻✨'}</span>
+            <span class="truncate">${escapeHtml(titleText)}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-white leading-snug mt-0.5">${escapeHtml(commentText)}</div>
+        </div>`;
+
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 3700);
+    }
+
+    function checkAndSpawnAnswerCommentary(room, players, qAnswers, qIdx) {
+      if (!room || room.status !== 'playing') return;
+
+      players.forEach((p, idx) => {
+        const ans = qAnswers[p.id];
+        if (!ans) return;
+        const cKey = `${room.code}_${qIdx}_${p.id}`;
+        if (state.triggeredCommentaryKeys.has(cKey)) return;
+        state.triggeredCommentaryKeys.add(cKey);
+
+        // Only trigger live commentary for recent answers (within last 12s) so page reload doesn't flood
+        if (ans.answeredAt && (Date.now() - ans.answeredAt > 12000)) return;
+
+        const prevAns = qIdx > 0 ? room.answers?.[String(qIdx - 1)]?.[p.id] : null;
+        const slotPct = idx === 0 ? 10 : idx === 1 ? 38 : 66;
+
+        if (!ans.isCorrect && prevAns?.isCorrect) {
+          const lines = [
+            `আগেরটা তো দারুণ পেরেছিলে, এটা মিস হলো! 💔`,
+            `উহ্! স্ট্রিক ভেঙে গেল তো! পরেরটা হবে 💪💔`,
+            `ইশ! অল্পের জন্য ভুল হলো! মন খারাপ করো না 💔`
+          ];
+          const msg = lines[(qIdx + idx) % lines.length];
+          SoundFX.heartbreak();
+          spawnStickerCommentary('heartbreak', `${p.name} • হার্টব্রেক!`, msg, slotPct);
+        } else if (ans.isCorrect) {
+          if (prevAns && !prevAns.isCorrect) {
+            const msg = `দারুণ কামব্যাক ${p.name}! এবার ঠিক ধরেছো! 🎉💪`;
+            SoundFX.cheer();
+            spawnStickerCommentary('cheer', `${p.name} • কামব্যাক!`, msg, slotPct);
+          } else if (prevAns?.isCorrect) {
+            const streakLines = [
+              `সাবাশ ${p.name}! টানা সঠিক উত্তর! 🔥✨`,
+              `বাহ! দুর্দান্ত স্পিড ও নির্ভুলতা! 🌟👏`
+            ];
+            const msg = streakLines[(qIdx + idx) % streakLines.length];
+            SoundFX.cheer();
+            spawnStickerCommentary('cheer', `${p.name} • স্ট্রিক!`, msg, slotPct);
+          } else if (qIdx === 0) {
+            spawnStickerCommentary('cheer', `${p.name} • শাবাশ!`, `চমৎকার শুরু করেছো! ✨👏`, slotPct);
+          }
+        }
+      });
+    }
+
     function spawnFloatingReaction(text, senderName) {
+      if (text === '__STICKER_CHEER__') {
+        SoundFX.cheer();
+        spawnStickerCommentary('cheer', `${senderName} চিয়ার করছে!`, 'দারুণ খেলছো সবাই! এগিয়ে চলো ✨🔥');
+        return;
+      }
+      if (text === '__STICKER_HEARTBREAK__') {
+        SoundFX.heartbreak();
+        spawnStickerCommentary('heartbreak', `${senderName} বলছে ইশ!`, 'এটা একটু কঠিন ছিল, পরেরটা পারব! 💔💪');
+        return;
+      }
+
       const layer = document.getElementById('reaction-layer');
       const el = document.createElement('div');
-      el.style.left = `${12 + Math.random() * 72}%`;
-      el.style.bottom = '115px';
-      el.className = 'reaction-float absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border border-fuchsia-400/70 shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw]';
-      el.innerHTML = `<span class="text-xs text-fuchsia-300 shrink-0">${escapeHtml(senderName)}:</span> <span class="truncate">${escapeHtml(text)}</span>`;
+      el.style.left = `${12 + Math.random() * 68}%`;
+      el.style.bottom = '118px';
+
+      if (isPureEmojiReaction(text)) {
+        el.className = 'big-emoji-float absolute flex flex-col items-center gap-1 select-none';
+        el.innerHTML = `
+          <span class="text-5xl sm:text-6xl leading-none drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]">${escapeHtml(text)}</span>
+          <span class="reaction-sender-pill px-2.5 py-0.5 rounded-full bg-[#1C2030]/92 border border-fuchsia-400/50 text-[11px] font-bold text-fuchsia-300 shadow">${escapeHtml(senderName)}</span>`;
+      } else {
+        el.className = 'reaction-float reaction-bubble-card absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border border-fuchsia-400/70 shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw]';
+        el.innerHTML = `<span class="text-xs text-fuchsia-300 shrink-0">${escapeHtml(senderName)}:</span> <span class="truncate">${escapeHtml(text)}</span>`;
+      }
       layer.appendChild(el);
-      setTimeout(() => el.remove(), 3100);
+      setTimeout(() => el.remove(), 3300);
     }
 
     async function sendReaction(text) {
@@ -3733,8 +4433,86 @@
     }
 
     // =========================================================================
-    // 10. POST-QUIZ QUESTION ANALYSIS, OMR GRID SHEET & FILTERS
+    // 10. POST-QUIZ QUESTION ANALYSIS, COMPACT OMR GRID & HOVER/TAP PREVIEW
     // =========================================================================
+    function buildOmrPreviewHtml(room, qIdx, includeJumpBtn = false) {
+      const q = room.questions?.[qIdx];
+      if (!q) return '';
+      const players = getOrderedPlayers(room);
+      const qAnsMap = room.answers?.[String(qIdx)] || {};
+      const correctLetter = OPTION_LABELS[q.correctIndex] || 'ক';
+      const correctText = q.options?.[q.correctIndex] || '';
+
+      const playersHtml = players.map((p) => {
+        const a = qAnsMap[p.id];
+        if (!a) {
+          return `
+            <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px]">
+              <span class="truncate text-slate-200">${p.avatar} ${escapeHtml(p.name)}</span>
+              <span class="font-bold text-amber-300 shrink-0">ফাঁকা (০)</span>
+            </div>`;
+        }
+        const chosen = OPTION_LABELS[a.optionIndex] || '?';
+        const pts = formatScore(getAnswerPoints(a), true);
+        return `
+          <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg ${a.isCorrect ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-rose-500/10 border-rose-500/35'} border text-[11px]">
+            <span class="truncate text-slate-200">${p.avatar} ${escapeHtml(p.name)}</span>
+            <span class="font-bold ${a.isCorrect ? 'text-emerald-300' : 'text-rose-300'} shrink-0">${chosen} (${pts} • ${toBnNum(a.timeTaken)}s)</span>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-violet-300">প্রশ্ন #${toBnNum(qIdx + 1)}</span>
+          <span class="text-[11px] font-bold text-emerald-400">সঠিক: ${correctLetter})</span>
+        </div>
+        <div class="text-xs font-semibold text-white leading-snug line-clamp-2 math-render">${escapeHtml(q.question || 'চিত্র প্রশ্ন')}</div>
+        <div class="px-2.5 py-1.5 rounded-lg bg-[#102922] border border-emerald-500/40 text-[11px] text-emerald-200 math-render">
+          <strong>উত্তর (${correctLetter}):</strong> ${escapeHtml(correctText)}
+        </div>
+        <div class="space-y-1">${playersHtml}</div>
+        ${includeJumpBtn ? `
+          <div class="pt-1 flex justify-end">
+            <button type="button" data-open-detail-q="${qIdx}" class="omr-open-detail-btn btn-fx px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-bold">
+              📋 বিস্তারিত ব্যাখ্যা ও অপশন দেখো ↓
+            </button>
+          </div>` : ''}`;
+    }
+
+    function setDetailedAnalysisOpen(isOpen) {
+      state.detailedAnalysisOpen = Boolean(isOpen);
+      const sec = document.getElementById('analysis-detailed-section');
+      const lbl = document.getElementById('detailed-analysis-btn-label');
+      const chev = document.getElementById('detailed-analysis-chevron');
+      if (sec) sec.classList.toggle('hidden', !state.detailedAnalysisOpen);
+      if (lbl) {
+        lbl.textContent = state.detailedAnalysisOpen
+          ? 'বিস্তারিত ফর্ম লুকাও'
+          : 'বিস্তারিত প্রশ্ন ও উত্তরপত্র ফর্ম দেখো (ফিল্টার ও ব্যাখ্যাসহ)';
+      }
+      if (chev) chev.classList.toggle('rotate-180', state.detailedAnalysisOpen);
+    }
+
+    function selectOmrPreviewBox(qIdx) {
+      const room = state.roomData;
+      if (!room) return;
+      state.selectedOmrIdx = qIdx;
+
+      document.querySelectorAll('.omr-jump-btn').forEach((b) => {
+        const active = Number(b.dataset.jumpQ) === qIdx;
+        b.classList.toggle('ring-2', active);
+        b.classList.toggle('ring-violet-400', active);
+        b.classList.toggle('scale-105', active);
+      });
+
+      const tapCard = document.getElementById('omr-tap-preview');
+      if (tapCard) {
+        tapCard.innerHTML = buildOmrPreviewHtml(room, qIdx, true);
+        tapCard.classList.remove('hidden');
+        renderMathAll(tapCard);
+      }
+    }
+
     function openAnalysisModal() {
       const room = state.roomData;
       if (!room) return;
@@ -3742,6 +4520,13 @@
       state.analysisFilter = 'all';
       state.analysisPlayerId = 'all';
       state.analysisPlayerStatus = 'any';
+      state.selectedOmrIdx = null;
+      setDetailedAnalysisOpen(false);
+
+      const tapCard = document.getElementById('omr-tap-preview');
+      if (tapCard) tapCard.classList.add('hidden');
+      const tooltip = document.getElementById('omr-hover-tooltip');
+      if (tooltip) tooltip.classList.add('hidden');
 
       const players = getOrderedPlayers(room);
       const pSelect = document.getElementById('analysis-player-select');
@@ -3785,42 +4570,25 @@
         return { q, qIdx, qAnsMap, myAns, wrongCount, nonCorrectCount, correctCount };
       });
 
-      // 1. OMR Grid
+      // 1. Clean Compact Number-Only OMR Grid (No cluttered text inside boxes!)
       const omrGrid = document.getElementById('analysis-omr-grid');
       omrGrid.innerHTML = analyzed.map((item) => {
-        const { q, qIdx, qAnsMap, myAns, nonCorrectCount } = item;
-        let boxBorder = 'border-amber-500/60 bg-amber-500/10 text-amber-200';
-        let myStatusIcon = '০';
+        const { qIdx, myAns } = item;
+        let boxBorder = 'border-amber-500/60 bg-amber-500/15 text-amber-300 hover:border-amber-400';
         if (myAns) {
-          if (myAns.isCorrect) {
-            boxBorder = 'border-emerald-500/70 bg-[#102922] text-emerald-200';
-            myStatusIcon = '+১';
-          } else {
-            boxBorder = 'border-rose-500/70 bg-[#2D161D] text-rose-200';
-            myStatusIcon = '-০.২৫';
-          }
+          boxBorder = myAns.isCorrect
+            ? 'border-emerald-500/70 bg-[#102922] text-emerald-300 hover:border-emerald-400'
+            : 'border-rose-500/70 bg-[#2D161D] text-rose-300 hover:border-rose-400';
         }
-
-        const playerDots = players.map((p) => {
-          const a = qAnsMap[p.id];
-          const dotColor = !a ? 'bg-amber-400' : a.isCorrect ? 'bg-emerald-400' : 'bg-rose-500';
-          return `<span title="${escapeHtml(p.name)}: ${!a ? 'উত্তর দেয়নি (০)' : a.isCorrect ? 'সঠিক (+১)' : 'ভুল (-০.২৫)'}" class="w-2 h-2 rounded-full ${dotColor}"></span>`;
-        }).join('');
-
-        const shortTitle = (q.question || 'চিত্র প্রশ্ন').replace(/\s+/g, ' ').slice(0, 18) + ((q.question || '').length > 18 ? '…' : '');
-        const isHardest = nonCorrectCount >= Math.max(2, totalPlayers);
+        const isSelected = state.selectedOmrIdx === qIdx;
 
         return `
-          <button type="button" data-jump-q="${qIdx}" class="omr-jump-btn btn-fx p-2 rounded-xl border ${boxBorder} text-left flex flex-col justify-between gap-1">
-            <div class="flex items-center justify-between w-full">
-              <span class="text-xs font-extrabold">#${toBnNum(qIdx + 1)}</span>
-              <span class="text-[10px] font-bold">${myStatusIcon}</span>
-            </div>
-            <div class="text-[10px] opacity-80 truncate w-full">${escapeHtml(shortTitle)}</div>
-            <div class="flex items-center justify-between w-full pt-0.5">
-              <div class="flex items-center gap-1">${playerDots}</div>
-              ${isHardest ? '<span class="text-[9px] font-bold text-orange-300">🔥</span>' : ''}
-            </div>
+          <button
+            type="button"
+            data-jump-q="${qIdx}"
+            class="omr-jump-btn btn-fx h-10 sm:h-11 rounded-xl border ${boxBorder} ${isSelected ? 'ring-2 ring-violet-400 scale-105' : ''} flex items-center justify-center font-extrabold text-sm tabular-nums"
+          >
+            ${toBnNum(qIdx + 1)}
           </button>`;
       }).join('');
 
@@ -4078,18 +4846,61 @@
         if (fxBtn) spawnButtonRipple(e, fxBtn);
       });
 
-      // Theme Toggle Buttons (Dark Mode / White Mode)
-      document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
-        btn.addEventListener('click', toggleTheme);
+      // Multi-Color Theme & Palette Modal Listeners
+      document.querySelectorAll('.open-palette-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          openPaletteModal();
+        });
+      });
+      document.getElementById('close-palette-modal').addEventListener('click', () => {
+        document.getElementById('palette-modal').classList.add('hidden');
       });
 
-      // Navigation
+      const previewCustomPaletteInputs = () => {
+        const bg = document.getElementById('custom-bg-color-input').value;
+        const accent = document.getElementById('custom-accent-color-input').value;
+        const name = document.getElementById('custom-palette-name-input').value.trim() || 'কাস্টম প্রিভিউ';
+        applyThemeConfig(buildPaletteTheme('custom_preview', name, bg, accent), false);
+      };
+      document.getElementById('custom-bg-color-input').addEventListener('input', previewCustomPaletteInputs);
+      document.getElementById('custom-accent-color-input').addEventListener('input', previewCustomPaletteInputs);
+
+      document.getElementById('save-custom-palette-btn').addEventListener('click', () => {
+        const bg = document.getElementById('custom-bg-color-input').value;
+        const accent = document.getElementById('custom-accent-color-input').value;
+        const rawName = document.getElementById('custom-palette-name-input').value.trim();
+        const label = rawName || `কালার ${toBnNum(state.savedPalettes.length + 1)}`;
+        const newPal = {
+          id: generateId('pal'),
+          label,
+          bg,
+          accent
+        };
+        state.savedPalettes.unshift(newPal);
+        if (state.savedPalettes.length > 12) state.savedPalettes.pop();
+        document.getElementById('custom-palette-name-input').value = '';
+        SoundFX.click();
+        applyThemeConfig(buildPaletteTheme(newPal.id, newPal.label, newPal.bg, newPal.accent), true);
+        persistSavedPalettes(true);
+        showToast(`"${label}" কালারটি সেভ ও চালু করা হয়েছে!`, 'success');
+      });
+
+      // Navigation & PC Sidebar Minimize / Restore
       document.querySelectorAll('.nav-item').forEach((btn) => {
         btn.addEventListener('click', () => { SoundFX.click(); showView(btn.dataset.nav); });
       });
       document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
       document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
       document.getElementById('sidebar-overlay').addEventListener('click', closeMobileSidebar);
+      document.getElementById('desktop-collapse-sidebar-btn').addEventListener('click', () => {
+        SoundFX.click();
+        setSidebarCollapsed(true);
+      });
+      document.getElementById('desktop-expand-sidebar-btn').addEventListener('click', () => {
+        SoundFX.click();
+        setSidebarCollapsed(false);
+      });
 
       // Profile Modal Triggers
       document.getElementById('open-profile-switcher-btn').addEventListener('click', openProfileModal);
@@ -4392,6 +5203,21 @@
         sendReaction(inp.value);
         inp.value = '';
       });
+      document.getElementById('battle-live-chat-save-send').addEventListener('click', () => {
+        const inp = document.getElementById('battle-live-chat-input');
+        const val = inp.value.trim();
+        if (!val) {
+          showToast('সেভ করার জন্য আগে একটি মেসেজ লিখুন!', 'error');
+          return;
+        }
+        if (!state.customChats.includes(val)) {
+          state.customChats.unshift(val);
+          saveCustomChatsToStorage(true);
+        }
+        sendReaction(val);
+        inp.value = '';
+        showToast('মেসেজটি পাঠানো ও স্থায়ীভাবে সেভ করা হয়েছে!', 'success');
+      });
       document.getElementById('battle-live-chat-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') document.getElementById('battle-live-chat-send').click();
       });
@@ -4412,6 +5238,7 @@
         state.lastVictoryKey = '';
         state.lastOptionsRenderKey = '';
         state.lastQuestionAnimKey = '';
+        state.triggeredCommentaryKeys = new Set();
         state.localQuestionStartMap = {};
         await updateRoomFields({
           status: 'playing',
@@ -4434,7 +5261,41 @@
       });
 
       document.getElementById('close-analysis-modal').addEventListener('click', () => {
+        document.getElementById('omr-hover-tooltip').classList.add('hidden');
         document.getElementById('analysis-modal').classList.add('hidden');
+      });
+
+      document.getElementById('toggle-detailed-analysis-btn').addEventListener('click', () => {
+        SoundFX.click();
+        setDetailedAnalysisOpen(!state.detailedAnalysisOpen);
+      });
+
+      // PC Hover Tooltip on Compact Numbered OMR Grid
+      const omrGridEl = document.getElementById('analysis-omr-grid');
+      const hoverTooltip = document.getElementById('omr-hover-tooltip');
+      const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      omrGridEl.addEventListener('mouseover', (e) => {
+        if (!canHover) return;
+        const btn = e.target.closest('.omr-jump-btn');
+        if (!btn || !state.roomData) return;
+        const qIdx = Number(btn.dataset.jumpQ);
+        hoverTooltip.innerHTML = buildOmrPreviewHtml(state.roomData, qIdx, false);
+        hoverTooltip.classList.remove('hidden');
+        renderMathAll(hoverTooltip);
+
+        const rect = btn.getBoundingClientRect();
+        const tipW = hoverTooltip.offsetWidth || 300;
+        const tipH = hoverTooltip.offsetHeight || 200;
+        const left = Math.min(window.innerWidth - tipW - 12, Math.max(12, rect.left + rect.width / 2 - tipW / 2));
+        const showAbove = rect.bottom + tipH + 16 > window.innerHeight;
+        const top = showAbove ? Math.max(12, rect.top - tipH - 10) : rect.bottom + 10;
+        hoverTooltip.style.left = `${left}px`;
+        hoverTooltip.style.top = `${top}px`;
+      });
+
+      omrGridEl.addEventListener('mouseleave', () => {
+        hoverTooltip.classList.add('hidden');
       });
 
       document.getElementById('analysis-filter-pills').addEventListener('click', (e) => {
@@ -4644,20 +5505,67 @@
           return;
         }
 
+        const presetThemeBtn = e.target.closest('[data-preset-theme]');
+        if (presetThemeBtn) {
+          SoundFX.click();
+          applyTheme(presetThemeBtn.dataset.presetTheme);
+          return;
+        }
+
+        const swatchBtn = e.target.closest('.swatch-pick-btn');
+        if (swatchBtn) {
+          const sw = PALETTE_SWATCHES[Number(swatchBtn.dataset.swatchIdx)];
+          if (sw) {
+            SoundFX.click();
+            document.getElementById('custom-bg-color-input').value = sw.bg;
+            document.getElementById('custom-accent-color-input').value = sw.accent;
+            document.getElementById('custom-palette-name-input').value = sw.label;
+            applyThemeConfig(buildPaletteTheme('custom_preview', sw.label, sw.bg, sw.accent), false);
+          }
+          return;
+        }
+
+        const pickPalBtn = e.target.closest('.pick-saved-palette-btn');
+        if (pickPalBtn) {
+          SoundFX.click();
+          applyTheme(pickPalBtn.dataset.pickPalette);
+          renderPaletteModalContent();
+          return;
+        }
+
+        const delPalBtn = e.target.closest('.del-saved-palette-btn');
+        if (delPalBtn) {
+          const pid = delPalBtn.dataset.delPalette;
+          state.savedPalettes = state.savedPalettes.filter((p) => p.id !== pid);
+          if (state.activeThemeId === pid) applyTheme('dark');
+          SoundFX.click();
+          persistSavedPalettes(true);
+          return;
+        }
+
         const omrBtn = e.target.closest('.omr-jump-btn');
         if (omrBtn) {
-          const qIdx = omrBtn.dataset.jumpQ;
+          SoundFX.click();
+          selectOmrPreviewBox(Number(omrBtn.dataset.jumpQ));
+          return;
+        }
+
+        const openDetailBtn = e.target.closest('.omr-open-detail-btn');
+        if (openDetailBtn) {
+          const qIdx = openDetailBtn.dataset.openDetailQ;
+          SoundFX.click();
+          setDetailedAnalysisOpen(true);
           const card = document.getElementById(`analysis-card-${qIdx}`);
           if (card) {
-            SoundFX.click();
-            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
           }
         }
       });
     }
 
     // Boot Application
-    applyTheme(document.documentElement.classList.contains('light-mode') ? 'light' : 'dark');
+    applyTheme(state.activeThemeId || 'dark');
+    setSidebarCollapsed(state.sidebarCollapsed);
     renderDraftQuestions();
     renderCustomChatsUI();
     initEventListeners();
