@@ -655,6 +655,33 @@
       }
     }
 
+    html.hide-kbd-hints .kbd-cap,
+    html.hide-kbd-hints .kbd-hint-only-desktop {
+      display: none !important;
+    }
+    html.hide-kbd-hints [data-kbd]::after {
+      display: none !important;
+      content: none !important;
+    }
+
+    .layout-preset-card {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .layout-preset-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Putty Minimal Aesthetic SVG Avatars */
+    .putty-av-svg {
+      display: inline-block;
+      vertical-align: middle;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.28));
+      flex-shrink: 0;
+    }
+    html.light-mode .putty-av-svg {
+      filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.16));
+    }
+
     @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
       [data-kbd] {
         position: relative;
@@ -756,39 +783,106 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-  <!-- Truly Fixed Viewport Action & Live Vertical Player Rail (Zero movement on scroll; swappable Right <-> Left) -->
+  <!-- Truly Fixed Viewport Action, Side Cockpit & Live Vertical Rail (Zero movement on scroll; swappable Right <-> Left) -->
   <div id="battle-edge-rail" class="hidden fixed bottom-4 right-2.5 z-30 flex flex-col items-end gap-2">
-    <!-- Real-Time Vertical 3-Player Marks & Status Strip (Visible when chat dock is hidden) -->
-    <div id="edge-players-strip" class="hidden sm:flex flex-col gap-1.5 w-[138px] sm:w-[158px]"></div>
+    <!-- Top Side HUD Box: Circular Green Timer Dial + Compact Migrated Header Controls -->
+    <div id="edge-hud-box" class="hidden w-full rounded-2xl bg-[#151823]/95 border border-[#252A3B] p-2.5 shadow-xl backdrop-blur-md space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Floating Circular Green Countdown Dial -->
+        <div id="edge-circular-timer" class="hidden relative w-12 h-12 shrink-0 flex items-center justify-center" title="প্রশ্নের বাকি সময়">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="3.5" />
+            <circle id="edge-circular-ring" cx="24" cy="24" r="20" fill="none" stroke="#10B981" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="0" />
+          </svg>
+          <span id="edge-circular-sec" class="absolute text-[11px] font-extrabold text-emerald-400 tabular-nums leading-none">৪৫s</span>
+        </div>
 
-    <!-- Bold Larger Next Button with Smooth 60fps Circular Progress Ring (Host, Revealed Phase) -->
-    <button id="edge-next-btn" type="button" data-kbd="→ / D" data-kbd-pos="left" class="hidden relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-[0_8px_26px_-4px_rgba(16,185,129,0.6)] flex items-center justify-center btn-fx" title="পরবর্তী প্রশ্নে যাও">
-      <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 48 48">
-        <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.4" />
-        <circle id="edge-next-ring" cx="24" cy="24" r="21" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="131.95" stroke-dashoffset="131.95" />
-      </svg>
-      <svg class="relative z-10 w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      <span id="edge-next-sec" class="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 rounded-full bg-[#0D0F17] border border-emerald-400 text-[10px] font-extrabold text-emerald-300 leading-none tabular-nums shadow">০s</span>
-    </button>
+        <!-- Compact Status & Progress inside Side HUD -->
+        <div id="edge-side-status" class="min-w-0 flex-1 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span id="side-q-counter" class="px-2 py-0.5 rounded-full bg-[#0D0F17] border border-[#252A3B] text-[10px] font-extrabold text-slate-200 tabular-nums">১/৫</span>
+            <span id="side-answered-progress" class="text-[10px] font-semibold text-slate-400 truncate">০/৩ উত্তর</span>
+          </div>
+          <button id="side-commentary-btn" type="button" class="toggle-commentary-pref-btn btn-fx w-full inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold transition">
+            <span>কমেন্টারি: বন্ধ</span>
+          </button>
+        </div>
+      </div>
 
-    <!-- Guest-only Countdown Ring Pill (Revealed Phase) -->
-    <div id="edge-guest-countdown" class="hidden relative w-11 h-11 rounded-2xl bg-[#151823]/95 border border-emerald-500/45 text-emerald-300 flex items-center justify-center shadow-lg backdrop-blur-md" title="পরবর্তী প্রশ্নের সময়">
-      <span id="edge-guest-sec" class="text-xs font-extrabold tabular-nums">০s</span>
+      <!-- Migrated Compact Header Control Icons -->
+      <div id="edge-side-controls" class="hidden grid grid-cols-6 gap-1 pt-1.5 border-t border-[#252A3B]/80">
+        <button id="side-exit-btn" type="button" data-kbd="ব্যাটেল ছাড়ুন" class="btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-slate-400 hover:text-rose-300 flex items-center justify-center" title="ব্যাটেল ছাড়ুন">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <button id="side-layout-btn-top" type="button" data-kbd="লেআউট" class="open-layout-studio-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="লেআউট স্টুডিও ও কাস্টমাইজ">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        </button>
+        <button type="button" data-kbd="K" class="open-palette-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        </button>
+        <button type="button" data-kbd="G" class="open-game-toggles-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-teal-500/20 border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+        </button>
+        <button id="side-sound-btn" type="button" data-kbd="S" class="btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
+        </button>
+        <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-4)" class="game-pref-toggle-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট লেখা (1 2 3 4) চালু/বন্ধ">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M7 16h10"/></svg>
+        </button>
+      </div>
     </div>
 
-    <!-- Compact Corner Control Cluster: Swap Side (Left <-> Right), Pause/Play, Restore Chat -->
-    <div id="edge-controls-row" class="flex items-center gap-1.5">
-      <button id="edge-swap-side-btn" type="button" data-kbd="⇄" data-kbd-pos="left" class="w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+    <!-- Large Upper-Side Overall Explanation Spotlight Card (Fills empty upper corner seamlessly!) -->
+    <div id="side-explanation-card" class="hidden flex-1 min-h-0 w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl backdrop-blur-md flex flex-col overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-emerald-500/25 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">✦</span>
+          <span class="text-xs font-extrabold text-emerald-300 truncate">সামগ্রিক ব্যাখ্যা</span>
+          <kbd class="kbd-cap">A</kbd>
+        </div>
+        <button id="side-exp-to-bottom-btn" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/35 shrink-0 transition" title="ব্যাখ্যা অপশনের নিচে নিয়ে যাও">নিচে ↓</button>
+      </div>
+      <div id="side-explanation-body" class="math-render p-3.5 text-xs sm:text-[13px] text-emerald-100/90 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px]"></div>
+    </div>
+
+    <!-- Real-Time Vertical 3-Player Marks & Status Strip (Visible when chat dock is hidden) -->
+    <div id="edge-players-strip" class="hidden sm:flex flex-col gap-1.5 w-full"></div>
+
+    <!-- Edge Action Bar: Next Ring / Guest Timer + Corner Utility Row -->
+    <div id="edge-actions-footer" class="flex items-center justify-end gap-2 w-full">
+      <!-- Compact Corner Control Cluster: Swap Side (Left <-> Right), Layout Studio, Pause/Play, Restore Chat -->
+      <div id="edge-controls-row" class="flex items-center gap-1.5 flex-wrap justify-end">
+        <button id="edge-layout-btn" type="button" data-kbd="লেআউট" data-kbd-pos="left" class="open-layout-studio-btn w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="লেআউট স্টুডিও ও কাস্টমাইজেশন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        </button>
+
+        <button id="edge-swap-side-btn" type="button" data-kbd="⇄" data-kbd-pos="left" class="w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+        </button>
+
+        <button id="edge-pause-btn" type="button" data-kbd="Space" data-kbd-pos="left" class="hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="অটো-নেক্সট থামাও / চালু করো">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+
+        <button id="edge-restore-btn" type="button" data-kbd="H" data-kbd-pos="left" class="w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/50 text-fuchsia-400 flex items-center justify-center shadow-[0_8px_22px_-6px_rgba(139,92,246,0.45)] backdrop-blur-md btn-fx" title="চ্যাট ও ইমোজি প্যানেল খোলো">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </div>
+
+      <!-- Bold Larger Next Button with Smooth 60fps Circular Progress Ring (Host, Revealed Phase) -->
+      <button id="edge-next-btn" type="button" data-kbd="→ / D" data-kbd-pos="left" class="hidden relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-[0_8px_26px_-4px_rgba(16,185,129,0.6)] flex items-center justify-center shrink-0 btn-fx" title="পরবর্তী প্রশ্নে যাও">
+        <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.4" />
+          <circle id="edge-next-ring" cx="24" cy="24" r="21" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="131.95" stroke-dashoffset="131.95" />
+        </svg>
+        <svg class="relative z-10 w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <span id="edge-next-sec" class="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 rounded-full bg-[#0D0F17] border border-emerald-400 text-[10px] font-extrabold text-emerald-300 leading-none tabular-nums shadow">০s</span>
       </button>
 
-      <button id="edge-pause-btn" type="button" data-kbd="Space" data-kbd-pos="left" class="hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="অটো-নেক্সট থামাও / চালু করো">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-      </button>
-
-      <button id="edge-restore-btn" type="button" data-kbd="H" data-kbd-pos="left" class="w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/50 text-fuchsia-400 flex items-center justify-center shadow-[0_8px_22px_-6px_rgba(139,92,246,0.45)] backdrop-blur-md btn-fx" title="চ্যাট ও ইমোজি প্যানেল খোলো">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      </button>
+      <!-- Guest-only Countdown Ring Pill (Revealed Phase) -->
+      <div id="edge-guest-countdown" class="hidden relative w-11 h-11 rounded-2xl bg-[#151823]/95 border border-emerald-500/45 text-emerald-300 flex items-center justify-center shadow-lg backdrop-blur-md shrink-0" title="পরবর্তী প্রশ্নের সময়">
+        <span id="edge-guest-sec" class="text-xs font-extrabold tabular-nums">০s</span>
+      </div>
     </div>
   </div>
 
@@ -808,7 +902,7 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
       </button>
       <button id="mobile-profile-btn" class="btn-fx flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#1C2030] border border-violet-500/40">
-        <span id="mobile-avatar-preview" class="text-lg">🧑‍🎓</span>
+        <span id="mobile-avatar-preview" class="inline-flex items-center justify-center w-6 h-6 text-lg leading-none">🧑‍🎓</span>
         <span id="mobile-name-preview" class="text-xs font-semibold text-slate-200 max-w-[95px] truncate">প্রোফাইল বাছো</span>
       </button>
     </div>
@@ -1004,7 +1098,7 @@
       <section id="view-home" class="view-section view-enter flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
 
         <!-- Active Profile & Custom Chat Quick Strip -->
-        <div class="mb-6 rounded-2xl glass-card border border-violet-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="banner-profile-card" class="mb-6 rounded-2xl glass-card border border-violet-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div id="banner-profile-avatar" class="w-12 h-12 rounded-2xl bg-violet-500/20 border border-violet-400/50 flex items-center justify-center text-2xl shrink-0 shadow-inner">🧑‍🎓</div>
             <div>
@@ -1598,6 +1692,10 @@
                 ১/৫
               </div>
 
+              <button id="battle-layout-studio-btn" type="button" data-kbd="লেআউট" data-kbd-pos="bottom" class="open-layout-studio-btn hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-emerald-300 hover:text-white items-center justify-center" title="পিসি লেআউট স্টুডিও ও প্রিসেট">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+              </button>
+
               <button id="battle-layout-swap-btn" type="button" data-kbd="L" data-kbd-pos="bottom" class="hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="প্রশ্ন ও চ্যাট প্যানেলের পাশ অদলবদল করো (বাম ↔ ডান)">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
               </button>
@@ -1681,6 +1779,10 @@
             <div class="flex items-center justify-between gap-2 pb-1 border-b border-[#252A3B]/60">
               <span class="text-[10px] font-bold text-slate-400 tracking-wide">লাইভ চ্যাট ও স্কোর</span>
               <div class="flex items-center gap-1.5">
+                <button id="battle-dock-layout-btn" type="button" class="open-layout-studio-btn hidden lg:inline-flex btn-fx items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-emerald-300 hover:text-white" title="পিসি লেআউট ডিজাইন পরিবর্তন করো">
+                  <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                  <span>লেআউট</span>
+                </button>
                 <button id="battle-dock-sections-btn" type="button" data-kbd="G" class="open-game-toggles-btn btn-fx inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-teal-300 hover:text-white" title="ইমোজি / নাম / টাইমার / চ্যাট আলাদাভাবে লুকাও [G]">
                   <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
                   <span>সেকশন</span>
@@ -1897,46 +1999,134 @@
   <!-- ========================================================= -->
   <!-- MODAL 1: 3-PLAYER PROFILE CREATOR & SWITCHER              -->
   <!-- ========================================================= -->
+  <!-- MODAL 1: PROFILE SWITCHER & PUTTY CUSTOMIZER              -->
+  <!-- ========================================================= -->
   <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="modal-pop-in w-full max-w-lg max-h-[90vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
+    <div class="modal-pop-in w-full max-w-xl max-h-[92vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-lg font-bold text-white">প্লেয়ার প্রোফাইল সেভ ও নির্বাচন</h3>
-          <p class="text-xs text-slate-400">৩ জন বন্ধু নিজের আলাদা আলাদা নামে প্রোফাইল সেভ করে খেলতে পারবে</p>
+          <h3 class="text-lg font-bold text-white">প্লেয়ার প্রোফাইল ও কাস্টমাইজ</h3>
+          <p class="text-xs text-slate-400">নিজের নাম, পুটি মিনিমাল অ্যাভাটার এবং নিজস্ব থিম কালার বেছে নাও</p>
         </div>
         <button id="close-profile-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-5">
+      <div class="p-5 overflow-y-auto space-y-4">
         <div>
-          <div class="text-xs font-bold text-amber-300 mb-2">সেভ করা প্রোফাইল থেকে নিজের নাম বেছে নাও:</div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-amber-300">সেভ করা প্রোফাইল (চালু বা এডিট করো):</span>
+            <button id="start-new-profile-form-btn" type="button" class="text-[11px] font-bold text-emerald-400 hover:text-emerald-300">+ নতুন প্রোফাইল</button>
+          </div>
           <div id="modal-saved-profiles-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
 
         <div class="relative flex items-center">
           <div class="flex-grow border-t border-[#252A3B]"></div>
-          <span class="px-3 text-xs font-semibold text-slate-400">অথবা নতুন প্রোফাইল সেভ করো</span>
+          <span id="profile-editor-mode-badge" class="px-3 text-xs font-semibold text-violet-300">নতুন প্রোফাইল তৈরি বা সাজাও</span>
           <div class="flex-grow border-t border-[#252A3B]"></div>
         </div>
 
-        <div class="space-y-3 bg-[#0D0F17] border border-[#252A3B] rounded-xl p-4">
+        <div class="space-y-3.5 bg-[#0D0F17] border border-[#252A3B] rounded-xl p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="profile-live-preview-badge" class="w-11 h-11 rounded-2xl bg-[#151823] border-2 border-violet-500 flex items-center justify-center shrink-0"></div>
+              <div class="min-w-0">
+                <div id="profile-editor-heading" class="text-xs font-bold text-white">নতুন প্রোফাইল তৈরি করো</div>
+                <div class="text-[10px] text-slate-400">তোমার অ্যাভাটার ও থিম কালার লাইভ প্রিভিউ</div>
+              </div>
+            </div>
+            <button id="cancel-edit-profile-btn" type="button" class="hidden text-[11px] font-bold text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg bg-rose-500/10">✕ এডিট বাতিল</button>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">প্লেয়ারের নাম *</label>
-              <input id="new-profile-name" type="text" maxlength="22" placeholder="যেমন: রিয়াদুল / নন্দিনী" class="w-full px-3.5 py-2.5 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+              <input id="new-profile-name" type="text" maxlength="22" placeholder="যেমন: রিয়াদুল / নন্দিনী" class="w-full px-3.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">পরিচিতি / ব্যাচ (ঐচ্ছিক)</label>
-              <input id="new-profile-tag" type="text" maxlength="18" placeholder="যেমন: HSC 26 / টিম ১" class="w-full px-3.5 py-2.5 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+              <input id="new-profile-tag" type="text" maxlength="18" placeholder="যেমন: HSC 26 / টিম ১" class="w-full px-3.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1.5">অ্যাভাটার / প্রোফাইল ইমোজি বেছে নাও</label>
-            <div id="avatar-grid" class="grid grid-cols-6 gap-2 mb-2"></div>
-            <div class="flex items-center gap-2">
-              <input id="custom-profile-emoji-input" type="text" maxlength="8" placeholder="নিজের ইমোজি বসাও (যেমন: 🦋 / 🚀)" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-violet-500 outline-none text-xs text-white" />
-              <button id="apply-custom-profile-emoji-btn" type="button" class="btn-fx px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shrink-0">✓ বসাও</button>
+          <!-- Putty Minimal Avatars + Custom Add -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label class="text-xs font-semibold text-slate-300">অ্যাভাটার (পুটি মিনিমাল এস্থেটিক)</label>
+              <button id="toggle-putty-maker-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-[11px] font-bold text-violet-300">
+                ✨ নতুন পুটি অ্যাভাটার বানাও
+              </button>
+            </div>
+            <div id="avatar-grid" class="grid grid-cols-6 sm:grid-cols-8 gap-1.5"></div>
+
+            <!-- Putty Minimal Custom Emoji Creator Drawer -->
+            <div id="putty-maker-panel" class="hidden rounded-xl bg-[#151823] border border-violet-500/35 p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div id="putty-maker-preview" class="w-11 h-11 rounded-2xl bg-[#0D0F17] border border-[#252A3B] flex items-center justify-center shrink-0"></div>
+                  <div>
+                    <div class="text-xs font-bold text-violet-200">কাস্টম পুটি মিনিমাল মেকার</div>
+                    <div class="text-[10px] text-slate-400">শেপ, অভিব্যক্তি ও সফট ম্যাট কালার বেছে প্রোফাইলে যোগ করো</div>
+                  </div>
+                </div>
+                <button id="add-custom-putty-btn" type="button" class="btn-fx px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shrink-0">+ যোগ করো</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+                <div>
+                  <label class="block text-slate-400 mb-1">পুটি শেপ</label>
+                  <select id="putty-shape-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-white outline-none">
+                    <option value="pebble">মসৃণ পেবল</option>
+                    <option value="cat">মিনিমাল বিড়াল</option>
+                    <option value="bear">প্যাস্টেল বেয়ার</option>
+                    <option value="cloud">পুটি মেঘলা</option>
+                    <option value="star">সফট তারা</option>
+                    <option value="bloom">ক্লে ব্লুম</option>
+                    <option value="moon">চাঁদনী ডিস্ক</option>
+                    <option value="ghost">সফট গোস্ট</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">মিনিমাল অভিব্যক্তি</label>
+                  <select id="putty-face-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-white outline-none">
+                    <option value="calm">শান্ত হাসি</option>
+                    <option value="blush">লাজুক মিষ্টি</option>
+                    <option value="wink">চোখ টিপ (Wink)</option>
+                    <option value="spark">ঝিলিক তারা</option>
+                    <option value="heart">ছোট হার্ট</option>
+                    <option value="sleep">নরম ঘুম</option>
+                    <option value="none">একেবারে সিম্পল</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">সফট পুটি কালার</label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="putty-tint-input" type="color" value="#C4B5FD" class="w-9 h-8 rounded-lg bg-transparent border border-[#252A3B] cursor-pointer shrink-0" />
+                    <button id="putty-match-profile-color-btn" type="button" class="flex-1 py-1.5 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-slate-300 hover:text-white truncate">প্রোফাইল কালার</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-[#252A3B] flex items-center gap-2">
+                <input id="custom-profile-emoji-input" type="text" maxlength="8" placeholder="অথবা যেকোনো টেক্সট/ইমোজি যোগ করো (যেমন: 🦋)" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-violet-500 outline-none text-xs text-white" />
+                <button id="apply-custom-profile-emoji-btn" type="button" class="btn-fx px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-bold shrink-0">+ তালিকা ও বসাও</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Personal Profile Theme Color Picker -->
+          <div class="space-y-1.5 pt-2 border-t border-[#252A3B]/80">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label class="text-xs font-semibold text-slate-300">নিজস্ব প্রোফাইল থিম কালার (সবার স্ক্রিনে তোমার পরিচয়)</label>
+              <label class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-violet-300 cursor-pointer">
+                <input id="apply-profile-color-app-checkbox" type="checkbox" class="rounded accent-violet-500" />
+                <span>অ্যাপের মূল থিমেও লাগাও</span>
+              </label>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div id="profile-color-swatches" class="flex items-center gap-1.5 flex-wrap"></div>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#151823] border border-[#252A3B] text-[11px] text-slate-300 cursor-pointer">
+                <span>কাস্টম</span>
+                <input id="profile-custom-color-input" type="color" value="#8B5CF6" class="w-5 h-5 rounded bg-transparent border-0 cursor-pointer" />
+              </label>
             </div>
           </div>
 
@@ -2408,9 +2598,20 @@
             <button type="button" data-pref-key="showMobileNotices" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
           </div>
 
+          <div class="hidden lg:flex items-center justify-between gap-3 py-1.5 border-t border-[#252A3B]/70">
+            <div>
+              <div class="text-xs font-bold text-white">অপশন ও বাটনে কীবোর্ড শর্টকাট (`1 2 3 4`) দেখাও</div>
+              <div class="text-[10px] text-slate-400">বন্ধ করলে ডেস্কটপ স্ক্রিনে 1 2 3 4 ও শর্টকাট ব্যাজ লুকানো থাকবে</div>
+            </div>
+            <button type="button" data-pref-key="showShortcutHints" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+          </div>
+
           <!-- Edge Rail Corner Position When Dock Hidden -->
           <div class="pt-2 border-t border-[#252A3B]/70 space-y-1.5">
-            <div class="text-xs font-bold text-white">কোণায় ফিক্সড লাইভ বার ও প্লেয়ার কার্ডের পাশ</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-white">কোণায় ফিক্সড লাইভ বার ও প্লেয়ার কার্ডের পাশ</div>
+              <button type="button" class="open-layout-studio-btn hidden lg:inline-flex text-[11px] font-bold text-emerald-400 hover:text-emerald-300 underline">সব লেআউট স্টুডিও →</button>
+            </div>
             <div class="grid grid-cols-2 gap-1.5">
               <button type="button" data-autonext-pos="bottom-right" class="autonext-pos-btn btn-fx py-1.5 px-2 rounded-lg text-[11px] font-bold bg-violet-600 text-white">ডান কোণায়</button>
               <button type="button" data-autonext-pos="bottom-left" class="autonext-pos-btn btn-fx py-1.5 px-2 rounded-lg text-[11px] font-bold bg-[#151823] border border-[#252A3B] text-slate-300">বাম কোণায়</button>
@@ -2513,6 +2714,15 @@
       </div>
 
       <div class="p-5 space-y-3 overflow-y-auto text-xs">
+        <!-- Enable/Disable Shortcut Labels Visibility Toggle -->
+        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-violet-500/10 border border-violet-500/35">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white">অপশন ও বাটনে কীবোর্ড শর্টকাট লেখা (`1 2 3 4`) দেখাও</div>
+            <div class="text-[11px] text-slate-400">বন্ধ করলে অপশন ক/খ/গ/ঘ ও বাটনে 1 2 3 4, A, Q W E লেখা দেখাবে না</div>
+          </div>
+          <button type="button" data-pref-key="showShortcutHints" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+        </div>
+
         <div class="rounded-xl bg-[#0D0F17]/80 border border-[#252A3B] p-3 space-y-2">
           <div class="text-[11px] font-bold text-emerald-400">ব্যাটেল ও উত্তর নিয়ন্ত্রণ</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -2599,6 +2809,95 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- MODAL 9: PC LAYOUT STUDIO & SPACE CUSTOMIZER              -->
+  <!-- ========================================================= -->
+  <div id="layout-studio-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop-in w-full max-w-2xl max-h-[90vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            <span>পিসি লেআউট স্টুডিও ও স্পেস ম্যানেজমেন্ট</span>
+          </h3>
+          <p class="text-xs text-slate-400">ফাঁকা জায়গা ছাড়াই আপনার পছন্দমতো লেআউট ও কন্ট্রোলের অবস্থান বাছুন</p>
+        </div>
+        <button id="close-layout-studio-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- Preset Wireframe Grid -->
+        <div>
+          <div class="text-xs font-bold text-emerald-300 mb-2">১-ক্লিক স্মার্ট লেআউট প্রিসেটসমূহ</div>
+          <div id="layout-presets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Granular Layout Customizer Controls -->
+        <div class="rounded-xl bg-[#0D0F17]/80 border border-[#252A3B] p-3.5 space-y-3">
+          <div class="text-xs font-bold text-violet-300">নিজের মতো প্রতিটি অংশ কাস্টমাইজ করো</div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="space-y-1.5">
+              <div class="font-bold text-slate-200">ওপরের হেডার ও সব অপশন</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-layout-opt="topHudMode" data-layout-val="full" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">ওপরে বার</button>
+                <button type="button" data-layout-opt="topHudMode" data-layout-val="side" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">সাইড বক্সে</button>
+                <button type="button" data-layout-opt="topHudMode" data-layout-val="hidden" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">মিনিমাল</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-bold text-slate-200">গোলাকার সবুজ ডায়াল টাইমার</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-layout-opt="showCircularTimer" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বার লুকালে</button>
+                <button type="button" data-layout-opt="showCircularTimer" data-layout-val="always" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">সবসময় ভাসবে</button>
+                <button type="button" data-layout-opt="showCircularTimer" data-layout-val="off" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বন্ধ</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-bold text-slate-200">সামগ্রিক ব্যাখ্যার জায়গা</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-layout-opt="explanationPlacement" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">অটো (হাইডে সাইড)</button>
+                <button type="button" data-layout-opt="explanationPlacement" data-layout-val="side" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">ওপরে সাইডে</button>
+                <button type="button" data-layout-opt="explanationPlacement" data-layout-val="bottom" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">অপশনের নিচে</button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="font-bold text-slate-200">প্রশ্ন প্যানেলের জায়গা ও কোণা</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-layout-opt="questionAlign" data-layout-val="fill" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">পুরো জায়গা</button>
+                <button type="button" data-layout-opt="questionAlign" data-layout-val="corner" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">কোণায় চাপা</button>
+                <button type="button" data-layout-opt="questionAlign" data-layout-val="center" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">মাঝখানে</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extra Quick Toggles inside Layout Studio -->
+          <div class="pt-2.5 border-t border-[#252A3B] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
+              <span class="text-xs font-bold text-white">সাইড প্যানেলের পাশ (বাম ↔ ডান)</span>
+              <button type="button" id="studio-swap-rail-btn" class="btn-fx px-2.5 py-1 rounded-lg bg-violet-600/25 border border-violet-500/45 text-violet-200 text-[11px] font-bold">বদলাও ⇄</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
+              <span class="text-xs font-bold text-white">চ্যাট ডক হাইড (`H`)</span>
+              <button type="button" data-pref-key="autoHidePanel" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">বন্ধ</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
+              <span class="text-xs font-bold text-white">কীবোর্ড শর্টকাট লেখা (`1-4`)</span>
+              <button type="button" data-pref-key="showShortcutHints" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">চালু</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
+              <span class="text-xs font-bold text-white">সাইডে লম্বা প্লেয়ার কার্ড</span>
+              <button type="button" data-pref-key="showEdgePlayers" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">চালু</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- APPLICATION LOGIC (NO HOSTING / SERVER CONFIG CHANGED)    -->
   <!-- ========================================================= -->
   <script type="module">
@@ -2620,7 +2919,191 @@
     // =========================================================================
     const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
-    const AVATARS = ['🧑‍🎓', '👩‍🎓', '🦊', '🐼', '🦁', '🤖', '🧙‍♂️', '👩‍🚀', '🐯', '🦅', '⚡', '👑'];
+    const PUTTY_AVATAR_PRESETS = {
+      'putty:pebble':      { shape: 'pebble', face: 'calm',  tint: '#C4B5FD', sym: '🫧' },
+      'putty:cat':         { shape: 'cat',    face: 'blush', tint: '#FDBA74', sym: '🐱' },
+      'putty:bear':        { shape: 'bear',   face: 'calm',  tint: '#A7F3D0', sym: '🐻' },
+      'putty:cloud':       { shape: 'cloud',  face: 'blush', tint: '#BAE6FD', sym: '☁️' },
+      'putty:bloom':       { shape: 'bloom',  face: 'heart', tint: '#FBCFE8', sym: '🌸' },
+      'putty:moon':        { shape: 'moon',   face: 'sleep', tint: '#FDE68A', sym: '🌙' },
+      'putty:star':        { shape: 'star',   face: 'spark', tint: '#99F6E4', sym: '✦' },
+      'putty:ghost':       { shape: 'ghost',  face: 'wink',  tint: '#A5B4FC', sym: '👻' },
+      'putty:pebble_rose': { shape: 'pebble', face: 'wink',  tint: '#FDA4AF', sym: '🩷' },
+      'putty:cat_mint':    { shape: 'cat',    face: 'spark', tint: '#6EE7B7', sym: '✨' },
+      'putty:cloud_lilac': { shape: 'cloud',  face: 'sleep', tint: '#DDD6FE', sym: '💜' },
+      'putty:star_peach':  { shape: 'star',   face: 'blush', tint: '#FED7AA', sym: '⭐' }
+    };
+    const AVATARS = Object.keys(PUTTY_AVATAR_PRESETS);
+
+    const PROFILE_THEME_COLORS = [
+      { id: 'violet', label: 'ভায়োলেট', hex: '#8B5CF6' },
+      { id: 'emerald', label: 'এমারেল্ড', hex: '#10B981' },
+      { id: 'rose', label: 'রোজ পিংক', hex: '#EC4899' },
+      { id: 'sky', label: 'স্কাই ব্লু', hex: '#0EA5E9' },
+      { id: 'amber', label: 'অ্যাম্বার', hex: '#F59E0B' },
+      { id: 'indigo', label: 'ইন্ডিগো', hex: '#6366F1' },
+      { id: 'teal', label: 'মিন্ট টিল', hex: '#14B8A6' },
+      { id: 'coral', label: 'কোরাল', hex: '#F97316' }
+    ];
+
+    function normalizeHexColor(c, fallback = '#8B5CF6') {
+      const s = String(c || '').trim();
+      return /^#[0-9a-fA-F]{6}$/.test(s) ? s : fallback;
+    }
+
+    function parsePuttyToken(av) {
+      const raw = String(av || '').trim();
+      if (PUTTY_AVATAR_PRESETS[raw]) return PUTTY_AVATAR_PRESETS[raw];
+      if (raw.startsWith('putty:custom:')) {
+        const parts = raw.split(':');
+        return {
+          shape: parts[2] || 'pebble',
+          face: parts[3] || 'calm',
+          tint: normalizeHexColor(parts[4], '#C4B5FD'),
+          sym: '✦'
+        };
+      }
+      return null;
+    }
+
+    function buildPuttyAvatarSvg(spec, sizeCls = 'w-6 h-6') {
+      const base = normalizeHexColor(spec?.tint, '#C4B5FD');
+      const hi = mixHex(base, '#FFFFFF', 0.42);
+      const rim = mixHex(base, '#1E1B2E', 0.16);
+      const ink = '#1E1B2E';
+      const blush = mixHex(base, '#F43F5E', 0.36);
+
+      let bodyHtml = '';
+      switch (spec?.shape) {
+        case 'cat':
+          bodyHtml = `
+            <path d="M10 19L12.5 8.5Q13 6.5 15 8L20 13.2Q24 12.2 28 13.2L33 8Q35 6.5 35.5 8.5L38 19Q42.5 23 42.5 29.5C42.5 38.5 35 42.5 24 42.5C13 42.5 5.5 38.5 5.5 29.5Q5.5 23 10 19Z" fill="${rim}"/>
+            <path d="M10.5 18.5L13 9Q13.4 7.3 15.2 8.7L20 13.6Q24 12.6 28 13.6L32.8 8.7Q34.6 7.3 35 9L37.5 18.5Q41.5 22.3 41.5 28.4C41.5 36.8 34.4 40.2 24 40.2C13.6 40.2 6.5 36.8 6.5 28.4Q6.5 22.3 10.5 18.5Z" fill="${base}"/>
+            <path d="M13 18.5Q16 14 23 14.5" stroke="${hi}" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.72"/>`;
+          break;
+        case 'bear':
+          bodyHtml = `
+            <circle cx="13" cy="14" r="6.5" fill="${rim}"/><circle cx="35" cy="14" r="6.5" fill="${rim}"/>
+            <circle cx="13" cy="13.5" r="6" fill="${base}"/><circle cx="35" cy="13.5" r="6" fill="${base}"/>
+            <circle cx="13" cy="13.5" r="3" fill="${hi}" opacity="0.65"/><circle cx="35" cy="13.5" r="3" fill="${hi}" opacity="0.65"/>
+            <rect x="6" y="10.5" width="36" height="32" rx="16.5" fill="${rim}"/>
+            <rect x="6.8" y="10.2" width="34.4" height="30.2" rx="15.8" fill="${base}"/>
+            <path d="M14 14.5Q19 12.2 25 13" stroke="${hi}" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.72"/>`;
+          break;
+        case 'cloud':
+          bodyHtml = `
+            <path d="M13 38.5H35.5C40.2 38.5 43.5 35 43.5 30.8C43.5 27 40.8 24 37.2 23.3C36.4 16.5 30.8 11.5 24 11.5C18 11.5 13 15.6 11.5 21.2C7.4 21.9 4.5 25.3 4.5 29.6C4.5 34.8 8.2 38.5 13 38.5Z" fill="${rim}"/>
+            <path d="M13.3 36.8H35.2C39.6 36.8 42.6 33.7 42.6 29.8C42.6 26.2 40 23.4 36.6 22.8C35.8 16.3 30.4 11.8 24 11.8C18.3 11.8 13.5 15.6 12.1 20.9C8.2 21.6 5.4 24.8 5.4 28.8C5.4 33.5 8.8 36.8 13.3 36.8Z" fill="${base}"/>
+            <path d="M15.5 18.2Q19.5 14 25.5 14.8" stroke="${hi}" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.75"/>`;
+          break;
+        case 'star':
+          bodyHtml = `
+            <path d="M24 6.2C25.6 6.2 27.6 13 28.9 14.8C30.4 16.5 38.5 16.7 39.8 18.6C41 20.4 35.8 26.5 35.4 28.8C35 31 38.2 38.3 36.4 39.8C34.7 41.3 26.8 37.8 24 37.8C21.2 37.8 13.3 41.3 11.6 39.8C9.8 38.3 13 31 12.6 28.8C12.2 26.5 7 20.4 8.2 18.6C9.5 16.7 17.6 16.5 19.1 14.8C20.4 13 22.4 6.2 24 6.2Z" fill="${rim}" stroke="${rim}" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M24 6.6C25.4 6.6 27.2 13 28.5 14.7C29.9 16.3 37.5 16.5 38.8 18.3C40 20 35 25.8 34.7 28C34.3 30.1 37.3 37 35.6 38.4C34 39.8 26.5 36.4 24 36.4C21.5 36.4 14 39.8 12.4 38.4C10.7 37 13.7 30.1 13.3 28C13 25.8 8 20 9.2 18.3C10.5 16.5 18.1 16.3 19.5 14.7C20.8 13 22.6 6.6 24 6.6Z" fill="${base}"/>
+            <path d="M18.2 17.8Q21.2 14.2 24 11.4" stroke="${hi}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.72"/>`;
+          break;
+        case 'bloom':
+          bodyHtml = `
+            <g fill="${rim}">
+              <circle cx="24" cy="13.5" r="8.4"/><circle cx="34.5" cy="20.8" r="8.4"/>
+              <circle cx="30.6" cy="33" r="8.4"/><circle cx="17.4" cy="33" r="8.4"/><circle cx="13.5" cy="20.8" r="8.4"/>
+            </g>
+            <g fill="${base}">
+              <circle cx="24" cy="12.8" r="8"/><circle cx="34.1" cy="20" r="8"/>
+              <circle cx="30.3" cy="31.8" r="8"/><circle cx="17.7" cy="31.8" r="8"/><circle cx="13.9" cy="20" r="8"/>
+              <circle cx="24" cy="24" r="10"/>
+            </g>
+            <path d="M19.5 11.5Q23.5 8.8 27.8 10.5" stroke="${hi}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.72"/>`;
+          break;
+        case 'moon':
+          bodyHtml = `
+            <circle cx="24" cy="25.2" r="18" fill="${rim}"/>
+            <circle cx="24" cy="24" r="17.5" fill="${base}"/>
+            <path d="M13 15.8Q17 10.2 25 10.4" stroke="${hi}" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.75"/>
+            <circle cx="34.5" cy="14.5" r="2.2" fill="${hi}" opacity="0.88"/>`;
+          break;
+        case 'ghost':
+          bodyHtml = `
+            <path d="M9 24C9 13.5 15.5 7 24 7C32.5 7 39 13.5 39 24V37.5C39 40 35.8 41.2 33.8 39.3L31.2 36.8C30 35.7 28.4 35.7 27.2 36.8L25.4 38.6C24.6 39.4 23.4 39.4 22.6 38.6L20.8 36.8C19.6 35.7 18 35.7 16.8 36.8L14.2 39.3C12.2 41.2 9 40 9 37.5V24Z" fill="${rim}"/>
+            <path d="M9.6 23.4C9.6 13.4 15.8 7.4 24 7.4C32.2 7.4 38.4 13.4 38.4 23.4V35.8C38.4 38 35.5 39 33.6 37.3L31.1 35C29.9 33.9 28.3 33.9 27.1 35L25.3 36.6C24.6 37.3 23.4 37.3 22.7 36.6L20.9 35C19.7 33.9 18.1 33.9 16.9 35L14.4 37.3C12.5 39 9.6 38 9.6 35.8V23.4Z" fill="${base}"/>
+            <path d="M14 14.5Q17.5 10.6 23 10.5" stroke="${hi}" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75"/>`;
+          break;
+        default: // pebble
+          bodyHtml = `
+            <rect x="6" y="7.5" width="36" height="35" rx="17" fill="${rim}"/>
+            <rect x="6.5" y="7" width="35" height="33.5" rx="16.5" fill="${base}"/>
+            <path d="M13.5 14Q18.2 10 25.5 10.8" stroke="${hi}" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.78"/>`;
+      }
+
+      let faceHtml = '';
+      switch (spec?.face) {
+        case 'calm':
+          faceHtml = `
+            <circle cx="18.5" cy="23.5" r="2" fill="${ink}"/>
+            <circle cx="29.5" cy="23.5" r="2" fill="${ink}"/>
+            <path d="M20.5 28.2Q24 31.3 27.5 28.2" stroke="${ink}" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+          break;
+        case 'blush':
+          faceHtml = `
+            <ellipse cx="15" cy="27" rx="3" ry="1.7" fill="${blush}" opacity="0.65"/>
+            <ellipse cx="33" cy="27" rx="3" ry="1.7" fill="${blush}" opacity="0.65"/>
+            <circle cx="18.5" cy="23.2" r="2" fill="${ink}"/>
+            <circle cx="29.5" cy="23.2" r="2" fill="${ink}"/>
+            <path d="M21 28Q24 30.6 27 28" stroke="${ink}" stroke-width="1.9" stroke-linecap="round" fill="none"/>`;
+          break;
+        case 'wink':
+          faceHtml = `
+            <circle cx="18.3" cy="23.5" r="2" fill="${ink}"/>
+            <path d="M27.2 23.8Q29.7 21.4 32 23.8" stroke="${ink}" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+            <path d="M20.8 28.5Q24 31.4 27.4 28.5" stroke="${ink}" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+          break;
+        case 'sleep':
+          faceHtml = `
+            <path d="M16 24Q18.5 26 21 24" stroke="${ink}" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M27 24Q29.5 26 32 24" stroke="${ink}" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <ellipse cx="24" cy="28.8" rx="1.6" ry="1.2" fill="${ink}" opacity="0.78"/>`;
+          break;
+        case 'heart':
+          faceHtml = `
+            <path d="M24 29.8C24 29.8 18 25.8 18 22.1C18 20.1 19.6 18.8 21.4 18.8C22.6 18.8 23.5 19.5 24 20.4C24.5 19.5 25.4 18.8 26.6 18.8C28.4 18.8 30 20.1 30 22.1C30 25.8 24 29.8 24 29.8Z" fill="#FFFDFD" opacity="0.92"/>`;
+          break;
+        case 'spark':
+          faceHtml = `
+            <path d="M24 17.5Q24.8 23.2 30.5 24Q24.8 24.8 24 30.5Q23.2 24.8 17.5 24Q23.2 23.2 24 17.5Z" fill="#FFFDFD" opacity="0.94"/>`;
+          break;
+        default:
+          faceHtml = '';
+      }
+
+      return `<svg viewBox="0 0 48 48" class="putty-av-svg ${sizeCls}" aria-hidden="true">${bodyHtml}${faceHtml}</svg>`;
+    }
+
+    function renderAvatarHtml(av, sizeCls = 'w-6 h-6') {
+      const spec = parsePuttyToken(av);
+      if (spec) return buildPuttyAvatarSvg(spec, sizeCls);
+      const raw = String(av || '🧑‍🎓');
+      return `<span class="inline-flex items-center justify-center leading-none select-none">${escapeHtml(raw)}</span>`;
+    }
+
+    function avatarPlainLabel(av) {
+      const spec = parsePuttyToken(av);
+      if (spec) return spec.sym || '●';
+      return String(av || '●');
+    }
+
+    function getPlayerProfileColor(player) {
+      if (!player) return '#8B5CF6';
+      if (player.profileColor && /^#[0-9a-fA-F]{6}$/.test(player.profileColor)) {
+        return player.profileColor;
+      }
+      const savedMatch = typeof state !== 'undefined' && Array.isArray(state.savedProfiles)
+        ? state.savedProfiles.find((sp) => sp.id === player.id)
+        : null;
+      if (savedMatch?.profileColor && /^#[0-9a-fA-F]{6}$/.test(savedMatch.profileColor)) {
+        return savedMatch.profileColor;
+      }
+      return '#8B5CF6';
+    }
     const DEFAULT_QUESTION_TIME = 45;
     const DEFAULT_AUTONEXT_TIME = 9;
     const SCORE_CORRECT = 1;
@@ -2674,10 +3157,108 @@
       battleLayoutSwap: false,
       autoHidePanel: false,
       showEdgePlayers: true,
+      showShortcutHints: true,
+      topHudMode: 'full',
+      showCircularTimer: 'auto',
+      explanationPlacement: 'auto',
+      questionAlign: 'fill',
+      pcLayoutPreset: 'custom',
       showMobileInlineChat: false,
       showMobileNotices: false,
       autoNextPosition: 'bottom-right'
     };
+
+    const PC_LAYOUT_PRESETS = [
+      {
+        id: 'cockpit-left',
+        title: 'ফোকাস ককপিট (বামে সাইড প্যানেল)',
+        desc: 'ডায়াল টাইমার, কন্ট্রোল ও বড় ব্যাখ্যা বামে • প্রশ্ন ডানে',
+        patch: {
+          autoHidePanel: true,
+          autoNextPosition: 'bottom-left',
+          topHudMode: 'side',
+          showCircularTimer: 'always',
+          explanationPlacement: 'side',
+          showEdgePlayers: true,
+          questionAlign: 'fill'
+        },
+        wireframe: 'side-left'
+      },
+      {
+        id: 'cockpit-right',
+        title: 'রিভার্স ককপিট (ডানে সাইড প্যানেল)',
+        desc: 'প্রশ্ন বামে কোণায় • ডায়াল, ব্যাখ্যা ও কার্ড ডানে',
+        patch: {
+          autoHidePanel: true,
+          autoNextPosition: 'bottom-right',
+          topHudMode: 'side',
+          showCircularTimer: 'always',
+          explanationPlacement: 'side',
+          showEdgePlayers: true,
+          questionAlign: 'fill'
+        },
+        wireframe: 'side-right'
+      },
+      {
+        id: 'top-left-rail',
+        title: 'টপ বার + বাম কর্নারে ব্যাখ্যা',
+        desc: 'ওপরে টাইমার বার • চ্যাট হাইডে বামে ব্যাখ্যা ও কার্ড',
+        patch: {
+          autoHidePanel: true,
+          autoNextPosition: 'bottom-left',
+          topHudMode: 'full',
+          showCircularTimer: 'auto',
+          explanationPlacement: 'auto',
+          showEdgePlayers: true,
+          questionAlign: 'fill'
+        },
+        wireframe: 'top-left'
+      },
+      {
+        id: 'top-right-rail',
+        title: 'টপ বার + ডান কর্নারে ব্যাখ্যা',
+        desc: 'ওপরে টাইমার বার • চ্যাট হাইডে ডানে ব্যাখ্যা ও কার্ড',
+        patch: {
+          autoHidePanel: true,
+          autoNextPosition: 'bottom-right',
+          topHudMode: 'full',
+          showCircularTimer: 'auto',
+          explanationPlacement: 'auto',
+          showEdgePlayers: true,
+          questionAlign: 'fill'
+        },
+        wireframe: 'top-right'
+      },
+      {
+        id: 'dock-right',
+        title: 'ক্লাসিক স্প্লিট ডক',
+        desc: 'বামে প্রশ্ন ও নিচে ব্যাখ্যা • ডানে ফুল চ্যাট ও স্কোর ডক',
+        patch: {
+          autoHidePanel: false,
+          battleLayoutSwap: false,
+          topHudMode: 'full',
+          showCircularTimer: 'off',
+          explanationPlacement: 'bottom',
+          questionAlign: 'fill'
+        },
+        wireframe: 'dock-right'
+      },
+      {
+        id: 'zen-float',
+        title: 'আল্ট্রা জেন / মিনিমাল ফ্লোট',
+        desc: 'টপ বার মুক্ত • ভাসমান সবুজ ডায়াল, কার্ড ও সর্বোচ্চ প্রশ্ন জায়গা',
+        patch: {
+          autoHidePanel: true,
+          autoNextPosition: 'bottom-right',
+          topHudMode: 'hidden',
+          showCircularTimer: 'always',
+          explanationPlacement: 'auto',
+          showEdgePlayers: true,
+          questionAlign: 'corner'
+        },
+        wireframe: 'zen-float'
+      }
+    ];
 
     function toBnNum(num) {
       return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
@@ -2977,10 +3558,11 @@
       'নন্দিনী', 'লাবণ্য', 'অর্পিতা', 'মেঘলা', 'শ্রাবন্তী',
       'প্রিয়ন্তী', 'অনন্যা', 'রোদেলা', 'মৃন্ময়ী', 'অহনা'
     ];
-    const GIRL_BOT_AVATARS = ['👩‍🎓', '🦋', '🌸', '👧🏻'];
+    const GIRL_BOT_AVATARS = ['putty:bloom', 'putty:cat', 'putty:moon', 'putty:cloud'];
+    const GIRL_BOT_COLORS = ['#EC4899', '#14B8A6', '#0EA5E9'];
     const BOT_PROFILES = [
-      { id: 'bot_alpha', name: 'নন্দিনী', avatar: '👩‍🎓', tag: 'AI পার্টনার', isBot: true },
-      { id: 'bot_beta', name: 'লাবণ্য', avatar: '🦋', tag: 'AI পার্টনার', isBot: true }
+      { id: 'bot_alpha', name: 'নন্দিনী', avatar: 'putty:bloom', profileColor: '#EC4899', tag: 'AI পার্টনার', isBot: true },
+      { id: 'bot_beta', name: 'লাবণ্য', avatar: 'putty:cat', profileColor: '#14B8A6', tag: 'AI পার্টনার', isBot: true }
     ];
 
     function loadSavedCustomChats() {
@@ -3073,9 +3655,17 @@
           if (parsed && typeof parsed === 'object') {
             Object.keys(DEFAULT_GAME_PREFS).forEach((k) => {
               if (k === 'autoNextPosition') {
-                if (['bottom-right', 'bottom-left'].includes(parsed[k])) {
-                  prefs[k] = parsed[k];
-                }
+                if (['bottom-right', 'bottom-left'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'topHudMode') {
+                if (['full', 'side', 'hidden'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'showCircularTimer') {
+                if (['auto', 'always', 'off'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'explanationPlacement') {
+                if (['auto', 'side', 'bottom'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'questionAlign') {
+                if (['fill', 'corner', 'center'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'pcLayoutPreset') {
+                if (typeof parsed[k] === 'string') prefs[k] = parsed[k];
               } else if (typeof parsed[k] === 'boolean') {
                 prefs[k] = parsed[k];
               }
@@ -3091,10 +3681,30 @@
       return prefs;
     }
 
+    function loadSavedCustomProfileAvatars() {
+      try {
+        const raw = localStorage.getItem('qc3x_custom_profile_avatars');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed.map((x) => String(x || '').trim()).filter(Boolean);
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveCustomProfileAvatarsToStorage() {
+      try {
+        localStorage.setItem('qc3x_custom_profile_avatars', JSON.stringify(state.customProfileAvatars));
+      } catch (e) {}
+    }
+
     const state = {
       activeProfile: null,
       savedProfiles: [],
       selectedNewAvatar: AVATARS[0],
+      selectedProfileColor: PROFILE_THEME_COLORS[0].hex,
+      editingProfileId: null,
+      customProfileAvatars: loadSavedCustomProfileAvatars(),
 
       customChats: loadSavedCustomChats(),
       recentUsedChats: loadRecentUsedChats(),
@@ -3957,6 +4567,33 @@
         soundBtn.innerHTML = getSoundIconSvg(SoundFX.muted);
         soundBtn.classList.toggle('border-rose-500/45', SoundFX.muted);
       }
+      const sideSoundBtn = document.getElementById('side-sound-btn');
+      if (sideSoundBtn) {
+        sideSoundBtn.innerHTML = getSoundIconSvg(SoundFX.muted);
+        sideSoundBtn.classList.toggle('border-rose-500/45', SoundFX.muted);
+      }
+      const sideCommBtn = document.getElementById('side-commentary-btn');
+      if (sideCommBtn) {
+        sideCommBtn.innerHTML = p.commentaryEnabled
+          ? `${uiSvg('mic', 'w-2.5 h-2.5 shrink-0')}<span>কমেন্টারি: চালু</span>`
+          : `${uiSvg('mic', 'w-2.5 h-2.5 shrink-0 opacity-60')}<span>কমেন্টারি: বন্ধ</span>`;
+        sideCommBtn.className = p.commentaryEnabled
+          ? 'toggle-commentary-pref-btn btn-fx w-full inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full border border-emerald-500/45 bg-emerald-500/15 text-emerald-300 text-[10px] font-bold transition'
+          : 'toggle-commentary-pref-btn btn-fx w-full inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full border border-rose-500/40 bg-rose-500/10 text-rose-300 text-[10px] font-bold transition';
+      }
+
+      document.documentElement.classList.toggle('hide-kbd-hints', !p.showShortcutHints);
+      const sideKbdBtn = document.getElementById('side-kbd-vis-btn');
+      if (sideKbdBtn) {
+        sideKbdBtn.className = p.showShortcutHints
+          ? 'game-pref-toggle-btn btn-fx h-7 rounded-lg bg-violet-500/20 border border-violet-500/45 text-violet-200 flex items-center justify-center'
+          : 'game-pref-toggle-btn btn-fx h-7 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-500 flex items-center justify-center';
+      }
+
+      const topHudEl = document.getElementById('battle-top-hud');
+      if (topHudEl) {
+        topHudEl.classList.toggle('lg:hidden', p.topHudMode !== 'full');
+      }
 
       const timerBarWrap = document.getElementById('battle-timer-bar-wrap');
       const timerNumEl = document.getElementById('battle-timer-num');
@@ -4014,9 +4651,83 @@
           : 'autonext-pos-btn btn-fx py-1.5 px-2 rounded-lg text-[11px] font-bold bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white';
       });
 
+      if (typeof renderLayoutStudioUI === 'function') {
+        renderLayoutStudioUI();
+      }
       if (typeof syncBattleDockVisibility === 'function') {
         syncBattleDockVisibility(false);
       }
+    }
+
+    function renderLayoutPresetThumb(wf) {
+      if (wf === 'side-left' || wf === 'top-left') {
+        return `<div class="h-9 rounded-lg bg-[#0D0F17] border border-[#252A3B] p-1 flex gap-1">
+          <div class="w-1/3 flex flex-col gap-0.5"><div class="flex-1 rounded-sm bg-emerald-500/35 border border-emerald-400/50"></div><div class="h-2.5 rounded-sm bg-violet-500/40"></div></div>
+          <div class="flex-1 rounded-sm bg-slate-700/45 border border-slate-600/40"></div>
+        </div>`;
+      }
+      if (wf === 'side-right' || wf === 'top-right') {
+        return `<div class="h-9 rounded-lg bg-[#0D0F17] border border-[#252A3B] p-1 flex gap-1">
+          <div class="flex-1 rounded-sm bg-slate-700/45 border border-slate-600/40"></div>
+          <div class="w-1/3 flex flex-col gap-0.5"><div class="flex-1 rounded-sm bg-emerald-500/35 border border-emerald-400/50"></div><div class="h-2.5 rounded-sm bg-violet-500/40"></div></div>
+        </div>`;
+      }
+      if (wf === 'dock-right') {
+        return `<div class="h-9 rounded-lg bg-[#0D0F17] border border-[#252A3B] p-1 flex flex-col gap-0.5">
+          <div class="h-1.5 rounded-sm bg-emerald-500/50"></div>
+          <div class="flex-1 flex gap-1"><div class="flex-1 rounded-sm bg-slate-700/45"></div><div class="w-1/3 rounded-sm bg-fuchsia-500/35"></div></div>
+        </div>`;
+      }
+      return `<div class="h-9 rounded-lg bg-[#0D0F17] border border-[#252A3B] p-1 flex items-end justify-between gap-1">
+        <div class="w-3/4 h-full rounded-sm bg-slate-700/45"></div>
+        <div class="w-4 h-4 rounded-full border-2 border-emerald-400 bg-emerald-500/20"></div>
+      </div>`;
+    }
+
+    function renderLayoutStudioUI() {
+      const p = state.gamePrefs;
+      const presetsGrid = document.getElementById('layout-presets-grid');
+      if (presetsGrid) {
+        presetsGrid.innerHTML = PC_LAYOUT_PRESETS.map((pr) => {
+          const isActive = p.pcLayoutPreset === pr.id;
+          return `
+            <button type="button" data-layout-preset="${pr.id}" class="layout-preset-card text-left p-2.5 rounded-xl border ${isActive ? 'bg-violet-600/20 border-violet-400 shadow-[0_0_18px_-6px_rgba(139,92,246,0.5)]' : 'bg-[#0D0F17]/80 border-[#252A3B] hover:border-violet-500/45'} flex flex-col gap-2">
+              ${renderLayoutPresetThumb(pr.wireframe)}
+              <div>
+                <div class="text-xs font-bold ${isActive ? 'text-violet-200' : 'text-white'} flex items-center justify-between gap-1">
+                  <span class="truncate">${pr.title}</span>
+                  ${isActive ? '<span class="text-emerald-400 shrink-0">✓</span>' : ''}
+                </div>
+                <div class="text-[10px] text-slate-400 leading-snug mt-0.5">${pr.desc}</div>
+              </div>
+            </button>`;
+        }).join('');
+      }
+
+      document.querySelectorAll('.layout-seg-btn').forEach((btn) => {
+        const opt = btn.dataset.layoutOpt;
+        const val = btn.dataset.layoutVal;
+        const active = p[opt] === val;
+        btn.className = active
+          ? 'layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow'
+          : 'layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white';
+      });
+    }
+
+    function applyLayoutPreset(presetId) {
+      const pr = PC_LAYOUT_PRESETS.find((x) => x.id === presetId);
+      if (!pr) return;
+      Object.assign(state.gamePrefs, pr.patch);
+      state.gamePrefs.pcLayoutPreset = presetId;
+      state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
+      saveGamePrefs();
+      showToast(`"${pr.title}" লেআউট চালু হয়েছে!`, 'success');
+    }
+
+    function openLayoutStudioModal() {
+      renderGamePrefsUI();
+      renderLayoutStudioUI();
+      document.getElementById('layout-studio-modal').classList.remove('hidden');
     }
 
     function subscribeToPermanentCommentaries() {
@@ -4174,11 +4885,59 @@
       renderProfilesUI();
     }
 
-    async function createAndSaveNewProfile(name, tag, avatar) {
+    async function createAndSaveNewProfile(name, tag, avatar, profileColor = '#8B5CF6') {
       const cleanName = name.trim();
       if (!cleanName) {
         showToast('দয়া করে প্লেয়ারের একটি নাম লিখুন!', 'error');
         return;
+      }
+
+      const finalAvatar = avatar || AVATARS[0];
+      const finalColor = normalizeHexColor(profileColor, '#8B5CF6');
+      const finalTag = tag.trim() || 'প্লেয়ার';
+
+      // Optional: apply player's signature color to app accent too if checkbox checked
+      const applyToApp = document.getElementById('apply-profile-color-app-checkbox')?.checked;
+      if (applyToApp) {
+        const curBg = getComputedStyle(document.documentElement).getPropertyValue('--t-bg').trim() || '#0D0F17';
+        applyThemeConfig(buildPaletteTheme('custom_profile', `${cleanName} থিম`, curBg, finalColor), true);
+      }
+
+      if (state.editingProfileId) {
+        const target = state.savedProfiles.find((p) => p.id === state.editingProfileId);
+        if (target) {
+          target.name = cleanName;
+          target.tag = finalTag;
+          target.avatar = finalAvatar;
+          target.profileColor = finalColor;
+          if (state.activeProfile?.id === target.id) {
+            state.activeProfile = { ...target };
+          }
+          if (firebaseReady && currentUser) {
+            try {
+              await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', target.id), {
+                name: cleanName,
+                tag: finalTag,
+                avatar: finalAvatar,
+                profileColor: finalColor,
+                updatedAt: Date.now()
+              });
+            } catch (e) {}
+          }
+          if (state.roomCode && state.roomData?.playersMap?.[target.id]) {
+            updateRoomFields({
+              [`playersMap.${target.id}.name`]: cleanName,
+              [`playersMap.${target.id}.tag`]: finalTag,
+              [`playersMap.${target.id}.avatar`]: finalAvatar,
+              [`playersMap.${target.id}.profileColor`]: finalColor
+            });
+          }
+          state.editingProfileId = null;
+          selectActiveProfile(target);
+          document.getElementById('profile-modal').classList.add('hidden');
+          showToast(`"${cleanName}" প্রোফাইল আপডেট হয়েছে!`, 'success');
+          return;
+        }
       }
 
       const exists = state.savedProfiles.find((p) => p.name.toLowerCase() === cleanName.toLowerCase());
@@ -4192,8 +4951,9 @@
       const newProfile = {
         id: generateId('prof'),
         name: cleanName,
-        tag: tag.trim() || 'প্লেয়ার',
-        avatar: avatar || AVATARS[0],
+        tag: finalTag,
+        avatar: finalAvatar,
+        profileColor: finalColor,
         totalPoints: 0,
         matchesPlayed: 0,
         wins: 0,
@@ -4282,18 +5042,106 @@
       return false;
     }
 
-    function openProfileModal() {
+    function resetProfileFormToNew() {
+      state.editingProfileId = null;
+      document.getElementById('new-profile-name').value = '';
+      document.getElementById('new-profile-tag').value = '';
+      state.selectedNewAvatar = AVATARS[0];
+      state.selectedProfileColor = PROFILE_THEME_COLORS[0].hex;
+      syncProfileEditorChrome();
       renderAvatarPicker();
+      renderProfileColorPicker();
+      renderPuttyMakerPreview();
+    }
+
+    function loadProfileIntoEditor(prof) {
+      if (!prof) return;
+      state.editingProfileId = prof.id;
+      document.getElementById('new-profile-name').value = prof.name || '';
+      document.getElementById('new-profile-tag').value = prof.tag || '';
+      state.selectedNewAvatar = prof.avatar || AVATARS[0];
+      state.selectedProfileColor = normalizeHexColor(prof.profileColor, PROFILE_THEME_COLORS[0].hex);
+      syncProfileEditorChrome();
+      renderAvatarPicker();
+      renderProfileColorPicker();
+      renderPuttyMakerPreview();
+    }
+
+    function syncProfileEditorChrome() {
+      const isEditing = Boolean(state.editingProfileId);
+      const heading = document.getElementById('profile-editor-heading');
+      const modeBadge = document.getElementById('profile-editor-mode-badge');
+      const cancelBtn = document.getElementById('cancel-edit-profile-btn');
+      const saveBtn = document.getElementById('save-new-profile-btn');
+      const previewBadge = document.getElementById('profile-live-preview-badge');
+      if (heading) heading.textContent = isEditing ? 'প্রোফাইল এডিট ও কাস্টমাইজ করো' : 'নতুন প্রোফাইল তৈরি করো';
+      if (modeBadge) modeBadge.textContent = isEditing ? 'চলমান প্রোফাইল পরিবর্তন' : 'অথবা নতুন প্রোফাইল সেভ করো';
+      if (cancelBtn) cancelBtn.classList.toggle('hidden', !isEditing);
+      if (saveBtn) saveBtn.textContent = isEditing ? '✓ প্রোফাইল পরিবর্তন সেভ করো' : '✓ নতুন প্রোফাইল সেভ ও চালু করো';
+      if (previewBadge) {
+        const col = normalizeHexColor(state.selectedProfileColor, '#8B5CF6');
+        previewBadge.innerHTML = renderAvatarHtml(state.selectedNewAvatar, 'w-8 h-8');
+        previewBadge.style.borderColor = col;
+        previewBadge.style.boxShadow = `0 0 18px -4px ${col}99`;
+      }
+    }
+
+    function openProfileModal(editTarget = null) {
+      if (editTarget && editTarget.id) {
+        loadProfileIntoEditor(editTarget);
+      } else if (!state.editingProfileId) {
+        syncProfileEditorChrome();
+      }
+      renderAvatarPicker();
+      renderProfileColorPicker();
+      renderPuttyMakerPreview();
       renderModalSavedProfiles();
       document.getElementById('profile-modal').classList.remove('hidden');
     }
 
+    function renderPuttyMakerPreview() {
+      const prevEl = document.getElementById('putty-maker-preview');
+      if (!prevEl) return;
+      const shape = document.getElementById('putty-shape-select')?.value || 'pebble';
+      const face = document.getElementById('putty-face-select')?.value || 'calm';
+      const tint = document.getElementById('putty-tint-input')?.value || '#C4B5FD';
+      prevEl.innerHTML = renderAvatarHtml(`putty:custom:${shape}:${face}:${tint}`, 'w-8 h-8');
+    }
+
+    function renderProfileColorPicker() {
+      const container = document.getElementById('profile-color-swatches');
+      const cur = normalizeHexColor(state.selectedProfileColor, '#8B5CF6');
+      const customInp = document.getElementById('profile-custom-color-input');
+      if (customInp) customInp.value = cur;
+      if (container) {
+        container.innerHTML = PROFILE_THEME_COLORS.map((c) => {
+          const isSel = c.hex.toLowerCase() === cur.toLowerCase();
+          return `
+            <button type="button" data-profile-color="${c.hex}" class="profile-color-dot btn-fx w-7 h-7 rounded-full border-2 transition ${isSel ? 'scale-110 ring-2 ring-white/85' : 'border-white/25 hover:scale-105'}" style="background-color: ${c.hex};" title="${c.label}"></button>`;
+        }).join('');
+      }
+      syncProfileEditorChrome();
+    }
+
     function renderAvatarPicker() {
       const grid = document.getElementById('avatar-grid');
-      grid.innerHTML = AVATARS.map((av) => `
-        <button type="button" data-av="${av}" class="av-choice btn-fx p-2 rounded-xl text-xl border ${av === state.selectedNewAvatar ? 'bg-violet-500/30 border-violet-400 scale-105' : 'bg-[#151823] border-[#252A3B]'} hover:border-violet-400">
-          ${av}
-        </button>`).join('');
+      const combined = Array.from(new Set([
+        ...AVATARS,
+        ...state.customProfileAvatars,
+        state.selectedNewAvatar
+      ].filter(Boolean)));
+      grid.innerHTML = combined.map((av) => {
+        const isSel = av === state.selectedNewAvatar;
+        const isCustom = state.customProfileAvatars.includes(av) && !PUTTY_AVATAR_PRESETS[av];
+        return `
+          <div class="relative group">
+            <button type="button" data-av="${escapeHtml(av)}" class="av-choice btn-fx w-full aspect-square rounded-xl border ${isSel ? 'bg-violet-500/30 border-violet-400 scale-105 shadow-md' : 'bg-[#151823] border-[#252A3B]'} hover:border-violet-400 flex items-center justify-center p-1.5 text-xl">
+              ${renderAvatarHtml(av, 'w-7 h-7')}
+            </button>
+            ${isCustom ? `<button type="button" data-del-custom-av="${escapeHtml(av)}" class="del-custom-av-btn hidden group-hover:flex absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-bold items-center justify-center shadow" title="মুছো">✕</button>` : ''}
+          </div>`;
+      }).join('');
+      syncProfileEditorChrome();
     }
 
     function renderModalSavedProfiles() {
@@ -4305,33 +5153,58 @@
 
       container.innerHTML = state.savedProfiles.map((p) => {
         const isActive = state.activeProfile?.id === p.id;
+        const pCol = getPlayerProfileColor(p);
         return `
-          <button type="button" data-pick-profile="${escapeHtml(p.id)}" class="pick-profile-btn btn-fx flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left ${isActive ? 'bg-violet-500/20 border-violet-400' : 'bg-[#0D0F17] border-[#252A3B] hover:border-emerald-500/50'}">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-9 h-9 rounded-full bg-[#151823] border border-white/15 flex items-center justify-center text-lg shrink-0">${p.avatar}</span>
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isActive ? 'bg-violet-500/15' : 'bg-[#0D0F17]'}" style="border-color: ${isActive ? pCol : `${pCol}55`}; border-left-width: 4px;">
+            <button type="button" data-pick-profile="${escapeHtml(p.id)}" class="pick-profile-btn btn-fx flex items-center gap-2.5 min-w-0 flex-1 text-left">
+              <span class="w-9 h-9 rounded-full bg-[#151823] border-2 flex items-center justify-center text-lg shrink-0" style="border-color: ${pCol};">${renderAvatarHtml(p.avatar, 'w-6 h-6')}</span>
               <div class="min-w-0">
-                <div class="text-sm font-bold text-white truncate">${escapeHtml(p.name)}</div>
+                <div class="text-sm font-bold text-white truncate flex items-center gap-1.5">
+                  <span class="truncate">${escapeHtml(p.name)}</span>
+                  ${isActive ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">চালু</span>' : ''}
+                </div>
                 <div class="text-[11px] text-slate-400 truncate inline-flex items-center gap-1">${escapeHtml(p.tag || 'প্লেয়ার')} • ${uiSvg('trophy', 'w-3 h-3 text-amber-400 inline')} ${toBnNum(p.wins || 0)} জয়</div>
               </div>
-            </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-500/25 text-emerald-300' : 'bg-[#1C2030] text-slate-400'} shrink-0">
-              ${isActive ? 'চালু ✓' : 'বেছে নাও'}
-            </span>
-          </button>`;
+            </button>
+            <button type="button" data-edit-profile="${escapeHtml(p.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white shrink-0" title="এই প্রোফাইল কাস্টমাইজ ও কালার বদলাও">
+              ${uiSvg('pencil', 'w-3.5 h-3.5')}
+            </button>
+          </div>`;
       }).join('');
     }
 
     function renderProfilesUI() {
       const p = state.activeProfile;
+      const activeCol = p ? getPlayerProfileColor(p) : '#8B5CF6';
+
+      const sbBtn = document.getElementById('open-profile-switcher-btn');
+      if (sbBtn) sbBtn.style.borderColor = p ? `${activeCol}99` : '';
       const sbAvatarEl = document.getElementById('sidebar-avatar');
-      if (sbAvatarEl) sbAvatarEl.innerHTML = p ? escapeHtml(p.avatar) : uiSvg('user', 'w-5 h-5 text-violet-300');
+      if (sbAvatarEl) {
+        sbAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-7 h-7') : uiSvg('user', 'w-5 h-5 text-violet-300');
+        sbAvatarEl.style.borderColor = activeCol;
+        sbAvatarEl.style.backgroundColor = `${activeCol}22`;
+      }
       document.getElementById('sidebar-username').textContent = p ? p.name : 'প্রোফাইল বাছো';
       document.getElementById('sidebar-profile-sub').textContent = p ? (p.tag || '৩× প্লেয়ার') : 'প্রোফাইল নির্বাচন করো';
+
+      const mobBtn = document.getElementById('mobile-profile-btn');
+      if (mobBtn) mobBtn.style.borderColor = p ? `${activeCol}88` : '';
       const mobAvatarEl = document.getElementById('mobile-avatar-preview');
-      if (mobAvatarEl) mobAvatarEl.innerHTML = p ? escapeHtml(p.avatar) : uiSvg('user', 'w-4 h-4 text-violet-300');
+      if (mobAvatarEl) mobAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-5 h-5') : uiSvg('user', 'w-4 h-4 text-violet-300');
       document.getElementById('mobile-name-preview').textContent = p ? p.name : 'প্রোফাইল বাছো';
+
+      const banCard = document.getElementById('banner-profile-card');
+      if (banCard) {
+        banCard.style.borderColor = p ? `${activeCol}77` : '';
+        banCard.style.boxShadow = p ? `0 12px 32px -16px ${activeCol}55` : '';
+      }
       const banAvatarEl = document.getElementById('banner-profile-avatar');
-      if (banAvatarEl) banAvatarEl.innerHTML = p ? escapeHtml(p.avatar) : uiSvg('user', 'w-6 h-6 text-violet-300');
+      if (banAvatarEl) {
+        banAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-8 h-8') : uiSvg('user', 'w-6 h-6 text-violet-300');
+        banAvatarEl.style.borderColor = activeCol;
+        banAvatarEl.style.backgroundColor = `${activeCol}22`;
+      }
       document.getElementById('banner-profile-name').textContent = p ? p.name : 'কোনো প্রোফাইল বেছে নেওয়া হয়নি';
       document.getElementById('banner-profile-tag').textContent = p?.tag ? `• ${p.tag}` : '';
       document.getElementById('sidebar-profiles-count').textContent = toBnNum(state.savedProfiles.length);
@@ -4342,10 +5215,11 @@
       } else {
         homeStrip.innerHTML = state.savedProfiles.map((prof) => {
           const isActive = state.activeProfile?.id === prof.id;
+          const pCol = getPlayerProfileColor(prof);
           return `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0D0F17] border ${isActive ? 'border-violet-500/60' : 'border-[#252A3B]'}">
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0D0F17] border" style="border-color: ${isActive ? pCol : `${pCol}44`}; border-left-width: 3px;">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-full bg-[#151823] flex items-center justify-center text-base shrink-0">${prof.avatar}</span>
+                <span class="w-8 h-8 rounded-full bg-[#151823] border flex items-center justify-center text-base shrink-0" style="border-color: ${pCol};">${renderAvatarHtml(prof.avatar, 'w-5 h-5')}</span>
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-white truncate">${escapeHtml(prof.name)} <span class="text-[10px] text-slate-400 font-normal">(${escapeHtml(prof.tag || 'প্লেয়ার')})</span></div>
                   <div class="text-[11px] text-slate-400 flex items-center gap-2">
@@ -4354,9 +5228,12 @@
                   </div>
                 </div>
               </div>
-              <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#1C2030] hover:bg-violet-600 text-slate-200'}">
-                ${isActive ? 'সক্রিয় ✓' : 'এই নামে খেলো'}
-              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button data-edit-profile="${escapeHtml(prof.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-400 hover:text-white" title="সাজাও">${uiSvg('pencil', 'w-3 h-3')}</button>
+                <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#1C2030] hover:bg-violet-600 text-slate-200'}">
+                  ${isActive ? 'সক্রিয় ✓' : 'খেলো'}
+                </button>
+              </div>
             </div>`;
         }).join('');
       }
@@ -4368,20 +5245,25 @@
         lbEl.innerHTML = state.savedProfiles.map((prof, idx) => {
           const medal = rankBadgeHtml(idx);
           const isActive = state.activeProfile?.id === prof.id;
+          const pCol = getPlayerProfileColor(prof);
           return `
-            <div class="rounded-2xl glass-card border ${isActive ? 'border-violet-500' : 'border-[#252A3B]'} p-5 flex flex-col justify-between gap-4">
+            <div class="rounded-2xl glass-card border p-5 flex flex-col justify-between gap-4" style="border-color: ${isActive ? pCol : `${pCol}55`}; box-shadow: ${isActive ? `0 12px 30px -14px ${pCol}66` : ''};">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-2xl shrink-0">${prof.avatar}</div>
+                  <div class="w-12 h-12 rounded-2xl border-2 flex items-center justify-center text-2xl shrink-0" style="border-color: ${pCol}; background-color: ${pCol}20;">${renderAvatarHtml(prof.avatar, 'w-8 h-8')}</div>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                       <span class="text-sm">${medal}</span>
                       <h4 class="font-bold text-white text-base truncate">${escapeHtml(prof.name)}</h4>
                     </div>
-                    <span class="text-xs text-slate-400">${escapeHtml(prof.tag || 'প্লেয়ার')}</span>
+                    <span class="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                      <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${pCol};"></span>
+                      <span>${escapeHtml(prof.tag || 'প্লেয়ার')}</span>
+                    </span>
                   </div>
                 </div>
                 <div class="flex items-center gap-1">
+                  <button data-edit-profile="${escapeHtml(prof.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg text-slate-400 hover:text-violet-300 hover:bg-violet-500/10 inline-flex items-center justify-center" title="অ্যাভাটার ও থিম কালার সাজাও">${uiSvg('pencil', 'w-3.5 h-3.5')}</button>
                   <button data-reset-profile="${escapeHtml(prof.id)}" class="reset-profile-btn btn-fx p-1.5 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-amber-500/10 inline-flex items-center justify-center" title="ম্যাচ ও জয় ০ রিসেট করো">${uiSvg('refresh', 'w-3.5 h-3.5')}</button>
                   <button data-delete-profile="${escapeHtml(prof.id)}" class="delete-profile-btn btn-fx p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 inline-flex items-center justify-center" title="প্রোফাইল মুছুন">${uiSvg('trash', 'w-3.5 h-3.5')}</button>
                 </div>
@@ -4804,7 +5686,7 @@
               <button data-delete-quiz="${escapeHtml(qz.id)}" class="delete-saved-quiz-btn btn-fx p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 inline-flex items-center justify-center" title="কুইজ মুছুন">${uiSvg('trash', 'w-3.5 h-3.5')}</button>
             </div>
             <div class="text-xs text-slate-400 mt-1.5 flex items-center gap-2 flex-wrap">
-              <span>${qz.authorAvatar || '🧑‍🎓'} ${escapeHtml(qz.authorName || 'হোস্ট')}</span>
+              <span class="inline-flex items-center gap-1">${renderAvatarHtml(qz.authorAvatar || 'putty:pebble', 'w-4 h-4')} <span>${escapeHtml(qz.authorName || 'হোস্ট')}</span></span>
               <span>•</span>
               <span class="text-emerald-400 font-semibold">${toBnNum(qz.questions?.length || 0)}টি প্রশ্ন</span>
               <span>•</span>
@@ -5028,7 +5910,7 @@
               </div>
               <h4 class="font-bold text-white text-sm truncate">${escapeHtml(r.title)}</h4>
               <div class="text-xs text-slate-400 mt-1 flex items-center gap-1.5">
-                <span>${host.avatar}</span>
+                <span class="inline-flex items-center justify-center shrink-0">${renderAvatarHtml(host.avatar, 'w-4 h-4')}</span>
                 <span class="truncate">হোস্ট: ${escapeHtml(host.name)} • ${toBnNum(r.questions?.length || 0)} প্রশ্ন</span>
               </div>
             </div>
@@ -5174,6 +6056,7 @@
         id: state.activeProfile.id,
         name: state.activeProfile.name,
         avatar: state.activeProfile.avatar,
+        profileColor: getPlayerProfileColor(state.activeProfile),
         tag: state.activeProfile.tag || 'হোস্ট',
         isBot: false,
         joinedAt: Date.now()
@@ -5263,6 +6146,7 @@
             id: myId,
             name: state.activeProfile.name,
             avatar: state.activeProfile.avatar,
+            profileColor: getPlayerProfileColor(state.activeProfile),
             tag: state.activeProfile.tag || 'প্লেয়ার',
             isBot: false,
             joinedAt: Date.now()
@@ -5353,7 +6237,8 @@
           room.lastReaction.text,
           room.lastReaction.senderName,
           room.lastReaction.senderAvatar,
-          Boolean(room.lastReaction.forceShow)
+          Boolean(room.lastReaction.forceShow),
+          room.lastReaction.senderColor || null
         );
       }
 
@@ -5402,10 +6287,11 @@
           const p = players[i];
           if (p) {
             const isHostSlot = p.id === room.hostId;
+            const pCol = getPlayerProfileColor(p);
             slotsHtml += `
-              <div class="rounded-2xl glass-card border border-emerald-500/45 p-3.5 text-center flex flex-col items-center">
-                <div class="w-14 h-14 rounded-full bg-violet-500/20 border-2 border-emerald-400 flex items-center justify-center text-2xl mb-2">
-                  ${p.avatar}
+              <div class="rounded-2xl glass-card border p-3.5 text-center flex flex-col items-center" style="border-color: ${pCol}88;">
+                <div class="w-14 h-14 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-2xl mb-2" style="border-color: ${pCol}; box-shadow: 0 0 18px -6px ${pCol}99;">
+                  ${renderAvatarHtml(p.avatar, 'w-10 h-10')}
                 </div>
                 <div class="text-xs sm:text-sm font-bold text-white truncate w-full">${escapeHtml(p.name)}</div>
                 <span class="mt-1.5 px-2 py-0.5 rounded-full ${isHostSlot ? 'bg-violet-500/20 text-violet-300' : 'bg-emerald-500/15 text-emerald-400'} text-[10px] font-bold">
@@ -5481,6 +6367,10 @@
       document.getElementById('battle-q-counter').textContent = `${toBnNum(qIdx + 1)}/${toBnNum(room.questions.length)}`;
       document.getElementById('battle-topic-badge').textContent = room.title;
       document.getElementById('battle-answered-progress').textContent = `${toBnNum(Object.keys(qAnswers).length)}/${toBnNum(players.length)} উত্তর দিয়েছে`;
+      const sideQCounter = document.getElementById('side-q-counter');
+      if (sideQCounter) sideQCounter.textContent = `${toBnNum(qIdx + 1)}/${toBnNum(room.questions.length)}`;
+      const sideAnsProg = document.getElementById('side-answered-progress');
+      if (sideAnsProg) sideAnsProg.textContent = `${toBnNum(Object.keys(qAnswers).length)}/${toBnNum(players.length)} উত্তর`;
 
       const indivBanner = document.getElementById('individual-waiting-banner');
       const showWaitingNow = Boolean(myAnswer && !isCollectiveRevealed);
@@ -5536,22 +6426,25 @@
       const scoreboardHtml = rankedPlayers.map((p, idx) => {
         const medal = rankBadgeHtml(idx);
         const isMe = p.id === myId;
+        const pCol = getPlayerProfileColor(p);
         const ans = qAnswers[p.id];
-        let chipStyle = isMe ? 'bg-[#151823] border-violet-500/60' : 'bg-[#151823] border-[#252A3B]';
+        let chipStyle = 'bg-[#151823]';
+        let borderStyle = `border-color: ${isMe ? pCol : `${pCol}55`};`;
         let statusIcon = '';
         if (ans) {
           chipStyle = ans.isCorrect
-            ? 'bg-[#102922] border-emerald-500/80'
-            : 'bg-[#2D161D] border-rose-500/80';
+            ? 'bg-[#102922]'
+            : 'bg-[#2D161D]';
+          borderStyle = ans.isCorrect ? 'border-color: rgba(16,185,129,0.85);' : 'border-color: rgba(244,63,94,0.85);';
           statusIcon = ans.isCorrect
             ? '<span class="text-emerald-400 text-[10px] font-bold shrink-0">✓</span>'
             : '<span class="text-rose-400 text-[10px] font-bold shrink-0">✕</span>';
         }
         return `
-          <div class="flex items-center justify-between px-2 py-1.5 rounded-xl border transition-colors duration-200 ${chipStyle}">
+          <div class="flex items-center justify-between px-2 py-1.5 rounded-xl border transition-colors duration-200 ${chipStyle}" style="${borderStyle}">
             <div class="flex items-center gap-1 min-w-0">
               <span class="text-xs">${medal}</span>
-              <span class="text-sm">${p.avatar}</span>
+              <span class="inline-flex items-center justify-center shrink-0">${renderAvatarHtml(p.avatar, 'w-4 h-4')}</span>
               <span class="text-[11px] font-semibold text-slate-200 truncate">${escapeHtml(p.name)}</span>
               ${statusIcon}
             </div>
@@ -5608,7 +6501,10 @@
             ? `<div class="flex items-center gap-1.5 ml-2 shrink-0">
                 <span class="text-[11px] font-bold text-slate-300">${toBnNum(pct)}%</span>
                 <div class="flex items-center -space-x-1.5">
-                  ${voters.map((v) => `<span title="${escapeHtml(v.name)} (${toBnNum(qAnswers[v.id]?.timeTaken || 0)}s)" class="w-6 h-6 rounded-full bg-[#0D0F17] border border-white/30 flex items-center justify-center text-xs shadow">${v.avatar}</span>`).join('')}
+                  ${voters.map((v) => {
+                    const vCol = getPlayerProfileColor(v);
+                    return `<span title="${escapeHtml(v.name)} (${toBnNum(qAnswers[v.id]?.timeTaken || 0)}s)" class="w-6 h-6 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-xs shadow" style="border-color: ${vCol};">${renderAvatarHtml(v.avatar, 'w-4 h-4')}</span>`;
+                  }).join('')}
                 </div>
               </div>`
             : '';
@@ -5637,7 +6533,6 @@
             <button
               data-opt-idx="${optIdx}"
               style="--opt-i: ${optIdx};"
-              title="অপশন ${OPTION_LABELS[optIdx]} নির্বাচন করো"
               ${isRevealedForMe ? 'disabled' : ''}
               class="battle-option-btn btn-fx ${staggerClass} ${popClass} relative w-full text-left px-3.5 sm:px-5 py-3 sm:py-4 rounded-xl border-2 overflow-hidden flex flex-col justify-center ${cardClass}"
             >
@@ -5666,20 +6561,28 @@
         renderMathAll(optionsContainer);
       }
 
-      // Overall Explanation Accordion (Cache rendered KaTeX text so opponent clicks never blink equations)
+      // Overall Explanation Accordion + Side Corner Explanation Spotlight (Zero KaTeX blink)
       const expWrap = document.getElementById('battle-explanation-wrap');
       const expBody = document.getElementById('battle-explanation-body');
-      if (isRevealedForMe && question.explanation) {
-        expWrap.classList.remove('hidden');
+      const sideExpCard = document.getElementById('side-explanation-card');
+      const sideExpBody = document.getElementById('side-explanation-body');
+      const hasExp = Boolean(isRevealedForMe && question.explanation);
+      if (hasExp) {
         const expSig = `${qAnimKey}_${question.explanation}`;
         if (expBody.dataset.expSig !== expSig) {
           expBody.dataset.expSig = expSig;
           expBody.textContent = question.explanation;
           renderMath(expBody);
         }
-      } else {
-        expWrap.classList.add('hidden');
+        if (sideExpBody && sideExpBody.dataset.expSig !== expSig) {
+          sideExpBody.dataset.expSig = expSig;
+          sideExpBody.textContent = question.explanation;
+          renderMath(sideExpBody);
+        }
       }
+      if (expWrap) expWrap.dataset.hasExp = hasExp ? '1' : '0';
+      if (sideExpCard) sideExpCard.dataset.hasExp = hasExp ? '1' : '0';
+      syncBattleDockVisibility(false);
 
       // Bottom 3-Player Result Strip (update only when state actually changes)
       const bottomCardsHtml = players.map((p) => {
@@ -5717,11 +6620,13 @@
           }
         }
 
+        const pCol = getPlayerProfileColor(p);
+        const waitStyle = !showThisPlayersResult ? `style="border-color: ${pCol}66; border-left-width: 3px;"` : '';
         return `
-          <div class="relative rounded-xl border p-1.5 sm:p-2.5 flex items-center gap-1.5 sm:gap-2 transition-colors duration-200 ${cardStyle}">
+          <div class="relative rounded-xl border p-1.5 sm:p-2.5 flex items-center gap-1.5 sm:gap-2 transition-colors duration-200 ${cardStyle}" ${waitStyle}>
             ${popHtml}
-            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#0D0F17] border border-white/15 flex items-center justify-center text-sm sm:text-lg shrink-0">
-              ${p.avatar}
+            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-sm sm:text-lg shrink-0" style="border-color: ${pCol};">
+              ${renderAvatarHtml(p.avatar, 'w-5 h-5 sm:w-6 sm:h-6')}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
@@ -5752,26 +6657,31 @@
           edgePlayersEl.innerHTML = players.map((p) => {
             const ans = qAnswers[p.id];
             const isMe = p.id === myId;
+            const pCol = getPlayerProfileColor(p);
             let rowBg = 'bg-[#151823]/95 border-[#252A3B]';
+            let inlineBorder = `style="border-color: ${pCol}77; border-left-width: 3px;"`;
             let statusChip = '<span class="inline-flex items-center gap-1 text-[10px] text-slate-400"><span class="w-1.5 h-1.5 rounded-full bg-slate-400 soft-pulse"></span>উত্তর দিচ্ছে</span>';
             if (isCollectiveRevealed && !ans) {
               rowBg = 'bg-amber-500/15 border-amber-500/55';
+              inlineBorder = 'style="border-left-width: 3px;"';
               statusChip = '<span class="text-[10px] font-bold text-amber-300">সময় শেষ (০)</span>';
             } else if (ans) {
               const pts = getAnswerPoints(ans);
               if (ans.isCorrect) {
                 rowBg = 'bg-[#102922]/95 border-emerald-500/85 shadow-[0_4px_14px_-4px_rgba(16,185,129,0.45)]';
+                inlineBorder = `style="border-left-width: 3px; border-left-color: ${pCol};"`;
                 statusChip = `<span class="text-[10px] font-extrabold text-emerald-300">✓ ${formatScore(pts, true)} • ${toBnNum(ans.timeTaken)}s</span>`;
               } else {
                 rowBg = 'bg-[#2D161D]/95 border-rose-500/85 shadow-[0_4px_14px_-4px_rgba(244,63,94,0.45)]';
+                inlineBorder = `style="border-left-width: 3px; border-left-color: ${pCol};"`;
                 statusChip = `<span class="text-[10px] font-extrabold text-rose-300">✕ ${formatScore(pts, true)} • ${toBnNum(ans.timeTaken)}s</span>`;
               }
             }
             return `
-              <div class="rounded-xl border px-2 py-1.5 backdrop-blur-md shadow-lg transition-colors duration-200 ${rowBg} ${isMe ? 'ring-1 ring-violet-400/50' : ''}">
+              <div class="rounded-xl border px-2 py-1.5 backdrop-blur-md shadow-lg transition-colors duration-200 ${rowBg} ${isMe ? 'ring-1 ring-violet-400/40' : ''}" ${inlineBorder}>
                 <div class="flex items-center justify-between gap-1.5">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-sm leading-none shrink-0">${p.avatar}</span>
+                    <span class="inline-flex items-center justify-center shrink-0">${renderAvatarHtml(p.avatar, 'w-4 h-4')}</span>
                     <span class="text-[11px] font-bold text-white truncate">${escapeHtml(p.name)}</span>
                   </div>
                   <span class="text-[11px] font-extrabold ${getScoreColorClass(p.score)} shrink-0 tabular-nums">${formatScore(p.score)}</span>
@@ -5823,8 +6733,11 @@
       const startedAt = state.localQuestionStartMap[qKey] || room.questionStartedAt || Date.now();
       const bar = document.getElementById('battle-timer-bar');
       const numEl = document.getElementById('battle-timer-num');
+      const circRing = document.getElementById('edge-circular-ring');
+      const circSec = document.getElementById('edge-circular-sec');
       bar.style.transition = 'none';
       bar.style.transformOrigin = 'left center';
+      if (circRing) circRing.style.strokeDashoffset = '0';
       let lastUrgentState = null;
 
       const step = () => {
@@ -5837,18 +6750,30 @@
         const ratio = Math.max(0, Math.min(1, remaining / totalSec));
 
         bar.style.transform = `scaleX(${ratio})`;
+        if (circRing) {
+          circRing.style.strokeDashoffset = String((125.66 * (1 - ratio)).toFixed(2));
+        }
         const isUrgent = remaining <= 5;
         if (lastUrgentState !== isUrgent) {
           lastUrgentState = isUrgent;
           bar.className = isUrgent
             ? 'h-full w-full bg-gradient-to-r from-rose-500 via-pink-500 to-rose-400 rounded-full shadow-[0_0_14px_rgba(244,63,94,0.6)]'
             : 'h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
+          if (circRing) circRing.setAttribute('stroke', isUrgent ? '#F43F5E' : '#10B981');
+          if (circSec) {
+            circSec.classList.toggle('text-rose-400', isUrgent);
+            circSec.classList.toggle('text-emerald-400', !isUrgent);
+          }
         }
 
         const ceilSec = Math.ceil(remaining);
-        if (numEl.textContent !== `${toBnNum(ceilSec)}s`) {
-          numEl.textContent = `${toBnNum(ceilSec)}s`;
+        const secStr = `${toBnNum(ceilSec)}s`;
+        if (numEl.textContent !== secStr) {
+          numEl.textContent = secStr;
+          if (circSec) circSec.textContent = secStr;
           if (ceilSec <= 5 && ceilSec > 0) SoundFX.tick();
+        } else if (circSec && circSec.textContent !== secStr) {
+          circSec.textContent = secStr;
         }
 
         if (remaining <= 0) {
@@ -6190,13 +7115,13 @@
       });
     }
 
-    function spawnFloatingReaction(text, senderName, senderAvatar = null, forceShow = false) {
+    function spawnFloatingReaction(text, senderName, senderAvatar = null, forceShow = false, senderColor = null) {
       if (!state.gamePrefs.reactionsEnabled && !forceShow && isPureEmojiReaction(text)) return;
 
-      const resolvedAvatar = senderAvatar ||
-        state.savedProfiles.find((p) => p.name === senderName)?.avatar ||
-        (state.activeProfile?.name === senderName ? state.activeProfile.avatar : '') ||
-        '👤';
+      const matchedProf = state.savedProfiles.find((p) => p.name === senderName) ||
+        (state.activeProfile?.name === senderName ? state.activeProfile : null);
+      const resolvedAvatar = senderAvatar || matchedProf?.avatar || 'putty:pebble';
+      const resolvedColor = normalizeHexColor(senderColor || matchedProf?.profileColor, '#C026D3');
 
       const layer = document.getElementById('reaction-layer');
       const el = document.createElement('div');
@@ -6223,13 +7148,14 @@
         el.className = 'big-emoji-float absolute flex flex-col items-center gap-1 select-none';
         el.innerHTML = `
           <span class="text-5xl sm:text-6xl leading-none drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]">${escapeHtml(text)}</span>
-          <span class="reaction-sender-pill px-2.5 py-0.5 rounded-full bg-[#1C2030]/92 border border-fuchsia-400/50 text-[11px] font-bold text-fuchsia-300 shadow inline-flex items-center gap-1">
-            <span>${escapeHtml(resolvedAvatar)}</span>
+          <span class="reaction-sender-pill px-2.5 py-0.5 rounded-full bg-[#1C2030]/92 border text-[11px] font-bold text-fuchsia-300 shadow inline-flex items-center gap-1.5" style="border-color: ${resolvedColor};">
+            <span class="inline-flex items-center justify-center shrink-0">${renderAvatarHtml(resolvedAvatar, 'w-4 h-4')}</span>
             <span>${escapeHtml(senderName)}</span>
           </span>`;
       } else {
-        el.className = 'reaction-float reaction-bubble-card absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border border-fuchsia-400/70 shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw] lg:max-w-[320px]';
-        el.innerHTML = `<span class="text-base leading-none shrink-0">${escapeHtml(resolvedAvatar)}</span><span class="text-xs text-fuchsia-300 shrink-0">${escapeHtml(senderName)}:</span> <span class="truncate">${escapeHtml(text)}</span>`;
+        el.className = 'reaction-float reaction-bubble-card absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw] lg:max-w-[320px]';
+        el.style.borderColor = resolvedColor;
+        el.innerHTML = `<span class="inline-flex items-center justify-center shrink-0">${renderAvatarHtml(resolvedAvatar, 'w-5 h-5')}</span><span class="text-xs shrink-0" style="color: ${resolvedColor};">${escapeHtml(senderName)}:</span> <span class="truncate">${escapeHtml(text)}</span>`;
       }
       layer.appendChild(el);
       setTimeout(() => el.remove(), 3300);
@@ -6245,17 +7171,19 @@
         recordRecentUsedChat(clean, false);
       }
       const senderName = state.activeProfile?.name || 'প্লেয়ার';
-      const senderAvatar = state.activeProfile?.avatar || '👤';
+      const senderAvatar = state.activeProfile?.avatar || 'putty:pebble';
+      const senderColor = getPlayerProfileColor(state.activeProfile);
       const shouldForce = Boolean(forceShow || !isPureEmojiReaction(clean));
       const reactionObj = {
         id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         text: clean,
         senderName,
         senderAvatar,
+        senderColor,
         forceShow: shouldForce
       };
       if (state.roomData) await updateRoomFields({ lastReaction: reactionObj });
-      else spawnFloatingReaction(clean, senderName, senderAvatar, shouldForce);
+      else spawnFloatingReaction(clean, senderName, senderAvatar, shouldForce, senderColor);
     }
 
     async function persistMyProfileMatchStats(me, myRank, room) {
@@ -6400,11 +7328,12 @@
         if (!p) return '<div></div>';
         const accPct = Math.round((p.correctCount / totalQ) * 100);
         const isMeCard = p.id === myId;
+        const pCol = getPlayerProfileColor(p);
         return `
           <div style="--podium-delay: ${slot.delay};" class="podium-rise flex flex-col items-center ${slot.height}">
             <div class="relative z-10 -mb-5">
-              <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#0D0F17] border-[3px] ${slot.avatarRing} shadow-lg flex items-center justify-center text-2xl sm:text-4xl">
-                ${p.avatar}
+              <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#0D0F17] border-[3px] shadow-lg flex items-center justify-center text-2xl sm:text-4xl" style="border-color: ${pCol}; box-shadow: 0 8px 24px -6px ${pCol}88;">
+                ${renderAvatarHtml(p.avatar, 'w-9 h-9 sm:w-12 sm:h-12')}
               </div>
               <span class="absolute -top-2 -right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#0D0F17] border border-amber-400/50 flex items-center justify-center text-xs sm:text-sm shadow">
                 ${slot.crown}
@@ -6477,7 +7406,7 @@
             <div class="w-10 h-10 rounded-xl border ${c.accent} flex items-center justify-center text-lg shrink-0">${c.icon}</div>
             <div class="min-w-0">
               <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">${c.label}</div>
-              <div class="text-xs sm:text-sm font-extrabold text-white truncate">${c.player ? `${c.player.avatar} ${escapeHtml(c.player.name)}` : '-'}</div>
+              <div class="text-xs sm:text-sm font-extrabold text-white truncate inline-flex items-center gap-1.5">${c.player ? `<span class="inline-flex items-center shrink-0">${renderAvatarHtml(c.player.avatar, 'w-4 h-4')}</span><span class="truncate">${escapeHtml(c.player.name)}</span>` : '-'}</div>
               <div class="text-[11px] font-semibold text-emerald-400 truncate">${c.stat}</div>
             </div>
           </div>`).join('');
@@ -6505,7 +7434,7 @@
                   <td class="py-2.5 pr-3">
                     <div class="flex items-center gap-2">
                       <span>${medal}</span>
-                      <span class="text-base">${p.avatar}</span>
+                      <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-5 h-5')}</span>
                       <div class="min-w-0">
                         <div class="font-bold text-white truncate max-w-[120px] sm:max-w-[160px]">${escapeHtml(p.name)}</div>
                         <div class="flex items-center gap-1.5 mt-0.5">
@@ -6593,7 +7522,7 @@
             <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
               <div class="flex items-center gap-2">
                 <span class="text-sm">${medal}</span>
-                <span class="text-lg">${p.avatar}</span>
+                <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-5 h-5')}</span>
                 <span class="text-sm font-bold text-white">${escapeHtml(p.name)}</span>
                 <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#0D0F17] ${getScoreColorClass(p.score)} inline-flex items-center gap-1">${uiSvg('star', 'w-3 h-3 inline')} ${formatScore(p.score)}</span>
               </div>
@@ -6698,6 +7627,7 @@
           id: p.id,
           name: p.name,
           avatar: p.avatar,
+          profileColor: getPlayerProfileColor(p),
           score: p.score,
           correctCount: p.correctCount,
           wrongCount: p.wrongCount,
@@ -6842,7 +7772,7 @@
 
       const prevFilter = state.historyPlayerFilter || 'all';
       playerSelect.innerHTML = `<option value="all">সব প্লেয়ারের ভুল</option>` + Array.from(knownPlayersMap.values()).map((p) =>
-        `<option value="${escapeHtml(p.id)}">${p.avatar} ${escapeHtml(p.name)}</option>`
+        `<option value="${escapeHtml(p.id)}">${avatarPlainLabel(p.avatar)} ${escapeHtml(p.name)}</option>`
       ).join('');
       if (prevFilter === 'all' || knownPlayersMap.has(prevFilter)) {
         playerSelect.value = prevFilter;
@@ -6948,7 +7878,7 @@
             <div class="rounded-xl bg-[#0D0F17] border ${mk.type === 'wrong' ? 'border-rose-500/45' : 'border-amber-500/40'} p-3.5 space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 text-xs font-bold">
-                  <span>${mk.player.avatar}</span>
+                  <span class="inline-flex items-center shrink-0">${renderAvatarHtml(mk.player.avatar, 'w-4 h-4')}</span>
                   <span class="text-white">${escapeHtml(mk.player.name)}</span>
                   <span class="px-2 py-0.5 rounded-full text-[10px] ${mk.type === 'wrong' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">
                     ${mk.type === 'wrong' ? `ভুল (-০.২৫ • ${toBnNum(mk.ans.timeTaken)}s)` : 'উত্তর দেয়নি (০)'}
@@ -7015,7 +7945,7 @@
                     <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs">
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span>${medal}</span>
-                        <span>${p.avatar}</span>
+                        <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-4 h-4')}</span>
                         <span class="font-bold text-white truncate">${escapeHtml(p.name)}</span>
                       </div>
                       <div class="flex items-center gap-2 shrink-0">
@@ -7087,8 +8017,9 @@
         if (fp) {
           if (!fa) {
             focusBannerHtml = `
-              <div class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-200 font-semibold">
-                ${fp.avatar} ${escapeHtml(fp.name)}: উত্তর দেয়নি (০)
+              <div class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-200 font-semibold flex items-center gap-1.5">
+                <span class="inline-flex items-center shrink-0">${renderAvatarHtml(fp.avatar, 'w-4 h-4')}</span>
+                <span>${escapeHtml(fp.name)}: উত্তর দেয়নি (০)</span>
               </div>`;
           } else {
             const pLetter = OPTION_LABELS[fa.optionIndex] || '?';
@@ -7096,7 +8027,7 @@
             const pts = formatScore(getAnswerPoints(fa), true);
             focusBannerHtml = `
               <div class="px-2.5 py-1.5 rounded-lg ${fa.isCorrect ? 'bg-[#102922] border-emerald-500/50 text-emerald-200' : 'bg-[#2D161D] border-rose-500/50 text-rose-200'} border text-[11px] math-render">
-                <strong>${fp.avatar} ${escapeHtml(fp.name)} ${fa.isCorrect ? 'দিয়েছে' : 'ভুল দিয়েছে'} (${pLetter}):</strong> ${escapeHtml(pOptText)} <span class="opacity-85">(${pts} • ${toBnNum(fa.timeTaken)}s)</span>
+                <strong class="inline-flex items-center gap-1 mr-1"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(fp.avatar, 'w-4 h-4')}</span>${escapeHtml(fp.name)} ${fa.isCorrect ? 'দিয়েছে' : 'ভুল দিয়েছে'} (${pLetter}):</strong>${escapeHtml(pOptText)} <span class="opacity-85">(${pts} • ${toBnNum(fa.timeTaken)}s)</span>
               </div>`;
           }
         }
@@ -7107,7 +8038,7 @@
         if (!a) {
           return `
             <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px]">
-              <span class="truncate text-slate-200">${p.avatar} ${escapeHtml(p.name)}</span>
+              <span class="inline-flex items-center gap-1 truncate text-slate-200"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span><span class="truncate">${escapeHtml(p.name)}</span></span>
               <span class="font-bold text-amber-300 shrink-0">ফাঁকা (০)</span>
             </div>`;
         }
@@ -7115,7 +8046,7 @@
         const pts = formatScore(getAnswerPoints(a), true);
         return `
           <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg ${a.isCorrect ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-rose-500/10 border-rose-500/35'} border text-[11px]">
-            <span class="truncate text-slate-200">${p.avatar} ${escapeHtml(p.name)}</span>
+            <span class="inline-flex items-center gap-1 truncate text-slate-200"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span><span class="truncate">${escapeHtml(p.name)}</span></span>
             <span class="font-bold ${a.isCorrect ? 'text-emerald-300' : 'text-rose-300'} shrink-0">${chosen} (${pts} • ${toBnNum(a.timeTaken)}s)</span>
           </div>`;
       }).join('');
@@ -7243,7 +8174,7 @@
       const players = getOrderedPlayers(room);
       const pSelect = document.getElementById('analysis-player-select');
       pSelect.innerHTML = `<option value="all">সব প্লেয়ার</option>` + players.map((p) =>
-        `<option value="${escapeHtml(p.id)}">${p.avatar} ${escapeHtml(p.name)}</option>`
+        `<option value="${escapeHtml(p.id)}">${avatarPlainLabel(p.avatar)} ${escapeHtml(p.name)}</option>`
       ).join('');
       document.getElementById('analysis-player-status-select').value = 'any';
 
@@ -7362,7 +8293,7 @@
                 ${pickers.map((pk) => {
                   const t = qAnsMap[pk.id]?.timeTaken ?? 0;
                   return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0D0F17] border border-white/15 text-[11px] font-semibold text-white">
-                    <span>${pk.avatar}</span>
+                    <span class="inline-flex items-center shrink-0">${renderAvatarHtml(pk.avatar, 'w-3.5 h-3.5')}</span>
                     <span>${escapeHtml(pk.name)}</span>
                     <span class="text-slate-400">(${toBnNum(t)}s)</span>
                   </span>`;
@@ -7391,12 +8322,12 @@
           const pTiming = computedById[p.id]?.perQuestionTimes?.find((qt) => qt.qIdx === qIdx);
           const analysisStr = pTiming ? ` • বিশ্লেষণ ${formatSecondsBn(pTiming.analysisTime)}` : '';
           if (!a) {
-            return `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300">${p.avatar} ${escapeHtml(p.name)}: উত্তর দেয়নি (০)${analysisStr}</span>`;
+            return `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 inline-flex items-center gap-1"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span>${escapeHtml(p.name)}: উত্তর দেয়নি (০)${analysisStr}</span>`;
           }
           const chosenLetter = OPTION_LABELS[a.optionIndex] || '?';
           const pts = formatScore(getAnswerPoints(a), true);
           return `<span class="text-[11px] px-2.5 py-1 rounded-lg border ${a.isCorrect ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300' : 'bg-rose-500/10 border-rose-500/35 text-rose-300'} inline-flex items-center gap-1">
-            <span>${p.avatar} ${escapeHtml(p.name)}: <strong>${chosenLetter}</strong> (${pts} •</span> ${uiSvg('clock', 'w-3 h-3 shrink-0')} <span>${toBnNum(a.timeTaken)}s${analysisStr})</span>
+            <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span><span>${escapeHtml(p.name)}: <strong>${chosenLetter}</strong> (${pts} •</span> ${uiSvg('clock', 'w-3 h-3 shrink-0')} <span>${toBnNum(a.timeTaken)}s${analysisStr})</span>
           </span>`;
         }).join('');
 
@@ -7435,11 +8366,18 @@
       const dock = document.getElementById('battle-bottom-dock');
       const dockBody = document.getElementById('battle-dock-body');
       const edgeRail = document.getElementById('battle-edge-rail');
+      const edgeHudBox = document.getElementById('edge-hud-box');
+      const edgeCircTimer = document.getElementById('edge-circular-timer');
+      const edgeSideControls = document.getElementById('edge-side-controls');
+      const sideExpCard = document.getElementById('side-explanation-card');
+      const expWrap = document.getElementById('battle-explanation-wrap');
       const edgePlayersStrip = document.getElementById('edge-players-strip');
+      const edgeActionsFooter = document.getElementById('edge-actions-footer');
       const edgeNextBtn = document.getElementById('edge-next-btn');
       const edgeNextSec = document.getElementById('edge-next-sec');
       const edgeGuestCountdown = document.getElementById('edge-guest-countdown');
       const edgePauseBtn = document.getElementById('edge-pause-btn');
+      const edgeLayoutBtn = document.getElementById('edge-layout-btn');
       const edgeSwapSideBtn = document.getElementById('edge-swap-side-btn');
       const edgeRestoreBtn = document.getElementById('edge-restore-btn');
       const scoreboardStrip = document.getElementById('live-scoreboard-strip');
@@ -7455,17 +8393,41 @@
       const hideDock = state.battleDockCollapsed || !hasVisibleDockContent;
 
       if (scoreboardStrip) {
-        // Show top mobile scoreboard strip ONLY when bottom dock is collapsed so mobile stays clean without duplicates
         scoreboardStrip.classList.toggle('hidden', !(hideDock && p.showBattlePlayers));
       }
+
+      const stageAlignClasses = ['sm:pr-44', 'lg:pr-48', 'sm:pr-[18rem]', 'lg:pr-[19.5rem]', 'xl:pr-[21.5rem]', 'lg:pr-[19rem]', 'sm:pl-44', 'lg:pl-48', 'sm:pl-[18rem]', 'lg:pl-[19.5rem]', 'xl:pl-[21.5rem]', 'lg:pl-[19rem]', 'max-w-4xl', 'max-w-5xl', 'max-w-3xl', 'mx-auto', 'lg:ml-auto', 'lg:mr-0', 'lg:mr-auto', 'lg:ml-0'];
 
       if (!inBattle) {
         if (edgeRail) edgeRail.classList.add('hidden');
         if (battleStage) {
-          battleStage.classList.remove('sm:pr-44', 'lg:pr-48', 'sm:pl-44', 'lg:pl-48');
+          battleStage.classList.remove(...stageAlignClasses);
+          battleStage.classList.add('max-w-4xl', 'mx-auto');
         }
         return;
       }
+
+      const isWideTabletOrPC = window.innerWidth >= 768;
+      const isPC = window.innerWidth >= 1024;
+      const hasExp = expWrap?.dataset?.hasExp === '1';
+      const expMode = p.explanationPlacement || 'auto';
+      const wantSideExp = hasExp && isWideTabletOrPC && (expMode === 'side' || (hideDock && expMode === 'auto'));
+      const showBottomExp = hasExp && !wantSideExp;
+
+      if (expWrap) expWrap.classList.toggle('hidden', !showBottomExp);
+      if (sideExpCard) sideExpCard.classList.toggle('hidden', !wantSideExp);
+
+      const isTimerHiddenTop = !p.showBattleTimer || (isPC && p.topHudMode !== 'full');
+      const showDialTimer = isWideTabletOrPC && (
+        p.showCircularTimer === 'always' ||
+        (p.showCircularTimer !== 'off' && isTimerHiddenTop)
+      );
+      const showSideControls = isPC && p.topHudMode !== 'full';
+      const showHudBox = (hideDock || showDialTimer || showSideControls) && isWideTabletOrPC && (showDialTimer || showSideControls);
+
+      if (edgeCircTimer) edgeCircTimer.classList.toggle('hidden', !showDialTimer);
+      if (edgeSideControls) edgeSideControls.classList.toggle('hidden', !showSideControls);
+      if (edgeHudBox) edgeHudBox.classList.toggle('hidden', !showHudBox);
 
       const isAutoNextActive = Boolean(state.roomData.phase === 'revealed');
       const isHost = Boolean(
@@ -7473,11 +8435,25 @@
         state.roomData.hostId === state.activeProfile.id
       );
 
-      if (!hideDock) {
-        if (edgeRail) edgeRail.classList.add('hidden');
-        if (battleStage) {
-          battleStage.classList.remove('sm:pr-44', 'lg:pr-48', 'sm:pl-44', 'lg:pl-48');
+      // Apply question corner / fill alignment
+      const applyQuestionAlign = (isSideLeft) => {
+        if (!battleStage) return;
+        battleStage.classList.remove('max-w-4xl', 'max-w-5xl', 'max-w-3xl', 'mx-auto', 'lg:ml-auto', 'lg:mr-0', 'lg:mr-auto', 'lg:ml-0');
+        const qAlign = p.questionAlign || 'fill';
+        if (!isPC) {
+          battleStage.classList.add('max-w-4xl', 'mx-auto');
+          return;
         }
+        if (qAlign === 'fill') {
+          battleStage.classList.add('max-w-5xl', 'mx-auto');
+        } else if (qAlign === 'corner') {
+          battleStage.classList.add('max-w-3xl', ...(isSideLeft ? ['lg:ml-auto', 'lg:mr-0'] : ['lg:mr-auto', 'lg:ml-0']));
+        } else {
+          battleStage.classList.add('max-w-4xl', 'mx-auto');
+        }
+      };
+
+      if (!hideDock) {
         if (dock) {
           dock.classList.remove('hidden');
           if (animateOpen) {
@@ -7487,31 +8463,67 @@
           }
         }
         if (dockBody) dockBody.classList.remove('hidden');
+        const floatOnLeft = !p.battleLayoutSwap;
+        if (battleStage) {
+          battleStage.classList.remove('sm:pr-44', 'lg:pr-48', 'sm:pr-[18rem]', 'lg:pr-[19.5rem]', 'xl:pr-[21.5rem]', 'lg:pr-[19rem]', 'sm:pl-44', 'lg:pl-48', 'sm:pl-[18rem]', 'lg:pl-[19.5rem]', 'xl:pl-[21.5rem]', 'lg:pl-[19rem]');
+          if (wantSideExp && isPC) {
+            battleStage.classList.add(floatOnLeft ? 'lg:pl-[19rem]' : 'lg:pr-[19rem]');
+          }
+          applyQuestionAlign(floatOnLeft);
+        }
+
+        // If dock is open AND user still enabled side explanation, circular dial, or side HUD on PC, float cleanly opposite the dock
+        if (edgeRail) {
+          if ((wantSideExp || showHudBox) && isPC) {
+            const leftOffset = !state.sidebarCollapsed ? 'lg:left-[17rem]' : 'lg:left-2.5';
+            const topSpan = wantSideExp
+              ? (p.topHudMode !== 'full' ? 'lg:top-3 bottom-3' : 'lg:top-[4.1rem] bottom-3')
+              : 'bottom-4';
+            edgeRail.className = `fixed z-30 flex flex-col gap-2 ${topSpan} ${wantSideExp ? 'w-[272px]' : 'w-[236px]'} ${floatOnLeft ? `${leftOffset} right-auto items-start` : 'right-2.5 left-auto items-end'}`;
+            if (edgePlayersStrip) edgePlayersStrip.className = 'hidden';
+            if (edgeActionsFooter) edgeActionsFooter.className = 'hidden';
+          } else {
+            edgeRail.classList.add('hidden');
+          }
+        }
       } else {
         if (pop) pop.classList.add('hidden');
         if (dock) dock.classList.add('hidden');
 
         const isLeft = (p.autoNextPosition || 'bottom-right') === 'bottom-left';
         const showEdgePlayerCards = Boolean(p.showEdgePlayers && p.showBattlePlayers);
+        const isFullCockpitRail = isWideTabletOrPC && (wantSideExp || showHudBox);
 
         if (battleStage) {
-          battleStage.classList.remove('sm:pr-44', 'lg:pr-48', 'sm:pl-44', 'lg:pl-48');
-          if (showEdgePlayerCards) {
+          battleStage.classList.remove('sm:pr-44', 'lg:pr-48', 'sm:pr-[18rem]', 'lg:pr-[19.5rem]', 'xl:pr-[21.5rem]', 'lg:pr-[19rem]', 'sm:pl-44', 'lg:pl-48', 'sm:pl-[18rem]', 'lg:pl-[19.5rem]', 'xl:pl-[21.5rem]', 'lg:pl-[19rem]');
+          if (isFullCockpitRail) {
+            battleStage.classList.add(...(isLeft
+              ? ['sm:pl-[18rem]', 'lg:pl-[19.5rem]', 'xl:pl-[21.5rem]']
+              : ['sm:pr-[18rem]', 'lg:pr-[19.5rem]', 'xl:pr-[21.5rem]']));
+          } else if (showEdgePlayerCards) {
             battleStage.classList.add(...(isLeft ? ['sm:pl-44', 'lg:pl-48'] : ['sm:pr-44', 'lg:pr-48']));
           }
+          applyQuestionAlign(isLeft);
         }
 
         if (edgeRail) {
-          const leftOffset = (window.innerWidth >= 1024 && !state.sidebarCollapsed) ? 'lg:left-[17rem]' : 'lg:left-2.5';
+          const leftOffset = (isPC && !state.sidebarCollapsed) ? 'lg:left-[17rem]' : 'lg:left-2.5';
           const sideClasses = isLeft ? `left-2.5 ${leftOffset} right-auto items-start` : 'right-2.5 left-auto items-end';
-          const shouldShowRail = isAutoNextActive || hasVisibleDockContent || showEdgePlayerCards;
+          const topBoundClass = isFullCockpitRail
+            ? ((isPC && p.topHudMode !== 'full') ? 'md:top-3 bottom-3' : 'md:top-[4.1rem] bottom-3')
+            : 'bottom-4 max-h-[calc(100vh-5rem)]';
+          const widthClass = isFullCockpitRail ? 'md:w-[272px] lg:w-[292px] xl:w-[322px]' : 'w-auto';
+          const shouldShowRail = isAutoNextActive || hasVisibleDockContent || showEdgePlayerCards || showHudBox || wantSideExp;
           const tipDir = isLeft ? 'right' : 'left';
 
-          edgeRail.className = `${shouldShowRail ? '' : 'hidden '}fixed bottom-4 z-30 flex flex-col gap-2 max-h-[calc(100vh-5rem)] ${sideClasses}`;
+          edgeRail.className = `${shouldShowRail ? '' : 'hidden '}fixed z-30 flex flex-col gap-2 ${topBoundClass} ${widthClass} ${sideClasses}`;
           if (edgePlayersStrip) {
             edgePlayersStrip.className = showEdgePlayerCards
-              ? 'hidden sm:flex flex-col gap-1.5 w-[138px] sm:w-[158px]'
+              ? `hidden sm:flex flex-col gap-1.5 ${isFullCockpitRail ? 'w-full' : 'w-[138px] sm:w-[162px]'} mt-auto`
               : 'hidden';
+          }
+          if (edgeActionsFooter) {
+            edgeActionsFooter.className = `flex items-center ${isLeft ? 'justify-between flex-row-reverse' : 'justify-end'} gap-2 w-full shrink-0`;
           }
           if (edgeNextBtn) {
             edgeNextBtn.setAttribute('data-kbd-pos', tipDir);
@@ -7521,9 +8533,8 @@
             edgeNextSec.classList.toggle('-left-1.5', !isLeft);
             edgeNextSec.classList.toggle('-right-1.5', isLeft);
           }
-          if (edgeSwapSideBtn) {
-            edgeSwapSideBtn.setAttribute('data-kbd-pos', tipDir);
-          }
+          if (edgeLayoutBtn) edgeLayoutBtn.setAttribute('data-kbd-pos', tipDir);
+          if (edgeSwapSideBtn) edgeSwapSideBtn.setAttribute('data-kbd-pos', tipDir);
           if (edgePauseBtn) {
             edgePauseBtn.setAttribute('data-kbd-pos', tipDir);
             edgePauseBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
@@ -7659,7 +8670,7 @@
       });
 
       // Smooth Modal Backdrop Click & Full Keyboard Shortcuts System
-      const ALL_MODAL_IDS = ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal'];
+      const ALL_MODAL_IDS = ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal'];
       ALL_MODAL_IDS.forEach((mid) => {
         const modalEl = document.getElementById(mid);
         if (modalEl) {
@@ -7672,6 +8683,33 @@
           });
         }
       });
+
+      document.getElementById('close-layout-studio-modal')?.addEventListener('click', () => {
+        document.getElementById('layout-studio-modal').classList.add('hidden');
+      });
+      document.getElementById('studio-swap-rail-btn')?.addEventListener('click', () => {
+        const cur = state.gamePrefs.autoNextPosition || 'bottom-right';
+        state.gamePrefs.autoNextPosition = cur === 'bottom-right' ? 'bottom-left' : 'bottom-right';
+        state.gamePrefs.pcLayoutPreset = 'custom';
+        SoundFX.click();
+        saveGamePrefs();
+      });
+      document.getElementById('side-exit-btn')?.addEventListener('click', () => {
+        document.getElementById('battle-exit-btn')?.click();
+      });
+      document.getElementById('side-sound-btn')?.addEventListener('click', () => {
+        document.getElementById('sound-toggle-btn')?.click();
+      });
+      document.getElementById('side-exp-to-bottom-btn')?.addEventListener('click', () => {
+        state.gamePrefs.explanationPlacement = 'bottom';
+        state.gamePrefs.pcLayoutPreset = 'custom';
+        SoundFX.click();
+        saveGamePrefs();
+        showToast('সামগ্রিক ব্যাখ্যা অপশনের নিচে সরানো হয়েছে!', 'info');
+      });
+      window.addEventListener('resize', () => {
+        if (state.currentViewId === 'battle') syncBattleDockVisibility(false);
+      }, { passive: true });
 
       const openShortcutsModal = () => {
         closeMobileSidebar();
@@ -7824,10 +8862,14 @@
           return;
         }
 
-        // A -> Toggle Overall Explanation Accordion
+        // A -> Toggle Overall Explanation Accordion (either inline or side spotlight)
         if (code === 'KeyA' || e.key?.toLowerCase() === 'a') {
           const expWrap = document.getElementById('battle-explanation-wrap');
-          if (expWrap && !expWrap.classList.contains('hidden')) {
+          const sideExpCard = document.getElementById('side-explanation-card');
+          if (sideExpCard && !sideExpCard.classList.contains('hidden')) {
+            e.preventDefault();
+            document.getElementById('side-explanation-body')?.classList.toggle('hidden');
+          } else if (expWrap && !expWrap.classList.contains('hidden')) {
             e.preventDefault();
             document.getElementById('toggle-explanation-btn')?.click();
           }
@@ -8120,30 +9162,99 @@
       // Demo Quiz Loader
       document.getElementById('load-demo-quiz-btn').addEventListener('click', loadDemoRuiFishQuiz);
 
-      // Avatar selection inside Profile Modal (Presets + Custom Emoji Input)
+      // Avatar selection, Putty Maker & Profile Color Picker inside Profile Modal
       document.getElementById('avatar-grid').addEventListener('click', (e) => {
+        const delAv = e.target.closest('.del-custom-av-btn');
+        if (delAv) {
+          e.stopPropagation();
+          const targetAv = delAv.dataset.delCustomAv;
+          state.customProfileAvatars = state.customProfileAvatars.filter((x) => x !== targetAv);
+          if (state.selectedNewAvatar === targetAv) state.selectedNewAvatar = AVATARS[0];
+          saveCustomProfileAvatarsToStorage();
+          SoundFX.click();
+          renderAvatarPicker();
+          return;
+        }
         const btn = e.target.closest('.av-choice');
         if (!btn) return;
         SoundFX.click();
         state.selectedNewAvatar = btn.dataset.av;
         renderAvatarPicker();
       });
+
+      document.getElementById('toggle-putty-maker-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('putty-maker-panel')?.classList.toggle('hidden');
+        renderPuttyMakerPreview();
+      });
+      ['putty-shape-select', 'putty-face-select', 'putty-tint-input'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', renderPuttyMakerPreview);
+      });
+      document.getElementById('putty-match-profile-color-btn')?.addEventListener('click', () => {
+        const tintInp = document.getElementById('putty-tint-input');
+        if (tintInp) {
+          tintInp.value = mixHex(normalizeHexColor(state.selectedProfileColor, '#8B5CF6'), '#FFFFFF', 0.48);
+          renderPuttyMakerPreview();
+          SoundFX.click();
+        }
+      });
+      document.getElementById('add-custom-putty-btn')?.addEventListener('click', () => {
+        const shape = document.getElementById('putty-shape-select')?.value || 'pebble';
+        const face = document.getElementById('putty-face-select')?.value || 'calm';
+        const tint = document.getElementById('putty-tint-input')?.value || '#C4B5FD';
+        const token = `putty:custom:${shape}:${face}:${tint}`;
+        if (!state.customProfileAvatars.includes(token)) {
+          state.customProfileAvatars.unshift(token);
+          saveCustomProfileAvatarsToStorage();
+        }
+        state.selectedNewAvatar = token;
+        SoundFX.click();
+        renderAvatarPicker();
+        showToast('নতুন পুটি অ্যাভাটার প্রোফাইল তালিকায় যোগ হয়েছে!', 'success');
+      });
+
       document.getElementById('apply-custom-profile-emoji-btn').addEventListener('click', () => {
         const inp = document.getElementById('custom-profile-emoji-input');
         const val = inp.value.trim();
         if (!val) return;
+        if (!state.customProfileAvatars.includes(val) && !AVATARS.includes(val)) {
+          state.customProfileAvatars.unshift(val);
+          saveCustomProfileAvatarsToStorage();
+        }
         SoundFX.click();
         state.selectedNewAvatar = val;
+        inp.value = '';
         renderAvatarPicker();
-        showToast(`অ্যাভাটার "${val}" নির্বাচন করা হয়েছে! নিচের সবুজ বাটনে প্রোফাইল সেভ করুন।`, 'success');
+        showToast(`অ্যাভাটার "${val}" তালিকায় যুক্ত ও নির্বাচন হয়েছে!`, 'success');
       });
 
-      // Save New Profile
+      document.getElementById('profile-color-swatches')?.addEventListener('click', (e) => {
+        const dot = e.target.closest('.profile-color-dot');
+        if (!dot) return;
+        SoundFX.click();
+        state.selectedProfileColor = normalizeHexColor(dot.dataset.profileColor, '#8B5CF6');
+        renderProfileColorPicker();
+      });
+      document.getElementById('profile-custom-color-input')?.addEventListener('input', (e) => {
+        state.selectedProfileColor = normalizeHexColor(e.target.value, '#8B5CF6');
+        renderProfileColorPicker();
+      });
+      document.getElementById('start-new-profile-form-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        resetProfileFormToNew();
+      });
+      document.getElementById('cancel-edit-profile-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        resetProfileFormToNew();
+      });
+
+      // Save New or Edited Profile
       document.getElementById('save-new-profile-btn').addEventListener('click', () => {
         createAndSaveNewProfile(
           document.getElementById('new-profile-name').value,
           document.getElementById('new-profile-tag').value,
-          state.selectedNewAvatar
+          state.selectedNewAvatar,
+          state.selectedProfileColor
         );
       });
 
@@ -8324,10 +9435,12 @@
           if (!room.playersMap || !room.playersMap[bot.id]) {
             const girlName = candidateNames[addedNames.length] || bot.name;
             const girlAvatar = GIRL_BOT_AVATARS[addedNames.length % GIRL_BOT_AVATARS.length] || bot.avatar;
+            const girlColor = GIRL_BOT_COLORS[addedNames.length % GIRL_BOT_COLORS.length] || bot.profileColor || '#EC4899';
             patch[`playersMap.${bot.id}`] = {
               ...bot,
               name: girlName,
               avatar: girlAvatar,
+              profileColor: girlColor,
               joinedAt: Date.now() + addedNames.length + 1
             };
             addedNames.push(girlName);
@@ -8634,6 +9747,35 @@
           pop.classList.add('hidden');
         }
 
+        const openLayoutBtn = e.target.closest('.open-layout-studio-btn');
+        if (openLayoutBtn) {
+          SoundFX.click();
+          closeMobileSidebar();
+          document.getElementById('game-toggles-modal').classList.add('hidden');
+          openLayoutStudioModal();
+          return;
+        }
+
+        const layoutPresetBtn = e.target.closest('[data-layout-preset]');
+        if (layoutPresetBtn) {
+          SoundFX.click();
+          applyLayoutPreset(layoutPresetBtn.dataset.layoutPreset);
+          return;
+        }
+
+        const layoutSegBtn = e.target.closest('.layout-seg-btn');
+        if (layoutSegBtn) {
+          const opt = layoutSegBtn.dataset.layoutOpt;
+          const val = layoutSegBtn.dataset.layoutVal;
+          if (opt && val && opt in state.gamePrefs) {
+            state.gamePrefs[opt] = val;
+            state.gamePrefs.pcLayoutPreset = 'custom';
+            SoundFX.click();
+            saveGamePrefs();
+          }
+          return;
+        }
+
         const reactBtn = e.target.closest('.react-send-btn');
         if (reactBtn) {
           const fromCornerChat = Boolean(reactBtn.closest('#reaction-popover'));
@@ -8647,6 +9789,17 @@
           state.customChats.splice(idx, 1);
           SoundFX.click();
           saveCustomChatsToStorage();
+          return;
+        }
+
+        const editProfBtn = e.target.closest('.edit-profile-btn');
+        if (editProfBtn) {
+          const pid = editProfBtn.dataset.editProfile;
+          const prof = state.savedProfiles.find((p) => p.id === pid);
+          if (prof) {
+            SoundFX.click();
+            openProfileModal(prof);
+          }
           return;
         }
 
