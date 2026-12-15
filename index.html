@@ -277,6 +277,49 @@
       transition: opacity 0.32s ease, transform 0.32s ease;
     }
 
+    /* Realistic Voice Chat Speaking Aura & Animated Equalizer Bars */
+    @keyframes voicePulseRing {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.9), 0 0 16px -2px rgba(16, 185, 129, 0.55); }
+      50% { box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.95), 0 0 24px 1px rgba(16, 185, 129, 0.72); }
+    }
+    .voice-speaking {
+      animation: voicePulseRing 1.15s ease-in-out infinite;
+    }
+    @keyframes voiceWaveDance {
+      0%, 100% { transform: scaleY(0.38); }
+      50% { transform: scaleY(1); }
+    }
+    .voice-wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5px;
+      height: 11px;
+    }
+    .voice-wave-bar {
+      width: 2px;
+      height: 100%;
+      border-radius: 999px;
+      background-color: #34D399;
+      transform: scaleY(0.35);
+      transform-origin: center;
+      transition: transform 0.15s ease;
+    }
+    .voice-speaking .voice-wave-bar {
+      animation: voiceWaveDance 0.52s ease-in-out infinite;
+    }
+    .voice-speaking .voice-wave-bar:nth-child(2) {
+      animation-delay: 0.14s;
+    }
+    .voice-speaking .voice-wave-bar:nth-child(3) {
+      animation-delay: 0.28s;
+    }
+    .voice-profile-card {
+      cursor: pointer;
+    }
+    .voice-profile-card:hover {
+      filter: brightness(1.06);
+    }
+
     .btn-sheen {
       overflow: hidden;
     }
@@ -803,6 +846,9 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
+  <!-- Hidden Managed WebRTC Audio Sink Pool (Live Peer Voices Across Lobby, Battle & Result) -->
+  <div id="voice-audio-sink" class="hidden" aria-hidden="true"></div>
+
   <!-- Truly Fixed Viewport Action, Side Cockpit & Live Vertical Rail (Zero movement on scroll; swappable Right <-> Left) -->
   <div id="battle-edge-rail" class="hidden fixed bottom-4 right-2.5 z-30 flex flex-col items-end gap-2">
     <!-- Top Side HUD Box: Larger Circular Green Timer Dial + Compact Migrated Header Controls -->
@@ -833,29 +879,32 @@
       </div>
 
       <!-- Migrated Compact Header Control Icons (Strict single-owner when Top Bar is in Side mode) -->
-      <div id="edge-side-controls" class="hidden grid grid-cols-4 gap-1.5 pt-2 border-t border-[#252A3B]/80">
-        <button id="side-menu-btn" type="button" data-kbd="J" class="hidden pc-menu-toggle-action btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="সাইড মেনু খুলুন [J]">
+      <div id="edge-side-controls" class="hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#252A3B]/80">
+        <button id="side-menu-btn" type="button" data-kbd="J" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="সাইড মেনু খুলুন [J]">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
-        <button id="side-exit-btn" type="button" data-kbd="ব্যাটেল ছাড়ুন" class="btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-slate-400 hover:text-rose-300 flex items-center justify-center" title="ব্যাটেল ছাড়ুন">
+        <button id="side-exit-btn" type="button" data-kbd="ব্যাটেল ছাড়ুন" class="btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-slate-400 hover:text-rose-300 flex items-center justify-center" title="ব্যাটেল ছাড়ুন">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
-        <button id="side-layout-btn-top" type="button" data-kbd="লেআউট" class="open-layout-studio-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center" title="লেআউট স্টুডিও ও কাস্টমাইজ">
+        <button id="side-layout-btn-top" type="button" data-kbd="লেআউট" class="open-layout-studio-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center" title="লেআউট স্টুডিও ও কাস্টমাইজ">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
         </button>
-        <button id="side-swap-btn" type="button" data-kbd="L" class="unified-swap-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
+        <button id="side-swap-btn" type="button" data-kbd="L" class="unified-swap-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
-        <button type="button" data-kbd="K" class="open-palette-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার">
+        <button type="button" data-kbd="K" class="open-palette-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
         </button>
-        <button type="button" data-kbd="G" class="open-game-toggles-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-teal-500/20 border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল">
+        <button type="button" data-kbd="G" class="open-game-toggles-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-teal-500/20 border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
         </button>
-        <button id="side-sound-btn" type="button" data-kbd="S" class="btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
+        <button id="side-muteall-btn" type="button" data-kbd="N" class="toggle-mute-all-voices-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center" title="সবাইকে মিউট / আনমিউট রাখো [N]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        </button>
+        <button id="side-sound-btn" type="button" data-kbd="S" class="btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
         </button>
-        <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-4)" class="game-pref-toggle-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট লেখা (1 2 3 4) চালু/বন্ধ">
+        <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-4)" class="game-pref-toggle-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট লেখা (1 2 3 4) চালু/বন্ধ">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M7 16h10"/></svg>
         </button>
       </div>
@@ -886,6 +935,10 @@
       <div id="edge-controls-row" class="flex items-center gap-1.5 flex-wrap justify-end">
         <button id="edge-layout-btn" type="button" data-kbd="লেআউট" data-kbd-pos="left" class="open-layout-studio-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="লেআউট স্টুডিও ও কাস্টমাইজেশন">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        </button>
+
+        <button id="edge-muteall-btn" type="button" data-kbd="N" data-kbd-pos="left" class="toggle-mute-all-voices-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="সবাইকে মিউট / আনমিউট রাখো [N]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
         </button>
 
         <button id="edge-swap-side-btn" type="button" data-kbd="L" data-kbd-pos="left" class="unified-swap-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
@@ -1678,7 +1731,20 @@
           </div>
         </div>
 
-        <!-- 3 Player Slots -->
+        <!-- Live Voice Chat Quick Bar in Lobby (Before Quiz) -->
+        <div id="lobby-voice-bar" class="w-full rounded-2xl glass-card border border-violet-500/30 px-4 py-2.5 mb-3 flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" class="toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
+              <span>আমার মাইক: বন্ধ</span>
+            </button>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">নিজের প্রোফাইলে ক্লিক করেও মাইক চালু/বন্ধ করো</span>
+          </div>
+          <button type="button" class="toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
+            <span>সবার মাইক: শুনছি</span>
+          </button>
+        </div>
+
+        <!-- 3 Player Slots (Click your own profile card to toggle Mic ON/OFF; click friend card to mute/unmute) -->
         <div id="lobby-slots" class="grid grid-cols-3 gap-3 sm:gap-4 w-full mb-5"></div>
 
         <!-- Host Controls -->
@@ -1743,6 +1809,10 @@
 
               <button id="game-toggles-battle-btn" data-kbd="G" data-kbd-pos="bottom" class="open-game-toggles-btn btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল ও সেকশন হাইড">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              </button>
+
+              <button id="battle-top-muteall-btn" type="button" data-kbd="N" data-kbd-pos="bottom" class="toggle-mute-all-voices-btn btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center" title="সবাইকে মিউট / আনমিউট রাখো [N]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
               </button>
 
               <button id="sound-toggle-btn" data-kbd="S" data-kbd-pos="bottom" class="btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
@@ -1942,6 +2012,19 @@
               <span>পোস্ট-ম্যাচ ফলাফল ও অ্যানালাইসিস সময়:</span>
               <span id="post-match-analysis-clock" class="text-white tabular-nums">০s</span>
             </div>
+          </div>
+
+          <!-- Post-Match Live Voice Bar (After Quiz, Click Podium Profile or Buttons Anytime) -->
+          <div id="victory-voice-bar" class="max-w-3xl mx-auto mb-4 rounded-2xl bg-[#0D0F17]/90 border border-[#252A3B] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" class="toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
+                <span>আমার মাইক: বন্ধ</span>
+              </button>
+              <span class="text-[11px] text-slate-400 hidden sm:inline">পোডিয়ামের প্রোফাইলে ক্লিক করেও মাইক/মিউট করা যাবে</span>
+            </div>
+            <button type="button" class="toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
+              <span>সবার মাইক: শুনছি</span>
+            </button>
           </div>
 
           <!-- 3-Player Glass Championship Podium -->
@@ -2707,6 +2790,18 @@
           <button type="button" data-pref-key="soundEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
         </div>
 
+        <!-- Toggle 4B: Persistent Global Voice Mute -->
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/></svg>
+              <span>সবার মাইক্রোফোন মিউট রাখো (সবসময়)</span>
+            </div>
+            <div class="text-[11px] text-slate-400">চালু করলে ম্যাচের আগে, চলাকালীন ও পরে সব প্লেয়ারের ভয়েস মিউট থাকবে</div>
+          </div>
+          <button type="button" data-pref-key="muteAllVoices" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
+        </div>
+
         <!-- Toggle 5: Auto-save Match History -->
         <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
           <div>
@@ -2814,6 +2909,14 @@
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
               <span class="text-slate-200">প্যানেল হাইড / অটো-সেভ</span>
               <kbd class="kbd-cap">H</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">নিজের মাইক্রোফোন চালু / বন্ধ</span>
+              <kbd class="kbd-cap">M</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">সবার ভয়েস মিউট / আনমিউট</span>
+              <kbd class="kbd-cap">N</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
               <span class="text-slate-200">সাউন্ড চালু / বন্ধ</span>
@@ -3198,6 +3301,7 @@
       reactionsEnabled: true,
       wrongShakeEnabled: true,
       soundEnabled: true,
+      muteAllVoices: false,
       historyAutoSave: true,
       showBattleTimer: true,
       showBattlePlayers: true,
@@ -3591,6 +3695,679 @@
         // Lush major-9th championship cascade
         [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => {
           this.playTone(f, 0.28, i === 4 ? 'triangle' : 'sine', 0.085, i * 0.085, null, 4000);
+        });
+      },
+      micOn() {
+        // Clean studio Discord-style warm double ascending mic-unmute chime
+        this.playTone(587.33, 0.085, 'sine', 0.075, 0, null, 3400);
+        this.playTone(880, 0.12, 'sine', 0.08, 0.055, null, 3800);
+      },
+      micOff() {
+        // Subtle descending mic-mute click cue
+        this.playTone(620, 0.075, 'sine', 0.065, 0, 440, 2400);
+        this.playTone(390, 0.11, 'sine', 0.06, 0.05, 320, 1800);
+      }
+    };
+
+    // =========================================================================
+    // 2B. REALISTIC WEBRTC LIVE VOICE CHAT ENGINE (LOBBY, BATTLE & RESULT)
+    // =========================================================================
+    const VoiceEngine = {
+      rtcConfig: {
+        iceServers: [
+          { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }
+        ]
+      },
+      roomCode: null,
+      myId: null,
+      epoch: '',
+      localStream: null,
+      micEnabled: false,
+      mutedPeers: new Set(),
+      peers: new Map(),
+      analysers: new Map(),
+      speakingSet: new Set(),
+      meterInterval: null,
+      bc: null,
+      useRoomFallbackSignal: false,
+      roomPeersCache: [],
+
+      initAudioLoop() {
+        if (this.meterInterval) return;
+        this.meterInterval = setInterval(() => this.sampleVoiceLevels(), 110);
+      },
+
+      stopAudioLoop() {
+        if (this.meterInterval) {
+          clearInterval(this.meterInterval);
+          this.meterInterval = null;
+        }
+        this.analysers.forEach((entry) => {
+          try { entry.src?.disconnect(); } catch (e) {}
+          try { if (entry.ctx && entry.ctx.state !== 'closed') entry.ctx.close(); } catch (e) {}
+        });
+        this.analysers.clear();
+        this.speakingSet.clear();
+        document.querySelectorAll('.voice-speaking').forEach((el) => el.classList.remove('voice-speaking'));
+      },
+
+      attachAnalyser(playerId, stream) {
+        if (!playerId || !stream) return;
+        const existing = this.analysers.get(playerId);
+        if (existing && existing.streamId === stream.id) return;
+        if (existing) {
+          try { existing.src?.disconnect(); } catch (e) {}
+          try { if (existing.ctx && existing.ctx.state !== 'closed') existing.ctx.close(); } catch (e) {}
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const src = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.45;
+          src.connect(analyser);
+          this.analysers.set(playerId, {
+            streamId: stream.id,
+            ctx,
+            src,
+            analyser,
+            dataArr: new Uint8Array(analyser.frequencyBinCount)
+          });
+        } catch (e) {}
+      },
+
+      detachAnalyser(playerId) {
+        const entry = this.analysers.get(playerId);
+        if (!entry) return;
+        try { entry.src?.disconnect(); } catch (e) {}
+        try { if (entry.ctx && entry.ctx.state !== 'closed') entry.ctx.close(); } catch (e) {}
+        this.analysers.delete(playerId);
+        this.speakingSet.delete(playerId);
+      },
+
+      sampleVoiceLevels() {
+        const prevSpeaking = new Set(this.speakingSet);
+        const nextSpeaking = new Set();
+
+        this.analysers.forEach((entry, playerId) => {
+          const isMe = playerId === this.myId;
+          if (isMe && !this.micEnabled) return;
+          if (!isMe) {
+            const muteAll = Boolean(state.gamePrefs.muteAllVoices);
+            if (muteAll || this.mutedPeers.has(playerId)) return;
+            const peerRoomObj = this.roomPeersCache.find((p) => p.id === playerId);
+            if (peerRoomObj && !peerRoomObj.micOn) return;
+          }
+          try {
+            if (entry.ctx.state === 'suspended') entry.ctx.resume().catch(() => {});
+            entry.analyser.getByteFrequencyData(entry.dataArr);
+            let sum = 0;
+            for (let i = 0; i < entry.dataArr.length; i++) sum += entry.dataArr[i];
+            const avg = sum / (entry.dataArr.length || 1);
+            if (avg > 11) nextSpeaking.add(playerId);
+          } catch (e) {}
+        });
+
+        this.speakingSet = nextSpeaking;
+        const changedIds = new Set([...prevSpeaking, ...nextSpeaking]);
+        changedIds.forEach((id) => {
+          const speaking = nextSpeaking.has(id);
+          document.querySelectorAll(`[data-voice-card="${id}"]`).forEach((el) => {
+            el.classList.toggle('voice-speaking', speaking);
+          });
+        });
+      },
+
+      unlockAudioPlayback() {
+        const sink = document.getElementById('voice-audio-sink');
+        if (!sink) return;
+        sink.querySelectorAll('audio').forEach((aud) => {
+          if (aud.paused && aud.srcObject) {
+            aud.play().catch(() => {});
+          }
+        });
+        this.analysers.forEach((entry) => {
+          if (entry.ctx && entry.ctx.state === 'suspended') {
+            entry.ctx.resume().catch(() => {});
+          }
+        });
+      },
+
+      async ensureLocalMicStream() {
+        if (this.localStream && this.localStream.getAudioTracks().some((t) => t.readyState === 'live')) {
+          return this.localStream;
+        }
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          showToast('এই ব্রাউজার বা অসুরক্ষিত (non-HTTPS) সংযোগে মাইক্রোফোন সমর্থিত নয়।', 'error');
+          return null;
+        }
+        try {
+          this.localStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+          this.attachAnalyser(this.myId, this.localStream);
+          return this.localStream;
+        } catch (err) {
+          const msg = err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError'
+            ? 'মাইক্রোফোন ব্যবহারের অনুমতি (Permission) দেওয়া হয়নি।'
+            : 'মাইক্রোফোন চালু করা যায়নি — ডিভাইসে মাইক সংযুক্ত আছে কি না দেখুন।';
+          showToast(msg, 'error');
+          return null;
+        }
+      },
+
+      async setMicEnabled(enable, opts = {}) {
+        const target = Boolean(enable);
+        if (!state.roomCode || !state.activeProfile?.id) {
+          showToast('রুমে প্রবেশ করার পর মাইক্রোফোন চালু করতে পারবেন!', 'info');
+          return false;
+        }
+
+        if (target) {
+          const stream = await this.ensureLocalMicStream();
+          if (!stream) {
+            this.micEnabled = false;
+            this.refreshVoiceControlsUI();
+            return false;
+          }
+          stream.getAudioTracks().forEach((t) => { t.enabled = true; });
+          this.micEnabled = true;
+          this.attachAnalyser(this.myId, stream);
+          if (!opts.silentSound) SoundFX.micOn();
+        } else {
+          this.micEnabled = false;
+          if (this.localStream) {
+            this.localStream.getAudioTracks().forEach((t) => { t.enabled = false; });
+          }
+          if (!opts.silentSound) SoundFX.micOff();
+        }
+
+        await this.attachLocalTrackToAllPeers();
+
+        if (state.roomData?.playersMap?.[state.activeProfile.id]) {
+          await updateRoomFields({ [`playersMap.${state.activeProfile.id}.micOn`]: this.micEnabled });
+        }
+        this.refreshVoiceControlsUI();
+
+        if (!opts.silentToast) {
+          showToast(
+            this.micEnabled
+              ? (state.gamePrefs.muteAllVoices
+                ? 'আপনার মাইক্রোফোন চালু (অন্যদের ভয়েস এখনো মিউট রাখা আছে)।'
+                : 'আপনার মাইক্রোফোন চালু হয়েছে — এখন সবাই শুনতে পাবে!')
+              : 'আপনার মাইক্রোফোন বন্ধ করা হয়েছে।',
+            this.micEnabled ? 'success' : 'info'
+          );
+        }
+        return this.micEnabled;
+      },
+
+      async toggleSelfMic() {
+        return this.setMicEnabled(!this.micEnabled);
+      },
+
+      async setMuteAllVoices(muted, opts = {}) {
+        const nextMuted = Boolean(muted);
+        state.gamePrefs.muteAllVoices = nextMuted;
+        if (nextMuted && this.micEnabled) {
+          await this.setMicEnabled(false, { silentToast: true, silentSound: true });
+        }
+        this.applyMuteSettingsToAudioElements();
+        saveGamePrefs();
+        if (!opts.silentToast) {
+          SoundFX.click();
+          showToast(
+            nextMuted
+              ? 'সবার মাইক্রোফোন মিউট করা হয়েছে (সবসময়ের জন্য সেভ থাকবে)।'
+              : 'সবার মাইক্রোফোন আনমিউট করা হয়েছে — এখন কথা শুনতে পাবেন!',
+            'info'
+          );
+        }
+      },
+
+      togglePeerMute(peerId) {
+        if (!peerId || peerId === this.myId) return;
+        if (this.mutedPeers.has(peerId)) {
+          this.mutedPeers.delete(peerId);
+          SoundFX.click();
+          const p = this.roomPeersCache.find((x) => x.id === peerId);
+          showToast(`${p?.name || 'প্লেয়ার'}-কে আনমিউট করা হয়েছে।`, 'info');
+        } else {
+          this.mutedPeers.add(peerId);
+          SoundFX.click();
+          const p = this.roomPeersCache.find((x) => x.id === peerId);
+          showToast(`${p?.name || 'প্লেয়ার'}-এর ভয়েস মিউট করা হয়েছে।`, 'info');
+        }
+        this.applyMuteSettingsToAudioElements();
+        this.refreshVoiceControlsUI();
+      },
+
+      applyMuteSettingsToAudioElements() {
+        const globalMute = Boolean(state.gamePrefs.muteAllVoices);
+        this.peers.forEach((peerState, peerId) => {
+          const muted = globalMute || this.mutedPeers.has(peerId);
+          if (peerState.audioEl) {
+            peerState.audioEl.muted = muted;
+            if (!muted && peerState.audioEl.paused && peerState.stream) {
+              peerState.audioEl.play().catch(() => {});
+            }
+          }
+        });
+        this.sampleVoiceLevels();
+      },
+
+      async attachLocalTrackToAllPeers() {
+        const activeTrack = (this.micEnabled && this.localStream)
+          ? (this.localStream.getAudioTracks()[0] || null)
+          : null;
+
+        for (const [peerId, peerState] of this.peers.entries()) {
+          if (!peerState.pc) continue;
+          try {
+            let sender = peerState.transceiver?.sender
+              || peerState.pc.getSenders().find((s) => s.track?.kind === 'audio');
+            if (sender && typeof sender.replaceTrack === 'function') {
+              await sender.replaceTrack(activeTrack);
+            } else if (activeTrack) {
+              const t = peerState.pc.addTrack(activeTrack, this.localStream);
+              peerState.transceiver = peerState.pc.getTransceivers().find((tr) => tr.sender === t) || peerState.transceiver;
+            }
+            if (this.micEnabled && this.myId < peerId && peerState.transceiver && peerState.transceiver.currentDirection === 'recvonly') {
+              peerState.transceiver.direction = 'sendrecv';
+              await this.sendOffer(peerId);
+            }
+          } catch (e) {}
+        }
+      },
+
+      syncRoom(room) {
+        const myId = state.activeProfile?.id;
+        if (!room || !room.code || !myId || typeof RTCPeerConnection === 'undefined') return;
+
+        if (this.roomCode !== room.code || this.myId !== myId) {
+          this.leaveRoom({ skipRoomWrite: true });
+          this.roomCode = room.code;
+          this.myId = myId;
+          this.epoch = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+          this.initAudioLoop();
+          if (!firebaseReady || state.isOfflineMode) {
+            try {
+              this.bc = new BroadcastChannel(`qc3x_voice_${room.code}`);
+              this.bc.onmessage = (ev) => {
+                const msg = ev.data;
+                if (msg && msg.to === this.myId && msg.from && msg.payload) {
+                  this.handleIncomingSignal(msg.from, msg.payload);
+                }
+              };
+            } catch (e) {}
+          }
+        }
+
+        const players = getOrderedPlayers(room);
+        this.roomPeersCache = players;
+        const humanPeers = players.filter((p) => !p.isBot && p.id !== myId);
+        const humanIds = new Set(humanPeers.map((p) => p.id));
+
+        // Cleanup stale peers that left room
+        Array.from(this.peers.keys()).forEach((pid) => {
+          if (!humanIds.has(pid)) this.closePeer(pid);
+        });
+
+        // Connect to every real player in room
+        humanPeers.forEach((peer) => {
+          if (!this.peers.has(peer.id)) {
+            this.createPeerConnection(peer.id);
+          }
+          // Process room-embedded fallback signals if present
+          const roomSig = room.voiceSignals?.[`${peer.id}__${myId}`];
+          if (roomSig) {
+            this.handleIncomingSignal(peer.id, roomSig);
+          }
+        });
+
+        this.refreshVoiceControlsUI();
+      },
+
+      createPeerConnection(peerId) {
+        const pc = new RTCPeerConnection(this.rtcConfig);
+        const isOfferer = String(this.myId) < String(peerId);
+        let transceiver = null;
+
+        try {
+          if (isOfferer) {
+            transceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
+            const activeTrack = (this.micEnabled && this.localStream)
+              ? (this.localStream.getAudioTracks()[0] || null)
+              : null;
+            if (activeTrack && transceiver.sender) {
+              transceiver.sender.replaceTrack(activeTrack).catch(() => {});
+            }
+          }
+        } catch (e) {}
+
+        const peerState = {
+          peerId,
+          pc,
+          transceiver,
+          stream: null,
+          audioEl: null,
+          unsubSignal: null,
+          remoteEpoch: '',
+          appliedOfferSig: '',
+          appliedAnswerSig: '',
+          appliedCandidates: new Set(),
+          localCandidates: [],
+          iceFlushTimer: null,
+          latestDesc: null
+        };
+        this.peers.set(peerId, peerState);
+
+        pc.ontrack = (ev) => {
+          const remoteStream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
+          peerState.stream = remoteStream;
+          const sink = document.getElementById('voice-audio-sink');
+          if (!peerState.audioEl) {
+            const aud = document.createElement('audio');
+            aud.autoplay = true;
+            aud.playsInline = true;
+            aud.dataset.peerAudio = peerId;
+            if (sink) sink.appendChild(aud);
+            peerState.audioEl = aud;
+          }
+          peerState.audioEl.srcObject = remoteStream;
+          this.applyMuteSettingsToAudioElements();
+          peerState.audioEl.play().catch(() => {});
+          this.attachAnalyser(peerId, remoteStream);
+        };
+
+        pc.onicecandidate = (ev) => {
+          if (!ev.candidate) return;
+          try {
+            peerState.localCandidates.push(ev.candidate.toJSON ? ev.candidate.toJSON() : {
+              candidate: ev.candidate.candidate,
+              sdpMid: ev.candidate.sdpMid,
+              sdpMLineIndex: ev.candidate.sdpMLineIndex
+            });
+          } catch (e) {}
+          clearTimeout(peerState.iceFlushTimer);
+          peerState.iceFlushTimer = setTimeout(() => {
+            this.flushSignal(peerId);
+          }, 120);
+        };
+
+        pc.oniceconnectionstatechange = () => {
+          if (pc.iceConnectionState === 'failed' && isOfferer) {
+            setTimeout(() => {
+              if (this.peers.get(peerId)?.pc === pc) {
+                this.sendOffer(peerId, true);
+              }
+            }, 600);
+          }
+        };
+
+        // Listen to partner's signal doc
+        if (firebaseReady && currentUser && !state.isOfflineMode && this.roomCode) {
+          try {
+            const inRef = doc(db, 'artifacts', appId, 'public', 'data', 'voice_signals', `${this.roomCode}__${peerId}__${this.myId}`);
+            peerState.unsubSignal = onSnapshot(
+              inRef,
+              (snap) => {
+                if (snap.exists()) this.handleIncomingSignal(peerId, snap.data());
+              },
+              () => {
+                this.useRoomFallbackSignal = true;
+              }
+            );
+          } catch (e) {
+            this.useRoomFallbackSignal = true;
+          }
+        }
+
+        if (isOfferer) {
+          this.sendOffer(peerId);
+        }
+      },
+
+      async sendOffer(peerId, iceRestart = false) {
+        const peerState = this.peers.get(peerId);
+        if (!peerState || !peerState.pc) return;
+        try {
+          if (iceRestart && typeof peerState.pc.restartIce === 'function') {
+            peerState.pc.restartIce();
+          }
+          const offer = await peerState.pc.createOffer({ offerToReceiveAudio: true, iceRestart });
+          await peerState.pc.setLocalDescription(offer);
+          peerState.latestDesc = { type: 'offer', sdp: offer.sdp };
+          await this.flushSignal(peerId);
+        } catch (e) {}
+      },
+
+      async flushSignal(peerId) {
+        const peerState = this.peers.get(peerId);
+        if (!peerState || !this.roomCode || !this.myId) return;
+        const payload = {
+          roomCode: this.roomCode,
+          from: this.myId,
+          to: peerId,
+          epoch: this.epoch,
+          desc: peerState.latestDesc || null,
+          candidates: peerState.localCandidates.slice(-24),
+          updatedAt: Date.now()
+        };
+
+        if (this.bc) {
+          try { this.bc.postMessage({ from: this.myId, to: peerId, payload }); } catch (e) {}
+        }
+        if (!firebaseReady || !currentUser || state.isOfflineMode) return;
+
+        if (!this.useRoomFallbackSignal) {
+          try {
+            const outRef = doc(db, 'artifacts', appId, 'public', 'data', 'voice_signals', `${this.roomCode}__${this.myId}__${peerId}`);
+            await setDoc(outRef, payload);
+            return;
+          } catch (err) {
+            if (String(err?.code || err?.message || '').includes('permission')) {
+              this.useRoomFallbackSignal = true;
+            } else {
+              return;
+            }
+          }
+        }
+        if (this.useRoomFallbackSignal && state.roomCode === this.roomCode) {
+          try {
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', this.roomCode);
+            await updateDoc(roomRef, { [`voiceSignals.${this.myId}__${peerId}`]: payload });
+          } catch (e) {}
+        }
+      },
+
+      async handleIncomingSignal(peerId, data) {
+        const peerState = this.peers.get(peerId);
+        if (!peerState || !peerState.pc || !data) return;
+        const pc = peerState.pc;
+        const isOfferer = String(this.myId) < String(peerId);
+
+        // Partner restarted their browser session -> reset our PC cleanly
+        if (data.epoch && peerState.remoteEpoch && data.epoch !== peerState.remoteEpoch) {
+          this.closePeer(peerId);
+          this.createPeerConnection(peerId);
+          return this.handleIncomingSignal(peerId, data);
+        }
+        if (data.epoch) peerState.remoteEpoch = data.epoch;
+
+        const desc = data.desc;
+        if (desc && desc.sdp && desc.type === 'offer' && !isOfferer) {
+          const offerSig = `${data.epoch}_${desc.sdp.length}_${desc.sdp.slice(-40)}`;
+          if (peerState.appliedOfferSig !== offerSig) {
+            peerState.appliedOfferSig = offerSig;
+            try {
+              await pc.setRemoteDescription(new RTCSessionDescription(desc));
+              const trans = pc.getTransceivers().find((tr) => tr.receiver?.track?.kind === 'audio' || tr.sender?.track?.kind === 'audio') || pc.getTransceivers()[0];
+              if (trans) {
+                peerState.transceiver = trans;
+                trans.direction = 'sendrecv';
+                if (this.micEnabled && this.localStream) {
+                  const track = this.localStream.getAudioTracks()[0];
+                  if (track && trans.sender) await trans.sender.replaceTrack(track);
+                }
+              }
+              const ans = await pc.createAnswer();
+              await pc.setLocalDescription(ans);
+              peerState.latestDesc = { type: 'answer', sdp: ans.sdp };
+              await this.flushSignal(peerId);
+            } catch (e) {}
+          }
+        } else if (desc && desc.sdp && desc.type === 'answer' && isOfferer) {
+          const ansSig = `${data.epoch}_${desc.sdp.length}_${desc.sdp.slice(-40)}`;
+          if (peerState.appliedAnswerSig !== ansSig && pc.signalingState === 'have-local-offer') {
+            peerState.appliedAnswerSig = ansSig;
+            try {
+              await pc.setRemoteDescription(new RTCSessionDescription(desc));
+            } catch (e) {}
+          }
+        }
+
+        if (Array.isArray(data.candidates) && pc.remoteDescription) {
+          for (const cand of data.candidates) {
+            if (!cand || !cand.candidate) continue;
+            const cKey = cand.candidate;
+            if (peerState.appliedCandidates.has(cKey)) continue;
+            peerState.appliedCandidates.add(cKey);
+            try {
+              await pc.addIceCandidate(new RTCIceCandidate(cand));
+            } catch (e) {}
+          }
+        }
+      },
+
+      closePeer(peerId) {
+        const peerState = this.peers.get(peerId);
+        if (!peerState) return;
+        clearTimeout(peerState.iceFlushTimer);
+        if (peerState.unsubSignal) {
+          try { peerState.unsubSignal(); } catch (e) {}
+        }
+        if (peerState.pc) {
+          try { peerState.pc.close(); } catch (e) {}
+        }
+        if (peerState.audioEl) {
+          try {
+            peerState.audioEl.srcObject = null;
+            peerState.audioEl.remove();
+          } catch (e) {}
+        }
+        this.detachAnalyser(peerId);
+        this.peers.delete(peerId);
+      },
+
+      leaveRoom(opts = {}) {
+        const oldRoom = this.roomCode;
+        const oldMyId = this.myId;
+        const wasMicOn = this.micEnabled;
+        this.micEnabled = false;
+        this.roomCode = null;
+        this.myId = null;
+        this.roomPeersCache = [];
+
+        if (this.localStream) {
+          this.localStream.getTracks().forEach((t) => {
+            try { t.stop(); } catch (e) {}
+          });
+          this.localStream = null;
+        }
+        Array.from(this.peers.keys()).forEach((pid) => this.closePeer(pid));
+        this.stopAudioLoop();
+        if (this.bc) {
+          try { this.bc.close(); } catch (e) {}
+          this.bc = null;
+        }
+
+        if (!opts.skipRoomWrite && wasMicOn && oldRoom && oldMyId && firebaseReady && currentUser && !state.isOfflineMode) {
+          try {
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', oldRoom);
+            updateDoc(roomRef, { [`playersMap.${oldMyId}.micOn`]: false }).catch(() => {});
+          } catch (e) {}
+        }
+        this.refreshVoiceControlsUI();
+      },
+
+      isPlayerMicActive(player) {
+        if (!player || player.isBot) return false;
+        if (player.id === this.myId) return this.micEnabled;
+        return Boolean(player.micOn);
+      },
+
+      isPlayerLocallyMuted(player) {
+        if (!player || player.isBot || player.id === this.myId) return false;
+        return Boolean(state.gamePrefs.muteAllVoices) || this.mutedPeers.has(player.id);
+      },
+
+      buildMicBadgeHtml(player, compact = false) {
+        if (!player || player.isBot) return '';
+        const isMe = player.id === this.myId;
+        const micOn = this.isPlayerMicActive(player);
+        const muted = this.isPlayerLocallyMuted(player);
+        const iconSize = compact ? 'w-3 h-3' : 'w-3.5 h-3.5';
+
+        if (!isMe && muted) {
+          return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/45 text-rose-300 text-[9px] font-bold shrink-0" title="মিউট করা (ক্লিক করে আনমিউট করো)">${uiSvg('micOff', iconSize)}${compact ? '' : '<span>মিউট</span>'}</span>`;
+        }
+        if (micOn) {
+          return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/55 text-emerald-300 text-[9px] font-bold shrink-0" title="${isMe ? 'মাইক চালু (প্রোফাইলে ক্লিক করে বন্ধ করো)' : 'মাইক চালু (ক্লিক করে মিউট করো)'}">${uiSvg('mic', iconSize)}<span class="voice-wave-bars"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span></span>`;
+        }
+        return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-slate-400 text-[9px] font-semibold shrink-0" title="${isMe ? 'মাইক বন্ধ — প্রোফাইলে ক্লিক করে চালু করো' : 'মাইক বন্ধ (ক্লিক করে মিউট করো)'}">${uiSvg('micOff', iconSize)}</span>`;
+      },
+
+      refreshVoiceControlsUI() {
+        const myMicOn = Boolean(this.micEnabled);
+        const globalMute = Boolean(state.gamePrefs.muteAllVoices);
+
+        document.querySelectorAll('.toggle-self-mic-btn').forEach((btn) => {
+          btn.innerHTML = myMicOn
+            ? `${uiSvg('mic', 'w-3.5 h-3.5 shrink-0')}<span>আমার মাইক: চালু</span><span class="voice-wave-bars ml-0.5"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>`
+            : `${uiSvg('micOff', 'w-3.5 h-3.5 shrink-0 opacity-75')}<span>আমার মাইক: বন্ধ</span>`;
+          btn.className = myMicOn
+            ? 'toggle-self-mic-btn btn-fx voice-speaking px-3 py-1.5 rounded-xl border border-emerald-400/70 bg-emerald-500/20 text-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 transition'
+            : 'toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border border-[#252A3B] bg-[#1C2030] hover:border-emerald-500/45 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 transition';
+        });
+
+        document.querySelectorAll('.toggle-mute-all-voices-btn').forEach((btn) => {
+          const isIconOnly = btn.id === 'battle-top-muteall-btn' || btn.id === 'side-muteall-btn' || btn.id === 'edge-muteall-btn';
+          if (isIconOnly) {
+            const icCls = btn.id === 'side-muteall-btn' ? 'w-3.5 h-3.5' : 'w-4 h-4';
+            btn.innerHTML = globalMute ? uiSvg('volumeOff', icCls) : uiSvg('mic', icCls);
+            btn.classList.toggle('border-rose-500/60', globalMute);
+            btn.classList.toggle('bg-rose-500/20', globalMute);
+            btn.classList.toggle('text-rose-300', globalMute);
+            btn.classList.toggle('text-sky-300', !globalMute);
+            btn.setAttribute('title', globalMute ? 'সবার ভয়েস মিউট করা আছে (আনমিউট করো) [N]' : 'সবাইকে মিউট রাখো [N]');
+          } else {
+            btn.innerHTML = globalMute
+              ? `${uiSvg('volumeOff', 'w-3.5 h-3.5 shrink-0')}<span>সবার মাইক: মিউট ✓</span>`
+              : `${uiSvg('mic', 'w-3.5 h-3.5 shrink-0')}<span>সবার মাইক মিউট রাখো</span>`;
+            btn.className = globalMute
+              ? 'toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border border-rose-500/55 bg-rose-500/20 text-rose-200 text-xs font-bold inline-flex items-center gap-1.5 transition'
+              : 'toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border border-[#252A3B] bg-[#1C2030] hover:border-sky-400/50 text-sky-200 text-xs font-bold inline-flex items-center gap-1.5 transition';
+          }
+        });
+
+        // Update inline voice badges inside any rendered cards without full DOM redraws
+        this.roomPeersCache.forEach((p) => {
+          document.querySelectorAll(`[data-voice-badge="${p.id}"]`).forEach((badgeEl) => {
+            const compact = badgeEl.dataset.compact === '1' || Boolean(badgeEl.closest('#live-scoreboard-strip'));
+            const tmp = document.createElement('div');
+            tmp.innerHTML = this.buildMicBadgeHtml(p, compact);
+            if (tmp.firstElementChild) {
+              tmp.firstElementChild.dataset.compact = compact ? '1' : '0';
+              badgeEl.replaceWith(tmp.firstElementChild);
+            }
+          });
         });
       }
     };
@@ -4654,6 +5431,8 @@
         clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
         search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
         mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
+        micOff: '<line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" y1="19" x2="12" y2="22"/>',
+        volumeOff: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
         book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
         history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
         rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>',
@@ -4694,6 +5473,10 @@
       SoundFX.muted = !state.gamePrefs.soundEnabled;
       if (!state.gamePrefs.commentaryEnabled) {
         document.querySelectorAll('.sticker-comment-card').forEach((el) => el.remove());
+      }
+      if (typeof VoiceEngine !== 'undefined') {
+        VoiceEngine.applyMuteSettingsToAudioElements();
+        VoiceEngine.refreshVoiceControlsUI();
       }
       renderGamePrefsUI();
     }
@@ -4855,6 +5638,9 @@
       }
       if (typeof syncBattleDockVisibility === 'function') {
         syncBattleDockVisibility(false);
+      }
+      if (typeof VoiceEngine !== 'undefined') {
+        VoiceEngine.refreshVoiceControlsUI();
       }
     }
 
@@ -6199,6 +6985,9 @@
     }
 
     function cleanupRoomListeners() {
+      if (typeof VoiceEngine !== 'undefined') {
+        VoiceEngine.leaveRoom();
+      }
       if (state.unsubscribeRoom) {
         state.unsubscribeRoom();
         state.unsubscribeRoom = null;
@@ -6258,6 +7047,7 @@
         profileColor: getPlayerProfileColor(state.activeProfile),
         tag: state.activeProfile.tag || 'হোস্ট',
         isBot: false,
+        micOn: false,
         joinedAt: Date.now()
       };
 
@@ -6348,6 +7138,7 @@
             profileColor: getPlayerProfileColor(state.activeProfile),
             tag: state.activeProfile.tag || 'প্লেয়ার',
             isBot: false,
+            micOn: false,
             joinedAt: Date.now()
           };
           await updateDoc(roomRef, { [`playersMap.${myId}`]: newPlayer });
@@ -6430,6 +7221,10 @@
     function handleRoomUpdate(room) {
       state.roomData = room;
 
+      if (typeof VoiceEngine !== 'undefined') {
+        VoiceEngine.syncRoom(room);
+      }
+
       if (room.lastReaction && room.lastReaction.id !== state.lastReactionId) {
         state.lastReactionId = room.lastReaction.id;
         spawnFloatingReaction(
@@ -6477,7 +7272,8 @@
       document.getElementById('lobby-q-info').textContent = `${toBnNum(room.questions.length)}টি প্রশ্ন • ${toBnNum(room.settings.timePerQuestion || DEFAULT_QUESTION_TIME)} সেকেন্ড • (+১ / -০.২৫ / ০)`;
       document.getElementById('lobby-room-code').textContent = room.code;
 
-      const slotsSig = `${room.code}_${players.map((p) => `${p.id}:${p.name}`).join('|')}`;
+      const myId = state.activeProfile?.id;
+      const slotsSig = `${room.code}_${players.map((p) => `${p.id}:${p.name}:${p.micOn ? 'm1' : 'm0'}:${VoiceEngine.isPlayerLocallyMuted(p) ? 'x1' : 'x0'}`).join('|')}`;
       if (state.lastLobbySlotsSig !== slotsSig) {
         state.lastLobbySlotsSig = slotsSig;
         const slotsEl = document.getElementById('lobby-slots');
@@ -6486,16 +7282,30 @@
           const p = players[i];
           if (p) {
             const isHostSlot = p.id === room.hostId;
+            const isMeSlot = p.id === myId;
+            const isHuman = !p.isBot;
             const pCol = getPlayerProfileColor(p);
+            const micBadge = VoiceEngine.buildMicBadgeHtml(p, false);
+            const speakingCls = VoiceEngine.speakingSet.has(p.id) ? 'voice-speaking' : '';
             slotsHtml += `
-              <div class="rounded-2xl glass-card border p-3.5 text-center flex flex-col items-center" style="border-color: ${pCol}88;">
+              <div
+                ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''}
+                data-voice-card="${escapeHtml(p.id)}"
+                class="rounded-2xl glass-card border p-3.5 text-center flex flex-col items-center transition ${isHuman ? 'voice-profile-card' : ''} ${speakingCls}"
+                style="border-color: ${pCol}88;"
+                ${isHuman ? `title="${isMeSlot ? 'নিজের প্রোফাইলে ক্লিক করে মাইক্রোফোন চালু/বন্ধ করো' : 'ক্লিক করে এই বন্ধুকে মিউট/আনমিউট করো'}"` : ''}
+              >
                 <div class="w-14 h-14 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-2xl mb-2" style="border-color: ${pCol}; box-shadow: 0 0 18px -6px ${pCol}99;">
                   ${renderAvatarHtml(p.avatar, 'w-10 h-10')}
                 </div>
                 <div class="text-xs sm:text-sm font-bold text-white truncate w-full">${escapeHtml(p.name)}</div>
-                <span class="mt-1.5 px-2 py-0.5 rounded-full ${isHostSlot ? 'bg-violet-500/20 text-violet-300' : 'bg-emerald-500/15 text-emerald-400'} text-[10px] font-bold">
-                  ${isHostSlot ? 'হোস্ট ★' : 'যুক্ত হয়েছে ✓'}
-                </span>
+                <div class="mt-1.5 flex items-center justify-center gap-1 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full ${isHostSlot ? 'bg-violet-500/20 text-violet-300' : 'bg-emerald-500/15 text-emerald-400'} text-[10px] font-bold">
+                    ${isHostSlot ? 'হোস্ট ★' : 'যুক্ত হয়েছে ✓'}
+                  </span>
+                  ${micBadge}
+                </div>
+                ${isMeSlot ? `<div class="mt-1 text-[9px] font-semibold text-violet-300/80">${VoiceEngine.micEnabled ? 'কথা বলছো • বন্ধ করতে ক্লিক' : 'মাইক অন করতে ক্লিক করো'}</div>` : ''}
               </div>`;
           } else {
             slotsHtml += `
@@ -6628,6 +7438,7 @@
       const scoreboardHtml = rankedPlayers.map((p, idx) => {
         const medal = rankBadgeHtml(idx);
         const isMe = p.id === myId;
+        const isHuman = !p.isBot;
         const pCol = getPlayerProfileColor(p);
         const ans = qAnswers[p.id];
         let chipStyle = 'bg-[#151823]';
@@ -6642,12 +7453,15 @@
             ? '<span class="text-emerald-400 text-[10px] font-bold shrink-0">✓</span>'
             : '<span class="text-rose-400 text-[10px] font-bold shrink-0">✕</span>';
         }
+        const micBadge = VoiceEngine.buildMicBadgeHtml(p, true);
+        const speakingCls = VoiceEngine.speakingSet.has(p.id) ? 'voice-speaking' : '';
         return `
-          <div class="flex items-center justify-between px-2 py-1.5 rounded-xl border transition-colors duration-200 ${chipStyle}" style="${borderStyle}">
+          <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} data-voice-card="${escapeHtml(p.id)}" class="flex items-center justify-between px-2 py-1.5 rounded-xl border transition-colors duration-200 ${isHuman ? 'voice-profile-card' : ''} ${speakingCls} ${chipStyle}" style="${borderStyle}" ${isHuman ? `title="${isMe ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
             <div class="flex items-center gap-1 min-w-0">
               <span class="text-xs">${medal}</span>
               <span class="inline-flex items-center justify-center shrink-0">${renderAvatarHtml(p.avatar, 'w-4 h-4')}</span>
               <span class="text-[11px] font-semibold text-slate-200 truncate">${escapeHtml(p.name)}</span>
+              ${micBadge}
               ${statusIcon}
             </div>
             <span class="text-[11px] font-bold ${getScoreColorClass(p.score)} shrink-0 ml-1">${formatScore(p.score)}</span>
@@ -6841,16 +7655,22 @@
         }
 
         const pCol = getPlayerProfileColor(p);
+        const isHuman = !p.isBot;
+        const micBadge = VoiceEngine.buildMicBadgeHtml(p, true);
+        const speakingCls = VoiceEngine.speakingSet.has(p.id) ? 'voice-speaking' : '';
         const waitStyle = !showThisPlayersResult ? `style="border-color: ${pCol}66; border-left-width: 3px;"` : '';
         return `
-          <div class="relative rounded-xl border p-1.5 sm:p-2.5 flex items-center gap-1.5 sm:gap-2 transition-colors duration-200 ${cardStyle}" ${waitStyle}>
+          <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} data-voice-card="${escapeHtml(p.id)}" class="relative rounded-xl border p-1.5 sm:p-2.5 flex items-center gap-1.5 sm:gap-2 transition-colors duration-200 ${isHuman ? 'voice-profile-card' : ''} ${speakingCls} ${cardStyle}" ${waitStyle} ${isHuman ? `title="${isMe ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
             ${popHtml}
             <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-sm sm:text-lg shrink-0" style="border-color: ${pCol};">
               ${renderAvatarHtml(p.avatar, 'w-5 h-5 sm:w-6 sm:h-6')}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[11px] sm:text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                <div class="flex items-center gap-1 min-w-0">
+                  <span class="text-[11px] sm:text-xs font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                  ${micBadge}
+                </div>
                 <span class="text-[11px] font-bold ${getScoreColorClass(p.score)} shrink-0">${formatScore(p.score)}</span>
               </div>
               <div class="leading-tight mt-0.5 truncate">${statusHtml}</div>
@@ -6861,7 +7681,7 @@
       const bottomEl = document.getElementById('bottom-player-cards');
       const ansStateSig = players.map((p) => {
         const a = qAnswers[p.id];
-        return `${p.id}:${p.score}:${a ? (a.isCorrect ? '1' : '0') : 'w'}`;
+        return `${p.id}:${p.score}:${a ? (a.isCorrect ? '1' : '0') : 'w'}:${VoiceEngine.isPlayerMicActive(p) ? 'm1' : 'm0'}:${VoiceEngine.isPlayerLocallyMuted(p) ? 'x1' : 'x0'}`;
       }).join('|');
       const bottomSig = `${renderKey}_${ansStateSig}`;
       if (bottomEl.dataset.htmlSig !== bottomSig) {
@@ -6877,7 +7697,10 @@
           edgePlayersEl.innerHTML = players.map((p) => {
             const ans = qAnswers[p.id];
             const isMe = p.id === myId;
+            const isHuman = !p.isBot;
             const pCol = getPlayerProfileColor(p);
+            const micBadge = VoiceEngine.buildMicBadgeHtml(p, true);
+            const speakingCls = VoiceEngine.speakingSet.has(p.id) ? 'voice-speaking' : '';
             let rowBg = 'bg-[#151823]/95 border-[#252A3B]';
             let inlineBorder = `style="border-color: ${pCol}77; border-left-width: 3px;"`;
             let statusChip = '<span class="inline-flex items-center gap-1 text-[10px] text-slate-400"><span class="w-1.5 h-1.5 rounded-full bg-slate-400 soft-pulse"></span>উত্তর দিচ্ছে</span>';
@@ -6898,11 +7721,12 @@
               }
             }
             return `
-              <div class="rounded-xl border px-2 py-1.5 backdrop-blur-md shadow-lg transition-colors duration-200 ${rowBg} ${isMe ? 'ring-1 ring-violet-400/40' : ''}" ${inlineBorder}>
+              <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} data-voice-card="${escapeHtml(p.id)}" class="rounded-xl border px-2 py-1.5 backdrop-blur-md shadow-lg transition-colors duration-200 ${isHuman ? 'voice-profile-card' : ''} ${speakingCls} ${rowBg} ${isMe ? 'ring-1 ring-violet-400/40' : ''}" ${inlineBorder} ${isHuman ? `title="${isMe ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
                 <div class="flex items-center justify-between gap-1.5">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="inline-flex items-center justify-center shrink-0">${renderAvatarHtml(p.avatar, 'w-4 h-4')}</span>
                     <span class="text-[11px] font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                    ${micBadge}
                   </div>
                   <span class="text-[11px] font-extrabold ${getScoreColorClass(p.score)} shrink-0 tabular-nums">${formatScore(p.score)}</span>
                 </div>
@@ -7616,21 +8440,27 @@
         if (!p) return '<div></div>';
         const accPct = Math.round((p.correctCount / totalQ) * 100);
         const isMeCard = p.id === myId;
+        const isHuman = !p.isBot;
         const pCol = getPlayerProfileColor(p);
+        const micBadge = VoiceEngine.buildMicBadgeHtml(p, false);
+        const speakingCls = VoiceEngine.speakingSet.has(p.id) ? 'voice-speaking' : '';
         return `
           <div style="--podium-delay: ${slot.delay};" class="podium-rise flex flex-col items-center ${slot.height}">
             <div class="relative z-10 -mb-5">
-              <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#0D0F17] border-[3px] shadow-lg flex items-center justify-center text-2xl sm:text-4xl" style="border-color: ${pCol}; box-shadow: 0 8px 24px -6px ${pCol}88;">
+              <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} data-voice-card="${escapeHtml(p.id)}" class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#0D0F17] border-[3px] shadow-lg flex items-center justify-center text-2xl sm:text-4xl transition ${isHuman ? 'voice-profile-card' : ''} ${speakingCls}" style="border-color: ${pCol}; box-shadow: 0 8px 24px -6px ${pCol}88;" ${isHuman ? `title="${isMeCard ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
                 ${renderAvatarHtml(p.avatar, 'w-9 h-9 sm:w-12 sm:h-12')}
               </div>
               <span class="absolute -top-2 -right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#0D0F17] border border-amber-400/50 flex items-center justify-center text-xs sm:text-sm shadow">
                 ${slot.crown}
               </span>
             </div>
-            <div class="victory-podium-card w-full rounded-2xl border p-3 pt-7 text-center ${slot.cardStyle} ${isMeCard ? 'ring-2 ring-violet-500/40' : ''}">
+            <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} class="victory-podium-card w-full rounded-2xl border p-3 pt-7 text-center transition ${isHuman ? 'voice-profile-card' : ''} ${slot.cardStyle} ${isMeCard ? 'ring-2 ring-violet-500/40' : ''}" ${isHuman ? `title="${isMeCard ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
               <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(p.name)}</div>
-              <div class="inline-block px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-wide mt-1 ${slot.ribbon}">
-                ${slot.label}${isMeCard ? ' • তুমি' : ''}
+              <div class="mt-1 flex items-center justify-center gap-1 flex-wrap">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-wide ${slot.ribbon}">
+                  ${slot.label}${isMeCard ? ' • তুমি' : ''}
+                </span>
+                ${micBadge}
               </div>
               <div class="mt-2.5 flex items-baseline justify-center gap-1">
                 <span class="text-xl sm:text-2xl font-extrabold ${getScoreColorClass(p.score)}">${formatScore(p.score)}</span>
@@ -8667,6 +9497,7 @@
       const edgePauseBtn = document.getElementById('edge-pause-btn');
       const edgeLayoutBtn = document.getElementById('edge-layout-btn');
       const edgeSwapSideBtn = document.getElementById('edge-swap-side-btn');
+      const edgeMuteAllBtn = document.getElementById('edge-muteall-btn');
       const edgeRestoreBtn = document.getElementById('edge-restore-btn');
       const scoreboardStrip = document.getElementById('live-scoreboard-strip');
       const battleStage = document.getElementById('battle-stage');
@@ -8736,6 +9567,7 @@
       const showEdgeLayoutControls = isPC && p.topHudMode === 'hidden';
       if (edgeLayoutBtn) edgeLayoutBtn.classList.toggle('hidden', !showEdgeLayoutControls);
       if (edgeSwapSideBtn) edgeSwapSideBtn.classList.toggle('hidden', !showEdgeLayoutControls);
+      if (edgeMuteAllBtn) edgeMuteAllBtn.classList.toggle('hidden', !showEdgeLayoutControls);
 
       const isAutoNextActive = Boolean(state.roomData.phase === 'revealed');
       const isHost = Boolean(
@@ -8973,10 +9805,14 @@
     }
 
     function initEventListeners() {
-      // Tactile ripple only on primary CTA (.btn-sheen) buttons so option cards never blink on click
+      // Tactile ripple on primary CTA & passive audio playback unlock on user gesture
       document.addEventListener('pointerdown', (e) => {
+        VoiceEngine.unlockAudioPlayback();
         const fxBtn = e.target.closest('.btn-sheen');
         if (fxBtn) spawnButtonRipple(e, fxBtn);
+      });
+      window.addEventListener('beforeunload', () => {
+        VoiceEngine.leaveRoom();
       });
 
       // Smooth Modal Backdrop Click & Full Keyboard Shortcuts System
@@ -9103,6 +9939,24 @@
           e.preventDefault();
           document.getElementById('sound-toggle-btn')?.click();
           return;
+        }
+
+        if (code === 'KeyN' || e.key?.toLowerCase() === 'n') {
+          if (['lobby', 'battle', 'victory'].includes(state.currentViewId) && state.roomData) {
+            e.preventDefault();
+            VoiceEngine.unlockAudioPlayback();
+            VoiceEngine.setMuteAllVoices(!state.gamePrefs.muteAllVoices);
+            return;
+          }
+        }
+
+        if (code === 'KeyM' || e.key?.toLowerCase() === 'm') {
+          if (['lobby', 'battle', 'victory'].includes(state.currentViewId) && state.roomData) {
+            e.preventDefault();
+            VoiceEngine.unlockAudioPlayback();
+            VoiceEngine.toggleSelfMic();
+            return;
+          }
         }
 
         if (code === 'KeyJ' || e.key?.toLowerCase() === 'j') {
@@ -10320,6 +11174,38 @@
           return;
         }
 
+        const selfMicBtn = e.target.closest('.toggle-self-mic-btn');
+        if (selfMicBtn) {
+          VoiceEngine.unlockAudioPlayback();
+          VoiceEngine.toggleSelfMic();
+          return;
+        }
+
+        const muteAllVoicesBtn = e.target.closest('.toggle-mute-all-voices-btn');
+        if (muteAllVoicesBtn) {
+          VoiceEngine.unlockAudioPlayback();
+          VoiceEngine.setMuteAllVoices(!state.gamePrefs.muteAllVoices);
+          return;
+        }
+
+        const voiceProfileCard = e.target.closest('[data-voice-player]');
+        if (voiceProfileCard) {
+          VoiceEngine.unlockAudioPlayback();
+          const pid = voiceProfileCard.dataset.voicePlayer;
+          const myId = state.activeProfile?.id;
+          if (pid && pid === myId) {
+            VoiceEngine.toggleSelfMic();
+          } else if (pid) {
+            const targetPlayer = VoiceEngine.roomPeersCache.find((x) => x.id === pid);
+            if (targetPlayer?.isBot) {
+              showToast('AI বটের মাইক্রোফোন নেই — শুধু বন্ধুদের সাথে কথা বলা যাবে।', 'info');
+            } else {
+              VoiceEngine.togglePeerMute(pid);
+            }
+          }
+          return;
+        }
+
         const toggleCommPrefBtn = e.target.closest('.toggle-commentary-pref-btn');
         if (toggleCommPrefBtn) {
           state.gamePrefs.commentaryEnabled = !state.gamePrefs.commentaryEnabled;
@@ -10332,6 +11218,11 @@
         const gamePrefBtn = e.target.closest('.game-pref-toggle-btn');
         if (gamePrefBtn) {
           const key = gamePrefBtn.dataset.prefKey;
+          if (key === 'muteAllVoices') {
+            VoiceEngine.unlockAudioPlayback();
+            VoiceEngine.setMuteAllVoices(!state.gamePrefs.muteAllVoices);
+            return;
+          }
           if (key && key in state.gamePrefs) {
             state.gamePrefs[key] = !state.gamePrefs[key];
             if (key === 'autoHidePanel') {
@@ -10343,7 +11234,6 @@
             }
             if (state.currentViewId === 'battle' && state.roomData && (key === 'showMobileNotices' || key === 'showMobileInlineChat')) {
               const room = state.roomData;
-              const players = Array.isArray(room.players) ? room.players : [];
               const qIdx = room.currentQuestionIndex || 0;
               const qAnswers = room.answers?.[String(qIdx)] || {};
               const myId = state.activeProfile?.id;
@@ -10353,11 +11243,11 @@
               if (indivBanner) {
                 const showWaitingNow = Boolean(myAnswer && !isCollectiveRevealed);
                 if (!showWaitingNow) {
-                  indivBanner.className = 'hidden mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 items-center justify-between gap-2';
+                  indivBanner.className = 'hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200';
                 } else if (state.gamePrefs.showMobileNotices) {
-                  indivBanner.className = 'mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 flex items-center justify-between gap-2';
+                  indivBanner.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200';
                 } else {
-                  indivBanner.className = 'hidden lg:flex mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 items-center justify-between gap-2';
+                  indivBanner.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200';
                 }
               }
             }
