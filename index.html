@@ -2,8 +2,12 @@
 <html lang="bn" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0F17" />
   <title>কুইজ চর্চা ৩× — কাস্টম কুইজ ও ৩-জন লাইভ ব্যাটেল</title>
+
+  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+  <link rel="dns-prefetch" href="https://www.gstatic.com" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -32,7 +36,13 @@
   </script>
 
   <style>
-    * { box-sizing: border-box; }
+    :root {
+      --m3-spring: cubic-bezier(0.34, 1.36, 0.54, 1);
+      --m3-emph-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+      --m3-emph-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+      --m3-standard: cubic-bezier(0.2, 0, 0, 1);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
@@ -40,7 +50,11 @@
       background-color: #0D0F17;
       color: #F1F5F9;
       overflow-x: clip;
-      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease;
+      overscroll-behavior-y: contain;
+      transition: background-color 0.26s var(--m3-emph-decel), color 0.22s ease;
+    }
+    button, a, select, [role="button"], [role="switch"], .btn-fx, .voice-profile-card {
+      touch-action: manipulation;
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -77,48 +91,48 @@
       50% { transform: translate3d(0, -6px, 0); }
     }
 
-    /* Butter-Smooth, Zero-Jitter GPU-Composited Transitions (No transform on .view-enter so fixed/sticky stick properly) */
+    /* Butter-Smooth M3 Expressive GPU-Composited Transitions (No transform on .view-enter so fixed/sticky stick properly) */
     @keyframes viewEnter {
       0% { opacity: 0; }
       100% { opacity: 1; }
     }
     .view-enter {
-      animation: viewEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewEnter 0.2s var(--m3-emph-decel) both;
     }
 
     @keyframes questionEnter {
-      0% { opacity: 0; transform: translate3d(0, 5px, 0); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+      0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.992); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     .question-enter {
-      animation: questionEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation: questionEnter 0.28s var(--m3-emph-decel) backwards;
     }
 
     @keyframes optionStaggerIn {
-      0% { opacity: 0; transform: translate3d(0, 5px, 0); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+      0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.985); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     .option-stagger {
-      animation: optionStaggerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(var(--opt-i, 0) * 26ms);
+      animation: optionStaggerIn 0.3s var(--m3-emph-decel) both;
+      animation-delay: calc(var(--opt-i, 0) * 24ms);
       will-change: opacity, transform;
     }
 
     @keyframes feedbackRevealFade {
-      0% { opacity: 0; transform: translate3d(0, 3px, 0); }
+      0% { opacity: 0; transform: translate3d(0, 5px, 0); }
       100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     .feedback-reveal-fade {
-      animation: feedbackRevealFade 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: feedbackRevealFade 0.22s var(--m3-emph-decel) both;
     }
 
     @keyframes optionLockPop {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
-      60% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      0% { transform: scale(0.985); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      45% { transform: scale(1.008); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.08); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
     .option-lock-pop {
-      animation: optionLockPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: optionLockPop 0.44s var(--m3-spring) both;
     }
 
     /* Smooth Wrong Option Horizontal Vibrate & Error Indicator */
@@ -152,19 +166,19 @@
     }
 
     @keyframes modalPopIn {
-      0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); }
+      0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.955); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     .modal-pop-in {
-      animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation: modalPopIn 0.28s var(--m3-spring) backwards;
     }
 
     @keyframes podiumRise {
-      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+      0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.95); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     .podium-rise {
-      animation: podiumRise 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: podiumRise 0.48s var(--m3-spring) both;
       animation-delay: var(--podium-delay, 0ms);
       will-change: opacity, transform;
     }
@@ -226,36 +240,165 @@
       animation: softPulse 1.6s ease-in-out infinite;
     }
 
-    /* Tactile Button Click & Ripple Mechanics (Zero Jitter) */
+    /* Google Material 3 Expressive Tactile Spring & Shape Physics */
     .btn-fx:not(.fixed):not(.absolute):not(.sticky) {
       position: relative;
     }
     .btn-fx {
       transition:
-        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.22s ease,
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        color 0.18s ease;
+        transform 0.22s var(--m3-spring),
+        box-shadow 0.2s var(--m3-standard),
+        background-color 0.18s var(--m3-standard),
+        border-color 0.18s var(--m3-standard),
+        border-radius 0.22s var(--m3-spring),
+        color 0.16s ease;
       backface-visibility: hidden;
     }
     .btn-fx:active:not(:disabled) {
-      transform: scale(0.985);
+      transform: scale(0.962);
+    }
+    .nav-item {
+      border-radius: 16px;
+      overflow: hidden;
+      transition:
+        transform 0.22s var(--m3-spring),
+        background-color 0.18s var(--m3-standard),
+        border-color 0.18s var(--m3-standard),
+        border-radius 0.26s var(--m3-spring),
+        color 0.16s ease !important;
+    }
+    .nav-item .nav-icon {
+      transition: transform 0.28s var(--m3-spring);
+    }
+    .nav-item:hover .nav-icon {
+      transform: scale(1.09) rotate(-3deg);
     }
     .battle-option-btn {
+      border-radius: 16px !important;
       transition:
-        background-color 0.22s ease,
-        border-color 0.22s ease,
-        box-shadow 0.22s ease,
-        color 0.18s ease !important;
+        transform 0.24s var(--m3-spring),
+        background-color 0.2s var(--m3-standard),
+        border-color 0.2s var(--m3-standard),
+        box-shadow 0.22s var(--m3-standard),
+        color 0.16s ease !important;
       contain: layout style;
     }
-    .battle-option-btn:hover:not(:disabled) {
-      border-color: rgba(167, 139, 250, 0.78);
+    @media (hover: hover) and (pointer: fine) {
+      .battle-option-btn:hover:not(:disabled) {
+        border-color: rgba(167, 139, 250, 0.85);
+        transform: translate3d(0, -1.5px, 0);
+        box-shadow: 0 10px 24px -10px rgba(139, 92, 246, 0.32);
+      }
+      .glass-card:hover {
+        border-color: rgba(139, 92, 246, 0.38);
+      }
     }
     .battle-option-btn:active:not(:disabled) {
-      transform: none !important;
-      filter: brightness(1.04);
+      transform: scale(0.985) !important;
+      filter: brightness(1.06);
+    }
+    .layout-preset-card {
+      border-radius: 18px !important;
+      transition:
+        transform 0.26s var(--m3-spring),
+        border-color 0.2s var(--m3-standard),
+        background-color 0.2s var(--m3-standard),
+        box-shadow 0.22s var(--m3-standard) !important;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .layout-preset-card:hover {
+        transform: translate3d(0, -2px, 0) scale(1.01);
+      }
+    }
+    .layout-preset-card:active {
+      transform: scale(0.975) !important;
+    }
+    @keyframes m3ToastIn {
+      0% { opacity: 0; transform: translate3d(18px, -4px, 0) scale(0.94); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .m3-toast-in {
+      animation: m3ToastIn 0.28s var(--m3-spring) both;
+    }
+
+    /* Google Material 3 Expressive Morphing Pill Switch */
+    .m3-switch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 46px;
+      height: 26px;
+      padding: 3px;
+      border-radius: 9999px;
+      background-color: #1F2436;
+      border: 2px solid #4B556B;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.22s var(--m3-standard), border-color 0.22s var(--m3-standard), box-shadow 0.22s var(--m3-standard);
+    }
+    .m3-switch-thumb {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background-color: #CBD5E1;
+      color: #0F172A;
+      transform: translate3d(2px, 0, 0);
+      transition: transform 0.28s var(--m3-spring), width 0.24s var(--m3-spring), height 0.24s var(--m3-spring), background-color 0.2s var(--m3-standard);
+      pointer-events: none;
+    }
+    .m3-switch-thumb svg {
+      width: 11px;
+      height: 11px;
+      stroke-width: 2.8;
+    }
+    .m3-switch[aria-checked="true"] {
+      background-color: #10B981;
+      border-color: #34D399;
+      box-shadow: 0 2px 10px -2px rgba(16, 185, 129, 0.48);
+    }
+    .m3-switch[aria-checked="true"] .m3-switch-thumb {
+      width: 18px;
+      height: 18px;
+      background-color: #FFFFFF;
+      color: #047857;
+      transform: translate3d(18px, 0, 0);
+    }
+    .m3-switch:active .m3-switch-thumb {
+      width: 21px;
+    }
+    .m3-switch-mini {
+      width: 36px;
+      height: 20px;
+      padding: 2px;
+    }
+    .m3-switch-mini .m3-switch-thumb {
+      width: 12px;
+      height: 12px;
+      transform: translate3d(1px, 0, 0);
+    }
+    .m3-switch-mini[aria-checked="true"] .m3-switch-thumb {
+      width: 14px;
+      height: 14px;
+      transform: translate3d(14px, 0, 0);
+    }
+    html.light-mode .m3-switch {
+      background-color: #E2E8F0;
+      border-color: #94A3B8;
+    }
+    html.light-mode .m3-switch-thumb {
+      background-color: #475569;
+      color: #FFFFFF;
+    }
+    html.light-mode .m3-switch[aria-checked="true"] {
+      background-color: #059669;
+      border-color: #10B981;
+    }
+    html.light-mode .m3-switch[aria-checked="true"] .m3-switch-thumb {
+      background-color: #FFFFFF;
+      color: #047857;
     }
     .option-main-label {
       transition: font-size 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
@@ -335,10 +478,14 @@
     .click-ripple {
       position: absolute;
       border-radius: 9999px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 72%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 72%);
       pointer-events: none;
-      animation: rippleBurst 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+      animation: rippleBurst 0.48s var(--m3-emph-decel) forwards;
       z-index: 5;
+    }
+    html.light-mode .click-ripple {
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.24) 0%, rgba(124, 58, 237, 0) 72%);
     }
 
     /* Auto-next bar shimmer */
@@ -805,12 +952,12 @@
         bottom: calc(100% + 6px);
         left: 50%;
         transform: translate3d(-50%, 4px, 0) scale(0.95);
-        padding: 3px 7px;
-        border-radius: 7px;
+        padding: 4px 10px;
+        border-radius: 9999px;
         background: rgba(15, 23, 42, 0.96);
         border: 1px solid rgba(167, 139, 250, 0.55);
         color: #F8FAFC;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-family: 'Inter', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
         font-size: 10px;
         font-weight: 700;
         line-height: 1.2;
@@ -819,7 +966,7 @@
         opacity: 0;
         pointer-events: none;
         z-index: 60;
-        transition: opacity 0.14s ease, transform 0.14s ease;
+        transition: opacity 0.16s var(--m3-standard), transform 0.22s var(--m3-spring);
       }
       [data-kbd]:hover:not(:disabled)::after,
       [data-kbd]:focus-visible:not(:disabled)::after {
@@ -928,54 +1075,54 @@
         </div>
       </div>
 
-      <!-- Migrated Compact Header Control Icons (Strict single-owner when Top Bar is in Side mode) -->
-      <div id="edge-side-controls" class="hidden flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#252A3B]/80">
-        <button id="side-menu-btn" type="button" data-kbd="J" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="সাইড মেনু খুলুন [J]">
+      <!-- Migrated Compact Header Control Icons (Strict single-owner single clean row when Top Bar is in Side mode) -->
+      <div id="edge-side-controls" class="hidden flex items-center justify-between gap-1 pt-2 border-t border-[#252A3B]/80">
+        <button id="side-menu-btn" type="button" data-kbd="J" class="hidden pc-menu-toggle-action btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="সাইড মেনু খুলুন [J]">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
-        <button id="side-exit-btn" type="button" data-kbd="ব্যাটেল ছাড়ুন" class="btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-slate-400 hover:text-rose-300 flex items-center justify-center" title="ব্যাটেল ছাড়ুন">
+        <button id="side-exit-btn" type="button" data-kbd="ব্যাটেল ছাড়ুন" class="btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-slate-400 hover:text-rose-300 flex items-center justify-center" title="ব্যাটেল ছাড়ুন">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
-        <button id="side-layout-btn-top" type="button" data-kbd="লেআউট" class="open-layout-studio-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center" title="লেআউট স্টুডিও ও কাস্টমাইজ">
+        <button id="side-layout-btn-top" type="button" data-kbd="লেআউট" class="open-layout-studio-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center" title="লেআউট স্টুডিও ও কাস্টমাইজ">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
         </button>
-        <button id="side-swap-btn" type="button" data-kbd="L" class="unified-swap-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
+        <button id="side-swap-btn" type="button" data-kbd="L" class="unified-swap-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
-        <button type="button" data-kbd="K" class="open-palette-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার">
+        <button type="button" data-kbd="K" class="open-palette-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
         </button>
-        <button type="button" data-kbd="G" class="open-game-toggles-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-teal-500/20 border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল">
+        <button type="button" data-kbd="G" class="open-game-toggles-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-teal-500/20 border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
         </button>
-        <button id="side-muteall-btn" type="button" data-kbd="N" class="toggle-mute-all-voices-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center" title="সবাইকে মিউট / আনমিউট রাখো [N]">
+        <button id="side-muteall-btn" type="button" data-kbd="N" class="toggle-mute-all-voices-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center" title="সবাইকে মিউট / আনমিউট রাখো [N]">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
         </button>
-        <button id="side-sound-btn" type="button" data-kbd="S" class="btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
+        <button id="side-sound-btn" type="button" data-kbd="S" class="btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
         </button>
-        <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-4)" class="game-pref-toggle-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট লেখা (1 2 3 4) চালু/বন্ধ">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M7 16h10"/></svg>
+        <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-4)" class="game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট আইকন চালু/বন্ধ">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8.5 13h7"/></svg>
         </button>
       </div>
     </div>
 
-    <!-- Large Upper-Side Overall Explanation Spotlight Card (Locked width & position + Auto-Fit Font + Size Stepper!) -->
-    <div id="side-explanation-card" class="hidden flex-1 min-h-0 w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl backdrop-blur-md flex flex-col overflow-hidden transition-colors duration-200">
-      <div class="px-3 py-2 border-b border-emerald-500/25 flex items-center justify-between gap-1.5 shrink-0">
+    <!-- Compact Pill Before Answer -> Smoothly Expands After Answer (Zero clutter!) -->
+    <div id="side-explanation-card" class="hidden w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
+      <div id="side-explanation-header" class="px-3 py-2 border-b border-emerald-500/25 flex items-center justify-between gap-1.5 shrink-0">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">✦</span>
-          <span class="text-xs font-extrabold text-emerald-300 truncate">সামগ্রিক ব্যাখ্যা</span>
+          <span id="side-explanation-title" class="text-xs font-extrabold text-emerald-300 truncate">সামগ্রিক ব্যাখ্যা</span>
           <kbd class="kbd-cap">A</kbd>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
+        <div id="side-exp-tools" class="flex items-center gap-1 shrink-0">
           <button type="button" data-exp-step="-1" class="exp-font-step-btn w-6 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-200 flex items-center justify-center" title="ব্যাখ্যার লেখা ছোট করো">A-</button>
           <button type="button" data-exp-step="auto" class="exp-font-badge-btn px-1.5 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[9px] font-bold text-emerald-300 flex items-center justify-center" title="অটো-ফিট চালু করো">অটো</button>
           <button type="button" data-exp-step="1" class="exp-font-step-btn w-6 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-200 flex items-center justify-center" title="ব্যাখ্যার লেখা বড় করো">A+</button>
-          <button id="side-exp-to-bottom-btn" type="button" class="text-[10px] font-bold px-2 h-6 rounded-md bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/35 shrink-0 transition" title="ব্যাখ্যা অপশনের নিচে নিয়ে যাও">নিচে ↓</button>
+          <button id="side-exp-to-bottom-btn" type="button" class="text-[10px] font-bold px-2 h-6 rounded-md bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/35 shrink-0 transition" title="ব্যাখ্যা অপশনের নিচে নিয়ে যাও">নিচে ↓</button>
         </div>
       </div>
-      <div id="side-explanation-body" class="math-render p-4 text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px] transition-[font-size] duration-150"></div>
+      <div id="side-explanation-body" class="math-render p-3.5 text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-0 transition-[font-size] duration-150"></div>
     </div>
 
     <!-- Non-Overlapping Dedicated Side Commentary Stack (Strictly inside side rail, NEVER touches options!) -->
@@ -1000,7 +1147,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
 
-        <button id="edge-pause-btn" type="button" data-kbd="Space" data-kbd-pos="left" class="hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="অটো-নেক্সট থামাও / চালু করো">
+        <button id="edge-pause-btn" type="button" data-kbd="P" data-kbd-pos="left" class="hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg btn-fx" title="অটো-নেক্সট থামাও / চালু করো [P]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
 
@@ -1093,18 +1240,18 @@
 
         <!-- Navigation Items -->
         <nav class="p-3 space-y-1.5">
-          <button data-nav="home" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]">
+          <button data-nav="home" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]">
             <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center">
+              <span class="nav-icon w-7 h-7 rounded-xl bg-violet-500/20 text-violet-400 flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
               </span>
               <span>ব্যাটেল ও প্রশ্ন তৈরি</span>
             </div>
           </button>
 
-          <button data-nav="rooms" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+          <button data-nav="rooms" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <span class="nav-icon w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
               </span>
               <span>চলমান রুম</span>
@@ -1112,9 +1259,9 @@
             <span id="sidebar-open-rooms-count" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">০</span>
           </button>
 
-          <button data-nav="saved-quizzes" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+          <button data-nav="saved-quizzes" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center">
+              <span class="nav-icon w-7 h-7 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
               </span>
               <span>সেভ করা কুইজ</span>
@@ -1122,9 +1269,9 @@
             <span id="sidebar-saved-quizzes-count" class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 text-[11px] font-bold">০</span>
           </button>
 
-          <button data-nav="profiles" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+          <button data-nav="profiles" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+              <span class="nav-icon w-7 h-7 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               </span>
               <span>প্লেয়ার প্রোফাইল</span>
@@ -1132,9 +1279,9 @@
             <span id="sidebar-profiles-count" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[11px] font-bold">০</span>
           </button>
 
-          <button data-nav="history" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+          <button data-nav="history" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+              <span class="nav-icon w-7 h-7 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
               </span>
               <span>ম্যাচ ও ভুলের হিস্ট্রি</span>
@@ -1802,11 +1949,14 @@
 
         <!-- Live Voice Chat Quick Bar in Lobby (Before Quiz) -->
         <div id="lobby-voice-bar" class="w-full rounded-2xl glass-card border border-violet-500/30 px-4 py-2.5 mb-3 flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap min-w-0">
             <button type="button" class="toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
               <span>আমার মাইক: বন্ধ</span>
             </button>
-            <span class="text-[11px] text-slate-400 hidden sm:inline">নিজের প্রোফাইলে ক্লিক করেও মাইক চালু/বন্ধ করো</span>
+            <button type="button" class="unmute-mic-only-btn btn-fx px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold inline-flex items-center gap-1" data-kbd="Space" title="চাপলে কেবল আনমিউট হবে (মিউট হবে না) [Space]">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span>আনমিউট</span>
+            </button>
           </div>
           <button type="button" class="toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
             <span>সবার মাইক: শুনছি</span>
@@ -1926,7 +2076,7 @@
                 <span>বাকিদের উত্তরের অপেক্ষায়...</span>
               </span>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
+            <div id="battle-stage-meta-right" class="flex items-center gap-2 flex-wrap">
               <button id="battle-commentary-toggle-btn" type="button" class="toggle-commentary-pref-btn btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold transition" title="পরীক্ষার সময় লাইভ কমেন্টারি চালু বা বন্ধ করো">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
                 <span>কমেন্টারি: বন্ধ</span>
@@ -1999,7 +2149,7 @@
                   <span id="auto-next-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow whitespace-nowrap px-2">পরবর্তী প্রশ্নে যাওয়া হচ্ছে...</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button id="pause-autonext-btn" data-kbd="Space" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="অটো-নেক্সট থামাও / চালু করো [Space]">
+                  <button id="pause-autonext-btn" data-kbd="P" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="অটো-নেক্সট থামাও / চালু করো [P]">
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
                     <span>থামাও</span>
                   </button>
@@ -2049,14 +2199,14 @@
                     <div class="space-y-1">
                       <div class="flex items-center justify-between text-[10px] text-slate-400">
                         <span class="font-bold text-violet-300">ইমোজি</span>
-                        <span class="hidden lg:inline kbd-hint-only-desktop">Q W E R T</span>
+                        <span class="hidden lg:inline kbd-hint-only-desktop">Q W E R T • Y U I O [</span>
                       </div>
                       <div id="battle-popover-emojis-list" class="flex flex-wrap gap-1.5 pb-2 border-b border-[#252A3B]"></div>
                     </div>
                     <div class="space-y-1">
                       <div class="flex items-center justify-between text-[10px] text-slate-400">
                         <span class="font-bold text-fuchsia-300">লিখিত চ্যাট</span>
-                        <span class="hidden lg:inline kbd-hint-only-desktop">Z X C V B N M</span>
+                        <span class="hidden lg:inline kbd-hint-only-desktop">Z X C V B , .</span>
                       </div>
                       <div id="battle-preset-chats-list" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
                     </div>
@@ -2101,11 +2251,14 @@
 
           <!-- Post-Match Live Voice Bar (After Quiz, Click Podium Profile or Buttons Anytime) -->
           <div id="victory-voice-bar" class="max-w-3xl mx-auto mb-4 rounded-2xl bg-[#0D0F17]/90 border border-[#252A3B] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
               <button type="button" class="toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
                 <span>আমার মাইক: বন্ধ</span>
               </button>
-              <span class="text-[11px] text-slate-400 hidden sm:inline">পোডিয়ামের প্রোফাইলে ক্লিক করেও মাইক/মিউট করা যাবে</span>
+              <button type="button" class="unmute-mic-only-btn btn-fx px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold inline-flex items-center gap-1" data-kbd="Space" title="চাপলে কেবল আনমিউট হবে [Space]">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                <span>আনমিউট</span>
+              </button>
             </div>
             <button type="button" class="toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
               <span>সবার মাইক: শুনছি</span>
@@ -2215,7 +2368,9 @@
           <h3 class="text-lg font-bold text-white">প্লেয়ার প্রোফাইল ও কাস্টমাইজ</h3>
           <p class="text-xs text-slate-400">নিজের নাম, পুটি মিনিমাল অ্যাভাটার এবং নিজস্ব থিম কালার বেছে নাও</p>
         </div>
-        <button id="close-profile-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+        <button id="close-profile-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4">
@@ -2256,12 +2411,12 @@
             </div>
           </div>
 
-          <!-- Minimal 2D Vector Profile Icons + Custom Add -->
+          <!-- Minimal 2D Human Reaction Profile Icons + Custom Add -->
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <label class="text-xs font-semibold text-slate-300">অ্যাভাটার (মিনিমাল ২ডি আইকন)</label>
+              <label class="text-xs font-semibold text-slate-300">অ্যাভাটার (মিনিমাল ২ডি রিঅ্যাকশন)</label>
               <button id="toggle-putty-maker-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-[11px] font-bold text-violet-300">
-                ✨ নতুন ২ডি আইকন বানাও
+                ✨ নতুন রিঅ্যাকশন বানাও
               </button>
             </div>
             <div id="avatar-grid" class="grid grid-cols-6 sm:grid-cols-8 gap-1.5"></div>
@@ -2272,28 +2427,28 @@
                 <div class="flex items-center gap-2.5">
                   <div id="putty-maker-preview" class="w-11 h-11 rounded-2xl bg-[#0D0F17] border border-[#252A3B] flex items-center justify-center shrink-0"></div>
                   <div>
-                    <div class="text-xs font-bold text-violet-200">কাস্টম মিনিমাল ২ডি আইকন মেকার</div>
-                    <div class="text-[10px] text-slate-400">আইকন শেপ, লাইন স্টাইল ও কালার বেছে প্রোফাইলে যোগ করো</div>
+                    <div class="text-xs font-bold text-violet-200">কাস্টম ২ডি রিঅ্যাকশন আইকন মেকার</div>
+                    <div class="text-[10px] text-slate-400">মানুষের রিঅ্যাকশন, লাইন স্টাইল ও কালার বেছে প্রোফাইলে যোগ করো</div>
                   </div>
                 </div>
                 <button id="add-custom-putty-btn" type="button" class="btn-fx px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shrink-0">+ যোগ করো</button>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                 <div>
-                  <label class="block text-slate-400 mb-1">২ডি আইকন শেপ</label>
+                  <label class="block text-slate-400 mb-1">রিঅ্যাকশন মুখভঙ্গি</label>
                   <select id="putty-shape-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-white outline-none">
-                    <option value="sparkle">ঝিলিক তারা (Sparkle)</option>
-                    <option value="crown">মিনিমাল ক্রাউন</option>
-                    <option value="cat">জ্যামিতিক বিড়াল</option>
-                    <option value="moon">ক্রিসেন্ট চাঁদ</option>
-                    <option value="bloom">মিনিমাল পদ্ম</option>
-                    <option value="bolt">বজ্রপাত (Zap)</option>
-                    <option value="atom">অ্যাটম রিং</option>
-                    <option value="prism">হীরক প্রিজম</option>
-                    <option value="flame">শিখা (Flame)</option>
-                    <option value="cloud">মেঘলা লাইন</option>
-                    <option value="compass">কম্পাস টার্গেট</option>
-                    <option value="ghost">মিনিমাল স্পিরিট</option>
+                    <option value="smile">মিষ্টি হাসি (Smile)</option>
+                    <option value="cool">কুল সানগ্লাস (Cool)</option>
+                    <option value="genius">জিনিয়াস চশমা (Genius)</option>
+                    <option value="wink">চোখ টিপ (Wink)</option>
+                    <option value="love">হার্ট চোখ (Love)</option>
+                    <option value="chill">শান্ত চিল (Chill)</option>
+                    <option value="hyped">তারকা উত্তেজিত (Hyped)</option>
+                    <option value="shock">অবাক (Whoa!)</option>
+                    <option value="smirk">স্মার্ট মুচকি (Smirk)</option>
+                    <option value="laugh">খুশির হাসি (Laugh)</option>
+                    <option value="think">ভাবুক (Think)</option>
+                    <option value="proud">চ্যাম্পিয়ন গর্ব (Proud)</option>
                   </select>
                 </div>
                 <div>
@@ -2358,7 +2513,9 @@
           </h3>
           <p class="text-xs text-slate-400">নিজের মেসেজ ও কুইক ইমোজি সাজিয়ে সেভ রাখো (স্থায়ীভাবে সেভ থাকে)</p>
         </div>
-        <button id="close-custom-chat-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+        <button id="close-custom-chat-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
       <div class="px-5 pt-3">
@@ -2444,7 +2601,9 @@
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span>অ্যানালাইসিস:</span> <span id="analysis-modal-live-clock" class="tabular-nums">০s</span>
           </span>
-          <button id="close-analysis-modal" class="btn-fx p-2 rounded-xl bg-[#1C2030] text-slate-300 hover:text-white">✕</button>
+          <button id="close-analysis-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-300 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
         </div>
       </div>
 
@@ -2544,7 +2703,9 @@
           </h3>
           <p class="text-xs text-slate-400">প্রিসেট থিম বেছে নাও অথবা নিজের পছন্দের কালার সেভ করো</p>
         </div>
-        <button id="close-palette-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+        <button id="close-palette-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4">
@@ -2655,7 +2816,9 @@
           </h3>
           <p class="text-xs text-slate-400">সঠিক, ভুল বা স্টিকার কমেন্টারি নিজের মতো লিখো ({name} দিলে প্লেয়ারের নাম বসবে)</p>
         </div>
-        <button id="close-commentary-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+        <button id="close-commentary-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4">
@@ -2725,7 +2888,9 @@
           </h3>
           <p class="text-xs text-slate-400">ইমোজি, প্লেয়ার নাম, টাইমার বা চ্যাট আলাদাভাবে চালু/বন্ধ করো</p>
         </div>
-        <button id="close-game-toggles-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+        <button id="close-game-toggles-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
       <div class="p-5 space-y-3 overflow-y-auto">
@@ -2885,6 +3050,18 @@
           <button type="button" data-pref-key="muteAllVoices" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
         </div>
 
+        <!-- Toggle 4B-2: Mic Unmute-Only Lock Option -->
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-emerald-500/30">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><path d="M18 4h4M20 2v4"/></svg>
+              <span>মাইক্রোফোন কেবল আনমিউট মোড</span>
+            </div>
+            <div class="text-[11px] text-slate-400">চালু করলে মাইক ও স্পেসবারে কেবল আনমিউট হবে — ক্লিকে ভুলবশত মিউট হবে না</div>
+          </div>
+          <button type="button" data-pref-key="micUnmuteOnly" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
+        </div>
+
         <!-- Toggle 4C: Fullscreen View for Mobile & Tablet -->
         <div class="lg:hidden flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
           <div>
@@ -2941,7 +3118,9 @@
           </h3>
           <p class="text-xs text-slate-400">যেকোনো বাটনের ওপর কার্সর (Hover) রাখলেও শর্টকাট দেখা যাবে</p>
         </div>
-        <button id="close-shortcuts-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+        <button id="close-shortcuts-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
       <div class="p-5 space-y-3 overflow-y-auto text-xs">
@@ -2955,7 +3134,7 @@
         </div>
 
         <div class="rounded-xl bg-[#0D0F17]/80 border border-[#252A3B] p-3 space-y-2">
-          <div class="text-[11px] font-bold text-emerald-400">ব্যাটেল ও উত্তর নিয়ন্ত্রণ</div>
+          <div class="text-[11px] font-bold text-emerald-400">ব্যাটেল, মাইক ও উত্তর নিয়ন্ত্রণ</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
               <span class="text-slate-200">অপশন ক / খ / গ / ঘ</span>
@@ -2967,9 +3146,13 @@
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
               <span class="text-slate-200">অটো-নেক্সট থামাও / চালু</span>
+              <kbd class="kbd-cap">P</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-emerald-500/35">
+              <span class="text-emerald-200 font-semibold">মাইক কেবল আনমিউট (সর্বত্র)</span>
               <kbd class="kbd-cap">Space</kbd>
             </div>
-            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80 sm:col-span-2">
               <span class="text-slate-200">সামগ্রিক ব্যাখ্যা খুলুন/বন্ধ</span>
               <kbd class="kbd-cap">A</kbd>
             </div>
@@ -2985,7 +3168,7 @@
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
               <span class="text-slate-200">পরবর্তী ইমোজি (৬–১০ নম্বর)</span>
-              <kbd class="kbd-cap">Y U I O P</kbd>
+              <kbd class="kbd-cap">Y U I O [</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
               <span class="text-slate-200">কুইক চ্যাট (১–৭ নম্বর মেসেজ)</span>
@@ -3048,121 +3231,187 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 9: PC LAYOUT STUDIO & SPACE CUSTOMIZER              -->
+  <!-- MODAL 9: MATERIAL 3 LAYOUT STUDIO & WORKSPACE PRESETS     -->
   <!-- ========================================================= -->
   <div id="layout-studio-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-2xl max-h-[90vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-            <span>পিসি লেআউট স্টুডিও ও স্পেস ম্যানেজমেন্ট</span>
-          </h3>
-          <p class="text-xs text-slate-400">ফাঁকা জায়গা ছাড়াই আপনার পছন্দমতো লেআউট ও কন্ট্রোলের অবস্থান বাছুন</p>
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-base sm:text-lg font-bold text-white truncate">লেআউট স্টুডিও</h3>
+            <p class="text-xs text-slate-400 truncate">মিনিমাল ১-ক্লিক আর্কিটেকচার ও পরিচ্ছন্ন কাস্টমাইজেশন</p>
+          </div>
         </div>
-        <button id="close-layout-studio-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+        <button id="close-layout-studio-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto">
-        <!-- Preset Wireframe Grid -->
-        <div>
-          <div class="text-xs font-bold text-emerald-300 mb-2">১-ক্লিক স্মার্ট লেআউট প্রিসেটসমূহ</div>
-          <div id="layout-presets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        <!-- 6 Balanced Expressive Layout Presets -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>১-ক্লিক স্মার্ট লেআউট প্রিসেট</span>
+            </span>
+            <span class="text-[10px] text-slate-400 font-semibold">পিসি ও ট্যাবলেট ভিউ</span>
+          </div>
+          <div id="layout-presets-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
         </div>
 
-        <!-- Granular Layout Customizer Controls -->
-        <div class="rounded-xl bg-[#0D0F17]/80 border border-[#252A3B] p-3.5 space-y-3">
-          <div class="text-xs font-bold text-violet-300">নিজের মতো প্রতিটি অংশ কাস্টমাইজ করো</div>
-
+        <!-- Calm Icon-First Essential Deck -->
+        <div class="rounded-2xl bg-[#0D0F17]/80 border border-[#252A3B] p-3.5 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <!-- 1. Option Grid Mode -->
             <div class="space-y-1.5">
-              <div class="font-bold text-slate-200">ওপরের হেডার ও সব অপশন</div>
+              <div class="flex items-center gap-1.5 font-bold text-slate-200">
+                <span class="w-5 h-5 rounded-md bg-violet-500/15 text-violet-300 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                </span>
+                <span>অপশন বিন্যাস</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-layout-opt="optionGridMode" data-layout-val="list" class="layout-seg-btn btn-fx py-1.5 px-2 rounded-lg text-[11px] font-bold">১ কলাম</button>
+                <button type="button" data-layout-opt="optionGridMode" data-layout-val="grid" class="layout-seg-btn btn-fx py-1.5 px-2 rounded-lg text-[11px] font-bold">২×২ গ্রিড</button>
+              </div>
+            </div>
+
+            <!-- 2. Control HUD Position -->
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-1.5 font-bold text-slate-200">
+                <span class="w-5 h-5 rounded-md bg-sky-500/15 text-sky-300 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/></svg>
+                </span>
+                <span>কন্ট্রোল বার</span>
+              </div>
               <div class="grid grid-cols-3 gap-1">
-                <button type="button" data-layout-opt="topHudMode" data-layout-val="full" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">ওপরে বার</button>
-                <button type="button" data-layout-opt="topHudMode" data-layout-val="side" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">সাইড বক্সে</button>
+                <button type="button" data-layout-opt="topHudMode" data-layout-val="full" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">ওপরে</button>
+                <button type="button" data-layout-opt="topHudMode" data-layout-val="side" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">সাইডে</button>
                 <button type="button" data-layout-opt="topHudMode" data-layout-val="hidden" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">মিনিমাল</button>
               </div>
             </div>
 
+            <!-- 3. Explanation Position -->
             <div class="space-y-1.5">
-              <div class="font-bold text-slate-200">গোলাকার সবুজ ডায়াল টাইমার</div>
+              <div class="flex items-center gap-1.5 font-bold text-slate-200">
+                <span class="w-5 h-5 rounded-md bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </span>
+                <span>সামগ্রিক ব্যাখ্যা</span>
+              </div>
               <div class="grid grid-cols-3 gap-1">
-                <button type="button" data-layout-opt="showCircularTimer" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বার লুকালে</button>
-                <button type="button" data-layout-opt="showCircularTimer" data-layout-val="always" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">সবসময় ভাসবে</button>
-                <button type="button" data-layout-opt="showCircularTimer" data-layout-val="off" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বন্ধ</button>
+                <button type="button" data-layout-opt="explanationPlacement" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">অটো</button>
+                <button type="button" data-layout-opt="explanationPlacement" data-layout-val="side" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">সাইডে</button>
+                <button type="button" data-layout-opt="explanationPlacement" data-layout-val="bottom" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">নিচে</button>
               </div>
             </div>
 
+            <!-- 4. Explanation Typography -->
             <div class="space-y-1.5">
-              <div class="font-bold text-slate-200">সামগ্রিক ব্যাখ্যার জায়গা</div>
-              <div class="grid grid-cols-3 gap-1">
-                <button type="button" data-layout-opt="explanationPlacement" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">অটো (হাইডে সাইড)</button>
-                <button type="button" data-layout-opt="explanationPlacement" data-layout-val="side" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">ওপরে সাইডে</button>
-                <button type="button" data-layout-opt="explanationPlacement" data-layout-val="bottom" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">অপশনের নিচে</button>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <div class="font-bold text-slate-200">প্রশ্ন প্যানেলের জায়গা ও কোণা</div>
-              <div class="grid grid-cols-3 gap-1">
-                <button type="button" data-layout-opt="questionAlign" data-layout-val="fill" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">পুরো জায়গা</button>
-                <button type="button" data-layout-opt="questionAlign" data-layout-val="corner" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">কোণায় চাপা</button>
-                <button type="button" data-layout-opt="questionAlign" data-layout-val="center" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">মাঝখানে</button>
-              </div>
-            </div>
-            <div class="space-y-1.5">
-              <div class="font-bold text-slate-200">মেনু বাটনের অবস্থান ও লেআউট</div>
-              <div class="grid grid-cols-3 gap-1">
-                <button type="button" data-layout-opt="menuPlacement" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">লেআউটে অটো</button>
-                <button type="button" data-layout-opt="menuPlacement" data-layout-val="opposite" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">প্রশ্নের পাশে</button>
-                <button type="button" data-layout-opt="menuPlacement" data-layout-val="hidden" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">লুকাও (J)</button>
-              </div>
-            </div>
-            <div class="space-y-1.5">
-              <div class="font-bold text-slate-200">UI সংখ্যার ধরন</div>
-              <div class="grid grid-cols-2 gap-1">
-                <button type="button" data-layout-opt="uiNumberStyle" data-layout-val="bn" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বাংলা (১০)</button>
-                <button type="button" data-layout-opt="uiNumberStyle" data-layout-val="en" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">English (10)</button>
-              </div>
-            </div>
-            <div class="sm:col-span-2 space-y-2 pt-2 border-t border-[#252A3B]/80">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-emerald-300">সামগ্রিক ব্যাখ্যার ফন্ট সাইজ</span>
-                <span id="studio-exp-font-readout" class="text-[11px] font-bold text-slate-300">অটো ফিট (বক্স অনুযায়ী)</span>
+                <span class="inline-flex items-center gap-1.5 font-bold text-slate-200">
+                  <span class="w-5 h-5 rounded-md bg-amber-500/15 text-amber-300 flex items-center justify-center shrink-0">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                  </span>
+                  <span>ব্যাখ্যার ফন্ট</span>
+                </span>
+                <span id="studio-exp-font-readout" class="text-[10px] font-bold text-emerald-300">অটো ফিট</span>
               </div>
-              <div class="grid grid-cols-4 gap-1.5">
-                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">অটো ফিট</button>
-                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="md" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">মাঝারি (১৬px)</button>
-                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="lg" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বড় (১৯px)</button>
-                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="xl" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">অতিরিক্ত বড় (২২px)</button>
-              </div>
-              <div class="flex items-center gap-2.5 pt-1">
-                <span class="text-[11px] text-slate-400 shrink-0">কাস্টম সাইজ:</span>
-                <input id="studio-exp-font-slider" type="range" min="13" max="26" step="1" value="18" class="flex-1 accent-emerald-500 cursor-pointer" />
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1 rounded-lg text-[11px] font-bold">অটো</button>
+                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="md" class="layout-seg-btn btn-fx py-1.5 px-1 rounded-lg text-[11px] font-bold">১৬</button>
+                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="lg" class="layout-seg-btn btn-fx py-1.5 px-1 rounded-lg text-[11px] font-bold">১৯</button>
+                <button type="button" data-layout-opt="explanationFontSize" data-layout-val="xl" class="layout-seg-btn btn-fx py-1.5 px-1 rounded-lg text-[11px] font-bold">২২</button>
               </div>
             </div>
           </div>
 
-          <!-- Extra Quick Toggles inside Layout Studio -->
-          <div class="pt-2.5 border-t border-[#252A3B] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
-              <span class="text-xs font-bold text-white">সাইড প্যানেলের পাশ (বাম ↔ ডান)</span>
-              <button type="button" id="studio-swap-rail-btn" class="btn-fx px-2.5 py-1 rounded-lg bg-violet-600/25 border border-violet-500/45 text-violet-200 text-[11px] font-bold">বদলাও ⇄</button>
-            </div>
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
-              <span class="text-xs font-bold text-white">চ্যাট ডক হাইড (`H`)</span>
+          <!-- Compact Essential Actions Strip -->
+          <div class="pt-2.5 border-t border-[#252A3B]/80 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" id="studio-swap-rail-btn" class="btn-fx inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/40 text-violet-200 text-xs font-bold">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+              <span>সাইড বাম ↔ ডান বদলাও</span>
+            </button>
+
+            <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B]">
+              <span class="text-xs font-bold text-slate-200 inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-fuchsia-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>চ্যাট ডক লুকাও</span>
+              </span>
               <button type="button" data-pref-key="autoHidePanel" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">বন্ধ</button>
-            </div>
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
-              <span class="text-xs font-bold text-white">কীবোর্ড শর্টকাট লেখা (`1-4`)</span>
-              <button type="button" data-pref-key="showShortcutHints" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">চালু</button>
-            </div>
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
-              <span class="text-xs font-bold text-white">সাইডে লম্বা প্লেয়ার কার্ড</span>
-              <button type="button" data-pref-key="showEdgePlayers" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">চালু</button>
             </div>
           </div>
         </div>
+
+        <!-- Clean Collapsible Advanced Fine-Tuning Accordion -->
+        <details id="studio-advanced-details" class="group rounded-2xl bg-[#0D0F17]/65 border border-[#252A3B] overflow-hidden">
+          <summary class="px-4 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold text-slate-300 hover:text-white transition list-none">
+            <span class="inline-flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+              <span>উন্নত সূক্ষ্ম কাস্টমাইজেশন</span>
+            </span>
+            <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+
+          <div class="px-4 pb-4 pt-2 border-t border-[#252A3B]/80 space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <div class="font-bold text-slate-300">ডায়াল টাইমার</div>
+                <div class="grid grid-cols-3 gap-1">
+                  <button type="button" data-layout-opt="showCircularTimer" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বার লুকালে</button>
+                  <button type="button" data-layout-opt="showCircularTimer" data-layout-val="always" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">সবসময়</button>
+                  <button type="button" data-layout-opt="showCircularTimer" data-layout-val="off" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বন্ধ</button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="font-bold text-slate-300">প্রশ্ন প্যানেলের জায়গা</div>
+                <div class="grid grid-cols-3 gap-1">
+                  <button type="button" data-layout-opt="questionAlign" data-layout-val="fill" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">পুরোটা</button>
+                  <button type="button" data-layout-opt="questionAlign" data-layout-val="corner" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">কোণায়</button>
+                  <button type="button" data-layout-opt="questionAlign" data-layout-val="center" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">মাঝে</button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="font-bold text-slate-300">মেনু আইকন</div>
+                <div class="grid grid-cols-3 gap-1">
+                  <button type="button" data-layout-opt="menuPlacement" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">অটো</button>
+                  <button type="button" data-layout-opt="menuPlacement" data-layout-val="opposite" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">পাশে</button>
+                  <button type="button" data-layout-opt="menuPlacement" data-layout-val="hidden" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">লুকাও</button>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="font-bold text-slate-300">সংখ্যার ধরন</div>
+                <div class="grid grid-cols-2 gap-1">
+                  <button type="button" data-layout-opt="uiNumberStyle" data-layout-val="bn" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বাংলা (১০)</button>
+                  <button type="button" data-layout-opt="uiNumberStyle" data-layout-val="en" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">English (10)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 pt-2 border-t border-[#252A3B]/60">
+              <span class="text-[11px] text-slate-400 shrink-0">ব্যাখ্যা ফন্ট (কাস্টম):</span>
+              <input id="studio-exp-font-slider" type="range" min="13" max="26" step="1" value="18" class="flex-1 accent-emerald-500 cursor-pointer" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
+                <span class="text-xs font-bold text-white">কীবোর্ড শর্টকাট ব্যাজ</span>
+                <button type="button" data-pref-key="showShortcutHints" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">চালু</button>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
+                <span class="text-xs font-bold text-white">সাইড প্লেয়ার স্ট্যাটাস</span>
+                <button type="button" data-pref-key="showEdgePlayers" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">চালু</button>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
   </div>
@@ -3190,18 +3439,18 @@
     const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
     const PUTTY_AVATAR_PRESETS = {
-      'putty:pebble':      { shape: 'sparkle', style: 'stroke', tint: '#C084FC', sym: '✦' },
-      'putty:cat':         { shape: 'cat',     style: 'stroke', tint: '#FB923C', sym: '🐱' },
-      'putty:bear':        { shape: 'crown',   style: 'stroke', tint: '#34D399', sym: '👑' },
-      'putty:cloud':       { shape: 'cloud',   style: 'stroke', tint: '#38BDF8', sym: '☁' },
-      'putty:bloom':       { shape: 'bloom',   style: 'stroke', tint: '#F472B6', sym: '✿' },
-      'putty:moon':        { shape: 'moon',    style: 'stroke', tint: '#FACC15', sym: '☾' },
-      'putty:star':        { shape: 'bolt',    style: 'stroke', tint: '#2DD4BF', sym: '⚡' },
-      'putty:ghost':       { shape: 'atom',    style: 'stroke', tint: '#A5B4FC', sym: '⚛' },
-      'putty:pebble_rose': { shape: 'prism',   style: 'stroke', tint: '#FB7185', sym: '◇' },
-      'putty:cat_mint':    { shape: 'flame',   style: 'stroke', tint: '#34D399', sym: '▲' },
-      'putty:cloud_lilac': { shape: 'compass', style: 'stroke', tint: '#C084FC', sym: '◎' },
-      'putty:star_peach':  { shape: 'ghost',   style: 'stroke', tint: '#FDBA74', sym: '◌' }
+      'putty:pebble':      { shape: 'smile',  style: 'stroke', tint: '#C084FC', sym: '☺' },
+      'putty:cat':         { shape: 'cool',   style: 'stroke', tint: '#FB923C', sym: '😎' },
+      'putty:bear':        { shape: 'genius', style: 'stroke', tint: '#34D399', sym: '🤓' },
+      'putty:cloud':       { shape: 'wink',   style: 'stroke', tint: '#38BDF8', sym: '😉' },
+      'putty:bloom':       { shape: 'love',   style: 'stroke', tint: '#F472B6', sym: '😍' },
+      'putty:moon':        { shape: 'chill',  style: 'stroke', tint: '#FACC15', sym: '😌' },
+      'putty:star':        { shape: 'hyped',  style: 'stroke', tint: '#2DD4BF', sym: '🤩' },
+      'putty:ghost':       { shape: 'shock',  style: 'stroke', tint: '#A5B4FC', sym: '😮' },
+      'putty:pebble_rose': { shape: 'smirk',  style: 'stroke', tint: '#FB7185', sym: '😏' },
+      'putty:cat_mint':    { shape: 'laugh',  style: 'stroke', tint: '#34D399', sym: '😄' },
+      'putty:cloud_lilac': { shape: 'think',  style: 'stroke', tint: '#C084FC', sym: '🤔' },
+      'putty:star_peach':  { shape: 'proud',  style: 'stroke', tint: '#FDBA74', sym: '🥳' }
     };
     const AVATARS = Object.keys(PUTTY_AVATAR_PRESETS);
 
@@ -3226,14 +3475,14 @@
       if (PUTTY_AVATAR_PRESETS[raw]) return PUTTY_AVATAR_PRESETS[raw];
       if (raw.startsWith('putty:custom:')) {
         const parts = raw.split(':');
-        const legacyShapeMap = { pebble: 'prism', bear: 'crown', star: 'sparkle' };
+        const legacyShapeMap = { pebble: 'smile', bear: 'genius', star: 'hyped' };
         const rawStyle = parts[3] || 'stroke';
         const validStyle = ['stroke', 'tinted', 'ring'].includes(rawStyle) ? rawStyle : 'stroke';
         return {
-          shape: legacyShapeMap[parts[2]] || parts[2] || 'sparkle',
+          shape: legacyShapeMap[parts[2]] || parts[2] || 'smile',
           style: validStyle,
           tint: normalizeHexColor(parts[4], '#C084FC'),
-          sym: '✦'
+          sym: '☺'
         };
       }
       return null;
@@ -3244,12 +3493,46 @@
       const mode = spec?.style || 'stroke';
       const fillAttr = mode === 'tinted' ? `fill="${col}" fill-opacity="0.16"` : 'fill="none"';
       const ringHtml = mode === 'ring'
-        ? `<circle cx="12" cy="12" r="10.2" stroke="${col}" stroke-width="1.35" stroke-opacity="0.45" fill="none"/>`
+        ? `<circle cx="12" cy="12" r="10.8" stroke="${col}" stroke-width="1.25" stroke-opacity="0.45" fill="none"/>`
         : '';
 
-      const shape = spec?.shape || 'sparkle';
+      const shape = spec?.shape || 'smile';
       let paths = '';
       switch (shape) {
+        case 'cool':
+          paths = `<circle cx="12" cy="12" r="8.2"/><rect x="6.9" y="9" width="4.1" height="2.8" rx="1" fill="${col}" fill-opacity="0.28"/><rect x="13" y="9" width="4.1" height="2.8" rx="1" fill="${col}" fill-opacity="0.28"/><path d="M11 10.2h2M9.8 14.8c1.2.8 3.2.5 4.4-.6" fill="none"/>`;
+          break;
+        case 'genius':
+          paths = `<circle cx="12" cy="12" r="8.2"/><circle cx="9.2" cy="10.8" r="2.1" fill="none" stroke-width="1.6"/><circle cx="14.8" cy="10.8" r="2.1" fill="none" stroke-width="1.6"/><path d="M11.3 10.8h1.4" fill="none" stroke-width="1.6"/><circle cx="9.2" cy="10.8" r="0.7" fill="${col}" stroke="none"/><circle cx="14.8" cy="10.8" r="0.7" fill="${col}" stroke="none"/><path d="M9.6 14.8c1 .9 3.8.9 4.8 0" fill="none" stroke-width="1.7"/>`;
+          break;
+        case 'wink':
+          paths = `<circle cx="12" cy="12" r="8.2"/><circle cx="9.2" cy="10.5" r="0.95" fill="${col}" stroke="none"/><path d="M13.5 10.7c.5-.8 1.9-.8 2.4 0M9 14.2c1 1.4 4.2 1.4 5.5-.5" fill="none"/>`;
+          break;
+        case 'love':
+          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M9.1 11.7s-1.5-.9-1.5-1.9a.85.85 0 0 1 1.5-.55.85.85 0 0 1 1.5.55c0 1-1.5 1.9-1.5 1.9ZM14.9 11.7s-1.5-.9-1.5-1.9a.85.85 0 0 1 1.5-.55.85.85 0 0 1 1.5.55c0 1-1.5 1.9-1.5 1.9Z" fill="${col}" stroke="none"/><path d="M9.5 14.4c1 1.2 4 1.2 5 0" fill="none"/>`;
+          break;
+        case 'chill':
+          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M7.9 10.5c.6.8 1.8.8 2.4 0M13.7 10.5c.6.8 1.8.8 2.4 0M9.6 14.6h4.8" fill="none"/>`;
+          break;
+        case 'hyped':
+          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M9.2 8.8l.55 1.1 1.1.55-1.1.55-.55 1.1-.55-1.1-1.1-.55 1.1-.55ZM14.8 8.8l.55 1.1 1.1.55-1.1.55-.55 1.1-.55-1.1-1.1-.55 1.1-.55Z" fill="${col}" stroke="none"/><path d="M9 14a3.3 2.5 0 0 0 6 0z" fill="none"/>`;
+          break;
+        case 'shock':
+          paths = `<circle cx="12" cy="12" r="8.2"/><circle cx="9.2" cy="10.2" r="1.05" fill="${col}" stroke="none"/><circle cx="14.8" cy="10.2" r="1.05" fill="${col}" stroke="none"/><circle cx="12" cy="14.8" r="1.45" fill="none"/>`;
+          break;
+        case 'smirk':
+          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M7.8 8.6l2.4-.5M13.8 8.4l2.4.3" fill="none" stroke-width="1.5"/><circle cx="9.3" cy="10.7" r="0.9" fill="${col}" stroke="none"/><circle cx="14.7" cy="10.7" r="0.9" fill="${col}" stroke="none"/><path d="M10.2 14.9c1.6.4 3.2-.2 4.3-1.2" fill="none"/>`;
+          break;
+        case 'laugh':
+          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M8 10.6c.4-.8 1.6-.8 2 0M14 10.6c.4-.8 1.6-.8 2 0M8.8 13.6h6.4a3.2 2.8 0 0 1-6.4 0Z" fill="none"/>`;
+          break;
+        case 'think':
+          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M7.8 8.4c.8-.5 1.8-.5 2.4 0" fill="none" stroke-width="1.5"/><circle cx="9.2" cy="10.5" r="0.9" fill="${col}" stroke="none"/><circle cx="14.8" cy="10.2" r="0.9" fill="${col}" stroke="none"/><path d="M9.8 14.7c1.2-.4 2.8-.4 4 .1" fill="none"/>`;
+          break;
+        case 'proud':
+          paths = `<circle cx="12" cy="12.8" r="7.8"/><path d="M9.2 4.2 10.4 2.4 12 3.8 13.6 2.4 14.8 4.2" fill="none" stroke-width="1.6"/><circle cx="9.4" cy="11.5" r="0.9" fill="${col}" stroke="none"/><circle cx="14.6" cy="11.5" r="0.9" fill="${col}" stroke="none"/><path d="M9.4 14.9c1.1 1.1 4.1 1.1 5.2 0" fill="none"/>`;
+          break;
+        // Legacy custom avatar backwards-compatibility shapes
         case 'crown':
           paths = `<path d="m3 17 2.2-9.2 4.3 4.1L12 5.5l2.5 6.4 4.3-4.1L21 17z"/><line x1="4" y1="20" x2="20" y2="20"/>`;
           break;
@@ -3283,8 +3566,11 @@
         case 'ghost':
           paths = `<path d="M6.5 19V11a5.5 5.5 0 0 1 11 0v8l-2.2-1.8-2 1.8L12 17.5 10.7 19l-2-1.8Z"/><circle cx="10" cy="11" r="0.9" fill="${col}" stroke="none"/><circle cx="14" cy="11" r="0.9" fill="${col}" stroke="none"/>`;
           break;
-        default: // sparkle
+        case 'sparkle':
           paths = `<path d="m12 3 1.9 5.9L20 10.8l-6.1 1.9L12 18.6l-1.9-5.9L4 10.8l6.1-1.9Z"/><circle cx="18.2" cy="5.5" r="1.1" fill="${col}" stroke="none"/>`;
+          break;
+        default: // smile
+          paths = `<circle cx="12" cy="12" r="8.2"/><circle cx="9.3" cy="10.4" r="0.95" fill="${col}" stroke="none"/><circle cx="14.7" cy="10.4" r="0.95" fill="${col}" stroke="none"/><path d="M9 14c.8 1.5 2 2.2 3 2.2s2.2-.7 3-2.2" fill="none"/>`;
       }
 
       return `<svg viewBox="0 0 24 24" class="putty-av-svg ${sizeCls}" ${fillAttr} stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ringHtml}${paths}</svg>`;
@@ -3362,6 +3648,7 @@
       wrongShakeEnabled: true,
       soundEnabled: true,
       muteAllVoices: false,
+      micUnmuteOnly: false,
       historyAutoSave: true,
       showBattleTimer: true,
       showBattlePlayers: true,
@@ -3372,6 +3659,7 @@
       showEdgePlayers: true,
       showShortcutHints: true,
       topHudMode: 'full',
+      optionGridMode: 'list',
       showCircularTimer: 'auto',
       explanationPlacement: 'auto',
       explanationFontSize: 'auto',
@@ -3387,28 +3675,47 @@
 
     const PC_LAYOUT_PRESETS = [
       {
-        id: 'cockpit-left',
-        title: 'ফোকাস ককপিট (বামে সাইড প্যানেল)',
-        desc: 'ডায়াল টাইমার, কন্ট্রোল ও বড় ব্যাখ্যা বামে • প্রশ্ন ডানে',
+        id: 'dock-right',
+        title: 'ক্লাসিক স্প্লিট',
+        desc: 'বামে প্রশ্ন ও ব্যাখ্যা • ডানে চ্যাট ও স্কোর ডক',
         patch: {
-          autoHidePanel: true,
-          autoNextPosition: 'bottom-left',
-          topHudMode: 'side',
-          showCircularTimer: 'always',
-          explanationPlacement: 'side',
+          autoHidePanel: false,
+          battleLayoutSwap: false,
+          autoNextPosition: 'bottom-right',
+          topHudMode: 'full',
+          optionGridMode: 'list',
+          showCircularTimer: 'off',
+          explanationPlacement: 'bottom',
           showEdgePlayers: true,
           questionAlign: 'fill'
         },
-        wireframe: 'side-left'
+        wireframe: 'dock-right'
       },
       {
-        id: 'cockpit-right',
-        title: 'রিভার্স ককপিট (ডানে সাইড প্যানেল)',
-        desc: 'প্রশ্ন বামে কোণায় • ডায়াল, ব্যাখ্যা ও কার্ড ডানে',
+        id: 'bento-grid',
+        title: 'বেন্টো ২×২ গ্রিড',
+        desc: '২×২ গ্রিড অপশন • ফ্লোটিং ডায়াল ও সাইড কার্ড',
         patch: {
           autoHidePanel: true,
           autoNextPosition: 'bottom-right',
           topHudMode: 'side',
+          optionGridMode: 'grid',
+          showCircularTimer: 'always',
+          explanationPlacement: 'bottom',
+          showEdgePlayers: true,
+          questionAlign: 'fill'
+        },
+        wireframe: 'bento-grid'
+      },
+      {
+        id: 'cockpit-right',
+        title: 'ফোকাস ডান ককপিট',
+        desc: 'প্রশ্ন বামে প্রশস্ত • ডায়াল ও ব্যাখ্যা ডানে',
+        patch: {
+          autoHidePanel: true,
+          autoNextPosition: 'bottom-right',
+          topHudMode: 'side',
+          optionGridMode: 'list',
           showCircularTimer: 'always',
           explanationPlacement: 'side',
           showEdgePlayers: true,
@@ -3417,63 +3724,53 @@
         wireframe: 'side-right'
       },
       {
-        id: 'top-left-rail',
-        title: 'টপ বার + বাম কর্নারে ব্যাখ্যা',
-        desc: 'ওপরে টাইমার বার • চ্যাট হাইডে বামে ব্যাখ্যা ও কার্ড',
+        id: 'cockpit-left',
+        title: 'ফোকাস বাম ককপিট',
+        desc: 'ডায়াল ও ব্যাখ্যা বামে • প্রশ্ন ডানে পরিচ্ছন্ন',
         patch: {
           autoHidePanel: true,
           autoNextPosition: 'bottom-left',
-          topHudMode: 'full',
-          showCircularTimer: 'auto',
-          explanationPlacement: 'auto',
+          topHudMode: 'side',
+          optionGridMode: 'list',
+          showCircularTimer: 'always',
+          explanationPlacement: 'side',
           showEdgePlayers: true,
           questionAlign: 'fill'
         },
-        wireframe: 'top-left'
-      },
-      {
-        id: 'top-right-rail',
-        title: 'টপ বার + ডান কর্নারে ব্যাখ্যা',
-        desc: 'ওপরে টাইমার বার • চ্যাট হাইডে ডানে ব্যাখ্যা ও কার্ড',
-        patch: {
-          autoHidePanel: true,
-          autoNextPosition: 'bottom-right',
-          topHudMode: 'full',
-          showCircularTimer: 'auto',
-          explanationPlacement: 'auto',
-          showEdgePlayers: true,
-          questionAlign: 'fill'
-        },
-        wireframe: 'top-right'
-      },
-      {
-        id: 'dock-right',
-        title: 'ক্লাসিক স্প্লিট ডক',
-        desc: 'বামে প্রশ্ন ও নিচে ব্যাখ্যা • ডানে ফুল চ্যাট ও স্কোর ডক',
-        patch: {
-          autoHidePanel: false,
-          battleLayoutSwap: false,
-          topHudMode: 'full',
-          showCircularTimer: 'off',
-          explanationPlacement: 'bottom',
-          questionAlign: 'fill'
-        },
-        wireframe: 'dock-right'
+        wireframe: 'side-left'
       },
       {
         id: 'zen-float',
-        title: 'আল্ট্রা জেন / মিনিমাল ফ্লোট',
-        desc: 'টপ বার মুক্ত • ভাসমান সবুজ ডায়াল, কার্ড ও সর্বোচ্চ প্রশ্ন জায়গা',
+        title: 'মিনিমাল জেন ফ্লোট',
+        desc: 'কেবল প্রশ্ন, অপশন ও সবুজ ডায়াল — সর্বোচ্চ ফোকাস',
         patch: {
           autoHidePanel: true,
           autoNextPosition: 'bottom-right',
           topHudMode: 'hidden',
+          optionGridMode: 'list',
           showCircularTimer: 'always',
           explanationPlacement: 'auto',
-          showEdgePlayers: true,
-          questionAlign: 'corner'
+          showEdgePlayers: false,
+          questionAlign: 'center'
         },
         wireframe: 'zen-float'
+      },
+      {
+        id: 'dock-left',
+        title: 'বাম ডক স্টুডিও',
+        desc: 'বামে লাইভ চ্যাট ডক • ডানে প্রশ্ন ও ব্যাখ্যা',
+        patch: {
+          autoHidePanel: false,
+          battleLayoutSwap: true,
+          autoNextPosition: 'bottom-left',
+          topHudMode: 'full',
+          optionGridMode: 'list',
+          showCircularTimer: 'off',
+          explanationPlacement: 'bottom',
+          showEdgePlayers: true,
+          questionAlign: 'fill'
+        },
+        wireframe: 'dock-left'
       }
     ];
 
@@ -3560,8 +3857,19 @@
       { left: '\\(', right: '\\)', display: false }
     ];
 
+    function restartCssAnim(el, cls) {
+      if (!el) return;
+      el.classList.remove(cls);
+      requestAnimationFrame(() => {
+        if (el) el.classList.add(cls);
+      });
+    }
+
     function renderMath(el, attempt = 0) {
       if (!el) return;
+      const txt = el.textContent || '';
+      if (!txt.includes('$') && !txt.includes('\\(') && !txt.includes('\\[')) return;
+      if (el.dataset && el.dataset.mathSig === txt && el.querySelector && el.querySelector('.katex')) return;
       if (window.renderMathInElement) {
         try {
           window.renderMathInElement(el, {
@@ -3570,6 +3878,7 @@
             strict: false,
             ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
           });
+          if (el.dataset) el.dataset.mathSig = txt;
         } catch (e) {}
       } else if (attempt < 15) {
         setTimeout(() => renderMath(el, attempt + 1), 150);
@@ -3609,7 +3918,7 @@
       });
     }
 
-    // Tactile Click Ripple Effect
+    // Tactile Material 3 Click Ripple Effect
     function spawnButtonRipple(event, targetEl) {
       if (!targetEl || targetEl.disabled) return;
       const rect = targetEl.getBoundingClientRect();
@@ -3623,7 +3932,7 @@
       ripple.style.left = `${x}px`;
       ripple.style.top = `${y}px`;
       targetEl.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 580);
+      setTimeout(() => ripple.remove(), 520);
     }
 
     function showToast(msg, type = 'info') {
@@ -3644,8 +3953,8 @@
         error: 'bg-[#2D161D] border-rose-500/60 text-rose-200',
         blue: 'bg-sky-600 border-sky-300/80 text-white shadow-sky-500/30'
       };
-      toast.className = `pointer-events-auto modal-pop-in px-4 py-3 rounded-xl border shadow-xl text-sm font-semibold ${colors[type] || colors.info}`;
-      toast.style.transition = 'opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+      toast.className = `pointer-events-auto m3-toast-in px-4 py-3 rounded-xl border shadow-xl text-sm font-semibold ${colors[type] || colors.info}`;
+      toast.style.transition = 'opacity 0.24s cubic-bezier(0.2, 0, 0, 1), transform 0.24s cubic-bezier(0.2, 0, 0, 1)';
       toast.textContent = msg;
       container.appendChild(toast);
       setTimeout(() => {
@@ -4100,7 +4409,41 @@
         return this.micEnabled;
       },
 
+      async unmuteMicOnly() {
+        this.unlockAudioPlayback();
+        if (!state.activeProfile?.id) {
+          if (typeof openProfileModal === 'function') openProfileModal();
+          showToast('কথা বলতে আগে একটি প্রোফাইল বেছে নিন!', 'info');
+          return false;
+        }
+        let unmutedGlobal = false;
+        if (state.gamePrefs.muteAllVoices) {
+          state.gamePrefs.muteAllVoices = false;
+          saveGamePrefs();
+          this.applyMuteSettingsToAudioElements();
+          unmutedGlobal = true;
+        }
+        if (this.micEnabled && this.localStream?.getAudioTracks().some((t) => t.readyState === 'live')) {
+          this.localStream.getAudioTracks().forEach((t) => { t.enabled = true; });
+          this.refreshVoiceControlsUI();
+          if (unmutedGlobal) {
+            showToast('ভয়েস ও মাইক্রোফোন আনমিউট হয়েছে — কথা বলতে পারেন!', 'success');
+          } else {
+            showToast('মাইক্রোফোন আনমিউট চালু আছে ✓', 'info');
+          }
+          return true;
+        }
+        const ok = await this.setMicEnabled(true, { silentToast: true });
+        if (ok) {
+          showToast('মাইক্রোফোন আনমিউট হয়েছে — এখন কথা বলতে পারেন!', 'success');
+        }
+        return ok;
+      },
+
       async toggleSelfMic() {
+        if (this.micEnabled && state.gamePrefs?.micUnmuteOnly) {
+          return this.unmuteMicOnly();
+        }
         return this.setMicEnabled(!this.micEnabled);
       },
 
@@ -4686,14 +5029,24 @@
       refreshVoiceControlsUI() {
         const myMicOn = Boolean(this.micEnabled);
         const globalMute = Boolean(state.gamePrefs.muteAllVoices);
+        const unmuteOnly = Boolean(state.gamePrefs.micUnmuteOnly);
 
         document.querySelectorAll('.toggle-self-mic-btn').forEach((btn) => {
+          const micLabel = myMicOn ? (unmuteOnly ? 'মাইক: আনমিউট ✓' : 'আমার মাইক: চালু') : 'আমার মাইক: বন্ধ';
           btn.innerHTML = myMicOn
-            ? `${uiSvg('mic', 'w-3.5 h-3.5 shrink-0')}<span>আমার মাইক: চালু</span><span class="voice-wave-bars ml-0.5"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>`
-            : `${uiSvg('micOff', 'w-3.5 h-3.5 shrink-0 opacity-75')}<span>আমার মাইক: বন্ধ</span>`;
+            ? `${uiSvg('mic', 'w-3.5 h-3.5 shrink-0')}<span>${micLabel}</span><span class="voice-wave-bars ml-0.5"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>`
+            : `${uiSvg('micOff', 'w-3.5 h-3.5 shrink-0 opacity-75')}<span>${micLabel}</span>`;
           btn.className = myMicOn
             ? 'toggle-self-mic-btn btn-fx voice-speaking px-3 py-1.5 rounded-xl border border-emerald-400/70 bg-emerald-500/20 text-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 transition'
             : 'toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border border-[#252A3B] bg-[#1C2030] hover:border-emerald-500/45 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 transition';
+        });
+
+        document.querySelectorAll('.unmute-mic-only-btn').forEach((btn) => {
+          btn.classList.toggle('bg-emerald-600', myMicOn);
+          btn.classList.toggle('border-emerald-400', myMicOn);
+          btn.classList.toggle('text-white', myMicOn);
+          btn.classList.toggle('bg-emerald-500/15', !myMicOn);
+          btn.classList.toggle('text-emerald-300', !myMicOn);
         });
 
         document.querySelectorAll('.toggle-self-mic-icon-btn').forEach((btn) => {
@@ -4876,6 +5229,8 @@
                 if (['bottom-right', 'bottom-left'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'topHudMode') {
                 if (['full', 'side', 'hidden'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'optionGridMode') {
+                if (['list', 'grid'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'showCircularTimer') {
                 if (['auto', 'always', 'off'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'explanationPlacement') {
@@ -5433,16 +5788,8 @@
       saveGamePrefs();
       const stage = document.getElementById('battle-stage');
       const dock = document.getElementById('battle-bottom-dock');
-      if (stage) {
-        stage.classList.remove('question-enter');
-        void stage.offsetWidth;
-        stage.classList.add('question-enter');
-      }
-      if (dock && !dock.classList.contains('hidden')) {
-        dock.classList.remove('modal-pop-in');
-        void dock.offsetWidth;
-        dock.classList.add('modal-pop-in');
-      }
+      if (stage) restartCssAnim(stage, 'question-enter');
+      if (dock && !dock.classList.contains('hidden')) restartCssAnim(dock, 'modal-pop-in');
       const isNowLeft = isDockHidden ? p.autoNextPosition === 'bottom-left' : Boolean(p.battleLayoutSwap);
       showToast(
         isNowLeft
@@ -5729,8 +6076,8 @@
       }
     }
 
-    const EMOJI_SHORTCUT_KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'];
-    const CHAT_SHORTCUT_KEYS = ['Z', 'X', 'C', 'V', 'B', 'N', 'M'];
+    const EMOJI_SHORTCUT_KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', '['];
+    const CHAT_SHORTCUT_KEYS = ['Z', 'X', 'C', 'V', 'B', ',', '.'];
 
     function renderCustomChatsUI(refreshInlineBar = true) {
       document.getElementById('sidebar-custom-chat-count').textContent = toBnNum(state.customChats.length);
@@ -5905,6 +6252,8 @@
         mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
         micOff: '<line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" y1="19" x2="12" y2="22"/>',
         commentary: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+        keyboard: '<rect width="20" height="14" x="2" y="5" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M18 13h.01M8.5 13h7"/>',
+        keyboardOff: '<rect width="20" height="14" x="2" y="5" rx="2.5" opacity="0.55"/><path d="M6 9h.01M14 9h.01M18 9h.01M9 14h6" opacity="0.55"/><line x1="3" y1="3" x2="21" y2="21"/>',
         maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
         minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>',
         volumeOff: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
@@ -5976,12 +6325,19 @@
           : 'toggle-commentary-pref-btn btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-rose-500/40 bg-rose-500/10 text-rose-300 text-[11px] font-bold transition';
       }
 
+      const buildM3SwitchThumb = (on) => `<span class="m3-switch-thumb">${on
+        ? '<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+        : '<svg fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+      }</span>`;
+
       const commModalBtn = document.getElementById('commentary-modal-toggle-btn');
       if (commModalBtn) {
-        commModalBtn.textContent = p.commentaryEnabled ? 'চালু আছে ✓' : 'বন্ধ আছে ✕';
-        commModalBtn.className = p.commentaryEnabled
-          ? 'toggle-commentary-pref-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white'
-          : 'toggle-commentary-pref-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600/80 text-white';
+        const commOn = Boolean(p.commentaryEnabled);
+        commModalBtn.setAttribute('role', 'switch');
+        commModalBtn.setAttribute('aria-checked', commOn ? 'true' : 'false');
+        commModalBtn.innerHTML = buildM3SwitchThumb(commOn);
+        commModalBtn.className = 'toggle-commentary-pref-btn m3-switch btn-fx';
+        commModalBtn.setAttribute('title', commOn ? 'চালু আছে' : 'বন্ধ আছে');
       }
 
       document.querySelectorAll('.game-pref-toggle-btn').forEach((btn) => {
@@ -5989,15 +6345,17 @@
         const key = btn.dataset.prefKey;
         const on = Boolean(p[key]);
         if (key === 'historyAutoSave' && btn.classList.contains('toggle-history-autosave-btn')) {
-          btn.textContent = on ? 'অটো-সেভ: চালু ✓' : 'অটো-সেভ: বন্ধ ✕';
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btn.innerHTML = `<span>অটো-সেভ</span><span class="m3-switch m3-switch-mini" aria-checked="${on ? 'true' : 'false'}">${buildM3SwitchThumb(on)}</span>`;
           btn.className = on
-            ? 'game-pref-toggle-btn toggle-history-autosave-btn btn-fx px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white'
-            : 'game-pref-toggle-btn toggle-history-autosave-btn btn-fx px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1C2030] border border-[#252A3B] text-slate-300';
+            ? 'game-pref-toggle-btn toggle-history-autosave-btn btn-fx inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/45 text-emerald-200'
+            : 'game-pref-toggle-btn toggle-history-autosave-btn btn-fx inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-[#1C2030] border border-[#252A3B] text-slate-300';
         } else {
-          btn.textContent = on ? 'চালু ✓' : 'বন্ধ ✕';
-          btn.className = on
-            ? 'game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-emerald-600 text-white'
-            : 'game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-[#1C2030] border border-[#252A3B] text-slate-400';
+          btn.setAttribute('role', 'switch');
+          btn.setAttribute('aria-checked', on ? 'true' : 'false');
+          btn.innerHTML = buildM3SwitchThumb(on);
+          btn.className = 'game-pref-toggle-btn m3-switch btn-fx';
+          btn.setAttribute('title', on ? 'চালু আছে' : 'বন্ধ আছে');
         }
       });
 
@@ -6024,9 +6382,19 @@
       document.documentElement.classList.toggle('hide-kbd-hints', !p.showShortcutHints);
       const sideKbdBtn = document.getElementById('side-kbd-vis-btn');
       if (sideKbdBtn) {
+        sideKbdBtn.innerHTML = p.showShortcutHints
+          ? uiSvg('keyboard', 'w-3.5 h-3.5')
+          : uiSvg('keyboardOff', 'w-3.5 h-3.5');
         sideKbdBtn.className = p.showShortcutHints
-          ? 'game-pref-toggle-btn btn-fx w-7 h-7 rounded-lg bg-violet-500/20 border border-violet-500/45 text-violet-200 flex items-center justify-center'
-          : 'game-pref-toggle-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-500 flex items-center justify-center';
+          ? 'game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-violet-500/25 border border-violet-400/60 text-violet-200 flex items-center justify-center shadow-sm shadow-violet-500/20'
+          : 'game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-400 hover:text-slate-200 flex items-center justify-center';
+        sideKbdBtn.setAttribute('aria-pressed', p.showShortcutHints ? 'true' : 'false');
+        sideKbdBtn.setAttribute('title', p.showShortcutHints ? 'কীবোর্ড শর্টকাট চালু (লুকাতে ক্লিক করো)' : 'কীবোর্ড শর্টকাট বন্ধ (চালু করতে ক্লিক করো)');
+      }
+
+      const stageMetaRight = document.getElementById('battle-stage-meta-right');
+      if (stageMetaRight) {
+        stageMetaRight.classList.toggle('lg:hidden', p.topHudMode === 'side');
       }
 
       const topHudEl = document.getElementById('battle-top-hud');
@@ -6124,27 +6492,73 @@
     }
 
     function renderLayoutPresetThumb(wf) {
-      if (wf === 'side-left' || wf === 'top-left') {
-        return `<div class="h-9 rounded-lg bg-[#0D0F17] border border-[#252A3B] p-1 flex gap-1">
-          <div class="w-1/3 flex flex-col gap-0.5"><div class="flex-1 rounded-sm bg-emerald-500/35 border border-emerald-400/50"></div><div class="h-2.5 rounded-sm bg-violet-500/40"></div></div>
-          <div class="flex-1 rounded-sm bg-slate-700/45 border border-slate-600/40"></div>
+      if (wf === 'bento-grid') {
+        return `<div class="h-14 rounded-xl bg-[#0A0D16] border border-[#252A3B] p-1.5 flex gap-1.5">
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="h-3 rounded bg-slate-700/60 border border-slate-600/40"></div>
+            <div class="flex-1 grid grid-cols-2 gap-1">
+              <div class="rounded bg-violet-500/25 border border-violet-400/45"></div>
+              <div class="rounded bg-slate-700/45 border border-slate-600/35"></div>
+              <div class="rounded bg-slate-700/45 border border-slate-600/35"></div>
+              <div class="rounded bg-slate-700/45 border border-slate-600/35"></div>
+            </div>
+          </div>
+          <div class="w-6 flex flex-col items-center justify-between py-0.5">
+            <div class="w-4 h-4 rounded-full border-2 border-emerald-400 bg-emerald-500/20"></div>
+            <div class="w-full h-4 rounded bg-slate-700/50"></div>
+          </div>
         </div>`;
       }
-      if (wf === 'side-right' || wf === 'top-right') {
-        return `<div class="h-9 rounded-lg bg-[#0D0F17] border border-[#252A3B] p-1 flex gap-1">
-          <div class="flex-1 rounded-sm bg-slate-700/45 border border-slate-600/40"></div>
-          <div class="w-1/3 flex flex-col gap-0.5"><div class="flex-1 rounded-sm bg-emerald-500/35 border border-emerald-400/50"></div><div class="h-2.5 rounded-sm bg-violet-500/40"></div></div>
+      if (wf === 'side-left') {
+        return `<div class="h-14 rounded-xl bg-[#0A0D16] border border-[#252A3B] p-1.5 flex gap-1.5">
+          <div class="w-1/3 flex flex-col gap-1">
+            <div class="flex items-center gap-1"><div class="w-3.5 h-3.5 rounded-full border-2 border-emerald-400"></div><div class="flex-1 h-2 rounded-full bg-slate-700/60"></div></div>
+            <div class="flex-1 rounded bg-emerald-500/25 border border-emerald-400/45"></div>
+          </div>
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="h-3.5 rounded bg-slate-700/60 border border-slate-600/40"></div>
+            <div class="flex-1 rounded bg-slate-800/75 border border-slate-700/50"></div>
+          </div>
         </div>`;
       }
-      if (wf === 'dock-right') {
-        return `<div class="h-9 rounded-lg bg-[#0D0F17] border border-[#252A3B] p-1 flex flex-col gap-0.5">
-          <div class="h-1.5 rounded-sm bg-emerald-500/50"></div>
-          <div class="flex-1 flex gap-1"><div class="flex-1 rounded-sm bg-slate-700/45"></div><div class="w-1/3 rounded-sm bg-fuchsia-500/35"></div></div>
+      if (wf === 'side-right') {
+        return `<div class="h-14 rounded-xl bg-[#0A0D16] border border-[#252A3B] p-1.5 flex gap-1.5">
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="h-3.5 rounded bg-slate-700/60 border border-slate-600/40"></div>
+            <div class="flex-1 rounded bg-slate-800/75 border border-slate-700/50"></div>
+          </div>
+          <div class="w-1/3 flex flex-col gap-1">
+            <div class="flex items-center gap-1"><div class="w-3.5 h-3.5 rounded-full border-2 border-emerald-400"></div><div class="flex-1 h-2 rounded-full bg-slate-700/60"></div></div>
+            <div class="flex-1 rounded bg-emerald-500/25 border border-emerald-400/45"></div>
+          </div>
         </div>`;
       }
-      return `<div class="h-9 rounded-lg bg-[#0D0F17] border border-[#252A3B] p-1 flex items-end justify-between gap-1">
-        <div class="w-3/4 h-full rounded-sm bg-slate-700/45"></div>
-        <div class="w-4 h-4 rounded-full border-2 border-emerald-400 bg-emerald-500/20"></div>
+      if (wf === 'dock-left') {
+        return `<div class="h-14 rounded-xl bg-[#0A0D16] border border-[#252A3B] p-1.5 flex flex-col gap-1">
+          <div class="h-2 rounded-full bg-emerald-500/55"></div>
+          <div class="flex-1 flex gap-1.5">
+            <div class="w-1/3 rounded bg-fuchsia-500/25 border border-fuchsia-400/40"></div>
+            <div class="flex-1 rounded bg-slate-700/50 border border-slate-600/35"></div>
+          </div>
+        </div>`;
+      }
+      if (wf === 'zen-float') {
+        return `<div class="h-14 rounded-xl bg-[#0A0D16] border border-[#252A3B] p-1.5 flex items-end justify-center gap-1.5 relative">
+          <div class="w-4/5 h-full rounded bg-slate-700/50 border border-slate-600/35 flex flex-col justify-center gap-1 px-1.5">
+            <div class="h-2.5 rounded bg-slate-600/70"></div>
+            <div class="h-1.5 rounded bg-slate-700/80 w-4/5"></div>
+            <div class="h-1.5 rounded bg-slate-700/80 w-3/4"></div>
+          </div>
+          <div class="w-5 h-5 rounded-full border-2 border-emerald-400 bg-emerald-500/20 shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.45)]"></div>
+        </div>`;
+      }
+      // dock-right
+      return `<div class="h-14 rounded-xl bg-[#0A0D16] border border-[#252A3B] p-1.5 flex flex-col gap-1">
+        <div class="h-2 rounded-full bg-emerald-500/55"></div>
+        <div class="flex-1 flex gap-1.5">
+          <div class="flex-1 rounded bg-slate-700/50 border border-slate-600/35"></div>
+          <div class="w-1/3 rounded bg-fuchsia-500/25 border border-fuchsia-400/40"></div>
+        </div>
       </div>`;
     }
 
@@ -6165,7 +6579,10 @@
         } else if (mode === 'auto') {
           const availH = sideBody.clientHeight;
           const availW = sideBody.clientWidth;
-          if (availH > 40 && availW > 80) {
+          const fitKey = `${sideBody.dataset.expSig || ''}_${availW}_${availH}`;
+          if (sideBody.dataset.fitKey === fitKey && sideBody.dataset.fitPx) {
+            resolvedSidePx = Number(sideBody.dataset.fitPx) || 18;
+          } else if (availH > 40 && availW > 80) {
             const candidates = [23, 21, 19.5, 18, 17, 16, 15, 14];
             let picked = 15;
             sideBody.style.lineHeight = '1.62';
@@ -6178,6 +6595,8 @@
             }
             resolvedSidePx = picked;
             sideBody.style.fontSize = `${picked}px`;
+            sideBody.dataset.fitKey = fitKey;
+            sideBody.dataset.fitPx = String(picked);
           } else {
             resolvedSidePx = 18;
             sideBody.style.fontSize = '18px';
@@ -6223,14 +6642,14 @@
         presetsGrid.innerHTML = PC_LAYOUT_PRESETS.map((pr) => {
           const isActive = p.pcLayoutPreset === pr.id;
           return `
-            <button type="button" data-layout-preset="${pr.id}" class="layout-preset-card text-left p-2.5 rounded-xl border ${isActive ? 'bg-violet-600/20 border-violet-400 shadow-[0_0_18px_-6px_rgba(139,92,246,0.5)]' : 'bg-[#0D0F17]/80 border-[#252A3B] hover:border-violet-500/45'} flex flex-col gap-2">
+            <button type="button" data-layout-preset="${pr.id}" class="layout-preset-card text-left p-2.5 rounded-2xl border ${isActive ? 'bg-violet-600/20 border-violet-400 shadow-[0_6px_22px_-6px_rgba(139,92,246,0.5)]' : 'bg-[#0D0F17]/80 border-[#252A3B] hover:border-violet-500/45'} flex flex-col gap-2">
               ${renderLayoutPresetThumb(pr.wireframe)}
               <div>
                 <div class="text-xs font-bold ${isActive ? 'text-violet-200' : 'text-white'} flex items-center justify-between gap-1">
                   <span class="truncate">${pr.title}</span>
-                  ${isActive ? '<span class="text-emerald-400 shrink-0">✓</span>' : ''}
+                  ${isActive ? '<span class="w-4 h-4 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-[10px] shrink-0">✓</span>' : ''}
                 </div>
-                <div class="text-[10px] text-slate-400 leading-snug mt-0.5">${pr.desc}</div>
+                <div class="text-[10px] text-slate-400 leading-snug mt-0.5 line-clamp-2">${pr.desc}</div>
               </div>
             </button>`;
         }).join('');
@@ -6253,7 +6672,11 @@
       Object.assign(state.gamePrefs, pr.patch);
       state.gamePrefs.pcLayoutPreset = presetId;
       state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
+      state.lastOptionsRenderKey = '';
       saveGamePrefs();
+      if (state.roomData && state.currentViewId === 'battle') {
+        handleRoomUpdate(state.roomData);
+      }
       showToast(`"${pr.title}" লেআউট চালু হয়েছে!`, 'success');
     }
 
@@ -6648,7 +7071,7 @@
     function renderPuttyMakerPreview() {
       const prevEl = document.getElementById('putty-maker-preview');
       if (!prevEl) return;
-      const shape = document.getElementById('putty-shape-select')?.value || 'sparkle';
+      const shape = document.getElementById('putty-shape-select')?.value || 'smile';
       const style = document.getElementById('putty-face-select')?.value || 'stroke';
       const tint = document.getElementById('putty-tint-input')?.value || '#C084FC';
       prevEl.innerHTML = renderAvatarHtml(`putty:custom:${shape}:${style}:${tint}`, 'w-8 h-8');
@@ -6724,9 +7147,18 @@
     function renderModalSavedProfiles() {
       const container = document.getElementById('modal-saved-profiles-list');
       if (!state.savedProfiles.length) {
+        container.dataset.sig = '';
         container.innerHTML = `<div class="col-span-full text-xs text-slate-500 bg-[#0D0F17] border border-dashed border-[#252A3B] rounded-xl p-4 text-center">এখনো কোনো প্রোফাইল সেভ করা নেই। নিচে নাম লিখে প্রথম প্রোফাইল সেভ করো!</div>`;
         return;
       }
+
+      const modalSig = state.savedProfiles.map((p) => {
+        const ro = isProfileRemoteOnline(p);
+        const me = state.activeProfile?.id === p.id;
+        return `${p.id}:${p.name}:${p.avatar}:${p.tag}:${p.wins}:${p.profileColor}:${ro}:${me}:${me ? VoiceEngine.micEnabled : Boolean(p.micOn)}:${VoiceEngine.mutedPeers.has(p.id)}:${state.gamePrefs.muteAllVoices}`;
+      }).join('|');
+      if (container.dataset.sig === modalSig) return;
+      container.dataset.sig = modalSig;
 
       container.innerHTML = state.savedProfiles.map((p) => {
         const isActive = state.activeProfile?.id === p.id;
@@ -6807,9 +7239,17 @@
       document.getElementById('sidebar-profiles-count').textContent = toBnNum(state.savedProfiles.length);
 
       const homeStrip = document.getElementById('home-profiles-strip');
+      const stripSig = state.savedProfiles.map((prof) => {
+        const isActive = state.activeProfile?.id === prof.id;
+        const ro = isProfileRemoteOnline(prof);
+        return `${prof.id}:${prof.name}:${prof.avatar}:${prof.tag}:${prof.matchesPlayed}:${prof.wins}:${prof.profileColor}:${isActive}:${ro}:${isActive ? VoiceEngine.micEnabled : Boolean(prof.micOn)}:${VoiceEngine.mutedPeers.has(prof.id)}:${state.gamePrefs.muteAllVoices}`;
+      }).join('|');
+
       if (!state.savedProfiles.length) {
+        homeStrip.dataset.sig = '';
         homeStrip.innerHTML = `<div class="text-xs text-slate-500 text-center py-4 bg-[#0D0F17] rounded-xl border border-dashed border-[#252A3B]">এখনো কোনো প্রোফাইল সেভ হয়নি। "+ নতুন প্রোফাইল" চাপো।</div>`;
-      } else {
+      } else if (homeStrip.dataset.sig !== stripSig) {
+        homeStrip.dataset.sig = stripSig;
         homeStrip.innerHTML = state.savedProfiles.map((prof) => {
           const isActive = state.activeProfile?.id === prof.id;
           const remoteOnline = isProfileRemoteOnline(prof);
@@ -6846,8 +7286,10 @@
 
       const lbEl = document.getElementById('profiles-leaderboard-list');
       if (!state.savedProfiles.length) {
+        lbEl.dataset.sig = '';
         lbEl.innerHTML = `<div class="col-span-full rounded-2xl bg-[#151823] border border-[#252A3B] p-8 text-center text-sm text-slate-400">এখনো কোনো প্রোফাইল সেভ করা হয়নি। উপরে "+ নতুন প্রোফাইল সেভ করো" বাটনে ক্লিক করে ৩ জনের প্রোফাইল সেভ করুন।</div>`;
-      } else {
+      } else if (lbEl.dataset.sig !== stripSig) {
+        lbEl.dataset.sig = stripSig;
         lbEl.innerHTML = state.savedProfiles.map((prof, idx) => {
           const medal = rankBadgeHtml(idx);
           const isActive = state.activeProfile?.id === prof.id;
@@ -8051,9 +8493,7 @@
           qImgWrap.classList.add('hidden');
         }
 
-        battleStage.classList.remove('question-enter');
-        void battleStage.offsetWidth;
-        battleStage.classList.add('question-enter');
+        restartCssAnim(battleStage, 'question-enter');
       }
 
       // Top Live 3-Player Scoreboard Strip (update only if changed to avoid flicker)
@@ -8099,11 +8539,15 @@
         scoreboardEl.innerHTML = scoreboardHtml;
       }
 
-      // Option Cards: Rebuild ONLY when question/my-selection/collective-reveal state changes (ZERO blink on opponent clicks!)
+      // Option Cards: Rebuild ONLY when question/my-selection/collective-reveal/gridMode changes (ZERO blink on opponent clicks!)
       const optionsContainer = document.getElementById('battle-options-container');
+      const gridMode = state.gamePrefs.optionGridMode === 'grid' ? 'grid' : 'list';
+      optionsContainer.className = gridMode === 'grid'
+        ? 'grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-3.5 items-stretch'
+        : 'space-y-2.5 sm:space-y-3';
       const totalVoters = Object.keys(qAnswers).length;
       const shouldPopNow = isRevealedForMe && state.lastFeedbackKey !== feedbackKey;
-      const optionsStateKey = `${qAnimKey}_${myAnswer ? myAnswer.optionIndex : 'none'}_${isCollectiveRevealed ? Object.entries(qAnswers).map(([k, v]) => `${k}:${v?.optionIndex}`).sort().join(',') : 'priv'}`;
+      const optionsStateKey = `${qAnimKey}_${gridMode}_${myAnswer ? myAnswer.optionIndex : 'none'}_${isCollectiveRevealed ? Object.entries(qAnswers).map(([k, v]) => `${k}:${v?.optionIndex}`).sort().join(',') : 'priv'}`;
 
       if (state.lastOptionsRenderKey !== optionsStateKey) {
         state.lastOptionsRenderKey = optionsStateKey;
@@ -8179,7 +8623,7 @@
               data-opt-idx="${optIdx}"
               style="--opt-i: ${optIdx};"
               ${isRevealedForMe ? 'disabled' : ''}
-              class="battle-option-btn btn-fx ${staggerClass} ${popClass} relative w-full min-h-[86px] sm:min-h-[108px] text-left px-4 sm:px-5 lg:px-6 pt-3.5 pb-3.5 sm:pt-4 sm:pb-4 rounded-xl border-2 overflow-hidden flex flex-col justify-start ${cardClass}"
+              class="battle-option-btn btn-fx ${staggerClass} ${popClass} relative w-full min-h-[68px] sm:min-h-[84px] ${gridMode === 'grid' ? 'h-full' : ''} text-left px-4 sm:px-5 lg:px-6 pt-3 pb-3 sm:pt-3.5 sm:pb-3.5 rounded-xl border-2 overflow-hidden flex flex-col justify-start ${cardClass}"
             >
               ${isCollectiveRevealed ? `<div class="poll-bar-fill absolute inset-y-0 left-0 ${pollBarClass}" style="width: ${pct}%"></div>` : ''}
               <div class="relative z-10 w-full flex items-center justify-between gap-3">
@@ -8192,7 +8636,7 @@
                     ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" class="mt-2 max-h-32 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
                   </div>
                 </div>
-                <div class="w-[76px] sm:w-[104px] flex items-center justify-end gap-1.5 shrink-0">
+                <div class="min-w-[32px] sm:min-w-[44px] flex items-center justify-end gap-1.5 shrink-0">
                   <kbd class="kbd-cap hidden lg:inline-flex">${optIdx + 1}</kbd>
                   ${voterBadges}
                 </div>
@@ -8206,10 +8650,13 @@
         renderMathAll(optionsContainer);
       }
 
-      // Overall Explanation Accordion + Side Corner Explanation Spotlight (Locked position before + after answer -> zero width jump!)
+      // Overall Explanation Accordion + Side Corner Explanation Spotlight (Compact pill before answer, smooth expand on reveal!)
       const expWrap = document.getElementById('battle-explanation-wrap');
       const expBody = document.getElementById('battle-explanation-body');
       const sideExpCard = document.getElementById('side-explanation-card');
+      const sideExpHeader = document.getElementById('side-explanation-header');
+      const sideExpTitle = document.getElementById('side-explanation-title');
+      const sideExpTools = document.getElementById('side-exp-tools');
       const sideExpBody = document.getElementById('side-explanation-body');
       const questionHasExp = Boolean(question.explanation);
       const hasExp = Boolean(isRevealedForMe && questionHasExp);
@@ -8226,26 +8673,32 @@
         if (sideExpBody && sideExpBody.dataset.expSig !== expSig) {
           sideExpBody.dataset.expSig = expSig;
           sideExpBody.dataset.isWaiting = '0';
-          sideExpBody.className = 'math-render p-4 text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px] transition-[font-size] duration-150';
+          sideExpBody.className = 'math-render p-3.5 text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px] transition-[font-size] duration-150';
           sideExpBody.textContent = question.explanation;
           renderMath(sideExpBody);
+        } else if (sideExpBody) {
+          sideExpBody.classList.remove('hidden');
         }
-      } else if (questionHasExp && sideExpBody) {
+        if (sideExpTools) sideExpTools.classList.remove('hidden');
+        if (sideExpTitle) sideExpTitle.textContent = 'সামগ্রিক ব্যাখ্যা';
+        if (sideExpHeader) sideExpHeader.className = 'px-3 py-2 border-b border-emerald-500/25 flex items-center justify-between gap-1.5 shrink-0';
+        if (sideExpCard) sideExpCard.className = 'w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-all duration-300 flex-1 min-h-0 feedback-reveal-fade';
+      } else if (questionHasExp) {
         const waitSig = `${qAnimKey}_waiting`;
-        if (sideExpBody.dataset.expSig !== waitSig) {
+        if (sideExpBody && sideExpBody.dataset.expSig !== waitSig) {
           sideExpBody.dataset.expSig = waitSig;
           sideExpBody.dataset.isWaiting = '1';
-          sideExpBody.className = 'p-4 text-emerald-300/70 leading-relaxed flex-1 min-h-[72px] flex items-center justify-center text-center';
-          sideExpBody.textContent = 'উত্তর দেওয়ার পর সামগ্রিক ব্যাখ্যা এখানে দেখা যাবে...';
+          sideExpBody.textContent = '';
         }
+        if (sideExpBody) sideExpBody.className = 'hidden';
+        if (sideExpTools) sideExpTools.classList.add('hidden');
+        if (sideExpTitle) sideExpTitle.textContent = 'উত্তর দিলে ব্যাখ্যা আসবে';
+        if (sideExpHeader) sideExpHeader.className = 'px-3 py-2.5 flex items-center justify-between gap-1.5 shrink-0';
+        if (sideExpCard) sideExpCard.className = 'w-full rounded-2xl bg-[#102922]/70 border border-emerald-500/30 shadow-lg flex flex-col overflow-hidden transition-all duration-300 shrink-0';
       }
       if (expWrap) expWrap.dataset.hasExp = hasExp ? '1' : '0';
-      if (sideExpCard) {
-        sideExpCard.dataset.hasExp = hasExp ? '1' : '0';
-        sideExpCard.classList.toggle('opacity-80', questionHasExp && !hasExp);
-      }
+      if (sideExpCard) sideExpCard.dataset.hasExp = hasExp ? '1' : '0';
       syncBattleDockVisibility(false);
-      requestAnimationFrame(() => applyExplanationTypography());
 
       // Bottom 3-Player Result Strip (update only when state actually changes)
       const bottomCardsHtml = players.map((p) => {
@@ -8350,7 +8803,7 @@
               }
             }
             return `
-              <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} data-voice-card="${escapeHtml(p.id)}" class="rounded-xl border px-2 py-1.5 backdrop-blur-md shadow-lg transition-colors duration-200 ${isHuman ? 'voice-profile-card' : ''} ${speakingCls} ${rowBg} ${isMe ? 'ring-1 ring-violet-400/40' : ''}" ${inlineBorder} ${isHuman ? `title="${isMe ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
+              <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} data-voice-card="${escapeHtml(p.id)}" class="rounded-xl border px-2 py-1.5 shadow-lg transition-colors duration-200 ${isHuman ? 'voice-profile-card' : ''} ${speakingCls} ${rowBg} ${isMe ? 'ring-1 ring-violet-400/40' : ''}" ${inlineBorder} ${isHuman ? `title="${isMe ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
                 <div class="flex items-center justify-between gap-1.5">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="inline-flex items-center justify-center shrink-0">${renderAvatarHtml(p.avatar, 'w-4 h-4')}</span>
@@ -8547,10 +9000,32 @@
         ...(willCompleteAll ? { phase: 'revealed', revealedAt: Date.now() } : {})
       };
 
+      const optimisticLocal = Boolean(!playerId.startsWith('bot_') && state.activeProfile?.id === playerId && !state.isOfflineMode && firebaseReady && currentUser);
+      const prevPhase = room.phase;
+      const prevRevealedAt = room.revealedAt;
+      if (optimisticLocal) {
+        if (!room.answers) room.answers = {};
+        if (!room.answers[qKey]) room.answers[qKey] = {};
+        room.answers[qKey][playerId] = ansObj;
+        if (willCompleteAll) {
+          room.phase = 'revealed';
+          room.revealedAt = Date.now();
+        }
+        renderBattle(room);
+      }
+
       const ok = await updateRoomFields(patch);
       if (!ok) {
         state.pendingSubmissions.delete(subKey);
-        if (!playerId.startsWith('bot_') && state.activeProfile?.id === playerId) {
+        if (optimisticLocal) {
+          if (room.answers?.[qKey]) delete room.answers[qKey][playerId];
+          room.phase = prevPhase;
+          if (prevRevealedAt !== undefined) room.revealedAt = prevRevealedAt;
+          else delete room.revealedAt;
+          state.lastFeedbackKey = '';
+          state.lastOptionsRenderKey = '';
+          renderBattle(room);
+        } else if (!playerId.startsWith('bot_') && state.activeProfile?.id === playerId) {
           document.querySelectorAll('.battle-option-btn').forEach((b) => { b.disabled = false; });
         }
       }
@@ -10222,15 +10697,17 @@
 
       const isWideTabletOrPC = window.innerWidth >= 768;
       const isPC = window.innerWidth >= 1024;
+      const isXLDesktop = window.innerWidth >= 1280;
       const hasRevealedExp = expWrap?.dataset?.hasExp === '1';
       const questionHasExp = battleStage?.dataset?.hasQuestionExp === '1';
       const expMode = p.explanationPlacement || 'auto';
+      const canShowSideOppositeDock = hideDock || isXLDesktop || (isPC && expMode === 'side');
 
-      // Reserve side explanation card consistently BEFORE + AFTER answer when question has an explanation
-      // so question & options NEVER change width on click!
+      // Reserve side explanation card cleanly (only when dock hidden, xl desktop, or explicitly set to side)
       const wantSideExp = Boolean(
         questionHasExp &&
         isWideTabletOrPC &&
+        canShowSideOppositeDock &&
         (expMode === 'side' || (hideDock && expMode === 'auto'))
       );
       const showBottomExp = Boolean(hasRevealedExp && !wantSideExp);
@@ -10244,7 +10721,7 @@
         (p.showCircularTimer !== 'off' && isTimerHiddenTop)
       );
       const showSideControls = isPC && p.topHudMode === 'side';
-      const showHudBox = isWideTabletOrPC && (showDialTimer || showSideControls);
+      const showHudBox = isWideTabletOrPC && canShowSideOppositeDock && (showDialTimer || showSideControls);
 
       if (edgeCircTimer) edgeCircTimer.classList.toggle('hidden', !showDialTimer);
       if (edgeSideControls) edgeSideControls.classList.toggle('hidden', !showSideControls);
@@ -10283,11 +10760,7 @@
       if (!hideDock) {
         if (dock) {
           dock.classList.remove('hidden');
-          if (animateOpen) {
-            dock.classList.remove('modal-pop-in');
-            void dock.offsetWidth;
-            dock.classList.add('modal-pop-in');
-          }
+          if (animateOpen) restartCssAnim(dock, 'modal-pop-in');
         }
         if (dockBody) dockBody.classList.remove('hidden');
         const floatOnLeft = !p.battleLayoutSwap;
@@ -10399,16 +10872,15 @@
       document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
       const target = document.getElementById(`view-${viewId}`);
       if (target) {
-        target.classList.remove('hidden', 'view-enter');
-        void target.offsetWidth;
-        target.classList.add('view-enter');
+        target.classList.remove('hidden');
+        restartCssAnim(target, 'view-enter');
       }
 
       document.querySelectorAll('.nav-item').forEach((btn) => {
         const active = btn.dataset.nav === viewId;
         btn.className = active
-          ? 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]'
-          : 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
+          ? 'nav-item btn-fx overflow-hidden w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]'
+          : 'nav-item btn-fx overflow-hidden w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
       });
       if (viewId === 'battle') {
         state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
@@ -10503,12 +10975,12 @@
     }
 
     function initEventListeners() {
-      // Tactile ripple on primary CTA & passive audio playback unlock on user gesture
+      // Tactile Material 3 ripple & passive audio playback unlock on user gesture
       document.addEventListener('pointerdown', (e) => {
         VoiceEngine.unlockAudioPlayback();
-        const fxBtn = e.target.closest('.btn-sheen');
+        const fxBtn = e.target.closest('.btn-sheen, .battle-option-btn, .nav-item');
         if (fxBtn) spawnButtonRipple(e, fxBtn);
-      });
+      }, { passive: true });
       window.addEventListener('beforeunload', () => {
         VoiceEngine.leaveRoom();
       });
@@ -10565,7 +11037,6 @@
       }, { passive: true });
       document.addEventListener('fullscreenchange', syncFullscreenUI);
       document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
-      document.addEventListener('pointerdown', () => VoiceEngine.unlockAudioPlayback(), { passive: true });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && state.activeProfile?.id) {
           pushProfilePresencePatch(state.activeProfile.id, true);
@@ -10654,6 +11125,13 @@
 
         if (anyModalOpen) return;
 
+        // Global Spacebar -> Always Unmute Mic Only (Never pauses/stops countdown & never mutes on repeat press!)
+        if (code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          VoiceEngine.unmuteMicOnly();
+          return;
+        }
+
         if (code === 'KeyS' || e.key?.toLowerCase() === 's') {
           e.preventDefault();
           document.getElementById('sound-toggle-btn')?.click();
@@ -10720,8 +11198,8 @@
           return;
         }
 
-        // Space -> Pause / Resume Auto-Next Countdown
-        if (code === 'Space' || e.key === ' ') {
+        // P -> Pause / Resume Auto-Next Countdown (Dedicated Stop/Pause shortcut!)
+        if (code === 'KeyP' || e.key?.toLowerCase() === 'p') {
           if (state.roomData?.phase === 'revealed') {
             e.preventDefault();
             const pauseBtn = document.getElementById('pause-autonext-btn');
@@ -10783,8 +11261,13 @@
           return;
         }
 
-        // Q W E R T (and Y U I O P) -> Quick Emojis in exact display order
-        const upperKey = (code.startsWith('Key') && code.length === 4) ? code.slice(3) : (e.key || '').toUpperCase();
+        // Q W E R T and Y U I O [ -> Quick Emojis in exact display order
+        const upperKey = (code.startsWith('Key') && code.length === 4)
+          ? code.slice(3)
+          : code === 'BracketLeft' ? '['
+          : code === 'Comma' ? ','
+          : code === 'Period' ? '.'
+          : (e.key || '').toUpperCase();
         const emojiIdx = EMOJI_SHORTCUT_KEYS.indexOf(upperKey);
         if (emojiIdx !== -1) {
           const emojiBtns = document.querySelectorAll('#battle-emoji-bar .react-send-btn');
@@ -11117,7 +11600,7 @@
         }
       });
       document.getElementById('add-custom-putty-btn')?.addEventListener('click', () => {
-        const shape = document.getElementById('putty-shape-select')?.value || 'sparkle';
+        const shape = document.getElementById('putty-shape-select')?.value || 'smile';
         const face = document.getElementById('putty-face-select')?.value || 'stroke';
         const tint = document.getElementById('putty-tint-input')?.value || '#C084FC';
         const token = `putty:custom:${shape}:${face}:${tint}`;
@@ -11692,7 +12175,13 @@
               state.gamePrefs.pcLayoutPreset = 'custom';
             }
             SoundFX.click();
+            if (opt === 'optionGridMode') {
+              state.lastOptionsRenderKey = '';
+            }
             saveGamePrefs();
+            if (opt === 'optionGridMode' && state.roomData && state.currentViewId === 'battle') {
+              handleRoomUpdate(state.roomData);
+            }
             if (opt === 'uiNumberStyle') {
               renderProfilesUI();
               renderSavedQuizzesUI();
@@ -11977,6 +12466,12 @@
         if (clearAllRoomsBtn) {
           SoundFX.click();
           clearAllOpenRooms();
+          return;
+        }
+
+        const unmuteOnlyBtn = e.target.closest('.unmute-mic-only-btn');
+        if (unmuteOnlyBtn) {
+          VoiceEngine.unmuteMicOnly();
           return;
         }
 
