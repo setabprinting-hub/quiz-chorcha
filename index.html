@@ -121,8 +121,26 @@
       overscroll-behavior-y: contain;
       transition: background-color 0.26s var(--m3-emph-decel), color 0.22s ease;
     }
-    button, a, select, [role="button"], [role="switch"], .btn-fx, .voice-profile-card {
+    button, a, select, summary, [role="button"], [role="switch"], .btn-fx, .m3-switch, .voice-profile-card {
       touch-action: manipulation;
+    }
+    .overflow-y-auto, .overflow-x-auto {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .ptt-hold-btn {
+      touch-action: none !important;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: transform 0.16s var(--m3-spring), background-color 0.16s var(--m3-standard), border-color 0.16s var(--m3-standard), box-shadow 0.18s var(--m3-standard);
+    }
+    .ptt-hold-btn.ptt-holding {
+      transform: scale(0.96);
+      background-color: #059669 !important;
+      border-color: #34D399 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.45), 0 8px 22px -4px rgba(16, 185, 129, 0.55) !important;
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -480,41 +498,80 @@
       transition: opacity 0.32s ease, transform 0.32s ease;
     }
 
-    /* Realistic Voice Chat Speaking Aura & Animated Equalizer Bars */
+    /* Google Material 3 Expressive Voice Speaking Aura & Organic Multi-Bar Equalizer Waveform */
     @keyframes voicePulseRing {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.9), 0 0 16px -2px rgba(16, 185, 129, 0.55); }
-      50% { box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.95), 0 0 24px 1px rgba(16, 185, 129, 0.72); }
+      0%, 100% { box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.92), 0 0 18px -2px rgba(16, 185, 129, 0.55); }
+      50% { box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.96), 0 0 28px 2px rgba(16, 185, 129, 0.75); }
     }
     .voice-speaking {
-      animation: voicePulseRing 1.15s ease-in-out infinite;
+      animation: voicePulseRing 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
-    @keyframes voiceWaveDance {
-      0%, 100% { transform: scaleY(0.38); }
-      50% { transform: scaleY(1); }
+    @keyframes m3WaveDanceTall {
+      0%, 100% { transform: scaleY(0.28); }
+      45% { transform: scaleY(1); }
+      75% { transform: scaleY(0.55); }
+    }
+    @keyframes m3WaveDanceMid {
+      0%, 100% { transform: scaleY(0.45); }
+      35% { transform: scaleY(0.88); }
+      70% { transform: scaleY(0.25); }
     }
     .voice-wave-bars {
       display: inline-flex;
       align-items: center;
-      gap: 1.5px;
-      height: 11px;
+      gap: 1.8px;
+      height: 13px;
     }
     .voice-wave-bar {
       width: 2px;
       height: 100%;
       border-radius: 999px;
-      background-color: #34D399;
-      transform: scaleY(0.35);
+      background: linear-gradient(180deg, #6EE7B7 0%, #2DD4BF 100%);
+      transform: scaleY(0.32);
       transform-origin: center;
-      transition: transform 0.15s ease;
+      will-change: transform;
+      transition: transform 0.14s var(--m3-spring);
     }
-    .voice-speaking .voice-wave-bar {
-      animation: voiceWaveDance 0.52s ease-in-out infinite;
+    .voice-speaking .voice-wave-bar:nth-child(1) { animation: m3WaveDanceMid 0.58s var(--m3-standard) infinite; }
+    .voice-speaking .voice-wave-bar:nth-child(2) { animation: m3WaveDanceTall 0.46s var(--m3-standard) 0.09s infinite; }
+    .voice-speaking .voice-wave-bar:nth-child(3) { animation: m3WaveDanceTall 0.42s var(--m3-standard) 0.18s infinite; }
+    .voice-speaking .voice-wave-bar:nth-child(4) { animation: m3WaveDanceMid 0.52s var(--m3-standard) 0.12s infinite; }
+    .voice-speaking .voice-wave-bar:nth-child(5) { animation: m3WaveDanceTall 0.6s var(--m3-standard) 0.24s infinite; }
+
+    /* Material 3 Expressive Live Speaking Wave Pill Pinned on Profile Avatars */
+    .m3-avatar-wave-pill {
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translate3d(-50%, 4px, 0) scale(0.68);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 12;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
+      border: 1.5px solid rgba(167, 243, 208, 0.9);
+      box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.65);
+      transition: opacity 0.18s var(--m3-standard), transform 0.24s var(--m3-spring);
+      will-change: opacity, transform;
     }
-    .voice-speaking .voice-wave-bar:nth-child(2) {
-      animation-delay: 0.14s;
+    .m3-avatar-wave-pill .voice-wave-bars {
+      height: 10px;
+      gap: 1.5px;
     }
-    .voice-speaking .voice-wave-bar:nth-child(3) {
-      animation-delay: 0.28s;
+    .m3-avatar-wave-pill .voice-wave-bar {
+      width: 1.8px;
+      background: #FFFFFF;
+    }
+    .voice-speaking .m3-avatar-wave-pill {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+    html.hide-voice-waves .m3-avatar-wave-pill {
+      display: none !important;
     }
     .voice-profile-card {
       cursor: pointer;
@@ -1201,7 +1258,10 @@
         <button type="button" data-kbd="G" class="open-game-toggles-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-teal-500/20 border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
         </button>
-        <button id="side-muteall-btn" type="button" data-kbd="N" class="toggle-mute-all-voices-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center" title="সবাইকে মিউট / আনমিউট রাখো [N]">
+        <button id="side-self-mic-btn" type="button" data-kbd="M" class="toggle-self-mic-icon-btn btn-fx flex-1 min-w-0 max-w-[30px] h-7 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="পার্মানেন্ট মাইক্রোফোন চালু / বন্ধ [M]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+        </button>
+        <button id="side-muteall-btn" type="button" data-kbd="N" class="toggle-mute-all-voices-btn btn-fx flex-1 min-w-0 max-w-[30px] h-7 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center" title="সবাইকে মিউট / আনমিউট রাখো [N]">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
         </button>
         <button id="side-sound-btn" type="button" data-kbd="S" class="btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
@@ -1243,6 +1303,10 @@
       <div id="edge-controls-row" class="flex items-center gap-1.5 flex-wrap justify-end">
         <button id="edge-layout-btn" type="button" data-kbd="লেআউট" data-kbd-pos="left" class="open-layout-studio-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="লেআউট স্টুডিও ও কাস্টমাইজেশন">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        </button>
+
+        <button id="edge-self-mic-btn" type="button" data-kbd="M" data-kbd-pos="left" class="toggle-self-mic-icon-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="পার্মানেন্ট মাইক্রোফোন চালু / বন্ধ [M]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
         </button>
 
         <button id="edge-muteall-btn" type="button" data-kbd="N" data-kbd-pos="left" class="toggle-mute-all-voices-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="সবাইকে মিউট / আনমিউট রাখো [N]">
@@ -1525,9 +1589,14 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button id="banner-mic-btn" type="button" class="toggle-self-mic-icon-btn btn-fx px-3 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5" title="সক্রিয় প্রোফাইলগুলোর সাথে সরাসরি লাইভ কথা বলো">
+            <button id="banner-mic-btn" type="button" data-kbd="M" class="toggle-self-mic-icon-btn btn-fx px-3 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5" title="পার্মানেন্ট মাইক্রোফোন চালু/বন্ধ [M]">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
               <span>মাইক বন্ধ</span>
+            </button>
+            <button id="banner-ptt-btn" type="button" data-kbd="Space (হোল্ড)" class="ptt-hold-btn btn-fx px-3 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5" title="ধরে রাখলে মাইক চালু, ছাড়লে সাথে সাথে বন্ধ [Space হোল্ড]">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span>ধরে কথা</span>
+              <kbd class="kbd-cap">Space</kbd>
             </button>
             <button id="banner-commentary-btn" class="open-commentary-btn btn-fx px-3 py-2.5 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
@@ -2066,12 +2135,13 @@
         <!-- Live Voice Chat Quick Bar in Lobby (Before Quiz) -->
         <div id="lobby-voice-bar" class="w-full rounded-2xl glass-card border border-violet-500/30 px-4 py-2.5 mb-3 flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 flex-wrap min-w-0">
-            <button type="button" class="toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
+            <button type="button" data-kbd="M" class="toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition" title="১ চাপে পার্মানেন্ট চালু, ২য় চাপে বন্ধ [M]">
               <span>আমার মাইক: বন্ধ</span>
             </button>
-            <button type="button" class="unmute-mic-only-btn btn-fx px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold inline-flex items-center gap-1" data-kbd="Space" title="চাপলে কেবল আনমিউট হবে (মিউট হবে না) [Space]">
+            <button type="button" class="ptt-hold-btn unmute-mic-only-btn btn-fx px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold inline-flex items-center gap-1" data-kbd="Space (হোল্ড)" title="ধরে রাখলে আনমিউট হবে, ছাড়লে সাথে সাথে মিউট [Space হোল্ড]">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-              <span>আনমিউট</span>
+              <span>ধরে কথা বলো</span>
+              <kbd class="kbd-cap">Space</kbd>
             </button>
           </div>
           <button type="button" class="toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
@@ -2154,6 +2224,10 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
               </button>
 
+              <button id="battle-top-mic-btn" type="button" data-kbd="M" data-kbd-pos="bottom" class="toggle-self-mic-icon-btn btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="পার্মানেন্ট মাইক্রোফোন চালু / বন্ধ [M]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+
               <button id="battle-top-muteall-btn" type="button" data-kbd="N" data-kbd-pos="bottom" class="toggle-mute-all-voices-btn btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center" title="সবাইকে মিউট / আনমিউট রাখো [N]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
               </button>
@@ -2187,10 +2261,15 @@
               <span class="text-slate-600 text-[10px]">•</span>
               <span id="fs-mcq-timer-num" class="text-xs font-extrabold text-emerald-400 tabular-nums">৪৫s</span>
             </div>
-            <button id="fs-exit-fullscreen-btn" type="button" class="toggle-fullscreen-btn btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1C2030] hover:bg-cyan-500/20 border border-cyan-500/45 text-[11px] font-bold text-cyan-200">
-              <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
-              <span>বের হও</span>
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button id="fs-mcq-mic-btn" type="button" class="toggle-self-mic-icon-btn btn-fx p-1.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-slate-300 flex items-center justify-center" title="মাইক্রোফোন চালু / বন্ধ">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+              <button id="fs-exit-fullscreen-btn" type="button" class="toggle-fullscreen-btn btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1C2030] hover:bg-cyan-500/20 border border-cyan-500/45 text-[11px] font-bold text-cyan-200">
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                <span>বের হও</span>
+              </button>
+            </div>
           </div>
 
           <div id="battle-stage-header-row" class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
@@ -2251,6 +2330,10 @@
             <div class="flex items-center justify-between gap-2 pb-1 border-b border-[#252A3B]/60">
               <span class="text-[10px] font-bold text-slate-400 tracking-wide">লাইভ চ্যাট ও স্কোর</span>
               <div class="flex items-center gap-1.5">
+                <button id="dock-ptt-btn" type="button" data-kbd="Space (হোল্ড)" class="ptt-hold-btn btn-fx inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300" title="আঙুল দিয়ে ধরে রাখলে আনমিউট, ছাড়লেই মিউট [Space হোল্ড]">
+                  <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  <span>হোল্ড</span>
+                </button>
                 <button id="battle-dock-layout-btn" type="button" class="open-layout-studio-btn hidden lg:inline-flex btn-fx items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-emerald-300 hover:text-white" title="পিসি লেআউট ডিজাইন পরিবর্তন করো">
                   <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
                   <span>লেআউট</span>
@@ -2381,12 +2464,13 @@
           <!-- Post-Match Live Voice Bar (After Quiz, Click Podium Profile or Buttons Anytime) -->
           <div id="victory-voice-bar" class="max-w-3xl mx-auto mb-4 rounded-2xl bg-[#0D0F17]/90 border border-[#252A3B] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2 flex-wrap min-w-0">
-              <button type="button" class="toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
+              <button type="button" data-kbd="M" class="toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition" title="১ চাপে পার্মানেন্ট চালু, ২য় চাপে বন্ধ [M]">
                 <span>আমার মাইক: বন্ধ</span>
               </button>
-              <button type="button" class="unmute-mic-only-btn btn-fx px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold inline-flex items-center gap-1" data-kbd="Space" title="চাপলে কেবল আনমিউট হবে [Space]">
+              <button type="button" class="ptt-hold-btn unmute-mic-only-btn btn-fx px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold inline-flex items-center gap-1" data-kbd="Space (হোল্ড)" title="ধরে রাখলে আনমিউট, ছাড়লে সাথে সাথে মিউট [Space হোল্ড]">
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-                <span>আনমিউট</span>
+                <span>ধরে কথা বলো</span>
+                <kbd class="kbd-cap">Space</kbd>
               </button>
             </div>
             <button type="button" class="toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
@@ -3179,16 +3263,16 @@
           <button type="button" data-pref-key="muteAllVoices" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
         </div>
 
-        <!-- Toggle 4B-2: Mic Unmute-Only Lock Option -->
+        <!-- Toggle 4B-2: Material 3 Live Profile Voice Waveforms -->
         <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-emerald-500/30">
           <div>
             <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><path d="M18 4h4M20 2v4"/></svg>
-              <span>মাইক্রোফোন কেবল আনমিউট মোড</span>
+              <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 12h2"/><path d="M6 8v8"/><path d="M10 5v14"/><path d="M14 9v6"/><path d="M18 7v10"/><path d="M22 12h-2"/></svg>
+              <span>প্রোফাইলে লাইভ ভয়েস তরঙ্গ (Wave) দেখাও</span>
             </div>
-            <div class="text-[11px] text-slate-400">চালু করলে মাইক ও স্পেসবারে কেবল আনমিউট হবে — ক্লিকে ভুলবশত মিউট হবে না</div>
+            <div class="text-[11px] text-slate-400">কেউ কথা বললে তার প্রোফাইল আইকনে অ্যানিমেটেড ভয়েস তরঙ্গ ভেসে উঠবে</div>
           </div>
-          <button type="button" data-pref-key="micUnmuteOnly" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
+          <button type="button" data-pref-key="voiceWaveEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
         </div>
 
         <!-- Toggle 4C: True Fullscreen & Pure MCQ Focus (Visible on ALL Phones, Tablets & Desktop) -->
@@ -3299,8 +3383,8 @@
               <kbd class="kbd-cap">P</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-emerald-500/35">
-              <span class="text-emerald-200 font-semibold">মাইক কেবল আনমিউট (সর্বত্র)</span>
-              <kbd class="kbd-cap">Space</kbd>
+              <span class="text-emerald-200 font-semibold">হোল্ডে আনমিউট, ছাড়লেই মিউট (PTT)</span>
+              <kbd class="kbd-cap">Space (হোল্ড)</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80 sm:col-span-2">
               <span class="text-slate-200">সামগ্রিক ব্যাখ্যা খুলুন/বন্ধ</span>
@@ -3339,7 +3423,7 @@
               <kbd class="kbd-cap">H</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
-              <span class="text-slate-200">নিজের মাইক্রোফোন চালু / বন্ধ</span>
+              <span class="text-slate-200">পার্মানেন্ট মাইক চালু / বন্ধ</span>
               <kbd class="kbd-cap">M</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
@@ -3857,7 +3941,7 @@
       wrongShakeEnabled: true,
       soundEnabled: true,
       muteAllVoices: false,
-      micUnmuteOnly: false,
+      voiceWaveEnabled: true,
       fullscreenMcqOnly: true,
       historyAutoSave: true,
       showBattleTimer: true,
@@ -4128,21 +4212,23 @@
       });
     }
 
-    // Tactile Material 3 Click Ripple Effect
+    // Tactile Material 3 Click Ripple Effect (Zero Forced-Reflow Append)
     function spawnButtonRipple(event, targetEl) {
       if (!targetEl || targetEl.disabled) return;
       const rect = targetEl.getBoundingClientRect();
       const size = Math.max(rect.width, rect.height) * 1.45;
       const x = (event.clientX || rect.left + rect.width / 2) - rect.left;
       const y = (event.clientY || rect.top + rect.height / 2) - rect.top;
-      const ripple = document.createElement('span');
-      ripple.className = 'click-ripple';
-      ripple.style.width = `${size}px`;
-      ripple.style.height = `${size}px`;
-      ripple.style.left = `${x}px`;
-      ripple.style.top = `${y}px`;
-      targetEl.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 520);
+      requestAnimationFrame(() => {
+        const ripple = document.createElement('span');
+        ripple.className = 'click-ripple';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        targetEl.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 500);
+      });
     }
 
     function showToast(msg, type = 'info') {
@@ -4461,6 +4547,8 @@
       localStream: null,
       sharedCtx: null,
       micEnabled: false,
+      pttHolding: false,
+      pttReqToken: 0,
       mutedPeers: new Set(),
       peers: new Map(),
       analysers: new Map(),
@@ -4484,7 +4572,7 @@
 
       initAudioLoop() {
         if (this.meterInterval) return;
-        this.meterInterval = setInterval(() => this.sampleVoiceLevels(), 110);
+        this.meterInterval = setInterval(() => this.sampleVoiceLevels(), 90);
       },
 
       stopAudioLoop() {
@@ -4534,6 +4622,7 @@
       },
 
       sampleVoiceLevels() {
+        if (this.analysers.size === 0 && this.speakingSet.size === 0) return;
         const prevSpeaking = new Set(this.speakingSet);
         const nextSpeaking = new Set();
 
@@ -4654,6 +4743,12 @@
             this.refreshVoiceControlsUI();
             return false;
           }
+          if (opts.requirePttToken !== undefined && (!this.pttHolding || this.pttReqToken !== opts.requirePttToken)) {
+            stream.getAudioTracks().forEach((t) => { t.enabled = false; });
+            this.micEnabled = false;
+            this.refreshVoiceControlsUI();
+            return false;
+          }
           stream.getAudioTracks().forEach((t) => { t.enabled = true; });
           this.micEnabled = true;
           this.myId = state.activeProfile.id;
@@ -4687,42 +4782,73 @@
         return this.micEnabled;
       },
 
-      async unmuteMicOnly() {
+      async startPushToTalk() {
         this.unlockAudioPlayback();
         if (!state.activeProfile?.id) {
           if (typeof openProfileModal === 'function') openProfileModal();
           showToast('কথা বলতে আগে একটি প্রোফাইল বেছে নিন!', 'info');
           return false;
         }
-        let unmutedGlobal = false;
+        this.pttHolding = true;
+        const token = ++this.pttReqToken;
+        document.documentElement.classList.add('ptt-live');
+
         if (state.gamePrefs.muteAllVoices) {
           state.gamePrefs.muteAllVoices = false;
-          saveGamePrefs();
           this.applyMuteSettingsToAudioElements();
-          unmutedGlobal = true;
+          saveGamePrefs();
         }
-        if (this.micEnabled && this.localStream?.getAudioTracks().some((t) => t.readyState === 'live')) {
+
+        // Fast 0ms path if live local mic track is already warm
+        if (this.localStream && this.localStream.getAudioTracks().some((t) => t.readyState === 'live')) {
           this.localStream.getAudioTracks().forEach((t) => { t.enabled = true; });
+          this.micEnabled = true;
+          this.myId = state.activeProfile.id;
+          this.attachAnalyser(this.myId, this.localStream);
+          SoundFX.micOn();
           this.refreshVoiceControlsUI();
-          if (unmutedGlobal) {
-            showToast('ভয়েস ও মাইক্রোফোন আনমিউট হয়েছে — কথা বলতে পারেন!', 'success');
-          } else {
-            showToast('মাইক্রোফোন আনমিউট চালু আছে ✓', 'info');
-          }
+          if (!state.roomCode) this.syncDashboardPeers();
+          this.attachLocalTrackToAllPeers();
+          this.syncSelfMicPresenceToCloud(true);
           return true;
         }
-        const ok = await this.setMicEnabled(true, { silentToast: true });
-        if (ok) {
-          showToast('মাইক্রোফোন আনমিউট হয়েছে — এখন কথা বলতে পারেন!', 'success');
+
+        const ok = await this.setMicEnabled(true, { silentToast: true, silentSound: true, requirePttToken: token });
+        if (!ok || !this.pttHolding || token !== this.pttReqToken) {
+          if (this.localStream) this.localStream.getAudioTracks().forEach((t) => { t.enabled = false; });
+          return false;
         }
-        return ok;
+        SoundFX.micOn();
+        return true;
+      },
+
+      stopPushToTalk(opts = {}) {
+        if (!this.pttHolding && !document.documentElement.classList.contains('ptt-live')) return false;
+        this.pttHolding = false;
+        ++this.pttReqToken;
+        document.documentElement.classList.remove('ptt-live');
+        this.micEnabled = false;
+        if (this.localStream) {
+          this.localStream.getAudioTracks().forEach((t) => { t.enabled = false; });
+        }
+        if (!opts.silentSound) SoundFX.micOff();
+        this.refreshVoiceControlsUI();
+        this.attachLocalTrackToAllPeers();
+        this.syncSelfMicPresenceToCloud(false);
+        return true;
       },
 
       async toggleSelfMic() {
-        if (this.micEnabled && state.gamePrefs?.micUnmuteOnly) {
-          return this.unmuteMicOnly();
+        this.pttHolding = false;
+        ++this.pttReqToken;
+        document.documentElement.classList.remove('ptt-live');
+        const nextOn = !this.micEnabled;
+        if (nextOn && state.gamePrefs.muteAllVoices) {
+          state.gamePrefs.muteAllVoices = false;
+          this.applyMuteSettingsToAudioElements();
+          saveGamePrefs();
         }
-        return this.setMicEnabled(!this.micEnabled);
+        return this.setMicEnabled(nextOn);
       },
 
       async setMuteAllVoices(muted, opts = {}) {
@@ -5287,6 +5413,14 @@
         return Boolean(state.gamePrefs.muteAllVoices) || this.mutedPeers.has(player.id);
       },
 
+      buildWaveBarsHtml(extraCls = '') {
+        return `<span class="voice-wave-bars ${extraCls}"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>`;
+      },
+
+      buildAvatarWavePillHtml() {
+        return `<span class="m3-avatar-wave-pill" aria-hidden="true">${this.buildWaveBarsHtml()}</span>`;
+      },
+
       buildMicBadgeHtml(player, compact = false) {
         if (!player || player.isBot) return '';
         const myPid = this.myId || state.activeProfile?.id;
@@ -5299,50 +5433,51 @@
           return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/45 text-rose-300 text-[9px] font-bold shrink-0" title="মিউট করা (ক্লিক করে আনমিউট করো)">${uiSvg('micOff', iconSize)}${compact ? '' : '<span>মিউট</span>'}</span>`;
         }
         if (micOn) {
-          return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/55 text-emerald-300 text-[9px] font-bold shrink-0" title="${isMe ? 'মাইক চালু (প্রোফাইলে ক্লিক করে বন্ধ করো)' : 'মাইক চালু (ক্লিক করে মিউট করো)'}">${uiSvg('mic', iconSize)}<span class="voice-wave-bars"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span></span>`;
+          return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/55 text-emerald-300 text-[9px] font-bold shrink-0" title="${isMe ? 'মাইক চালু (M দিয়ে বন্ধ/চালু)' : 'মাইক চালু (ক্লিক করে মিউট করো)'}">${uiSvg('mic', iconSize)}${this.buildWaveBarsHtml()}</span>`;
         }
-        return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-slate-400 text-[9px] font-semibold shrink-0" title="${isMe ? 'মাইক বন্ধ — প্রোফাইলে ক্লিক করে চালু করো' : 'মাইক বন্ধ (ক্লিক করে মিউট করো)'}">${uiSvg('micOff', iconSize)}</span>`;
+        return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-slate-400 text-[9px] font-semibold shrink-0" title="${isMe ? 'মাইক বন্ধ — ক্লিক বা M চাপুন' : 'মাইক বন্ধ (ক্লিক করে মিউট করো)'}">${uiSvg('micOff', iconSize)}</span>`;
       },
 
       refreshVoiceControlsUI() {
         const myMicOn = Boolean(this.micEnabled);
+        const pttActive = Boolean(this.pttHolding);
         const globalMute = Boolean(state.gamePrefs.muteAllVoices);
-        const unmuteOnly = Boolean(state.gamePrefs.micUnmuteOnly);
 
         document.querySelectorAll('.toggle-self-mic-btn').forEach((btn) => {
-          const micLabel = myMicOn ? (unmuteOnly ? 'মাইক: আনমিউট ✓' : 'আমার মাইক: চালু') : 'আমার মাইক: বন্ধ';
+          const micLabel = pttActive ? 'কথা বলছো (PTT)' : (myMicOn ? 'মাইক: চালু (M)' : 'আমার মাইক: বন্ধ');
           btn.innerHTML = myMicOn
-            ? `${uiSvg('mic', 'w-3.5 h-3.5 shrink-0')}<span>${micLabel}</span><span class="voice-wave-bars ml-0.5"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>`
+            ? `${uiSvg('mic', 'w-3.5 h-3.5 shrink-0')}<span>${micLabel}</span>${this.buildWaveBarsHtml('ml-0.5')}`
             : `${uiSvg('micOff', 'w-3.5 h-3.5 shrink-0 opacity-75')}<span>${micLabel}</span>`;
           btn.className = myMicOn
-            ? 'toggle-self-mic-btn btn-fx voice-speaking px-3 py-1.5 rounded-xl border border-emerald-400/70 bg-emerald-500/20 text-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 transition'
+            ? 'toggle-self-mic-btn btn-fx voice-speaking px-3 py-1.5 rounded-xl border border-emerald-400/75 bg-emerald-500/20 text-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 transition'
             : 'toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border border-[#252A3B] bg-[#1C2030] hover:border-emerald-500/45 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 transition';
         });
 
-        document.querySelectorAll('.unmute-mic-only-btn').forEach((btn) => {
-          btn.classList.toggle('bg-emerald-600', myMicOn);
-          btn.classList.toggle('border-emerald-400', myMicOn);
-          btn.classList.toggle('text-white', myMicOn);
-          btn.classList.toggle('bg-emerald-500/15', !myMicOn);
-          btn.classList.toggle('text-emerald-300', !myMicOn);
+        document.querySelectorAll('.ptt-hold-btn').forEach((btn) => {
+          btn.classList.toggle('ptt-holding', pttActive);
+          btn.classList.toggle('voice-speaking', pttActive);
         });
 
         document.querySelectorAll('.toggle-self-mic-icon-btn').forEach((btn) => {
           const isBannerBtn = btn.id === 'banner-mic-btn';
+          const isSideTiny = btn.id === 'side-self-mic-btn';
+          const isFsTiny = btn.id === 'fs-mcq-mic-btn';
           if (isBannerBtn) {
+            const lbl = pttActive ? 'কথা বলছো (PTT)' : (myMicOn ? 'মাইক চালু ✓' : 'মাইক বন্ধ');
             btn.innerHTML = myMicOn
-              ? `${uiSvg('mic', 'w-4 h-4 shrink-0')}<span>মাইক চালু ✓</span><span class="voice-wave-bars ml-0.5"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>`
-              : `${uiSvg('micOff', 'w-4 h-4 shrink-0')}<span>মাইক বন্ধ</span>`;
+              ? `${uiSvg('mic', 'w-4 h-4 shrink-0')}<span>${lbl}</span>${this.buildWaveBarsHtml('ml-0.5')}`
+              : `${uiSvg('micOff', 'w-4 h-4 shrink-0')}<span>${lbl}</span>`;
             btn.className = myMicOn
-              ? 'toggle-self-mic-icon-btn btn-fx voice-speaking px-3 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/70 text-emerald-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5'
+              ? 'toggle-self-mic-icon-btn btn-fx voice-speaking px-3 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/75 text-emerald-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5'
               : 'toggle-self-mic-icon-btn btn-fx px-3 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5';
           } else {
-            btn.innerHTML = myMicOn
-              ? `${uiSvg('mic', 'w-4 h-4')}`
-              : `${uiSvg('micOff', 'w-4 h-4')}`;
-            btn.className = myMicOn
-              ? 'toggle-self-mic-icon-btn btn-fx voice-speaking p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/70 text-emerald-300 flex items-center justify-center'
-              : 'toggle-self-mic-icon-btn btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center';
+            const icCls = isSideTiny || isFsTiny ? 'w-3.5 h-3.5' : 'w-4 h-4';
+            btn.innerHTML = myMicOn ? uiSvg('mic', icCls) : uiSvg('micOff', icCls);
+            btn.classList.toggle('voice-speaking', myMicOn);
+            btn.classList.toggle('border-emerald-400/75', myMicOn);
+            btn.classList.toggle('bg-emerald-500/20', myMicOn);
+            btn.classList.toggle('text-emerald-300', myMicOn);
+            btn.classList.toggle('text-slate-300', !myMicOn);
           }
         });
 
@@ -5383,7 +5518,7 @@
           if (myActiveId) {
             document.querySelectorAll(`[data-dashboard-mic="${myActiveId}"]`).forEach((el) => {
               el.innerHTML = myMicOn
-                ? `${uiSvg('mic', 'w-3.5 h-3.5')}<span class="voice-wave-bars"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>`
+                ? `${uiSvg('mic', 'w-3.5 h-3.5')}${this.buildWaveBarsHtml()}`
                 : uiSvg('micOff', 'w-3.5 h-3.5');
               el.className = myMicOn
                 ? 'dashboard-profile-mic-btn voice-speaking btn-fx inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/70 text-emerald-300 shrink-0'
@@ -6659,6 +6794,7 @@
       }
 
       document.documentElement.classList.toggle('hide-kbd-hints', !p.showShortcutHints);
+      document.documentElement.classList.toggle('hide-voice-waves', !p.voiceWaveEnabled);
       const sideKbdBtn = document.getElementById('side-kbd-vis-btn');
       if (sideKbdBtn) {
         sideKbdBtn.innerHTML = p.showShortcutHints
@@ -7401,8 +7537,8 @@
 
       if (isMe) {
         return `
-          <button type="button" data-dashboard-mic="${escapeHtml(prof.id)}" data-voice-card="${escapeHtml(prof.id)}" class="dashboard-profile-mic-btn btn-fx ${micOn ? 'voice-speaking px-2 py-1 bg-emerald-500/20 border-emerald-400/70 text-emerald-300' : 'p-1.5 bg-[#151823] hover:bg-emerald-500/15 border-[#252A3B] text-slate-300 hover:text-emerald-300'} rounded-lg border inline-flex items-center gap-1 shrink-0" title="${micOn ? 'আপনার মাইক চালু আছে (বন্ধ করতে ট্যাপ করো)' : 'সরাসরি কথা বলতে মাইক চালু করো'}">
-            ${micOn ? `${uiSvg('mic', 'w-3.5 h-3.5')}<span class="voice-wave-bars"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>` : uiSvg('micOff', 'w-3.5 h-3.5')}
+          <button type="button" data-dashboard-mic="${escapeHtml(prof.id)}" data-voice-card="${escapeHtml(prof.id)}" class="dashboard-profile-mic-btn btn-fx ${micOn ? 'voice-speaking px-2 py-1 bg-emerald-500/20 border-emerald-400/70 text-emerald-300' : 'p-1.5 bg-[#151823] hover:bg-emerald-500/15 border-[#252A3B] text-slate-300 hover:text-emerald-300'} rounded-lg border inline-flex items-center gap-1 shrink-0" title="${micOn ? 'আপনার মাইক চালু আছে (বন্ধ করতে ক্লিক বা M)' : 'সরাসরি কথা বলতে মাইক চালু করো'}">
+            ${micOn ? `${uiSvg('mic', 'w-3.5 h-3.5')}${VoiceEngine.buildWaveBarsHtml()}` : uiSvg('micOff', 'w-3.5 h-3.5')}
           </button>`;
       }
       if (remoteOnline) {
@@ -7414,7 +7550,7 @@
         }
         return `
           <button type="button" data-dashboard-mic="${escapeHtml(prof.id)}" data-voice-card="${escapeHtml(prof.id)}" class="dashboard-profile-mic-btn btn-fx ${micOn ? 'voice-speaking px-2 py-1 bg-sky-500/25 border-sky-400/80 text-sky-200' : 'p-1.5 bg-sky-500/15 hover:bg-sky-500/25 border-sky-400/60 text-sky-300'} rounded-lg border inline-flex items-center gap-1 shrink-0" title="${micOn ? `${escapeHtml(prof.name)} কথা বলছেন — শুনছেন (মিউট করতে ট্যাপ করো)` : `${escapeHtml(prof.name)} অন্য ডিভাইসে সক্রিয় — ভয়েস লাইভ চালু`}">
-            ${uiSvg('mic', 'w-3.5 h-3.5')}${micOn ? '<span class="voice-wave-bars"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>' : ''}
+            ${uiSvg('mic', 'w-3.5 h-3.5')}${micOn ? VoiceEngine.buildWaveBarsHtml() : ''}
           </button>`;
       }
       return `
@@ -7537,8 +7673,9 @@
           return `
             <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${remoteOnline ? 'bg-sky-500/10 ring-1 ring-sky-400/45 shadow-md shadow-sky-500/10' : 'bg-[#0D0F17]'}" style="border-color: ${borderCol}; border-left-width: 3px;">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="relative w-8 h-8 rounded-full bg-[#151823] border flex items-center justify-center text-base shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol};">
+                <span data-voice-card="${escapeHtml(prof.id)}" class="relative w-8 h-8 rounded-full bg-[#151823] border flex items-center justify-center text-base shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol};">
                   ${renderAvatarHtml(prof.avatar, 'w-5 h-5')}
+                  ${VoiceEngine.buildAvatarWavePillHtml()}
                   ${remoteOnline ? '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-sky-400 border-2 border-[#0D0F17] animate-pulse" title="অন্য ডিভাইসে সক্রিয়"></span>' : ''}
                 </span>
                 <div class="min-w-0">
@@ -7579,8 +7716,9 @@
             <div class="rounded-2xl glass-card border p-5 flex flex-col justify-between gap-4 ${remoteOnline ? 'ring-1 ring-sky-400/45 shadow-lg shadow-sky-500/15' : ''}" style="border-color: ${cardBorder}; box-shadow: ${remoteOnline ? '0 12px 30px -14px rgba(56, 189, 248, 0.55)' : (isActive ? `0 12px 30px -14px ${pCol}66` : '')};">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="relative w-12 h-12 rounded-2xl border-2 flex items-center justify-center text-2xl shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol}; background-color: ${pCol}20;">
+                  <div data-voice-card="${escapeHtml(prof.id)}" class="relative w-12 h-12 rounded-2xl border-2 flex items-center justify-center text-2xl shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol}; background-color: ${pCol}20;">
                     ${renderAvatarHtml(prof.avatar, 'w-8 h-8')}
+                    ${VoiceEngine.buildAvatarWavePillHtml()}
                     ${remoteOnline ? '<span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-sky-400 border-2 border-[#0D0F17] animate-pulse" title="অন্য ডিভাইসে সক্রিয়"></span>' : ''}
                   </div>
                   <div class="min-w-0">
@@ -8642,8 +8780,9 @@
                 style="border-color: ${pCol}88;"
                 ${isHuman ? `title="${isMeSlot ? 'নিজের প্রোফাইলে ক্লিক করে মাইক্রোফোন চালু/বন্ধ করো' : 'ক্লিক করে এই বন্ধুকে মিউট/আনমিউট করো'}"` : ''}
               >
-                <div class="w-14 h-14 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-2xl mb-2" style="border-color: ${pCol}; box-shadow: 0 0 18px -6px ${pCol}99;">
+                <div class="relative w-14 h-14 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-2xl mb-2" style="border-color: ${pCol}; box-shadow: 0 0 18px -6px ${pCol}99;">
                   ${renderAvatarHtml(p.avatar, 'w-10 h-10')}
+                  ${isHuman ? VoiceEngine.buildAvatarWavePillHtml() : ''}
                 </div>
                 <div class="text-xs sm:text-sm font-bold text-white truncate w-full">${escapeHtml(p.name)}</div>
                 <div class="mt-1.5 flex items-center justify-center gap-1 flex-wrap">
@@ -9025,8 +9164,9 @@
         return `
           <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} data-voice-card="${escapeHtml(p.id)}" class="relative rounded-xl border p-1.5 sm:p-2.5 flex items-center gap-1.5 sm:gap-2 transition-colors duration-200 ${isHuman ? 'voice-profile-card' : ''} ${speakingCls} ${cardStyle}" ${waitStyle} ${isHuman ? `title="${isMe ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
             ${popHtml}
-            <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-sm sm:text-lg shrink-0" style="border-color: ${pCol};">
+            <div class="relative w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-sm sm:text-lg shrink-0" style="border-color: ${pCol};">
               ${renderAvatarHtml(p.avatar, 'w-5 h-5 sm:w-6 sm:h-6')}
+              ${isHuman ? VoiceEngine.buildAvatarWavePillHtml() : ''}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
@@ -9899,8 +10039,9 @@
         return `
           <div style="--podium-delay: ${slot.delay};" class="podium-rise flex flex-col items-center ${slot.height}">
             <div class="relative z-10 -mb-5">
-              <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} data-voice-card="${escapeHtml(p.id)}" class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#0D0F17] border-[3px] shadow-lg flex items-center justify-center text-2xl sm:text-4xl transition ${isHuman ? 'voice-profile-card' : ''} ${speakingCls}" style="border-color: ${pCol}; box-shadow: 0 8px 24px -6px ${pCol}88;" ${isHuman ? `title="${isMeCard ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
+              <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} data-voice-card="${escapeHtml(p.id)}" class="relative w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#0D0F17] border-[3px] shadow-lg flex items-center justify-center text-2xl sm:text-4xl transition ${isHuman ? 'voice-profile-card' : ''} ${speakingCls}" style="border-color: ${pCol}; box-shadow: 0 8px 24px -6px ${pCol}88;" ${isHuman ? `title="${isMeCard ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
                 ${renderAvatarHtml(p.avatar, 'w-9 h-9 sm:w-12 sm:h-12')}
+                ${isHuman ? VoiceEngine.buildAvatarWavePillHtml() : ''}
               </div>
               <span class="absolute -top-2 -right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#0D0F17] border border-amber-400/50 flex items-center justify-center text-xs sm:text-sm shadow">
                 ${slot.crown}
@@ -10949,6 +11090,7 @@
       const edgePauseBtn = document.getElementById('edge-pause-btn');
       const edgeLayoutBtn = document.getElementById('edge-layout-btn');
       const edgeSwapSideBtn = document.getElementById('edge-swap-side-btn');
+      const edgeSelfMicBtn = document.getElementById('edge-self-mic-btn');
       const edgeMuteAllBtn = document.getElementById('edge-muteall-btn');
       const edgeRestoreBtn = document.getElementById('edge-restore-btn');
       const scoreboardStrip = document.getElementById('live-scoreboard-strip');
@@ -11003,6 +11145,7 @@
           if (edgeRestoreBtn) edgeRestoreBtn.classList.add('hidden');
           if (edgeLayoutBtn) edgeLayoutBtn.classList.add('hidden');
           if (edgeSwapSideBtn) edgeSwapSideBtn.classList.add('hidden');
+          if (edgeSelfMicBtn) edgeSelfMicBtn.classList.add('hidden');
           if (edgeMuteAllBtn) edgeMuteAllBtn.classList.add('hidden');
         }
         syncDesktopMenuBtnVisibility();
@@ -11046,6 +11189,7 @@
       const showEdgeLayoutControls = isPC && p.topHudMode === 'hidden';
       if (edgeLayoutBtn) edgeLayoutBtn.classList.toggle('hidden', !showEdgeLayoutControls);
       if (edgeSwapSideBtn) edgeSwapSideBtn.classList.toggle('hidden', !showEdgeLayoutControls);
+      if (edgeSelfMicBtn) edgeSelfMicBtn.classList.toggle('hidden', !showEdgeLayoutControls);
       if (edgeMuteAllBtn) edgeMuteAllBtn.classList.toggle('hidden', !showEdgeLayoutControls);
 
       const isAutoNextActive = Boolean(state.roomData.phase === 'revealed');
@@ -11291,12 +11435,27 @@
     }
 
     function initEventListeners() {
-      // Tactile Material 3 ripple & passive audio playback unlock on user gesture
+      // Tactile Material 3 ripple, Push-to-Talk touch/pointer hold & audio playback unlock
       document.addEventListener('pointerdown', (e) => {
         VoiceEngine.unlockAudioPlayback();
-        const fxBtn = e.target.closest('.btn-sheen, .battle-option-btn, .nav-item');
+        const fxBtn = e.target.closest('.btn-sheen, .battle-option-btn, .nav-item, .ptt-hold-btn, .toggle-self-mic-btn, .toggle-self-mic-icon-btn');
         if (fxBtn) spawnButtonRipple(e, fxBtn);
+        const pttBtn = e.target.closest('.ptt-hold-btn');
+        if (pttBtn) {
+          VoiceEngine.startPushToTalk();
+        }
       }, { passive: true });
+      const releasePttIfHeld = () => {
+        if (VoiceEngine.pttHolding) VoiceEngine.stopPushToTalk();
+      };
+      document.addEventListener('pointerup', releasePttIfHeld, { passive: true });
+      document.addEventListener('pointercancel', releasePttIfHeld, { passive: true });
+      document.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.ptt-hold-btn')) e.preventDefault();
+      });
+      window.addEventListener('blur', () => {
+        if (VoiceEngine.pttHolding) VoiceEngine.stopPushToTalk({ silentSound: true });
+      });
       window.addEventListener('beforeunload', () => {
         VoiceEngine.leaveRoom();
       });
@@ -11388,6 +11547,9 @@
         showToast('অ্যাপ ইনস্টল সম্পন্ন হয়েছে! হোম স্ক্রিন থেকে খুললে সম্পূর্ণ ফুল-স্ক্রিন মোড পাবে।', 'success');
       });
       document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && VoiceEngine.pttHolding) {
+          VoiceEngine.stopPushToTalk({ silentSound: true });
+        }
         if (document.visibilityState === 'visible' && state.activeProfile?.id) {
           pushProfilePresencePatch(state.activeProfile.id, true);
           VoiceEngine.unlockAudioPlayback();
@@ -11475,10 +11637,12 @@
 
         if (anyModalOpen) return;
 
-        // Global Spacebar -> Always Unmute Mic Only (Never pauses/stops countdown & never mutes on repeat press!)
+        // Global Spacebar Hold (Push-to-Talk: Hold = Unmute, Release = Mute immediately)
         if (code === 'Space' || e.key === ' ') {
           e.preventDefault();
-          VoiceEngine.unmuteMicOnly();
+          if (!e.repeat && !VoiceEngine.pttHolding) {
+            VoiceEngine.startPushToTalk();
+          }
           return;
         }
 
@@ -11497,13 +11661,12 @@
           }
         }
 
+        // Global M Key -> Permanent Mic Toggle (1st press = Unmute permanently, 2nd press = Mute)
         if (code === 'KeyM' || e.key?.toLowerCase() === 'm') {
-          if (['lobby', 'battle', 'victory'].includes(state.currentViewId) && state.roomData) {
-            e.preventDefault();
-            VoiceEngine.unlockAudioPlayback();
-            VoiceEngine.toggleSelfMic();
-            return;
-          }
+          e.preventDefault();
+          VoiceEngine.unlockAudioPlayback();
+          VoiceEngine.toggleSelfMic();
+          return;
         }
 
         if (code === 'KeyJ' || e.key?.toLowerCase() === 'j') {
@@ -11639,6 +11802,15 @@
             e.preventDefault();
             sendReaction(chatVal, true);
           }
+        }
+      });
+
+      // Spacebar Release -> Immediately Mute Push-to-Talk
+      document.addEventListener('keyup', (e) => {
+        const code = e.code || '';
+        if ((code === 'Space' || e.key === ' ') && VoiceEngine.pttHolding) {
+          e.preventDefault();
+          VoiceEngine.stopPushToTalk();
         }
       });
 
@@ -12819,9 +12991,9 @@
           return;
         }
 
-        const unmuteOnlyBtn = e.target.closest('.unmute-mic-only-btn');
-        if (unmuteOnlyBtn) {
-          VoiceEngine.unmuteMicOnly();
+        const pttHoldBtn = e.target.closest('.ptt-hold-btn, .unmute-mic-only-btn');
+        if (pttHoldBtn) {
+          if (VoiceEngine.pttHolding) VoiceEngine.stopPushToTalk();
           return;
         }
 
