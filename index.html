@@ -4242,7 +4242,15 @@
         return;
       }
       const container = document.getElementById('toast-container');
+      if (!container) return;
+      const msgKey = String(msg || '');
+      const existing = Array.from(container.children || []).find((el) => el.dataset?.toastMsg === msgKey);
+      if (existing) return;
+      while ((container.children?.length || 0) >= 2 && container.firstElementChild) {
+        container.firstElementChild.remove();
+      }
       const toast = document.createElement('div');
+      toast.dataset.toastMsg = msgKey;
       const colors = {
         info: 'bg-[#1C2030] border-violet-500/50 text-slate-100',
         success: 'bg-[#102922] border-emerald-500/60 text-emerald-200',
@@ -4251,7 +4259,7 @@
       };
       toast.className = `pointer-events-auto m3-toast-in px-4 py-3 rounded-xl border shadow-xl text-sm font-semibold ${colors[type] || colors.info}`;
       toast.style.transition = 'opacity 0.24s cubic-bezier(0.2, 0, 0, 1), transform 0.24s cubic-bezier(0.2, 0, 0, 1)';
-      toast.textContent = msg;
+      toast.textContent = msgKey;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
@@ -11640,6 +11648,9 @@
         // Global Spacebar Hold (Push-to-Talk: Hold = Unmute, Release = Mute immediately)
         if (code === 'Space' || e.key === ' ') {
           e.preventDefault();
+          if (document.activeElement?.tagName === 'BUTTON' && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
           if (!e.repeat && !VoiceEngine.pttHolding) {
             VoiceEngine.startPushToTalk();
           }
