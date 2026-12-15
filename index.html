@@ -272,8 +272,36 @@
       animation: barShimmer 2.2s linear infinite;
     }
 
-    .victory-gradient {
-      background: linear-gradient(180deg, #9333EA 0%, #A855F7 28%, #D8B4FE 68%, #FAF5FF 100%);
+    /* Redesigned Sleek Championship Analytics Board Shell (Theme-Adaptive) */
+    .victory-board-shell {
+      position: relative;
+      background:
+        radial-gradient(ellipse 65% 42% at 50% 0%, rgba(245, 158, 11, 0.14), transparent 65%),
+        radial-gradient(circle at 12% 18%, rgba(139, 92, 246, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(16, 185, 129, 0.11), transparent 40%),
+        linear-gradient(170deg, #15192B 0%, #101422 55%, #0D101B 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    html.themed-surface .victory-board-shell {
+      background:
+        radial-gradient(ellipse 65% 42% at 50% 0%, rgba(245, 158, 11, 0.13), transparent 65%),
+        radial-gradient(circle at 14% 18%, var(--t-glow-1), transparent 44%),
+        radial-gradient(circle at 88% 22%, var(--t-glow-2), transparent 42%),
+        var(--t-surface) !important;
+      border-color: var(--t-border) !important;
+    }
+    html.light-mode .victory-board-shell {
+      box-shadow: 0 20px 50px -16px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+    }
+
+    /* Smooth Recent Comment Pill Hover Lift */
+    .recent-comment-pill {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.2s ease;
+    }
+    .recent-comment-pill:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 6px 16px -4px rgba(217, 70, 239, 0.32);
     }
 
     /* LaTeX / KaTeX Equation Ergonomics Inside Options & Questions */
@@ -467,11 +495,16 @@
     html.light-mode .bg-gradient-to-br,
     html.light-mode .bg-gradient-to-b,
     html.light-mode .bg-gradient-to-b *,
-    html.light-mode #victory-title,
     html.light-mode #victory-analysis-btn,
     html.light-mode #victory-analysis-btn *,
     html.light-mode #auto-next-label {
       color: #FFFFFF !important;
+    }
+    html.light-mode #victory-title {
+      color: #0F172A !important;
+    }
+    html.light-mode .victory-podium-card {
+      box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.12) !important;
     }
     html.light-mode .bg-gradient-to-b .text-emerald-300 { color: #6EE7B7 !important; }
     html.light-mode .bg-gradient-to-b .text-rose-300 { color: #FDA4AF !important; }
@@ -1375,30 +1408,39 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- VIEW 7: ULTIMATE RESULT SCREEN + EXACT TIME BREAKDOWN     -->
+      <!-- VIEW 7: CHAMPIONSHIP RESULT & ANALYTICS DASHBOARD         -->
       <!-- ========================================================= -->
       <section id="view-victory" class="view-section view-enter hidden flex-1 p-3 sm:p-6 max-w-5xl mx-auto w-full flex flex-col justify-center">
-        <div class="victory-gradient rounded-3xl p-5 sm:p-8 shadow-2xl text-slate-900 relative overflow-hidden">
-          <div class="text-center mb-5">
-            <div id="victory-subtitle" class="text-xs font-bold uppercase tracking-wider text-purple-950/85 mb-1">আল্টিমেট ম্যাচ ফলাফল</div>
-            <h2 id="victory-title" class="text-2xl sm:text-3xl font-bold text-white drop-shadow-sm">অভিনন্দন!</h2>
-            <div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#11141E]/85 text-xs font-bold text-emerald-300 shadow">
-              <span>🔍</span>
+        <div class="victory-board-shell rounded-3xl p-4 sm:p-8 text-slate-100 overflow-hidden">
+          <!-- Championship Top Header -->
+          <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold tracking-wide mb-2">
+              <span>🏆</span>
+              <span>চূড়ান্ত ফলাফল ও অ্যানালাইসিস বোর্ড</span>
+            </div>
+            <h2 id="victory-title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">অভিনন্দন!</h2>
+            <div id="victory-subtitle" class="text-xs sm:text-sm font-medium text-slate-400 mt-1">আল্টিমেট ম্যাচ ফলাফল</div>
+            <div class="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0D0F17] border border-emerald-500/35 text-xs font-bold text-emerald-300 shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               <span>পোস্ট-ম্যাচ ফলাফল ও অ্যানালাইসিস সময়:</span>
               <span id="post-match-analysis-clock" class="text-white tabular-nums">০s</span>
             </div>
           </div>
 
-          <!-- 3-Player Podium -->
-          <div id="victory-podium" class="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto mb-6"></div>
+          <!-- 3-Player Glass Championship Podium -->
+          <div id="victory-podium" class="grid grid-cols-3 gap-2.5 sm:gap-5 items-end max-w-3xl mx-auto mb-6"></div>
+
+          <!-- 4-Card Match Highlights Strip (Winner, Speed, Accuracy, Time Saved) -->
+          <div id="victory-highlights-strip" class="max-w-4xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5"></div>
 
           <!-- COMPLETE ACCURATE SCORECARD & TIMING COMPARISON TABLE -->
-          <div class="max-w-4xl mx-auto mb-5 rounded-2xl bg-[#11141E]/95 text-slate-100 p-4 sm:p-5 border border-purple-300/40 shadow-xl">
-            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <div class="max-w-4xl mx-auto mb-5 rounded-2xl bg-[#0D0F17]/95 text-slate-100 p-4 sm:p-5 border border-[#252A3B] shadow-lg">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3.5 pb-2.5 border-b border-[#252A3B]">
               <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                <span>📋</span> <span>সম্পূর্ণ নির্ভুল ফলাফল ও সময়ের হিসাব</span>
+                <span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center text-sm">📋</span>
+                <span>সম্পূর্ণ নির্ভুল ফলাফল ও সময়ের তুলনা</span>
               </h3>
-              <span id="victory-allocated-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-violet-500/20 text-violet-300 border border-violet-500/35">
+              <span id="victory-allocated-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 border border-violet-500/30">
                 বরাদ্দ সময়: ০s
               </span>
             </div>
@@ -1406,10 +1448,11 @@
           </div>
 
           <!-- VICTORY INLINE NUMBERED OMR GRID BOX (HOVER ON PC / TAP ON MOBILE-TABLET) -->
-          <div class="max-w-4xl mx-auto mb-5 rounded-2xl bg-[#11141E]/95 text-slate-100 p-4 sm:p-5 border border-purple-300/40 shadow-xl">
-            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <div class="max-w-4xl mx-auto mb-5 rounded-2xl bg-[#0D0F17]/95 text-slate-100 p-4 sm:p-5 border border-[#252A3B] shadow-lg">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3.5 pb-2.5 border-b border-[#252A3B]">
               <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                <span>🗂️</span> <span>উত্তরপত্র গ্রিড বক্স (হোভার বা ক্লিক করলে উত্তর দেখাবে)</span>
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-sm">🗂️</span>
+                <span>উত্তরপত্র গ্রিড বক্স (হোভার বা ক্লিক করলে উত্তর দেখাবে)</span>
               </h3>
               <div class="flex items-center gap-3 text-[11px] text-slate-400">
                 <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> সঠিক (+১)</span>
@@ -1422,12 +1465,13 @@
           </div>
 
           <!-- DETAILED PER-PLAYER & PER-QUESTION ANSWERING + ANALYSIS TIME BREAKDOWN -->
-          <div class="max-w-4xl mx-auto mb-6 rounded-2xl bg-[#11141E]/95 text-slate-100 p-4 sm:p-5 border border-purple-300/40 shadow-xl">
-            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <div class="max-w-4xl mx-auto mb-6 rounded-2xl bg-[#0D0F17]/95 text-slate-100 p-4 sm:p-5 border border-[#252A3B] shadow-lg">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3.5 pb-2.5 border-b border-[#252A3B]">
               <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                <span>⏱️</span> <span>প্রশ্নভিত্তিক উত্তর সময়, সাশ্রয় ও অ্যানালাইসিস/রিভিউ সময়</span>
+                <span class="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center text-sm">⏱️</span>
+                <span>প্রশ্নভিত্তিক উত্তর সময়, সাশ্রয় ও অ্যানালাইসিস/রিভিউ সময়</span>
               </h3>
-              <span class="text-[11px] text-slate-400">বক্সে হোভার (Hover) বা ক্লিক করলে উত্তর ও প্রশ্ন দেখাবে</span>
+              <span class="text-[11px] text-slate-400">যেকোনো বক্সে হোভার বা ক্লিক করলে উত্তর ও প্রশ্ন দেখাবে</span>
             </div>
             <div id="victory-time-breakdown" class="space-y-3"></div>
           </div>
@@ -1437,7 +1481,7 @@
 
           <!-- Action Buttons -->
           <div class="max-w-xl mx-auto space-y-2.5">
-            <button id="victory-analysis-btn" class="btn-fx btn-sheen w-full py-3.5 px-4 rounded-xl bg-[#0D0F17] hover:bg-[#1C2030] border-2 border-violet-500 text-white font-bold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2">
+            <button id="victory-analysis-btn" class="btn-fx btn-sheen w-full py-3.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-violet-600/25 flex items-center justify-center gap-2">
               <span>📊</span> <span>প্রশ্ন বিশ্লেষণ ও উত্তরপত্র (OMR গ্রিড, সময় ও ফিল্টার)</span>
             </button>
 
@@ -1451,10 +1495,10 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
-              <button id="victory-rematch-btn" class="btn-fx py-3 px-4 rounded-xl bg-blue-100 hover:bg-blue-200 border border-blue-400 text-blue-800 font-bold text-sm flex items-center justify-center gap-1.5">
+              <button id="victory-rematch-btn" class="btn-fx py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/20">
                 <span>🔄</span> <span>রিম্যাচ (আবার খেলো)</span>
               </button>
-              <button id="victory-home-btn" class="btn-fx py-3 px-4 rounded-xl bg-white hover:bg-purple-50 border border-purple-300 text-purple-900 font-bold text-sm shadow-sm">
+              <button id="victory-home-btn" class="btn-fx py-3 px-4 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 font-bold text-sm shadow-sm">
                 🏠 হোমে ফিরে যাও
               </button>
             </div>
@@ -2223,6 +2267,39 @@
       return [...DEFAULT_CUSTOM_CHATS];
     }
 
+    function loadRecentUsedChats() {
+      try {
+        const raw = localStorage.getItem('qc3x_recent_chats');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed.map((s) => String(s || '').trim()).filter(Boolean);
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function recordRecentUsedChat(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      state.recentUsedChats = [clean, ...state.recentUsedChats.filter((x) => x !== clean)].slice(0, 10);
+      try { localStorage.setItem('qc3x_recent_chats', JSON.stringify(state.recentUsedChats)); } catch (e) {}
+      renderCustomEmojisUI();
+      renderCustomChatsUI();
+    }
+
+    function getFrequentCommentPills(limit = 5) {
+      const combined = [];
+      const seen = new Set();
+      [...state.recentUsedChats, ...state.customChats].forEach((msg) => {
+        const t = String(msg || '').trim();
+        if (t && !seen.has(t)) {
+          seen.add(t);
+          combined.push(t);
+        }
+      });
+      return combined.slice(0, limit);
+    }
+
     function loadSavedCustomEmojis() {
       try {
         const raw = localStorage.getItem('qc3x_custom_emojis');
@@ -2282,6 +2359,7 @@
       selectedNewAvatar: AVATARS[0],
 
       customChats: loadSavedCustomChats(),
+      recentUsedChats: loadRecentUsedChats(),
       customEmojis: loadSavedCustomEmojis(),
       chatModalTab: 'chats',
       customCommentary: loadSavedCustomCommentary(),
@@ -2873,19 +2951,24 @@
 
       const popoverList = document.getElementById('battle-preset-chats-list');
       if (popoverList) {
-        popoverList.innerHTML = state.customChats.map((msg) => `
-          <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn btn-fx px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-fuchsia-500/25 border border-[#252A3B] text-xs font-bold text-white">
-            ${escapeHtml(msg)}
-          </button>`).join('');
+        const orderedChats = Array.from(new Set([...state.recentUsedChats, ...state.customChats])).filter(Boolean);
+        popoverList.innerHTML = orderedChats.map((msg) => {
+          const isRecent = state.recentUsedChats.includes(msg);
+          return `
+            <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn recent-comment-pill btn-fx px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-fuchsia-500/25 border ${isRecent ? 'border-fuchsia-500/45' : 'border-[#252A3B]'} text-xs font-bold text-white">
+              ${isRecent ? '<span class="text-fuchsia-300 mr-0.5">★</span>' : ''}${escapeHtml(msg)}
+            </button>`;
+        }).join('');
       }
 
       const victoryChats = document.getElementById('victory-quick-chats');
       if (victoryChats) {
-        victoryChats.innerHTML = state.customChats.slice(0, 6).map((msg) => `
-          <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn btn-fx px-3 py-1.5 rounded-full bg-white/90 hover:bg-white shadow-sm border border-purple-200 text-xs font-bold text-purple-900">
+        victoryChats.innerHTML = getFrequentCommentPills(6).map((msg) => `
+          <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn recent-comment-pill btn-fx px-3 py-1.5 rounded-full bg-[#151823] hover:bg-fuchsia-500/20 border border-[#252A3B] hover:border-fuchsia-400 text-xs font-bold text-slate-200 shadow-sm">
             ${escapeHtml(msg)}
           </button>`).join('');
       }
+      renderCustomEmojisUI();
     }
 
     function subscribeToPermanentCustomEmojis() {
@@ -2934,13 +3017,25 @@
     function renderCustomEmojisUI() {
       const emojiBar = document.getElementById('battle-emoji-bar');
       if (emojiBar) {
-        emojiBar.innerHTML =
+        const recentComments = getFrequentCommentPills(5);
+        const emojiHtml =
           `<span class="text-[10px] font-bold text-slate-400 shrink-0 mr-0.5">ইমোজি:</span>` +
           state.customEmojis.map((em) => `
-            <button type="button" data-react="${escapeHtml(em)}" class="react-send-btn btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] text-lg leading-none shrink-0" title="${escapeHtml(em)}">
+            <button type="button" data-react="${escapeHtml(em)}" class="react-send-btn recent-comment-pill btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] hover:border-violet-400 text-lg leading-none shrink-0" title="${escapeHtml(em)} পাঠাও">
               ${escapeHtml(em)}
             </button>`).join('') +
-          `<button type="button" id="open-emoji-customizer-btn" class="btn-fx px-2.5 py-1 rounded-xl bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-[11px] font-bold text-violet-300 shrink-0" title="ইমোজি কাস্টমাইজ করো">✏️ সাজাও</button>`;
+          `<button type="button" id="open-emoji-customizer-btn" class="btn-fx px-2 py-1 rounded-xl bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-[11px] font-bold text-violet-300 shrink-0" title="ইমোজি কাস্টমাইজ করো">✏️</button>`;
+
+        const commentsHtml = recentComments.length
+          ? `<span class="w-px h-5 bg-[#252A3B] shrink-0 mx-1"></span>
+             <span class="text-[10px] font-bold text-fuchsia-300 shrink-0">রিচেন্ট:</span>` +
+            recentComments.map((msg) => `
+              <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn recent-comment-pill btn-fx px-2.5 py-1 rounded-full bg-[#151823] hover:bg-fuchsia-500/25 border border-fuchsia-500/35 hover:border-fuchsia-400 text-[11px] font-bold text-slate-200 whitespace-nowrap shrink-0" title="১-ক্লিকে পাঠাও (তোমার প্রোফাইল ইমোজিসহ ভাসবে)">
+                ${escapeHtml(msg)}
+              </button>`).join('')
+          : '';
+
+        emojiBar.innerHTML = emojiHtml + commentsHtml;
       }
 
       const presetGrid = document.getElementById('emoji-preset-picker-grid');
@@ -5110,6 +5205,9 @@
       if (!clean) return;
       SoundFX.click();
       document.getElementById('reaction-popover').classList.add('hidden');
+      if (!isPureEmojiReaction(clean)) {
+        recordRecentUsedChat(clean);
+      }
       const senderName = state.activeProfile?.name || 'প্লেয়ার';
       const senderAvatar = state.activeProfile?.avatar || '👤';
       const reactionObj = {
@@ -5219,45 +5317,135 @@
 
       if (!isFirstVictoryRender) return;
 
-      // 1. Podium Cards
+      // 1. Sleek Glass Championship Podium Cards (Theme-Adaptive)
       const podiumOrder = [
-        { player: sorted[1], rank: 2, label: 'RUNNER-UP', badgeBg: 'from-slate-500 to-slate-700', ribbon: 'bg-slate-200 text-slate-900', height: 'pt-6', delay: '160ms' },
-        { player: sorted[0], rank: 1, label: 'WINNER', badgeBg: 'from-blue-600 to-indigo-800', ribbon: 'bg-amber-400 text-slate-900', height: 'pt-0 -mt-3', delay: '60ms' },
-        { player: sorted[2], rank: 3, label: '3RD PLACE', badgeBg: 'from-amber-700 to-orange-900', ribbon: 'bg-orange-200 text-orange-900', height: 'pt-10', delay: '260ms' }
+        {
+          player: sorted[1],
+          rank: 2,
+          crown: '🥈',
+          label: '২য় স্থান',
+          cardStyle: 'bg-[#151823] border-slate-400/50',
+          avatarRing: 'border-slate-300',
+          ribbon: 'bg-slate-500/20 text-slate-300 border border-slate-400/35',
+          barColor: 'bg-slate-400',
+          height: 'pt-6 sm:pt-7',
+          delay: '140ms'
+        },
+        {
+          player: sorted[0],
+          rank: 1,
+          crown: '👑',
+          label: 'চ্যাম্পিয়ন',
+          cardStyle: 'bg-[#151823] border-amber-400/75 ring-1 ring-amber-400/35 shadow-xl shadow-amber-500/10',
+          avatarRing: 'border-amber-400',
+          ribbon: 'bg-amber-500/20 text-amber-300 border border-amber-400/45',
+          barColor: 'bg-amber-400',
+          height: 'pt-0 -mt-2',
+          delay: '50ms'
+        },
+        {
+          player: sorted[2],
+          rank: 3,
+          crown: '🥉',
+          label: '৩য় স্থান',
+          cardStyle: 'bg-[#151823] border-orange-400/45',
+          avatarRing: 'border-orange-400/80',
+          ribbon: 'bg-orange-500/20 text-orange-300 border border-orange-400/35',
+          barColor: 'bg-orange-400',
+          height: 'pt-9 sm:pt-11',
+          delay: '220ms'
+        }
       ];
 
       document.getElementById('victory-podium').innerHTML = podiumOrder.map((slot) => {
         const p = slot.player;
         if (!p) return '<div></div>';
+        const accPct = Math.round((p.correctCount / totalQ) * 100);
+        const isMeCard = p.id === myId;
         return `
           <div style="--podium-delay: ${slot.delay};" class="podium-rise flex flex-col items-center ${slot.height}">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 ${slot.rank === 1 ? 'border-amber-400' : 'border-white/80'} shadow-lg flex items-center justify-center text-3xl sm:text-4xl z-10 -mb-3">
-              ${p.avatar}
+            <div class="relative z-10 -mb-5">
+              <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#0D0F17] border-[3px] ${slot.avatarRing} shadow-lg flex items-center justify-center text-2xl sm:text-4xl">
+                ${p.avatar}
+              </div>
+              <span class="absolute -top-2 -right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#0D0F17] border border-amber-400/50 flex items-center justify-center text-xs sm:text-sm shadow">
+                ${slot.crown}
+              </span>
             </div>
-            <div class="w-full rounded-2xl bg-gradient-to-b ${slot.badgeBg} p-3 pt-5 text-center text-white shadow-xl border-2 ${slot.rank === 1 ? 'border-amber-300' : 'border-white/40'}">
-              <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(p.name)}</div>
-              <div class="inline-block px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold tracking-wider mt-1 ${slot.ribbon}">
-                ${slot.label}
+            <div class="victory-podium-card w-full rounded-2xl border p-3 pt-7 text-center ${slot.cardStyle} ${isMeCard ? 'ring-2 ring-violet-500/40' : ''}">
+              <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(p.name)}</div>
+              <div class="inline-block px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-wide mt-1 ${slot.ribbon}">
+                ${slot.label}${isMeCard ? ' • তুমি' : ''}
               </div>
-              <div class="mt-2 flex items-center justify-center gap-1 text-lg sm:text-xl font-extrabold">
-                <span>⭐</span>
-                <span>${formatScore(p.score)}</span>
-                <span class="text-xs font-semibold opacity-75">/${toBnNum(totalQ)}</span>
+              <div class="mt-2.5 flex items-baseline justify-center gap-1">
+                <span class="text-xl sm:text-2xl font-extrabold ${getScoreColorClass(p.score)}">${formatScore(p.score)}</span>
+                <span class="text-[11px] font-semibold text-slate-400">/ ${toBnNum(totalQ)}</span>
               </div>
-              <div class="text-[10px] text-white/90 mt-1 flex items-center justify-center gap-1.5 flex-wrap">
-                <span class="text-emerald-300 font-bold">✓${toBnNum(p.correctCount)}</span>
-                <span class="text-rose-300 font-bold">✕${toBnNum(p.wrongCount)}</span>
-                <span class="text-amber-200 font-bold">⏳${toBnNum(p.unansweredCount)}</span>
+              <div class="w-full h-1.5 rounded-full bg-[#0D0F17] overflow-hidden mt-2 mb-1.5 border border-[#252A3B]">
+                <div class="h-full ${slot.barColor} rounded-full transition-all duration-700" style="width: ${Math.max(4, accPct)}%"></div>
               </div>
-              <div class="mt-2 pt-1.5 border-t border-white/20 text-[10px] sm:text-[11px] text-amber-200 font-semibold space-y-0.5">
-                <div>⏱️ উত্তর: ${formatSecondsBn(p.totalTimeTaken)}</div>
-                <div>🔍 বিশ্লেষণ: ${formatSecondsBn(p.totalAnalysisTime)}</div>
+              <div class="text-[10px] flex items-center justify-center gap-1.5 flex-wrap">
+                <span class="text-emerald-400 font-bold">✓${toBnNum(p.correctCount)}</span>
+                <span class="text-rose-400 font-bold">✕${toBnNum(p.wrongCount)}</span>
+                <span class="text-amber-300 font-bold">⏳${toBnNum(p.unansweredCount)}</span>
+              </div>
+              <div class="mt-2 pt-2 border-t border-[#252A3B] text-[10px] sm:text-[11px] text-slate-400 font-semibold space-y-0.5">
+                <div>⏱️ উত্তর: <span class="text-sky-300">${formatSecondsBn(p.totalTimeTaken)}</span></div>
+                <div>🔍 বিশ্লেষণ: <span class="text-fuchsia-300">${formatSecondsBn(p.totalAnalysisTime)}</span></div>
               </div>
             </div>
           </div>`;
       }).join('');
 
-      // 2. Accurate Summary Scorecard & Timing Table
+      // 1B. 4-Card Match Highlights Strip (Winner, Speed King, Accuracy, Best Time Saver)
+      const winnerPlayer = sorted[0];
+      const speedKing = [...sorted].sort((a, b) => a.totalTimeTaken - b.totalTimeTaken)[0];
+      const accLeader = [...sorted].sort((a, b) => (b.correctCount - a.correctCount) || (a.totalTimeTaken - b.totalTimeTaken))[0];
+      const timeSaver = [...sorted].sort((a, b) => b.savedTime - a.savedTime)[0];
+      const highlightsEl = document.getElementById('victory-highlights-strip');
+      if (highlightsEl) {
+        const cards = [
+          {
+            icon: '👑',
+            label: 'ম্যাচ চ্যাম্পিয়ন',
+            player: winnerPlayer,
+            stat: `${formatScore(winnerPlayer?.score || 0)} / ${toBnNum(totalQ)} পয়েন্ট`,
+            accent: 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+          },
+          {
+            icon: '⚡',
+            label: 'দ্রুততম প্লেয়ার',
+            player: speedKing,
+            stat: `মোট ${formatSecondsBn(speedKing?.totalTimeTaken || 0)} (গড় ${formatSecondsBn(speedKing?.avgTimeTaken || 0)})`,
+            accent: 'border-sky-500/40 bg-sky-500/10 text-sky-300'
+          },
+          {
+            icon: '🎯',
+            label: 'সেরা নির্ভুলতা',
+            player: accLeader,
+            stat: `${toBnNum(Math.round(((accLeader?.correctCount || 0) / totalQ) * 100))}% (${toBnNum(accLeader?.correctCount || 0)}/${toBnNum(totalQ)} সঠিক)`,
+            accent: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+          },
+          {
+            icon: '⏳',
+            label: 'সর্বাধিক সময় সাশ্রয়',
+            player: timeSaver,
+            stat: `${formatSecondsBn(timeSaver?.savedTime || 0)} সময় সাশ্রয়`,
+            accent: 'border-violet-500/40 bg-violet-500/10 text-violet-300'
+          }
+        ];
+        highlightsEl.innerHTML = cards.map((c) => `
+          <div class="rounded-2xl bg-[#0D0F17]/95 border border-[#252A3B] p-3 sm:p-3.5 flex items-center gap-3 shadow-sm">
+            <div class="w-10 h-10 rounded-xl border ${c.accent} flex items-center justify-center text-lg shrink-0">${c.icon}</div>
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">${c.label}</div>
+              <div class="text-xs sm:text-sm font-extrabold text-white truncate">${c.player ? `${c.player.avatar} ${escapeHtml(c.player.name)}` : '-'}</div>
+              <div class="text-[11px] font-semibold text-emerald-400 truncate">${c.stat}</div>
+            </div>
+          </div>`).join('');
+      }
+
+      // 2. Accurate Summary Scorecard & Timing Table (With Visual Accuracy Bars)
       document.getElementById('victory-summary-table').innerHTML = `
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
@@ -5282,7 +5470,12 @@
                       <span class="text-base">${p.avatar}</span>
                       <div class="min-w-0">
                         <div class="font-bold text-white truncate max-w-[120px] sm:max-w-[160px]">${escapeHtml(p.name)}</div>
-                        <div class="text-[10px] text-slate-400">নির্ভুলতা: ${toBnNum(accPct)}%</div>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                          <div class="w-14 h-1.5 rounded-full bg-[#1C2030] overflow-hidden">
+                            <div class="h-full bg-emerald-400 rounded-full" style="width: ${Math.max(3, accPct)}%"></div>
+                          </div>
+                          <span class="text-[10px] text-slate-400">${toBnNum(accPct)}%</span>
+                        </div>
                       </div>
                     </div>
                   </td>
