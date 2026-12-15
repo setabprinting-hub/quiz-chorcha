@@ -1366,11 +1366,11 @@
       <!-- VIEW 6: LIVE 3-PLAYER QUIZ BATTLE & INDIVIDUAL REVEAL     -->
       <!-- ========================================================= -->
       <section id="view-battle" class="view-section view-enter hidden flex-1 flex flex-col justify-between min-h-screen lg:min-h-0">
-        <!-- Top Battle HUD -->
-        <div class="sticky top-0 z-20 bg-[#0D0F17]/95 backdrop-blur-md border-b border-[#252A3B] px-4 sm:px-6 pt-3 pb-3">
-          <div class="max-w-4xl mx-auto">
-            <!-- Row 1: Exit, Smooth Green Timer Bar, Numeric Timer, Q Counter, Sound -->
-            <div class="flex items-center gap-3 mb-3">
+        <!-- Top Battle HUD (Ultra-slim on PC; 2 rows on Mobile) -->
+        <div id="battle-top-hud" class="sticky top-0 z-20 bg-[#0D0F17]/95 backdrop-blur-md border-b border-[#252A3B] px-4 sm:px-6 pt-2.5 pb-2.5 lg:py-2 transition-colors duration-200">
+          <div class="max-w-4xl lg:max-w-[1380px] mx-auto lg:pl-24">
+            <!-- Row 1: Exit, Smooth Green Timer Bar, Numeric Timer, Q Counter, Palette, Controls, Sound -->
+            <div class="flex items-center gap-2.5 sm:gap-3 mb-2.5 lg:mb-0">
               <button id="battle-exit-btn" class="btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-400 hover:text-white hover:bg-[#1C2030]" title="ব্যাটেল ছাড়ুন">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
               </button>
@@ -1398,13 +1398,16 @@
               </button>
             </div>
 
-            <!-- Row 2: Live 3-Player Scoreboard Strip -->
-            <div id="live-scoreboard-strip" class="grid grid-cols-3 gap-2"></div>
+            <!-- Row 2: Live 3-Player Scoreboard Strip (Mobile only; PC displays full cards in right side dock) -->
+            <div id="live-scoreboard-strip" class="grid grid-cols-3 gap-2 lg:hidden"></div>
           </div>
         </div>
 
-        <!-- Center Exact Question & Option Cards (Smooth Next-Question Transition) -->
-        <div id="battle-stage" class="flex-1 px-4 sm:px-6 py-5 max-w-4xl mx-auto w-full">
+        <!-- Responsive Battle Workspace: Center Question Stage + PC Right Side Dock (Mobile keeps bottom sticky dock) -->
+        <div id="battle-workspace" class="flex-1 flex flex-col lg:flex-row lg:items-start lg:gap-6 lg:max-w-[1380px] lg:mx-auto lg:w-full lg:px-6 lg:py-4">
+
+          <!-- Center Exact Question & Option Cards (Unobstructed Full Visibility on PC) -->
+          <div id="battle-stage" class="flex-1 min-w-0 px-4 sm:px-6 lg:px-2 pt-4 pb-16 sm:pt-5 lg:py-2 max-w-4xl mx-auto w-full">
           <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
             <span id="battle-topic-badge" class="text-xs font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/25 px-2.5 py-0.5 rounded-full truncate">কুইজ</span>
             <div class="flex items-center gap-2 flex-wrap">
@@ -1449,41 +1452,49 @@
           </div>
         </div>
 
-        <!-- Bottom Sticky 3-Player Result Strip & Customized Chat -->
-        <div class="sticky bottom-0 z-20 bg-[#11141E]/95 backdrop-blur-md border-t border-[#252A3B] px-3 sm:px-6 py-3">
-          <div class="max-w-4xl mx-auto">
+        <!-- Side Dock on PC (lg:) / Sticky Bottom Strip on Mobile -->
+        <div id="battle-bottom-dock" class="sticky bottom-0 z-20 bg-[#11141E]/95 backdrop-blur-md border-t border-[#252A3B] px-3 sm:px-6 py-3 w-full lg:sticky lg:top-16 lg:bottom-auto lg:w-72 xl:w-[340px] lg:shrink-0 lg:rounded-2xl lg:border lg:p-4 lg:shadow-xl transition-colors duration-200">
+          <!-- Tiny Corner Hide/Collapse Button (Instant Question Visibility Toggle on Mobile & PC) -->
+          <button id="battle-dock-collapse-btn" type="button" class="btn-fx absolute -top-3.5 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-slate-300 hover:text-white shadow-md" title="চ্যাট ও স্কোর প্যানেল লুকাও">
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            <span>লুকাও</span>
+          </button>
+          <div id="battle-dock-inner" class="max-w-4xl mx-auto flex flex-col gap-2 lg:gap-3">
             <!-- Smooth 60fps Auto-Advance Progress Bar (appears only when ALL players finish) -->
-            <div id="auto-next-wrap" class="hidden mb-2.5 flex items-center justify-center gap-2">
-              <div class="relative flex-1 max-w-md h-6 bg-emerald-950/80 border border-emerald-500/40 rounded-full overflow-hidden">
+            <div id="auto-next-wrap" class="hidden flex items-center justify-center gap-2 lg:flex-wrap lg:order-1">
+              <div class="relative flex-1 min-w-[180px] max-w-md h-6 bg-emerald-950/80 border border-emerald-500/40 rounded-full overflow-hidden">
                 <div id="auto-next-bar" class="h-full w-full autonext-bar-shimmer rounded-full" style="transform-origin: left center; transform: scaleX(0); will-change: transform;"></div>
                 <span id="auto-next-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">পরবর্তী প্রশ্নে যাওয়া হচ্ছে...</span>
               </div>
-              <button id="pause-autonext-btn" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 inline-flex items-center gap-1">
-                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                <span>থামাও</span>
-              </button>
-              <button id="skip-autonext-btn" class="hidden btn-fx btn-sheen px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white shrink-0">
-                পরবর্তী →
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="pause-autonext-btn" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 inline-flex items-center gap-1">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                  <span>থামাও</span>
+                </button>
+                <button id="skip-autonext-btn" class="hidden btn-fx btn-sheen px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white shrink-0">
+                  পরবর্তী →
+                </button>
+              </div>
             </div>
 
             <!-- Always-Visible Quick Emoji Bar + Pre-Written 1-Click Messages Box -->
-            <div id="battle-quick-comms-wrap" class="mb-2 space-y-1.5">
-              <div id="battle-emoji-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
-              <div id="battle-inline-chats-bar" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0D0F17]/90 border border-[#252A3B] overflow-x-auto"></div>
+            <div id="battle-quick-comms-wrap" class="space-y-1.5 lg:order-3">
+              <div id="battle-emoji-bar" class="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible pb-0.5"></div>
+              <div id="battle-inline-chats-bar" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0D0F17]/90 border border-[#252A3B] overflow-x-auto lg:flex-wrap lg:overflow-visible"></div>
             </div>
 
-            <!-- 3 Player Cards + Customized Chat Button -->
-            <div class="flex items-stretch gap-2">
-              <div id="bottom-player-cards" class="flex-1 grid grid-cols-3 gap-2"></div>
+            <!-- 3 Player Cards + Customized Chat Button (side-by-side on mobile; separate stacked blocks on PC via lg:contents) -->
+            <div class="flex items-stretch gap-2 lg:contents">
+              <div id="bottom-player-cards" class="flex-1 lg:flex-none grid grid-cols-3 lg:grid-cols-1 gap-2 lg:order-2"></div>
 
-              <div class="relative flex items-center">
-                <button id="reaction-picker-btn" class="btn-fx h-full px-3 sm:px-3.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white shadow-lg shadow-fuchsia-600/25 flex items-center justify-center" title="কাস্টমাইজড কুইক চ্যাট ও রিঅ্যাকশন">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <div class="relative flex items-center lg:order-4 lg:w-full">
+                <button id="reaction-picker-btn" class="btn-fx h-full lg:h-auto lg:w-full px-3 sm:px-3.5 lg:py-2.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white shadow-lg shadow-fuchsia-600/25 flex items-center justify-center gap-2" title="কাস্টমাইজড কুইক চ্যাট ও মেসেজ">
+                  <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span class="hidden lg:inline text-xs font-bold">কুইক চ্যাট ও মেসেজ লিখুন</span>
                 </button>
 
                 <!-- Customized Pre-written Messages + Live Input Popover -->
-                <div id="reaction-popover" class="hidden modal-pop-in absolute bottom-full right-0 mb-2 w-72 sm:w-80 p-3 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl z-30 space-y-2.5">
+                <div id="reaction-popover" class="hidden modal-pop-in absolute bottom-full right-0 lg:left-0 lg:right-0 mb-2 w-72 sm:w-80 lg:w-full p-3 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl z-30 space-y-2.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-bold text-fuchsia-300 inline-flex items-center gap-1.5">
                       <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -1513,6 +1524,15 @@
             </div>
           </div>
         </div>
+        </div>
+
+        <!-- Tiny Floating Corner Pill to Restore Hidden Chat/Score Panel -->
+        <button id="battle-dock-restore-btn" type="button" class="hidden modal-pop-in fixed bottom-3 right-3 z-30 btn-fx inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/50 text-slate-100 text-xs font-bold shadow-2xl backdrop-blur-md" title="চ্যাট, ইমোজি ও স্কোর প্যানেল খোলো">
+          <svg class="w-3.5 h-3.5 text-fuchsia-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>চ্যাট ও প্যানেল</span>
+          <span id="restore-autonext-pill" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] text-emerald-300 tabular-nums">০s</span>
+          <svg class="w-3 h-3 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
       </section>
 
       <!-- ========================================================= -->
@@ -2599,6 +2619,7 @@
       sidebarCollapsed: (() => {
         try { return localStorage.getItem('qc3x_sidebar_collapsed') === '1'; } catch (e) { return false; }
       })(),
+      battleDockCollapsed: false,
       triggeredCommentaryKeys: new Set(),
       pendingSubmissions: new Set(),
       revealingKey: '',
@@ -4722,7 +4743,12 @@
 
       if (room.lastReaction && room.lastReaction.id !== state.lastReactionId) {
         state.lastReactionId = room.lastReaction.id;
-        spawnFloatingReaction(room.lastReaction.text, room.lastReaction.senderName, room.lastReaction.senderAvatar);
+        spawnFloatingReaction(
+          room.lastReaction.text,
+          room.lastReaction.senderName,
+          room.lastReaction.senderAvatar,
+          Boolean(room.lastReaction.forceShow)
+        );
       }
 
       if (room.status === 'lobby') {
@@ -5115,6 +5141,8 @@
       state.timerRafId = null;
       state.autoNextRafId = null;
       document.getElementById('auto-next-wrap').classList.add('hidden');
+      const restoreAutoPill = document.getElementById('restore-autonext-pill');
+      if (restoreAutoPill) restoreAutoPill.classList.add('hidden');
 
       const totalSec = room.settings.timePerQuestion || DEFAULT_QUESTION_TIME;
       const qIdx = room.currentQuestionIndex;
@@ -5288,6 +5316,12 @@
           ? `আল্টিমেট রেজাল্ট আসছে (${toBnNum(leftSec)}s)...`
           : `পরবর্তী প্রশ্নে যাওয়া হচ্ছে (${toBnNum(leftSec)}s)...`;
         if (label.textContent !== nextText) label.textContent = nextText;
+        const restoreAutoPill = document.getElementById('restore-autonext-pill');
+        if (restoreAutoPill) {
+          restoreAutoPill.classList.remove('hidden');
+          const shortSec = `${toBnNum(leftSec)}s`;
+          if (restoreAutoPill.textContent !== shortSec) restoreAutoPill.textContent = shortSec;
+        }
 
         if (state.autoNextElapsed >= durationMs) {
           state.autoNextRafId = null;
@@ -5381,9 +5415,17 @@
       const layer = document.getElementById('reaction-layer');
       if (!layer) return;
       const el = document.createElement('div');
-      const leftPct = slotPercent !== null ? slotPercent : (14 + Math.random() * 54);
-      el.style.left = `clamp(8px, ${leftPct}%, calc(100vw - 290px))`;
-      el.style.bottom = '112px';
+      const isDesktop = window.innerWidth >= 1024;
+      if (isDesktop) {
+        const rightOffset = slotPercent !== null ? (16 + Math.round((slotPercent % 35) * 1.4)) : (18 + Math.round(Math.random() * 48));
+        el.style.left = 'auto';
+        el.style.right = `${rightOffset}px`;
+        el.style.bottom = '88px';
+      } else {
+        const leftPct = slotPercent !== null ? slotPercent : (14 + Math.random() * 54);
+        el.style.left = `clamp(8px, ${leftPct}%, calc(100vw - 290px))`;
+        el.style.bottom = '112px';
+      }
 
       const isHeartbreak = mood === 'heartbreak';
       const borderClass = isHeartbreak
@@ -5460,8 +5502,8 @@
       });
     }
 
-    function spawnFloatingReaction(text, senderName, senderAvatar = null) {
-      if (!state.gamePrefs.reactionsEnabled) return;
+    function spawnFloatingReaction(text, senderName, senderAvatar = null, forceShow = false) {
+      if (!state.gamePrefs.reactionsEnabled && !forceShow && isPureEmojiReaction(text)) return;
 
       const resolvedAvatar = senderAvatar ||
         state.savedProfiles.find((p) => p.name === senderName)?.avatar ||
@@ -5470,8 +5512,15 @@
 
       const layer = document.getElementById('reaction-layer');
       const el = document.createElement('div');
-      el.style.left = `${12 + Math.random() * 68}%`;
-      el.style.bottom = '118px';
+      const isDesktop = window.innerWidth >= 1024;
+      if (isDesktop) {
+        el.style.left = 'auto';
+        el.style.right = `${18 + Math.round(Math.random() * 140)}px`;
+        el.style.bottom = '76px';
+      } else {
+        el.style.left = `${12 + Math.random() * 68}%`;
+        el.style.bottom = state.battleDockCollapsed ? '60px' : '118px';
+      }
 
       if (isPureEmojiReaction(text)) {
         el.className = 'big-emoji-float absolute flex flex-col items-center gap-1 select-none';
@@ -5482,14 +5531,14 @@
             <span>${escapeHtml(senderName)}</span>
           </span>`;
       } else {
-        el.className = 'reaction-float reaction-bubble-card absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border border-fuchsia-400/70 shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw]';
+        el.className = 'reaction-float reaction-bubble-card absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border border-fuchsia-400/70 shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw] lg:max-w-[320px]';
         el.innerHTML = `<span class="text-base leading-none shrink-0">${escapeHtml(resolvedAvatar)}</span><span class="text-xs text-fuchsia-300 shrink-0">${escapeHtml(senderName)}:</span> <span class="truncate">${escapeHtml(text)}</span>`;
       }
       layer.appendChild(el);
       setTimeout(() => el.remove(), 3300);
     }
 
-    async function sendReaction(text) {
+    async function sendReaction(text, forceShow = false) {
       const clean = text.trim();
       if (!clean) return;
       SoundFX.click();
@@ -5500,14 +5549,16 @@
       }
       const senderName = state.activeProfile?.name || 'প্লেয়ার';
       const senderAvatar = state.activeProfile?.avatar || '👤';
+      const shouldForce = Boolean(forceShow || !isPureEmojiReaction(clean));
       const reactionObj = {
         id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         text: clean,
         senderName,
-        senderAvatar
+        senderAvatar,
+        forceShow: shouldForce
       };
       if (state.roomData) await updateRoomFields({ lastReaction: reactionObj });
-      else spawnFloatingReaction(clean, senderName, senderAvatar);
+      else spawnFloatingReaction(clean, senderName, senderAvatar, shouldForce);
     }
 
     async function persistMyProfileMatchStats(me, myRank, room) {
@@ -7341,7 +7392,35 @@
         advanceToNextQuestion();
       });
 
-      // Live Reaction & Quick Chat Popover
+      // Live Reaction & Quick Chat Popover + Corner Dock Collapse/Restore
+      const setBattleDockCollapsed = (collapsed) => {
+        state.battleDockCollapsed = Boolean(collapsed);
+        const dock = document.getElementById('battle-bottom-dock');
+        const restoreBtn = document.getElementById('battle-dock-restore-btn');
+        const pop = document.getElementById('reaction-popover');
+        if (state.battleDockCollapsed) {
+          if (pop) pop.classList.add('hidden');
+          if (dock) dock.classList.add('hidden');
+          if (restoreBtn) restoreBtn.classList.remove('hidden');
+        } else {
+          if (restoreBtn) restoreBtn.classList.add('hidden');
+          if (dock) {
+            dock.classList.remove('hidden', 'modal-pop-in');
+            requestAnimationFrame(() => dock.classList.add('modal-pop-in'));
+          }
+        }
+      };
+
+      document.getElementById('battle-dock-collapse-btn').addEventListener('click', () => {
+        SoundFX.click();
+        setBattleDockCollapsed(true);
+      });
+
+      document.getElementById('battle-dock-restore-btn').addEventListener('click', () => {
+        SoundFX.click();
+        setBattleDockCollapsed(false);
+      });
+
       document.getElementById('reaction-picker-btn').addEventListener('click', (e) => {
         e.stopPropagation();
         SoundFX.click();
@@ -7350,7 +7429,7 @@
 
       document.getElementById('battle-live-chat-send').addEventListener('click', () => {
         const inp = document.getElementById('battle-live-chat-input');
-        sendReaction(inp.value);
+        sendReaction(inp.value, true);
         inp.value = '';
       });
       document.getElementById('battle-live-chat-save-send').addEventListener('click', () => {
@@ -7364,7 +7443,7 @@
           state.customChats.unshift(val);
           saveCustomChatsToStorage(true);
         }
-        sendReaction(val);
+        sendReaction(val, true);
         inp.value = '';
         showToast('মেসেজটি পাঠানো ও স্থায়ীভাবে সেভ করা হয়েছে!', 'success');
       });
@@ -7531,7 +7610,8 @@
 
         const reactBtn = e.target.closest('.react-send-btn');
         if (reactBtn) {
-          sendReaction(reactBtn.dataset.react);
+          const fromCornerChat = Boolean(reactBtn.closest('#reaction-popover'));
+          sendReaction(reactBtn.dataset.react, fromCornerChat);
           return;
         }
 
