@@ -250,11 +250,31 @@
     .btn-fx:active:not(:disabled) {
       transform: scale(0.985);
     }
+    .battle-option-btn {
+      transition:
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease,
+        color 0.18s ease !important;
+      contain: layout style;
+    }
     .battle-option-btn:hover:not(:disabled) {
-      transform: translate3d(0, -1px, 0);
+      border-color: rgba(167, 139, 250, 0.78);
     }
     .battle-option-btn:active:not(:disabled) {
-      transform: translate3d(0, 1px, 0) !important;
+      transform: none !important;
+      filter: brightness(1.04);
+    }
+    .option-main-label {
+      transition: font-size 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+    }
+    @keyframes commentarySlideIn {
+      0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .commentary-dock-card {
+      animation: commentarySlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: opacity 0.32s ease, transform 0.32s ease;
     }
 
     .btn-sheen {
@@ -785,37 +805,46 @@
 
   <!-- Truly Fixed Viewport Action, Side Cockpit & Live Vertical Rail (Zero movement on scroll; swappable Right <-> Left) -->
   <div id="battle-edge-rail" class="hidden fixed bottom-4 right-2.5 z-30 flex flex-col items-end gap-2">
-    <!-- Top Side HUD Box: Circular Green Timer Dial + Compact Migrated Header Controls -->
-    <div id="edge-hud-box" class="hidden w-full rounded-2xl bg-[#151823]/95 border border-[#252A3B] p-2.5 shadow-xl backdrop-blur-md space-y-2">
-      <div class="flex items-center justify-between gap-2">
-        <!-- Floating Circular Green Countdown Dial -->
-        <div id="edge-circular-timer" class="hidden relative w-12 h-12 shrink-0 flex items-center justify-center" title="প্রশ্নের বাকি সময়">
-          <svg class="w-full h-full -rotate-90" viewBox="0 0 48 48">
-            <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="3.5" />
-            <circle id="edge-circular-ring" cx="24" cy="24" r="20" fill="none" stroke="#10B981" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="0" />
+    <!-- Top Side HUD Box: Larger Circular Green Timer Dial + Compact Migrated Header Controls -->
+    <div id="edge-hud-box" class="hidden w-full rounded-2xl bg-[#151823]/95 border border-[#252A3B] p-3 shadow-xl backdrop-blur-md space-y-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Enlarged Floating Circular Green Countdown Dial -->
+        <div id="edge-circular-timer" class="hidden relative w-[76px] h-[76px] shrink-0 flex items-center justify-center rounded-full bg-[#0D0F17]/75 shadow-inner border border-white/5" title="প্রশ্নের বাকি সময়">
+          <svg class="w-full h-full -rotate-90 drop-shadow-[0_0_10px_rgba(16,185,129,0.28)]" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="5.2" />
+            <circle id="edge-circular-ring" cx="40" cy="40" r="34" fill="none" stroke="#10B981" stroke-width="5.6" stroke-linecap="round" stroke-dasharray="213.63" stroke-dashoffset="0" />
           </svg>
-          <span id="edge-circular-sec" class="absolute text-[11px] font-extrabold text-emerald-400 tabular-nums leading-none">৪৫s</span>
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span id="edge-circular-sec" class="text-lg font-black text-emerald-400 tabular-nums leading-none">৪৫s</span>
+            <span class="text-[9px] font-bold text-slate-400 tracking-wide mt-0.5">বাকি</span>
+          </div>
         </div>
 
         <!-- Compact Status & Progress inside Side HUD -->
-        <div id="edge-side-status" class="min-w-0 flex-1 space-y-1">
-          <div class="flex items-center justify-between gap-1">
-            <span id="side-q-counter" class="px-2 py-0.5 rounded-full bg-[#0D0F17] border border-[#252A3B] text-[10px] font-extrabold text-slate-200 tabular-nums">১/৫</span>
-            <span id="side-answered-progress" class="text-[10px] font-semibold text-slate-400 truncate">০/৩ উত্তর</span>
+        <div id="edge-side-status" class="min-w-0 flex-1 space-y-1.5">
+          <div class="flex items-center justify-between gap-1.5">
+            <span id="side-q-counter" class="px-2.5 py-0.5 rounded-full bg-[#0D0F17] border border-[#252A3B] text-[11px] font-extrabold text-slate-200 tabular-nums">১/৫</span>
+            <span id="side-answered-progress" class="text-[11px] font-semibold text-slate-400 truncate">০/৩ উত্তর</span>
           </div>
-          <button id="side-commentary-btn" type="button" class="toggle-commentary-pref-btn btn-fx w-full inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold transition">
+          <button id="side-commentary-btn" type="button" class="toggle-commentary-pref-btn btn-fx w-full inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full border text-[10px] font-bold transition">
             <span>কমেন্টারি: বন্ধ</span>
           </button>
         </div>
       </div>
 
-      <!-- Migrated Compact Header Control Icons -->
-      <div id="edge-side-controls" class="hidden grid grid-cols-6 gap-1 pt-1.5 border-t border-[#252A3B]/80">
+      <!-- Migrated Compact Header Control Icons (Strict single-owner when Top Bar is in Side mode) -->
+      <div id="edge-side-controls" class="hidden grid grid-cols-4 gap-1.5 pt-2 border-t border-[#252A3B]/80">
+        <button id="side-menu-btn" type="button" data-kbd="J" class="hidden pc-menu-toggle-action btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="সাইড মেনু খুলুন [J]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
         <button id="side-exit-btn" type="button" data-kbd="ব্যাটেল ছাড়ুন" class="btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-slate-400 hover:text-rose-300 flex items-center justify-center" title="ব্যাটেল ছাড়ুন">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
-        <button id="side-layout-btn-top" type="button" data-kbd="লেআউট" class="open-layout-studio-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="লেআউট স্টুডিও ও কাস্টমাইজ">
+        <button id="side-layout-btn-top" type="button" data-kbd="লেআউট" class="open-layout-studio-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center" title="লেআউট স্টুডিও ও কাস্টমাইজ">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        </button>
+        <button id="side-swap-btn" type="button" data-kbd="L" class="unified-swap-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
         <button type="button" data-kbd="K" class="open-palette-btn btn-fx h-7 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
@@ -832,8 +861,8 @@
       </div>
     </div>
 
-    <!-- Large Upper-Side Overall Explanation Spotlight Card (Fills empty upper corner seamlessly!) -->
-    <div id="side-explanation-card" class="hidden flex-1 min-h-0 w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl backdrop-blur-md flex flex-col overflow-hidden">
+    <!-- Large Upper-Side Overall Explanation Spotlight Card (Locked width & position before + after answer -> zero shift!) -->
+    <div id="side-explanation-card" class="hidden flex-1 min-h-0 w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl backdrop-blur-md flex flex-col overflow-hidden transition-colors duration-200">
       <div class="px-3.5 py-2.5 border-b border-emerald-500/25 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">✦</span>
@@ -845,18 +874,21 @@
       <div id="side-explanation-body" class="math-render p-3.5 text-xs sm:text-[13px] text-emerald-100/90 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px]"></div>
     </div>
 
+    <!-- Non-Overlapping Dedicated Side Commentary Stack (Strictly inside side rail, NEVER touches options!) -->
+    <div id="edge-commentary-dock" class="w-full flex flex-col gap-1.5 empty:hidden shrink-0"></div>
+
     <!-- Real-Time Vertical 3-Player Marks & Status Strip (Visible when chat dock is hidden) -->
     <div id="edge-players-strip" class="hidden sm:flex flex-col gap-1.5 w-full"></div>
 
     <!-- Edge Action Bar: Next Ring / Guest Timer + Corner Utility Row -->
     <div id="edge-actions-footer" class="flex items-center justify-end gap-2 w-full">
-      <!-- Compact Corner Control Cluster: Swap Side (Left <-> Right), Layout Studio, Pause/Play, Restore Chat -->
+      <!-- Compact Corner Control Cluster (Shows Layout/Swap ONLY when Top Bar & Side Controls are hidden -> ZERO duplicates!) -->
       <div id="edge-controls-row" class="flex items-center gap-1.5 flex-wrap justify-end">
-        <button id="edge-layout-btn" type="button" data-kbd="লেআউট" data-kbd-pos="left" class="open-layout-studio-btn w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="লেআউট স্টুডিও ও কাস্টমাইজেশন">
+        <button id="edge-layout-btn" type="button" data-kbd="লেআউট" data-kbd-pos="left" class="open-layout-studio-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="লেআউট স্টুডিও ও কাস্টমাইজেশন">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
         </button>
 
-        <button id="edge-swap-side-btn" type="button" data-kbd="⇄" data-kbd-pos="left" class="w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো">
+        <button id="edge-swap-side-btn" type="button" data-kbd="L" data-kbd-pos="left" class="unified-swap-btn hidden w-9 h-9 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
 
@@ -870,17 +902,17 @@
       </div>
 
       <!-- Bold Larger Next Button with Smooth 60fps Circular Progress Ring (Host, Revealed Phase) -->
-      <button id="edge-next-btn" type="button" data-kbd="→ / D" data-kbd-pos="left" class="hidden relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-[0_8px_26px_-4px_rgba(16,185,129,0.6)] flex items-center justify-center shrink-0 btn-fx" title="পরবর্তী প্রশ্নে যাও">
-        <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 48 48">
-          <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.4" />
-          <circle id="edge-next-ring" cx="24" cy="24" r="21" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="131.95" stroke-dashoffset="131.95" />
+      <button id="edge-next-btn" type="button" data-kbd="→ / D" data-kbd-pos="left" class="hidden relative w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-[0_10px_28px_-4px_rgba(16,185,129,0.65)] flex items-center justify-center shrink-0 btn-fx" title="পরবর্তী প্রশ্নে যাও">
+        <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.8" />
+          <circle id="edge-next-ring" cx="28" cy="28" r="24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.80" stroke-dashoffset="150.80" />
         </svg>
         <svg class="relative z-10 w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        <span id="edge-next-sec" class="absolute -top-1.5 -left-1.5 px-1.5 py-0.5 rounded-full bg-[#0D0F17] border border-emerald-400 text-[10px] font-extrabold text-emerald-300 leading-none tabular-nums shadow">০s</span>
+        <span id="edge-next-sec" class="absolute -top-2 -left-2 px-1.5 py-0.5 rounded-full bg-[#0D0F17] border border-emerald-400 text-[10px] font-extrabold text-emerald-300 leading-none tabular-nums shadow-md">০s</span>
       </button>
 
       <!-- Guest-only Countdown Ring Pill (Revealed Phase) -->
-      <div id="edge-guest-countdown" class="hidden relative w-11 h-11 rounded-2xl bg-[#151823]/95 border border-emerald-500/45 text-emerald-300 flex items-center justify-center shadow-lg backdrop-blur-md shrink-0" title="পরবর্তী প্রশ্নের সময়">
+      <div id="edge-guest-countdown" class="hidden relative w-12 h-12 rounded-2xl bg-[#151823]/95 border border-emerald-500/45 text-emerald-300 flex items-center justify-center shadow-lg backdrop-blur-md shrink-0" title="পরবর্তী প্রশ্নের সময়">
         <span id="edge-guest-sec" class="text-xs font-extrabold tabular-nums">০s</span>
       </div>
     </div>
@@ -1671,11 +1703,16 @@
       <!-- VIEW 6: LIVE 3-PLAYER QUIZ BATTLE & INDIVIDUAL REVEAL     -->
       <!-- ========================================================= -->
       <section id="view-battle" class="view-section view-enter hidden flex-1 flex flex-col justify-between min-h-screen lg:min-h-0">
-        <!-- Top Battle HUD (Ultra-slim & clean on Mobile) -->
+        <!-- Top Battle HUD (Ultra-slim & clean on Mobile; integrated menu button on PC -> zero corner clash) -->
         <div id="battle-top-hud" class="sticky top-0 z-20 bg-[#0D0F17]/95 backdrop-blur-md border-b border-[#252A3B] px-3 sm:px-6 py-2 transition-colors duration-200">
-          <div class="max-w-4xl lg:max-w-[1380px] mx-auto lg:pl-24 space-y-2 lg:space-y-0">
-            <!-- Row 1: Exit, Smooth Green Timer Bar, Numeric Timer, Q Counter, Palette, Controls, Sound -->
-            <div class="flex items-center gap-2 sm:gap-3">
+          <div class="max-w-4xl lg:max-w-[1680px] mx-auto space-y-2 lg:space-y-0">
+            <!-- Row 1: Integrated Menu, Exit, Smooth Green Timer Bar, Numeric Timer, Q Counter, Layout Studio, Unified Swap, Palette, Controls, Sound -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+              <button id="battle-top-menu-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden pc-menu-toggle-action btn-fx px-2.5 py-1.5 rounded-xl bg-[#151823] border border-violet-500/40 text-slate-200 hover:text-white hover:bg-[#1C2030] items-center gap-1.5 text-xs font-bold shrink-0" title="সাইড মেনু খুলুন [J]">
+                <svg class="w-3.5 h-3.5 text-violet-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                <span class="hidden xl:inline">মেনু</span>
+              </button>
+
               <button id="battle-exit-btn" class="btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-400 hover:text-white hover:bg-[#1C2030]" title="ব্যাটেল ছাড়ুন">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
               </button>
@@ -1696,7 +1733,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
               </button>
 
-              <button id="battle-layout-swap-btn" type="button" data-kbd="L" data-kbd-pos="bottom" class="hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="প্রশ্ন ও চ্যাট প্যানেলের পাশ অদলবদল করো (বাম ↔ ডান)">
+              <button id="battle-layout-swap-btn" type="button" data-kbd="L" data-kbd-pos="bottom" class="unified-swap-btn hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
               </button>
 
@@ -1722,13 +1759,23 @@
           </div>
         </div>
 
-        <!-- Responsive Battle Workspace: Center Question Stage + PC Right Side Dock (Mobile keeps bottom sticky dock) -->
-        <div id="battle-workspace" class="flex-1 flex flex-col lg:flex-row lg:items-start lg:gap-6 lg:max-w-[1380px] lg:mx-auto lg:w-full lg:px-6 lg:py-4">
+        <!-- Mobile / Narrow-Screen Non-Overlapping Commentary Toast Bar (Stays completely clear of Options!) -->
+        <div id="mobile-commentary-dock" class="lg:hidden px-3 pt-1.5 empty:hidden"></div>
 
-          <!-- Center Exact Question & Option Cards (Unobstructed Full Visibility) -->
-          <div id="battle-stage" class="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-2 pt-3.5 pb-6 sm:pt-5 lg:py-3 max-w-4xl mx-auto w-full transition-[padding] duration-200">
-          <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
-            <span id="battle-topic-badge" class="text-[11px] sm:text-xs font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/25 px-2.5 py-0.5 rounded-full truncate">কুইজ</span>
+        <!-- Responsive Battle Workspace: Center Question Stage + PC Right Side Dock (Mobile keeps bottom sticky dock) -->
+        <div id="battle-workspace" class="flex-1 flex flex-col lg:flex-row lg:items-start lg:gap-5 lg:max-w-[1680px] lg:mx-auto lg:w-full lg:px-5 lg:py-4">
+
+          <!-- Center Exact Question & Option Cards (Steady Width + Unobstructed Full Visibility) -->
+          <div id="battle-stage" class="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-2 pt-3.5 pb-6 sm:pt-4 lg:py-2 max-w-4xl mx-auto w-full transition-[padding] duration-200">
+          <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+            <div class="flex items-center gap-2 min-w-0 flex-wrap">
+              <span id="battle-topic-badge" class="text-[11px] sm:text-xs font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/25 px-2.5 py-0.5 rounded-full truncate">কুইজ</span>
+              <!-- Inline Waiting Status Badge (Zero vertical layout shift on click!) -->
+              <span id="individual-waiting-banner" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 soft-pulse"></span>
+                <span>বাকিদের উত্তরের অপেক্ষায়...</span>
+              </span>
+            </div>
             <div class="flex items-center gap-2 flex-wrap">
               <button id="battle-commentary-toggle-btn" type="button" class="toggle-commentary-pref-btn btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold transition" title="পরীক্ষার সময় লাইভ কমেন্টারি চালু বা বন্ধ করো">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
@@ -1738,24 +1785,15 @@
             </div>
           </div>
 
-          <!-- Individual Answered Waiting Banner (Hidden by default on Mobile; shown on Desktop) -->
-          <div id="individual-waiting-banner" class="hidden mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 flex items-center justify-between gap-2">
-            <span class="inline-flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-violet-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-              <span>তোমার উত্তর ও ব্যাখ্যা নিচে দেখানো হয়েছে। বাকিদের উত্তর শেষ হলেই সম্মিলিত ফলাফল আসবে...</span>
-            </span>
-            <span class="font-bold text-emerald-300 shrink-0 soft-pulse">অপেক্ষমাণ</span>
-          </div>
-
           <!-- Question Text + Optional Question Image/Graph -->
-          <div id="battle-question-card" class="battle-question-glow rounded-2xl p-3.5 sm:p-5 mb-3.5 sm:mb-5">
-            <h2 id="battle-question-text" class="math-render text-base sm:text-xl font-bold text-white leading-relaxed whitespace-pre-wrap">
+          <div id="battle-question-card" class="battle-question-glow rounded-2xl p-4 sm:p-5 lg:p-6 mb-3.5 sm:mb-4">
+            <h2 id="battle-question-text" class="math-render text-base sm:text-xl lg:text-[22px] font-bold text-white leading-relaxed whitespace-pre-wrap">
               প্রশ্ন লোড হচ্ছে...
             </h2>
             <div id="battle-question-image-wrap" class="hidden mt-3"></div>
           </div>
 
-          <!-- Exact Options Container (LaTeX + Graph Images + Instant Reveal + Per-Option Explanations!) -->
+          <!-- Exact Options Container (Fixed-Geometry Cards + Non-Reflow Voter Slot + Per-Option Explanations!) -->
           <div id="battle-options-container" class="space-y-2.5 sm:space-y-3"></div>
 
           <!-- Expandable Overall "ব্যাখ্যা" Accordion (shown once revealed for you or all) -->
@@ -1794,6 +1832,9 @@
                 </button>
               </div>
             </div>
+
+            <!-- Dock Slot for Non-Overlapping Side Commentary (Never overlaps options!) -->
+            <div id="dock-commentary-dock" class="flex flex-col gap-1.5 empty:hidden lg:order-0"></div>
 
             <!-- Dock Slot for Auto-Next Bar (Moves cleanly to Bottom Floating Capsule when dock is hidden) -->
             <div id="dock-autonext-slot" class="lg:order-1">
@@ -2871,6 +2912,14 @@
                 <button type="button" data-layout-opt="questionAlign" data-layout-val="center" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">মাঝখানে</button>
               </div>
             </div>
+            <div class="space-y-1.5">
+              <div class="font-bold text-slate-200">মেনু বাটনের অবস্থান ও লেআউট</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-layout-opt="menuPlacement" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">লেআউটে অটো</button>
+                <button type="button" data-layout-opt="menuPlacement" data-layout-val="opposite" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">বিপরীত কোণায়</button>
+                <button type="button" data-layout-opt="menuPlacement" data-layout-val="hidden" class="layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold">লুকাও (J)</button>
+              </div>
+            </div>
           </div>
 
           <!-- Extra Quick Toggles inside Layout Studio -->
@@ -3162,6 +3211,7 @@
       showCircularTimer: 'auto',
       explanationPlacement: 'auto',
       questionAlign: 'fill',
+      menuPlacement: 'auto',
       pcLayoutPreset: 'custom',
       showMobileInlineChat: false,
       showMobileNotices: false,
@@ -3664,6 +3714,8 @@
                 if (['auto', 'side', 'bottom'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'questionAlign') {
                 if (['fill', 'corner', 'center'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'menuPlacement') {
+                if (['auto', 'opposite', 'hidden'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'pcLayoutPreset') {
                 if (typeof parsed[k] === 'string') prefs[k] = parsed[k];
               } else if (typeof parsed[k] === 'boolean') {
@@ -4091,28 +4143,156 @@
       document.getElementById('palette-modal').classList.remove('hidden');
     }
 
+    function syncDesktopMenuBtnVisibility() {
+      const expandBtn = document.getElementById('desktop-expand-sidebar-btn');
+      const topMenuBtn = document.getElementById('battle-top-menu-btn');
+      const sideMenuBtn = document.getElementById('side-menu-btn');
+      const collapsed = Boolean(state.sidebarCollapsed);
+      const inBattle = Boolean(state.currentViewId === 'battle' && state.roomData && state.roomData.status === 'playing');
+      const p = state.gamePrefs;
+      const menuMode = p.menuPlacement || 'auto';
+
+      const resetFloatingCorner = (side) => {
+        if (!expandBtn) return;
+        expandBtn.classList.remove('left-3', 'right-3', 'left-auto', 'right-auto', 'bottom-3', 'top-3');
+        if (side === 'right') {
+          expandBtn.classList.add('top-3', 'right-3', 'left-auto');
+        } else {
+          expandBtn.classList.add('top-3', 'left-3', 'right-auto');
+        }
+      };
+
+      if (!collapsed) {
+        if (expandBtn) {
+          expandBtn.classList.add('hidden');
+          expandBtn.classList.remove('lg:inline-flex');
+        }
+        if (topMenuBtn) {
+          topMenuBtn.classList.add('hidden');
+          topMenuBtn.classList.remove('lg:inline-flex');
+        }
+        if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
+        return;
+      }
+
+      if (!inBattle) {
+        resetFloatingCorner('left');
+        if (expandBtn) {
+          expandBtn.classList.remove('hidden');
+          expandBtn.classList.add('hidden', 'lg:inline-flex');
+        }
+        if (topMenuBtn) {
+          topMenuBtn.classList.add('hidden');
+          topMenuBtn.classList.remove('lg:inline-flex');
+        }
+        if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
+        return;
+      }
+
+      const hideDock = Boolean(state.battleDockCollapsed);
+      const isSideOnLeft = hideDock
+        ? (p.autoNextPosition || 'bottom-right') === 'bottom-left'
+        : Boolean(p.battleLayoutSwap);
+      const oppositeSide = isSideOnLeft ? 'right' : 'left';
+
+      if (menuMode === 'hidden') {
+        if (expandBtn) {
+          expandBtn.classList.add('hidden');
+          expandBtn.classList.remove('lg:inline-flex');
+        }
+        if (topMenuBtn) {
+          topMenuBtn.classList.add('hidden');
+          topMenuBtn.classList.remove('lg:inline-flex');
+        }
+        if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
+        return;
+      }
+
+      if (menuMode === 'auto' && p.topHudMode === 'full') {
+        if (topMenuBtn) {
+          topMenuBtn.classList.remove('hidden');
+          topMenuBtn.classList.add('hidden', 'lg:inline-flex');
+        }
+        if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
+        if (expandBtn) {
+          expandBtn.classList.add('hidden');
+          expandBtn.classList.remove('lg:inline-flex');
+        }
+        return;
+      }
+
+      if (menuMode === 'auto' && p.topHudMode === 'side' && hideDock) {
+        if (sideMenuBtn) sideMenuBtn.classList.remove('hidden');
+        if (topMenuBtn) {
+          topMenuBtn.classList.add('hidden');
+          topMenuBtn.classList.remove('lg:inline-flex');
+        }
+        if (expandBtn) {
+          expandBtn.classList.add('hidden');
+          expandBtn.classList.remove('lg:inline-flex');
+        }
+        return;
+      }
+
+      // Zen / hidden HUD or explicit 'opposite' placement: float compact menu pill on opposite corner
+      if (topMenuBtn) {
+        topMenuBtn.classList.add('hidden');
+        topMenuBtn.classList.remove('lg:inline-flex');
+      }
+      if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
+      resetFloatingCorner(oppositeSide);
+      if (expandBtn) {
+        expandBtn.classList.remove('hidden');
+        expandBtn.classList.add('hidden', 'lg:inline-flex');
+      }
+    }
+
     function setSidebarCollapsed(collapsed) {
       state.sidebarCollapsed = Boolean(collapsed);
       try { localStorage.setItem('qc3x_sidebar_collapsed', state.sidebarCollapsed ? '1' : '0'); } catch (e) {}
       const sidebar = document.getElementById('sidebar');
-      const expandBtn = document.getElementById('desktop-expand-sidebar-btn');
       if (sidebar) {
         sidebar.classList.toggle('pc-collapsed', state.sidebarCollapsed);
         sidebar.classList.toggle('lg:sticky', !state.sidebarCollapsed);
         sidebar.classList.toggle('lg:translate-x-0', !state.sidebarCollapsed);
       }
-      if (expandBtn) {
-        if (state.sidebarCollapsed) {
-          expandBtn.classList.remove('hidden');
-          expandBtn.classList.add('hidden', 'lg:inline-flex');
-        } else {
-          expandBtn.classList.add('hidden');
-          expandBtn.classList.remove('lg:inline-flex');
-        }
-      }
+      syncDesktopMenuBtnVisibility();
       if (typeof renderGamePrefsUI === 'function') {
         renderGamePrefsUI();
       }
+    }
+
+    function performUnifiedLayoutSwap() {
+      const p = state.gamePrefs;
+      const isDockHidden = Boolean(state.battleDockCollapsed);
+      if (isDockHidden) {
+        const cur = p.autoNextPosition || 'bottom-right';
+        p.autoNextPosition = cur === 'bottom-right' ? 'bottom-left' : 'bottom-right';
+      } else {
+        p.battleLayoutSwap = !p.battleLayoutSwap;
+      }
+      p.pcLayoutPreset = 'custom';
+      SoundFX.click();
+      saveGamePrefs();
+      const stage = document.getElementById('battle-stage');
+      const dock = document.getElementById('battle-bottom-dock');
+      if (stage) {
+        stage.classList.remove('question-enter');
+        void stage.offsetWidth;
+        stage.classList.add('question-enter');
+      }
+      if (dock && !dock.classList.contains('hidden')) {
+        dock.classList.remove('modal-pop-in');
+        void dock.offsetWidth;
+        dock.classList.add('modal-pop-in');
+      }
+      const isNowLeft = isDockHidden ? p.autoNextPosition === 'bottom-left' : Boolean(p.battleLayoutSwap);
+      showToast(
+        isNowLeft
+          ? 'লেআউট বদলানো হয়েছে: সাইড প্যানেল বামে, প্রশ্ন ডানে!'
+          : 'লেআউট বদলানো হয়েছে: প্রশ্ন বামে, সাইড প্যানেল ডানে!',
+        'info'
+      );
     }
 
     // =========================================================================
@@ -4513,7 +4693,7 @@
       } catch (e) {}
       SoundFX.muted = !state.gamePrefs.soundEnabled;
       if (!state.gamePrefs.commentaryEnabled) {
-        document.querySelectorAll('#reaction-layer .sticker-comment-card').forEach((el) => el.remove());
+        document.querySelectorAll('.sticker-comment-card').forEach((el) => el.remove());
       }
       renderGamePrefsUI();
     }
@@ -4594,6 +4774,16 @@
       if (topHudEl) {
         topHudEl.classList.toggle('lg:hidden', p.topHudMode !== 'full');
       }
+      // Strict Single-Owner Layout & Section Controls on PC (Never show Layout button in 2 places at once!)
+      const dockLayoutBtn = document.getElementById('battle-dock-layout-btn');
+      if (dockLayoutBtn) {
+        dockLayoutBtn.classList.toggle('lg:hidden', p.topHudMode === 'full');
+        dockLayoutBtn.classList.toggle('lg:inline-flex', p.topHudMode !== 'full');
+      }
+      const dockSectionsBtn = document.getElementById('battle-dock-sections-btn');
+      if (dockSectionsBtn) {
+        dockSectionsBtn.classList.toggle('lg:hidden', p.topHudMode === 'full');
+      }
 
       const timerBarWrap = document.getElementById('battle-timer-bar-wrap');
       const timerNumEl = document.getElementById('battle-timer-num');
@@ -4636,10 +4826,19 @@
         workspace.classList.toggle('lg:flex-row', !p.battleLayoutSwap);
       }
       const swapBtn = document.getElementById('battle-layout-swap-btn');
+      const isSwappedActive = state.battleDockCollapsed
+        ? (p.autoNextPosition === 'bottom-left')
+        : Boolean(p.battleLayoutSwap);
       if (swapBtn) {
-        swapBtn.classList.toggle('border-violet-500/60', Boolean(p.battleLayoutSwap));
-        swapBtn.classList.toggle('bg-violet-500/20', Boolean(p.battleLayoutSwap));
-        swapBtn.classList.toggle('text-violet-200', Boolean(p.battleLayoutSwap));
+        swapBtn.classList.toggle('border-violet-500/60', isSwappedActive);
+        swapBtn.classList.toggle('bg-violet-500/20', isSwappedActive);
+        swapBtn.classList.toggle('text-violet-200', isSwappedActive);
+      }
+      const sideSwapBtn = document.getElementById('side-swap-btn');
+      if (sideSwapBtn) {
+        sideSwapBtn.classList.toggle('border-violet-500/60', isSwappedActive);
+        sideSwapBtn.classList.toggle('bg-violet-500/20', isSwappedActive);
+        sideSwapBtn.classList.toggle('text-violet-200', isSwappedActive);
       }
       const victoryChats = document.getElementById('victory-quick-chats');
       if (victoryChats) victoryChats.classList.toggle('hidden', !p.reactionsEnabled);
@@ -6374,12 +6573,14 @@
 
       const indivBanner = document.getElementById('individual-waiting-banner');
       const showWaitingNow = Boolean(myAnswer && !isCollectiveRevealed);
-      if (!showWaitingNow) {
-        indivBanner.className = 'hidden mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 items-center justify-between gap-2';
-      } else if (state.gamePrefs.showMobileNotices) {
-        indivBanner.className = 'mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 flex items-center justify-between gap-2';
-      } else {
-        indivBanner.className = 'hidden lg:flex mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 items-center justify-between gap-2';
+      if (indivBanner) {
+        if (!showWaitingNow) {
+          indivBanner.className = 'hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200';
+        } else if (state.gamePrefs.showMobileNotices) {
+          indivBanner.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200';
+        } else {
+          indivBanner.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200';
+        }
       }
 
       // Smooth Next-Question Entrance Transition
@@ -6390,6 +6591,7 @@
 
       if (isNewQuestionTransition) {
         state.lastQuestionAnimKey = qAnimKey;
+        document.querySelectorAll('.sticker-comment-card').forEach((el) => el.remove());
         if (qIdx > 0 && room.phase === 'answering') {
           SoundFX.nextQuestion();
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -6519,35 +6721,38 @@
             }
 
             const expLine = perOptionExp
-              ? `<div class="math-render text-xs sm:text-[13px] ${isCorrectOpt ? 'text-emerald-100/90' : isMyPick ? 'text-rose-100/90' : 'text-slate-400'} mt-1.5 leading-relaxed whitespace-pre-wrap">${escapeHtml(perOptionExp)}</div>`
+              ? `<div class="math-render text-xs sm:text-[13.5px] ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1.5 leading-relaxed whitespace-pre-wrap">${escapeHtml(perOptionExp)}</div>`
               : '';
 
             if (statusLine || expLine) {
-              feedbackBlockHtml = `<div class="pl-10 pr-2 ${shouldPopNow ? 'feedback-reveal-fade' : ''}">${statusLine}${expLine}</div>`;
+              feedbackBlockHtml = `<div class="pl-11 sm:pl-12 pr-2 ${shouldPopNow ? 'feedback-reveal-fade' : ''}">${statusLine}${expLine}</div>`;
             }
           }
 
           const staggerClass = isNewQuestionTransition ? 'option-stagger' : '';
+          const mainLabelSizeClass = isRevealedForMe
+            ? 'text-sm sm:text-[15.5px] lg:text-[16px]'
+            : 'text-[15.5px] sm:text-[18.5px] lg:text-[19.5px]';
 
           return `
             <button
               data-opt-idx="${optIdx}"
               style="--opt-i: ${optIdx};"
               ${isRevealedForMe ? 'disabled' : ''}
-              class="battle-option-btn btn-fx ${staggerClass} ${popClass} relative w-full text-left px-3.5 sm:px-5 py-3 sm:py-4 rounded-xl border-2 overflow-hidden flex flex-col justify-center ${cardClass}"
+              class="battle-option-btn btn-fx ${staggerClass} ${popClass} relative w-full min-h-[86px] sm:min-h-[108px] text-left px-4 sm:px-5 lg:px-6 pt-3.5 pb-3.5 sm:pt-4 sm:pb-4 rounded-xl border-2 overflow-hidden flex flex-col justify-start ${cardClass}"
             >
               ${isCollectiveRevealed ? `<div class="poll-bar-fill absolute inset-y-0 left-0 ${pollBarClass}" style="width: ${pct}%"></div>` : ''}
               <div class="relative z-10 w-full flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0 flex-1">
-                  <span class="w-7 h-7 rounded-lg bg-[#0D0F17]/75 border border-white/10 flex items-center justify-center text-xs font-bold shrink-0">
+                <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
+                  <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0D0F17]/75 border border-white/10 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
                     ${OPTION_LABELS[optIdx]}
                   </span>
                   <div class="min-w-0 flex-1">
-                    <div class="math-render option-math-text text-sm sm:text-base font-semibold leading-snug whitespace-pre-wrap">${escapeHtml(opt)}</div>
+                    <div class="math-render option-math-text option-main-label ${mainLabelSizeClass} font-semibold leading-snug whitespace-pre-wrap">${escapeHtml(opt)}</div>
                     ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" class="mt-2 max-h-32 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
                   </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="w-[76px] sm:w-[104px] flex items-center justify-end gap-1.5 shrink-0">
                   <kbd class="kbd-cap hidden lg:inline-flex">${optIdx + 1}</kbd>
                   ${voterBadges}
                 </div>
@@ -6561,27 +6766,42 @@
         renderMathAll(optionsContainer);
       }
 
-      // Overall Explanation Accordion + Side Corner Explanation Spotlight (Zero KaTeX blink)
+      // Overall Explanation Accordion + Side Corner Explanation Spotlight (Locked position before + after answer -> zero width jump!)
       const expWrap = document.getElementById('battle-explanation-wrap');
       const expBody = document.getElementById('battle-explanation-body');
       const sideExpCard = document.getElementById('side-explanation-card');
       const sideExpBody = document.getElementById('side-explanation-body');
-      const hasExp = Boolean(isRevealedForMe && question.explanation);
+      const questionHasExp = Boolean(question.explanation);
+      const hasExp = Boolean(isRevealedForMe && questionHasExp);
+
+      if (battleStage) battleStage.dataset.hasQuestionExp = questionHasExp ? '1' : '0';
+
       if (hasExp) {
         const expSig = `${qAnimKey}_${question.explanation}`;
-        if (expBody.dataset.expSig !== expSig) {
+        if (expBody && expBody.dataset.expSig !== expSig) {
           expBody.dataset.expSig = expSig;
           expBody.textContent = question.explanation;
           renderMath(expBody);
         }
         if (sideExpBody && sideExpBody.dataset.expSig !== expSig) {
           sideExpBody.dataset.expSig = expSig;
+          sideExpBody.className = 'math-render p-3.5 text-xs sm:text-[13px] text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px]';
           sideExpBody.textContent = question.explanation;
           renderMath(sideExpBody);
         }
+      } else if (questionHasExp && sideExpBody) {
+        const waitSig = `${qAnimKey}_waiting`;
+        if (sideExpBody.dataset.expSig !== waitSig) {
+          sideExpBody.dataset.expSig = waitSig;
+          sideExpBody.className = 'p-3.5 text-xs text-emerald-300/65 leading-relaxed flex-1 min-h-[72px] flex items-center justify-center text-center';
+          sideExpBody.textContent = 'উত্তর দেওয়ার পর সামগ্রিক ব্যাখ্যা এখানে দেখা যাবে...';
+        }
       }
       if (expWrap) expWrap.dataset.hasExp = hasExp ? '1' : '0';
-      if (sideExpCard) sideExpCard.dataset.hasExp = hasExp ? '1' : '0';
+      if (sideExpCard) {
+        sideExpCard.dataset.hasExp = hasExp ? '1' : '0';
+        sideExpCard.classList.toggle('opacity-80', questionHasExp && !hasExp);
+      }
       syncBattleDockVisibility(false);
 
       // Bottom 3-Player Result Strip (update only when state actually changes)
@@ -6751,7 +6971,7 @@
 
         bar.style.transform = `scaleX(${ratio})`;
         if (circRing) {
-          circRing.style.strokeDashoffset = String((125.66 * (1 - ratio)).toFixed(2));
+          circRing.style.strokeDashoffset = String((213.63 * (1 - ratio)).toFixed(2));
         }
         const isUrgent = remaining <= 5;
         if (lastUrgentState !== isUrgent) {
@@ -6925,7 +7145,7 @@
         if (edgeGuestSec && edgeGuestSec.textContent !== shortSec) edgeGuestSec.textContent = shortSec;
         const edgeNextRing = document.getElementById('edge-next-ring');
         if (edgeNextRing) {
-          edgeNextRing.style.strokeDashoffset = String((131.95 * (1 - ratio)).toFixed(2));
+          edgeNextRing.style.strokeDashoffset = String((150.80 * (1 - ratio)).toFixed(2));
         }
 
         if (state.autoNextElapsed >= durationMs) {
@@ -7017,48 +7237,114 @@
     }
 
     function spawnStickerCommentary(mood, titleText, commentText, slotPercent = null) {
-      const layer = document.getElementById('reaction-layer');
-      if (!layer) return;
-      const el = document.createElement('div');
-      const isDesktop = window.innerWidth >= 1024;
-      if (isDesktop) {
-        const swapLeft = Boolean(state.gamePrefs.battleLayoutSwap);
-        if (swapLeft) {
-          const baseLeft = state.sidebarCollapsed ? 18 : 272;
-          const leftOffset = slotPercent !== null ? (baseLeft + Math.round((slotPercent % 35) * 1.1)) : (baseLeft + Math.round(Math.random() * 44));
-          el.style.right = 'auto';
-          el.style.left = `${leftOffset}px`;
-        } else {
-          const rightOffset = slotPercent !== null ? (16 + Math.round((slotPercent % 35) * 1.4)) : (18 + Math.round(Math.random() * 48));
-          el.style.left = 'auto';
-          el.style.right = `${rightOffset}px`;
-        }
-        el.style.bottom = '88px';
-      } else {
-        const leftPct = slotPercent !== null ? slotPercent : (14 + Math.random() * 54);
-        el.style.left = `clamp(8px, ${leftPct}%, calc(100vw - 290px))`;
-        el.style.bottom = '112px';
-      }
-
       const isHeartbreak = mood === 'heartbreak';
       const borderClass = isHeartbreak
         ? 'border-rose-500/80 bg-[#2D161D]/95 shadow-rose-900/40'
         : 'border-emerald-400/80 bg-[#102922]/95 shadow-emerald-900/40';
       const titleColor = isHeartbreak ? 'text-rose-300' : 'text-emerald-300';
 
-      el.className = `sticker-comment-float sticker-comment-card absolute flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border-2 shadow-2xl max-w-[280px] sm:max-w-xs ${borderClass}`;
-      el.innerHTML = `
-        ${getGirlStickerSvg(mood)}
-        <div class="min-w-0">
+      const buildCardHtml = (compact = false) => `
+        ${getGirlStickerSvg(mood).replace('w-12 h-12 sm:w-14 sm:h-14', compact ? 'w-8 h-8 shrink-0' : 'w-10 h-10 shrink-0')}
+        <div class="min-w-0 flex-1">
           <div class="text-[11px] font-extrabold ${titleColor} flex items-center gap-1">
             <span>${isHeartbreak ? '💔' : '👧🏻✨'}</span>
             <span class="truncate">${escapeHtml(titleText)}</span>
           </div>
-          <div class="text-xs sm:text-sm font-bold text-white leading-snug mt-0.5">${escapeHtml(commentText)}</div>
+          <div class="text-xs font-bold text-white leading-snug mt-0.5 line-clamp-2">${escapeHtml(commentText)}</div>
         </div>`;
 
+      const isDesktop = window.innerWidth >= 1024;
+      const edgeRail = document.getElementById('battle-edge-rail');
+      const edgeCommDock = document.getElementById('edge-commentary-dock');
+      const dock = document.getElementById('battle-bottom-dock');
+      const dockComm = document.getElementById('dock-commentary-dock');
+      const mobileComm = document.getElementById('mobile-commentary-dock');
+
+      // 1. Mobile (< 1024px): strictly above #battle-workspace inside #mobile-commentary-dock -> NEVER covers options!
+      if (!isDesktop && mobileComm) {
+        while (mobileComm.children.length >= 1) {
+          mobileComm.firstElementChild.remove();
+        }
+        const card = document.createElement('div');
+        card.className = `commentary-dock-card sticker-comment-card flex items-center gap-2 px-3 py-1.5 rounded-xl border ${borderClass} shadow-lg`;
+        card.innerHTML = buildCardHtml(true);
+        mobileComm.appendChild(card);
+        setTimeout(() => {
+          card.style.opacity = '0';
+          setTimeout(() => card.remove(), 320);
+        }, 3300);
+        return;
+      }
+
+      // 2. Desktop (>= 1024px): prefer dedicated Side Rail (if allocated width >= 156px) or Side Dock container (0% overlap with Question & Options!)
+      if (isDesktop) {
+        const edgeAllocatedOk = edgeRail && !edgeRail.classList.contains('hidden') && edgeRail.offsetWidth >= 156 && edgeCommDock;
+        const targetDock = edgeAllocatedOk
+          ? edgeCommDock
+          : (dock && !dock.classList.contains('hidden') && dockComm ? dockComm : null);
+        if (targetDock) {
+          const isNarrowDock = targetDock === edgeCommDock && edgeRail.offsetWidth < 230;
+          if (isNarrowDock) targetDock.style.maxWidth = `${edgeRail.offsetWidth}px`;
+          else targetDock.style.maxWidth = '';
+          while (targetDock.children.length >= 2) {
+            targetDock.firstElementChild.remove();
+          }
+          const card = document.createElement('div');
+          card.className = `commentary-dock-card sticker-comment-card w-full flex items-center gap-2 ${isNarrowDock ? 'px-2.5 py-1.5 rounded-xl border' : 'px-3 py-2 rounded-2xl border-2'} shadow-xl backdrop-blur-md ${borderClass}`;
+          card.innerHTML = buildCardHtml(isNarrowDock);
+          targetDock.appendChild(card);
+          setTimeout(() => {
+            card.style.opacity = '0';
+            card.style.transform = 'translate3d(0, -6px, 0)';
+            setTimeout(() => card.remove(), 320);
+          }, 3400);
+          return;
+        }
+      }
+
+      // 3. Fallback when all side docks are hidden: clamp strictly outside #battle-options-container bounds!
+      const layer = document.getElementById('reaction-layer');
+      if (!layer) return;
+      const el = document.createElement('div');
+      const optRect = document.getElementById('battle-options-container')?.getBoundingClientRect();
+      const swapLeft = state.battleDockCollapsed
+        ? (state.gamePrefs.autoNextPosition || 'bottom-right') === 'bottom-left'
+        : Boolean(state.gamePrefs.battleLayoutSwap);
+
+      if (optRect && optRect.width > 0) {
+        const minLeft = state.sidebarCollapsed ? 14 : 268;
+        const leftGutter = optRect.left - minLeft - 14;
+        const rightGutter = window.innerWidth - optRect.right - 28;
+        if (swapLeft && leftGutter >= 200) {
+          el.style.left = `${minLeft}px`;
+          el.style.right = 'auto';
+          el.style.maxWidth = `${Math.min(280, leftGutter)}px`;
+          el.style.bottom = '84px';
+        } else if (!swapLeft && rightGutter >= 200) {
+          el.style.left = 'auto';
+          el.style.right = '14px';
+          el.style.maxWidth = `${Math.min(280, rightGutter)}px`;
+          el.style.bottom = '84px';
+        } else {
+          // Insufficient side gutter: dock cleanly at very top corner above stage header, NEVER over options
+          el.style.top = '12px';
+          el.style.bottom = 'auto';
+          el.style.right = '14px';
+          el.style.left = 'auto';
+          el.style.maxWidth = '280px';
+        }
+      } else {
+        el.style.right = '14px';
+        el.style.top = '12px';
+      }
+
+      el.className = `commentary-dock-card sticker-comment-card absolute flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border-2 shadow-2xl ${borderClass}`;
+      el.innerHTML = buildCardHtml(false);
       layer.appendChild(el);
-      setTimeout(() => el.remove(), 3700);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 320);
+      }, 3400);
     }
 
     function formatCommentaryLine(template, playerName) {
@@ -7127,14 +7413,16 @@
       const el = document.createElement('div');
       const isDesktop = window.innerWidth >= 1024;
       if (isDesktop) {
-        const swapLeft = Boolean(state.gamePrefs.battleLayoutSwap);
-        if (swapLeft) {
+        const isSideLeft = state.battleDockCollapsed
+          ? ((state.gamePrefs.autoNextPosition || 'bottom-right') === 'bottom-left')
+          : Boolean(state.gamePrefs.battleLayoutSwap);
+        if (isSideLeft) {
           const baseLeft = state.sidebarCollapsed ? 18 : 272;
           el.style.right = 'auto';
-          el.style.left = `${baseLeft + Math.round(Math.random() * 110)}px`;
+          el.style.left = `${baseLeft + Math.round(Math.random() * 90)}px`;
         } else {
           el.style.left = 'auto';
-          el.style.right = `${18 + Math.round(Math.random() * 140)}px`;
+          el.style.right = `${18 + Math.round(Math.random() * 110)}px`;
         }
         el.style.bottom = '76px';
       } else {
@@ -8396,7 +8684,13 @@
         scoreboardStrip.classList.toggle('hidden', !(hideDock && p.showBattlePlayers));
       }
 
-      const stageAlignClasses = ['sm:pr-44', 'lg:pr-48', 'sm:pr-[18rem]', 'lg:pr-[19.5rem]', 'xl:pr-[21.5rem]', 'lg:pr-[19rem]', 'sm:pl-44', 'lg:pl-48', 'sm:pl-[18rem]', 'lg:pl-[19.5rem]', 'xl:pl-[21.5rem]', 'lg:pl-[19rem]', 'max-w-4xl', 'max-w-5xl', 'max-w-3xl', 'mx-auto', 'lg:ml-auto', 'lg:mr-0', 'lg:mr-auto', 'lg:ml-0'];
+      const stageAlignClasses = [
+        'sm:pr-44', 'lg:pr-48', 'lg:pr-[188px]', 'md:pr-[296px]', 'lg:pr-[316px]', 'xl:pr-[340px]',
+        'sm:pr-[18rem]', 'lg:pr-[19.5rem]', 'xl:pr-[21.5rem]', 'lg:pr-[19rem]',
+        'sm:pl-44', 'lg:pl-48', 'lg:pl-[188px]', 'md:pl-[296px]', 'lg:pl-[316px]', 'xl:pl-[340px]',
+        'sm:pl-[18rem]', 'lg:pl-[19.5rem]', 'xl:pl-[21.5rem]', 'lg:pl-[19rem]',
+        'max-w-none', 'max-w-4xl', 'max-w-5xl', 'max-w-3xl', 'mx-auto', 'lg:ml-auto', 'lg:mr-0', 'lg:mr-auto', 'lg:ml-0'
+      ];
 
       if (!inBattle) {
         if (edgeRail) edgeRail.classList.add('hidden');
@@ -8404,15 +8698,24 @@
           battleStage.classList.remove(...stageAlignClasses);
           battleStage.classList.add('max-w-4xl', 'mx-auto');
         }
+        syncDesktopMenuBtnVisibility();
         return;
       }
 
       const isWideTabletOrPC = window.innerWidth >= 768;
       const isPC = window.innerWidth >= 1024;
-      const hasExp = expWrap?.dataset?.hasExp === '1';
+      const hasRevealedExp = expWrap?.dataset?.hasExp === '1';
+      const questionHasExp = battleStage?.dataset?.hasQuestionExp === '1';
       const expMode = p.explanationPlacement || 'auto';
-      const wantSideExp = hasExp && isWideTabletOrPC && (expMode === 'side' || (hideDock && expMode === 'auto'));
-      const showBottomExp = hasExp && !wantSideExp;
+
+      // Reserve side explanation card consistently BEFORE + AFTER answer when question has an explanation
+      // so question & options NEVER change width on click!
+      const wantSideExp = Boolean(
+        questionHasExp &&
+        isWideTabletOrPC &&
+        (expMode === 'side' || (hideDock && expMode === 'auto'))
+      );
+      const showBottomExp = Boolean(hasRevealedExp && !wantSideExp);
 
       if (expWrap) expWrap.classList.toggle('hidden', !showBottomExp);
       if (sideExpCard) sideExpCard.classList.toggle('hidden', !wantSideExp);
@@ -8422,12 +8725,17 @@
         p.showCircularTimer === 'always' ||
         (p.showCircularTimer !== 'off' && isTimerHiddenTop)
       );
-      const showSideControls = isPC && p.topHudMode !== 'full';
-      const showHudBox = (hideDock || showDialTimer || showSideControls) && isWideTabletOrPC && (showDialTimer || showSideControls);
+      const showSideControls = isPC && p.topHudMode === 'side';
+      const showHudBox = isWideTabletOrPC && (showDialTimer || showSideControls);
 
       if (edgeCircTimer) edgeCircTimer.classList.toggle('hidden', !showDialTimer);
       if (edgeSideControls) edgeSideControls.classList.toggle('hidden', !showSideControls);
       if (edgeHudBox) edgeHudBox.classList.toggle('hidden', !showHudBox);
+
+      // Single-owner Layout & Swap buttons: edge footer shows them ONLY when both Top HUD and Side Controls are hidden (topHudMode === 'hidden')
+      const showEdgeLayoutControls = isPC && p.topHudMode === 'hidden';
+      if (edgeLayoutBtn) edgeLayoutBtn.classList.toggle('hidden', !showEdgeLayoutControls);
+      if (edgeSwapSideBtn) edgeSwapSideBtn.classList.toggle('hidden', !showEdgeLayoutControls);
 
       const isAutoNextActive = Boolean(state.roomData.phase === 'revealed');
       const isHost = Boolean(
@@ -8435,19 +8743,19 @@
         state.roomData.hostId === state.activeProfile.id
       );
 
-      // Apply question corner / fill alignment
+      // Apply question fill / corner / center alignment cleanly with zero dead side gaps
       const applyQuestionAlign = (isSideLeft) => {
         if (!battleStage) return;
-        battleStage.classList.remove('max-w-4xl', 'max-w-5xl', 'max-w-3xl', 'mx-auto', 'lg:ml-auto', 'lg:mr-0', 'lg:mr-auto', 'lg:ml-0');
+        battleStage.classList.remove('max-w-none', 'max-w-4xl', 'max-w-5xl', 'max-w-3xl', 'mx-auto', 'lg:ml-auto', 'lg:mr-0', 'lg:mr-auto', 'lg:ml-0');
         const qAlign = p.questionAlign || 'fill';
         if (!isPC) {
           battleStage.classList.add('max-w-4xl', 'mx-auto');
           return;
         }
         if (qAlign === 'fill') {
-          battleStage.classList.add('max-w-5xl', 'mx-auto');
+          battleStage.classList.add('max-w-none');
         } else if (qAlign === 'corner') {
-          battleStage.classList.add('max-w-3xl', ...(isSideLeft ? ['lg:ml-auto', 'lg:mr-0'] : ['lg:mr-auto', 'lg:ml-0']));
+          battleStage.classList.add('max-w-4xl', ...(isSideLeft ? ['lg:ml-auto', 'lg:mr-0'] : ['lg:mr-auto', 'lg:ml-0']));
         } else {
           battleStage.classList.add('max-w-4xl', 'mx-auto');
         }
@@ -8465,9 +8773,9 @@
         if (dockBody) dockBody.classList.remove('hidden');
         const floatOnLeft = !p.battleLayoutSwap;
         if (battleStage) {
-          battleStage.classList.remove('sm:pr-44', 'lg:pr-48', 'sm:pr-[18rem]', 'lg:pr-[19.5rem]', 'xl:pr-[21.5rem]', 'lg:pr-[19rem]', 'sm:pl-44', 'lg:pl-48', 'sm:pl-[18rem]', 'lg:pl-[19.5rem]', 'xl:pl-[21.5rem]', 'lg:pl-[19rem]');
-          if (wantSideExp && isPC) {
-            battleStage.classList.add(floatOnLeft ? 'lg:pl-[19rem]' : 'lg:pr-[19rem]');
+          battleStage.classList.remove(...stageAlignClasses);
+          if ((wantSideExp || showHudBox) && isPC) {
+            battleStage.classList.add(floatOnLeft ? 'lg:pl-[316px]' : 'lg:pr-[316px]');
           }
           applyQuestionAlign(floatOnLeft);
         }
@@ -8475,11 +8783,11 @@
         // If dock is open AND user still enabled side explanation, circular dial, or side HUD on PC, float cleanly opposite the dock
         if (edgeRail) {
           if ((wantSideExp || showHudBox) && isPC) {
-            const leftOffset = !state.sidebarCollapsed ? 'lg:left-[17rem]' : 'lg:left-2.5';
+            const leftOffset = !state.sidebarCollapsed ? 'lg:left-[16.8rem]' : 'lg:left-3';
             const topSpan = wantSideExp
-              ? (p.topHudMode !== 'full' ? 'lg:top-3 bottom-3' : 'lg:top-[4.1rem] bottom-3')
+              ? (p.topHudMode !== 'full' ? 'lg:top-3 bottom-3' : 'lg:top-[3.6rem] bottom-3')
               : 'bottom-4';
-            edgeRail.className = `fixed z-30 flex flex-col gap-2 ${topSpan} ${wantSideExp ? 'w-[272px]' : 'w-[236px]'} ${floatOnLeft ? `${leftOffset} right-auto items-start` : 'right-2.5 left-auto items-end'}`;
+            edgeRail.className = `fixed z-30 flex flex-col gap-2 ${topSpan} w-[296px] ${floatOnLeft ? `${leftOffset} right-auto items-start` : 'right-3 left-auto items-end'}`;
             if (edgePlayersStrip) edgePlayersStrip.className = 'hidden';
             if (edgeActionsFooter) edgeActionsFooter.className = 'hidden';
           } else {
@@ -8495,31 +8803,31 @@
         const isFullCockpitRail = isWideTabletOrPC && (wantSideExp || showHudBox);
 
         if (battleStage) {
-          battleStage.classList.remove('sm:pr-44', 'lg:pr-48', 'sm:pr-[18rem]', 'lg:pr-[19.5rem]', 'xl:pr-[21.5rem]', 'lg:pr-[19rem]', 'sm:pl-44', 'lg:pl-48', 'sm:pl-[18rem]', 'lg:pl-[19.5rem]', 'xl:pl-[21.5rem]', 'lg:pl-[19rem]');
+          battleStage.classList.remove(...stageAlignClasses);
           if (isFullCockpitRail) {
             battleStage.classList.add(...(isLeft
-              ? ['sm:pl-[18rem]', 'lg:pl-[19.5rem]', 'xl:pl-[21.5rem]']
-              : ['sm:pr-[18rem]', 'lg:pr-[19.5rem]', 'xl:pr-[21.5rem]']));
+              ? ['md:pl-[296px]', 'lg:pl-[316px]', 'xl:pl-[340px]']
+              : ['md:pr-[296px]', 'lg:pr-[316px]', 'xl:pr-[340px]']));
           } else if (showEdgePlayerCards) {
-            battleStage.classList.add(...(isLeft ? ['sm:pl-44', 'lg:pl-48'] : ['sm:pr-44', 'lg:pr-48']));
+            battleStage.classList.add(...(isLeft ? ['sm:pl-44', 'lg:pl-[188px]'] : ['sm:pr-44', 'lg:pr-[188px]']));
           }
           applyQuestionAlign(isLeft);
         }
 
         if (edgeRail) {
-          const leftOffset = (isPC && !state.sidebarCollapsed) ? 'lg:left-[17rem]' : 'lg:left-2.5';
+          const leftOffset = (isPC && !state.sidebarCollapsed) ? 'lg:left-[16.8rem]' : 'lg:left-3';
           const sideClasses = isLeft ? `left-2.5 ${leftOffset} right-auto items-start` : 'right-2.5 left-auto items-end';
           const topBoundClass = isFullCockpitRail
-            ? ((isPC && p.topHudMode !== 'full') ? 'md:top-3 bottom-3' : 'md:top-[4.1rem] bottom-3')
-            : 'bottom-4 max-h-[calc(100vh-5rem)]';
-          const widthClass = isFullCockpitRail ? 'md:w-[272px] lg:w-[292px] xl:w-[322px]' : 'w-auto';
+            ? ((isPC && p.topHudMode !== 'full') ? 'md:top-3 bottom-3' : 'md:top-[3.6rem] bottom-3')
+            : 'bottom-4 max-h-[calc(100vh-4.5rem)]';
+          const widthClass = isFullCockpitRail ? 'md:w-[280px] lg:w-[296px] xl:w-[320px]' : 'w-auto';
           const shouldShowRail = isAutoNextActive || hasVisibleDockContent || showEdgePlayerCards || showHudBox || wantSideExp;
           const tipDir = isLeft ? 'right' : 'left';
 
           edgeRail.className = `${shouldShowRail ? '' : 'hidden '}fixed z-30 flex flex-col gap-2 ${topBoundClass} ${widthClass} ${sideClasses}`;
           if (edgePlayersStrip) {
             edgePlayersStrip.className = showEdgePlayerCards
-              ? `hidden sm:flex flex-col gap-1.5 ${isFullCockpitRail ? 'w-full' : 'w-[138px] sm:w-[162px]'} mt-auto`
+              ? `hidden sm:flex flex-col gap-1.5 ${isFullCockpitRail ? 'w-full' : 'w-[144px] sm:w-[168px]'} mt-auto`
               : 'hidden';
           }
           if (edgeActionsFooter) {
@@ -8530,8 +8838,8 @@
             edgeNextBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
           }
           if (edgeNextSec) {
-            edgeNextSec.classList.toggle('-left-1.5', !isLeft);
-            edgeNextSec.classList.toggle('-right-1.5', isLeft);
+            edgeNextSec.classList.toggle('-left-2', !isLeft);
+            edgeNextSec.classList.toggle('-right-2', isLeft);
           }
           if (edgeLayoutBtn) edgeLayoutBtn.setAttribute('data-kbd-pos', tipDir);
           if (edgeSwapSideBtn) edgeSwapSideBtn.setAttribute('data-kbd-pos', tipDir);
@@ -8546,6 +8854,8 @@
           }
         }
       }
+
+      syncDesktopMenuBtnVisibility();
     }
 
     function showView(viewId) {
@@ -8876,11 +9186,11 @@
           return;
         }
 
-        // L -> Swap PC Question/Dock Side Layout
+        // L -> Unified Swap Side Layout (Dock or Edge Rail)
         if (code === 'KeyL' || e.key?.toLowerCase() === 'l') {
           if (window.innerWidth >= 1024) {
             e.preventDefault();
-            document.getElementById('battle-layout-swap-btn')?.click();
+            performUnifiedLayoutSwap();
           }
           return;
         }
@@ -9059,9 +9369,11 @@
         SoundFX.click();
         setSidebarCollapsed(true);
       });
-      document.getElementById('desktop-expand-sidebar-btn').addEventListener('click', () => {
-        SoundFX.click();
-        setSidebarCollapsed(false);
+      document.querySelectorAll('.pc-menu-toggle-action').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          setSidebarCollapsed(false);
+        });
       });
 
       // Profile Modal Triggers
@@ -9505,28 +9817,8 @@
       document.getElementById('skip-autonext-btn').addEventListener('click', triggerSkipAutoNext);
       document.getElementById('edge-next-btn').addEventListener('click', triggerSkipAutoNext);
 
-      document.getElementById('battle-layout-swap-btn').addEventListener('click', () => {
-        state.gamePrefs.battleLayoutSwap = !state.gamePrefs.battleLayoutSwap;
-        saveGamePrefs();
-        SoundFX.click();
-        const stage = document.getElementById('battle-stage');
-        const dock = document.getElementById('battle-bottom-dock');
-        if (stage) {
-          stage.classList.remove('question-enter');
-          void stage.offsetWidth;
-          stage.classList.add('question-enter');
-        }
-        if (dock && !dock.classList.contains('hidden')) {
-          dock.classList.remove('modal-pop-in');
-          void dock.offsetWidth;
-          dock.classList.add('modal-pop-in');
-        }
-        showToast(
-          state.gamePrefs.battleLayoutSwap
-            ? 'লেআউট বদলানো হয়েছে: প্রশ্ন ডান পাশে, চ্যাট ও কার্ড বাম পাশে!'
-            : 'লেআউট বদলানো হয়েছে: প্রশ্ন বাম পাশে, চ্যাট ও কার্ড ডান পাশে!',
-          'info'
-        );
+      document.querySelectorAll('.unified-swap-btn').forEach((btn) => {
+        btn.addEventListener('click', performUnifiedLayoutSwap);
       });
 
       // Live Reaction & Quick Chat Popover + Corner Dock Collapse/Restore (Auto-Hide Saved)
@@ -9545,19 +9837,6 @@
       document.getElementById('edge-restore-btn').addEventListener('click', () => {
         SoundFX.click();
         setBattleDockCollapsed(false);
-      });
-
-      document.getElementById('edge-swap-side-btn').addEventListener('click', () => {
-        const cur = state.gamePrefs.autoNextPosition || 'bottom-right';
-        state.gamePrefs.autoNextPosition = cur === 'bottom-right' ? 'bottom-left' : 'bottom-right';
-        SoundFX.click();
-        saveGamePrefs();
-        showToast(
-          state.gamePrefs.autoNextPosition === 'bottom-left'
-            ? 'লাইভ প্লেয়ার কার্ড ও বাটন বাম পাশে সরানো হয়েছে!'
-            : 'লাইভ প্লেয়ার কার্ড ও বাটন ডান পাশে সরানো হয়েছে!',
-          'info'
-        );
       });
 
       document.getElementById('reaction-picker-btn').addEventListener('click', (e) => {
