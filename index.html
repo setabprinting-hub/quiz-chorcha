@@ -607,6 +607,108 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    /* Instant Keyboard Shortcut Hover Tooltips & Compact Keycaps */
+    .kbd-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1.25;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #CBD5E1;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+    .kbd-cap-solid {
+      background: rgba(0, 0, 0, 0.24);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+    }
+    html.light-mode .kbd-cap {
+      background: rgba(241, 245, 249, 0.95);
+      border-color: rgba(148, 163, 184, 0.55);
+      color: #334155;
+    }
+    html.light-mode .kbd-cap-solid {
+      background: rgba(15, 23, 42, 0.2);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #FFFFFF;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      [data-kbd] {
+        position: relative;
+      }
+      [data-kbd]::after {
+        content: attr(data-kbd);
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        transform: translate3d(-50%, 4px, 0) scale(0.95);
+        padding: 3px 7px;
+        border-radius: 7px;
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(167, 139, 250, 0.55);
+        color: #F8FAFC;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+        box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 60;
+        transition: opacity 0.14s ease, transform 0.14s ease;
+      }
+      [data-kbd]:hover:not(:disabled)::after,
+      [data-kbd]:focus-visible:not(:disabled)::after {
+        opacity: 1;
+        transform: translate3d(-50%, 0, 0) scale(1);
+      }
+      [data-kbd][data-kbd-pos="bottom"]::after {
+        bottom: auto;
+        top: calc(100% + 7px);
+        transform: translate3d(-50%, -4px, 0) scale(0.95);
+      }
+      [data-kbd][data-kbd-pos="bottom"]:hover:not(:disabled)::after,
+      [data-kbd][data-kbd-pos="bottom"]:focus-visible:not(:disabled)::after {
+        transform: translate3d(-50%, 0, 0) scale(1);
+      }
+      [data-kbd][data-kbd-pos="left"]::after {
+        bottom: auto;
+        top: 50%;
+        left: auto;
+        right: calc(100% + 8px);
+        transform: translate3d(4px, -50%, 0) scale(0.95);
+      }
+      [data-kbd][data-kbd-pos="left"]:hover:not(:disabled)::after,
+      [data-kbd][data-kbd-pos="left"]:focus-visible:not(:disabled)::after {
+        transform: translate3d(0, -50%, 0) scale(1);
+      }
+      [data-kbd][data-kbd-pos="right"]::after {
+        bottom: auto;
+        top: 50%;
+        right: auto;
+        left: calc(100% + 8px);
+        transform: translate3d(-4px, -50%, 0) scale(0.95);
+      }
+      [data-kbd][data-kbd-pos="right"]:hover:not(:disabled)::after,
+      [data-kbd][data-kbd-pos="right"]:focus-visible:not(:disabled)::after {
+        transform: translate3d(0, -50%, 0) scale(1);
+      }
+      html.light-mode [data-kbd]::after {
+        background: #0F172A;
+        color: #FFFFFF;
+        border-color: rgba(124, 58, 237, 0.55);
+      }
+    }
   </style>
   <script>
     try {
@@ -663,13 +765,13 @@
   </header>
 
   <!-- Sidebar Overlay for Mobile -->
-  <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/55 z-30 hidden lg:hidden"></div>
 
   <!-- Main App Shell -->
-  <div class="relative z-10 flex min-h-screen">
+  <div class="relative flex min-h-screen">
 
     <!-- PC Floating Corner Button to Restore Minimized Sidebar -->
-    <button id="desktop-expand-sidebar-btn" type="button" class="hidden fixed top-3 left-3 z-40 btn-fx items-center gap-2 px-3 py-2 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/45 shadow-xl text-xs font-bold text-white backdrop-blur-md" title="সাইড মেনু খুলুন">
+    <button id="desktop-expand-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden fixed top-3 left-3 z-40 btn-fx items-center gap-2 px-3 py-2 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/45 shadow-xl text-xs font-bold text-white backdrop-blur-md" title="সাইড মেনু খুলুন [J]">
       <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-violet-600 to-emerald-500 text-white flex items-center justify-center text-[11px] font-extrabold">৩×</span>
       <span class="inline-flex items-center gap-1.5">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
@@ -678,7 +780,7 @@
     </button>
 
     <!-- Left Sidebar -->
-    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#11141E]/95 backdrop-blur-md border-r border-[#252A3B] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#11141E] lg:backdrop-blur-md border-r border-[#252A3B] flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
       <div class="flex-1 overflow-y-auto">
         <!-- Brand Header -->
         <div class="px-5 py-5 flex items-center justify-between border-b border-[#252A3B]/70">
@@ -692,7 +794,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1">
-            <button id="desktop-collapse-sidebar-btn" type="button" class="hidden lg:inline-flex btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]" title="সাইডবার কোণায় লুকাও">
+            <button id="desktop-collapse-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden lg:inline-flex btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]" title="সাইডবার কোণায় লুকাও [J]">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
             </button>
             <button id="close-sidebar-btn" class="lg:hidden btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">
@@ -762,7 +864,7 @@
             <span id="sidebar-custom-chat-count" class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 text-[11px] font-bold">০</span>
           </button>
 
-          <button id="sidebar-commentary-btn" class="open-commentary-btn btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+          <button id="sidebar-commentary-btn" class="hidden open-commentary-btn btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-3">
               <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
@@ -866,7 +968,7 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button id="banner-commentary-btn" class="open-commentary-btn btn-fx px-3 py-2.5 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
+            <button id="banner-commentary-btn" class="hidden open-commentary-btn btn-fx px-3 py-2.5 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
               <span>কমেন্টারি</span>
             </button>
@@ -1446,20 +1548,24 @@
                 ১/৫
               </div>
 
-              <button id="battle-layout-swap-btn" type="button" class="hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="প্রশ্ন ও চ্যাট প্যানেলের পাশ অদলবদল করো (বাম ↔ ডান)">
+              <button id="battle-layout-swap-btn" type="button" data-kbd="L" data-kbd-pos="bottom" class="hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="প্রশ্ন ও চ্যাট প্যানেলের পাশ অদলবদল করো (বাম ↔ ডান) [L]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
               </button>
 
-              <button id="palette-open-battle-btn" class="open-palette-btn btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার প্যালেট">
+              <button id="palette-open-battle-btn" data-kbd="K" data-kbd-pos="bottom" class="open-palette-btn btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার প্যালেট [K]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
               </button>
 
-              <button id="game-toggles-battle-btn" class="open-game-toggles-btn btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল (কমেন্টারি/রিঅ্যাকশন/শেক ON-OFF)">
+              <button id="game-toggles-battle-btn" data-kbd="G" data-kbd-pos="bottom" class="open-game-toggles-btn btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল ও সেকশন হাইড [G]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
               </button>
 
-              <button id="sound-toggle-btn" class="btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
+              <button id="sound-toggle-btn" data-kbd="S" data-kbd-pos="bottom" class="btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ [S]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+              </button>
+
+              <button id="battle-shortcuts-btn" type="button" data-kbd="?" data-kbd-pos="bottom" class="hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white items-center justify-center" title="সব কীবোর্ড শর্টকাট দেখুন [?]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></svg>
               </button>
             </div>
 
@@ -1476,7 +1582,7 @@
           <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
             <span id="battle-topic-badge" class="text-xs font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/25 px-2.5 py-0.5 rounded-full truncate">কুইজ</span>
             <div class="flex items-center gap-2 flex-wrap">
-              <button id="battle-commentary-toggle-btn" type="button" class="toggle-commentary-pref-btn btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold transition" title="পরীক্ষার সময় লাইভ কমেন্টারি চালু বা বন্ধ করো">
+              <button id="battle-commentary-toggle-btn" type="button" class="hidden toggle-commentary-pref-btn btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold transition" title="পরীক্ষার সময় লাইভ কমেন্টারি চালু বা বন্ধ করো">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
                 <span>কমেন্টারি: চালু</span>
               </button>
@@ -1506,10 +1612,11 @@
 
           <!-- Expandable Overall "ব্যাখ্যা" Accordion (shown once revealed for you or all) -->
           <div id="battle-explanation-wrap" class="hidden mt-4 rounded-xl bg-[#102922] border border-emerald-500/40 overflow-hidden">
-            <button id="toggle-explanation-btn" class="btn-fx w-full px-4 py-3 flex items-center justify-between text-left">
+            <button id="toggle-explanation-btn" data-kbd="A" class="btn-fx w-full px-4 py-3 flex items-center justify-between text-left" title="সামগ্রিক ব্যাখ্যা খুলুন/বন্ধ করুন [A]">
               <div class="flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✦</span>
                 <span class="text-sm font-bold text-emerald-300">সামগ্রিক ব্যাখ্যা</span>
+                <kbd class="kbd-cap hidden lg:inline-flex">A</kbd>
               </div>
               <svg id="explanation-chevron" class="w-4 h-4 text-emerald-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
             </button>
@@ -1524,13 +1631,14 @@
             <div class="flex items-center justify-between gap-2 pb-1 border-b border-[#252A3B]/60">
               <span class="text-[10px] font-bold text-slate-400 tracking-wide">লাইভ চ্যাট ও স্কোর</span>
               <div class="flex items-center gap-1.5">
-                <button id="battle-dock-sections-btn" type="button" class="open-game-toggles-btn btn-fx inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-teal-300 hover:text-white" title="ইমোজি / নাম / টাইমার / চ্যাট আলাদাভাবে লুকাও">
+                <button id="battle-dock-sections-btn" type="button" data-kbd="G" class="open-game-toggles-btn btn-fx inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-teal-300 hover:text-white" title="ইমোজি / নাম / টাইমার / চ্যাট আলাদাভাবে লুকাও [G]">
                   <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
                   <span>সেকশন</span>
                 </button>
-                <button id="battle-dock-collapse-btn" type="button" class="btn-fx inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-slate-300 hover:text-white" title="চ্যাট ও স্কোর প্যানেল লুকাও">
+                <button id="battle-dock-collapse-btn" type="button" data-kbd="H" class="btn-fx inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-slate-300 hover:text-white" title="চ্যাট ও স্কোর প্যানেল লুকাও [H]">
                   <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
                   <span>লুকাও</span>
+                  <kbd class="kbd-cap hidden lg:inline-flex">H</kbd>
                 </button>
               </div>
             </div>
@@ -1543,13 +1651,14 @@
                   <span id="auto-next-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow whitespace-nowrap px-2">পরবর্তী প্রশ্নে যাওয়া হচ্ছে...</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button id="pause-autonext-btn" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 whitespace-nowrap inline-flex items-center gap-1">
+                  <button id="pause-autonext-btn" data-kbd="Space" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="অটো-নেক্সট থামাও / চালু করো [Space]">
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
                     <span>থামাও</span>
                   </button>
-                  <button id="skip-autonext-btn" class="hidden btn-fx btn-sheen px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white shrink-0 whitespace-nowrap inline-flex items-center gap-1">
+                  <button id="skip-autonext-btn" data-kbd="→ / D" class="hidden btn-fx px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="পরবর্তী প্রশ্নে যাও [→ বা D]">
                     <span>পরবর্তী</span>
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    <kbd class="kbd-cap kbd-cap-solid hidden lg:inline-flex">D</kbd>
                   </button>
                 </div>
               </div>
@@ -1568,27 +1677,41 @@
                 <div id="bottom-player-cards" class="flex-1 lg:flex-none grid grid-cols-3 lg:grid-cols-1 gap-2 lg:order-1"></div>
 
                 <div id="battle-chat-btn-wrap" class="relative flex items-center lg:order-3 lg:w-full">
-                  <button id="reaction-picker-btn" class="btn-fx h-full lg:h-auto lg:w-full px-3 sm:px-3.5 lg:py-2.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white shadow-lg shadow-fuchsia-600/25 flex items-center justify-center gap-2" title="কাস্টমাইজড কুইক চ্যাট ও মেসেজ">
+                  <button id="reaction-picker-btn" data-kbd="F" class="btn-fx h-full lg:h-auto lg:w-full px-3 sm:px-3.5 lg:py-2.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white shadow-lg shadow-fuchsia-600/25 flex items-center justify-center gap-2" title="কুইক চ্যাট ও ইমোজি পপআপ খুলুন [F]">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                     <span class="hidden lg:inline text-xs font-bold">কুইক চ্যাট ও মেসেজ লিখুন</span>
+                    <kbd class="kbd-cap kbd-cap-solid hidden lg:inline-flex">F</kbd>
                   </button>
 
-                  <!-- Customized Pre-written Messages + Live Input Popover -->
+                  <!-- Customized Pre-written Messages + Quick Emojis + Live Input Popover -->
                   <div id="reaction-popover" class="hidden modal-pop-in absolute bottom-full right-0 lg:left-0 lg:right-0 mb-2 w-72 sm:w-80 lg:w-full p-3 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl z-30 space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-bold text-fuchsia-300 inline-flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                        <span>কুইক চ্যাট (স্থায়ীভাবে সেভ)</span>
+                        <span>কুইক ইমোজি ও চ্যাট</span>
                       </span>
                       <div class="flex items-center gap-2">
-                        <button id="open-commentary-from-popover" type="button" class="open-commentary-btn text-[11px] font-bold text-pink-300 hover:text-white underline inline-flex items-center gap-1">
+                        <button id="open-commentary-from-popover" type="button" class="hidden open-commentary-btn text-[11px] font-bold text-pink-300 hover:text-white underline inline-flex items-center gap-1">
                           <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
                           <span>কমেন্টারি</span>
                         </button>
-                        <button id="open-custom-chat-from-popover" type="button" class="text-[11px] font-bold text-violet-300 hover:text-white underline">+ চ্যাট</button>
+                        <button id="open-custom-chat-from-popover" type="button" class="text-[11px] font-bold text-violet-300 hover:text-white underline">+ সাজাও</button>
                       </div>
                     </div>
-                    <div id="battle-preset-chats-list" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-[10px] text-slate-400">
+                        <span class="font-bold text-violet-300">ইমোজি</span>
+                        <span class="hidden lg:inline">Q W E R T</span>
+                      </div>
+                      <div id="battle-popover-emojis-list" class="flex flex-wrap gap-1.5 pb-2 border-b border-[#252A3B]"></div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-[10px] text-slate-400">
+                        <span class="font-bold text-fuchsia-300">লিখিত চ্যাট</span>
+                        <span class="hidden lg:inline">Z X C V B N M</span>
+                      </div>
+                      <div id="battle-preset-chats-list" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
+                    </div>
                     <div class="space-y-1.5 pt-1 border-t border-[#252A3B]">
                       <div class="flex items-center gap-1.5">
                         <input id="battle-live-chat-input" type="text" maxlength="50" placeholder="তাৎক্ষণিক মেসেজ লেখো..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-fuchsia-500 outline-none text-xs text-white" />
@@ -1610,7 +1733,7 @@
         <!-- Wall-Hugged Minimal Vertical Action Rail (Shown ONLY when dock is hidden; stationary on scroll) -->
         <div id="battle-edge-rail" class="hidden fixed bottom-4 right-2.5 z-30 flex flex-col items-center gap-2 modal-pop-in">
           <!-- Bold Larger Next Button with Smooth 60fps Circular Progress Ring (Host, Revealed Phase) -->
-          <button id="edge-next-btn" type="button" class="hidden relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-[0_8px_26px_-4px_rgba(16,185,129,0.6)] flex items-center justify-center btn-fx" title="পরবর্তী প্রশ্নে যাও">
+          <button id="edge-next-btn" type="button" data-kbd="→ / D" data-kbd-pos="left" class="hidden relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white shadow-[0_8px_26px_-4px_rgba(16,185,129,0.6)] flex items-center justify-center btn-fx" title="পরবর্তী প্রশ্নে যাও [→ বা D]">
             <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 48 48">
               <circle cx="24" cy="24" r="21" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.4" />
               <circle id="edge-next-ring" cx="24" cy="24" r="21" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="131.95" stroke-dashoffset="131.95" />
@@ -1625,12 +1748,12 @@
           </div>
 
           <!-- Minimal Pause / Resume Icon Button (Host, Revealed Phase) -->
-          <button id="edge-pause-btn" type="button" class="hidden w-10 h-10 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="অটো-নেক্সট থামাও / চালু করো">
+          <button id="edge-pause-btn" type="button" data-kbd="Space" data-kbd-pos="left" class="hidden w-10 h-10 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg backdrop-blur-md btn-fx" title="অটো-নেক্সট থামাও / চালু করো [Space]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
           </button>
 
           <!-- Minimal Restore Chat & Panel Icon Button -->
-          <button id="edge-restore-btn" type="button" class="w-10 h-10 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/50 text-fuchsia-400 flex items-center justify-center shadow-[0_8px_22px_-6px_rgba(139,92,246,0.45)] backdrop-blur-md btn-fx" title="চ্যাট, ইমোজি ও স্কোর প্যানেল খোলো">
+          <button id="edge-restore-btn" type="button" data-kbd="H" data-kbd-pos="left" class="w-10 h-10 rounded-xl bg-[#151823]/95 hover:bg-[#1C2030] border border-violet-500/50 text-fuchsia-400 flex items-center justify-center shadow-[0_8px_22px_-6px_rgba(139,92,246,0.45)] backdrop-blur-md btn-fx" title="চ্যাট, ইমোজি ও স্কোর প্যানেল খোলো [H]">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </button>
         </div>
@@ -2231,6 +2354,30 @@
             <button type="button" data-pref-key="battleLayoutSwap" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
           </div>
 
+          <div class="flex items-center justify-between gap-3 py-1.5 border-t border-[#252A3B]/70">
+            <div>
+              <div class="text-xs font-bold text-white">প্যানেল অটো-হাইড রাখো (<kbd class="kbd-cap">H</kbd>)</div>
+              <div class="text-[10px] text-slate-400">চালু রাখলে প্রতি প্রশ্ন ও ম্যাচে চ্যাট/স্কোর প্যানেল অটো-হাইড হয়ে থাকবে</div>
+            </div>
+            <button type="button" data-pref-key="autoHidePanel" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
+          </div>
+
+          <div class="lg:hidden flex items-center justify-between gap-3 py-1.5 border-t border-[#252A3B]/70">
+            <div>
+              <div class="text-xs font-bold text-white">মোবাইলে ইনলাইন ইমোজি ও চ্যাট বার</div>
+              <div class="text-[10px] text-slate-400">ডিফল্ট বন্ধ: মোবাইলে শুধু পপ-আপ বাটন থেকে চ্যাট ও ইমোজি উপরে খুলবে</div>
+            </div>
+            <button type="button" data-pref-key="showMobileInlineChat" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
+          </div>
+
+          <div class="lg:hidden flex items-center justify-between gap-3 py-1.5 border-t border-[#252A3B]/70">
+            <div>
+              <div class="text-xs font-bold text-white">মোবাইলে অপেক্ষমাণ নোটিশ ব্যানার</div>
+              <div class="text-[10px] text-slate-400">ডিফল্ট বন্ধ: উত্তর দেওয়ার পর মোবাইলে অতিরিক্ত নোটিশ প্রশ্ন ঢাকবে না</div>
+            </div>
+            <button type="button" data-pref-key="showMobileNotices" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
+          </div>
+
           <!-- Edge Rail Corner Position When Dock Hidden -->
           <div class="pt-2 border-t border-[#252A3B]/70 space-y-1.5">
             <div class="text-xs font-bold text-white">প্যানেল লুকানো অবস্থায় আইকন বারের কোণা</div>
@@ -2240,8 +2387,8 @@
             </div>
           </div>
         </div>
-        <!-- Toggle 1: Live Commentary -->
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+        <!-- Toggle 1: Live Commentary (Disabled) -->
+        <div class="hidden items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
           <div>
             <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 text-pink-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
@@ -2300,9 +2447,9 @@
           <button type="button" data-pref-key="historyAutoSave" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
         </div>
 
-        <!-- Quick Danger/Cleanup Actions inside Game Controls -->
-        <div class="pt-2 border-t border-[#252A3B] grid grid-cols-3 gap-2">
-          <button type="button" id="toggles-open-commentary-btn" class="btn-fx py-2.5 px-2 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-[11px] font-bold inline-flex items-center justify-center gap-1">
+        <!-- Quick Cleanup Actions inside Game Controls -->
+        <div class="pt-2 border-t border-[#252A3B] grid grid-cols-2 gap-2">
+          <button type="button" id="toggles-open-commentary-btn" class="hidden btn-fx py-2.5 px-2 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-[11px] font-bold inline-flex items-center justify-center gap-1">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
             <span>কমেন্টারি</span>
           </button>
@@ -2314,6 +2461,108 @@
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
             <span>হিস্ট্রি মুছো</span>
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 8: KEYBOARD SHORTCUTS CHEAT SHEET (?)               -->
+  <!-- ========================================================= -->
+  <div id="shortcuts-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop-in w-full max-w-lg max-h-[90vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-violet-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></svg>
+            <span>কীবোর্ড শর্টকাট গাইড</span>
+          </h3>
+          <p class="text-xs text-slate-400">যেকোনো বাটনের ওপর কার্সর (Hover) রাখলেও শর্টকাট দেখা যাবে</p>
+        </div>
+        <button id="close-shortcuts-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
+      </div>
+
+      <div class="p-5 space-y-3 overflow-y-auto text-xs">
+        <div class="rounded-xl bg-[#0D0F17]/80 border border-[#252A3B] p-3 space-y-2">
+          <div class="text-[11px] font-bold text-emerald-400">ব্যাটেল ও উত্তর নিয়ন্ত্রণ</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">অপশন ক / খ / গ / ঘ</span>
+              <kbd class="kbd-cap">1 2 3 4</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">পরবর্তী প্রশ্ন (হোস্ট)</span>
+              <kbd class="kbd-cap">→ / D</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">অটো-নেক্সট থামাও / চালু</span>
+              <kbd class="kbd-cap">Space</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">সামগ্রিক ব্যাখ্যা খুলুন/বন্ধ</span>
+              <kbd class="kbd-cap">A</kbd>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#0D0F17]/80 border border-[#252A3B] p-3 space-y-2">
+          <div class="text-[11px] font-bold text-fuchsia-300">ইমোজি ও চ্যাট শর্টকাট</div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">প্রথম ৫টি ইমোজি (ক্রম অনুযায়ী)</span>
+              <kbd class="kbd-cap">Q W E R T</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">পরবর্তী ইমোজি (৬–১০ নম্বর)</span>
+              <kbd class="kbd-cap">Y U I O P</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">কুইক চ্যাট (১–৭ নম্বর মেসেজ)</span>
+              <kbd class="kbd-cap">Z X C V B N M</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">পপ-আপ চ্যাট ও টাইপ বক্স</span>
+              <kbd class="kbd-cap">F</kbd>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#0D0F17]/80 border border-[#252A3B] p-3 space-y-2">
+          <div class="text-[11px] font-bold text-violet-300">প্যানেল, থিম ও অন্যান্য</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">প্যানেল হাইড / অটো-সেভ</span>
+              <kbd class="kbd-cap">H</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">সাউন্ড চালু / বন্ধ</span>
+              <kbd class="kbd-cap">S</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">প্রশ্ন ↔ চ্যাট পাশ বদল (PC)</span>
+              <kbd class="kbd-cap">L</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">গেম কন্ট্রোল (ON/OFF)</span>
+              <kbd class="kbd-cap">G</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">কালার ও থিম প্যালেট</span>
+              <kbd class="kbd-cap">K</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">সাইডবার লুকাও / দেখাও</span>
+              <kbd class="kbd-cap">J</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">শর্টকাট গাইড</span>
+              <kbd class="kbd-cap">?</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">মডাল / পপআপ বন্ধ</span>
+              <kbd class="kbd-cap">Esc</kbd>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2383,7 +2632,7 @@
     };
 
     const DEFAULT_GAME_PREFS = {
-      commentaryEnabled: true,
+      commentaryEnabled: false,
       reactionsEnabled: true,
       wrongShakeEnabled: true,
       soundEnabled: true,
@@ -2393,6 +2642,9 @@
       showBattleEmojis: true,
       showBattleChats: true,
       battleLayoutSwap: false,
+      autoHidePanel: false,
+      showMobileInlineChat: false,
+      showMobileNotices: false,
       autoNextPosition: 'bottom-right'
     };
 
@@ -2542,6 +2794,15 @@
     }
 
     function showToast(msg, type = 'info') {
+      if (
+        typeof state !== 'undefined' &&
+        state.currentViewId === 'battle' &&
+        window.innerWidth < 1024 &&
+        !state.gamePrefs?.showMobileNotices &&
+        type !== 'error'
+      ) {
+        return;
+      }
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
       const colors = {
@@ -2790,7 +3051,11 @@
             });
           }
         }
+        if (localStorage.getItem('qc3x_battle_dock_collapsed') === '1') {
+          prefs.autoHidePanel = true;
+        }
       } catch (e) {}
+      prefs.commentaryEnabled = false;
       return prefs;
     }
 
@@ -2849,7 +3114,16 @@
       sidebarCollapsed: (() => {
         try { return localStorage.getItem('qc3x_sidebar_collapsed') === '1'; } catch (e) { return false; }
       })(),
-      battleDockCollapsed: false,
+      battleDockCollapsed: (() => {
+        try {
+          const raw = localStorage.getItem('qc3x_game_prefs');
+          const p = raw ? JSON.parse(raw) : {};
+          if (typeof p?.autoHidePanel === 'boolean') return p.autoHidePanel;
+          return localStorage.getItem('qc3x_battle_dock_collapsed') === '1';
+        } catch (e) {
+          return false;
+        }
+      })(),
       triggeredCommentaryKeys: new Set(),
       pendingSubmissions: new Set(),
       revealingKey: '',
@@ -3384,6 +3658,9 @@
       }
     }
 
+    const EMOJI_SHORTCUT_KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'];
+    const CHAT_SHORTCUT_KEYS = ['Z', 'X', 'C', 'V', 'B', 'N', 'M'];
+
     function renderCustomChatsUI(refreshInlineBar = true) {
       document.getElementById('sidebar-custom-chat-count').textContent = toBnNum(state.customChats.length);
 
@@ -3399,11 +3676,12 @@
       const popoverList = document.getElementById('battle-preset-chats-list');
       if (popoverList) {
         const orderedChats = Array.from(new Set([...state.recentUsedChats, ...state.customChats])).filter(Boolean);
-        popoverList.innerHTML = orderedChats.map((msg) => {
+        popoverList.innerHTML = orderedChats.map((msg, idx) => {
           const isRecent = state.recentUsedChats.includes(msg);
+          const kbd = CHAT_SHORTCUT_KEYS[idx] || '';
           return `
-            <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn recent-comment-pill btn-fx px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-fuchsia-500/25 border ${isRecent ? 'border-fuchsia-500/45' : 'border-[#252A3B]'} text-xs font-bold text-white">
-              ${isRecent ? '<span class="text-fuchsia-300 mr-0.5">★</span>' : ''}${escapeHtml(msg)}
+            <button type="button" data-react="${escapeHtml(msg)}" ${kbd ? `data-kbd="${kbd}"` : ''} class="react-send-btn recent-comment-pill btn-fx inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-fuchsia-500/25 border ${isRecent ? 'border-fuchsia-500/45' : 'border-[#252A3B]'} text-xs font-bold text-white" title="${escapeHtml(msg)} পাঠাও${kbd ? ` [${kbd}]` : ''}">
+              ${isRecent ? '<span class="text-fuchsia-300">★</span>' : ''}<span>${escapeHtml(msg)}</span>${kbd ? `<kbd class="kbd-cap hidden lg:inline-flex">${kbd}</kbd>` : ''}
             </button>`;
         }).join('');
       }
@@ -3462,15 +3740,26 @@
     }
 
     function renderCustomEmojisUI() {
+      const renderEmojiButtons = (emojis, compact = false) => emojis.map((em, idx) => {
+        const kbd = EMOJI_SHORTCUT_KEYS[idx] || '';
+        const padClass = compact ? 'px-2 py-1 text-base' : 'px-2 py-1 text-lg';
+        return `
+          <button type="button" data-react="${escapeHtml(em)}" ${kbd ? `data-kbd="${kbd}"` : ''} class="react-send-btn recent-comment-pill btn-fx inline-flex items-center gap-1 ${padClass} rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] hover:border-violet-400 leading-none shrink-0" title="${escapeHtml(em)} পাঠাও${kbd ? ` [কী: ${kbd}]` : ''}">
+            <span>${escapeHtml(em)}</span>${kbd ? `<kbd class="kbd-cap hidden lg:inline-flex">${kbd}</kbd>` : ''}
+          </button>`;
+      }).join('');
+
       const emojiBar = document.getElementById('battle-emoji-bar');
       if (emojiBar) {
         emojiBar.innerHTML =
           `<span class="text-[10px] font-bold text-slate-400 shrink-0 mr-0.5">ইমোজি:</span>` +
-          state.customEmojis.map((em) => `
-            <button type="button" data-react="${escapeHtml(em)}" class="react-send-btn recent-comment-pill btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] hover:border-violet-400 text-lg leading-none shrink-0" title="${escapeHtml(em)} পাঠাও">
-              ${escapeHtml(em)}
-            </button>`).join('') +
+          renderEmojiButtons(state.customEmojis, false) +
           `<button type="button" id="open-emoji-customizer-btn" class="btn-fx p-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-violet-300 shrink-0 inline-flex items-center justify-center" title="ইমোজি সাজাও">${uiSvg('pencil', 'w-3.5 h-3.5')}</button>`;
+      }
+
+      const popoverEmojis = document.getElementById('battle-popover-emojis-list');
+      if (popoverEmojis) {
+        popoverEmojis.innerHTML = renderEmojiButtons(state.customEmojis.slice(0, 10), true);
       }
 
       const inlineChatsBar = document.getElementById('battle-inline-chats-bar');
@@ -3478,11 +3767,12 @@
         const quickMessages = getFrequentCommentPills(10);
         inlineChatsBar.innerHTML =
           `<span class="text-[10px] font-bold text-fuchsia-300 shrink-0">মেসেজ:</span>` +
-          quickMessages.map((msg) => {
+          quickMessages.map((msg, idx) => {
             const isRecent = state.recentUsedChats.includes(msg);
+            const kbd = CHAT_SHORTCUT_KEYS[idx] || '';
             return `
-              <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn recent-comment-pill btn-fx px-2.5 py-1 rounded-full bg-[#151823] hover:bg-fuchsia-500/25 border ${isRecent ? 'border-fuchsia-500/50' : 'border-[#252A3B]'} hover:border-fuchsia-400 text-[11px] font-bold text-slate-200 whitespace-nowrap shrink-0" title="১-ক্লিকে পাঠাও (তোমার প্রোফাইল ইমোজিসহ ভাসবে)">
-                ${escapeHtml(msg)}
+              <button type="button" data-react="${escapeHtml(msg)}" ${kbd ? `data-kbd="${kbd}"` : ''} class="react-send-btn recent-comment-pill btn-fx inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#151823] hover:bg-fuchsia-500/25 border ${isRecent ? 'border-fuchsia-500/50' : 'border-[#252A3B]'} hover:border-fuchsia-400 text-[11px] font-bold text-slate-200 whitespace-nowrap shrink-0" title="১-ক্লিকে পাঠাও${kbd ? ` [কী: ${kbd}]` : ''}">
+                <span>${escapeHtml(msg)}</span>${kbd ? `<kbd class="kbd-cap hidden lg:inline-flex">${kbd}</kbd>` : ''}
               </button>`;
           }).join('') +
           `<button type="button" id="inline-add-chat-btn" class="btn-fx px-2 py-1 rounded-full bg-fuchsia-500/15 hover:bg-fuchsia-500/30 border border-fuchsia-500/35 text-[10px] font-bold text-fuchsia-300 shrink-0 whitespace-nowrap" title="আগে থেকে মেসেজ যোগ বা এডিট করো">+ সাজাও</button>`;
@@ -3573,16 +3863,13 @@
     // 5B. GAME PREFERENCES (ON/OFF TOGGLES) & CUSTOMIZABLE COMMENTARY
     // =========================================================================
     function saveGamePrefs() {
+      state.gamePrefs.commentaryEnabled = false;
       try {
         localStorage.setItem('qc3x_game_prefs', JSON.stringify(state.gamePrefs));
-        if (state.activeProfile?.id) {
-          localStorage.setItem(`qc3x_comm_pref_${state.activeProfile.id}`, state.gamePrefs.commentaryEnabled ? '1' : '0');
-        }
+        localStorage.setItem('qc3x_battle_dock_collapsed', state.gamePrefs.autoHidePanel ? '1' : '0');
       } catch (e) {}
       SoundFX.muted = !state.gamePrefs.soundEnabled;
-      if (!state.gamePrefs.commentaryEnabled) {
-        document.querySelectorAll('#reaction-layer .sticker-comment-card').forEach((el) => el.remove());
-      }
+      document.querySelectorAll('#reaction-layer .sticker-comment-card').forEach((el) => el.remove());
       renderGamePrefsUI();
     }
 
@@ -3660,7 +3947,16 @@
 
       const quickCommsWrap = document.getElementById('battle-quick-comms-wrap');
       const showQuickComms = Boolean(p.reactionsEnabled && (p.showBattleEmojis || p.showBattleChats));
-      if (quickCommsWrap) quickCommsWrap.classList.toggle('hidden', !showQuickComms);
+      if (quickCommsWrap) {
+        if (!showQuickComms) {
+          quickCommsWrap.className = 'hidden space-y-1.5 lg:order-2';
+        } else if (p.showMobileInlineChat) {
+          quickCommsWrap.className = 'space-y-1.5 lg:order-2';
+        } else {
+          // On mobile (< lg), keep inline written chat/emoji bar hidden by default while popup chat stays accessible
+          quickCommsWrap.className = 'hidden lg:block space-y-1.5 lg:order-2';
+        }
+      }
 
       const workspace = document.getElementById('battle-workspace');
       if (workspace) {
@@ -3839,15 +4135,8 @@
         saveCustomCommentaryToStorage(false);
       }
 
-      if (profile?.id) {
-        try {
-          const perComm = localStorage.getItem(`qc3x_comm_pref_${profile.id}`);
-          if (perComm === '0' || perComm === '1') {
-            state.gamePrefs.commentaryEnabled = perComm === '1';
-            renderGamePrefsUI();
-          }
-        } catch (e) {}
-      }
+      state.gamePrefs.commentaryEnabled = false;
+      renderGamePrefsUI();
       renderProfilesUI();
     }
 
@@ -5155,7 +5444,14 @@
       document.getElementById('battle-answered-progress').textContent = `${toBnNum(Object.keys(qAnswers).length)}/${toBnNum(players.length)} উত্তর দিয়েছে`;
 
       const indivBanner = document.getElementById('individual-waiting-banner');
-      indivBanner.classList.toggle('hidden', !(myAnswer && !isCollectiveRevealed));
+      const showWaitingNow = Boolean(myAnswer && !isCollectiveRevealed);
+      if (!showWaitingNow) {
+        indivBanner.className = 'hidden mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 items-center justify-between gap-2';
+      } else if (state.gamePrefs.showMobileNotices) {
+        indivBanner.className = 'mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 flex items-center justify-between gap-2';
+      } else {
+        indivBanner.className = 'hidden lg:flex mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 items-center justify-between gap-2';
+      }
 
       // Smooth Next-Question Entrance Transition
       const isNewQuestionTransition = state.lastQuestionAnimKey !== qAnimKey;
@@ -5295,6 +5591,7 @@
             <button
               data-opt-idx="${optIdx}"
               style="--opt-i: ${optIdx};"
+              title="অপশন ${OPTION_LABELS[optIdx]} নির্বাচন করো [${optIdx + 1}]"
               ${isRevealedForMe ? 'disabled' : ''}
               class="battle-option-btn btn-fx ${staggerClass} ${popClass} relative w-full text-left px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl border-2 overflow-hidden flex flex-col justify-center ${cardClass}"
             >
@@ -5310,6 +5607,7 @@
                   </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
+                  <kbd class="kbd-cap hidden lg:inline-flex">${optIdx + 1}</kbd>
                   ${voterBadges}
                 </div>
               </div>
@@ -5751,7 +6049,8 @@
     }
 
     function checkAndSpawnAnswerCommentary(room, players, qAnswers, qIdx) {
-      if (!room || room.status !== 'playing') return;
+      // Cheerleader commentary option disabled
+      return;
 
       players.forEach((p, idx) => {
         const ans = qAnswers[p.id];
@@ -7087,12 +7386,22 @@
           const leftOffset = (window.innerWidth >= 1024 && !state.sidebarCollapsed) ? 'lg:left-[17rem]' : 'lg:left-2.5';
           const sideClasses = isLeft ? `left-2.5 ${leftOffset} right-auto` : 'right-2.5 left-auto';
           const shouldShowRail = isAutoNextActive || hasVisibleDockContent;
+          const tipDir = isLeft ? 'right' : 'left';
 
           edgeRail.className = `${shouldShowRail ? '' : 'hidden '}fixed bottom-4 z-30 flex flex-col items-center gap-2 modal-pop-in ${sideClasses}`;
-          if (edgeNextBtn) edgeNextBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
-          if (edgePauseBtn) edgePauseBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
+          if (edgeNextBtn) {
+            edgeNextBtn.setAttribute('data-kbd-pos', tipDir);
+            edgeNextBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
+          }
+          if (edgePauseBtn) {
+            edgePauseBtn.setAttribute('data-kbd-pos', tipDir);
+            edgePauseBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
+          }
           if (edgeGuestCountdown) edgeGuestCountdown.classList.toggle('hidden', !(isAutoNextActive && !isHost));
-          if (edgeRestoreBtn) edgeRestoreBtn.classList.toggle('hidden', !hasVisibleDockContent);
+          if (edgeRestoreBtn) {
+            edgeRestoreBtn.setAttribute('data-kbd-pos', tipDir);
+            edgeRestoreBtn.classList.toggle('hidden', !hasVisibleDockContent);
+          }
         }
       }
     }
@@ -7122,6 +7431,10 @@
           ? 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]'
           : 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
       });
+      if (viewId === 'battle') {
+        state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
+        syncBattleDockVisibility(false);
+      }
       closeMobileSidebar();
     }
 
@@ -7215,8 +7528,9 @@
         if (fxBtn) spawnButtonRipple(e, fxBtn);
       });
 
-      // Smooth Modal Backdrop Click & Escape Key Close
-      ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal'].forEach((mid) => {
+      // Smooth Modal Backdrop Click & Full Keyboard Shortcuts System
+      const ALL_MODAL_IDS = ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal'];
+      ALL_MODAL_IDS.forEach((mid) => {
         const modalEl = document.getElementById(mid);
         if (modalEl) {
           modalEl.addEventListener('click', (e) => {
@@ -7228,9 +7542,23 @@
           });
         }
       });
+
+      const openShortcutsModal = () => {
+        closeMobileSidebar();
+        document.getElementById('reaction-popover').classList.add('hidden');
+        document.getElementById('shortcuts-modal').classList.remove('hidden');
+      };
+      document.getElementById('battle-shortcuts-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        openShortcutsModal();
+      });
+      document.getElementById('close-shortcuts-modal')?.addEventListener('click', () => {
+        document.getElementById('shortcuts-modal').classList.add('hidden');
+      });
+
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal'].forEach((mid) => {
+          ALL_MODAL_IDS.forEach((mid) => {
             const modalEl = document.getElementById(mid);
             if (modalEl && !modalEl.classList.contains('hidden')) {
               modalEl.classList.add('hidden');
@@ -7238,23 +7566,190 @@
           });
           hideFloatingOmrTooltip();
           document.getElementById('reaction-popover').classList.add('hidden');
+          closeMobileSidebar();
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
           confirmActionCallback = null;
           return;
         }
 
-        // Fast Keyboard Shortcuts (1-4) for Options During Active Live Battle
-        if (state.currentViewId === 'battle' && state.roomData?.phase === 'answering') {
-          const tag = (e.target?.tagName || '').toLowerCase();
-          const anyModalOpen = ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal']
-            .some((id) => !document.getElementById(id)?.classList.contains('hidden'));
-          if (!anyModalOpen && tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
-            const keyIdx = ['1', '2', '3', '4'].indexOf(e.key);
-            if (keyIdx !== -1) {
-              const targetBtn = document.querySelector(`.battle-option-btn[data-opt-idx="${keyIdx}"]`);
-              if (targetBtn && !targetBtn.disabled) {
-                targetBtn.click();
-              }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const targetEl = e.target;
+        const tag = (targetEl?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || targetEl?.isContentEditable) {
+          return;
+        }
+
+        const openModals = ALL_MODAL_IDS.filter((id) => !document.getElementById(id)?.classList.contains('hidden'));
+        const anyModalOpen = openModals.length > 0;
+        const code = e.code || '';
+
+        // Global Shortcuts (? Shortcuts, G Game Toggles, K Palette, S Sound, J Sidebar)
+        if (e.key === '?' || (code === 'Slash' && e.shiftKey)) {
+          if (!anyModalOpen || (openModals.length === 1 && openModals[0] === 'shortcuts-modal')) {
+            e.preventDefault();
+            SoundFX.click();
+            const sm = document.getElementById('shortcuts-modal');
+            if (sm.classList.contains('hidden')) openShortcutsModal();
+            else sm.classList.add('hidden');
+          }
+          return;
+        }
+
+        if (code === 'KeyG' || e.key?.toLowerCase() === 'g') {
+          if (!anyModalOpen || (openModals.length === 1 && openModals[0] === 'game-toggles-modal')) {
+            e.preventDefault();
+            SoundFX.click();
+            const gm = document.getElementById('game-toggles-modal');
+            if (gm.classList.contains('hidden')) openGameTogglesModal();
+            else gm.classList.add('hidden');
+          }
+          return;
+        }
+
+        if (code === 'KeyK' || e.key?.toLowerCase() === 'k') {
+          if (!anyModalOpen || (openModals.length === 1 && openModals[0] === 'palette-modal')) {
+            e.preventDefault();
+            SoundFX.click();
+            const pm = document.getElementById('palette-modal');
+            if (pm.classList.contains('hidden')) openPaletteModal();
+            else pm.classList.add('hidden');
+          }
+          return;
+        }
+
+        if (anyModalOpen) return;
+
+        if (code === 'KeyS' || e.key?.toLowerCase() === 's') {
+          e.preventDefault();
+          document.getElementById('sound-toggle-btn')?.click();
+          return;
+        }
+
+        if (code === 'KeyJ' || e.key?.toLowerCase() === 'j') {
+          e.preventDefault();
+          SoundFX.click();
+          if (window.innerWidth >= 1024) {
+            setSidebarCollapsed(!state.sidebarCollapsed);
+          } else {
+            const sb = document.getElementById('sidebar');
+            if (sb.classList.contains('-translate-x-full')) openMobileSidebar();
+            else closeMobileSidebar();
+          }
+          return;
+        }
+
+        // Active Live Battle Shortcuts
+        if (state.currentViewId !== 'battle') return;
+
+        // 1-4 -> Select Answer Option A/B/C/D
+        const digitMatch = code.match(/^(?:Digit|Numpad)([1-4])$/) || (/^[1-4]$/.test(e.key) ? [null, e.key] : null);
+        if (digitMatch) {
+          if (state.roomData?.phase === 'answering') {
+            const keyIdx = Number(digitMatch[1]) - 1;
+            const targetBtn = document.querySelector(`.battle-option-btn[data-opt-idx="${keyIdx}"]`);
+            if (targetBtn && !targetBtn.disabled) {
+              e.preventDefault();
+              targetBtn.click();
             }
+          }
+          return;
+        }
+
+        // ArrowRight or D -> Next Question (Host during revealed countdown)
+        if (code === 'ArrowRight' || code === 'KeyD' || e.key?.toLowerCase() === 'd') {
+          if (state.roomData?.phase === 'revealed') {
+            e.preventDefault();
+            const hostBtn = document.getElementById('skip-autonext-btn');
+            const edgeBtn = document.getElementById('edge-next-btn');
+            if (edgeBtn && !edgeBtn.classList.contains('hidden')) edgeBtn.click();
+            else if (hostBtn && !hostBtn.classList.contains('hidden')) hostBtn.click();
+          }
+          return;
+        }
+
+        // Space -> Pause / Resume Auto-Next Countdown
+        if (code === 'Space' || e.key === ' ') {
+          if (state.roomData?.phase === 'revealed') {
+            e.preventDefault();
+            const pauseBtn = document.getElementById('pause-autonext-btn');
+            const edgePauseBtn = document.getElementById('edge-pause-btn');
+            if (edgePauseBtn && !edgePauseBtn.classList.contains('hidden')) edgePauseBtn.click();
+            else if (pauseBtn && !pauseBtn.classList.contains('hidden')) pauseBtn.click();
+          }
+          return;
+        }
+
+        // H -> Toggle Panel Hide (and auto-save Auto-Hide preference)
+        if (code === 'KeyH' || e.key?.toLowerCase() === 'h') {
+          e.preventDefault();
+          const collapseBtn = document.getElementById('battle-dock-collapse-btn');
+          const restoreBtn = document.getElementById('edge-restore-btn');
+          if (!state.battleDockCollapsed) {
+            collapseBtn?.click();
+          } else {
+            restoreBtn?.click();
+          }
+          return;
+        }
+
+        // A -> Toggle Overall Explanation Accordion
+        if (code === 'KeyA' || e.key?.toLowerCase() === 'a') {
+          const expWrap = document.getElementById('battle-explanation-wrap');
+          if (expWrap && !expWrap.classList.contains('hidden')) {
+            e.preventDefault();
+            document.getElementById('toggle-explanation-btn')?.click();
+          }
+          return;
+        }
+
+        // L -> Swap PC Question/Dock Side Layout
+        if (code === 'KeyL' || e.key?.toLowerCase() === 'l') {
+          if (window.innerWidth >= 1024) {
+            e.preventDefault();
+            document.getElementById('battle-layout-swap-btn')?.click();
+          }
+          return;
+        }
+
+        // F -> Open / Focus Quick Chat & Emoji Popover
+        if (code === 'KeyF' || e.key?.toLowerCase() === 'f') {
+          e.preventDefault();
+          if (state.battleDockCollapsed) {
+            document.getElementById('edge-restore-btn')?.click();
+          }
+          const pop = document.getElementById('reaction-popover');
+          const wasHidden = pop.classList.contains('hidden');
+          pop.classList.toggle('hidden');
+          if (wasHidden) {
+            setTimeout(() => document.getElementById('battle-live-chat-input')?.focus(), 20);
+          }
+          return;
+        }
+
+        // Q W E R T (and Y U I O P) -> Quick Emojis in exact display order
+        const upperKey = (code.startsWith('Key') && code.length === 4) ? code.slice(3) : (e.key || '').toUpperCase();
+        const emojiIdx = EMOJI_SHORTCUT_KEYS.indexOf(upperKey);
+        if (emojiIdx !== -1) {
+          const emojiBtns = document.querySelectorAll('#battle-emoji-bar .react-send-btn');
+          const emojiVal = emojiBtns[emojiIdx]?.dataset?.react || state.customEmojis[emojiIdx];
+          if (emojiVal) {
+            e.preventDefault();
+            sendReaction(emojiVal, true);
+          }
+          return;
+        }
+
+        // Z X C V B N M -> Quick Pre-written Chats in exact display order
+        const chatIdx = CHAT_SHORTCUT_KEYS.indexOf(upperKey);
+        if (chatIdx !== -1) {
+          const inlineBtns = document.querySelectorAll('#battle-inline-chats-bar .react-send-btn');
+          const popBtns = document.querySelectorAll('#battle-preset-chats-list .react-send-btn');
+          const chatVal = inlineBtns[chatIdx]?.dataset?.react || popBtns[chatIdx]?.dataset?.react || getFrequentCommentPills(10)[chatIdx];
+          if (chatVal) {
+            e.preventDefault();
+            sendReaction(chatVal, true);
           }
         }
       });
@@ -7263,14 +7758,10 @@
       const analysisScrollEl = document.getElementById('analysis-modal-scroll');
       if (analysisScrollEl) analysisScrollEl.addEventListener('scroll', hideFloatingOmrTooltip, { passive: true });
 
-      // Customizable Commentary Modal & Game Toggles Modal Listeners
+      // Disabled Cheerleader / Commentary Modal Triggers
       document.querySelectorAll('.open-commentary-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          SoundFX.click();
-          closeMobileSidebar();
-          document.getElementById('reaction-popover').classList.add('hidden');
-          document.getElementById('game-toggles-modal').classList.add('hidden');
-          openCommentaryModal();
+          showToast('কমেন্টারি অপশনটি বর্তমানে বন্ধ করা আছে।', 'info');
         });
       });
       document.getElementById('close-commentary-modal').addEventListener('click', () => {
@@ -7288,9 +7779,7 @@
         document.getElementById('game-toggles-modal').classList.add('hidden');
       });
       document.getElementById('toggles-open-commentary-btn').addEventListener('click', () => {
-        SoundFX.click();
-        document.getElementById('game-toggles-modal').classList.add('hidden');
-        openCommentaryModal();
+        showToast('কমেন্টারি অপশনটি বর্তমানে বন্ধ করা আছে।', 'info');
       });
 
       document.querySelectorAll('.comm-cat-tab').forEach((btn) => {
@@ -7789,9 +8278,11 @@
         );
       });
 
-      // Live Reaction & Quick Chat Popover + Corner Dock Collapse/Restore
+      // Live Reaction & Quick Chat Popover + Corner Dock Collapse/Restore (Auto-Hide Saved)
       const setBattleDockCollapsed = (collapsed) => {
         state.battleDockCollapsed = Boolean(collapsed);
+        state.gamePrefs.autoHidePanel = state.battleDockCollapsed;
+        saveGamePrefs();
         syncBattleDockVisibility(!collapsed);
       };
 
@@ -8248,10 +8739,9 @@
 
         const toggleCommPrefBtn = e.target.closest('.toggle-commentary-pref-btn');
         if (toggleCommPrefBtn) {
-          state.gamePrefs.commentaryEnabled = !state.gamePrefs.commentaryEnabled;
+          state.gamePrefs.commentaryEnabled = false;
           saveGamePrefs();
-          SoundFX.click();
-          showToast(state.gamePrefs.commentaryEnabled ? 'লাইভ কমেন্টারি চালু করা হয়েছে!' : 'লাইভ কমেন্টারি বন্ধ করা হয়েছে!', 'info');
+          showToast('কমেন্টারি অপশনটি বন্ধ রাখা হয়েছে।', 'info');
           return;
         }
 
@@ -8259,8 +8749,39 @@
         if (gamePrefBtn) {
           const key = gamePrefBtn.dataset.prefKey;
           if (key && key in state.gamePrefs) {
+            if (key === 'commentaryEnabled') {
+              state.gamePrefs.commentaryEnabled = false;
+              saveGamePrefs();
+              return;
+            }
             state.gamePrefs[key] = !state.gamePrefs[key];
+            if (key === 'autoHidePanel') {
+              state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
+            }
             saveGamePrefs();
+            if (key === 'autoHidePanel') {
+              syncBattleDockVisibility(!state.battleDockCollapsed);
+            }
+            if (state.currentViewId === 'battle' && state.roomData && (key === 'showMobileNotices' || key === 'showMobileInlineChat')) {
+              const room = state.roomData;
+              const players = Array.isArray(room.players) ? room.players : [];
+              const qIdx = room.currentQuestionIndex || 0;
+              const qAnswers = room.answers?.[String(qIdx)] || {};
+              const myId = state.activeProfile?.id;
+              const myAnswer = myId ? qAnswers[myId] : null;
+              const isCollectiveRevealed = room.phase === 'revealed';
+              const indivBanner = document.getElementById('individual-waiting-banner');
+              if (indivBanner) {
+                const showWaitingNow = Boolean(myAnswer && !isCollectiveRevealed);
+                if (!showWaitingNow) {
+                  indivBanner.className = 'hidden mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 items-center justify-between gap-2';
+                } else if (state.gamePrefs.showMobileNotices) {
+                  indivBanner.className = 'mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 flex items-center justify-between gap-2';
+                } else {
+                  indivBanner.className = 'hidden lg:flex mb-3 px-3.5 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-xs sm:text-sm text-violet-200 items-center justify-between gap-2';
+                }
+              }
+            }
             if (state.gamePrefs.soundEnabled) SoundFX.click();
           }
           return;
