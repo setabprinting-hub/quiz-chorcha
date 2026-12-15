@@ -4,7 +4,75 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0D0F17" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="কুইজ চর্চা ৩×" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
   <title>কুইজ চর্চা ৩× — কাস্টম কুইজ ও ৩-জন লাইভ ব্যাটেল</title>
+  <script>
+    (function initSingleFilePwaMeta() {
+      try {
+        var iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7C3AED"/><stop offset="100%" stop-color="#10B981"/></linearGradient></defs>' +
+          '<rect width="192" height="192" rx="44" fill="url(#g)"/>' +
+          '<text x="96" y="118" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="82" fill="#FFFFFF">3x</text></svg>'
+        );
+        var iconType = 'image/svg+xml';
+        var cvs = document.createElement('canvas');
+        if (cvs && cvs.getContext) {
+          cvs.width = 192;
+          cvs.height = 192;
+          var ctx = cvs.getContext('2d');
+          if (ctx) {
+            var grd = ctx.createLinearGradient(0, 0, 192, 192);
+            grd.addColorStop(0, '#7C3AED');
+            grd.addColorStop(1, '#10B981');
+            ctx.fillStyle = grd;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(0, 0, 192, 192, 44) : ctx.rect(0, 0, 192, 192);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '800 84px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('৩×', 96, 100);
+            var pngUrl = cvs.toDataURL('image/png');
+            if (pngUrl && pngUrl.indexOf('data:image/png') === 0) {
+              iconUrl = pngUrl;
+              iconType = 'image/png';
+            }
+          }
+        }
+        var touchEl = document.getElementById('apple-touch-icon-link');
+        if (touchEl) touchEl.href = iconUrl;
+
+        var href = String(window.location && window.location.href || '');
+        var isHttp = href.indexOf('http://') === 0 || href.indexOf('https://') === 0;
+        var baseScope = isHttp ? href.replace(/[^/]*([?#].*)?$/, '') : undefined;
+        var manifestObj = {
+          name: 'কুইজ চর্চা ৩× — কাস্টম কুইজ ও লাইভ ব্যাটেল',
+          short_name: 'কুইজ চর্চা ৩×',
+          description: 'কাস্টম কুইজ ও ৩-জন লাইভ ব্যাটেল',
+          start_url: isHttp ? href.split('#')[0] : './',
+          display: 'fullscreen',
+          display_override: ['fullscreen', 'standalone', 'minimal-ui'],
+          orientation: 'any',
+          background_color: '#0D0F17',
+          theme_color: '#0D0F17',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: iconType, purpose: 'any' },
+            { src: iconUrl, sizes: '512x512', type: iconType, purpose: 'any' }
+          ]
+        };
+        if (baseScope) manifestObj.scope = baseScope;
+        var manEl = document.getElementById('pwa-manifest-link');
+        if (manEl) manEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+      } catch (e) {}
+    })();
+  </script>
 
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://www.gstatic.com" />
@@ -614,7 +682,7 @@
       height: 0;
     }
 
-    /* Mobile & Tablet Fullscreen / Immersive Fallback (esp. iOS Safari) */
+    /* Mobile & Tablet Fullscreen / Immersive Fallback & Pure MCQ Focus Layout */
     html.immersive-fullscreen,
     html.immersive-fullscreen body {
       min-height: 100dvh;
@@ -623,6 +691,38 @@
     html.immersive-fullscreen body {
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html.mcq-fullscreen-focus #mobile-top-header,
+    html.mcq-fullscreen-focus #sidebar,
+    html.mcq-fullscreen-focus #sidebar-overlay,
+    html.mcq-fullscreen-focus #desktop-expand-sidebar-btn,
+    html.mcq-fullscreen-focus #battle-top-hud,
+    html.mcq-fullscreen-focus #mobile-commentary-dock,
+    html.mcq-fullscreen-focus #battle-bottom-dock,
+    html.mcq-fullscreen-focus #battle-stage-header-row,
+    html.mcq-fullscreen-focus #edge-hud-box,
+    html.mcq-fullscreen-focus #edge-commentary-dock,
+    html.mcq-fullscreen-focus #edge-players-strip,
+    html.mcq-fullscreen-focus #edge-controls-row {
+      display: none !important;
+    }
+    html.mcq-fullscreen-focus #fullscreen-mcq-minibar {
+      display: flex !important;
+    }
+    html.mcq-fullscreen-focus #battle-workspace {
+      min-height: 100dvh;
+      padding-top: max(6px, env(safe-area-inset-top, 0px)) !important;
+      padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)) !important;
+      justify-content: center;
+    }
+    html.mcq-fullscreen-focus #battle-stage {
+      padding-top: 4px !important;
+      padding-bottom: 68px !important;
+      padding-left: max(12px, env(safe-area-inset-left, 12px)) !important;
+      padding-right: max(12px, env(safe-area-inset-right, 12px)) !important;
+      max-width: 56rem !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
     }
 
     :root {
@@ -811,6 +911,12 @@
     html.light-mode .text-fuchsia-200,
     html.light-mode .text-fuchsia-200\/90 {
       color: #A21CAF !important;
+    }
+    html.light-mode .text-cyan-400,
+    html.light-mode .text-cyan-300,
+    html.light-mode .text-cyan-200,
+    html.light-mode .text-cyan-100\/90 {
+      color: #0E7490 !important;
     }
 
     /* Preserve white text inside solid colored buttons, gradient badges, podium & floating layers */
@@ -1316,6 +1422,16 @@
               </span>
               <span>গেম কন্ট্রোল (ON/OFF)</span>
             </div>
+          </button>
+
+          <button id="sidebar-pwa-install-btn" type="button" class="open-pwa-install-trigger xl:hidden btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-cyan-300 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+              </span>
+              <span>ফুল-স্ক্রিন অ্যাপ মোড</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">মোবাইল</span>
           </button>
         </nav>
 
@@ -2026,7 +2142,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
               </button>
 
-              <button type="button" class="toggle-fullscreen-btn lg:hidden btn-fx p-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="ফুল-স্ক্রিন মোড" aria-label="ফুল-স্ক্রিন মোড">
+              <button type="button" class="toggle-fullscreen-btn xl:hidden btn-fx p-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="শুধু এমসিকিউ ফুল-স্ক্রিন মোড" aria-label="শুধু এমসিকিউ ফুল-স্ক্রিন মোড">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
               </button>
 
@@ -2064,7 +2180,20 @@
 
           <!-- Center Exact Question & Option Cards (Steady Width + Unobstructed Full Visibility) -->
           <div id="battle-stage" class="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-2 pt-3.5 pb-6 sm:pt-4 lg:py-2 max-w-4xl mx-auto w-full transition-[padding] duration-200">
-          <div class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+          <!-- Ultra-Minimal Pure MCQ Fullscreen Top Bar (Hidden unless MCQ Fullscreen Focus is ON) -->
+          <div id="fullscreen-mcq-minibar" class="hidden items-center justify-between gap-2 mb-2.5 px-3 py-1.5 rounded-full bg-[#151823]/95 border border-[#252A3B] backdrop-blur-md shadow-md">
+            <div class="flex items-center gap-2">
+              <span id="fs-mcq-q-counter" class="text-[11px] font-extrabold text-slate-200 tabular-nums">১/৫</span>
+              <span class="text-slate-600 text-[10px]">•</span>
+              <span id="fs-mcq-timer-num" class="text-xs font-extrabold text-emerald-400 tabular-nums">৪৫s</span>
+            </div>
+            <button id="fs-exit-fullscreen-btn" type="button" class="toggle-fullscreen-btn btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1C2030] hover:bg-cyan-500/20 border border-cyan-500/45 text-[11px] font-bold text-cyan-200">
+              <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+              <span>বের হও</span>
+            </button>
+          </div>
+
+          <div id="battle-stage-header-row" class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
             <div class="flex items-center gap-2 min-w-0 flex-wrap">
               <button id="battle-stage-menu-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 text-violet-300 hover:text-white items-center justify-center shrink-0" title="সাইড মেনু খুলুন [J]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
@@ -3062,16 +3191,37 @@
           <button type="button" data-pref-key="micUnmuteOnly" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
         </div>
 
-        <!-- Toggle 4C: Fullscreen View for Mobile & Tablet -->
-        <div class="lg:hidden flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
-          <div>
-            <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-              <span>ফুল-স্ক্রিন মোড (মোবাইল ও ট্যাবলেট)</span>
+        <!-- Toggle 4C: True Fullscreen & Pure MCQ Focus (Visible on ALL Phones, Tablets & Desktop) -->
+        <div class="p-3 rounded-xl bg-[#0D0F17] border border-cyan-500/35 space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                <span>ফুল-স্ক্রিন মোড (সার্চ/হোম বার ছাড়া)</span>
+              </div>
+              <div class="text-[11px] text-slate-400">ওপরের ব্রাউজার বার ও বাড়তি অংশ লুকিয়ে পূর্ণ স্ক্রিনে কুইজ চর্চা</div>
             </div>
-            <div class="text-[11px] text-slate-400">পুরো স্ক্রিন জুড়ে মন দিয়ে কুইজ চর্চা করো</div>
+            <button type="button" class="toggle-fullscreen-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-[#151823] border border-cyan-500/40 text-cyan-300">চালু করো</button>
           </div>
-          <button type="button" class="toggle-fullscreen-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-[#151823] border border-cyan-500/40 text-cyan-300">চালু করো</button>
+
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
+            <div>
+              <div class="text-xs font-bold text-slate-200">ফুল-স্ক্রিনে শুধু এমসিকিউ দেখাও</div>
+              <div class="text-[10.5px] text-slate-400">চ্যাট, স্কোরকার্ড ও উপরের-নিচের বার লুকিয়ে কেবল প্রশ্ন ও অপশন রাখবে</div>
+            </div>
+            <button type="button" data-pref-key="fullscreenMcqOnly" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                <span>ব্রাউজার থেকে বের হয়ে অ্যাপ মোড</span>
+                <span id="pwa-mode-status-badge" class="px-1.5 py-0.5 rounded-full bg-slate-700/60 text-slate-300 text-[9px] font-bold">ব্রাউজার</span>
+              </div>
+              <div class="text-[10.5px] text-slate-400">হোম স্ক্রিনে অ্যাপ যোগ করলে সার্চ বার ও নিচের হোম বার চিরতরে সরে যাবে</div>
+            </div>
+            <button id="open-pwa-install-btn" type="button" class="btn-fx px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/45 text-emerald-200 text-xs font-bold shrink-0">অ্যাপ ইনস্টল / গাইড</button>
+          </div>
         </div>
 
         <!-- Toggle 5: Auto-save Match History -->
@@ -3417,6 +3567,65 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- MODAL 10: STANDALONE APP / BROWSER-FREE FULLSCREEN GUIDE  -->
+  <!-- ========================================================= -->
+  <div id="pwa-guide-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop-in w-full max-w-md rounded-2xl bg-[#151823] border border-cyan-500/40 flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-white truncate">ব্রাউজার ছাড়া ফুল-স্ক্রিন অ্যাপ</h3>
+            <p class="text-[11px] text-slate-400 truncate">ওপরের সার্চ বার ও নিচের হোম বার চিরতরে দূর করো</p>
+          </div>
+        </div>
+        <button id="close-pwa-guide-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5 text-xs overflow-y-auto max-h-[76vh]">
+        <div id="pwa-direct-install-box" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-500/45 p-3.5 space-y-2">
+          <div class="text-xs font-bold text-emerald-200">সরাসরি ১-ট্যাপে অ্যাপ ইনস্টল পাওয়া গেছে!</div>
+          <p class="text-[11px] text-slate-300">ইনস্টল করলে মোবাইল/ট্যাবলেটের হোম স্ক্রিন থেকে কোনো ব্রাউজার বার ছাড়াই সরাসরি খুলতে পারবে।</p>
+          <button id="pwa-modal-native-install-btn" type="button" class="btn-fx btn-sheen w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-600/25">এখনই অ্যাপ ইনস্টল করো</button>
+        </div>
+
+        <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-3.5 space-y-2">
+          <div class="font-bold text-sky-300 flex items-center gap-1.5">
+            <span>Android মোবাইল ও ট্যাবলেট (Chrome / Samsung)</span>
+          </div>
+          <ol class="list-decimal pl-4 space-y-1 text-slate-300 leading-relaxed text-[11.5px]">
+            <li>ব্রাউজারের ওপরে ডান পাশের <strong class="text-white">⋮ (Menu)</strong> বাটনে ট্যাপ করো।</li>
+            <li><strong class="text-emerald-300">"Add to Home screen"</strong> বা <strong class="text-emerald-300">"Install app"</strong> বেছে নাও।</li>
+            <li>এবার ফোনের হোম স্ক্রিন থেকে আইকন দিয়ে ওপেন করলেই ওপরের সার্চ বার ও নিচের বার গায়েব হয়ে যাবে!</li>
+          </ol>
+        </div>
+
+        <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-3.5 space-y-2">
+          <div class="font-bold text-violet-300 flex items-center gap-1.5">
+            <span>iPhone ও iPad (Safari)</span>
+          </div>
+          <ol class="list-decimal pl-4 space-y-1 text-slate-300 leading-relaxed text-[11.5px]">
+            <li>Safari-র <strong class="text-white">Share (⎙)</strong> বাটনে ট্যাপ করো।</li>
+            <li>নিচে স্ক্রল করে <strong class="text-violet-200">"Add to Home Screen"</strong> (হোম স্ক্রিনে যোগ) চাপো এবং Add দাও।</li>
+            <li>হোম স্ক্রিনের <strong class="text-white">কুইজ চর্চা ৩×</strong> আইকন থেকে খুললে ব্রাউজার থেকে সম্পূর্ণ আলাদা ফুল-স্ক্রিন অ্যাপ হিসেবে চলবে!</li>
+          </ol>
+        </div>
+
+        <div class="rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-3 flex items-center justify-between gap-2.5">
+          <div class="text-[11px] text-cyan-100/90 leading-snug">
+            অথবা এখনই ওপরে <strong class="text-white">ফুল-স্ক্রিন আইকনে</strong> চাপ দিলে শুধু এমসিকিউ মোড চালু হবে।
+          </div>
+          <button type="button" class="toggle-fullscreen-btn btn-fx px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold shrink-0">ফুল-স্ক্রিন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- APPLICATION LOGIC (NO HOSTING / SERVER CONFIG CHANGED)    -->
   <!-- ========================================================= -->
   <script type="module">
@@ -3649,6 +3858,7 @@
       soundEnabled: true,
       muteAllVoices: false,
       micUnmuteOnly: false,
+      fullscreenMcqOnly: true,
       historyAutoSave: true,
       showBattleTimer: true,
       showBattlePlayers: true,
@@ -3964,6 +4174,20 @@
       }, 3400);
     }
 
+    let deferredInstallPrompt = null;
+
+    function isStandaloneAppMode() {
+      try {
+        return Boolean(
+          window.matchMedia?.('(display-mode: fullscreen)')?.matches ||
+          window.matchMedia?.('(display-mode: standalone)')?.matches ||
+          window.navigator?.standalone === true
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
     function isFullscreenActive() {
       return Boolean(
         document.fullscreenElement ||
@@ -3973,9 +4197,21 @@
     }
 
     function syncFullscreenUI() {
+      const root = document.documentElement;
       const active = isFullscreenActive();
+      const standalone = isStandaloneAppMode();
+      const inBattle = typeof state !== 'undefined' && state.currentViewId === 'battle';
+      const wantMcqOnly = typeof state === 'undefined' || state?.gamePrefs?.fullscreenMcqOnly !== false;
+      const mcqFocus = Boolean(active && inBattle && wantMcqOnly);
+
+      root.classList.toggle('mcq-fullscreen-focus', mcqFocus);
+
       document.querySelectorAll('.toggle-fullscreen-btn').forEach((btn) => {
-        const isPillBtn = Boolean(btn.closest('#game-toggles-modal'));
+        if (btn.id === 'fs-exit-fullscreen-btn') {
+          btn.innerHTML = `${uiSvg('minimize', 'w-3 h-3 shrink-0')}<span>বের হও</span>`;
+          return;
+        }
+        const isPillBtn = Boolean(btn.closest('#game-toggles-modal') || btn.closest('#pwa-guide-modal'));
         if (isPillBtn) {
           btn.textContent = active ? 'বন্ধ করো ✓' : 'চালু করো';
           btn.className = active
@@ -3986,9 +4222,25 @@
           btn.classList.toggle('border-cyan-400/70', active);
           btn.classList.toggle('bg-cyan-500/20', active);
           btn.classList.toggle('text-cyan-200', active);
-          btn.setAttribute('title', active ? 'ফুল-স্ক্রিন বন্ধ করো' : 'ফুল-স্ক্রিন মোড');
+          btn.setAttribute('title', active ? 'ফুল-স্ক্রিন বন্ধ করো' : 'শুধু এমসিকিউ ফুল-স্ক্রিন মোড');
         }
       });
+
+      const badge = document.getElementById('pwa-mode-status-badge');
+      if (badge) {
+        badge.textContent = standalone ? 'অ্যাপ মোড ✓' : 'ব্রাউজার';
+        badge.className = standalone
+          ? 'px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-bold'
+          : 'px-1.5 py-0.5 rounded-full bg-slate-700/60 text-slate-300 text-[9px] font-bold';
+      }
+      const sbPwaBtn = document.getElementById('sidebar-pwa-install-btn');
+      if (sbPwaBtn) {
+        sbPwaBtn.classList.toggle('hidden', standalone);
+      }
+      const installBox = document.getElementById('pwa-direct-install-box');
+      if (installBox) {
+        installBox.classList.toggle('hidden', !deferredInstallPrompt || standalone);
+      }
     }
 
     async function toggleFullscreenMode() {
@@ -3996,19 +4248,18 @@
       const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
       SoundFX.click();
 
-      if (fsEl) {
-        try {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        } catch (e) {}
+      if (fsEl || root.classList.contains('immersive-fullscreen')) {
+        if (fsEl) {
+          try {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (e) {}
+        }
         root.classList.remove('immersive-fullscreen');
         syncFullscreenUI();
-        return;
-      }
-
-      if (root.classList.contains('immersive-fullscreen')) {
-        root.classList.remove('immersive-fullscreen');
-        syncFullscreenUI();
+        if (typeof state !== 'undefined' && state.currentViewId === 'battle' && typeof syncBattleDockVisibility === 'function') {
+          syncBattleDockVisibility(false);
+        }
         return;
       }
 
@@ -4025,9 +4276,36 @@
 
       if (!nativeOk) {
         root.classList.add('immersive-fullscreen');
-        showToast('ইমার্সিভ ফুল-স্ক্রিন মোড চালু হয়েছে!', 'info');
       }
       syncFullscreenUI();
+      if (typeof state !== 'undefined' && state.currentViewId === 'battle' && typeof syncBattleDockVisibility === 'function') {
+        syncBattleDockVisibility(false);
+      }
+      if (!nativeOk && !isStandaloneAppMode()) {
+        showToast('শুধু এমসিকিউ ফুল-স্ক্রিন চালু! ব্রাউজারের ওপর-নিচের বার সরাতে গেম কন্ট্রোল → অ্যাপ ইনস্টল দেখো।', 'info');
+      }
+    }
+
+    async function triggerStandaloneAppInstall() {
+      if (isStandaloneAppMode()) {
+        showToast('আপনি ইতিমধ্যেই ব্রাউজার ছাড়া ফুল-স্ক্রিন অ্যাপ মোডে আছেন! ✓', 'success');
+        return;
+      }
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice?.outcome === 'accepted') {
+            showToast('অ্যাপ ইনস্টল সম্পন্ন হচ্ছে — হোম স্ক্রিন থেকে খুললেই সম্পূর্ণ ফুল-স্ক্রিন পাবে!', 'success');
+          }
+          deferredInstallPrompt = null;
+          syncFullscreenUI();
+          return;
+        } catch (e) {}
+      }
+      syncFullscreenUI();
+      document.getElementById('game-toggles-modal')?.classList.add('hidden');
+      document.getElementById('pwa-guide-modal')?.classList.remove('hidden');
     }
 
     let confirmActionCallback = null;
@@ -6302,6 +6580,7 @@
         VoiceEngine.applyMuteSettingsToAudioElements();
         VoiceEngine.refreshVoiceControlsUI();
       }
+      if (typeof syncFullscreenUI === 'function') syncFullscreenUI();
       renderGamePrefsUI();
     }
 
@@ -8442,6 +8721,8 @@
       }
 
       document.getElementById('battle-q-counter').textContent = `${toBnNum(qIdx + 1)}/${toBnNum(room.questions.length)}`;
+      const fsQCounter = document.getElementById('fs-mcq-q-counter');
+      if (fsQCounter) fsQCounter.textContent = `${toBnNum(qIdx + 1)}/${toBnNum(room.questions.length)}`;
       document.getElementById('battle-topic-badge').textContent = room.title;
       document.getElementById('battle-answered-progress').textContent = `${toBnNum(Object.keys(qAnswers).length)}/${toBnNum(players.length)} উত্তর দিয়েছে`;
       const sideQCounter = document.getElementById('side-q-counter');
@@ -8856,6 +9137,7 @@
       const startedAt = state.localQuestionStartMap[qKey] || room.questionStartedAt || Date.now();
       const bar = document.getElementById('battle-timer-bar');
       const numEl = document.getElementById('battle-timer-num');
+      const fsNumEl = document.getElementById('fs-mcq-timer-num');
       const circRing = document.getElementById('edge-circular-ring');
       const circSec = document.getElementById('edge-circular-sec');
       const circLabel = document.getElementById('edge-circular-label');
@@ -8892,6 +9174,10 @@
             numEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300');
             numEl.classList.add(tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
           }
+          if (fsNumEl) {
+            fsNumEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400');
+            fsNumEl.classList.add(tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
+          }
           if (circRing) {
             circRing.setAttribute('stroke', tier === 'final3' ? '#F43F5E' : tier === 'warn5' ? '#F59E0B' : '#10B981');
           }
@@ -8912,9 +9198,11 @@
         if (numEl.textContent !== secStr) {
           numEl.textContent = secStr;
           if (circSec) circSec.textContent = secStr;
+          if (fsNumEl) fsNumEl.textContent = secStr;
           if (ceilSec <= 5 && ceilSec > 0) SoundFX.tick();
-        } else if (circSec && circSec.textContent !== secStr) {
-          circSec.textContent = secStr;
+        } else if ((circSec && circSec.textContent !== secStr) || (fsNumEl && fsNumEl.textContent !== secStr)) {
+          if (circSec) circSec.textContent = secStr;
+          if (fsNumEl) fsNumEl.textContent = secStr;
         }
 
         if (remaining <= 0) {
@@ -10695,6 +10983,33 @@
         return;
       }
 
+      if (document.documentElement.classList.contains('mcq-fullscreen-focus')) {
+        const isAutoNextActive = Boolean(state.roomData.phase === 'revealed');
+        const isHost = Boolean(state.activeProfile && state.roomData.hostId === state.activeProfile.id);
+        const hasRevealedExp = expWrap?.dataset?.hasExp === '1';
+        if (dock) dock.classList.add('hidden');
+        if (pop) pop.classList.add('hidden');
+        if (sideExpCard) sideExpCard.classList.add('hidden');
+        if (expWrap) expWrap.classList.toggle('hidden', !hasRevealedExp);
+        if (battleStage) {
+          battleStage.classList.remove(...stageAlignClasses);
+          battleStage.classList.add('max-w-4xl', 'mx-auto');
+        }
+        if (edgeRail) {
+          edgeRail.className = `${isAutoNextActive ? '' : 'hidden '}fixed z-30 bottom-4 right-2.5 flex flex-col items-end gap-2 w-auto`;
+          if (edgeNextBtn) edgeNextBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
+          if (edgeGuestCountdown) edgeGuestCountdown.classList.toggle('hidden', !(isAutoNextActive && !isHost));
+          if (edgePauseBtn) edgePauseBtn.classList.add('hidden');
+          if (edgeRestoreBtn) edgeRestoreBtn.classList.add('hidden');
+          if (edgeLayoutBtn) edgeLayoutBtn.classList.add('hidden');
+          if (edgeSwapSideBtn) edgeSwapSideBtn.classList.add('hidden');
+          if (edgeMuteAllBtn) edgeMuteAllBtn.classList.add('hidden');
+        }
+        syncDesktopMenuBtnVisibility();
+        if (typeof applyExplanationTypography === 'function') requestAnimationFrame(applyExplanationTypography);
+        return;
+      }
+
       const isWideTabletOrPC = window.innerWidth >= 768;
       const isPC = window.innerWidth >= 1024;
       const isXLDesktop = window.innerWidth >= 1280;
@@ -10885,6 +11200,7 @@
       if (viewId === 'battle') {
         state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
       }
+      if (typeof syncFullscreenUI === 'function') syncFullscreenUI();
       syncBattleDockVisibility(false);
       if (!state.roomCode && typeof VoiceEngine !== 'undefined') {
         VoiceEngine.syncDashboardPeers();
@@ -10986,7 +11302,7 @@
       });
 
       // Smooth Modal Backdrop Click & Full Keyboard Shortcuts System
-      const ALL_MODAL_IDS = ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal'];
+      const ALL_MODAL_IDS = ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'pwa-guide-modal'];
       ALL_MODAL_IDS.forEach((mid) => {
         const modalEl = document.getElementById(mid);
         if (modalEl) {
@@ -10998,6 +11314,23 @@
             }
           });
         }
+      });
+
+      document.getElementById('open-pwa-install-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        triggerStandaloneAppInstall();
+      });
+      document.getElementById('sidebar-pwa-install-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        closeMobileSidebar();
+        triggerStandaloneAppInstall();
+      });
+      document.getElementById('pwa-modal-native-install-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        triggerStandaloneAppInstall();
+      });
+      document.getElementById('close-pwa-guide-modal')?.addEventListener('click', () => {
+        document.getElementById('pwa-guide-modal')?.classList.add('hidden');
       });
 
       document.getElementById('close-layout-studio-modal')?.addEventListener('click', () => {
@@ -11035,8 +11368,25 @@
         syncDesktopMenuBtnVisibility();
         if (state.currentViewId === 'battle') syncBattleDockVisibility(false);
       }, { passive: true });
-      document.addEventListener('fullscreenchange', syncFullscreenUI);
-      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+      document.addEventListener('fullscreenchange', () => {
+        syncFullscreenUI();
+        if (state.currentViewId === 'battle') syncBattleDockVisibility(false);
+      });
+      document.addEventListener('webkitfullscreenchange', () => {
+        syncFullscreenUI();
+        if (state.currentViewId === 'battle') syncBattleDockVisibility(false);
+      });
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        syncFullscreenUI();
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        document.getElementById('pwa-guide-modal')?.classList.add('hidden');
+        syncFullscreenUI();
+        showToast('অ্যাপ ইনস্টল সম্পন্ন হয়েছে! হোম স্ক্রিন থেকে খুললে সম্পূর্ণ ফুল-স্ক্রিন মোড পাবে।', 'success');
+      });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && state.activeProfile?.id) {
           pushProfilePresencePatch(state.activeProfile.id, true);
