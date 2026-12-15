@@ -3680,18 +3680,19 @@
   <!-- APPLICATION LOGIC (NO HOSTING / SERVER CONFIG CHANGED)    -->
   <!-- ========================================================= -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot,
-      collection
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    // Non-blocking dynamic Firebase SDK handles so mobile/offline UI boots instantaneously (<5ms)
+    let initializeApp = globalThis.__qcFirebaseMock?.initializeApp || null;
+    let getAuth = globalThis.__qcFirebaseMock?.getAuth || null;
+    let signInAnonymously = globalThis.__qcFirebaseMock?.signInAnonymously || null;
+    let signInWithCustomToken = globalThis.__qcFirebaseMock?.signInWithCustomToken || null;
+    let getFirestore = globalThis.__qcFirebaseMock?.getFirestore || null;
+    let doc = globalThis.__qcFirebaseMock?.doc || null;
+    let setDoc = globalThis.__qcFirebaseMock?.setDoc || null;
+    let getDoc = globalThis.__qcFirebaseMock?.getDoc || null;
+    let updateDoc = globalThis.__qcFirebaseMock?.updateDoc || null;
+    let deleteDoc = globalThis.__qcFirebaseMock?.deleteDoc || null;
+    let onSnapshot = globalThis.__qcFirebaseMock?.onSnapshot || null;
+    let collection = globalThis.__qcFirebaseMock?.collection || null;
 
     // =========================================================================
     // 1. UTILITIES, SCORING FORMATTERS & BENGALI HELPERS
@@ -3909,7 +3910,7 @@
       soundEnabled: true,
       muteAllVoices: false,
       voiceWaveEnabled: true,
-      fullscreenMcqOnly: true,
+      fullscreenMcqOnly: false,
       historyAutoSave: true,
       showBattleTimer: true,
       showBattlePlayers: true,
@@ -4257,14 +4258,18 @@
       );
     }
 
+    let sidebarWasCollapsedBeforeFs = null;
+
     function syncFullscreenUI() {
       const root = document.documentElement;
       const active = isFullscreenActive();
       const standalone = isStandaloneAppMode();
       const inBattle = typeof state !== 'undefined' && state.currentViewId === 'battle';
-      const wantMcqOnly = typeof state === 'undefined' || state?.gamePrefs?.fullscreenMcqOnly !== false;
-      const mcqFocus = Boolean(active && inBattle && wantMcqOnly);
+      const wantMinimalChatHide = typeof state !== 'undefined' && state?.gamePrefs?.fullscreenMcqOnly === true;
+      const mcqFocus = Boolean(active && inBattle && wantMinimalChatHide);
 
+      root.classList.toggle('immersive-fullscreen', active);
+      root.classList.toggle('in-battle-active', inBattle);
       root.classList.toggle('mcq-fullscreen-focus', mcqFocus);
 
       document.querySelectorAll('.toggle-fullscreen-btn').forEach((btn) => {
@@ -4273,7 +4278,10 @@
           return;
         }
         const isPillBtn = Boolean(btn.closest('#game-toggles-modal') || btn.closest('#pwa-guide-modal'));
-        if (isPillBtn) {
+        const isHomePill = Boolean(btn.closest('#fullscreen-home-pill'));
+        if (isHomePill) {
+          btn.innerHTML = `${uiSvg('minimize', 'w-3.5 h-3.5 shrink-0')}<span>বের হও</span>`;
+        } else if (isPillBtn) {
           btn.textContent = active ? 'বন্ধ করো ✓' : 'চালু করো';
           btn.className = active
             ? 'toggle-fullscreen-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-cyan-600 text-white'
@@ -4283,7 +4291,7 @@
           btn.classList.toggle('border-cyan-400/70', active);
           btn.classList.toggle('bg-cyan-500/20', active);
           btn.classList.toggle('text-cyan-200', active);
-          btn.setAttribute('title', active ? 'ফুল-স্ক্রিন বন্ধ করো' : 'শুধু এমসিকিউ ফুল-স্ক্রিন মোড');
+          btn.setAttribute('title', active ? 'ফুল-স্ক্রিন বন্ধ করো' : 'ফুল-স্ক্রিন মোড (ওপরের বার সরাও)');
         }
       });
 
@@ -4317,6 +4325,10 @@
           } catch (e) {}
         }
         root.classList.remove('immersive-fullscreen');
+        if (sidebarWasCollapsedBeforeFs === false && typeof setSidebarCollapsed === 'function') {
+          setSidebarCollapsed(false);
+        }
+        sidebarWasCollapsedBeforeFs = null;
         syncFullscreenUI();
         if (typeof state !== 'undefined' && state.currentViewId === 'battle' && typeof syncBattleDockVisibility === 'function') {
           syncBattleDockVisibility(false);
@@ -4324,6 +4336,7 @@
         return;
       }
 
+      sidebarWasCollapsedBeforeFs = typeof state !== 'undefined' ? Boolean(state.sidebarCollapsed) : null;
       let nativeOk = false;
       try {
         if (root.requestFullscreen) {
@@ -4338,12 +4351,16 @@
       if (!nativeOk) {
         root.classList.add('immersive-fullscreen');
       }
+      if (typeof setSidebarCollapsed === 'function' && window.innerWidth >= 1024) {
+        setSidebarCollapsed(true);
+      }
+      if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
       syncFullscreenUI();
       if (typeof state !== 'undefined' && state.currentViewId === 'battle' && typeof syncBattleDockVisibility === 'function') {
         syncBattleDockVisibility(false);
       }
       if (!nativeOk && !isStandaloneAppMode()) {
-        showToast('শুধু এমসিকিউ ফুল-স্ক্রিন চালু! ব্রাউজারের ওপর-নিচের বার সরাতে গেম কন্ট্রোল → অ্যাপ ইনস্টল দেখো।', 'info');
+        showToast('ফুল-স্ক্রিন চালু! ব্রাউজারের ওপর-নিচের বার সরাতে গেম কন্ট্রোল → অ্যাপ ইনস্টল দেখো।', 'info');
       }
     }
 
@@ -4526,13 +4543,19 @@
       pttReqToken: 0,
       mutedPeers: new Set(),
       peers: new Map(),
+      pendingDashSignals: new Map(),
+      pendingRoomSignals: new Map(),
       analysers: new Map(),
       speakingSet: new Set(),
       meterInterval: null,
       bc: null,
       unsubDashSignals: null,
+      dashCloudChannelSubscribed: false,
       useRoomFallbackSignal: false,
       roomPeersCache: [],
+      autoplayBlocked: false,
+      autoplayToastShown: false,
+      iceFailToastShown: false,
 
       getAudioContext() {
         if (!this.sharedCtx || this.sharedCtx.state === 'closed') {
@@ -4638,11 +4661,25 @@
         const globalMute = Boolean(state.gamePrefs.muteAllVoices);
         sink.querySelectorAll('audio').forEach((aud) => {
           const peerId = aud.dataset.peerAudio;
-          aud.muted = globalMute || (peerId ? this.mutedPeers.has(peerId) : false);
-          if (aud.srcObject && (aud.paused || !aud.muted)) {
-            aud.play().catch(() => {});
+          const muted = globalMute || (peerId ? this.mutedPeers.has(peerId) : false);
+          aud.muted = muted;
+          if (aud.srcObject && (aud.paused || !muted)) {
+            const p = aud.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                this.autoplayBlocked = false;
+              }).catch(() => {});
+            }
           }
         });
+      },
+
+      promptAudioUnlockToast() {
+        if (this.autoplayToastShown) return;
+        this.autoplayToastShown = true;
+        if (typeof showToast === 'function') {
+          showToast('অন্যদের ভয়েস শুনতে স্ক্রিনে একবার ট্যাপ বা ক্লিক করুন 🔊', 'info');
+        }
       },
 
       async ensureLocalMicStream() {
@@ -4757,6 +4794,14 @@
         return this.micEnabled;
       },
 
+      syncLocalTrackEnabledState() {
+        if (!this.localStream) return;
+        const enabled = Boolean(this.micEnabled);
+        this.localStream.getAudioTracks().forEach((t) => {
+          t.enabled = enabled;
+        });
+      },
+
       async startPushToTalk() {
         this.unlockAudioPlayback();
         if (!state.activeProfile?.id) {
@@ -4774,10 +4819,10 @@
           saveGamePrefs();
         }
 
-        // Fast 0ms path if live local mic track is already warm
+        // Fast 0ms path if live local mic track is already warm & bound
         if (this.localStream && this.localStream.getAudioTracks().some((t) => t.readyState === 'live')) {
-          this.localStream.getAudioTracks().forEach((t) => { t.enabled = true; });
           this.micEnabled = true;
+          this.syncLocalTrackEnabledState();
           this.myId = state.activeProfile.id;
           this.attachAnalyser(this.myId, this.localStream);
           SoundFX.micOn();
@@ -4790,7 +4835,8 @@
 
         const ok = await this.setMicEnabled(true, { silentToast: true, silentSound: true, requirePttToken: token });
         if (!ok || !this.pttHolding || token !== this.pttReqToken) {
-          if (this.localStream) this.localStream.getAudioTracks().forEach((t) => { t.enabled = false; });
+          this.micEnabled = false;
+          this.syncLocalTrackEnabledState();
           return false;
         }
         SoundFX.micOn();
@@ -4803,12 +4849,10 @@
         ++this.pttReqToken;
         document.documentElement.classList.remove('ptt-live');
         this.micEnabled = false;
-        if (this.localStream) {
-          this.localStream.getAudioTracks().forEach((t) => { t.enabled = false; });
-        }
+        // Keep MediaStreamTrack bound on senders (NEVER replaceTrack(null) so remote audio never stalls)
+        this.syncLocalTrackEnabledState();
         if (!opts.silentSound) SoundFX.micOff();
         this.refreshVoiceControlsUI();
-        this.attachLocalTrackToAllPeers();
         this.syncSelfMicPresenceToCloud(false);
         return true;
       },
@@ -4870,48 +4914,152 @@
           if (peerState.audioEl) {
             peerState.audioEl.muted = muted;
             if (!muted && peerState.audioEl.paused && peerState.stream) {
-              peerState.audioEl.play().catch(() => {});
+              const p = peerState.audioEl.play();
+              if (p && typeof p.then === 'function') {
+                p.then(() => {
+                  this.autoplayBlocked = false;
+                }).catch((err) => {
+                  if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') {
+                    this.autoplayBlocked = true;
+                    this.promptAudioUnlockToast();
+                  }
+                });
+              }
             }
           }
         });
         this.sampleVoiceLevels();
       },
 
+      enqueuePeerOp(peerId, fn) {
+        const peerState = this.peers.get(peerId);
+        if (!peerState || peerState.closed) return Promise.resolve();
+        peerState.opQueue = (peerState.opQueue || Promise.resolve())
+          .then(async () => {
+            if (this.peers.get(peerId) !== peerState || peerState.closed) return;
+            await fn(peerState);
+          })
+          .catch(() => {});
+        return peerState.opQueue;
+      },
+
+      async bindLocalTrackToPeer(peerState) {
+        if (!peerState || !peerState.pc || peerState.closed) return false;
+        const pc = peerState.pc;
+        const liveTrack = this.localStream?.getAudioTracks().find((t) => t.readyState === 'live') || null;
+        if (!liveTrack) return false;
+
+        liveTrack.enabled = Boolean(this.micEnabled);
+        let trans = peerState.transceiver
+          || pc.getTransceivers().find((tr) => tr.receiver?.track?.kind === 'audio' || tr.sender?.track?.kind === 'audio');
+        let sender = trans?.sender || pc.getSenders().find((s) => s.track?.kind === 'audio');
+        let newlyBound = peerState.sentTrackId !== liveTrack.id;
+
+        if (sender && typeof sender.replaceTrack === 'function') {
+          if (sender.track !== liveTrack) {
+            await sender.replaceTrack(liveTrack);
+            newlyBound = true;
+          }
+        } else if (this.localStream) {
+          sender = pc.addTrack(liveTrack, this.localStream);
+          trans = pc.getTransceivers().find((tr) => tr.sender === sender) || trans;
+          peerState.transceiver = trans;
+          newlyBound = true;
+        }
+
+        if (trans && trans.direction !== 'sendrecv') {
+          trans.direction = 'sendrecv';
+        }
+        peerState.sentTrackId = liveTrack.id;
+        return newlyBound || !peerState.liveAudioNegotiated || !trans || (trans.currentDirection !== 'sendrecv' && trans.currentDirection !== 'sendonly');
+      },
+
       async attachLocalTrackToAllPeers() {
-        const activeTrack = (this.micEnabled && this.localStream)
-          ? (this.localStream.getAudioTracks()[0] || null)
-          : null;
+        // Never detach local tracks on mute; keep bound with track.enabled = false
+        if (!this.localStream || !this.localStream.getAudioTracks().some((t) => t.readyState === 'live')) {
+          this.syncLocalTrackEnabledState();
+          return;
+        }
+        this.syncLocalTrackEnabledState();
+        const peerIds = Array.from(this.peers.keys());
+        await Promise.all(peerIds.map((peerId) => this.enqueuePeerOp(peerId, async (peerState) => {
+          const needsNegotiation = await this.bindLocalTrackToPeer(peerState);
+          if (needsNegotiation && this.micEnabled) {
+            if (peerState.pc.signalingState === 'stable') {
+              await this.sendOfferInternal(peerId, peerState, false);
+            } else {
+              peerState.pendingRenegotiate = true;
+            }
+          }
+        })));
+      },
 
-        for (const [peerId, peerState] of this.peers.entries()) {
-          if (!peerState.pc) continue;
+      ensureChannelCloudListeners() {
+        if (!this.channelKey || !this.myId) return;
+        if (this.channelKey === '__dashboard__' && !this.dashCloudChannelSubscribed && firebaseReady && currentUser) {
           try {
-            let trans = peerState.transceiver
-              || peerState.pc.getTransceivers().find((tr) => tr.receiver?.track?.kind === 'audio' || tr.sender?.track?.kind === 'audio');
-            let sender = trans?.sender || peerState.pc.getSenders().find((s) => s.track?.kind === 'audio');
+            const dashRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'dashboard_voice_signals');
+            this.dashCloudChannelSubscribed = true;
+            this.unsubDashSignals = onSnapshot(dashRef, (snap) => {
+              const allSig = snap.exists() ? (snap.data()?.signals || {}) : {};
+              Object.entries(allSig).forEach(([, payload]) => {
+                if (!payload || payload.to !== this.myId || !payload.from) return;
+                if ((Date.now() - (Number(payload.updatedAt) || 0)) > 1800000) return;
+                if (this.peers.has(payload.from)) {
+                  this.handleIncomingSignal(payload.from, payload);
+                } else {
+                  this.pendingDashSignals.set(payload.from, payload);
+                }
+              });
+            }, () => {
+              this.dashCloudChannelSubscribed = false;
+            });
+          } catch (e) {
+            this.dashCloudChannelSubscribed = false;
+          }
+        }
+      },
 
-            if (sender && typeof sender.replaceTrack === 'function') {
-              await sender.replaceTrack(activeTrack);
-            } else if (activeTrack && this.localStream) {
-              sender = peerState.pc.addTrack(activeTrack, this.localStream);
-              trans = peerState.pc.getTransceivers().find((tr) => tr.sender === sender) || trans;
-              peerState.transceiver = trans;
+      ensurePeerCloudSubscription(peerId, peerState) {
+        if (!peerState || peerState.closed || peerState.unsubSignal) return;
+        if (!firebaseReady || !currentUser || !this.channelKey) return;
+        if (state.isOfflineMode && this.channelKey !== '__dashboard__') return;
+        try {
+          const sigDocId = this.channelKey === '__dashboard__'
+            ? `__dash__${peerId}__${this.myId}`
+            : `${this.channelKey}__${peerId}__${this.myId}`;
+          const inRef = doc(db, 'artifacts', appId, 'public', 'data', 'voice_signals', sigDocId);
+          peerState.unsubSignal = onSnapshot(
+            inRef,
+            (snap) => {
+              if (snap.exists()) this.handleIncomingSignal(peerId, snap.data());
+            },
+            () => {
+              this.useRoomFallbackSignal = true;
+              if (peerState.latestDesc) {
+                this.flushSignal(peerId);
+              }
             }
+          );
+        } catch (e) {
+          this.useRoomFallbackSignal = true;
+        }
+      },
 
-            if (trans && trans.direction !== 'sendrecv') {
-              trans.direction = 'sendrecv';
-            }
-
-            // Mobile Safari / Android Chrome fix: whenever turning on a live track for the first time
-            // or whenever negotiated currentDirection isn't 'sendrecv', renegotiate cleanly from EITHER peer!
-            const needsOffer = Boolean(
-              activeTrack &&
-              (!peerState.hasSentLiveAudio || !trans || (trans.currentDirection !== 'sendrecv' && trans.currentDirection !== 'sendonly'))
-            );
-            if (needsOffer) {
-              peerState.hasSentLiveAudio = true;
-              await this.sendOffer(peerId);
-            }
-          } catch (e) {}
+      syncCloudSignalsAfterFirebaseReady() {
+        if (!firebaseReady || !currentUser) return;
+        if (!this.channelKey && state.activeProfile?.id && !state.roomCode) {
+          this.syncDashboardPeers();
+          return;
+        }
+        this.ensureChannelCloudListeners();
+        for (const [peerId, peerState] of this.peers.entries()) {
+          this.ensurePeerCloudSubscription(peerId, peerState);
+          if (peerState.latestDesc || peerState.localCandidates.length > 0) {
+            this.flushSignal(peerId);
+          } else if (peerState.isInitialOfferer && peerState.pc.signalingState === 'stable') {
+            this.sendOffer(peerId);
+          }
         }
       },
 
@@ -4921,6 +5069,9 @@
         this.roomCode = channelKey === '__dashboard__' ? null : channelKey;
         this.myId = myId;
         this.epoch = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        this.dashCloudChannelSubscribed = false;
+        this.pendingDashSignals.clear();
+        this.pendingRoomSignals.clear();
         this.initAudioLoop();
 
         try {
@@ -4928,26 +5079,18 @@
           this.bc.onmessage = (ev) => {
             const msg = ev.data;
             if (msg && msg.to === this.myId && msg.from && msg.payload) {
-              this.handleIncomingSignal(msg.from, msg.payload);
+              if (this.peers.has(msg.from)) {
+                this.handleIncomingSignal(msg.from, msg.payload);
+              } else if (this.channelKey === '__dashboard__') {
+                this.pendingDashSignals.set(msg.from, msg.payload);
+              } else {
+                this.pendingRoomSignals.set(msg.from, msg.payload);
+              }
             }
           };
         } catch (e) {}
 
-        if (channelKey === '__dashboard__' && firebaseReady && currentUser) {
-          try {
-            const dashRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'dashboard_voice_signals');
-            this.unsubDashSignals = onSnapshot(dashRef, (snap) => {
-              const allSig = snap.exists() ? (snap.data()?.signals || {}) : {};
-              Object.entries(allSig).forEach(([k, payload]) => {
-                if (!payload || payload.to !== this.myId || !payload.from) return;
-                if ((Date.now() - (Number(payload.updatedAt) || 0)) > 120000) return;
-                if (this.peers.has(payload.from)) {
-                  this.handleIncomingSignal(payload.from, payload);
-                }
-              });
-            }, () => {});
-          } catch (e) {}
-        }
+        this.ensureChannelCloudListeners();
       },
 
       syncDashboardPeers() {
@@ -4956,6 +5099,8 @@
 
         if (this.channelKey !== '__dashboard__' || this.myId !== myId) {
           this.openChannelSession('__dashboard__', myId, this.micEnabled);
+        } else {
+          this.ensureChannelCloudListeners();
         }
 
         const remotePeers = state.savedProfiles.filter((p) => isProfileRemoteOnline(p));
@@ -4967,8 +5112,16 @@
         });
 
         remotePeers.forEach((peer) => {
-          if (!this.peers.has(peer.id)) {
-            this.createPeerConnection(peer.id);
+          let ps = this.peers.get(peer.id);
+          if (!ps) {
+            ps = this.createPeerConnection(peer.id);
+          } else {
+            this.ensurePeerCloudSubscription(peer.id, ps);
+          }
+          const buffered = this.pendingDashSignals.get(peer.id);
+          if (buffered) {
+            this.pendingDashSignals.delete(peer.id);
+            this.handleIncomingSignal(peer.id, buffered);
           }
         });
 
@@ -4999,11 +5152,15 @@
 
         // Connect to every real player in room
         humanPeers.forEach((peer) => {
-          if (!this.peers.has(peer.id)) {
-            this.createPeerConnection(peer.id);
+          let ps = this.peers.get(peer.id);
+          const roomSig = room.voiceSignals?.[`${peer.id}__${myId}`] || this.pendingRoomSignals.get(peer.id);
+          if (!ps) {
+            ps = this.createPeerConnection(peer.id, { skipInitialOffer: Boolean(roomSig?.desc?.type === 'offer') });
+          } else {
+            this.ensurePeerCloudSubscription(peer.id, ps);
           }
-          const roomSig = room.voiceSignals?.[`${peer.id}__${myId}`];
           if (roomSig) {
+            this.pendingRoomSignals.delete(peer.id);
             this.handleIncomingSignal(peer.id, roomSig);
           }
         });
@@ -5011,19 +5168,23 @@
         this.refreshVoiceControlsUI();
       },
 
-      createPeerConnection(peerId) {
+      createPeerConnection(peerId, opts = {}) {
         const pc = new RTCPeerConnection(this.rtcConfig);
         const isInitialOfferer = String(this.myId) < String(peerId);
         let transceiver = null;
+        let preBoundTrackId = null;
 
         try {
-          if (isInitialOfferer) {
-            transceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
-            const activeTrack = (this.micEnabled && this.localStream)
-              ? (this.localStream.getAudioTracks()[0] || null)
-              : null;
-            if (activeTrack && transceiver.sender) {
-              transceiver.sender.replaceTrack(activeTrack).catch(() => {});
+          if (isInitialOfferer && !opts.skipInitialOffer) {
+            const liveTrack = this.localStream?.getAudioTracks().find((t) => t.readyState === 'live') || null;
+            if (liveTrack && this.localStream) {
+              liveTrack.enabled = Boolean(this.micEnabled);
+              const sender = pc.addTrack(liveTrack, this.localStream);
+              transceiver = pc.getTransceivers().find((tr) => tr.sender === sender) || null;
+              if (transceiver && transceiver.direction !== 'sendrecv') transceiver.direction = 'sendrecv';
+              preBoundTrackId = liveTrack.id;
+            } else {
+              transceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
             }
           }
         } catch (e) {}
@@ -5031,6 +5192,7 @@
         const peerState = {
           peerId,
           pc,
+          isInitialOfferer,
           transceiver,
           stream: null,
           audioEl: null,
@@ -5045,9 +5207,32 @@
           latestDesc: null,
           descSeq: 0,
           makingOffer: false,
-          hasSentLiveAudio: Boolean(isInitialOfferer && this.micEnabled && this.localStream)
+          sentTrackId: preBoundTrackId,
+          liveAudioNegotiated: Boolean(preBoundTrackId),
+          pendingRenegotiate: false,
+          iceRetryCount: 0,
+          closed: false,
+          opQueue: Promise.resolve()
         };
         this.peers.set(peerId, peerState);
+
+        const tryPlayRemoteAudio = (aud) => {
+          if (!aud || !aud.srcObject) return;
+          const globalMute = Boolean(state.gamePrefs.muteAllVoices);
+          const muted = globalMute || this.mutedPeers.has(peerId);
+          aud.muted = muted;
+          const p = aud.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              this.autoplayBlocked = false;
+            }).catch((err) => {
+              if (!muted && (err?.name === 'NotAllowedError' || err?.name === 'AbortError')) {
+                this.autoplayBlocked = true;
+                this.promptAudioUnlockToast();
+              }
+            });
+          }
+        };
 
         pc.ontrack = (ev) => {
           const remoteStream = (ev.streams && ev.streams[0]) || new MediaStream([ev.track]);
@@ -5065,12 +5250,20 @@
           }
           peerState.audioEl.srcObject = remoteStream;
           this.applyMuteSettingsToAudioElements();
-          peerState.audioEl.play().catch(() => {});
+          tryPlayRemoteAudio(peerState.audioEl);
           this.attachAnalyser(peerId, remoteStream);
+          if (ev.track) {
+            ev.track.onunmute = () => {
+              if (peerState.closed) return;
+              this.applyMuteSettingsToAudioElements();
+              tryPlayRemoteAudio(peerState.audioEl);
+              this.attachAnalyser(peerId, remoteStream);
+            };
+          }
         };
 
         pc.onicecandidate = (ev) => {
-          if (!ev.candidate) return;
+          if (!ev.candidate || peerState.closed) return;
           try {
             peerState.localCandidates.push(ev.candidate.toJSON ? ev.candidate.toJSON() : {
               candidate: ev.candidate.candidate,
@@ -5080,69 +5273,82 @@
           } catch (e) {}
           clearTimeout(peerState.iceFlushTimer);
           peerState.iceFlushTimer = setTimeout(() => {
-            this.flushSignal(peerId);
+            if (!peerState.closed) this.flushSignal(peerId);
           }, 120);
         };
 
         pc.oniceconnectionstatechange = () => {
-          if (pc.iceConnectionState === 'failed' && isInitialOfferer) {
+          if (peerState.closed) return;
+          if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+            peerState.iceRetryCount = 0;
+            return;
+          }
+          if (pc.iceConnectionState === 'failed') {
+            if (peerState.iceRetryCount < 2) {
+              peerState.iceRetryCount += 1;
+              const delay = isInitialOfferer ? 450 : 1800;
+              setTimeout(() => {
+                if (this.peers.get(peerId) === peerState && !peerState.closed && pc.iceConnectionState === 'failed') {
+                  this.sendOffer(peerId, true);
+                }
+              }, delay);
+            } else if (!this.iceFailToastShown && this.micEnabled && typeof showToast === 'function') {
+              this.iceFailToastShown = true;
+              showToast('ভয়েস নেটওয়ার্ক (P2P/NAT) সংযোগ আটকে গেছে — একই Wi-Fi বা VPN ছাড়া নেটওয়ার্ক চেষ্টা করুন।', 'info');
+            }
+          } else if (pc.iceConnectionState === 'disconnected' && isInitialOfferer && peerState.iceRetryCount < 2) {
             setTimeout(() => {
-              if (this.peers.get(peerId)?.pc === pc) {
+              if (this.peers.get(peerId) === peerState && !peerState.closed && pc.iceConnectionState === 'disconnected') {
+                peerState.iceRetryCount += 1;
                 this.sendOffer(peerId, true);
               }
-            }, 600);
-          } else if (pc.iceConnectionState === 'disconnected' && isInitialOfferer) {
-            setTimeout(() => {
-              if (this.peers.get(peerId)?.pc === pc && pc.iceConnectionState === 'disconnected') {
-                this.sendOffer(peerId, true);
-              }
-            }, 2500);
+            }, 2400);
           }
         };
 
-        // Listen to partner's Firestore signal doc
-        if (firebaseReady && currentUser && !state.isOfflineMode && this.channelKey) {
-          try {
-            const sigDocId = this.channelKey === '__dashboard__'
-              ? `__dash__${peerId}__${this.myId}`
-              : `${this.channelKey}__${peerId}__${this.myId}`;
-            const inRef = doc(db, 'artifacts', appId, 'public', 'data', 'voice_signals', sigDocId);
-            peerState.unsubSignal = onSnapshot(
-              inRef,
-              (snap) => {
-                if (snap.exists()) this.handleIncomingSignal(peerId, snap.data());
-              },
-              () => {
-                this.useRoomFallbackSignal = true;
-              }
-            );
-          } catch (e) {
-            this.useRoomFallbackSignal = true;
-          }
-        }
+        this.ensurePeerCloudSubscription(peerId, peerState);
 
-        if (isInitialOfferer) {
+        if (isInitialOfferer && !opts.skipInitialOffer) {
           this.sendOffer(peerId);
         }
+        return peerState;
       },
 
       async sendOffer(peerId, iceRestart = false) {
-        const peerState = this.peers.get(peerId);
-        if (!peerState || !peerState.pc || peerState.makingOffer) return;
+        return this.enqueuePeerOp(peerId, (peerState) => this.sendOfferInternal(peerId, peerState, iceRestart));
+      },
+
+      async sendOfferInternal(peerId, peerState, iceRestart = false) {
+        if (!peerState || !peerState.pc || peerState.closed) return false;
+        const pc = peerState.pc;
+        if (pc.signalingState !== 'stable' && !iceRestart) {
+          peerState.pendingRenegotiate = true;
+          return false;
+        }
+        if (peerState.makingOffer) return false;
         peerState.makingOffer = true;
         try {
-          if (iceRestart && typeof peerState.pc.restartIce === 'function') {
-            peerState.pc.restartIce();
+          if (this.localStream && this.localStream.getAudioTracks().some((t) => t.readyState === 'live')) {
+            await this.bindLocalTrackToPeer(peerState);
           }
-          const offer = await peerState.pc.createOffer({ offerToReceiveAudio: true, iceRestart });
-          if (peerState.pc.signalingState !== 'stable' && !iceRestart) {
-            return;
+          if (iceRestart && typeof pc.restartIce === 'function') {
+            pc.restartIce();
           }
-          await peerState.pc.setLocalDescription(offer);
+          const offer = await pc.createOffer({ offerToReceiveAudio: true, iceRestart });
+          if (pc.signalingState !== 'stable' && !iceRestart) {
+            peerState.pendingRenegotiate = true;
+            return false;
+          }
+          await pc.setLocalDescription(offer);
           peerState.descSeq = (peerState.descSeq || 0) + 1;
-          peerState.latestDesc = { type: 'offer', sdp: peerState.pc.localDescription?.sdp || offer.sdp };
+          peerState.latestDesc = { type: 'offer', sdp: pc.localDescription?.sdp || offer.sdp };
+          peerState.replyToEpoch = '';
+          peerState.pendingRenegotiate = false;
+          if (peerState.sentTrackId) peerState.liveAudioNegotiated = true;
           await this.flushSignal(peerId);
+          return true;
         } catch (e) {
+          return false;
         } finally {
           peerState.makingOffer = false;
         }
@@ -5150,13 +5356,14 @@
 
       async flushSignal(peerId) {
         const peerState = this.peers.get(peerId);
-        if (!peerState || !this.channelKey || !this.myId) return;
+        if (!peerState || peerState.closed || !this.channelKey || !this.myId) return;
         const payload = {
           roomCode: this.roomCode || '__dashboard__',
           channelKey: this.channelKey,
           from: this.myId,
           to: peerId,
           epoch: this.epoch,
+          replyToEpoch: peerState.replyToEpoch || '',
           seq: peerState.descSeq || 0,
           desc: peerState.latestDesc || null,
           candidates: peerState.localCandidates.slice(-28),
@@ -5201,7 +5408,7 @@
 
       async drainPendingCandidates(peerState) {
         const pc = peerState?.pc;
-        if (!pc || !pc.remoteDescription || !Array.isArray(peerState.pendingCandidates)) return;
+        if (!pc || peerState.closed || !pc.remoteDescription || !Array.isArray(peerState.pendingCandidates)) return;
         const queue = peerState.pendingCandidates.splice(0, peerState.pendingCandidates.length);
         for (const cand of queue) {
           if (!cand || !cand.candidate) continue;
@@ -5215,102 +5422,111 @@
       },
 
       async handleIncomingSignal(peerId, data) {
-        const peerState = this.peers.get(peerId);
-        if (!peerState || !peerState.pc || !data) return;
-        const pc = peerState.pc;
-        const polite = String(this.myId) > String(peerId);
+        const curPeer = this.peers.get(peerId);
+        if (!curPeer || curPeer.closed || !data) return;
 
-        if (data.epoch && peerState.remoteEpoch && data.epoch !== peerState.remoteEpoch) {
-          this.closePeer(peerId);
-          this.createPeerConnection(peerId);
-          return this.handleIncomingSignal(peerId, data);
+        // Drop stale Answers belonging to an earlier local epoch before applying or resetting
+        if (data.desc?.type === 'answer' && data.replyToEpoch && data.replyToEpoch !== this.epoch) {
+          return;
         }
-        if (data.epoch) peerState.remoteEpoch = data.epoch;
 
-        const desc = data.desc;
-        if (desc && desc.sdp && desc.type === 'offer') {
-          const offerSig = `${data.epoch}_${data.seq || 0}_${desc.sdp.length}_${desc.sdp.slice(-40)}`;
-          if (peerState.appliedOfferSig !== offerSig) {
-            const offerCollision = (pc.signalingState !== 'stable') || peerState.makingOffer;
-            if (!polite && offerCollision) {
-              return;
-            }
-            peerState.appliedOfferSig = offerSig;
-            try {
-              if (offerCollision) {
-                try {
-                  await pc.setRemoteDescription(new RTCSessionDescription(desc));
-                } catch (rollbackErr) {
-                  await pc.setLocalDescription({ type: 'rollback' });
+        if (data.epoch && curPeer.remoteEpoch && data.epoch !== curPeer.remoteEpoch) {
+          this.closePeer(peerId);
+          this.createPeerConnection(peerId, { skipInitialOffer: data.desc?.type === 'offer' });
+        }
+
+        return this.enqueuePeerOp(peerId, async (peerState) => {
+          const pc = peerState.pc;
+          if (!pc || peerState.closed) return;
+          if (data.epoch) peerState.remoteEpoch = data.epoch;
+
+          const polite = String(this.myId) > String(peerId);
+          const desc = data.desc;
+
+          if (desc && desc.sdp && desc.type === 'offer') {
+            const offerSig = `${data.epoch}_${data.seq || 0}_${desc.sdp.length}_${desc.sdp.slice(-40)}`;
+            if (peerState.appliedOfferSig !== offerSig) {
+              const offerCollision = (pc.signalingState !== 'stable') || peerState.makingOffer;
+              if (!polite && offerCollision) {
+                peerState.pendingRenegotiate = true;
+                return;
+              }
+              try {
+                if (offerCollision) {
+                  try {
+                    await pc.setRemoteDescription(new RTCSessionDescription(desc));
+                  } catch (rollbackErr) {
+                    await pc.setLocalDescription({ type: 'rollback' });
+                    await pc.setRemoteDescription(new RTCSessionDescription(desc));
+                  }
+                } else {
                   await pc.setRemoteDescription(new RTCSessionDescription(desc));
                 }
-              } else {
-                await pc.setRemoteDescription(new RTCSessionDescription(desc));
-              }
+                peerState.appliedOfferSig = offerSig;
 
-              const trans = pc.getTransceivers().find((tr) => tr.receiver?.track?.kind === 'audio' || tr.sender?.track?.kind === 'audio') || pc.getTransceivers()[0];
-              if (trans) {
-                peerState.transceiver = trans;
-                trans.direction = 'sendrecv';
-                if (this.micEnabled && this.localStream) {
-                  const track = this.localStream.getAudioTracks()[0];
-                  if (track && trans.sender) {
-                    await trans.sender.replaceTrack(track);
-                    peerState.hasSentLiveAudio = true;
+                if (this.localStream && this.localStream.getAudioTracks().some((t) => t.readyState === 'live')) {
+                  await this.bindLocalTrackToPeer(peerState);
+                } else {
+                  const trans = pc.getTransceivers().find((tr) => tr.receiver?.track?.kind === 'audio' || tr.sender?.track?.kind === 'audio') || pc.getTransceivers()[0];
+                  if (trans) {
+                    peerState.transceiver = trans;
+                    if (trans.direction !== 'sendrecv') trans.direction = 'sendrecv';
                   }
                 }
-              } else if (this.micEnabled && this.localStream) {
-                const track = this.localStream.getAudioTracks()[0];
-                if (track) {
-                  const s = pc.addTrack(track, this.localStream);
-                  peerState.transceiver = pc.getTransceivers().find((tr) => tr.sender === s) || null;
-                  peerState.hasSentLiveAudio = true;
-                }
-              }
 
-              const ans = await pc.createAnswer();
-              await pc.setLocalDescription(ans);
-              peerState.descSeq = (peerState.descSeq || 0) + 1;
-              peerState.latestDesc = { type: 'answer', sdp: pc.localDescription?.sdp || ans.sdp };
-              await this.drainPendingCandidates(peerState);
-              await this.flushSignal(peerId);
-            } catch (e) {}
-          }
-        } else if (desc && desc.sdp && desc.type === 'answer') {
-          const ansSig = `${data.epoch}_${data.seq || 0}_${desc.sdp.length}_${desc.sdp.slice(-40)}`;
-          if (peerState.appliedAnswerSig !== ansSig && pc.signalingState === 'have-local-offer') {
-            peerState.appliedAnswerSig = ansSig;
-            try {
-              await pc.setRemoteDescription(new RTCSessionDescription(desc));
-              await this.drainPendingCandidates(peerState);
-            } catch (e) {}
-          }
-        }
-
-        if (Array.isArray(data.candidates)) {
-          if (!pc.remoteDescription) {
-            data.candidates.forEach((cand) => {
-              if (cand && cand.candidate && !peerState.appliedCandidates.has(cand.candidate)) {
-                peerState.pendingCandidates.push(cand);
-              }
-            });
-          } else {
-            for (const cand of data.candidates) {
-              if (!cand || !cand.candidate) continue;
-              const cKey = cand.candidate;
-              if (peerState.appliedCandidates.has(cKey)) continue;
-              peerState.appliedCandidates.add(cKey);
+                const ans = await pc.createAnswer();
+                await pc.setLocalDescription(ans);
+                peerState.descSeq = (peerState.descSeq || 0) + 1;
+                peerState.latestDesc = { type: 'answer', sdp: pc.localDescription?.sdp || ans.sdp };
+                peerState.replyToEpoch = data.epoch || '';
+                if (peerState.sentTrackId) peerState.liveAudioNegotiated = true;
+                await this.drainPendingCandidates(peerState);
+                await this.flushSignal(peerId);
+              } catch (e) {}
+            }
+          } else if (desc && desc.sdp && desc.type === 'answer') {
+            if (data.replyToEpoch && data.replyToEpoch !== this.epoch) return;
+            const ansSig = `${data.epoch}_${data.seq || 0}_${desc.sdp.length}_${desc.sdp.slice(-40)}`;
+            if (peerState.appliedAnswerSig !== ansSig && pc.signalingState === 'have-local-offer') {
               try {
-                await pc.addIceCandidate(new RTCIceCandidate(cand));
+                await pc.setRemoteDescription(new RTCSessionDescription(desc));
+                peerState.appliedAnswerSig = ansSig;
+                await this.drainPendingCandidates(peerState);
               } catch (e) {}
             }
           }
-        }
+
+          if (Array.isArray(data.candidates)) {
+            if (!pc.remoteDescription) {
+              data.candidates.forEach((cand) => {
+                if (cand && cand.candidate && !peerState.appliedCandidates.has(cand.candidate)) {
+                  peerState.pendingCandidates.push(cand);
+                }
+              });
+            } else {
+              for (const cand of data.candidates) {
+                if (!cand || !cand.candidate) continue;
+                const cKey = cand.candidate;
+                if (peerState.appliedCandidates.has(cKey)) continue;
+                peerState.appliedCandidates.add(cKey);
+                try {
+                  await pc.addIceCandidate(new RTCIceCandidate(cand));
+                } catch (e) {}
+              }
+            }
+          }
+
+          if (peerState.pendingRenegotiate && pc.signalingState === 'stable') {
+            peerState.pendingRenegotiate = false;
+            await this.sendOfferInternal(peerId, peerState, false);
+          }
+        });
       },
 
       closePeer(peerId) {
         const peerState = this.peers.get(peerId);
         if (!peerState) return;
+        peerState.closed = true;
         clearTimeout(peerState.iceFlushTimer);
         if (peerState.unsubSignal) {
           try { peerState.unsubSignal(); } catch (e) {}
@@ -5344,6 +5560,7 @@
           try { this.unsubDashSignals(); } catch (e) {}
           this.unsubDashSignals = null;
         }
+        this.dashCloudChannelSubscribed = false;
         if (this.bc) {
           try { this.bc.close(); } catch (e) {}
           this.bc = null;
@@ -5417,15 +5634,19 @@
         const myMicOn = Boolean(this.micEnabled);
         const pttActive = Boolean(this.pttHolding);
         const globalMute = Boolean(state.gamePrefs.muteAllVoices);
+        const stateSig = `${myMicOn ? 1 : 0}_${pttActive ? 1 : 0}`;
 
         document.querySelectorAll('.toggle-self-mic-btn').forEach((btn) => {
-          const micLabel = pttActive ? 'কথা বলছো (PTT)' : (myMicOn ? 'মাইক: চালু (M)' : 'আমার মাইক: বন্ধ');
-          btn.innerHTML = myMicOn
-            ? `${uiSvg('mic', 'w-3.5 h-3.5 shrink-0')}<span>${micLabel}</span>${this.buildWaveBarsHtml('ml-0.5')}`
-            : `${uiSvg('micOff', 'w-3.5 h-3.5 shrink-0 opacity-75')}<span>${micLabel}</span>`;
-          btn.className = myMicOn
-            ? 'toggle-self-mic-btn btn-fx voice-speaking px-3 py-1.5 rounded-xl border border-emerald-400/75 bg-emerald-500/20 text-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 transition'
-            : 'toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border border-[#252A3B] bg-[#1C2030] hover:border-emerald-500/45 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 transition';
+          if (btn.dataset.voiceBtnSig !== stateSig) {
+            btn.dataset.voiceBtnSig = stateSig;
+            const micLabel = pttActive ? 'কথা বলছো (PTT)' : (myMicOn ? 'মাইক: চালু (M)' : 'আমার মাইক: বন্ধ');
+            btn.innerHTML = myMicOn
+              ? `${uiSvg('mic', 'w-3.5 h-3.5 shrink-0')}<span>${micLabel}</span>${this.buildWaveBarsHtml('ml-0.5')}`
+              : `${uiSvg('micOff', 'w-3.5 h-3.5 shrink-0 opacity-75')}<span>${micLabel}</span>`;
+            btn.className = myMicOn
+              ? 'toggle-self-mic-btn btn-fx voice-speaking px-3 py-1.5 rounded-xl border border-emerald-400/75 bg-emerald-500/20 text-emerald-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors'
+              : 'toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border border-[#252A3B] bg-[#1C2030] hover:border-emerald-500/45 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors';
+          }
         });
 
         document.querySelectorAll('.ptt-hold-btn').forEach((btn) => {
@@ -5434,6 +5655,8 @@
         });
 
         document.querySelectorAll('.toggle-self-mic-icon-btn').forEach((btn) => {
+          if (btn.dataset.voiceBtnSig === stateSig) return;
+          btn.dataset.voiceBtnSig = stateSig;
           const isBannerBtn = btn.id === 'banner-mic-btn';
           const isSideTiny = btn.id === 'side-self-mic-btn';
           const isFsTiny = btn.id === 'fs-mcq-mic-btn';
@@ -5456,7 +5679,10 @@
           }
         });
 
+        const muteSig = globalMute ? '1' : '0';
         document.querySelectorAll('.toggle-mute-all-voices-btn').forEach((btn) => {
+          if (btn.dataset.muteAllSig === muteSig) return;
+          btn.dataset.muteAllSig = muteSig;
           const isIconOnly = btn.id === 'battle-top-muteall-btn' || btn.id === 'side-muteall-btn' || btn.id === 'edge-muteall-btn';
           if (isIconOnly) {
             const icCls = btn.id === 'side-muteall-btn' ? 'w-3.5 h-3.5' : 'w-4 h-4';
@@ -5471,18 +5697,22 @@
               ? `${uiSvg('volumeOff', 'w-3.5 h-3.5 shrink-0')}<span>সবার মাইক: মিউট ✓</span>`
               : `${uiSvg('mic', 'w-3.5 h-3.5 shrink-0')}<span>সবার মাইক মিউট রাখো</span>`;
             btn.className = globalMute
-              ? 'toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border border-rose-500/55 bg-rose-500/20 text-rose-200 text-xs font-bold inline-flex items-center gap-1.5 transition'
-              : 'toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border border-[#252A3B] bg-[#1C2030] hover:border-sky-400/50 text-sky-200 text-xs font-bold inline-flex items-center gap-1.5 transition';
+              ? 'toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border border-rose-500/55 bg-rose-500/20 text-rose-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors'
+              : 'toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border border-[#252A3B] bg-[#1C2030] hover:border-sky-400/50 text-sky-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors';
           }
         });
 
         this.roomPeersCache.forEach((p) => {
+          const isMe = p.id === this.myId || p.id === state.activeProfile?.id;
+          const badgeSig = `${this.isPlayerMicActive(p) ? 1 : 0}_${this.isPlayerLocallyMuted(p) ? 1 : 0}_${isMe ? 1 : 0}`;
           document.querySelectorAll(`[data-voice-badge="${p.id}"]`).forEach((badgeEl) => {
+            if (badgeEl.dataset.badgeSig === badgeSig) return;
             const compact = badgeEl.dataset.compact === '1' || Boolean(badgeEl.closest('#live-scoreboard-strip'));
             const tmp = document.createElement('div');
             tmp.innerHTML = this.buildMicBadgeHtml(p, compact);
             if (tmp.firstElementChild) {
               tmp.firstElementChild.dataset.compact = compact ? '1' : '0';
+              tmp.firstElementChild.dataset.badgeSig = badgeSig;
               badgeEl.replaceWith(tmp.firstElementChild);
             }
           });
@@ -5492,6 +5722,8 @@
           const myActiveId = state.activeProfile?.id;
           if (myActiveId) {
             document.querySelectorAll(`[data-dashboard-mic="${myActiveId}"]`).forEach((el) => {
+              if (el.dataset.dashMicSig === stateSig) return;
+              el.dataset.dashMicSig = stateSig;
               el.innerHTML = myMicOn
                 ? `${uiSvg('mic', 'w-3.5 h-3.5')}${this.buildWaveBarsHtml()}`
                 : uiSvg('micOff', 'w-3.5 h-3.5');
@@ -5640,6 +5872,9 @@
                 prefs[k] = parsed[k];
               }
             });
+            if (!parsed._fsV2) {
+              prefs.fullscreenMcqOnly = false;
+            }
           }
         }
         if (localStorage.getItem('qc3x_battle_dock_collapsed') === '1') {
@@ -6030,7 +6265,7 @@
           <button
             type="button"
             data-swatch-idx="${idx}"
-            class="swatch-pick-btn btn-fx w-8 h-8 rounded-xl border-2 shadow-sm flex items-center justify-center transition hover:scale-110"
+            class="swatch-pick-btn btn-fx w-8 h-8 rounded-xl border-2 shadow-sm flex items-center justify-center transition-colors"
             style="background: linear-gradient(135deg, ${sw.bg} 55%, ${sw.accent} 55%); border-color: ${sw.accent};"
             title="${escapeHtml(sw.label)}"
           ></button>`).join('');
@@ -6194,6 +6429,25 @@
       const dot = document.getElementById('cloud-status-dot');
       const txt = document.getElementById('cloud-status-text');
       try {
+        if (!initializeApp) {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          ]);
+          initializeApp = appMod.initializeApp;
+          getAuth = authMod.getAuth;
+          signInAnonymously = authMod.signInAnonymously;
+          signInWithCustomToken = authMod.signInWithCustomToken;
+          getFirestore = fsMod.getFirestore;
+          doc = fsMod.doc;
+          setDoc = fsMod.setDoc;
+          getDoc = fsMod.getDoc;
+          updateDoc = fsMod.updateDoc;
+          deleteDoc = fsMod.deleteDoc;
+          onSnapshot = fsMod.onSnapshot;
+          collection = fsMod.collection;
+        }
         const firebaseConfig = {
           apiKey: "AIzaSyDB05u2dcl-8rkTSfQ2AWj7G_i2ezN7dKM",
           authDomain: "quiz-chorcha.firebaseapp.com",
@@ -6227,15 +6481,18 @@
         subscribeToSavedPalettes();
         subscribeToMatchHistory();
         checkUrlRoomParam();
+        if (typeof VoiceEngine !== 'undefined' && typeof VoiceEngine.syncCloudSignalsAfterFirebaseReady === 'function') {
+          VoiceEngine.syncCloudSignalsAfterFirebaseReady();
+        }
       } catch (err) {
         firebaseReady = false;
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
         txt.textContent = 'লোকাল সেশন মোড';
         if (state.savedProfiles.length === 0) {
           state.savedProfiles = [
-            { id: generateId('p'), name: 'প্লেয়ার ১', avatar: '🧑‍🎓', tag: 'হোস্ট', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() },
-            { id: generateId('p'), name: 'নন্দিনী', avatar: '👩‍🎓', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 1 },
-            { id: generateId('p'), name: 'লাবণ্য', avatar: '🦋', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 2 }
+            { id: generateId('p'), name: 'প্লেয়ার ১', avatar: 'putty:pebble', tag: 'হোস্ট', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() },
+            { id: generateId('p'), name: 'নন্দিনী', avatar: 'putty:bloom', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 1 },
+            { id: generateId('p'), name: 'লাবণ্য', avatar: 'putty:cat', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 2 }
           ];
           selectActiveProfile(state.savedProfiles[0]);
         }
@@ -6678,7 +6935,7 @@
     function saveGamePrefs() {
       try {
         // Persist user prefs while always keeping commentary default-OFF across fresh loads
-        const persisted = { ...state.gamePrefs, commentaryEnabled: false };
+        const persisted = { ...state.gamePrefs, commentaryEnabled: false, _fsV2: true };
         localStorage.setItem('qc3x_game_prefs', JSON.stringify(persisted));
         localStorage.setItem('qc3x_battle_dock_collapsed', state.gamePrefs.autoHidePanel ? '1' : '0');
       } catch (e) {}
@@ -7476,7 +7733,7 @@
         container.innerHTML = PROFILE_THEME_COLORS.map((c) => {
           const isSel = c.hex.toLowerCase() === cur.toLowerCase();
           return `
-            <button type="button" data-profile-color="${c.hex}" class="profile-color-dot btn-fx w-7 h-7 rounded-full border-2 transition ${isSel ? 'scale-110 ring-2 ring-white/85' : 'border-white/25 hover:scale-105'}" style="background-color: ${c.hex};" title="${c.label}"></button>`;
+            <button type="button" data-profile-color="${c.hex}" class="profile-color-dot btn-fx w-7 h-7 rounded-full border-2 transition-colors ${isSel ? 'ring-2 ring-white/90 border-white/90' : 'border-white/25 hover:border-white/70'}" style="background-color: ${c.hex};" title="${c.label}"></button>`;
         }).join('');
       }
       syncProfileEditorChrome();
@@ -7494,7 +7751,7 @@
         const isCustom = state.customProfileAvatars.includes(av) && !PUTTY_AVATAR_PRESETS[av];
         return `
           <div class="relative group">
-            <button type="button" data-av="${escapeHtml(av)}" class="av-choice btn-fx w-full aspect-square rounded-xl border ${isSel ? 'bg-violet-500/30 border-violet-400 scale-105 shadow-md' : 'bg-[#151823] border-[#252A3B]'} hover:border-violet-400 flex items-center justify-center p-1.5 text-xl">
+            <button type="button" data-av="${escapeHtml(av)}" class="av-choice btn-fx w-full aspect-square rounded-xl border ${isSel ? 'bg-violet-500/30 border-violet-400 ring-2 ring-violet-400/55 shadow-md' : 'bg-[#151823] border-[#252A3B]'} hover:border-violet-400 flex items-center justify-center p-1.5 text-xl">
               ${renderAvatarHtml(av, 'w-7 h-7')}
             </button>
             ${isCustom ? `<button type="button" data-del-custom-av="${escapeHtml(av)}" class="del-custom-av-btn hidden group-hover:flex absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-bold items-center justify-center shadow" title="মুছো">✕</button>` : ''}
@@ -7588,9 +7845,13 @@
 
       const sbBtn = document.getElementById('open-profile-switcher-btn');
       if (sbBtn) sbBtn.style.borderColor = p ? `${activeCol}99` : '';
+      const avSig = p ? `${p.id}:${p.avatar}:${activeCol}` : 'none';
       const sbAvatarEl = document.getElementById('sidebar-avatar');
       if (sbAvatarEl) {
-        sbAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-7 h-7') : uiSvg('user', 'w-5 h-5 text-violet-300');
+        if (sbAvatarEl.dataset.avSig !== avSig) {
+          sbAvatarEl.dataset.avSig = avSig;
+          sbAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-7 h-7') : uiSvg('user', 'w-5 h-5 text-violet-300');
+        }
         sbAvatarEl.style.borderColor = activeCol;
         sbAvatarEl.style.backgroundColor = `${activeCol}22`;
       }
@@ -7600,7 +7861,10 @@
       const mobBtn = document.getElementById('mobile-profile-btn');
       if (mobBtn) mobBtn.style.borderColor = p ? `${activeCol}88` : '';
       const mobAvatarEl = document.getElementById('mobile-avatar-preview');
-      if (mobAvatarEl) mobAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-5 h-5') : uiSvg('user', 'w-4 h-4 text-violet-300');
+      if (mobAvatarEl && mobAvatarEl.dataset.avSig !== avSig) {
+        mobAvatarEl.dataset.avSig = avSig;
+        mobAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-5 h-5') : uiSvg('user', 'w-4 h-4 text-violet-300');
+      }
       document.getElementById('mobile-name-preview').textContent = p ? p.name : 'প্রোফাইল বাছো';
 
       const banCard = document.getElementById('banner-profile-card');
@@ -7620,7 +7884,10 @@
       }
       const banAvatarEl = document.getElementById('banner-profile-avatar');
       if (banAvatarEl) {
-        banAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-8 h-8') : uiSvg('user', 'w-6 h-6 text-violet-300');
+        if (banAvatarEl.dataset.avSig !== avSig) {
+          banAvatarEl.dataset.avSig = avSig;
+          banAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-8 h-8') : uiSvg('user', 'w-6 h-6 text-violet-300');
+        }
         banAvatarEl.style.borderColor = activeCol;
         banAvatarEl.style.backgroundColor = `${activeCol}22`;
       }
@@ -9077,7 +9344,7 @@
         if (sideExpTools) sideExpTools.classList.remove('hidden');
         if (sideExpTitle) sideExpTitle.textContent = 'সামগ্রিক ব্যাখ্যা';
         if (sideExpHeader) sideExpHeader.className = 'px-3 py-2 border-b border-emerald-500/25 flex items-center justify-between gap-1.5 shrink-0';
-        if (sideExpCard) sideExpCard.className = 'w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-all duration-300 flex-1 min-h-0 feedback-reveal-fade';
+        if (sideExpCard) sideExpCard.className = 'w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-colors duration-200 flex-1 min-h-0 feedback-reveal-fade';
       } else if (questionHasExp) {
         const waitSig = `${qAnimKey}_waiting`;
         if (sideExpBody && sideExpBody.dataset.expSig !== waitSig) {
@@ -9089,7 +9356,7 @@
         if (sideExpTools) sideExpTools.classList.add('hidden');
         if (sideExpTitle) sideExpTitle.textContent = 'উত্তর দিলে ব্যাখ্যা আসবে';
         if (sideExpHeader) sideExpHeader.className = 'px-3 py-2.5 flex items-center justify-between gap-1.5 shrink-0';
-        if (sideExpCard) sideExpCard.className = 'w-full rounded-2xl bg-[#102922]/70 border border-emerald-500/30 shadow-lg flex flex-col overflow-hidden transition-all duration-300 shrink-0';
+        if (sideExpCard) sideExpCard.className = 'w-full rounded-2xl bg-[#102922]/70 border border-emerald-500/30 shadow-lg flex flex-col overflow-hidden transition-colors duration-200 shrink-0';
       }
       if (expWrap) expWrap.dataset.hasExp = hasExp ? '1' : '0';
       if (sideExpCard) sideExpCard.dataset.hasExp = hasExp ? '1' : '0';
@@ -9681,7 +9948,7 @@
             targetDock.firstElementChild.remove();
           }
           const card = document.createElement('div');
-          card.className = `commentary-dock-card sticker-comment-card w-full flex items-center gap-2 ${isNarrowDock ? 'px-2.5 py-1.5 rounded-xl border' : 'px-3 py-2 rounded-2xl border-2'} shadow-xl backdrop-blur-md ${borderClass}`;
+          card.className = `commentary-dock-card sticker-comment-card w-full flex items-center gap-2 ${isNarrowDock ? 'px-2.5 py-1.5 rounded-xl border' : 'px-3 py-2 rounded-2xl border-2'} shadow-xl ${borderClass}`;
           card.innerHTML = buildCardHtml(isNarrowDock);
           targetDock.appendChild(card);
           setTimeout(() => {
@@ -10035,7 +10302,7 @@
                 <span class="text-[11px] font-semibold text-slate-400">/ ${toBnNum(totalQ)}</span>
               </div>
               <div class="w-full h-1.5 rounded-full bg-[#0D0F17] overflow-hidden mt-2 mb-1.5 border border-[#252A3B]">
-                <div class="h-full ${slot.barColor} rounded-full transition-all duration-700" style="width: ${Math.max(4, accPct)}%"></div>
+                <div class="h-full ${slot.barColor} rounded-full transition-[width] duration-500" style="width: ${Math.max(4, accPct)}%"></div>
               </div>
               <div class="text-[10px] flex items-center justify-center gap-1.5 flex-wrap">
                 <span class="text-emerald-400 font-bold">✓${toBnNum(p.correctCount)}</span>
@@ -11108,20 +11375,23 @@
         if (pop) pop.classList.add('hidden');
         if (sideExpCard) sideExpCard.classList.add('hidden');
         if (expWrap) expWrap.classList.toggle('hidden', !hasRevealedExp);
+        if (scoreboardStrip) scoreboardStrip.classList.toggle('hidden', !p.showBattlePlayers);
         if (battleStage) {
           battleStage.classList.remove(...stageAlignClasses);
           battleStage.classList.add('max-w-4xl', 'mx-auto');
         }
         if (edgeRail) {
-          edgeRail.className = `${isAutoNextActive ? '' : 'hidden '}fixed z-30 bottom-4 right-2.5 flex flex-col items-end gap-2 w-auto`;
+          edgeRail.className = 'fixed z-30 bottom-4 right-2.5 flex flex-col items-end gap-2 w-auto';
+          if (edgeHudBox) edgeHudBox.classList.add('hidden');
+          if (edgePlayersStrip) edgePlayersStrip.classList.add('hidden');
           if (edgeNextBtn) edgeNextBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
           if (edgeGuestCountdown) edgeGuestCountdown.classList.toggle('hidden', !(isAutoNextActive && !isHost));
-          if (edgePauseBtn) edgePauseBtn.classList.add('hidden');
-          if (edgeRestoreBtn) edgeRestoreBtn.classList.add('hidden');
-          if (edgeLayoutBtn) edgeLayoutBtn.classList.add('hidden');
+          if (edgePauseBtn) edgePauseBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
+          if (edgeRestoreBtn) edgeRestoreBtn.classList.toggle('hidden', !hasVisibleDockContent);
+          if (edgeLayoutBtn) edgeLayoutBtn.classList.remove('hidden');
           if (edgeSwapSideBtn) edgeSwapSideBtn.classList.add('hidden');
           if (edgeSelfMicBtn) edgeSelfMicBtn.classList.add('hidden');
-          if (edgeMuteAllBtn) edgeMuteAllBtn.classList.add('hidden');
+          if (edgeMuteAllBtn) edgeMuteAllBtn.classList.remove('hidden');
         }
         syncDesktopMenuBtnVisibility();
         if (typeof applyExplanationTypography === 'function') requestAnimationFrame(applyExplanationTypography);
@@ -11313,8 +11583,8 @@
       document.querySelectorAll('.nav-item').forEach((btn) => {
         const active = btn.dataset.nav === viewId;
         btn.className = active
-          ? 'nav-item btn-fx overflow-hidden w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]'
-          : 'nav-item btn-fx overflow-hidden w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
+          ? 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]'
+          : 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
       });
       if (viewId === 'battle') {
         state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
@@ -11410,7 +11680,7 @@
     }
 
     function initEventListeners() {
-      // Tactile Material 3 ripple, Push-to-Talk touch/pointer hold & audio playback unlock
+      // Tactile Material 3 ripple, Push-to-Talk touch/pointer hold & audio playback unlock across iOS/Android/Desktop
       document.addEventListener('pointerdown', (e) => {
         VoiceEngine.unlockAudioPlayback();
         const fxBtn = e.target.closest('.btn-sheen, .battle-option-btn, .nav-item, .ptt-hold-btn, .toggle-self-mic-btn, .toggle-self-mic-icon-btn');
@@ -11420,6 +11690,19 @@
           VoiceEngine.startPushToTalk();
         }
       }, { passive: true });
+      ['click', 'touchend', 'keydown'].forEach((evtName) => {
+        document.addEventListener(evtName, () => {
+          VoiceEngine.unlockAudioPlayback();
+        }, { passive: true });
+      });
+      document.getElementById('fs-home-menu-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        if (window.innerWidth >= 1024) {
+          setSidebarCollapsed(!state.sidebarCollapsed);
+        } else {
+          openMobileSidebar();
+        }
+      });
       const releasePttIfHeld = () => {
         if (VoiceEngine.pttHolding) VoiceEngine.stopPushToTalk();
       };
