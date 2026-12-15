@@ -33,12 +33,13 @@
 
   <style>
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Hind Siliguri', sans-serif;
       background-color: #0D0F17;
       color: #F1F5F9;
       overflow-x: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease;
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -161,67 +162,73 @@
     }
 
     @keyframes podiumRise {
-      0% { opacity: 0; transform: translateY(18px) scale(0.97); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     .podium-rise {
-      animation: podiumRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: podiumRise 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-delay: var(--podium-delay, 0ms);
+      will-change: opacity, transform;
     }
 
     @keyframes floatUpFade {
-      0% { opacity: 0; transform: translateY(20px) scale(0.75); }
-      15% { opacity: 1; transform: translateY(0px) scale(1.06); }
-      80% { opacity: 1; transform: translateY(-145px) scale(1); }
-      100% { opacity: 0; transform: translateY(-205px) scale(0.92); }
+      0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.78); }
+      15% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.04); }
+      80% { opacity: 1; transform: translate3d(0, -145px, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(0, -205px, 0) scale(0.92); }
     }
     .reaction-float {
       animation: floatUpFade 3.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: opacity, transform;
     }
 
     @keyframes bigEmojiFloat {
-      0% { opacity: 0; transform: translateY(26px) scale(0.5) rotate(-8deg); }
-      16% { opacity: 1; transform: translateY(-6px) scale(1.18) rotate(5deg); }
-      35% { transform: translateY(-55px) scale(1) rotate(-4deg); }
-      82% { opacity: 1; transform: translateY(-175px) scale(1.04) rotate(3deg); }
-      100% { opacity: 0; transform: translateY(-235px) scale(0.88) rotate(0deg); }
+      0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.54) rotate(-6deg); }
+      16% { opacity: 1; transform: translate3d(0, -6px, 0) scale(1.14) rotate(4deg); }
+      35% { transform: translate3d(0, -55px, 0) scale(1) rotate(-3deg); }
+      82% { opacity: 1; transform: translate3d(0, -175px, 0) scale(1.03) rotate(2deg); }
+      100% { opacity: 0; transform: translate3d(0, -235px, 0) scale(0.9) rotate(0deg); }
     }
     .big-emoji-float {
       animation: bigEmojiFloat 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: opacity, transform;
     }
 
     @keyframes stickerCommentFloat {
-      0% { opacity: 0; transform: translateY(24px) scale(0.72); }
-      14% { opacity: 1; transform: translateY(0px) scale(1.03); }
-      82% { opacity: 1; transform: translateY(-155px) scale(1); }
-      100% { opacity: 0; transform: translateY(-215px) scale(0.94); }
+      0% { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.76); }
+      14% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.02); }
+      82% { opacity: 1; transform: translate3d(0, -155px, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(0, -215px, 0) scale(0.94); }
     }
     .sticker-comment-float {
       animation: stickerCommentFloat 3.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: opacity, transform;
     }
 
     @media (min-width: 1024px) {
       #sidebar {
-        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        will-change: transform, opacity;
       }
       #sidebar.pc-collapsed {
         position: fixed !important;
         top: 0;
         left: 0;
-        transform: translateX(-110%) !important;
+        transform: translate3d(-110%, 0, 0) !important;
         opacity: 0;
         pointer-events: none;
       }
     }
 
     @keyframes scorePop {
-      0% { opacity: 0; transform: translateY(10px) scale(0.6); }
-      25% { opacity: 1; transform: translateY(-12px) scale(1.15); }
-      80% { opacity: 1; transform: translateY(-22px) scale(1); }
-      100% { opacity: 0; transform: translateY(-32px) scale(0.9); }
+      0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.65); }
+      25% { opacity: 1; transform: translate3d(0, -12px, 0) scale(1.12); }
+      80% { opacity: 1; transform: translate3d(0, -22px, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(0, -32px, 0) scale(0.92); }
     }
     .score-pop {
-      animation: scorePop 1.8s ease-out forwards;
+      animation: scorePop 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: opacity, transform;
     }
 
     @keyframes softPulse {
@@ -236,14 +243,18 @@
     .btn-fx {
       position: relative;
       transition:
-        transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.18s ease,
-        background-color 0.16s ease,
-        border-color 0.16s ease;
+        transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.22s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.18s ease;
       backface-visibility: hidden;
     }
     .btn-fx:active:not(:disabled) {
       transform: scale(0.985);
+    }
+    .battle-option-btn:hover:not(:disabled) {
+      transform: translate3d(0, -1px, 0);
     }
     .battle-option-btn:active:not(:disabled) {
       transform: translate3d(0, 1px, 0) !important;
@@ -319,6 +330,49 @@
     }
     .recent-comment-pill:hover {
       box-shadow: 0 4px 12px -2px rgba(217, 70, 239, 0.26);
+    }
+
+    /* Minimal Glowing Gradients & Containment (Zero Jitter) */
+    #reaction-layer {
+      contain: layout style size;
+    }
+    #battle-stage {
+      contain: layout style;
+    }
+    #omr-hover-tooltip {
+      transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .battle-question-glow {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(139, 92, 246, 0.13), transparent 55%),
+        radial-gradient(circle at 92% 100%, rgba(16, 185, 129, 0.09), transparent 52%),
+        linear-gradient(160deg, rgba(25, 29, 44, 0.92) 0%, rgba(17, 20, 31, 0.96) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      box-shadow: 0 12px 34px -14px rgba(124, 58, 237, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: background-color 0.26s ease, border-color 0.26s ease, box-shadow 0.26s ease;
+    }
+    html.themed-surface .battle-question-glow {
+      background:
+        radial-gradient(circle at 12% 0%, var(--t-glow-1), transparent 55%),
+        radial-gradient(circle at 92% 100%, var(--t-glow-2), transparent 52%),
+        var(--t-surface) !important;
+      border-color: var(--t-border) !important;
+    }
+    html.light-mode .battle-question-glow {
+      box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    }
+    @media (min-width: 1024px) {
+      .dock-glow-shell {
+        background:
+          radial-gradient(circle at 85% 0%, rgba(168, 85, 247, 0.10), transparent 48%),
+          radial-gradient(circle at 15% 100%, rgba(16, 185, 129, 0.08), transparent 48%),
+          rgba(17, 20, 30, 0.95);
+        box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.68), 0 0 26px -12px rgba(139, 92, 246, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+      html.light-mode .dock-glow-shell {
+        box-shadow: 0 14px 34px -14px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+      }
     }
 
     /* LaTeX / KaTeX Equation Ergonomics Inside Options & Questions */
@@ -877,6 +931,10 @@
               <div class="sm:col-span-3">
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">উত্তর দেখার সময়</label>
                 <select id="setting-autonext" class="w-full bg-[#0D0F17] text-white text-sm font-semibold rounded-xl px-3 py-2.5 border border-[#252A3B] outline-none">
+                  <option value="1">১ সেকেন্ড</option>
+                  <option value="2">২ সেকেন্ড</option>
+                  <option value="3">৩ সেকেন্ড</option>
+                  <option value="4">৪ সেকেন্ড</option>
                   <option value="5">৫ সেকেন্ড</option>
                   <option value="7">৭ সেকেন্ড</option>
                   <option value="9" selected>৯ সেকেন্ড</option>
@@ -1375,15 +1433,21 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
               </button>
 
-              <div class="flex-1 h-3 bg-[#1C2030] rounded-full overflow-hidden border border-[#252A3B]">
-                <div id="battle-timer-bar" class="h-full w-full bg-emerald-500 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]" style="transform-origin: left center; transform: scaleX(1); will-change: transform;"></div>
+              <div id="battle-timer-bar-wrap" class="flex-1 h-3 bg-[#1C2030] rounded-full overflow-hidden border border-[#252A3B]">
+                <div id="battle-timer-bar" class="h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]" style="transform-origin: left center; transform: scaleX(1); will-change: transform;"></div>
               </div>
 
               <div id="battle-timer-num" class="text-sm font-bold text-emerald-400 w-10 text-center tabular-nums">৪৫s</div>
 
+              <div id="battle-timer-spacer" class="hidden flex-1"></div>
+
               <div id="battle-q-counter" class="px-3 py-1 rounded-full bg-[#151823] border border-[#252A3B] text-xs font-bold text-slate-200 shrink-0">
                 ১/৫
               </div>
+
+              <button id="battle-layout-swap-btn" type="button" class="hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="প্রশ্ন ও চ্যাট প্যানেলের পাশ অদলবদল করো (বাম ↔ ডান)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+              </button>
 
               <button id="palette-open-battle-btn" class="open-palette-btn btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার প্যালেট">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
@@ -1429,7 +1493,7 @@
           </div>
 
           <!-- Question Text + Optional Question Image/Graph -->
-          <div id="battle-question-card" class="mb-5">
+          <div id="battle-question-card" class="battle-question-glow rounded-2xl p-4 sm:p-5 mb-5">
             <h2 id="battle-question-text" class="math-render text-lg sm:text-xl font-bold text-white leading-relaxed whitespace-pre-wrap">
               প্রশ্ন লোড হচ্ছে...
             </h2>
@@ -1453,71 +1517,85 @@
         </div>
 
         <!-- Side Dock on PC (lg:) / Sticky Bottom Strip on Mobile -->
-        <div id="battle-bottom-dock" class="sticky bottom-0 z-20 bg-[#11141E]/95 backdrop-blur-md border-t border-[#252A3B] px-3 sm:px-6 py-3 w-full lg:sticky lg:top-16 lg:bottom-auto lg:w-72 xl:w-[340px] lg:shrink-0 lg:rounded-2xl lg:border lg:p-4 lg:shadow-xl transition-colors duration-200">
-          <!-- Tiny Corner Hide/Collapse Button (Instant Question Visibility Toggle on Mobile & PC) -->
-          <button id="battle-dock-collapse-btn" type="button" class="btn-fx absolute -top-3.5 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-slate-300 hover:text-white shadow-md" title="চ্যাট ও স্কোর প্যানেল লুকাও">
-            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-            <span>লুকাও</span>
-          </button>
+        <div id="battle-bottom-dock" class="dock-glow-shell sticky bottom-0 z-20 bg-[#11141E]/95 backdrop-blur-md border-t border-[#252A3B] px-3 sm:px-6 py-3 w-full lg:sticky lg:top-16 lg:bottom-auto lg:w-72 xl:w-[340px] lg:shrink-0 lg:rounded-2xl lg:border lg:p-4 transition-colors duration-200">
+          <!-- Tiny Corner Hide/Collapse & Section Filter Pills -->
+          <div class="absolute -top-3.5 right-3 z-20 flex items-center gap-1.5">
+            <button id="battle-dock-sections-btn" type="button" class="open-game-toggles-btn btn-fx inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-teal-300 hover:text-white shadow-md" title="ইমোজি / নাম / টাইমার / চ্যাট আলাদাভাবে লুকাও">
+              <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+              <span>সেকশন</span>
+            </button>
+            <button id="battle-dock-collapse-btn" type="button" class="btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-slate-300 hover:text-white shadow-md" title="চ্যাট ও স্কোর প্যানেল লুকাও">
+              <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              <span>লুকাও</span>
+            </button>
+          </div>
           <div id="battle-dock-inner" class="max-w-4xl mx-auto flex flex-col gap-2 lg:gap-3">
-            <!-- Smooth 60fps Auto-Advance Progress Bar (appears only when ALL players finish) -->
-            <div id="auto-next-wrap" class="hidden flex items-center justify-center gap-2 lg:flex-wrap lg:order-1">
-              <div class="relative flex-1 min-w-[180px] max-w-md h-6 bg-emerald-950/80 border border-emerald-500/40 rounded-full overflow-hidden">
+            <!-- Smooth 60fps Auto-Advance Progress Bar (Remains accessible even when chat/cards dock is hidden) -->
+            <div id="auto-next-wrap" class="hidden flex flex-wrap items-center justify-center gap-2 lg:order-1">
+              <div class="relative flex-1 min-w-[170px] max-w-md h-6 bg-emerald-950/80 border border-emerald-500/40 rounded-full overflow-hidden">
                 <div id="auto-next-bar" class="h-full w-full autonext-bar-shimmer rounded-full" style="transform-origin: left center; transform: scaleX(0); will-change: transform;"></div>
-                <span id="auto-next-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">পরবর্তী প্রশ্নে যাওয়া হচ্ছে...</span>
+                <span id="auto-next-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow whitespace-nowrap px-2">পরবর্তী প্রশ্নে যাওয়া হচ্ছে...</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button id="pause-autonext-btn" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 inline-flex items-center gap-1">
+                <button id="pause-autonext-btn" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 whitespace-nowrap inline-flex items-center gap-1">
                   <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
                   <span>থামাও</span>
                 </button>
-                <button id="skip-autonext-btn" class="hidden btn-fx btn-sheen px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white shrink-0">
-                  পরবর্তী →
+                <button id="skip-autonext-btn" class="hidden btn-fx btn-sheen px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white shrink-0 whitespace-nowrap inline-flex items-center gap-1">
+                  <span>পরবর্তী</span>
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+                <button id="battle-dock-inline-restore-btn" type="button" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-violet-500/45 text-[11px] font-bold text-violet-200 shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="চ্যাট ও স্কোর প্যানেল খোলো">
+                  <svg class="w-3 h-3 text-fuchsia-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span>চ্যাট</span>
                 </button>
               </div>
             </div>
 
-            <!-- Always-Visible Quick Emoji Bar + Pre-Written 1-Click Messages Box -->
-            <div id="battle-quick-comms-wrap" class="space-y-1.5 lg:order-3">
-              <div id="battle-emoji-bar" class="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible pb-0.5"></div>
-              <div id="battle-inline-chats-bar" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0D0F17]/90 border border-[#252A3B] overflow-x-auto lg:flex-wrap lg:overflow-visible"></div>
-            </div>
+            <!-- Collapsible Chat / Emojis / 3-Player Cards Wrapper -->
+            <div id="battle-dock-body" class="flex flex-col gap-2 lg:gap-3 lg:order-2">
+              <!-- Always-Visible Quick Emoji Bar + Pre-Written 1-Click Messages Box -->
+              <div id="battle-quick-comms-wrap" class="space-y-1.5 lg:order-2">
+                <div id="battle-emoji-bar" class="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible pb-0.5"></div>
+                <div id="battle-inline-chats-bar" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0D0F17]/90 border border-[#252A3B] overflow-x-auto lg:flex-wrap lg:overflow-visible"></div>
+              </div>
 
-            <!-- 3 Player Cards + Customized Chat Button (side-by-side on mobile; separate stacked blocks on PC via lg:contents) -->
-            <div class="flex items-stretch gap-2 lg:contents">
-              <div id="bottom-player-cards" class="flex-1 lg:flex-none grid grid-cols-3 lg:grid-cols-1 gap-2 lg:order-2"></div>
+              <!-- 3 Player Cards + Customized Chat Button (side-by-side on mobile; separate stacked blocks on PC via lg:contents) -->
+              <div class="flex items-stretch gap-2 lg:contents">
+                <div id="bottom-player-cards" class="flex-1 lg:flex-none grid grid-cols-3 lg:grid-cols-1 gap-2 lg:order-1"></div>
 
-              <div class="relative flex items-center lg:order-4 lg:w-full">
-                <button id="reaction-picker-btn" class="btn-fx h-full lg:h-auto lg:w-full px-3 sm:px-3.5 lg:py-2.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white shadow-lg shadow-fuchsia-600/25 flex items-center justify-center gap-2" title="কাস্টমাইজড কুইক চ্যাট ও মেসেজ">
-                  <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                  <span class="hidden lg:inline text-xs font-bold">কুইক চ্যাট ও মেসেজ লিখুন</span>
-                </button>
+                <div id="battle-chat-btn-wrap" class="relative flex items-center lg:order-3 lg:w-full">
+                  <button id="reaction-picker-btn" class="btn-fx h-full lg:h-auto lg:w-full px-3 sm:px-3.5 lg:py-2.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white shadow-lg shadow-fuchsia-600/25 flex items-center justify-center gap-2" title="কাস্টমাইজড কুইক চ্যাট ও মেসেজ">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span class="hidden lg:inline text-xs font-bold">কুইক চ্যাট ও মেসেজ লিখুন</span>
+                  </button>
 
-                <!-- Customized Pre-written Messages + Live Input Popover -->
-                <div id="reaction-popover" class="hidden modal-pop-in absolute bottom-full right-0 lg:left-0 lg:right-0 mb-2 w-72 sm:w-80 lg:w-full p-3 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl z-30 space-y-2.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-fuchsia-300 inline-flex items-center gap-1.5">
-                      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                      <span>কুইক চ্যাট (স্থায়ীভাবে সেভ)</span>
-                    </span>
-                    <div class="flex items-center gap-2">
-                      <button id="open-commentary-from-popover" type="button" class="open-commentary-btn text-[11px] font-bold text-pink-300 hover:text-white underline inline-flex items-center gap-1">
-                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-                        <span>কমেন্টারি</span>
+                  <!-- Customized Pre-written Messages + Live Input Popover -->
+                  <div id="reaction-popover" class="hidden modal-pop-in absolute bottom-full right-0 lg:left-0 lg:right-0 mb-2 w-72 sm:w-80 lg:w-full p-3 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl z-30 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-fuchsia-300 inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span>কুইক চ্যাট (স্থায়ীভাবে সেভ)</span>
+                      </span>
+                      <div class="flex items-center gap-2">
+                        <button id="open-commentary-from-popover" type="button" class="open-commentary-btn text-[11px] font-bold text-pink-300 hover:text-white underline inline-flex items-center gap-1">
+                          <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                          <span>কমেন্টারি</span>
+                        </button>
+                        <button id="open-custom-chat-from-popover" type="button" class="text-[11px] font-bold text-violet-300 hover:text-white underline">+ চ্যাট</button>
+                      </div>
+                    </div>
+                    <div id="battle-preset-chats-list" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+                    <div class="space-y-1.5 pt-1 border-t border-[#252A3B]">
+                      <div class="flex items-center gap-1.5">
+                        <input id="battle-live-chat-input" type="text" maxlength="50" placeholder="তাৎক্ষণিক মেসেজ লেখো..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-fuchsia-500 outline-none text-xs text-white" />
+                        <button id="battle-live-chat-send" type="button" class="btn-fx px-2.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold shrink-0">পাঠাও</button>
+                      </div>
+                      <button id="battle-live-chat-save-send" type="button" class="btn-fx w-full py-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/25 border border-violet-500/40 text-[11px] font-bold text-violet-300 inline-flex items-center justify-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        <span>লিখে পাঠানো মেসেজটি স্থায়ীভাবে সেভও করো</span>
                       </button>
-                      <button id="open-custom-chat-from-popover" type="button" class="text-[11px] font-bold text-violet-300 hover:text-white underline">+ চ্যাট</button>
                     </div>
-                  </div>
-                  <div id="battle-preset-chats-list" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
-                  <div class="space-y-1.5 pt-1 border-t border-[#252A3B]">
-                    <div class="flex items-center gap-1.5">
-                      <input id="battle-live-chat-input" type="text" maxlength="50" placeholder="তাৎক্ষণিক মেসেজ লেখো..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-fuchsia-500 outline-none text-xs text-white" />
-                      <button id="battle-live-chat-send" type="button" class="btn-fx px-2.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold shrink-0">পাঠাও</button>
-                    </div>
-                    <button id="battle-live-chat-save-send" type="button" class="btn-fx w-full py-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/25 border border-violet-500/40 text-[11px] font-bold text-violet-300 inline-flex items-center justify-center gap-1.5">
-                      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                      <span>লিখে পাঠানো মেসেজটি স্থায়ীভাবে সেভও করো</span>
-                    </button>
                   </div>
                 </div>
               </div>
@@ -1677,7 +1755,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">প্লেয়ারের নাম *</label>
-              <input id="new-profile-name" type="text" maxlength="22" placeholder="যেমন: রিয়াদুল / তাসনিম" class="w-full px-3.5 py-2.5 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+              <input id="new-profile-name" type="text" maxlength="22" placeholder="যেমন: রিয়াদুল / জারা" class="w-full px-3.5 py-2.5 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">পরিচিতি / ব্যাচ (ঐচ্ছিক)</label>
@@ -2073,19 +2151,63 @@
   <!-- MODAL 7: IN-GAME TOGGLES (OFF / ON OPTIONS)               -->
   <!-- ========================================================= -->
   <div id="game-toggles-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="modal-pop-in w-full max-w-md rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
+    <div class="modal-pop-in w-full max-w-md max-h-[90vh] rounded-2xl bg-[#151823] border border-[#252A3B] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
             <svg class="w-4 h-4 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
-            <span>গেম কন্ট্রোল ও অফ করার অপশন</span>
+            <span>গেম কন্ট্রোল ও সেকশন হাইড</span>
           </h3>
-          <p class="text-xs text-slate-400">খেলার সময় যেকোনো এফেক্ট বা অপশন চালু/বন্ধ রাখো</p>
+          <p class="text-xs text-slate-400">ইমোজি, প্লেয়ার নাম, টাইমার বা চ্যাট আলাদাভাবে চালু/বন্ধ করো</p>
         </div>
         <button id="close-game-toggles-modal" class="btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]">✕</button>
       </div>
 
-      <div class="p-5 space-y-3">
+      <div class="p-5 space-y-3 overflow-y-auto">
+        <!-- Section-Wise Hide/Show Group -->
+        <div class="rounded-xl bg-[#0D0F17]/70 border border-teal-500/25 p-3 space-y-2">
+          <div class="text-[11px] font-bold text-teal-300 uppercase tracking-wide">ব্যাটেল স্ক্রিন সেকশন (আলাদাভাবে লুকাও/দেখাও)</div>
+
+          <div class="flex items-center justify-between gap-3 py-1.5">
+            <div>
+              <div class="text-xs font-bold text-white">ওপরের টাইমার বার</div>
+              <div class="text-[10px] text-slate-400">লুকালে প্রশ্নের উপরের টাইমার বার দেখাবে না</div>
+            </div>
+            <button type="button" data-pref-key="showBattleTimer" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 py-1.5 border-t border-[#252A3B]/70">
+            <div>
+              <div class="text-xs font-bold text-white">প্লেয়ারদের নাম ও স্কোর কার্ড</div>
+              <div class="text-[10px] text-slate-400">লুকালে প্লেয়ারদের নাম ও লাইভ কার্ড দেখাবে না</div>
+            </div>
+            <button type="button" data-pref-key="showBattlePlayers" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 py-1.5 border-t border-[#252A3B]/70">
+            <div>
+              <div class="text-xs font-bold text-white">নিচের ইমোজি বার</div>
+              <div class="text-[10px] text-slate-400">শুধু ইমোজি বার আলাদাভাবে হাইড করো</div>
+            </div>
+            <button type="button" data-pref-key="showBattleEmojis" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 py-1.5 border-t border-[#252A3B]/70">
+            <div>
+              <div class="text-xs font-bold text-white">নিচের চ্যাট বার ও চ্যাট বাটন</div>
+              <div class="text-[10px] text-slate-400">শুধু কুইক চ্যাট অপশন আলাদাভাবে হাইড করো</div>
+            </div>
+            <button type="button" data-pref-key="showBattleChats" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+          </div>
+
+          <div class="hidden lg:flex items-center justify-between gap-3 py-1.5 border-t border-[#252A3B]/70">
+            <div>
+              <div class="text-xs font-bold text-white">প্রশ্ন ডানে ও চ্যাট প্যানেল বামে (PC)</div>
+              <div class="text-[10px] text-slate-400">চালু করলে প্রশ্ন ডান পাশে ও চ্যাট/কার্ড বাম পাশে যাবে</div>
+            </div>
+            <button type="button" data-pref-key="battleLayoutSwap" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
+          </div>
+        </div>
         <!-- Toggle 1: Live Commentary -->
         <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
           <div>
@@ -2233,7 +2355,12 @@
       reactionsEnabled: true,
       wrongShakeEnabled: true,
       soundEnabled: true,
-      historyAutoSave: true
+      historyAutoSave: true,
+      showBattleTimer: true,
+      showBattlePlayers: true,
+      showBattleEmojis: true,
+      showBattleChats: true,
+      battleLayoutSwap: false
     };
 
     function toBnNum(num) {
@@ -2389,12 +2516,13 @@
         success: 'bg-[#102922] border-emerald-500/60 text-emerald-200',
         error: 'bg-[#2D161D] border-rose-500/60 text-rose-200'
       };
-      toast.className = `pointer-events-auto modal-pop-in px-4 py-3 rounded-xl border shadow-xl text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.className = `pointer-events-auto modal-pop-in px-4 py-3 rounded-xl border shadow-xl text-sm font-semibold ${colors[type] || colors.info}`;
+      toast.style.transition = 'opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
       toast.textContent = msg;
       container.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
+        toast.style.transform = 'translate3d(0, -8px, 0)';
         setTimeout(() => toast.remove(), 300);
       }, 3200);
     }
@@ -2409,7 +2537,7 @@
     }
 
     // =========================================================================
-    // 2. WEB AUDIO SOUND EFFECTS
+    // 2. WEB AUDIO STUDIO-MINIMAL SOUND EFFECTS
     // =========================================================================
     const SoundFX = {
       ctx: null,
@@ -2421,31 +2549,94 @@
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       },
-      playTone(freq, duration, type = 'sine', gainVal = 0.11, delay = 0) {
+      playTone(freq, duration, type = 'sine', gainVal = 0.09, delay = 0, endFreq = null, cutoff = 3600) {
         if (this.muted) return;
         try {
           this.init();
           if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
           const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
           const gain = this.ctx.createGain();
+
           osc.type = type;
-          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
-          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
-          osc.connect(gain);
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+          }
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(cutoff, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainVal, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(filter);
+          filter.connect(gain);
           gain.connect(this.ctx.destination);
-          osc.start(this.ctx.currentTime + delay);
-          osc.stop(this.ctx.currentTime + delay + duration);
+          osc.start(now);
+          osc.stop(now + duration + 0.015);
         } catch (e) {}
       },
-      click() { this.playTone(520, 0.06, 'triangle', 0.08); },
-      lock() { this.playTone(660, 0.08, 'sine', 0.1); this.playTone(880, 0.1, 'sine', 0.08, 0.06); },
-      correct() { this.playTone(523.25, 0.12, 'sine', 0.12, 0); this.playTone(659.25, 0.12, 'sine', 0.12, 0.09); this.playTone(783.99, 0.22, 'sine', 0.14, 0.18); },
-      wrong() { this.playTone(260, 0.16, 'sawtooth', 0.08, 0); this.playTone(195, 0.25, 'sawtooth', 0.08, 0.14); },
-      tick() { this.playTone(900, 0.04, 'square', 0.04); },
-      heartbreak() { this.playTone(392, 0.14, 'triangle', 0.1, 0); this.playTone(349.23, 0.16, 'triangle', 0.1, 0.12); this.playTone(293.66, 0.28, 'sine', 0.09, 0.24); },
-      cheer() { this.playTone(587.33, 0.1, 'sine', 0.09, 0); this.playTone(783.99, 0.14, 'triangle', 0.1, 0.08); },
-      victory() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, 0.24, 'triangle', 0.13, i * 0.11)); }
+      click() {
+        // Minimal velvety glass-wood UI tap
+        this.playTone(740, 0.045, 'sine', 0.055, 0, 460, 2600);
+      },
+      lock() {
+        // Soft two-step option confirmation
+        this.playTone(587.33, 0.075, 'sine', 0.07, 0, null, 3200);
+        this.playTone(880, 0.11, 'sine', 0.06, 0.045, null, 3600);
+      },
+      correct() {
+        // Warm ascending crystal chime + soft harmonic shimmer
+        this.playTone(523.25, 0.14, 'sine', 0.09, 0, null, 3600);
+        this.playTone(659.25, 0.16, 'sine', 0.09, 0.07, null, 3800);
+        this.playTone(783.99, 0.22, 'triangle', 0.07, 0.14, null, 3400);
+        this.playTone(1046.5, 0.28, 'sine', 0.065, 0.2, null, 4200);
+      },
+      wrong() {
+        // Soft damped low double-pulse (warm, non-jarring)
+        this.playTone(230, 0.14, 'triangle', 0.085, 0, 195, 1100);
+        this.playTone(180, 0.22, 'sine', 0.09, 0.11, 145, 900);
+      },
+      tick() {
+        // Subtle minimal chronograph pulse for final 5 seconds
+        this.playTone(1040, 0.032, 'sine', 0.045, 0, 620, 2200);
+      },
+      chat() {
+        // Airy soft bubble pop when sending chat or emoji
+        this.playTone(520, 0.065, 'sine', 0.065, 0, 840, 3200);
+      },
+      nextQuestion() {
+        // Gentle minimal transition chime
+        this.playTone(659.25, 0.11, 'sine', 0.05, 0, null, 3000);
+        this.playTone(987.77, 0.15, 'sine', 0.04, 0.05, null, 3400);
+      },
+      startBattle() {
+        // Crisp energetic rising chord for battle kickoff
+        [587.33, 739.99, 880, 1174.66].forEach((f, i) => {
+          this.playTone(f, 0.18, i % 2 === 0 ? 'sine' : 'triangle', 0.07, i * 0.06, null, 3600);
+        });
+      },
+      heartbreak() {
+        // Mellow descending sighing notes
+        this.playTone(440, 0.14, 'sine', 0.075, 0, null, 2000);
+        this.playTone(349.23, 0.17, 'sine', 0.075, 0.1, null, 1800);
+        this.playTone(293.66, 0.26, 'sine', 0.07, 0.2, null, 1600);
+      },
+      cheer() {
+        // Bright sparkling chime arpeggio
+        this.playTone(587.33, 0.11, 'sine', 0.07, 0, null, 3600);
+        this.playTone(783.99, 0.14, 'sine', 0.075, 0.06, null, 3800);
+        this.playTone(987.77, 0.19, 'triangle', 0.065, 0.12, null, 4000);
+      },
+      victory() {
+        // Lush major-9th championship cascade
+        [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => {
+          this.playTone(f, 0.28, i === 4 ? 'triangle' : 'sine', 0.085, i * 0.085, null, 4000);
+        });
+      }
     };
 
     // =========================================================================
@@ -2458,13 +2649,13 @@
     let firebaseReady = false;
 
     const GIRL_BOT_NAMES = [
-      'তাসনিম', 'রাইসা', 'মিথিলা', 'নুসরাত', 'সাদিয়া',
-      'অহনা', 'জেরিন', 'ফারিহা', 'তানহা', 'নওশিন'
+      'জারা', 'মেহজাবিন', 'রাইসা', 'আলিশা', 'তিশা',
+      'সানজানা', 'নায়লা', 'ইশিকা', 'আরিফা', 'সাবরিনা'
     ];
-    const GIRL_BOT_AVATARS = ['👩‍🎓', '👧🏻', '🦋', '🌸'];
+    const GIRL_BOT_AVATARS = ['👩‍🎓', '🦋', '🌸', '👧🏻'];
     const BOT_PROFILES = [
-      { id: 'bot_alpha', name: 'তাসনিম', avatar: '👩‍🎓', tag: 'AI পার্টনার', isBot: true },
-      { id: 'bot_beta', name: 'রাইসা', avatar: '👧🏻', tag: 'AI পার্টনার', isBot: true }
+      { id: 'bot_alpha', name: 'জারা', avatar: '👩‍🎓', tag: 'AI পার্টনার', isBot: true },
+      { id: 'bot_beta', name: 'মেহজাবিন', avatar: '🦋', tag: 'AI পার্টনার', isBot: true }
     ];
 
     function loadSavedCustomChats() {
@@ -2964,6 +3155,9 @@
           expandBtn.classList.remove('lg:inline-flex');
         }
       }
+      if (typeof renderGamePrefsUI === 'function') {
+        renderGamePrefsUI();
+      }
     }
 
     // =========================================================================
@@ -3013,8 +3207,8 @@
         if (state.savedProfiles.length === 0) {
           state.savedProfiles = [
             { id: generateId('p'), name: 'প্লেয়ার ১', avatar: '🧑‍🎓', tag: 'হোস্ট', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() },
-            { id: generateId('p'), name: 'তাসনিম', avatar: '👩‍🎓', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 1 },
-            { id: generateId('p'), name: 'রাইসা', avatar: '👧🏻', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 2 }
+            { id: generateId('p'), name: 'জারা', avatar: '👩‍🎓', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 1 },
+            { id: generateId('p'), name: 'মেহজাবিন', avatar: '🦋', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 2 }
           ];
           selectActiveProfile(state.savedProfiles[0]);
         }
@@ -3403,11 +3597,59 @@
         soundBtn.classList.toggle('border-rose-500/45', SoundFX.muted);
       }
 
+      const timerBarWrap = document.getElementById('battle-timer-bar-wrap');
+      const timerNumEl = document.getElementById('battle-timer-num');
+      const timerSpacer = document.getElementById('battle-timer-spacer');
+      if (timerBarWrap) timerBarWrap.classList.toggle('hidden', !p.showBattleTimer);
+      if (timerNumEl) timerNumEl.classList.toggle('hidden', !p.showBattleTimer);
+      if (timerSpacer) timerSpacer.classList.toggle('hidden', Boolean(p.showBattleTimer));
+
+      const scoreboardStrip = document.getElementById('live-scoreboard-strip');
+      if (scoreboardStrip) scoreboardStrip.classList.toggle('hidden', !p.showBattlePlayers);
+
+      const bottomPlayerCards = document.getElementById('bottom-player-cards');
+      if (bottomPlayerCards) bottomPlayerCards.classList.toggle('hidden', !p.showBattlePlayers);
+
+      const emojiBar = document.getElementById('battle-emoji-bar');
+      if (emojiBar) emojiBar.classList.toggle('hidden', !p.reactionsEnabled || !p.showBattleEmojis);
+
+      const inlineChatsBar = document.getElementById('battle-inline-chats-bar');
+      if (inlineChatsBar) inlineChatsBar.classList.toggle('hidden', !p.reactionsEnabled || !p.showBattleChats);
+
+      const chatBtnWrap = document.getElementById('battle-chat-btn-wrap');
+      if (chatBtnWrap) chatBtnWrap.classList.toggle('hidden', !p.showBattleChats);
+
       const quickCommsWrap = document.getElementById('battle-quick-comms-wrap');
-      if (quickCommsWrap) quickCommsWrap.classList.toggle('hidden', !p.reactionsEnabled);
+      const showQuickComms = Boolean(p.reactionsEnabled && (p.showBattleEmojis || p.showBattleChats));
+      if (quickCommsWrap) quickCommsWrap.classList.toggle('hidden', !showQuickComms);
+
+      const workspace = document.getElementById('battle-workspace');
+      if (workspace) {
+        workspace.classList.toggle('lg:flex-row-reverse', Boolean(p.battleLayoutSwap));
+        workspace.classList.toggle('lg:flex-row', !p.battleLayoutSwap);
+      }
+      const swapBtn = document.getElementById('battle-layout-swap-btn');
+      if (swapBtn) {
+        swapBtn.classList.toggle('border-violet-500/60', Boolean(p.battleLayoutSwap));
+        swapBtn.classList.toggle('bg-violet-500/20', Boolean(p.battleLayoutSwap));
+        swapBtn.classList.toggle('text-violet-200', Boolean(p.battleLayoutSwap));
+      }
+      const restoreBtn = document.getElementById('battle-dock-restore-btn');
+      if (restoreBtn) {
+        const swap = Boolean(p.battleLayoutSwap);
+        restoreBtn.classList.toggle('lg:left-3', swap && state.sidebarCollapsed);
+        restoreBtn.classList.toggle('lg:left-[17rem]', swap && !state.sidebarCollapsed);
+        restoreBtn.classList.toggle('lg:right-auto', swap);
+        restoreBtn.classList.toggle('lg:right-3', !swap);
+        restoreBtn.classList.toggle('lg:left-auto', !swap);
+      }
 
       const victoryChats = document.getElementById('victory-quick-chats');
       if (victoryChats) victoryChats.classList.toggle('hidden', !p.reactionsEnabled);
+
+      if (typeof syncBattleDockVisibility === 'function') {
+        syncBattleDockVisibility(false);
+      }
     }
 
     function subscribeToPermanentCommentaries() {
@@ -4887,6 +5129,7 @@
 
       if (isNewQuestionTransition) {
         state.lastQuestionAnimKey = qAnimKey;
+        if (qIdx > 0 && room.phase === 'answering') SoundFX.nextQuestion();
         renderCustomEmojisUI();
 
         const expBodyReset = document.getElementById('battle-explanation-body');
@@ -4908,7 +5151,9 @@
 
         battleStage.classList.remove('question-enter');
         requestAnimationFrame(() => {
-          battleStage.classList.add('question-enter');
+          requestAnimationFrame(() => {
+            battleStage.classList.add('question-enter');
+          });
         });
       }
 
@@ -4954,7 +5199,7 @@
           const perOptionExp = question.optionExplanations?.[optIdx] || '';
           const optImgSrc = sanitizeImageSrc(question.optionImages?.[optIdx] || '');
 
-          let cardClass = 'bg-[#151823] border-[#252A3B] hover:border-violet-400/70 hover:bg-[#191D2C] text-slate-100';
+          let cardClass = 'bg-[#151823] border-[#252A3B] hover:border-violet-400/70 hover:bg-[#191D2C] hover:shadow-[0_8px_22px_-8px_rgba(139,92,246,0.28)] text-slate-100';
           let pollBarClass = 'bg-slate-600/20';
           let popClass = '';
 
@@ -5143,6 +5388,7 @@
       document.getElementById('auto-next-wrap').classList.add('hidden');
       const restoreAutoPill = document.getElementById('restore-autonext-pill');
       if (restoreAutoPill) restoreAutoPill.classList.add('hidden');
+      syncBattleDockVisibility();
 
       const totalSec = room.settings.timePerQuestion || DEFAULT_QUESTION_TIME;
       const qIdx = room.currentQuestionIndex;
@@ -5168,8 +5414,8 @@
         if (lastUrgentState !== isUrgent) {
           lastUrgentState = isUrgent;
           bar.className = isUrgent
-            ? 'h-full w-full bg-rose-500 rounded-full shadow-[0_0_12px_rgba(244,63,94,0.6)]'
-            : 'h-full w-full bg-emerald-500 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
+            ? 'h-full w-full bg-gradient-to-r from-rose-500 via-pink-500 to-rose-400 rounded-full shadow-[0_0_14px_rgba(244,63,94,0.6)]'
+            : 'h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
         }
 
         const ceilSec = Math.ceil(remaining);
@@ -5288,6 +5534,7 @@
       pauseBtn.classList.toggle('hidden', !isHost);
       skipBtn.classList.toggle('hidden', !isHost);
       pauseBtn.innerHTML = `${uiSvg('pause', 'w-3 h-3 shrink-0')}<span>থামাও</span>`;
+      syncBattleDockVisibility();
 
       bar.style.transition = 'none';
       bar.style.transformOrigin = 'left center';
@@ -5417,9 +5664,17 @@
       const el = document.createElement('div');
       const isDesktop = window.innerWidth >= 1024;
       if (isDesktop) {
-        const rightOffset = slotPercent !== null ? (16 + Math.round((slotPercent % 35) * 1.4)) : (18 + Math.round(Math.random() * 48));
-        el.style.left = 'auto';
-        el.style.right = `${rightOffset}px`;
+        const swapLeft = Boolean(state.gamePrefs.battleLayoutSwap);
+        if (swapLeft) {
+          const baseLeft = state.sidebarCollapsed ? 18 : 272;
+          const leftOffset = slotPercent !== null ? (baseLeft + Math.round((slotPercent % 35) * 1.1)) : (baseLeft + Math.round(Math.random() * 44));
+          el.style.right = 'auto';
+          el.style.left = `${leftOffset}px`;
+        } else {
+          const rightOffset = slotPercent !== null ? (16 + Math.round((slotPercent % 35) * 1.4)) : (18 + Math.round(Math.random() * 48));
+          el.style.left = 'auto';
+          el.style.right = `${rightOffset}px`;
+        }
         el.style.bottom = '88px';
       } else {
         const leftPct = slotPercent !== null ? slotPercent : (14 + Math.random() * 54);
@@ -5514,12 +5769,21 @@
       const el = document.createElement('div');
       const isDesktop = window.innerWidth >= 1024;
       if (isDesktop) {
-        el.style.left = 'auto';
-        el.style.right = `${18 + Math.round(Math.random() * 140)}px`;
+        const swapLeft = Boolean(state.gamePrefs.battleLayoutSwap);
+        if (swapLeft) {
+          const baseLeft = state.sidebarCollapsed ? 18 : 272;
+          el.style.right = 'auto';
+          el.style.left = `${baseLeft + Math.round(Math.random() * 110)}px`;
+        } else {
+          el.style.left = 'auto';
+          el.style.right = `${18 + Math.round(Math.random() * 140)}px`;
+        }
         el.style.bottom = '76px';
       } else {
         el.style.left = `${12 + Math.random() * 68}%`;
-        el.style.bottom = state.battleDockCollapsed ? '60px' : '118px';
+        el.style.bottom = state.battleDockCollapsed
+          ? (state.roomData?.phase === 'revealed' ? '76px' : '60px')
+          : '118px';
       }
 
       if (isPureEmojiReaction(text)) {
@@ -5541,7 +5805,7 @@
     async function sendReaction(text, forceShow = false) {
       const clean = text.trim();
       if (!clean) return;
-      SoundFX.click();
+      SoundFX.chat();
       document.getElementById('reaction-popover').classList.add('hidden');
       if (!isPureEmojiReaction(clean)) {
         // Defer inline bar reordering until next question/modal so clicked pill stays steady under cursor
@@ -6734,6 +6998,59 @@
     // =========================================================================
     // 11. NAVIGATION & COMPLETE EVENT LISTENERS
     // =========================================================================
+    function syncBattleDockVisibility(animateOpen = false) {
+      const dock = document.getElementById('battle-bottom-dock');
+      const dockBody = document.getElementById('battle-dock-body');
+      const collapseBtn = document.getElementById('battle-dock-collapse-btn');
+      const restoreBtn = document.getElementById('battle-dock-restore-btn');
+      const inlineRestoreBtn = document.getElementById('battle-dock-inline-restore-btn');
+      const pop = document.getElementById('reaction-popover');
+      const p = state.gamePrefs;
+      const hasVisibleDockContent = Boolean(
+        p.showBattlePlayers ||
+        p.showBattleChats ||
+        (p.reactionsEnabled && p.showBattleEmojis)
+      );
+      const hideBody = state.battleDockCollapsed || !hasVisibleDockContent;
+      const isAutoNextActive = Boolean(
+        state.roomData &&
+        state.roomData.status === 'playing' &&
+        state.roomData.phase === 'revealed'
+      );
+
+      if (!hideBody) {
+        if (dock) {
+          dock.classList.remove('hidden', 'py-2', 'lg:p-3');
+          dock.classList.add('py-3', 'lg:p-4');
+          if (animateOpen) {
+            dock.classList.remove('modal-pop-in');
+            requestAnimationFrame(() => dock.classList.add('modal-pop-in'));
+          }
+        }
+        if (dockBody) dockBody.classList.remove('hidden');
+        if (collapseBtn) collapseBtn.classList.remove('hidden');
+        if (restoreBtn) restoreBtn.classList.add('hidden');
+        if (inlineRestoreBtn) inlineRestoreBtn.classList.add('hidden');
+      } else if (isAutoNextActive) {
+        if (pop) pop.classList.add('hidden');
+        if (dock) {
+          dock.classList.remove('hidden', 'py-3', 'lg:p-4', 'modal-pop-in');
+          dock.classList.add('py-2', 'lg:p-3');
+        }
+        if (dockBody) dockBody.classList.add('hidden');
+        if (collapseBtn) collapseBtn.classList.add('hidden');
+        if (restoreBtn) restoreBtn.classList.add('hidden');
+        if (inlineRestoreBtn) inlineRestoreBtn.classList.toggle('hidden', !hasVisibleDockContent);
+      } else {
+        if (pop) pop.classList.add('hidden');
+        if (dock) dock.classList.add('hidden');
+        if (dockBody) dockBody.classList.add('hidden');
+        if (collapseBtn) collapseBtn.classList.add('hidden');
+        if (inlineRestoreBtn) inlineRestoreBtn.classList.add('hidden');
+        if (restoreBtn) restoreBtn.classList.toggle('hidden', !hasVisibleDockContent);
+      }
+    }
+
     function showView(viewId) {
       hideFloatingOmrTooltip();
       if (state.currentViewId === viewId) {
@@ -7305,7 +7622,7 @@
       document.getElementById('start-battle-btn').addEventListener('click', async () => {
         const room = state.roomData;
         if (!room || !state.activeProfile || room.hostId !== state.activeProfile.id) return;
-        SoundFX.click();
+        SoundFX.startBattle();
         await updateRoomFields({
           status: 'playing',
           currentQuestionIndex: 0,
@@ -7392,23 +7709,32 @@
         advanceToNextQuestion();
       });
 
+      document.getElementById('battle-layout-swap-btn').addEventListener('click', () => {
+        state.gamePrefs.battleLayoutSwap = !state.gamePrefs.battleLayoutSwap;
+        saveGamePrefs();
+        SoundFX.click();
+        const stage = document.getElementById('battle-stage');
+        const dock = document.getElementById('battle-bottom-dock');
+        if (stage) {
+          stage.classList.remove('question-enter');
+          requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('question-enter')));
+        }
+        if (dock && !dock.classList.contains('hidden')) {
+          dock.classList.remove('modal-pop-in');
+          requestAnimationFrame(() => requestAnimationFrame(() => dock.classList.add('modal-pop-in')));
+        }
+        showToast(
+          state.gamePrefs.battleLayoutSwap
+            ? 'লেআউট বদলানো হয়েছে: প্রশ্ন ডান পাশে, চ্যাট ও কার্ড বাম পাশে!'
+            : 'লেআউট বদলানো হয়েছে: প্রশ্ন বাম পাশে, চ্যাট ও কার্ড ডান পাশে!',
+          'info'
+        );
+      });
+
       // Live Reaction & Quick Chat Popover + Corner Dock Collapse/Restore
       const setBattleDockCollapsed = (collapsed) => {
         state.battleDockCollapsed = Boolean(collapsed);
-        const dock = document.getElementById('battle-bottom-dock');
-        const restoreBtn = document.getElementById('battle-dock-restore-btn');
-        const pop = document.getElementById('reaction-popover');
-        if (state.battleDockCollapsed) {
-          if (pop) pop.classList.add('hidden');
-          if (dock) dock.classList.add('hidden');
-          if (restoreBtn) restoreBtn.classList.remove('hidden');
-        } else {
-          if (restoreBtn) restoreBtn.classList.add('hidden');
-          if (dock) {
-            dock.classList.remove('hidden', 'modal-pop-in');
-            requestAnimationFrame(() => dock.classList.add('modal-pop-in'));
-          }
-        }
+        syncBattleDockVisibility(!collapsed);
       };
 
       document.getElementById('battle-dock-collapse-btn').addEventListener('click', () => {
@@ -7417,6 +7743,11 @@
       });
 
       document.getElementById('battle-dock-restore-btn').addEventListener('click', () => {
+        SoundFX.click();
+        setBattleDockCollapsed(false);
+      });
+
+      document.getElementById('battle-dock-inline-restore-btn').addEventListener('click', () => {
         SoundFX.click();
         setBattleDockCollapsed(false);
       });
