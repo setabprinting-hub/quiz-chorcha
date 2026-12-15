@@ -433,7 +433,7 @@
     }
     .math-render .katex {
       font-size: 1.05em;
-      line-height: 1.45;
+      line-height: 1.5;
       white-space: normal;
       vertical-align: middle;
     }
@@ -444,11 +444,38 @@
       max-width: 100%;
       padding: 4px 2px;
       text-align: left;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .math-render .katex-display::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
     .option-math-text {
       min-width: 0;
       max-width: 100%;
       overflow-x: auto;
+      overflow-y: hidden;
+      padding: 3px 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .option-math-text::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* Mobile & Tablet Fullscreen / Immersive Fallback (esp. iOS Safari) */
+    html.immersive-fullscreen,
+    html.immersive-fullscreen body {
+      min-height: 100dvh;
+      width: 100%;
+    }
+    html.immersive-fullscreen body {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     :root {
@@ -614,7 +641,10 @@
     }
     html.light-mode .text-sky-400,
     html.light-mode .text-sky-300,
-    html.light-mode .text-sky-200 {
+    html.light-mode .text-sky-200,
+    html.light-mode .text-cyan-400,
+    html.light-mode .text-cyan-300,
+    html.light-mode .text-cyan-200 {
       color: #0369A1 !important;
     }
     html.light-mode .text-teal-400,
@@ -645,6 +675,8 @@
     html.light-mode .bg-pink-600,
     html.light-mode .bg-teal-600,
     html.light-mode .bg-amber-600,
+    html.light-mode .bg-sky-600,
+    html.light-mode .bg-cyan-600,
     html.light-mode .bg-gradient-to-br,
     html.light-mode .bg-gradient-to-b,
     html.light-mode .bg-gradient-to-b *,
@@ -864,8 +896,8 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-  <!-- Hidden Managed WebRTC Audio Sink Pool (Live Peer Voices Across Lobby, Battle & Result) -->
-  <div id="voice-audio-sink" class="hidden" aria-hidden="true"></div>
+  <!-- Off-screen Managed WebRTC Audio Sink Pool (Never display:none so mobile iOS/Android allows playback) -->
+  <div id="voice-audio-sink" class="fixed -left-[9999px] top-0 w-px h-px opacity-0 pointer-events-none overflow-hidden" aria-hidden="true"></div>
 
   <!-- Truly Fixed Viewport Action, Side Cockpit & Live Vertical Rail (Zero movement on scroll; swappable Right <-> Left) -->
   <div id="battle-edge-rail" class="hidden fixed bottom-4 right-2.5 z-30 flex flex-col items-end gap-2">
@@ -995,25 +1027,31 @@
   </div>
 
   <!-- Mobile Top Header -->
-  <header id="mobile-top-header" class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#151823]/95 backdrop-blur-md border-b border-[#252A3B]">
-    <div class="flex items-center gap-2.5">
-      <button id="mobile-menu-btn" type="button" class="btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-slate-200 hover:bg-[#252A3B]" aria-label="মেনু খুলুন">
+  <header id="mobile-top-header" class="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 sm:py-3 bg-[#151823]/95 backdrop-blur-md border-b border-[#252A3B]">
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="mobile-menu-btn" type="button" class="btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-slate-200 hover:bg-[#252A3B] shrink-0" aria-label="মেনু খুলুন">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-violet-500/20 text-sm">৩×</div>
-        <span class="font-bold text-lg tracking-tight text-white">কুইজ চর্চা ৩×</span>
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-violet-500 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-violet-500/20 text-xs sm:text-sm shrink-0">৩×</div>
+        <span class="font-bold text-sm sm:text-lg tracking-tight text-white truncate">কুইজ চর্চা ৩×</span>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button id="palette-open-mobile-btn" class="open-palette-btn btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-amber-300 flex items-center justify-center" title="থিম ও কালার প্যালেট">
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" class="toggle-self-mic-icon-btn btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="লাইভ মাইক্রোফোন চালু/বন্ধ" aria-label="মাইক্রোফোন">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+      </button>
+      <button type="button" class="toggle-fullscreen-btn btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="ফুল-স্ক্রিন মোড" aria-label="ফুল-স্ক্রিন মোড">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+      <button id="palette-open-mobile-btn" type="button" class="open-palette-btn btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-amber-300 flex items-center justify-center" title="থিম ও কালার প্যালেট">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
       </button>
-      <button id="mobile-profile-btn" class="btn-fx flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#1C2030] border border-violet-500/40">
+      <button id="mobile-profile-btn" type="button" class="btn-fx flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-[#1C2030] border border-violet-500/40">
         <span id="mobile-avatar-preview" class="inline-flex items-center justify-center w-6 h-6 text-violet-300 leading-none">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </span>
-        <span id="mobile-name-preview" class="text-xs font-semibold text-slate-200 max-w-[95px] truncate">প্রোফাইল বাছো</span>
+        <span id="mobile-name-preview" class="text-xs font-semibold text-slate-200 max-w-[70px] sm:max-w-[95px] truncate">প্রোফাইল বাছো</span>
       </button>
     </div>
   </header>
@@ -1117,7 +1155,7 @@
           <button id="sidebar-commentary-btn" class="open-commentary-btn btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-3">
               <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
               </span>
               <span>কমেন্টারি কাস্টমাইজ</span>
             </div>
@@ -1213,6 +1251,10 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-semibold text-violet-300 bg-violet-500/15 px-2 py-0.5 rounded-full">বর্তমান প্রোফাইল</span>
                 <span id="banner-profile-tag" class="text-xs text-slate-400"></span>
+                <span id="banner-online-others-pill" class="hidden inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 shadow-sm shadow-sky-500/15">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+                  <span id="banner-online-others-text">অন্য ডিভাইসে সক্রিয়</span>
+                </span>
               </div>
               <div class="text-base sm:text-lg font-bold text-white mt-0.5">
                 <span id="banner-profile-name">কোনো প্রোফাইল বেছে নেওয়া হয়নি</span>
@@ -1220,8 +1262,12 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="banner-mic-btn" type="button" class="toggle-self-mic-icon-btn btn-fx px-3 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5" title="সক্রিয় প্রোফাইলগুলোর সাথে সরাসরি লাইভ কথা বলো">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              <span>মাইক বন্ধ</span>
+            </button>
             <button id="banner-commentary-btn" class="open-commentary-btn btn-fx px-3 py-2.5 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
               <span>কমেন্টারি</span>
             </button>
             <button id="banner-custom-chat-btn" class="btn-fx px-3.5 py-2.5 rounded-xl bg-fuchsia-600/20 hover:bg-fuchsia-600/35 border border-fuchsia-500/40 text-fuchsia-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
@@ -1830,6 +1876,10 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
               </button>
 
+              <button type="button" class="toggle-fullscreen-btn lg:hidden btn-fx p-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="ফুল-স্ক্রিন মোড" aria-label="ফুল-স্ক্রিন মোড">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              </button>
+
               <button id="palette-open-battle-btn" data-kbd="K" data-kbd-pos="bottom" class="open-palette-btn btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার প্যালেট">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
               </button>
@@ -1878,7 +1928,7 @@
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <button id="battle-commentary-toggle-btn" type="button" class="toggle-commentary-pref-btn btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold transition" title="পরীক্ষার সময় লাইভ কমেন্টারি চালু বা বন্ধ করো">
-                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
                 <span>কমেন্টারি: বন্ধ</span>
               </button>
               <span id="battle-answered-progress" class="text-[11px] sm:text-xs font-semibold text-slate-400">০/৩ উত্তর দিয়েছে</span>
@@ -1990,7 +2040,7 @@
                       </span>
                       <div class="flex items-center gap-2">
                         <button id="open-commentary-from-popover" type="button" class="open-commentary-btn text-[11px] font-bold text-pink-300 hover:text-white underline inline-flex items-center gap-1">
-                          <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                          <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
                           <span>কমেন্টারি</span>
                         </button>
                         <button id="open-custom-chat-from-popover" type="button" class="text-[11px] font-bold text-violet-300 hover:text-white underline">+ সাজাও</button>
@@ -2600,7 +2650,7 @@
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <svg class="w-4 h-4 text-pink-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            <svg class="w-4 h-4 text-pink-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
             <span>লাইভ কমেন্টারি কাস্টমাইজ করো</span>
           </h3>
           <p class="text-xs text-slate-400">সঠিক, ভুল বা স্টিকার কমেন্টারি নিজের মতো লিখো ({name} দিলে প্লেয়ারের নাম বসবে)</p>
@@ -2779,7 +2829,7 @@
         <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
           <div>
             <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-pink-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <svg class="w-3.5 h-3.5 text-pink-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
               <span>লাইভ কমেন্টারি ও স্টিকার</span>
             </div>
             <div class="text-[11px] text-slate-400">সঠিক/ভুল উত্তরে ভাসমান কমেন্টারি কার্ড</div>
@@ -2835,6 +2885,18 @@
           <button type="button" data-pref-key="muteAllVoices" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
         </div>
 
+        <!-- Toggle 4C: Fullscreen View for Mobile & Tablet -->
+        <div class="lg:hidden flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              <span>ফুল-স্ক্রিন মোড (মোবাইল ও ট্যাবলেট)</span>
+            </div>
+            <div class="text-[11px] text-slate-400">পুরো স্ক্রিন জুড়ে মন দিয়ে কুইজ চর্চা করো</div>
+          </div>
+          <button type="button" class="toggle-fullscreen-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-[#151823] border border-cyan-500/40 text-cyan-300">চালু করো</button>
+        </div>
+
         <!-- Toggle 5: Auto-save Match History -->
         <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
           <div>
@@ -2850,7 +2912,7 @@
         <!-- Quick Cleanup Actions inside Game Controls -->
         <div class="pt-2 border-t border-[#252A3B] grid grid-cols-3 gap-2">
           <button type="button" id="toggles-open-commentary-btn" class="btn-fx py-2.5 px-2 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-[11px] font-bold inline-flex items-center justify-center gap-1">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
             <span>কমেন্টারি</span>
           </button>
           <button type="button" id="toggles-clear-rooms-btn" class="clear-all-rooms-btn btn-fx py-2.5 px-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-[11px] font-bold inline-flex items-center justify-center gap-1">
@@ -3579,7 +3641,8 @@
       const colors = {
         info: 'bg-[#1C2030] border-violet-500/50 text-slate-100',
         success: 'bg-[#102922] border-emerald-500/60 text-emerald-200',
-        error: 'bg-[#2D161D] border-rose-500/60 text-rose-200'
+        error: 'bg-[#2D161D] border-rose-500/60 text-rose-200',
+        blue: 'bg-sky-600 border-sky-300/80 text-white shadow-sky-500/30'
       };
       toast.className = `pointer-events-auto modal-pop-in px-4 py-3 rounded-xl border shadow-xl text-sm font-semibold ${colors[type] || colors.info}`;
       toast.style.transition = 'opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
@@ -3589,7 +3652,73 @@
         toast.style.opacity = '0';
         toast.style.transform = 'translate3d(0, -8px, 0)';
         setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      }, 3400);
+    }
+
+    function isFullscreenActive() {
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.documentElement.classList.contains('immersive-fullscreen')
+      );
+    }
+
+    function syncFullscreenUI() {
+      const active = isFullscreenActive();
+      document.querySelectorAll('.toggle-fullscreen-btn').forEach((btn) => {
+        const isPillBtn = Boolean(btn.closest('#game-toggles-modal'));
+        if (isPillBtn) {
+          btn.textContent = active ? 'বন্ধ করো ✓' : 'চালু করো';
+          btn.className = active
+            ? 'toggle-fullscreen-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-cyan-600 text-white'
+            : 'toggle-fullscreen-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 bg-[#151823] border border-cyan-500/40 text-cyan-300';
+        } else {
+          btn.innerHTML = uiSvg(active ? 'minimize' : 'maximize', 'w-4 h-4');
+          btn.classList.toggle('border-cyan-400/70', active);
+          btn.classList.toggle('bg-cyan-500/20', active);
+          btn.classList.toggle('text-cyan-200', active);
+          btn.setAttribute('title', active ? 'ফুল-স্ক্রিন বন্ধ করো' : 'ফুল-স্ক্রিন মোড');
+        }
+      });
+    }
+
+    async function toggleFullscreenMode() {
+      const root = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      SoundFX.click();
+
+      if (fsEl) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch (e) {}
+        root.classList.remove('immersive-fullscreen');
+        syncFullscreenUI();
+        return;
+      }
+
+      if (root.classList.contains('immersive-fullscreen')) {
+        root.classList.remove('immersive-fullscreen');
+        syncFullscreenUI();
+        return;
+      }
+
+      let nativeOk = false;
+      try {
+        if (root.requestFullscreen) {
+          await root.requestFullscreen({ navigationUI: 'hide' }).catch(() => root.requestFullscreen());
+          nativeOk = Boolean(document.fullscreenElement);
+        } else if (root.webkitRequestFullscreen) {
+          root.webkitRequestFullscreen();
+          nativeOk = Boolean(document.webkitFullscreenElement);
+        }
+      } catch (e) {}
+
+      if (!nativeOk) {
+        root.classList.add('immersive-fullscreen');
+        showToast('ইমার্সিভ ফুল-স্ক্রিন মোড চালু হয়েছে!', 'info');
+      }
+      syncFullscreenUI();
     }
 
     let confirmActionCallback = null;
@@ -3715,18 +3844,35 @@
     };
 
     // =========================================================================
-    // 2B. REALISTIC WEBRTC LIVE VOICE CHAT ENGINE (LOBBY, BATTLE & RESULT)
+    // 2B. REALISTIC WEBRTC LIVE VOICE CHAT ENGINE (DASHBOARD, LOBBY & BATTLE)
     // =========================================================================
+    const DEVICE_SESSION_ID = generateId('dev');
+    const PROFILE_ONLINE_TTL_MS = 45000;
+
+    function isProfileOnline(prof) {
+      if (!prof || !prof.onlineDeviceId) return false;
+      const last = Number(prof.lastSeenAt) || 0;
+      return last > 0 && (Date.now() - last) < PROFILE_ONLINE_TTL_MS;
+    }
+
+    function isProfileRemoteOnline(prof) {
+      if (!prof || !isProfileOnline(prof)) return false;
+      if (typeof state !== 'undefined' && state.activeProfile?.id === prof.id) return false;
+      return prof.onlineDeviceId !== DEVICE_SESSION_ID;
+    }
+
     const VoiceEngine = {
       rtcConfig: {
         iceServers: [
           { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }
         ]
       },
+      channelKey: null,
       roomCode: null,
       myId: null,
       epoch: '',
       localStream: null,
+      sharedCtx: null,
       micEnabled: false,
       mutedPeers: new Set(),
       peers: new Map(),
@@ -3734,8 +3880,20 @@
       speakingSet: new Set(),
       meterInterval: null,
       bc: null,
+      unsubDashSignals: null,
       useRoomFallbackSignal: false,
       roomPeersCache: [],
+
+      getAudioContext() {
+        if (!this.sharedCtx || this.sharedCtx.state === 'closed') {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.sharedCtx = new AudioCtx();
+        }
+        if (this.sharedCtx && this.sharedCtx.state === 'suspended') {
+          this.sharedCtx.resume().catch(() => {});
+        }
+        return this.sharedCtx;
+      },
 
       initAudioLoop() {
         if (this.meterInterval) return;
@@ -3749,7 +3907,6 @@
         }
         this.analysers.forEach((entry) => {
           try { entry.src?.disconnect(); } catch (e) {}
-          try { if (entry.ctx && entry.ctx.state !== 'closed') entry.ctx.close(); } catch (e) {}
         });
         this.analysers.clear();
         this.speakingSet.clear();
@@ -3762,12 +3919,10 @@
         if (existing && existing.streamId === stream.id) return;
         if (existing) {
           try { existing.src?.disconnect(); } catch (e) {}
-          try { if (existing.ctx && existing.ctx.state !== 'closed') existing.ctx.close(); } catch (e) {}
         }
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
+          const ctx = this.getAudioContext();
+          if (!ctx) return;
           const src = ctx.createMediaStreamSource(stream);
           const analyser = ctx.createAnalyser();
           analyser.fftSize = 256;
@@ -3787,7 +3942,6 @@
         const entry = this.analysers.get(playerId);
         if (!entry) return;
         try { entry.src?.disconnect(); } catch (e) {}
-        try { if (entry.ctx && entry.ctx.state !== 'closed') entry.ctx.close(); } catch (e) {}
         this.analysers.delete(playerId);
         this.speakingSet.delete(playerId);
       },
@@ -3802,16 +3956,17 @@
           if (!isMe) {
             const muteAll = Boolean(state.gamePrefs.muteAllVoices);
             if (muteAll || this.mutedPeers.has(playerId)) return;
-            const peerRoomObj = this.roomPeersCache.find((p) => p.id === playerId);
+            const peerRoomObj = this.roomPeersCache.find((p) => p.id === playerId)
+              || state.savedProfiles.find((p) => p.id === playerId);
             if (peerRoomObj && !peerRoomObj.micOn) return;
           }
           try {
-            if (entry.ctx.state === 'suspended') entry.ctx.resume().catch(() => {});
+            if (entry.ctx && entry.ctx.state === 'suspended') entry.ctx.resume().catch(() => {});
             entry.analyser.getByteFrequencyData(entry.dataArr);
             let sum = 0;
             for (let i = 0; i < entry.dataArr.length; i++) sum += entry.dataArr[i];
             const avg = sum / (entry.dataArr.length || 1);
-            if (avg > 11) nextSpeaking.add(playerId);
+            if (avg > 10) nextSpeaking.add(playerId);
           } catch (e) {}
         });
 
@@ -3826,16 +3981,15 @@
       },
 
       unlockAudioPlayback() {
+        try { this.getAudioContext(); } catch (e) {}
         const sink = document.getElementById('voice-audio-sink');
         if (!sink) return;
+        const globalMute = Boolean(state.gamePrefs.muteAllVoices);
         sink.querySelectorAll('audio').forEach((aud) => {
-          if (aud.paused && aud.srcObject) {
+          const peerId = aud.dataset.peerAudio;
+          aud.muted = globalMute || (peerId ? this.mutedPeers.has(peerId) : false);
+          if (aud.srcObject && (aud.paused || !aud.muted)) {
             aud.play().catch(() => {});
-          }
-        });
-        this.analysers.forEach((entry) => {
-          if (entry.ctx && entry.ctx.state === 'suspended') {
-            entry.ctx.resume().catch(() => {});
           }
         });
       },
@@ -3849,32 +4003,64 @@
           return null;
         }
         try {
-          this.localStream = await navigator.mediaDevices.getUserMedia({
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true
+          try {
+            this.localStream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+              }
+            });
+          } catch (constraintErr) {
+            if (constraintErr?.name === 'NotAllowedError' || constraintErr?.name === 'PermissionDeniedError') {
+              throw constraintErr;
             }
-          });
-          this.attachAnalyser(this.myId, this.localStream);
+            this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+          if (this.myId) this.attachAnalyser(this.myId, this.localStream);
           return this.localStream;
         } catch (err) {
           const msg = err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError'
             ? 'মাইক্রোফোন ব্যবহারের অনুমতি (Permission) দেওয়া হয়নি।'
-            : 'মাইক্রোফোন চালু করা যায়নি — ডিভাইসে মাইক সংযুক্ত আছে কি না দেখুন।';
+            : 'মাইক্রোফোন চালু করা যায়নি — ডিভাইসে মাইক ও অনুমতি আছে কি না দেখুন।';
           showToast(msg, 'error');
           return null;
         }
       },
 
+      async syncSelfMicPresenceToCloud(active) {
+        const myId = state.activeProfile?.id;
+        if (!myId) return;
+        if (state.activeProfile) {
+          state.activeProfile.micOn = active;
+          state.activeProfile.onlineDeviceId = DEVICE_SESSION_ID;
+          state.activeProfile.lastSeenAt = Date.now();
+        }
+        if (state.roomCode && state.roomData?.playersMap?.[myId]) {
+          await updateRoomFields({ [`playersMap.${myId}.micOn`]: active });
+        }
+        if (firebaseReady && currentUser) {
+          try {
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', myId), {
+              micOn: active,
+              onlineDeviceId: DEVICE_SESSION_ID,
+              lastSeenAt: Date.now()
+            });
+          } catch (e) {}
+        }
+        if (typeof broadcastLocalPresence === 'function') broadcastLocalPresence(true);
+      },
+
       async setMicEnabled(enable, opts = {}) {
         const target = Boolean(enable);
-        if (!state.roomCode || !state.activeProfile?.id) {
-          showToast('রুমে প্রবেশ করার পর মাইক্রোফোন চালু করতে পারবেন!', 'info');
+        if (!state.activeProfile?.id) {
+          if (typeof openProfileModal === 'function') openProfileModal();
+          showToast('কথা বলতে আগে একটি প্রোফাইল বেছে নিন!', 'info');
           return false;
         }
 
         if (target) {
+          this.unlockAudioPlayback();
           const stream = await this.ensureLocalMicStream();
           if (!stream) {
             this.micEnabled = false;
@@ -3883,7 +4069,11 @@
           }
           stream.getAudioTracks().forEach((t) => { t.enabled = true; });
           this.micEnabled = true;
+          this.myId = state.activeProfile.id;
           this.attachAnalyser(this.myId, stream);
+          if (!state.roomCode) {
+            this.syncDashboardPeers();
+          }
           if (!opts.silentSound) SoundFX.micOn();
         } else {
           this.micEnabled = false;
@@ -3894,10 +4084,7 @@
         }
 
         await this.attachLocalTrackToAllPeers();
-
-        if (state.roomData?.playersMap?.[state.activeProfile.id]) {
-          await updateRoomFields({ [`playersMap.${state.activeProfile.id}.micOn`]: this.micEnabled });
-        }
+        await this.syncSelfMicPresenceToCloud(this.micEnabled);
         this.refreshVoiceControlsUI();
 
         if (!opts.silentToast) {
@@ -3905,7 +4092,7 @@
             this.micEnabled
               ? (state.gamePrefs.muteAllVoices
                 ? 'আপনার মাইক্রোফোন চালু (অন্যদের ভয়েস এখনো মিউট রাখা আছে)।'
-                : 'আপনার মাইক্রোফোন চালু হয়েছে — এখন সবাই শুনতে পাবে!')
+                : 'আপনার মাইক্রোফোন চালু হয়েছে — এখন সক্রিয় সব ডিভাইসে শোনা যাবে!')
               : 'আপনার মাইক্রোফোন বন্ধ করা হয়েছে।',
             this.micEnabled ? 'success' : 'info'
           );
@@ -3936,18 +4123,19 @@
         }
       },
 
-      togglePeerMute(peerId) {
+      togglePeerMute(peerId, fallbackName = '') {
         if (!peerId || peerId === this.myId) return;
+        const p = this.roomPeersCache.find((x) => x.id === peerId)
+          || state.savedProfiles.find((x) => x.id === peerId);
+        const label = p?.name || fallbackName || 'প্লেয়ার';
         if (this.mutedPeers.has(peerId)) {
           this.mutedPeers.delete(peerId);
           SoundFX.click();
-          const p = this.roomPeersCache.find((x) => x.id === peerId);
-          showToast(`${p?.name || 'প্লেয়ার'}-কে আনমিউট করা হয়েছে।`, 'info');
+          showToast(`${label}-কে আনমিউট করা হয়েছে।`, 'info');
         } else {
           this.mutedPeers.add(peerId);
           SoundFX.click();
-          const p = this.roomPeersCache.find((x) => x.id === peerId);
-          showToast(`${p?.name || 'প্লেয়ার'}-এর ভয়েস মিউট করা হয়েছে।`, 'info');
+          showToast(`${label}-এর ভয়েস মিউট করা হয়েছে।`, 'info');
         }
         this.applyMuteSettingsToAudioElements();
         this.refreshVoiceControlsUI();
@@ -3975,42 +4163,105 @@
         for (const [peerId, peerState] of this.peers.entries()) {
           if (!peerState.pc) continue;
           try {
-            let sender = peerState.transceiver?.sender
-              || peerState.pc.getSenders().find((s) => s.track?.kind === 'audio');
+            let trans = peerState.transceiver
+              || peerState.pc.getTransceivers().find((tr) => tr.receiver?.track?.kind === 'audio' || tr.sender?.track?.kind === 'audio');
+            let sender = trans?.sender || peerState.pc.getSenders().find((s) => s.track?.kind === 'audio');
+
             if (sender && typeof sender.replaceTrack === 'function') {
               await sender.replaceTrack(activeTrack);
-            } else if (activeTrack) {
-              const t = peerState.pc.addTrack(activeTrack, this.localStream);
-              peerState.transceiver = peerState.pc.getTransceivers().find((tr) => tr.sender === t) || peerState.transceiver;
+            } else if (activeTrack && this.localStream) {
+              sender = peerState.pc.addTrack(activeTrack, this.localStream);
+              trans = peerState.pc.getTransceivers().find((tr) => tr.sender === sender) || trans;
+              peerState.transceiver = trans;
             }
-            if (this.micEnabled && this.myId < peerId && peerState.transceiver && peerState.transceiver.currentDirection === 'recvonly') {
-              peerState.transceiver.direction = 'sendrecv';
+
+            if (trans && trans.direction !== 'sendrecv') {
+              trans.direction = 'sendrecv';
+            }
+
+            // Mobile Safari / Android Chrome fix: whenever turning on a live track for the first time
+            // or whenever negotiated currentDirection isn't 'sendrecv', renegotiate cleanly from EITHER peer!
+            const needsOffer = Boolean(
+              activeTrack &&
+              (!peerState.hasSentLiveAudio || !trans || (trans.currentDirection !== 'sendrecv' && trans.currentDirection !== 'sendonly'))
+            );
+            if (needsOffer) {
+              peerState.hasSentLiveAudio = true;
               await this.sendOffer(peerId);
             }
           } catch (e) {}
         }
       },
 
+      openChannelSession(channelKey, myId, preserveMic = false) {
+        this.closePeerConnectionsOnly({ preserveMic });
+        this.channelKey = channelKey;
+        this.roomCode = channelKey === '__dashboard__' ? null : channelKey;
+        this.myId = myId;
+        this.epoch = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        this.initAudioLoop();
+
+        try {
+          this.bc = new BroadcastChannel(`qc3x_voice_${channelKey}`);
+          this.bc.onmessage = (ev) => {
+            const msg = ev.data;
+            if (msg && msg.to === this.myId && msg.from && msg.payload) {
+              this.handleIncomingSignal(msg.from, msg.payload);
+            }
+          };
+        } catch (e) {}
+
+        if (channelKey === '__dashboard__' && firebaseReady && currentUser) {
+          try {
+            const dashRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'dashboard_voice_signals');
+            this.unsubDashSignals = onSnapshot(dashRef, (snap) => {
+              const allSig = snap.exists() ? (snap.data()?.signals || {}) : {};
+              Object.entries(allSig).forEach(([k, payload]) => {
+                if (!payload || payload.to !== this.myId || !payload.from) return;
+                if ((Date.now() - (Number(payload.updatedAt) || 0)) > 120000) return;
+                if (this.peers.has(payload.from)) {
+                  this.handleIncomingSignal(payload.from, payload);
+                }
+              });
+            }, () => {});
+          } catch (e) {}
+        }
+      },
+
+      syncDashboardPeers() {
+        const myId = state.activeProfile?.id;
+        if (!myId || state.roomCode || typeof RTCPeerConnection === 'undefined') return;
+
+        if (this.channelKey !== '__dashboard__' || this.myId !== myId) {
+          this.openChannelSession('__dashboard__', myId, this.micEnabled);
+        }
+
+        const remotePeers = state.savedProfiles.filter((p) => isProfileRemoteOnline(p));
+        this.roomPeersCache = state.savedProfiles.slice();
+        const remoteIds = new Set(remotePeers.map((p) => p.id));
+
+        Array.from(this.peers.keys()).forEach((pid) => {
+          if (!remoteIds.has(pid)) this.closePeer(pid);
+        });
+
+        remotePeers.forEach((peer) => {
+          if (!this.peers.has(peer.id)) {
+            this.createPeerConnection(peer.id);
+          }
+        });
+
+        this.refreshVoiceControlsUI();
+      },
+
       syncRoom(room) {
         const myId = state.activeProfile?.id;
         if (!room || !room.code || !myId || typeof RTCPeerConnection === 'undefined') return;
 
-        if (this.roomCode !== room.code || this.myId !== myId) {
-          this.leaveRoom({ skipRoomWrite: true });
-          this.roomCode = room.code;
-          this.myId = myId;
-          this.epoch = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-          this.initAudioLoop();
-          if (!firebaseReady || state.isOfflineMode) {
-            try {
-              this.bc = new BroadcastChannel(`qc3x_voice_${room.code}`);
-              this.bc.onmessage = (ev) => {
-                const msg = ev.data;
-                if (msg && msg.to === this.myId && msg.from && msg.payload) {
-                  this.handleIncomingSignal(msg.from, msg.payload);
-                }
-              };
-            } catch (e) {}
+        if (this.channelKey !== room.code || this.myId !== myId) {
+          const keepLiveMic = Boolean(this.channelKey === '__dashboard__' && this.myId === myId && this.micEnabled);
+          this.openChannelSession(room.code, myId, keepLiveMic);
+          if (keepLiveMic && room.playersMap?.[myId] && !room.playersMap[myId].micOn) {
+            updateRoomFields({ [`playersMap.${myId}.micOn`]: true });
           }
         }
 
@@ -4029,7 +4280,6 @@
           if (!this.peers.has(peer.id)) {
             this.createPeerConnection(peer.id);
           }
-          // Process room-embedded fallback signals if present
           const roomSig = room.voiceSignals?.[`${peer.id}__${myId}`];
           if (roomSig) {
             this.handleIncomingSignal(peer.id, roomSig);
@@ -4041,11 +4291,11 @@
 
       createPeerConnection(peerId) {
         const pc = new RTCPeerConnection(this.rtcConfig);
-        const isOfferer = String(this.myId) < String(peerId);
+        const isInitialOfferer = String(this.myId) < String(peerId);
         let transceiver = null;
 
         try {
-          if (isOfferer) {
+          if (isInitialOfferer) {
             transceiver = pc.addTransceiver('audio', { direction: 'sendrecv' });
             const activeTrack = (this.micEnabled && this.localStream)
               ? (this.localStream.getAudioTracks()[0] || null)
@@ -4067,9 +4317,13 @@
           appliedOfferSig: '',
           appliedAnswerSig: '',
           appliedCandidates: new Set(),
+          pendingCandidates: [],
           localCandidates: [],
           iceFlushTimer: null,
-          latestDesc: null
+          latestDesc: null,
+          descSeq: 0,
+          makingOffer: false,
+          hasSentLiveAudio: Boolean(isInitialOfferer && this.micEnabled && this.localStream)
         };
         this.peers.set(peerId, peerState);
 
@@ -4081,6 +4335,8 @@
             const aud = document.createElement('audio');
             aud.autoplay = true;
             aud.playsInline = true;
+            aud.setAttribute('playsinline', '');
+            aud.volume = 1;
             aud.dataset.peerAudio = peerId;
             if (sink) sink.appendChild(aud);
             peerState.audioEl = aud;
@@ -4107,19 +4363,28 @@
         };
 
         pc.oniceconnectionstatechange = () => {
-          if (pc.iceConnectionState === 'failed' && isOfferer) {
+          if (pc.iceConnectionState === 'failed' && isInitialOfferer) {
             setTimeout(() => {
               if (this.peers.get(peerId)?.pc === pc) {
                 this.sendOffer(peerId, true);
               }
             }, 600);
+          } else if (pc.iceConnectionState === 'disconnected' && isInitialOfferer) {
+            setTimeout(() => {
+              if (this.peers.get(peerId)?.pc === pc && pc.iceConnectionState === 'disconnected') {
+                this.sendOffer(peerId, true);
+              }
+            }, 2500);
           }
         };
 
-        // Listen to partner's signal doc
-        if (firebaseReady && currentUser && !state.isOfflineMode && this.roomCode) {
+        // Listen to partner's Firestore signal doc
+        if (firebaseReady && currentUser && !state.isOfflineMode && this.channelKey) {
           try {
-            const inRef = doc(db, 'artifacts', appId, 'public', 'data', 'voice_signals', `${this.roomCode}__${peerId}__${this.myId}`);
+            const sigDocId = this.channelKey === '__dashboard__'
+              ? `__dash__${peerId}__${this.myId}`
+              : `${this.channelKey}__${peerId}__${this.myId}`;
+            const inRef = doc(db, 'artifacts', appId, 'public', 'data', 'voice_signals', sigDocId);
             peerState.unsubSignal = onSnapshot(
               inRef,
               (snap) => {
@@ -4134,46 +4399,59 @@
           }
         }
 
-        if (isOfferer) {
+        if (isInitialOfferer) {
           this.sendOffer(peerId);
         }
       },
 
       async sendOffer(peerId, iceRestart = false) {
         const peerState = this.peers.get(peerId);
-        if (!peerState || !peerState.pc) return;
+        if (!peerState || !peerState.pc || peerState.makingOffer) return;
+        peerState.makingOffer = true;
         try {
           if (iceRestart && typeof peerState.pc.restartIce === 'function') {
             peerState.pc.restartIce();
           }
           const offer = await peerState.pc.createOffer({ offerToReceiveAudio: true, iceRestart });
+          if (peerState.pc.signalingState !== 'stable' && !iceRestart) {
+            return;
+          }
           await peerState.pc.setLocalDescription(offer);
-          peerState.latestDesc = { type: 'offer', sdp: offer.sdp };
+          peerState.descSeq = (peerState.descSeq || 0) + 1;
+          peerState.latestDesc = { type: 'offer', sdp: peerState.pc.localDescription?.sdp || offer.sdp };
           await this.flushSignal(peerId);
-        } catch (e) {}
+        } catch (e) {
+        } finally {
+          peerState.makingOffer = false;
+        }
       },
 
       async flushSignal(peerId) {
         const peerState = this.peers.get(peerId);
-        if (!peerState || !this.roomCode || !this.myId) return;
+        if (!peerState || !this.channelKey || !this.myId) return;
         const payload = {
-          roomCode: this.roomCode,
+          roomCode: this.roomCode || '__dashboard__',
+          channelKey: this.channelKey,
           from: this.myId,
           to: peerId,
           epoch: this.epoch,
+          seq: peerState.descSeq || 0,
           desc: peerState.latestDesc || null,
-          candidates: peerState.localCandidates.slice(-24),
+          candidates: peerState.localCandidates.slice(-28),
           updatedAt: Date.now()
         };
 
         if (this.bc) {
           try { this.bc.postMessage({ from: this.myId, to: peerId, payload }); } catch (e) {}
         }
-        if (!firebaseReady || !currentUser || state.isOfflineMode) return;
+        if (!firebaseReady || !currentUser || (state.isOfflineMode && this.channelKey !== '__dashboard__')) return;
 
         if (!this.useRoomFallbackSignal) {
           try {
-            const outRef = doc(db, 'artifacts', appId, 'public', 'data', 'voice_signals', `${this.roomCode}__${this.myId}__${peerId}`);
+            const sigDocId = this.channelKey === '__dashboard__'
+              ? `__dash__${this.myId}__${peerId}`
+              : `${this.channelKey}__${this.myId}__${peerId}`;
+            const outRef = doc(db, 'artifacts', appId, 'public', 'data', 'voice_signals', sigDocId);
             await setDoc(outRef, payload);
             return;
           } catch (err) {
@@ -4184,10 +4462,32 @@
             }
           }
         }
-        if (this.useRoomFallbackSignal && state.roomCode === this.roomCode) {
+        if (this.useRoomFallbackSignal) {
+          if (this.channelKey === '__dashboard__') {
+            try {
+              const dashRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'dashboard_voice_signals');
+              await setDoc(dashRef, { signals: { [`${this.myId}__${peerId}`]: payload } }, { merge: true });
+            } catch (e) {}
+          } else if (state.roomCode === this.roomCode) {
+            try {
+              const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', this.roomCode);
+              await updateDoc(roomRef, { [`voiceSignals.${this.myId}__${peerId}`]: payload });
+            } catch (e) {}
+          }
+        }
+      },
+
+      async drainPendingCandidates(peerState) {
+        const pc = peerState?.pc;
+        if (!pc || !pc.remoteDescription || !Array.isArray(peerState.pendingCandidates)) return;
+        const queue = peerState.pendingCandidates.splice(0, peerState.pendingCandidates.length);
+        for (const cand of queue) {
+          if (!cand || !cand.candidate) continue;
+          const cKey = cand.candidate;
+          if (peerState.appliedCandidates.has(cKey)) continue;
+          peerState.appliedCandidates.add(cKey);
           try {
-            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', this.roomCode);
-            await updateDoc(roomRef, { [`voiceSignals.${this.myId}__${peerId}`]: payload });
+            await pc.addIceCandidate(new RTCIceCandidate(cand));
           } catch (e) {}
         }
       },
@@ -4196,9 +4496,8 @@
         const peerState = this.peers.get(peerId);
         if (!peerState || !peerState.pc || !data) return;
         const pc = peerState.pc;
-        const isOfferer = String(this.myId) < String(peerId);
+        const polite = String(this.myId) > String(peerId);
 
-        // Partner restarted their browser session -> reset our PC cleanly
         if (data.epoch && peerState.remoteEpoch && data.epoch !== peerState.remoteEpoch) {
           this.closePeer(peerId);
           this.createPeerConnection(peerId);
@@ -4207,46 +4506,82 @@
         if (data.epoch) peerState.remoteEpoch = data.epoch;
 
         const desc = data.desc;
-        if (desc && desc.sdp && desc.type === 'offer' && !isOfferer) {
-          const offerSig = `${data.epoch}_${desc.sdp.length}_${desc.sdp.slice(-40)}`;
+        if (desc && desc.sdp && desc.type === 'offer') {
+          const offerSig = `${data.epoch}_${data.seq || 0}_${desc.sdp.length}_${desc.sdp.slice(-40)}`;
           if (peerState.appliedOfferSig !== offerSig) {
+            const offerCollision = (pc.signalingState !== 'stable') || peerState.makingOffer;
+            if (!polite && offerCollision) {
+              return;
+            }
             peerState.appliedOfferSig = offerSig;
             try {
-              await pc.setRemoteDescription(new RTCSessionDescription(desc));
+              if (offerCollision) {
+                try {
+                  await pc.setRemoteDescription(new RTCSessionDescription(desc));
+                } catch (rollbackErr) {
+                  await pc.setLocalDescription({ type: 'rollback' });
+                  await pc.setRemoteDescription(new RTCSessionDescription(desc));
+                }
+              } else {
+                await pc.setRemoteDescription(new RTCSessionDescription(desc));
+              }
+
               const trans = pc.getTransceivers().find((tr) => tr.receiver?.track?.kind === 'audio' || tr.sender?.track?.kind === 'audio') || pc.getTransceivers()[0];
               if (trans) {
                 peerState.transceiver = trans;
                 trans.direction = 'sendrecv';
                 if (this.micEnabled && this.localStream) {
                   const track = this.localStream.getAudioTracks()[0];
-                  if (track && trans.sender) await trans.sender.replaceTrack(track);
+                  if (track && trans.sender) {
+                    await trans.sender.replaceTrack(track);
+                    peerState.hasSentLiveAudio = true;
+                  }
+                }
+              } else if (this.micEnabled && this.localStream) {
+                const track = this.localStream.getAudioTracks()[0];
+                if (track) {
+                  const s = pc.addTrack(track, this.localStream);
+                  peerState.transceiver = pc.getTransceivers().find((tr) => tr.sender === s) || null;
+                  peerState.hasSentLiveAudio = true;
                 }
               }
+
               const ans = await pc.createAnswer();
               await pc.setLocalDescription(ans);
-              peerState.latestDesc = { type: 'answer', sdp: ans.sdp };
+              peerState.descSeq = (peerState.descSeq || 0) + 1;
+              peerState.latestDesc = { type: 'answer', sdp: pc.localDescription?.sdp || ans.sdp };
+              await this.drainPendingCandidates(peerState);
               await this.flushSignal(peerId);
             } catch (e) {}
           }
-        } else if (desc && desc.sdp && desc.type === 'answer' && isOfferer) {
-          const ansSig = `${data.epoch}_${desc.sdp.length}_${desc.sdp.slice(-40)}`;
+        } else if (desc && desc.sdp && desc.type === 'answer') {
+          const ansSig = `${data.epoch}_${data.seq || 0}_${desc.sdp.length}_${desc.sdp.slice(-40)}`;
           if (peerState.appliedAnswerSig !== ansSig && pc.signalingState === 'have-local-offer') {
             peerState.appliedAnswerSig = ansSig;
             try {
               await pc.setRemoteDescription(new RTCSessionDescription(desc));
+              await this.drainPendingCandidates(peerState);
             } catch (e) {}
           }
         }
 
-        if (Array.isArray(data.candidates) && pc.remoteDescription) {
-          for (const cand of data.candidates) {
-            if (!cand || !cand.candidate) continue;
-            const cKey = cand.candidate;
-            if (peerState.appliedCandidates.has(cKey)) continue;
-            peerState.appliedCandidates.add(cKey);
-            try {
-              await pc.addIceCandidate(new RTCIceCandidate(cand));
-            } catch (e) {}
+        if (Array.isArray(data.candidates)) {
+          if (!pc.remoteDescription) {
+            data.candidates.forEach((cand) => {
+              if (cand && cand.candidate && !peerState.appliedCandidates.has(cand.candidate)) {
+                peerState.pendingCandidates.push(cand);
+              }
+            });
+          } else {
+            for (const cand of data.candidates) {
+              if (!cand || !cand.candidate) continue;
+              const cKey = cand.candidate;
+              if (peerState.appliedCandidates.has(cKey)) continue;
+              peerState.appliedCandidates.add(cKey);
+              try {
+                await pc.addIceCandidate(new RTCIceCandidate(cand));
+              } catch (e) {}
+            }
           }
         }
       },
@@ -4271,27 +4606,37 @@
         this.peers.delete(peerId);
       },
 
-      leaveRoom(opts = {}) {
-        const oldRoom = this.roomCode;
-        const oldMyId = this.myId;
-        const wasMicOn = this.micEnabled;
-        this.micEnabled = false;
-        this.roomCode = null;
-        this.myId = null;
-        this.roomPeersCache = [];
-
-        if (this.localStream) {
-          this.localStream.getTracks().forEach((t) => {
-            try { t.stop(); } catch (e) {}
-          });
-          this.localStream = null;
+      closePeerConnectionsOnly(opts = {}) {
+        if (!opts.preserveMic) {
+          this.micEnabled = false;
+          if (this.localStream) {
+            this.localStream.getTracks().forEach((t) => {
+              try { t.stop(); } catch (e) {}
+            });
+            this.localStream = null;
+          }
         }
         Array.from(this.peers.keys()).forEach((pid) => this.closePeer(pid));
-        this.stopAudioLoop();
+        if (!opts.preserveMic) this.stopAudioLoop();
+        if (this.unsubDashSignals) {
+          try { this.unsubDashSignals(); } catch (e) {}
+          this.unsubDashSignals = null;
+        }
         if (this.bc) {
           try { this.bc.close(); } catch (e) {}
           this.bc = null;
         }
+      },
+
+      leaveRoom(opts = {}) {
+        const oldRoom = this.roomCode;
+        const oldMyId = this.myId;
+        const wasMicOn = this.micEnabled;
+
+        this.closePeerConnectionsOnly({ preserveMic: Boolean(opts.preserveMic) });
+        this.channelKey = null;
+        this.roomCode = null;
+        this.roomPeersCache = [];
 
         if (!opts.skipRoomWrite && wasMicOn && oldRoom && oldMyId && firebaseReady && currentUser && !state.isOfflineMode) {
           try {
@@ -4299,23 +4644,32 @@
             updateDoc(roomRef, { [`playersMap.${oldMyId}.micOn`]: false }).catch(() => {});
           } catch (e) {}
         }
+        if (!opts.preserveMic && wasMicOn && oldMyId && firebaseReady && currentUser) {
+          try {
+            updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', oldMyId), {
+              micOn: false
+            }).catch(() => {});
+          } catch (e) {}
+        }
         this.refreshVoiceControlsUI();
       },
 
       isPlayerMicActive(player) {
         if (!player || player.isBot) return false;
-        if (player.id === this.myId) return this.micEnabled;
+        if (player.id === this.myId || player.id === state.activeProfile?.id) return this.micEnabled;
         return Boolean(player.micOn);
       },
 
       isPlayerLocallyMuted(player) {
-        if (!player || player.isBot || player.id === this.myId) return false;
+        const myPid = this.myId || state.activeProfile?.id;
+        if (!player || player.isBot || player.id === myPid) return false;
         return Boolean(state.gamePrefs.muteAllVoices) || this.mutedPeers.has(player.id);
       },
 
       buildMicBadgeHtml(player, compact = false) {
         if (!player || player.isBot) return '';
-        const isMe = player.id === this.myId;
+        const myPid = this.myId || state.activeProfile?.id;
+        const isMe = player.id === myPid;
         const micOn = this.isPlayerMicActive(player);
         const muted = this.isPlayerLocallyMuted(player);
         const iconSize = compact ? 'w-3 h-3' : 'w-3.5 h-3.5';
@@ -4342,6 +4696,25 @@
             : 'toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border border-[#252A3B] bg-[#1C2030] hover:border-emerald-500/45 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 transition';
         });
 
+        document.querySelectorAll('.toggle-self-mic-icon-btn').forEach((btn) => {
+          const isBannerBtn = btn.id === 'banner-mic-btn';
+          if (isBannerBtn) {
+            btn.innerHTML = myMicOn
+              ? `${uiSvg('mic', 'w-4 h-4 shrink-0')}<span>মাইক চালু ✓</span><span class="voice-wave-bars ml-0.5"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>`
+              : `${uiSvg('micOff', 'w-4 h-4 shrink-0')}<span>মাইক বন্ধ</span>`;
+            btn.className = myMicOn
+              ? 'toggle-self-mic-icon-btn btn-fx voice-speaking px-3 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/70 text-emerald-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5'
+              : 'toggle-self-mic-icon-btn btn-fx px-3 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5';
+          } else {
+            btn.innerHTML = myMicOn
+              ? `${uiSvg('mic', 'w-4 h-4')}`
+              : `${uiSvg('micOff', 'w-4 h-4')}`;
+            btn.className = myMicOn
+              ? 'toggle-self-mic-icon-btn btn-fx voice-speaking p-2 rounded-xl bg-emerald-500/20 border border-emerald-400/70 text-emerald-300 flex items-center justify-center'
+              : 'toggle-self-mic-icon-btn btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center';
+          }
+        });
+
         document.querySelectorAll('.toggle-mute-all-voices-btn').forEach((btn) => {
           const isIconOnly = btn.id === 'battle-top-muteall-btn' || btn.id === 'side-muteall-btn' || btn.id === 'edge-muteall-btn';
           if (isIconOnly) {
@@ -4362,7 +4735,6 @@
           }
         });
 
-        // Update inline voice badges inside any rendered cards without full DOM redraws
         this.roomPeersCache.forEach((p) => {
           document.querySelectorAll(`[data-voice-badge="${p.id}"]`).forEach((badgeEl) => {
             const compact = badgeEl.dataset.compact === '1' || Boolean(badgeEl.closest('#live-scoreboard-strip'));
@@ -4374,6 +4746,20 @@
             }
           });
         });
+
+        if (typeof renderProfilesUI === 'function' && state.savedProfiles.length > 0 && !state.roomCode) {
+          const myActiveId = state.activeProfile?.id;
+          if (myActiveId) {
+            document.querySelectorAll(`[data-dashboard-mic="${myActiveId}"]`).forEach((el) => {
+              el.innerHTML = myMicOn
+                ? `${uiSvg('mic', 'w-3.5 h-3.5')}<span class="voice-wave-bars"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>`
+                : uiSvg('micOff', 'w-3.5 h-3.5');
+              el.className = myMicOn
+                ? 'dashboard-profile-mic-btn voice-speaking btn-fx inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/70 text-emerald-300 shrink-0'
+                : 'dashboard-profile-mic-btn btn-fx inline-flex items-center gap-1 p-1.5 rounded-lg bg-[#151823] hover:bg-emerald-500/15 border border-[#252A3B] text-slate-300 hover:text-emerald-300 shrink-0';
+            });
+          }
+        }
       }
     };
 
@@ -4580,12 +4966,12 @@
       isOfflineMode: false,
       unsubscribeRoom: null,
       lastReactionId: null,
-      timerInterval: null,
       timerRafId: null,
-      autoNextInterval: null,
       autoNextRafId: null,
       autoNextPaused: false,
       autoNextElapsed: 0,
+      knownRemoteOnlineMap: new Map(),
+      profilePresencePrimed: false,
       botTimeouts: [],
       hasUpdatedStatsForMatch: false,
       lastFeedbackKey: '',
@@ -4928,6 +5314,7 @@
     }
 
     function openPaletteModal() {
+      if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
       renderPaletteModalContent();
       document.getElementById('palette-modal').classList.remove('hidden');
     }
@@ -4955,24 +5342,30 @@
         }
       };
 
+      const setSideMenuBtnVisible = (visible) => {
+        if (!sideMenuBtn) return;
+        sideMenuBtn.classList.toggle('hidden', !visible);
+        sideMenuBtn.classList.toggle('flex', visible);
+      };
+
       if (!collapsed) {
         if (appMain) appMain.classList.remove('lg:pl-14');
         setInlineBtnVisible(expandBtn, false);
         setInlineBtnVisible(topMenuBtn, false);
         setInlineBtnVisible(stageMenuBtn, false);
-        if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
+        setSideMenuBtnVisible(false);
         return;
       }
 
       // Non-battle screens: reserve 56px left gutter on PC so minimal corner menu icon NEVER overlaps any card or back button
       if (!inBattle) {
         if (appMain) appMain.classList.add('lg:pl-14');
-        expandBtn?.classList.remove('right-3', 'left-auto', 'bottom-3');
-        expandBtn?.classList.add('top-3', 'left-2');
+        expandBtn?.classList.remove('right-3', 'left-auto', 'bottom-3', 'left-2');
+        expandBtn?.classList.add('top-3', 'left-2.5');
         setInlineBtnVisible(expandBtn, true);
         setInlineBtnVisible(topMenuBtn, false);
         setInlineBtnVisible(stageMenuBtn, false);
-        if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
+        setSideMenuBtnVisible(false);
         return;
       }
 
@@ -4983,14 +5376,14 @@
       if (menuMode === 'hidden') {
         setInlineBtnVisible(topMenuBtn, false);
         setInlineBtnVisible(stageMenuBtn, false);
-        if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
+        setSideMenuBtnVisible(false);
         return;
       }
 
       if (menuMode === 'auto' && p.topHudMode === 'full') {
         setInlineBtnVisible(topMenuBtn, true);
         setInlineBtnVisible(stageMenuBtn, false);
-        if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
+        setSideMenuBtnVisible(false);
         return;
       }
 
@@ -4999,7 +5392,7 @@
         sideControlsEl && !sideControlsEl.classList.contains('hidden')
       );
       if (menuMode === 'auto' && p.topHudMode === 'side' && sideHudControlsActuallyVisible) {
-        if (sideMenuBtn) sideMenuBtn.classList.remove('hidden');
+        setSideMenuBtnVisible(true);
         setInlineBtnVisible(topMenuBtn, false);
         setInlineBtnVisible(stageMenuBtn, false);
         return;
@@ -5007,7 +5400,7 @@
 
       // Zen / Hidden HUD or custom corner: dock cleanly inline beside #battle-topic-badge -> 0% overlap!
       setInlineBtnVisible(topMenuBtn, false);
-      if (sideMenuBtn) sideMenuBtn.classList.add('hidden');
+      setSideMenuBtnVisible(false);
       setInlineBtnVisible(stageMenuBtn, true);
     }
 
@@ -5117,6 +5510,70 @@
       }
     }
 
+    let presenceChannel = null;
+    let presenceHeartbeatTimer = null;
+    try {
+      presenceChannel = new BroadcastChannel('qc3x_presence_v1');
+      presenceChannel.onmessage = (ev) => {
+        const msg = ev.data;
+        if (!msg || msg.type !== 'presence' || !msg.profileId || msg.senderSession === DEVICE_SESSION_ID) return;
+        const target = state.savedProfiles.find((p) => p.id === msg.profileId);
+        if (target) {
+          const wasRemote = isProfileRemoteOnline(target);
+          target.onlineDeviceId = msg.onlineDeviceId || '';
+          target.lastSeenAt = msg.lastSeenAt || 0;
+          target.micOn = Boolean(msg.micOn);
+          const nowRemote = isProfileRemoteOnline(target);
+          state.knownRemoteOnlineMap.set(target.id, nowRemote);
+          if (!wasRemote && nowRemote) {
+            showToast(`${target.name} এখন অন্য ডিভাইসে সক্রিয়! মাইক্রোফোন চালু করে সরাসরি কথা বলো।`, 'blue');
+          }
+          renderProfilesUI();
+          if (!state.roomCode) VoiceEngine.syncDashboardPeers();
+        }
+      };
+    } catch (e) {}
+
+    function broadcastLocalPresence(alive = true) {
+      if (!presenceChannel || !state.activeProfile?.id) return;
+      try {
+        presenceChannel.postMessage({
+          type: 'presence',
+          senderSession: DEVICE_SESSION_ID,
+          profileId: state.activeProfile.id,
+          onlineDeviceId: alive ? DEVICE_SESSION_ID : '',
+          lastSeenAt: alive ? Date.now() : 0,
+          micOn: alive ? Boolean(VoiceEngine.micEnabled) : false
+        });
+      } catch (e) {}
+    }
+
+    async function pushProfilePresencePatch(profileId, alive = true) {
+      if (!profileId) return;
+      const patch = alive
+        ? { onlineDeviceId: DEVICE_SESSION_ID, lastSeenAt: Date.now(), micOn: Boolean(VoiceEngine.micEnabled) }
+        : { onlineDeviceId: '', lastSeenAt: 0, micOn: false };
+      const localTarget = state.savedProfiles.find((p) => p.id === profileId);
+      if (localTarget) Object.assign(localTarget, patch);
+      if (firebaseReady && currentUser) {
+        try {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', profileId), patch);
+        } catch (e) {}
+      }
+      broadcastLocalPresence(alive);
+    }
+
+    function startProfilePresenceHeartbeat() {
+      if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+      presenceHeartbeatTimer = setInterval(() => {
+        if (state.activeProfile?.id && document.visibilityState !== 'hidden') {
+          pushProfilePresencePatch(state.activeProfile.id, true);
+        }
+        renderProfilesUI();
+        if (!state.roomCode) VoiceEngine.syncDashboardPeers();
+      }, 15000);
+    }
+
     function subscribeToSavedProfiles() {
       if (!firebaseReady || !currentUser) return;
       const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'player_profiles');
@@ -5149,7 +5606,35 @@
             openProfileModal();
           }
 
+          // Cross-device active presence detection (Blue live notifications)
+          const newlyOnline = [];
+          const allInitialOnline = [];
+          list.forEach((prof) => {
+            const wasRemote = state.knownRemoteOnlineMap.get(prof.id) || false;
+            const nowRemote = isProfileRemoteOnline(prof);
+            state.knownRemoteOnlineMap.set(prof.id, nowRemote);
+            if (nowRemote) {
+              allInitialOnline.push(prof.name);
+              if (!wasRemote && state.profilePresencePrimed) {
+                newlyOnline.push(prof.name);
+              }
+            }
+          });
+          if (!state.profilePresencePrimed) {
+            state.profilePresencePrimed = true;
+            if (allInitialOnline.length > 0) {
+              showToast(`অন্য ডিভাইসে সক্রিয়: ${allInitialOnline.join(', ')} — সরাসরি মাইকে কথা বলুন!`, 'blue');
+            }
+          } else if (newlyOnline.length > 0) {
+            newlyOnline.forEach((pName) => {
+              showToast(`${pName} এখন অন্য ডিভাইসে সক্রিয়! মাইক্রোফোনে ট্যাপ করে সরাসরি কথা বলো।`, 'blue');
+            });
+          }
+
           renderProfilesUI();
+          if (!state.roomCode) {
+            VoiceEngine.syncDashboardPeers();
+          }
         },
         () => showToast('প্রোফাইল তালিকা লোড করতে সমস্যা হয়েছে।', 'error')
       );
@@ -5419,6 +5904,9 @@
         search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
         mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
         micOff: '<line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" y1="19" x2="12" y2="22"/>',
+        commentary: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+        maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
+        minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>',
         volumeOff: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/>',
         book: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
         history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
@@ -5481,8 +5969,8 @@
       const battleCommBtn = document.getElementById('battle-commentary-toggle-btn');
       if (battleCommBtn) {
         battleCommBtn.innerHTML = p.commentaryEnabled
-          ? `${uiSvg('mic', 'w-3 h-3 shrink-0')}<span>কমেন্টারি: চালু</span>`
-          : `${uiSvg('mic', 'w-3 h-3 shrink-0 opacity-60')}<span>কমেন্টারি: বন্ধ</span>`;
+          ? `${uiSvg('commentary', 'w-3 h-3 shrink-0')}<span>কমেন্টারি: চালু</span>`
+          : `${uiSvg('commentary', 'w-3 h-3 shrink-0 opacity-60')}<span>কমেন্টারি: বন্ধ</span>`;
         battleCommBtn.className = p.commentaryEnabled
           ? 'toggle-commentary-pref-btn btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-emerald-500/45 bg-emerald-500/15 text-emerald-300 text-[11px] font-bold transition'
           : 'toggle-commentary-pref-btn btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-rose-500/40 bg-rose-500/10 text-rose-300 text-[11px] font-bold transition';
@@ -5497,6 +5985,7 @@
       }
 
       document.querySelectorAll('.game-pref-toggle-btn').forEach((btn) => {
+        if (btn.id === 'side-kbd-vis-btn') return;
         const key = btn.dataset.prefKey;
         const on = Boolean(p[key]);
         if (key === 'historyAutoSave' && btn.classList.contains('toggle-history-autosave-btn')) {
@@ -5525,8 +6014,8 @@
       const sideCommBtn = document.getElementById('side-commentary-btn');
       if (sideCommBtn) {
         sideCommBtn.innerHTML = p.commentaryEnabled
-          ? `${uiSvg('mic', 'w-2.5 h-2.5 shrink-0')}<span>কমেন্টারি: চালু</span>`
-          : `${uiSvg('mic', 'w-2.5 h-2.5 shrink-0 opacity-60')}<span>কমেন্টারি: বন্ধ</span>`;
+          ? `${uiSvg('commentary', 'w-2.5 h-2.5 shrink-0')}<span>কমেন্টারি: চালু</span>`
+          : `${uiSvg('commentary', 'w-2.5 h-2.5 shrink-0 opacity-60')}<span>কমেন্টারি: বন্ধ</span>`;
         sideCommBtn.className = p.commentaryEnabled
           ? 'toggle-commentary-pref-btn btn-fx w-full inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full border border-emerald-500/45 bg-emerald-500/15 text-emerald-300 text-[10px] font-bold transition'
           : 'toggle-commentary-pref-btn btn-fx w-full inline-flex items-center justify-center gap-1 px-2 py-0.5 rounded-full border border-rose-500/40 bg-rose-500/10 text-rose-300 text-[10px] font-bold transition';
@@ -5536,8 +6025,8 @@
       const sideKbdBtn = document.getElementById('side-kbd-vis-btn');
       if (sideKbdBtn) {
         sideKbdBtn.className = p.showShortcutHints
-          ? 'game-pref-toggle-btn btn-fx h-7 rounded-lg bg-violet-500/20 border border-violet-500/45 text-violet-200 flex items-center justify-center'
-          : 'game-pref-toggle-btn btn-fx h-7 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-500 flex items-center justify-center';
+          ? 'game-pref-toggle-btn btn-fx w-7 h-7 rounded-lg bg-violet-500/20 border border-violet-500/45 text-violet-200 flex items-center justify-center'
+          : 'game-pref-toggle-btn btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-500 flex items-center justify-center';
       }
 
       const topHudEl = document.getElementById('battle-top-hud');
@@ -5864,17 +6353,24 @@
     }
 
     function openCommentaryModal() {
+      if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
       renderGamePrefsUI();
       renderCommentaryModalUI();
       document.getElementById('commentary-modal').classList.remove('hidden');
     }
 
     function openGameTogglesModal() {
+      if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
       renderGamePrefsUI();
+      if (typeof syncFullscreenUI === 'function') syncFullscreenUI();
       document.getElementById('game-toggles-modal').classList.remove('hidden');
     }
 
     function selectActiveProfile(profile) {
+      const prevId = state.activeProfile?.id;
+      if (prevId && prevId !== profile?.id) {
+        pushProfilePresencePatch(prevId, false);
+      }
       state.activeProfile = profile;
       try {
         if (profile?.id) localStorage.setItem('qc3x_active_profile_id', profile.id);
@@ -5927,6 +6423,11 @@
 
       renderGamePrefsUI();
       renderProfilesUI();
+      if (profile?.id) {
+        pushProfilePresencePatch(profile.id, true);
+        startProfilePresenceHeartbeat();
+        if (!state.roomCode) VoiceEngine.syncDashboardPeers();
+      }
     }
 
     async function createAndSaveNewProfile(name, tag, avatar, profileColor = '#8B5CF6') {
@@ -6131,6 +6632,7 @@
     }
 
     function openProfileModal(editTarget = null) {
+      if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
       if (editTarget && editTarget.id) {
         loadProfileIntoEditor(editTarget);
       } else if (!state.editingProfileId) {
@@ -6188,6 +6690,37 @@
       syncProfileEditorChrome();
     }
 
+    function buildDashboardProfileMicBtnHtml(prof) {
+      if (!prof || !prof.id) return '';
+      const isMe = state.activeProfile?.id === prof.id;
+      const remoteOnline = isProfileRemoteOnline(prof);
+      const micOn = isMe ? Boolean(VoiceEngine.micEnabled) : Boolean(prof.micOn && remoteOnline);
+      const muted = !isMe && (Boolean(state.gamePrefs.muteAllVoices) || VoiceEngine.mutedPeers.has(prof.id));
+
+      if (isMe) {
+        return `
+          <button type="button" data-dashboard-mic="${escapeHtml(prof.id)}" data-voice-card="${escapeHtml(prof.id)}" class="dashboard-profile-mic-btn btn-fx ${micOn ? 'voice-speaking px-2 py-1 bg-emerald-500/20 border-emerald-400/70 text-emerald-300' : 'p-1.5 bg-[#151823] hover:bg-emerald-500/15 border-[#252A3B] text-slate-300 hover:text-emerald-300'} rounded-lg border inline-flex items-center gap-1 shrink-0" title="${micOn ? 'আপনার মাইক চালু আছে (বন্ধ করতে ট্যাপ করো)' : 'সরাসরি কথা বলতে মাইক চালু করো'}">
+            ${micOn ? `${uiSvg('mic', 'w-3.5 h-3.5')}<span class="voice-wave-bars"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>` : uiSvg('micOff', 'w-3.5 h-3.5')}
+          </button>`;
+      }
+      if (remoteOnline) {
+        if (muted) {
+          return `
+            <button type="button" data-dashboard-mic="${escapeHtml(prof.id)}" data-voice-card="${escapeHtml(prof.id)}" class="dashboard-profile-mic-btn btn-fx p-1.5 rounded-lg bg-rose-500/15 border border-rose-500/45 text-rose-300 inline-flex items-center justify-center shrink-0" title="${escapeHtml(prof.name)}-এর ভয়েস মিউট (শুনতে ট্যাপ করো)">
+              ${uiSvg('micOff', 'w-3.5 h-3.5')}
+            </button>`;
+        }
+        return `
+          <button type="button" data-dashboard-mic="${escapeHtml(prof.id)}" data-voice-card="${escapeHtml(prof.id)}" class="dashboard-profile-mic-btn btn-fx ${micOn ? 'voice-speaking px-2 py-1 bg-sky-500/25 border-sky-400/80 text-sky-200' : 'p-1.5 bg-sky-500/15 hover:bg-sky-500/25 border-sky-400/60 text-sky-300'} rounded-lg border inline-flex items-center gap-1 shrink-0" title="${micOn ? `${escapeHtml(prof.name)} কথা বলছেন — শুনছেন (মিউট করতে ট্যাপ করো)` : `${escapeHtml(prof.name)} অন্য ডিভাইসে সক্রিয় — ভয়েস লাইভ চালু`}">
+            ${uiSvg('mic', 'w-3.5 h-3.5')}${micOn ? '<span class="voice-wave-bars"><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span><span class="voice-wave-bar"></span></span>' : ''}
+          </button>`;
+      }
+      return `
+        <button type="button" data-dashboard-mic="${escapeHtml(prof.id)}" data-voice-card="${escapeHtml(prof.id)}" class="dashboard-profile-mic-btn btn-fx p-1.5 rounded-lg bg-[#151823] border border-[#252A3B] text-slate-500 hover:text-sky-300 inline-flex items-center justify-center shrink-0" title="অন্য ডিভাইসে সক্রিয় নয় — ক্লিক করে দেখুন">
+          ${uiSvg('mic', 'w-3.5 h-3.5 opacity-60')}
+        </button>`;
+    }
+
     function renderModalSavedProfiles() {
       const container = document.getElementById('modal-saved-profiles-list');
       if (!state.savedProfiles.length) {
@@ -6197,22 +6730,31 @@
 
       container.innerHTML = state.savedProfiles.map((p) => {
         const isActive = state.activeProfile?.id === p.id;
+        const remoteOnline = isProfileRemoteOnline(p);
         const pCol = getPlayerProfileColor(p);
+        const ringColor = remoteOnline ? '#38BDF8' : (isActive ? pCol : `${pCol}55`);
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isActive ? 'bg-violet-500/15' : 'bg-[#0D0F17]'}" style="border-color: ${isActive ? pCol : `${pCol}55`}; border-left-width: 4px;">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${remoteOnline ? 'bg-sky-500/10 ring-1 ring-sky-400/40' : (isActive ? 'bg-violet-500/15' : 'bg-[#0D0F17]')}" style="border-color: ${ringColor}; border-left-width: 4px;">
             <button type="button" data-pick-profile="${escapeHtml(p.id)}" class="pick-profile-btn btn-fx flex items-center gap-2.5 min-w-0 flex-1 text-left">
-              <span class="w-9 h-9 rounded-full bg-[#151823] border-2 flex items-center justify-center text-lg shrink-0" style="border-color: ${pCol};">${renderAvatarHtml(p.avatar, 'w-6 h-6')}</span>
+              <span class="relative w-9 h-9 rounded-full bg-[#151823] border-2 flex items-center justify-center text-lg shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol};">
+                ${renderAvatarHtml(p.avatar, 'w-6 h-6')}
+                ${remoteOnline ? '<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-sky-400 border-2 border-[#0D0F17] animate-pulse" title="অন্য ডিভাইসে সক্রিয়"></span>' : ''}
+              </span>
               <div class="min-w-0">
                 <div class="text-sm font-bold text-white truncate flex items-center gap-1.5">
                   <span class="truncate">${escapeHtml(p.name)}</span>
                   ${isActive ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">চালু</span>' : ''}
+                  ${remoteOnline ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/50 text-sky-200 shrink-0">সক্রিয়</span>' : ''}
                 </div>
                 <div class="text-[11px] text-slate-400 truncate inline-flex items-center gap-1">${escapeHtml(p.tag || 'প্লেয়ার')} • ${uiSvg('trophy', 'w-3 h-3 text-amber-400 inline')} ${toBnNum(p.wins || 0)} জয়</div>
               </div>
             </button>
-            <button type="button" data-edit-profile="${escapeHtml(p.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white shrink-0" title="এই প্রোফাইল কাস্টমাইজ ও কালার বদলাও">
-              ${uiSvg('pencil', 'w-3.5 h-3.5')}
-            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              ${buildDashboardProfileMicBtnHtml(p)}
+              <button type="button" data-edit-profile="${escapeHtml(p.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white shrink-0" title="এই প্রোফাইল কাস্টমাইজ ও কালার বদলাও">
+                ${uiSvg('pencil', 'w-3.5 h-3.5')}
+              </button>
+            </div>
           </div>`;
       }).join('');
     }
@@ -6220,6 +6762,7 @@
     function renderProfilesUI() {
       const p = state.activeProfile;
       const activeCol = p ? getPlayerProfileColor(p) : '#8B5CF6';
+      const remoteOnlineList = state.savedProfiles.filter((prof) => isProfileRemoteOnline(prof));
 
       const sbBtn = document.getElementById('open-profile-switcher-btn');
       if (sbBtn) sbBtn.style.borderColor = p ? `${activeCol}99` : '';
@@ -6240,8 +6783,18 @@
 
       const banCard = document.getElementById('banner-profile-card');
       if (banCard) {
-        banCard.style.borderColor = p ? `${activeCol}77` : '';
+        banCard.style.borderColor = remoteOnlineList.length > 0 ? '#38BDF899' : (p ? `${activeCol}77` : '');
         banCard.style.boxShadow = p ? `0 12px 32px -16px ${activeCol}55` : '';
+      }
+      const banOnlinePill = document.getElementById('banner-online-others-pill');
+      const banOnlineTxt = document.getElementById('banner-online-others-text');
+      if (banOnlinePill && banOnlineTxt) {
+        if (remoteOnlineList.length > 0) {
+          banOnlinePill.classList.remove('hidden');
+          banOnlineTxt.textContent = `অন্য ডিভাইসে সক্রিয়: ${remoteOnlineList.map((x) => x.name).join(', ')}`;
+        } else {
+          banOnlinePill.classList.add('hidden');
+        }
       }
       const banAvatarEl = document.getElementById('banner-profile-avatar');
       if (banAvatarEl) {
@@ -6259,13 +6812,21 @@
       } else {
         homeStrip.innerHTML = state.savedProfiles.map((prof) => {
           const isActive = state.activeProfile?.id === prof.id;
+          const remoteOnline = isProfileRemoteOnline(prof);
           const pCol = getPlayerProfileColor(prof);
+          const borderCol = remoteOnline ? '#38BDF8' : (isActive ? pCol : `${pCol}44`);
           return `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0D0F17] border" style="border-color: ${isActive ? pCol : `${pCol}44`}; border-left-width: 3px;">
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${remoteOnline ? 'bg-sky-500/10 ring-1 ring-sky-400/45 shadow-md shadow-sky-500/10' : 'bg-[#0D0F17]'}" style="border-color: ${borderCol}; border-left-width: 3px;">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-full bg-[#151823] border flex items-center justify-center text-base shrink-0" style="border-color: ${pCol};">${renderAvatarHtml(prof.avatar, 'w-5 h-5')}</span>
+                <span class="relative w-8 h-8 rounded-full bg-[#151823] border flex items-center justify-center text-base shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol};">
+                  ${renderAvatarHtml(prof.avatar, 'w-5 h-5')}
+                  ${remoteOnline ? '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-sky-400 border-2 border-[#0D0F17] animate-pulse" title="অন্য ডিভাইসে সক্রিয়"></span>' : ''}
+                </span>
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-white truncate">${escapeHtml(prof.name)} <span class="text-[10px] text-slate-400 font-normal">(${escapeHtml(prof.tag || 'প্লেয়ার')})</span></div>
+                  <div class="text-xs font-bold text-white truncate flex items-center gap-1.5">
+                    <span class="truncate">${escapeHtml(prof.name)}</span>
+                    ${remoteOnline ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/60 text-sky-200 shrink-0">সক্রিয়</span>' : `<span class="text-[10px] text-slate-400 font-normal truncate">(${escapeHtml(prof.tag || 'প্লেয়ার')})</span>`}
+                  </div>
                   <div class="text-[11px] text-slate-400 flex items-center gap-2">
                     <span class="inline-flex items-center gap-1">${uiSvg('gamepad', 'w-3 h-3 text-violet-400')} ${toBnNum(prof.matchesPlayed || 0)} ম্যাচ</span>
                     <span class="inline-flex items-center gap-1">${uiSvg('trophy', 'w-3 h-3 text-amber-400')} ${toBnNum(prof.wins || 0)} জয়</span>
@@ -6273,9 +6834,10 @@
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
+                ${buildDashboardProfileMicBtnHtml(prof)}
                 <button data-edit-profile="${escapeHtml(prof.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-400 hover:text-white" title="সাজাও">${uiSvg('pencil', 'w-3 h-3')}</button>
                 <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#1C2030] hover:bg-violet-600 text-slate-200'}">
-                  ${isActive ? 'সক্রিয় ✓' : 'খেলো'}
+                  ${isActive ? 'চালু ✓' : 'খেলো'}
                 </button>
               </div>
             </div>`;
@@ -6289,24 +6851,31 @@
         lbEl.innerHTML = state.savedProfiles.map((prof, idx) => {
           const medal = rankBadgeHtml(idx);
           const isActive = state.activeProfile?.id === prof.id;
+          const remoteOnline = isProfileRemoteOnline(prof);
           const pCol = getPlayerProfileColor(prof);
+          const cardBorder = remoteOnline ? '#38BDF8' : (isActive ? pCol : `${pCol}55`);
           return `
-            <div class="rounded-2xl glass-card border p-5 flex flex-col justify-between gap-4" style="border-color: ${isActive ? pCol : `${pCol}55`}; box-shadow: ${isActive ? `0 12px 30px -14px ${pCol}66` : ''};">
+            <div class="rounded-2xl glass-card border p-5 flex flex-col justify-between gap-4 ${remoteOnline ? 'ring-1 ring-sky-400/45 shadow-lg shadow-sky-500/15' : ''}" style="border-color: ${cardBorder}; box-shadow: ${remoteOnline ? '0 12px 30px -14px rgba(56, 189, 248, 0.55)' : (isActive ? `0 12px 30px -14px ${pCol}66` : '')};">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-12 h-12 rounded-2xl border-2 flex items-center justify-center text-2xl shrink-0" style="border-color: ${pCol}; background-color: ${pCol}20;">${renderAvatarHtml(prof.avatar, 'w-8 h-8')}</div>
+                  <div class="relative w-12 h-12 rounded-2xl border-2 flex items-center justify-center text-2xl shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol}; background-color: ${pCol}20;">
+                    ${renderAvatarHtml(prof.avatar, 'w-8 h-8')}
+                    ${remoteOnline ? '<span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-sky-400 border-2 border-[#0D0F17] animate-pulse" title="অন্য ডিভাইসে সক্রিয়"></span>' : ''}
+                  </div>
                   <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="text-sm">${medal}</span>
                       <h4 class="font-bold text-white text-base truncate">${escapeHtml(prof.name)}</h4>
+                      ${remoteOnline ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/60 text-sky-200 shrink-0">অন্য ডিভাইসে সক্রিয়</span>' : ''}
                     </div>
                     <span class="inline-flex items-center gap-1.5 text-xs text-slate-400">
-                      <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${pCol};"></span>
+                      <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${remoteOnline ? '#38BDF8' : pCol};"></span>
                       <span>${escapeHtml(prof.tag || 'প্লেয়ার')}</span>
                     </span>
                   </div>
                 </div>
                 <div class="flex items-center gap-1">
+                  ${buildDashboardProfileMicBtnHtml(prof)}
                   <button data-edit-profile="${escapeHtml(prof.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg text-slate-400 hover:text-violet-300 hover:bg-violet-500/10 inline-flex items-center justify-center" title="অ্যাভাটার ও থিম কালার সাজাও">${uiSvg('pencil', 'w-3.5 h-3.5')}</button>
                   <button data-reset-profile="${escapeHtml(prof.id)}" class="reset-profile-btn btn-fx p-1.5 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-amber-500/10 inline-flex items-center justify-center" title="ম্যাচ ও জয় ০ রিসেট করো">${uiSvg('refresh', 'w-3.5 h-3.5')}</button>
                   <button data-delete-profile="${escapeHtml(prof.id)}" class="delete-profile-btn btn-fx p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 inline-flex items-center justify-center" title="প্রোফাইল মুছুন">${uiSvg('trash', 'w-3.5 h-3.5')}</button>
@@ -6322,7 +6891,7 @@
                   <div class="text-sm font-bold text-amber-400 inline-flex items-center justify-center gap-1">${uiSvg('trophy', 'w-3.5 h-3.5')} ${toBnNum(prof.wins || 0)}</div>
                 </div>
               </div>
-              <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx w-full py-2.5 rounded-xl font-bold text-xs ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-violet-600 hover:bg-violet-500 text-white'}">
+              <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx w-full py-2.5 rounded-xl font-bold text-xs ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : (remoteOnline ? 'bg-sky-600 hover:bg-sky-500 text-white' : 'bg-violet-600 hover:bg-violet-500 text-white')}">
                 ${isActive ? 'বর্তমানে এই প্রোফাইল চালু আছে ✓' : 'এই প্রোফাইল দিয়ে খেলো'}
               </button>
             </div>`;
@@ -7051,8 +7620,6 @@
         state.unsubscribeRoom();
         state.unsubscribeRoom = null;
       }
-      clearInterval(state.timerInterval);
-      clearInterval(state.autoNextInterval);
       clearInterval(state.postMatchClockInterval);
       if (state.timerRafId) cancelAnimationFrame(state.timerRafId);
       if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
@@ -7813,7 +8380,6 @@
           startQuestionTimer(room);
           scheduleBotAnswersIfHost(room);
         } else if (room.phase === 'revealed') {
-          clearInterval(state.timerInterval);
           if (state.timerRafId) {
             cancelAnimationFrame(state.timerRafId);
             state.timerRafId = null;
@@ -7824,8 +8390,6 @@
     }
 
     function startQuestionTimer(room) {
-      clearInterval(state.timerInterval);
-      clearInterval(state.autoNextInterval);
       if (state.timerRafId) cancelAnimationFrame(state.timerRafId);
       if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
       state.timerRafId = null;
@@ -7993,7 +8557,6 @@
     }
 
     function startAutoNextCountdown(room) {
-      clearInterval(state.autoNextInterval);
       if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
       state.autoNextRafId = null;
       state.autoNextPaused = false;
@@ -8111,7 +8674,6 @@
     }
 
     async function advanceToNextQuestion() {
-      clearInterval(state.autoNextInterval);
       if (state.autoNextRafId) {
         cancelAnimationFrame(state.autoNextRafId);
         state.autoNextRafId = null;
@@ -9643,11 +10205,9 @@
       }
 
       const stageAlignClasses = [
-        'sm:pr-44', 'lg:pr-48', 'lg:pr-[188px]', 'md:pr-[296px]', 'lg:pr-[316px]', 'xl:pr-[340px]',
-        'sm:pr-[18rem]', 'lg:pr-[19.5rem]', 'xl:pr-[21.5rem]', 'lg:pr-[19rem]',
-        'sm:pl-44', 'lg:pl-48', 'lg:pl-[188px]', 'md:pl-[296px]', 'lg:pl-[316px]', 'xl:pl-[340px]',
-        'sm:pl-[18rem]', 'lg:pl-[19.5rem]', 'xl:pl-[21.5rem]', 'lg:pl-[19rem]',
-        'max-w-none', 'max-w-4xl', 'max-w-5xl', 'max-w-3xl', 'mx-auto', 'lg:ml-auto', 'lg:mr-0', 'lg:mr-auto', 'lg:ml-0'
+        'sm:pr-44', 'lg:pr-[188px]', 'md:pr-[296px]', 'lg:pr-[316px]', 'xl:pr-[340px]',
+        'sm:pl-44', 'lg:pl-[188px]', 'md:pl-[296px]', 'lg:pl-[316px]', 'xl:pl-[340px]',
+        'max-w-none', 'max-w-4xl', 'mx-auto', 'lg:ml-auto', 'lg:mr-0', 'lg:mr-auto', 'lg:ml-0'
       ];
 
       if (!inBattle) {
@@ -9822,6 +10382,7 @@
 
     function showView(viewId) {
       hideFloatingOmrTooltip();
+      closeMobileSidebar();
       if (state.currentViewId === viewId) {
         const currentEl = document.getElementById(`view-${viewId}`);
         if (currentEl && !currentEl.classList.contains('hidden')) {
@@ -9829,6 +10390,11 @@
         }
       }
       state.currentViewId = viewId;
+
+      const mobileHdr = document.getElementById('mobile-top-header');
+      if (mobileHdr) {
+        mobileHdr.classList.toggle('hidden', viewId === 'battle');
+      }
 
       document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
       const target = document.getElementById(`view-${viewId}`);
@@ -9848,7 +10414,9 @@
         state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
       }
       syncBattleDockVisibility(false);
-      closeMobileSidebar();
+      if (!state.roomCode && typeof VoiceEngine !== 'undefined') {
+        VoiceEngine.syncDashboardPeers();
+      }
     }
 
     function openMobileSidebar() {
@@ -9991,8 +10559,22 @@
         showToast('সামগ্রিক ব্যাখ্যা অপশনের নিচে সরানো হয়েছে!', 'info');
       });
       window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024) closeMobileSidebar();
+        syncDesktopMenuBtnVisibility();
         if (state.currentViewId === 'battle') syncBattleDockVisibility(false);
       }, { passive: true });
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+      document.addEventListener('pointerdown', () => VoiceEngine.unlockAudioPlayback(), { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.activeProfile?.id) {
+          pushProfilePresencePatch(state.activeProfile.id, true);
+          VoiceEngine.unlockAudioPlayback();
+        }
+      });
+      window.addEventListener('pagehide', () => {
+        if (state.activeProfile?.id) pushProfilePresencePatch(state.activeProfile.id, false);
+      });
 
       const openShortcutsModal = () => {
         closeMobileSidebar();
@@ -10351,9 +10933,42 @@
 
       // Navigation & PC Sidebar Minimize / Restore
       document.querySelectorAll('.nav-item').forEach((btn) => {
-        btn.addEventListener('click', () => { SoundFX.click(); showView(btn.dataset.nav); });
+        btn.addEventListener('click', () => {
+          const targetView = btn.dataset.nav;
+          closeMobileSidebar();
+          SoundFX.click();
+          if (state.roomCode && state.roomData && !['lobby', 'battle', 'victory'].includes(targetView)) {
+            if (state.roomData.status === 'finished') {
+              cleanupRoomListeners();
+              state.roomCode = null;
+              state.roomData = null;
+              showView(targetView);
+              return;
+            }
+            showConfirmDialog(
+              'চলমান রুম ছাড়ুন',
+              'আপনি কি বর্তমান রুম/ব্যাটেল থেকে বের হয়ে অন্য পেজে যেতে চান?',
+              () => {
+                cleanupRoomListeners();
+                state.roomCode = null;
+                state.roomData = null;
+                showView(targetView);
+              },
+              'হ্যাঁ, বের হও'
+            );
+            return;
+          }
+          showView(targetView);
+        });
       });
-      document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+      document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        openMobileSidebar();
+      });
+      document.getElementById('battle-mobile-menu-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        openMobileSidebar();
+      });
       document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
       document.getElementById('sidebar-overlay').addEventListener('click', closeMobileSidebar);
       document.getElementById('desktop-collapse-sidebar-btn').addEventListener('click', () => {
@@ -11365,10 +11980,36 @@
           return;
         }
 
-        const selfMicBtn = e.target.closest('.toggle-self-mic-btn');
+        const selfMicBtn = e.target.closest('.toggle-self-mic-btn, .toggle-self-mic-icon-btn');
         if (selfMicBtn) {
           VoiceEngine.unlockAudioPlayback();
           VoiceEngine.toggleSelfMic();
+          return;
+        }
+
+        const fullscreenBtn = e.target.closest('.toggle-fullscreen-btn');
+        if (fullscreenBtn) {
+          toggleFullscreenMode();
+          return;
+        }
+
+        const dashMicBtn = e.target.closest('[data-dashboard-mic]');
+        if (dashMicBtn) {
+          e.stopPropagation();
+          VoiceEngine.unlockAudioPlayback();
+          const pid = dashMicBtn.dataset.dashboardMic;
+          const myId = state.activeProfile?.id;
+          if (pid && pid === myId) {
+            VoiceEngine.toggleSelfMic();
+          } else if (pid) {
+            const targetProf = state.savedProfiles.find((x) => x.id === pid);
+            if (targetProf && isProfileRemoteOnline(targetProf)) {
+              VoiceEngine.togglePeerMute(targetProf.id, targetProf.name);
+              renderProfilesUI();
+            } else if (targetProf) {
+              showToast(`${targetProf.name} এখন অন্য ডিভাইসে সক্রিয় নন — সক্রিয় হলে সরাসরি কথা বলা যাবে!`, 'info');
+            }
+          }
           return;
         }
 
@@ -11535,6 +12176,7 @@
     // Boot Application
     applyTheme(state.activeThemeId || 'dark');
     setSidebarCollapsed(state.sidebarCollapsed);
+    syncFullscreenUI();
     renderGamePrefsUI();
     renderDraftQuestions();
     renderCustomChatsUI();
