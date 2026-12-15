@@ -74,39 +74,50 @@
       50% { transform: translateY(-6px); }
     }
 
-    /* Minimal, Flicker-Free Aesthetic Animations */
+    /* Butter-Smooth, Zero-Jitter GPU-Composited Transitions */
     @keyframes viewEnter {
-      0% { opacity: 0.4; transform: translateY(8px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0; transform: translate3d(0, 5px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     .view-enter {
-      animation: viewEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: viewEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: opacity, transform;
     }
 
     @keyframes questionEnter {
-      0% { opacity: 0.35; transform: translateY(10px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
     .question-enter {
-      animation: questionEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: questionEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: opacity;
     }
 
     @keyframes optionStaggerIn {
-      0% { opacity: 0; transform: translateY(8px); }
-      100% { opacity: 1; transform: translateY(0); }
+      0% { opacity: 0; transform: translate3d(0, 4px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     .option-stagger {
-      animation: optionStaggerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(var(--opt-i, 0) * 40ms);
+      animation: optionStaggerIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--opt-i, 0) * 22ms);
+      will-change: opacity, transform;
+    }
+
+    @keyframes feedbackRevealFade {
+      0% { opacity: 0; transform: translate3d(0, 2px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .feedback-reveal-fade {
+      animation: feedbackRevealFade 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     @keyframes optionLockPop {
-      0% { transform: scale(0.985); }
-      50% { transform: scale(1.012); }
-      100% { transform: scale(1); }
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      60% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
     .option-lock-pop {
-      animation: optionLockPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation: optionLockPop 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     /* Smooth Wrong Option Horizontal Vibrate & Error Indicator */
@@ -223,13 +234,17 @@
     .btn-fx {
       position: relative;
       transition:
-        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.14s cubic-bezier(0.16, 1, 0.3, 1),
         box-shadow 0.18s ease,
-        background-color 0.18s ease,
-        border-color 0.18s ease;
+        background-color 0.16s ease,
+        border-color 0.16s ease;
+      backface-visibility: hidden;
     }
     .btn-fx:active:not(:disabled) {
-      transform: scale(0.975);
+      transform: scale(0.985);
+    }
+    .battle-option-btn:active:not(:disabled) {
+      transform: translate3d(0, 1px, 0) !important;
     }
 
     .btn-sheen {
@@ -295,13 +310,13 @@
       box-shadow: 0 20px 50px -16px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
     }
 
-    /* Smooth Recent Comment Pill Hover Lift */
+    /* Smooth Recent Comment Pill Hover Highlight (Zero Layout Shift or Clipping) */
     .recent-comment-pill {
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.2s ease;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.18s ease, color 0.16s ease;
+      backface-visibility: hidden;
     }
     .recent-comment-pill:hover {
-      transform: translateY(-2px) scale(1.04);
-      box-shadow: 0 6px 16px -4px rgba(217, 70, 239, 0.32);
+      box-shadow: 0 4px 12px -2px rgba(217, 70, 239, 0.26);
     }
 
     /* LaTeX / KaTeX Equation Ergonomics Inside Options & Questions */
@@ -1283,7 +1298,7 @@
               </button>
 
               <div class="flex-1 h-3 bg-[#1C2030] rounded-full overflow-hidden border border-[#252A3B]">
-                <div id="battle-timer-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-100 shadow-[0_0_12px_rgba(16,185,129,0.45)]" style="width: 100%"></div>
+                <div id="battle-timer-bar" class="h-full w-full bg-emerald-500 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]" style="transform-origin: left center; transform: scaleX(1); will-change: transform;"></div>
               </div>
 
               <div id="battle-timer-num" class="text-sm font-bold text-emerald-400 w-10 text-center tabular-nums">৪৫s</div>
@@ -1355,10 +1370,10 @@
         <!-- Bottom Sticky 3-Player Result Strip & Customized Chat -->
         <div class="sticky bottom-0 z-20 bg-[#11141E]/95 backdrop-blur-md border-t border-[#252A3B] px-3 sm:px-6 py-3">
           <div class="max-w-4xl mx-auto">
-            <!-- Smooth Auto-Advance Progress Bar (appears only when ALL players finish) -->
+            <!-- Smooth 60fps Auto-Advance Progress Bar (appears only when ALL players finish) -->
             <div id="auto-next-wrap" class="hidden mb-2.5 flex items-center justify-center gap-2">
               <div class="relative flex-1 max-w-md h-6 bg-emerald-950/80 border border-emerald-500/40 rounded-full overflow-hidden">
-                <div id="auto-next-bar" class="h-full autonext-bar-shimmer transition-all duration-100 rounded-full" style="width: 0%"></div>
+                <div id="auto-next-bar" class="h-full w-full autonext-bar-shimmer rounded-full" style="transform-origin: left center; transform: scaleX(0); will-change: transform;"></div>
                 <span id="auto-next-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">পরবর্তী প্রশ্নে যাওয়া হচ্ছে...</span>
               </div>
               <button id="pause-autonext-btn" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0">
@@ -1369,8 +1384,11 @@
               </button>
             </div>
 
-            <!-- Bottom Quick Customizable Emoji Bar (Girl sticker belongs strictly to Live Commentary) -->
-            <div id="battle-emoji-bar" class="mb-2 flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+            <!-- Always-Visible Quick Emoji Bar + Pre-Written 1-Click Messages Box -->
+            <div id="battle-quick-comms-wrap" class="mb-2 space-y-1.5">
+              <div id="battle-emoji-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+              <div id="battle-inline-chats-bar" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0D0F17]/90 border border-[#252A3B] overflow-x-auto"></div>
+            </div>
 
             <!-- 3 Player Cards + Customized Chat Button -->
             <div class="flex items-stretch gap-2">
@@ -2278,13 +2296,13 @@
       return [];
     }
 
-    function recordRecentUsedChat(text) {
+    function recordRecentUsedChat(text, refreshInlineBar = true) {
       const clean = String(text || '').trim();
       if (!clean) return;
       state.recentUsedChats = [clean, ...state.recentUsedChats.filter((x) => x !== clean)].slice(0, 10);
       try { localStorage.setItem('qc3x_recent_chats', JSON.stringify(state.recentUsedChats)); } catch (e) {}
-      renderCustomEmojisUI();
-      renderCustomChatsUI();
+      if (refreshInlineBar) renderCustomEmojisUI();
+      renderCustomChatsUI(refreshInlineBar);
     }
 
     function getFrequentCommentPills(limit = 5) {
@@ -2392,7 +2410,9 @@
       unsubscribeRoom: null,
       lastReactionId: null,
       timerInterval: null,
+      timerRafId: null,
       autoNextInterval: null,
+      autoNextRafId: null,
       autoNextPaused: false,
       autoNextElapsed: 0,
       botTimeouts: [],
@@ -2937,7 +2957,7 @@
       }
     }
 
-    function renderCustomChatsUI() {
+    function renderCustomChatsUI(refreshInlineBar = true) {
       document.getElementById('sidebar-custom-chat-count').textContent = toBnNum(state.customChats.length);
 
       const managerList = document.getElementById('custom-chat-manager-list');
@@ -2968,7 +2988,7 @@
             ${escapeHtml(msg)}
           </button>`).join('');
       }
-      renderCustomEmojisUI();
+      if (refreshInlineBar) renderCustomEmojisUI();
     }
 
     function subscribeToPermanentCustomEmojis() {
@@ -3017,25 +3037,28 @@
     function renderCustomEmojisUI() {
       const emojiBar = document.getElementById('battle-emoji-bar');
       if (emojiBar) {
-        const recentComments = getFrequentCommentPills(5);
-        const emojiHtml =
+        emojiBar.innerHTML =
           `<span class="text-[10px] font-bold text-slate-400 shrink-0 mr-0.5">ইমোজি:</span>` +
           state.customEmojis.map((em) => `
             <button type="button" data-react="${escapeHtml(em)}" class="react-send-btn recent-comment-pill btn-fx px-2 py-1 rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] hover:border-violet-400 text-lg leading-none shrink-0" title="${escapeHtml(em)} পাঠাও">
               ${escapeHtml(em)}
             </button>`).join('') +
-          `<button type="button" id="open-emoji-customizer-btn" class="btn-fx px-2 py-1 rounded-xl bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-[11px] font-bold text-violet-300 shrink-0" title="ইমোজি কাস্টমাইজ করো">✏️</button>`;
+          `<button type="button" id="open-emoji-customizer-btn" class="btn-fx px-2 py-1 rounded-xl bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-[11px] font-bold text-violet-300 shrink-0" title="ইমোজি সাজাও">✏️</button>`;
+      }
 
-        const commentsHtml = recentComments.length
-          ? `<span class="w-px h-5 bg-[#252A3B] shrink-0 mx-1"></span>
-             <span class="text-[10px] font-bold text-fuchsia-300 shrink-0">রিচেন্ট:</span>` +
-            recentComments.map((msg) => `
-              <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn recent-comment-pill btn-fx px-2.5 py-1 rounded-full bg-[#151823] hover:bg-fuchsia-500/25 border border-fuchsia-500/35 hover:border-fuchsia-400 text-[11px] font-bold text-slate-200 whitespace-nowrap shrink-0" title="১-ক্লিকে পাঠাও (তোমার প্রোফাইল ইমোজিসহ ভাসবে)">
+      const inlineChatsBar = document.getElementById('battle-inline-chats-bar');
+      if (inlineChatsBar) {
+        const quickMessages = getFrequentCommentPills(10);
+        inlineChatsBar.innerHTML =
+          `<span class="text-[10px] font-bold text-fuchsia-300 shrink-0">মেসেজ:</span>` +
+          quickMessages.map((msg) => {
+            const isRecent = state.recentUsedChats.includes(msg);
+            return `
+              <button type="button" data-react="${escapeHtml(msg)}" class="react-send-btn recent-comment-pill btn-fx px-2.5 py-1 rounded-full bg-[#151823] hover:bg-fuchsia-500/25 border ${isRecent ? 'border-fuchsia-500/50' : 'border-[#252A3B]'} hover:border-fuchsia-400 text-[11px] font-bold text-slate-200 whitespace-nowrap shrink-0" title="১-ক্লিকে পাঠাও (তোমার প্রোফাইল ইমোজিসহ ভাসবে)">
                 ${escapeHtml(msg)}
-              </button>`).join('')
-          : '';
-
-        emojiBar.innerHTML = emojiHtml + commentsHtml;
+              </button>`;
+          }).join('') +
+          `<button type="button" id="inline-add-chat-btn" class="btn-fx px-2 py-1 rounded-full bg-fuchsia-500/15 hover:bg-fuchsia-500/30 border border-fuchsia-500/35 text-[10px] font-bold text-fuchsia-300 shrink-0 whitespace-nowrap" title="আগে থেকে মেসেজ যোগ বা এডিট করো">+ সাজাও</button>`;
       }
 
       const presetGrid = document.getElementById('emoji-preset-picker-grid');
@@ -3147,8 +3170,8 @@
         soundBtn.classList.toggle('border-rose-500/45', SoundFX.muted);
       }
 
-      const emojiBar = document.getElementById('battle-emoji-bar');
-      if (emojiBar) emojiBar.classList.toggle('hidden', !p.reactionsEnabled);
+      const quickCommsWrap = document.getElementById('battle-quick-comms-wrap');
+      if (quickCommsWrap) quickCommsWrap.classList.toggle('hidden', !p.reactionsEnabled);
 
       const victoryChats = document.getElementById('victory-quick-chats');
       if (victoryChats) victoryChats.classList.toggle('hidden', !p.reactionsEnabled);
@@ -4261,6 +4284,10 @@
       clearInterval(state.timerInterval);
       clearInterval(state.autoNextInterval);
       clearInterval(state.postMatchClockInterval);
+      if (state.timerRafId) cancelAnimationFrame(state.timerRafId);
+      if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
+      state.timerRafId = null;
+      state.autoNextRafId = null;
       state.botTimeouts.forEach((t) => clearTimeout(t));
       state.botTimeouts = [];
       lastRenderedKey = '';
@@ -4615,9 +4642,7 @@
 
       if (isNewQuestionTransition) {
         state.lastQuestionAnimKey = qAnimKey;
-        battleStage.classList.remove('question-enter');
-        void battleStage.offsetWidth;
-        battleStage.classList.add('question-enter');
+        renderCustomEmojisUI();
 
         const expBodyReset = document.getElementById('battle-explanation-body');
         const expChevReset = document.getElementById('explanation-chevron');
@@ -4635,6 +4660,11 @@
           qImgWrap.innerHTML = '';
           qImgWrap.classList.add('hidden');
         }
+
+        battleStage.classList.remove('question-enter');
+        requestAnimationFrame(() => {
+          battleStage.classList.add('question-enter');
+        });
       }
 
       // Top Live 3-Player Scoreboard Strip (update only if changed to avoid flicker)
@@ -4726,7 +4756,7 @@
               : '';
 
             if (statusLine || expLine) {
-              feedbackBlockHtml = `<div class="pl-10 pr-2">${statusLine}${expLine}</div>`;
+              feedbackBlockHtml = `<div class="pl-10 pr-2 ${shouldPopNow ? 'feedback-reveal-fade' : ''}">${statusLine}${expLine}</div>`;
             }
           }
 
@@ -4849,6 +4879,10 @@
           scheduleBotAnswersIfHost(room);
         } else if (room.phase === 'revealed') {
           clearInterval(state.timerInterval);
+          if (state.timerRafId) {
+            cancelAnimationFrame(state.timerRafId);
+            state.timerRafId = null;
+          }
           startAutoNextCountdown(room);
         }
       }
@@ -4857,6 +4891,10 @@
     function startQuestionTimer(room) {
       clearInterval(state.timerInterval);
       clearInterval(state.autoNextInterval);
+      if (state.timerRafId) cancelAnimationFrame(state.timerRafId);
+      if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
+      state.timerRafId = null;
+      state.autoNextRafId = null;
       document.getElementById('auto-next-wrap').classList.add('hidden');
 
       const totalSec = room.settings.timePerQuestion || DEFAULT_QUESTION_TIME;
@@ -4865,21 +4903,26 @@
       const startedAt = state.localQuestionStartMap[qKey] || room.questionStartedAt || Date.now();
       const bar = document.getElementById('battle-timer-bar');
       const numEl = document.getElementById('battle-timer-num');
-      bar.style.transition = 'width 0.22s linear';
+      bar.style.transition = 'none';
+      bar.style.transformOrigin = 'left center';
       let lastUrgentState = null;
 
-      state.timerInterval = setInterval(() => {
+      const step = () => {
+        if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.phase !== 'answering') {
+          state.timerRafId = null;
+          return;
+        }
         const elapsed = (Date.now() - startedAt) / 1000;
         const remaining = Math.max(0, totalSec - elapsed);
-        const pct = Math.max(0, (remaining / totalSec) * 100);
+        const ratio = Math.max(0, Math.min(1, remaining / totalSec));
 
-        bar.style.width = `${pct}%`;
+        bar.style.transform = `scaleX(${ratio})`;
         const isUrgent = remaining <= 5;
         if (lastUrgentState !== isUrgent) {
           lastUrgentState = isUrgent;
           bar.className = isUrgent
-            ? 'h-full bg-rose-500 rounded-full shadow-[0_0_12px_rgba(244,63,94,0.6)]'
-            : 'h-full bg-emerald-500 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
+            ? 'h-full w-full bg-rose-500 rounded-full shadow-[0_0_12px_rgba(244,63,94,0.6)]'
+            : 'h-full w-full bg-emerald-500 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
         }
 
         const ceilSec = Math.ceil(remaining);
@@ -4889,12 +4932,16 @@
         }
 
         if (remaining <= 0) {
-          clearInterval(state.timerInterval);
+          state.timerRafId = null;
           if (state.activeProfile && room.hostId === state.activeProfile.id && state.roomData.phase === 'answering') {
             updateRoomFields({ phase: 'revealed', revealedAt: Date.now() });
           }
+          return;
         }
-      }, 100);
+        state.timerRafId = requestAnimationFrame(step);
+      };
+
+      state.timerRafId = requestAnimationFrame(step);
     }
 
     function scheduleBotAnswersIfHost(room) {
@@ -4978,6 +5025,8 @@
 
     function startAutoNextCountdown(room) {
       clearInterval(state.autoNextInterval);
+      if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
+      state.autoNextRafId = null;
       state.autoNextPaused = false;
       state.autoNextElapsed = 0;
 
@@ -4993,30 +5042,51 @@
       skipBtn.classList.toggle('hidden', !isHost);
       pauseBtn.textContent = '⏸ থামাও';
 
+      bar.style.transition = 'none';
+      bar.style.transformOrigin = 'left center';
+      bar.style.transform = 'scaleX(0)';
+
       const isLast = room.currentQuestionIndex >= room.questions.length - 1;
       const durationSec = room.settings.autoNextSec || DEFAULT_AUTONEXT_TIME;
       const durationMs = durationSec * 1000;
-      const stepMs = 50;
+      let lastTs = performance.now();
 
-      state.autoNextInterval = setInterval(() => {
-        if (state.autoNextPaused) return;
-        state.autoNextElapsed += stepMs;
-        const pct = Math.min(100, (state.autoNextElapsed / durationMs) * 100);
+      const step = (now) => {
+        if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.phase !== 'revealed') {
+          state.autoNextRafId = null;
+          return;
+        }
+        const delta = now - lastTs;
+        lastTs = now;
+        if (!state.autoNextPaused) {
+          state.autoNextElapsed += Math.min(250, Math.max(0, delta));
+        }
+
+        const ratio = Math.min(1, state.autoNextElapsed / durationMs);
         const leftSec = Math.max(0, Math.ceil((durationMs - state.autoNextElapsed) / 1000));
-        bar.style.width = `${pct}%`;
-        label.textContent = isLast
+        bar.style.transform = `scaleX(${ratio})`;
+        const nextText = isLast
           ? `আল্টিমেট রেজাল্ট আসছে (${toBnNum(leftSec)}s)...`
           : `পরবর্তী প্রশ্নে যাওয়া হচ্ছে (${toBnNum(leftSec)}s)...`;
+        if (label.textContent !== nextText) label.textContent = nextText;
 
         if (state.autoNextElapsed >= durationMs) {
-          clearInterval(state.autoNextInterval);
+          state.autoNextRafId = null;
           if (isHost) advanceToNextQuestion();
+          return;
         }
-      }, stepMs);
+        state.autoNextRafId = requestAnimationFrame(step);
+      };
+
+      state.autoNextRafId = requestAnimationFrame(step);
     }
 
     async function advanceToNextQuestion() {
       clearInterval(state.autoNextInterval);
+      if (state.autoNextRafId) {
+        cancelAnimationFrame(state.autoNextRafId);
+        state.autoNextRafId = null;
+      }
       const room = state.roomData;
       if (!room) return;
 
@@ -5206,7 +5276,8 @@
       SoundFX.click();
       document.getElementById('reaction-popover').classList.add('hidden');
       if (!isPureEmojiReaction(clean)) {
-        recordRecentUsedChat(clean);
+        // Defer inline bar reordering until next question/modal so clicked pill stays steady under cursor
+        recordRecentUsedChat(clean, false);
       }
       const senderName = state.activeProfile?.name || 'প্লেয়ার';
       const senderAvatar = state.activeProfile?.avatar || '👤';
@@ -7520,6 +7591,13 @@
         if (openEmojiCustBtn) {
           SoundFX.click();
           openCustomChatModal('emojis');
+          return;
+        }
+
+        const inlineAddChatBtn = e.target.closest('#inline-add-chat-btn');
+        if (inlineAddChatBtn) {
+          SoundFX.click();
+          openCustomChatModal('chats');
           return;
         }
 
