@@ -271,24 +271,47 @@
     }
 
     @keyframes floatUpFade {
-      0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.78); }
-      15% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.04); }
-      80% { opacity: 1; transform: translate3d(0, -145px, 0) scale(1); }
-      100% { opacity: 0; transform: translate3d(0, -205px, 0) scale(0.92); }
+      0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.84); }
+      14% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.02); }
+      82% { opacity: 1; transform: translate3d(0, var(--float-dy, -75px), 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(0, calc(var(--float-dy, -75px) - 22px), 0) scale(0.94); }
     }
     .reaction-float {
       animation: floatUpFade 3.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes bigEmojiFloat {
-      0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.54) rotate(-6deg); }
-      16% { opacity: 1; transform: translate3d(0, -6px, 0) scale(1.14) rotate(4deg); }
-      35% { transform: translate3d(0, -55px, 0) scale(1) rotate(-3deg); }
-      82% { opacity: 1; transform: translate3d(0, -175px, 0) scale(1.03) rotate(2deg); }
-      100% { opacity: 0; transform: translate3d(0, -235px, 0) scale(0.9) rotate(0deg); }
+      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.58) rotate(-5deg); }
+      16% { opacity: 1; transform: translate3d(0, -4px, 0) scale(1.12) rotate(3deg); }
+      38% { transform: translate3d(0, calc(var(--float-dy, -85px) * 0.35), 0) scale(1) rotate(-2deg); }
+      82% { opacity: 1; transform: translate3d(0, var(--float-dy, -85px), 0) scale(1.02) rotate(1deg); }
+      100% { opacity: 0; transform: translate3d(0, calc(var(--float-dy, -85px) - 24px), 0) scale(0.9) rotate(0deg); }
     }
     .big-emoji-float {
       animation: bigEmojiFloat 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Customizable Option Typography: Large & Clear Before Reveal -> Smart Compact When Answer + Explanation Appear */
+    #battle-options-container .option-main-label {
+      font-size: var(--opt-q-px, 20px);
+      line-height: 1.38;
+      transition: font-size 0.2s var(--m3-standard), color 0.16s ease;
+    }
+    #battle-options-container[data-opt-revealed="1"][data-opt-shrink="1"] .option-main-label {
+      font-size: var(--opt-r-px, 16px);
+      line-height: 1.34;
+    }
+    #battle-options-container .option-exp-text {
+      font-size: var(--opt-exp-px, 13.5px);
+      line-height: 1.5;
+    }
+    @media (max-width: 639px) {
+      #battle-options-container .option-main-label {
+        font-size: var(--opt-q-mob-px, 17px);
+      }
+      #battle-options-container[data-opt-revealed="1"][data-opt-shrink="1"] .option-main-label {
+        font-size: var(--opt-r-mob-px, 14.5px);
+      }
     }
 
     @media (max-width: 1023px) {
@@ -1274,6 +1297,10 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
 
+        <button id="edge-prev-btn" type="button" data-kbd="←" data-kbd-pos="left" class="prev-question-action-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="আগের প্রশ্নে যাও (হোস্ট) [←]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+
         <button id="edge-pause-btn" type="button" data-kbd="P" data-kbd-pos="left" class="hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg btn-fx" title="অটো-নেক্সট থামাও / চালু করো [P]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
@@ -2256,6 +2283,11 @@
               </span>
             </div>
             <div id="battle-stage-meta-right" class="flex items-center gap-2 flex-wrap">
+              <button id="battle-prev-q-btn" type="button" data-kbd="←" class="prev-question-action-btn hidden btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-[11px] font-bold text-slate-300 hover:text-white" title="আগের প্রশ্নে ফিরে যান (হোস্ট) [←]">
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span>আগের প্রশ্ন</span>
+                <kbd class="kbd-cap hidden lg:inline-flex">←</kbd>
+              </button>
               <button id="battle-commentary-toggle-btn" type="button" class="toggle-commentary-pref-btn btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold transition" title="পরীক্ষার সময় লাইভ কমেন্টারি চালু বা বন্ধ করো">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
                 <span>কমেন্টারি: বন্ধ</span>
@@ -2389,7 +2421,7 @@
                     <div class="space-y-1">
                       <div class="flex items-center justify-between text-[10px] text-slate-400">
                         <span class="font-bold text-fuchsia-300">লিখিত চ্যাট</span>
-                        <span class="hidden lg:inline kbd-hint-only-desktop">Z X C V B , .</span>
+                        <span id="popover-chat-keys-label" class="hidden lg:inline kbd-hint-only-desktop">Z X C V B , .</span>
                       </div>
                       <div id="battle-preset-chats-list" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
                     </div>
@@ -2725,10 +2757,14 @@
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-slate-300">তোমার সেভ করা মেসেজ তালিকা:</span>
-            <button id="reset-default-chats-btn" type="button" class="text-[11px] text-slate-400 hover:text-violet-300">ডিফল্ট ফিরিয়ে আনো</button>
+          <div class="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
+            <span class="text-xs font-bold text-slate-300">তোমার সেভ করা মেসেজ ও কীবোর্ড শর্টকাট:</span>
+            <div class="flex items-center gap-2">
+              <button id="reset-chat-keys-btn" type="button" class="text-[11px] text-fuchsia-300 hover:text-white underline">শর্টকাট রিসেট</button>
+              <button id="reset-default-chats-btn" type="button" class="text-[11px] text-slate-400 hover:text-violet-300">ডিফল্ট ফিরিয়ে আনো</button>
+            </div>
           </div>
+          <p class="text-[11px] text-slate-400 mb-2">ব্যাটেলে প্রতিটি মেসেজের ডানের শর্টকাট কী চাপলেই চ্যাট যাবে (বদলাতে কী-বাটনে ক্লিক করে নতুন কী চাপুন, বা ব্যাটেলে <kbd class="kbd-cap inline-flex">/</kbd> / <kbd class="kbd-cap inline-flex">F</kbd> চেপে সরাসরি লিখুন)</p>
           <div id="custom-chat-manager-list" class="space-y-2"></div>
         </div>
       </div>
@@ -3279,7 +3315,37 @@
           </div>
         </div>
 
-        <!-- Toggle 5: Auto-save Match History -->
+        <!-- Toggle 5: Spacebar Customization + Host Prev Arrow + Auto-Shrink Options -->
+        <div class="p-3 rounded-xl bg-[#0D0F17] border border-violet-500/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-white">স্পেসবার (Spacebar) কী করবে?</div>
+              <div class="text-[10.5px] text-slate-400">চাইলে ধরে কথা (PTT) অথবা অটো-নেক্সট পজ/চালু বেছে নাও</div>
+            </div>
+            <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#151823] border border-[#252A3B] shrink-0">
+              <button type="button" data-layout-opt="spacebarAction" data-layout-val="ptt" class="layout-seg-btn btn-fx py-1 px-2.5 rounded-lg text-[11px] font-bold">🎙️ কথা (PTT)</button>
+              <button type="button" data-layout-opt="spacebarAction" data-layout-val="pause" class="layout-seg-btn btn-fx py-1 px-2.5 rounded-lg text-[11px] font-bold">⏸️ পজ / চালু</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
+            <div>
+              <div class="text-xs font-bold text-slate-200">হোস্ট ← (Left Arrow) দিয়ে আগের প্রশ্নে যাবে</div>
+              <div class="text-[10.5px] text-slate-400">ব্যাটেলে কীবোর্ডের Left Arrow (←) বা আগের বাটনে ক্লিক করে পূর্বের প্রশ্নে ফেরা</div>
+            </div>
+            <button type="button" data-pref-key="hostPrevArrowEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
+            <div>
+              <div class="text-xs font-bold text-slate-200">উত্তর দেখানোর পর অপশন টেক্সট ছোট করো</div>
+              <div class="text-[10.5px] text-slate-400">শুরুতে অপশন বড় দেখাবে, ব্যাখ্যা এলে জায়গা বাঁচাতে কিছুটা ছোট হবে</div>
+            </div>
+            <button type="button" data-pref-key="optionShrinkOnReveal" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+          </div>
+        </div>
+
+        <!-- Toggle 6: Auto-save Match History -->
         <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
           <div>
             <div class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
@@ -3350,12 +3416,16 @@
               <kbd class="kbd-cap">→ / D</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
+              <span class="text-slate-200">আগের প্রশ্ন (হোস্ট)</span>
+              <kbd class="kbd-cap">←</kbd>
+            </div>
+            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
               <span class="text-slate-200">অটো-নেক্সট থামাও / চালু</span>
               <kbd class="kbd-cap">P</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-emerald-500/35">
-              <span class="text-emerald-200 font-semibold">হোল্ডে আনমিউট, ছাড়লেই মিউট (PTT)</span>
-              <kbd class="kbd-cap">Space (হোল্ড)</kbd>
+              <span id="shortcut-space-desc" class="text-emerald-200 font-semibold">হোল্ডে আনমিউট, ছাড়লেই মিউট (PTT)</span>
+              <kbd class="kbd-cap">Space</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80 sm:col-span-2">
               <span class="text-slate-200">সামগ্রিক ব্যাখ্যা খুলুন/বন্ধ</span>
@@ -3376,12 +3446,12 @@
               <kbd class="kbd-cap">Y U I O [</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
-              <span class="text-slate-200">কুইক চ্যাট (১–৭ নম্বর মেসেজ)</span>
-              <kbd class="kbd-cap">Z X C V B , .</kbd>
+              <span class="text-slate-200">কুইক চ্যাট (কাস্টম শর্টকাট)</span>
+              <kbd id="shortcuts-modal-chat-keys" class="kbd-cap">Z X C V B , .</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
-              <span class="text-slate-200">পপ-আপ চ্যাট ও টাইপ বক্স</span>
-              <kbd class="kbd-cap">F</kbd>
+              <span class="text-slate-200">সরাসরি চ্যাট টাইপ বক্স</span>
+              <kbd class="kbd-cap">F / /</kbd>
             </div>
           </div>
         </div>
@@ -3533,6 +3603,40 @@
                 <button type="button" data-layout-opt="explanationFontSize" data-layout-val="xl" class="layout-seg-btn btn-fx py-1.5 px-1 rounded-lg text-[11px] font-bold">২২</button>
               </div>
             </div>
+
+            <!-- 5. Option Font Size & Auto-Compact After Reveal -->
+            <div class="space-y-1.5 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 font-bold text-slate-200">
+                  <span class="w-5 h-5 rounded-md bg-fuchsia-500/15 text-fuchsia-300 flex items-center justify-center shrink-0">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                  </span>
+                  <span>অপশনের ফন্ট (শুরুতে বড় • উত্তরের পর ছোট)</span>
+                </span>
+                <span id="studio-opt-font-readout" class="text-[10px] font-bold text-fuchsia-300">অটো (২১px → ১৬px)</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" data-layout-opt="optionFontSize" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-1 rounded-lg text-[11px] font-bold">অটো</button>
+                <button type="button" data-layout-opt="optionFontSize" data-layout-val="lg" class="layout-seg-btn btn-fx py-1.5 px-1 rounded-lg text-[11px] font-bold">১৯</button>
+                <button type="button" data-layout-opt="optionFontSize" data-layout-val="xl" class="layout-seg-btn btn-fx py-1.5 px-1 rounded-lg text-[11px] font-bold">২২</button>
+                <button type="button" data-layout-opt="optionFontSize" data-layout-val="2xl" class="layout-seg-btn btn-fx py-1.5 px-1 rounded-lg text-[11px] font-bold">২৫</button>
+              </div>
+              <div class="flex items-center gap-2.5 pt-1">
+                <span class="text-[10.5px] text-slate-400 shrink-0">কাস্টম সাইজ:</span>
+                <input id="studio-opt-font-slider" type="range" min="15" max="30" step="1" value="21" class="flex-1 accent-fuchsia-500 cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- 6. Spacebar Behavior Customizer -->
+            <div class="space-y-1.5 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-bold text-slate-200">স্পেসবার (Spacebar) কাস্টমাইজ</span>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" data-layout-opt="spacebarAction" data-layout-val="ptt" class="layout-seg-btn btn-fx py-1.5 px-3 rounded-lg text-[11px] font-bold">🎙️ হোল্ড কথা (PTT)</button>
+                  <button type="button" data-layout-opt="spacebarAction" data-layout-val="pause" class="layout-seg-btn btn-fx py-1.5 px-3 rounded-lg text-[11px] font-bold">⏸️ অটো-নেক্সট পজ</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Compact Essential Actions Strip -->
@@ -3613,6 +3717,14 @@
               <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
                 <span class="text-xs font-bold text-white">সাইড প্লেয়ার স্ট্যাটাস</span>
                 <button type="button" data-pref-key="showEdgePlayers" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">চালু</button>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
+                <span class="text-xs font-bold text-white">উত্তরে অপশন ছোট করো</span>
+                <button type="button" data-pref-key="optionShrinkOnReveal" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">চালু</button>
+              </div>
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B]">
+                <span class="text-xs font-bold text-white">হোস্ট ← আগের প্রশ্ন</span>
+                <button type="button" data-pref-key="hostPrevArrowEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">চালু</button>
               </div>
             </div>
           </div>
@@ -3920,26 +4032,48 @@
       showBattlePlayers: true,
       showBattleEmojis: true,
       showBattleChats: true,
-      battleLayoutSwap: false,
-      autoHidePanel: false,
+      battleLayoutSwap: true,
+      autoHidePanel: true,
       showEdgePlayers: true,
       showShortcutHints: true,
-      topHudMode: 'full',
-      optionGridMode: 'list',
-      showCircularTimer: 'auto',
-      explanationPlacement: 'auto',
+      topHudMode: 'side',
+      optionGridMode: 'grid',
+      showCircularTimer: 'always',
+      explanationPlacement: 'bottom',
       explanationFontSize: 'auto',
       explanationFontPx: 18,
+      optionFontSize: 'auto',
+      optionFontPx: 21,
+      optionShrinkOnReveal: true,
+      spacebarAction: 'ptt',
+      hostPrevArrowEnabled: true,
       uiNumberStyle: 'bn',
       questionAlign: 'fill',
       menuPlacement: 'auto',
-      pcLayoutPreset: 'custom',
+      pcLayoutPreset: 'cockpit-bento-left',
       showMobileInlineChat: false,
       showMobileNotices: false,
-      autoNextPosition: 'bottom-right'
+      autoNextPosition: 'bottom-left'
     };
 
     const PC_LAYOUT_PRESETS = [
+      {
+        id: 'cockpit-bento-left',
+        title: 'বাম ককপিট + ২×২ গ্রিড (ডিফল্ট)',
+        desc: 'বামে টাইমার ও স্কোর • ডানে বড় ২×২ অপশন ও নিচে ব্যাখ্যা',
+        patch: {
+          autoHidePanel: true,
+          battleLayoutSwap: true,
+          autoNextPosition: 'bottom-left',
+          topHudMode: 'side',
+          optionGridMode: 'grid',
+          showCircularTimer: 'always',
+          explanationPlacement: 'bottom',
+          showEdgePlayers: true,
+          questionAlign: 'fill'
+        },
+        wireframe: 'cockpit-bento-left'
+      },
       {
         id: 'dock-right',
         title: 'ক্লাসিক স্প্লিট',
@@ -3959,10 +4093,11 @@
       },
       {
         id: 'bento-grid',
-        title: 'বেন্টো ২×২ গ্রিড',
-        desc: '২×২ গ্রিড অপশন • ফ্লোটিং ডায়াল ও সাইড কার্ড',
+        title: 'বেন্টো ২×২ গ্রিড (ডান ককপিট)',
+        desc: '২×২ গ্রিড অপশন • ডান ফ্লোটিং ডায়াল ও সাইড কার্ড',
         patch: {
           autoHidePanel: true,
+          battleLayoutSwap: false,
           autoNextPosition: 'bottom-right',
           topHudMode: 'side',
           optionGridMode: 'grid',
@@ -3979,6 +4114,7 @@
         desc: 'প্রশ্ন বামে প্রশস্ত • ডায়াল ও ব্যাখ্যা ডানে',
         patch: {
           autoHidePanel: true,
+          battleLayoutSwap: false,
           autoNextPosition: 'bottom-right',
           topHudMode: 'side',
           optionGridMode: 'list',
@@ -3995,6 +4131,7 @@
         desc: 'ডায়াল ও ব্যাখ্যা বামে • প্রশ্ন ডানে পরিচ্ছন্ন',
         patch: {
           autoHidePanel: true,
+          battleLayoutSwap: true,
           autoNextPosition: 'bottom-left',
           topHudMode: 'side',
           optionGridMode: 'list',
@@ -4011,6 +4148,7 @@
         desc: 'কেবল প্রশ্ন, অপশন ও সবুজ ডায়াল — সর্বোচ্চ ফোকাস',
         patch: {
           autoHidePanel: true,
+          battleLayoutSwap: false,
           autoNextPosition: 'bottom-right',
           topHudMode: 'hidden',
           optionGridMode: 'list',
@@ -6459,6 +6597,13 @@
               } else if (k === 'explanationFontPx') {
                 const n = Number(parsed[k]);
                 if (Number.isFinite(n) && n >= 12 && n <= 28) prefs[k] = Math.round(n);
+              } else if (k === 'optionFontSize') {
+                if (['auto', 'lg', 'xl', '2xl', 'custom'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'optionFontPx') {
+                const n = Number(parsed[k]);
+                if (Number.isFinite(n) && n >= 15 && n <= 30) prefs[k] = Math.round(n);
+              } else if (k === 'spacebarAction') {
+                if (['ptt', 'pause'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'uiNumberStyle') {
                 if (['bn', 'en'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'questionAlign') {
@@ -6474,9 +6619,14 @@
             if (!parsed._fsV2) {
               prefs.fullscreenMcqOnly = false;
             }
+            // One-time migration to screenshot Cockpit Bento Left default layout without overwriting future user edits
+            if (!parsed._layoutV3) {
+              const defLayoutPatch = PC_LAYOUT_PRESETS[0].patch;
+              Object.assign(prefs, defLayoutPatch, { pcLayoutPreset: 'cockpit-bento-left' });
+            }
           }
         }
-        if (localStorage.getItem('qc3x_battle_dock_collapsed') === '1') {
+        if (prefs._layoutV3 && localStorage.getItem('qc3x_battle_dock_collapsed') === '1') {
           prefs.autoHidePanel = true;
         }
       } catch (e) {}
@@ -6511,6 +6661,17 @@
       customProfileAvatars: loadSavedCustomProfileAvatars(),
 
       customChats: loadSavedCustomChats(),
+      customChatShortcuts: (() => {
+        try {
+          const raw = localStorage.getItem('qc3x_custom_chat_keys');
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object' && !Array.isArray(p)) return p;
+          }
+        } catch (e) {}
+        return {};
+      })(),
+      pendingRebindChatIdx: null,
       recentUsedChats: loadRecentUsedChats(),
       customEmojis: loadSavedCustomEmojis(),
       chatModalTab: 'chats',
@@ -7333,29 +7494,105 @@
     }
 
     const EMOJI_SHORTCUT_KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', '['];
-    const CHAT_SHORTCUT_KEYS = ['Z', 'X', 'C', 'V', 'B', ',', '.'];
+    const CHAT_SHORTCUT_KEYS = ['Z', 'X', 'C', 'V', 'B', ',', '.', ']', ';', "'", '5', '6', '7', '8', '9', '0'];
+    const RESERVED_CHAT_SHORTCUT_KEYS = new Set([
+      '1', '2', '3', '4',
+      'F', 'M', 'N', 'S', 'H', 'A', 'L', 'P', 'D', 'G', 'K', 'J',
+      'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', '[',
+      '/', '?', ' ', 'SPACE', 'ESCAPE', 'ENTER', 'TAB', 'BACKSPACE',
+      'ARROWLEFT', 'ARROWRIGHT', 'ARROWUP', 'ARROWDOWN'
+    ]);
+
+    function eventToShortcutKey(e) {
+      const code = e.code || '';
+      if (code.startsWith('Key') && code.length === 4) return code.slice(3).toUpperCase();
+      if (/^(?:Digit|Numpad)(\d)$/.test(code)) return code.slice(-1);
+      if (code === 'Comma') return ',';
+      if (code === 'Period') return '.';
+      if (code === 'BracketLeft') return '[';
+      if (code === 'BracketRight') return ']';
+      if (code === 'Semicolon') return ';';
+      if (code === 'Quote') return "'";
+      if (code === 'Backslash') return '\\';
+      if (code === 'Minus') return '-';
+      if (code === 'Equal') return '=';
+      if (code === 'Slash') return e.shiftKey ? '?' : '/';
+      if (code === 'Space') return 'SPACE';
+      const k = String(e.key || '');
+      return k.length === 1 ? k.toUpperCase() : k.toUpperCase();
+    }
+
+    function saveCustomChatKeysToStorage() {
+      try {
+        localStorage.setItem('qc3x_custom_chat_keys', JSON.stringify(state.customChatShortcuts || {}));
+      } catch (e) {}
+      renderCustomChatsUI();
+      if (typeof renderGamePrefsUI === 'function') renderGamePrefsUI();
+    }
+
+    function getResolvedChatShortcutMap(messages = []) {
+      const map = new Map();
+      const used = new Set();
+      const overrides = state.customChatShortcuts || {};
+      messages.forEach((msg) => {
+        const raw = overrides[msg];
+        if (typeof raw === 'string' && raw.trim()) {
+          const upper = raw.trim().toUpperCase();
+          if (!RESERVED_CHAT_SHORTCUT_KEYS.has(upper) && !used.has(upper)) {
+            map.set(msg, upper);
+            used.add(upper);
+          }
+        }
+      });
+      messages.forEach((msg) => {
+        if (map.has(msg)) return;
+        const freeKey = CHAT_SHORTCUT_KEYS.find((k) => !used.has(k));
+        if (freeKey) {
+          map.set(msg, freeKey);
+          used.add(freeKey);
+        }
+      });
+      return map;
+    }
 
     function renderCustomChatsUI(refreshInlineBar = true) {
       document.getElementById('sidebar-custom-chat-count').textContent = toBnNum(state.customChats.length);
 
+      const orderedChats = Array.from(new Set([...state.recentUsedChats, ...state.customChats])).filter(Boolean);
+      const chatKeyMap = getResolvedChatShortcutMap(orderedChats);
+
       const managerList = document.getElementById('custom-chat-manager-list');
       if (managerList) {
-        managerList.innerHTML = state.customChats.map((msg, idx) => `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
-            <span class="text-xs sm:text-sm text-white font-medium">${escapeHtml(msg)}</span>
-            <button type="button" data-del-chat="${idx}" class="del-custom-chat-btn btn-fx px-2 py-0.5 rounded-lg text-rose-400 hover:bg-rose-500/15 text-xs font-bold">✕</button>
-          </div>`).join('');
+        managerList.innerHTML = state.customChats.map((msg, idx) => {
+          const isPending = state.pendingRebindChatIdx === idx;
+          const assignedKey = chatKeyMap.get(msg) || '';
+          return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0D0F17] border ${isPending ? 'border-amber-400/70' : 'border-[#252A3B]'}">
+            <span class="text-xs sm:text-sm text-white font-medium min-w-0 flex-1 truncate">${escapeHtml(msg)}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-rebind-chat-idx="${idx}" class="rebind-chat-key-btn btn-fx px-2 py-0.5 rounded-lg border text-[11px] font-mono font-bold ${isPending ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-[#151823] hover:bg-violet-500/20 border-violet-500/40 text-violet-300'}" title="ক্লিক করে শর্টকাট কী পরিবর্তন করো">
+                ${isPending ? 'কী চাপো...' : (assignedKey ? escapeHtml(assignedKey) : '+ কী')}
+              </button>
+              <button type="button" data-del-chat="${idx}" class="del-custom-chat-btn btn-fx px-2 py-0.5 rounded-lg text-rose-400 hover:bg-rose-500/15 text-xs font-bold">✕</button>
+            </div>
+          </div>`;
+        }).join('');
       }
+
+      const keysSummary = orderedChats.slice(0, 7).map((m) => chatKeyMap.get(m)).filter(Boolean).join(' ');
+      const popKeysEl = document.getElementById('popover-chat-keys-label');
+      if (popKeysEl) popKeysEl.textContent = keysSummary || 'Z X C V B , .';
+      const modalKeysEl = document.getElementById('shortcuts-modal-chat-keys');
+      if (modalKeysEl) modalKeysEl.textContent = keysSummary || 'Z X C V B , .';
 
       const popoverList = document.getElementById('battle-preset-chats-list');
       if (popoverList) {
-        const orderedChats = Array.from(new Set([...state.recentUsedChats, ...state.customChats])).filter(Boolean);
-        popoverList.innerHTML = orderedChats.map((msg, idx) => {
+        popoverList.innerHTML = orderedChats.map((msg) => {
           const isRecent = state.recentUsedChats.includes(msg);
-          const kbd = CHAT_SHORTCUT_KEYS[idx] || '';
+          const kbd = chatKeyMap.get(msg) || '';
           return `
-            <button type="button" data-react="${escapeHtml(msg)}" ${kbd ? `data-kbd="${kbd}"` : ''} class="react-send-btn recent-comment-pill btn-fx inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-fuchsia-500/25 border ${isRecent ? 'border-fuchsia-500/45' : 'border-[#252A3B]'} text-xs font-bold text-white" title="${escapeHtml(msg)} পাঠাও${kbd ? ` [${kbd}]` : ''}">
-              ${isRecent ? '<span class="text-fuchsia-300">★</span>' : ''}<span>${escapeHtml(msg)}</span>${kbd ? `<kbd class="kbd-cap hidden lg:inline-flex">${kbd}</kbd>` : ''}
+            <button type="button" data-react="${escapeHtml(msg)}" ${kbd ? `data-kbd="${escapeHtml(kbd)}"` : ''} class="react-send-btn recent-comment-pill btn-fx inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#151823] hover:bg-fuchsia-500/25 border ${isRecent ? 'border-fuchsia-500/45' : 'border-[#252A3B]'} text-xs font-bold text-white" title="${escapeHtml(msg)} পাঠাও${kbd ? ` [${kbd}]` : ''}">
+              ${isRecent ? '<span class="text-fuchsia-300">★</span>' : ''}<span>${escapeHtml(msg)}</span>${kbd ? `<kbd class="kbd-cap hidden lg:inline-flex">${escapeHtml(kbd)}</kbd>` : ''}
             </button>`;
         }).join('');
       }
@@ -7438,15 +7675,17 @@
 
       const inlineChatsBar = document.getElementById('battle-inline-chats-bar');
       if (inlineChatsBar) {
-        const quickMessages = getFrequentCommentPills(10);
+        const orderedChats = Array.from(new Set([...state.recentUsedChats, ...state.customChats])).filter(Boolean);
+        const chatKeyMap = getResolvedChatShortcutMap(orderedChats);
+        const quickMessages = orderedChats.slice(0, 10);
         inlineChatsBar.innerHTML =
           `<span class="text-[10px] font-bold text-fuchsia-300 shrink-0">মেসেজ:</span>` +
-          quickMessages.map((msg, idx) => {
+          quickMessages.map((msg) => {
             const isRecent = state.recentUsedChats.includes(msg);
-            const kbd = CHAT_SHORTCUT_KEYS[idx] || '';
+            const kbd = chatKeyMap.get(msg) || '';
             return `
-              <button type="button" data-react="${escapeHtml(msg)}" ${kbd ? `data-kbd="${kbd}"` : ''} class="react-send-btn recent-comment-pill btn-fx inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#151823] hover:bg-fuchsia-500/25 border ${isRecent ? 'border-fuchsia-500/50' : 'border-[#252A3B]'} hover:border-fuchsia-400 text-[11px] font-bold text-slate-200 whitespace-nowrap shrink-0" title="১-ক্লিকে পাঠাও${kbd ? ` [কী: ${kbd}]` : ''}">
-                <span>${escapeHtml(msg)}</span>${kbd ? `<kbd class="kbd-cap hidden lg:inline-flex">${kbd}</kbd>` : ''}
+              <button type="button" data-react="${escapeHtml(msg)}" ${kbd ? `data-kbd="${escapeHtml(kbd)}"` : ''} class="react-send-btn recent-comment-pill btn-fx inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#151823] hover:bg-fuchsia-500/25 border ${isRecent ? 'border-fuchsia-500/50' : 'border-[#252A3B]'} hover:border-fuchsia-400 text-[11px] font-bold text-slate-200 whitespace-nowrap shrink-0" title="১-ক্লিকে পাঠাও${kbd ? ` [কী: ${kbd}]` : ''}">
+                <span>${escapeHtml(msg)}</span>${kbd ? `<kbd class="kbd-cap hidden lg:inline-flex">${escapeHtml(kbd)}</kbd>` : ''}
               </button>`;
           }).join('') +
           `<button type="button" id="inline-add-chat-btn" class="btn-fx px-2 py-1 rounded-full bg-fuchsia-500/15 hover:bg-fuchsia-500/30 border border-fuchsia-500/35 text-[10px] font-bold text-fuchsia-300 shrink-0 whitespace-nowrap" title="আগে থেকে মেসেজ যোগ বা এডিট করো">+ সাজাও</button>`;
@@ -7546,7 +7785,7 @@
     function saveGamePrefs() {
       try {
         // Persist user prefs while always keeping commentary default-OFF across fresh loads
-        const persisted = { ...state.gamePrefs, commentaryEnabled: false, _fsV2: true };
+        const persisted = { ...state.gamePrefs, commentaryEnabled: false, _fsV2: true, _layoutV3: true };
         localStorage.setItem('qc3x_game_prefs', JSON.stringify(persisted));
         localStorage.setItem('qc3x_battle_dock_collapsed', state.gamePrefs.autoHidePanel ? '1' : '0');
       } catch (e) {}
@@ -7735,6 +7974,13 @@
           : 'autonext-pos-btn btn-fx py-1.5 px-2 rounded-lg text-[11px] font-bold bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white';
       });
 
+      const spaceDescEl = document.getElementById('shortcut-space-desc');
+      if (spaceDescEl) {
+        spaceDescEl.textContent = p.spacebarAction === 'pause'
+          ? 'অটো-নেক্সট পজ / চালু (স্পেস)'
+          : 'হোল্ডে আনমিউট, ছাড়লেই মিউট (PTT)';
+      }
+
       if (typeof renderLayoutStudioUI === 'function') {
         renderLayoutStudioUI();
       }
@@ -7744,12 +7990,37 @@
       if (typeof applyExplanationTypography === 'function') {
         applyExplanationTypography();
       }
+      if (typeof applyOptionTypography === 'function') {
+        applyOptionTypography();
+      }
       if (typeof VoiceEngine !== 'undefined') {
         VoiceEngine.refreshVoiceControlsUI();
       }
     }
 
     function renderLayoutPresetThumb(wf) {
+      if (wf === 'cockpit-bento-left') {
+        return `<div class="h-14 rounded-xl bg-[#0A0D16] border border-[#252A3B] p-1.5 flex gap-1.5">
+          <div class="w-7 flex flex-col items-center justify-between py-0.5">
+            <div class="w-4 h-4 rounded-full border-2 border-emerald-400 bg-emerald-500/20"></div>
+            <div class="w-full flex flex-col gap-0.5">
+              <div class="h-1 rounded bg-emerald-400/50"></div>
+              <div class="h-1 rounded bg-slate-600/60"></div>
+              <div class="h-1 rounded bg-slate-600/60"></div>
+            </div>
+          </div>
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="h-2.5 rounded bg-slate-700/65 border border-slate-600/40"></div>
+            <div class="flex-1 grid grid-cols-2 gap-1">
+              <div class="rounded bg-emerald-500/25 border border-emerald-400/50"></div>
+              <div class="rounded bg-slate-700/45 border border-slate-600/35"></div>
+              <div class="rounded bg-slate-700/45 border border-slate-600/35"></div>
+              <div class="rounded bg-slate-700/45 border border-slate-600/35"></div>
+            </div>
+            <div class="h-1.5 rounded bg-emerald-500/30 border border-emerald-500/40"></div>
+          </div>
+        </div>`;
+      }
       if (wf === 'bento-grid') {
         return `<div class="h-14 rounded-xl bg-[#0A0D16] border border-[#252A3B] p-1.5 flex gap-1.5">
           <div class="flex-1 flex flex-col gap-1">
@@ -7893,6 +8164,40 @@
       }
     }
 
+    function applyOptionTypography() {
+      const p = state.gamePrefs;
+      const mode = p.optionFontSize || 'auto';
+      const customPx = Math.min(30, Math.max(15, Number(p.optionFontPx) || 21));
+      const shrinkOn = p.optionShrinkOnReveal !== false;
+      const presetMap = { auto: 21, lg: 19, xl: 22, '2xl': 25, custom: customPx };
+      const qPx = presetMap[mode] || 21;
+      const rPx = shrinkOn ? Math.max(14, Math.min(18, Math.round(qPx * 0.76))) : qPx;
+      const qMobPx = Math.max(15, Math.round(qPx * 0.84));
+      const rMobPx = shrinkOn ? Math.max(13.5, Math.min(16, Math.round(rPx * 0.9))) : qMobPx;
+      const expPx = Math.max(12.5, Math.min(15.5, Math.round((rPx - 2) * 10) / 10));
+
+      const optContainer = document.getElementById('battle-options-container');
+      if (optContainer) {
+        optContainer.style.setProperty('--opt-q-px', `${qPx}px`);
+        optContainer.style.setProperty('--opt-r-px', `${rPx}px`);
+        optContainer.style.setProperty('--opt-q-mob-px', `${qMobPx}px`);
+        optContainer.style.setProperty('--opt-r-mob-px', `${rMobPx}px`);
+        optContainer.style.setProperty('--opt-exp-px', `${expPx}px`);
+        optContainer.dataset.optShrink = shrinkOn ? '1' : '0';
+      }
+
+      const readout = document.getElementById('studio-opt-font-readout');
+      if (readout) {
+        readout.textContent = mode === 'auto'
+          ? (shrinkOn ? `অটো (${toBnNum(qPx)}px → ${toBnNum(rPx)}px)` : `অটো (${toBnNum(qPx)}px)`)
+          : (shrinkOn ? `${toBnNum(qPx)}px → ${toBnNum(rPx)}px` : `ফিক্সড ${toBnNum(qPx)}px`);
+      }
+      const slider = document.getElementById('studio-opt-font-slider');
+      if (slider && slider.value !== String(qPx)) {
+        slider.value = String(qPx);
+      }
+    }
+
     function renderLayoutStudioUI() {
       const p = state.gamePrefs;
       const presetsGrid = document.getElementById('layout-presets-grid');
@@ -7922,6 +8227,7 @@
           : 'layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white';
       });
       applyExplanationTypography();
+      applyOptionTypography();
     }
 
     function applyLayoutPreset(presetId) {
@@ -9730,6 +10036,11 @@
       const sideAnsProg = document.getElementById('side-answered-progress');
       if (sideAnsProg) sideAnsProg.textContent = `${toBnNum(Object.keys(qAnswers).length)}/${toBnNum(players.length)} উত্তর`;
 
+      const showPrevQBtn = Boolean(isHost && qIdx > 0 && state.gamePrefs.hostPrevArrowEnabled && room.status === 'playing');
+      document.querySelectorAll('.prev-question-action-btn').forEach((btn) => {
+        btn.classList.toggle('hidden', !showPrevQBtn);
+      });
+
       const indivBanner = document.getElementById('individual-waiting-banner');
       const showWaitingNow = Boolean(myAnswer && !isCollectiveRevealed);
       if (indivBanner) {
@@ -9826,6 +10137,9 @@
       optionsContainer.className = gridMode === 'grid'
         ? 'grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-3.5 items-stretch'
         : 'space-y-2.5 sm:space-y-3';
+      optionsContainer.dataset.optRevealed = isRevealedForMe ? '1' : '0';
+      optionsContainer.dataset.optShrink = state.gamePrefs.optionShrinkOnReveal === false ? '0' : '1';
+      if (typeof applyOptionTypography === 'function') applyOptionTypography();
       const totalVoters = Object.keys(qAnswers).length;
       const shouldPopNow = isRevealedForMe && state.lastFeedbackKey !== feedbackKey;
       const optionsStateKey = `${qAnimKey}_${gridMode}_${myAnswer ? myAnswer.optionIndex : 'none'}_${isCollectiveRevealed ? Object.entries(qAnswers).map(([k, v]) => `${k}:${v?.optionIndex}`).sort().join(',') : 'priv'}`;
@@ -9886,7 +10200,7 @@
             }
 
             const expLine = perOptionExp
-              ? `<div class="math-render text-xs sm:text-[13.5px] ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1.5 leading-relaxed whitespace-pre-wrap">${escapeHtml(perOptionExp)}</div>`
+              ? `<div class="math-render option-exp-text ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1.5 leading-relaxed whitespace-pre-wrap">${escapeHtml(perOptionExp)}</div>`
               : '';
 
             if (statusLine || expLine) {
@@ -9895,9 +10209,6 @@
           }
 
           const staggerClass = isNewQuestionTransition ? 'option-stagger' : '';
-          const mainLabelSizeClass = isRevealedForMe
-            ? 'text-sm sm:text-[15.5px] lg:text-[16px]'
-            : 'text-[15.5px] sm:text-[18.5px] lg:text-[19.5px]';
 
           return `
             <button
@@ -9913,7 +10224,7 @@
                     ${OPTION_LABELS[optIdx]}
                   </span>
                   <div class="min-w-0 flex-1">
-                    <div class="math-render option-math-text option-main-label ${mainLabelSizeClass} font-semibold leading-snug whitespace-pre-wrap">${escapeHtml(opt)}</div>
+                    <div class="math-render option-math-text option-main-label font-semibold leading-snug whitespace-pre-wrap">${escapeHtml(opt)}</div>
                     ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" class="mt-2 max-h-32 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
                   </div>
                 </div>
@@ -10470,6 +10781,244 @@
       if (!ok) state.advancingFromKey = '';
     }
 
+    async function goToPreviousQuestion() {
+      const room = state.roomData;
+      if (!room || room.status !== 'playing') return;
+      if (!state.activeProfile || room.hostId !== state.activeProfile.id) return;
+      const curIdx = Number(room.currentQuestionIndex) || 0;
+      if (curIdx <= 0) {
+        showToast('এটিই প্রথম প্রশ্ন — এর আগে আর কোনো প্রশ্ন নেই।', 'info');
+        return;
+      }
+
+      if (state.autoNextRafId) {
+        cancelAnimationFrame(state.autoNextRafId);
+        state.autoNextRafId = null;
+      }
+      state.advancingFromKey = '';
+      state.lastQuestionAnimKey = '';
+      state.lastOptionsRenderKey = '';
+      state.revealingKey = '';
+
+      const prevIdx = curIdx - 1;
+      const prevAnswers = (room.answers && room.answers[String(prevIdx)]) || {};
+      const hasPrevAnswers = Object.keys(prevAnswers).length > 0;
+      state.autoNextPaused = hasPrevAnswers;
+      if (hasPrevAnswers) {
+        state.lastFeedbackKey = `${room.code}_${prevIdx}_${room.questionStartedAt}`;
+      }
+
+      const patch = hasPrevAnswers
+        ? {
+            currentQuestionIndex: prevIdx,
+            phase: 'revealed',
+            revealedAt: Date.now()
+          }
+        : {
+            currentQuestionIndex: prevIdx,
+            phase: 'answering',
+            questionStartedAt: Date.now()
+          };
+
+      const ok = await updateRoomFields(patch);
+      if (ok) {
+        if (hasPrevAnswers) {
+          const btn = document.getElementById('pause-autonext-btn');
+          if (btn) btn.innerHTML = `${uiSvg('play', 'w-3 h-3 shrink-0')}<span>চালু করো</span>`;
+          const edgePause = document.getElementById('edge-pause-btn');
+          if (edgePause) edgePause.innerHTML = uiSvg('play', 'w-4 h-4');
+        }
+        SoundFX.click();
+        showToast(`আগের প্রশ্নে (${toBnNum(prevIdx + 1)}/${toBnNum(room.questions.length)}) ফিরে যাওয়া হয়েছে${hasPrevAnswers ? ' • অটো-নেক্সট পজড' : ''}`, 'info');
+      }
+    }
+
+    function findFreeFloatingAnchor(estW = 240, estH = 52, opts = {}) {
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+      const pad = Number(opts.pad ?? 10);
+      const isVisible = (el) => {
+        if (!el || el.classList.contains('hidden')) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
+      };
+      const expandRect = (r, extra = pad) => ({
+        left: r.left - extra,
+        top: r.top - extra,
+        right: r.right + extra,
+        bottom: r.bottom + extra
+      });
+
+      const protectedIds = [
+        'battle-question-card',
+        'battle-options-container',
+        'battle-explanation-wrap',
+        'side-explanation-card',
+        'edge-hud-box',
+        'edge-players-strip',
+        'edge-actions-footer',
+        'battle-bottom-dock',
+        'battle-top-hud',
+        'live-scoreboard-strip',
+        'reaction-popover'
+      ];
+      const blocked = [];
+      protectedIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (isVisible(el)) blocked.push(expandRect(el.getBoundingClientRect(), pad));
+      });
+
+      const sb = document.getElementById('sidebar');
+      const sbOpenOnDesktop = Boolean(
+        sb && vw >= 1024 && !state.sidebarCollapsed && !sb.classList.contains('pc-collapsed') && isVisible(sb)
+      );
+      if (sbOpenOnDesktop) {
+        blocked.push(expandRect(sb.getBoundingClientRect(), 8));
+      }
+
+      const layer = document.getElementById('reaction-layer');
+      if (layer) {
+        Array.from(layer.children).forEach((child) => {
+          if (child.style.opacity === '0') return;
+          const r = child.getBoundingClientRect();
+          if (r.width > 4 && r.height > 4) {
+            blocked.push(expandRect(r, 6));
+          }
+        });
+      }
+
+      const intersects = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+      const minX = sbOpenOnDesktop
+        ? Math.max(12, Math.round(sb.getBoundingClientRect().right + 10))
+        : 12;
+      const maxX = Math.max(minX, vw - estW - 12);
+      const minY = vw >= 1024 ? 12 : 56;
+      const maxY = Math.max(minY, vh - estH - 22);
+      const clampX = (x) => Math.min(maxX, Math.max(minX, Math.round(x)));
+      const clampY = (y) => Math.min(maxY, Math.max(minY, Math.round(y)));
+
+      const scoreCandidate = (x, y, floatDist) => {
+        const startBox = { left: x, top: y - 4, right: x + estW, bottom: y + estH + 14 };
+        const sweepBox = { left: x, top: y - floatDist - 22, right: x + estW, bottom: y + estH + 14 };
+        let overlapScore = 0;
+        for (const b of blocked) {
+          if (intersects(startBox, b)) overlapScore += 1000;
+          else if (intersects(sweepBox, b)) overlapScore += 220;
+        }
+        return overlapScore;
+      };
+
+      const candidates = [];
+      const addCandidate = (cx, cy, maxFloat = 68) => {
+        const x = clampX(cx);
+        const y = clampY(cy);
+        let ceiling = minY;
+        for (const b of blocked) {
+          if (!(x + estW <= b.left || x >= b.right) && b.bottom <= y + 4) {
+            ceiling = Math.max(ceiling, b.bottom + 4);
+          }
+        }
+        const safeDy = Math.max(0, Math.min(maxFloat, Math.round(y - ceiling - 24)));
+        candidates.push({
+          x,
+          y,
+          dy: -safeDy,
+          penalty: scoreCandidate(x, y, safeDy)
+        });
+      };
+
+      const hudEl = document.getElementById('edge-hud-box');
+      const playersEl = document.getElementById('edge-players-strip');
+      const edgeRail = document.getElementById('battle-edge-rail');
+      const footerEl = document.getElementById('edge-actions-footer');
+      const optEl = document.getElementById('battle-options-container');
+      const expEl = document.getElementById('battle-explanation-wrap');
+      const qCardEl = document.getElementById('battle-question-card');
+
+      // Zone A: Open middle pocket inside side rail between HUD box & players strip (scan clean grid slots)
+      if (isVisible(edgeRail)) {
+        const er = edgeRail.getBoundingClientRect();
+        const topLimit = isVisible(hudEl) ? hudEl.getBoundingClientRect().bottom + 14 : (minY + 8);
+        const botLimit = isVisible(playersEl)
+          ? playersEl.getBoundingClientRect().top - 14
+          : (isVisible(footerEl) ? footerEl.getBoundingClientRect().top - 14 : vh - 80);
+        if (botLimit - topLimit >= estH + 22) {
+          const pocketSpanY = botLimit - topLimit - estH - 14;
+          const xStart = Math.max(minX, Math.round(er.left));
+          const xEnd = Math.max(xStart, Math.round(er.right - estW));
+          const yFracs = [0.85, 0.55, 0.25, 0.05];
+          const xFracs = [Math.random() * 0.45, 0, 0.5, 1.0];
+          yFracs.forEach((yf) => {
+            const cy = topLimit + 6 + Math.round(pocketSpanY * yf);
+            const maxDy = Math.max(8, Math.min(64, Math.round(cy - topLimit - 24)));
+            xFracs.forEach((xf) => {
+              addCandidate(xStart + Math.round((xEnd - xStart) * xf), cy, maxDy);
+            });
+          });
+        }
+      }
+
+      // Zone B: Open floor below overall explanation / options grid
+      const contentEls = [expEl, optEl, qCardEl].filter(isVisible);
+      if (contentEls.length) {
+        const cLeft = Math.min(...contentEls.map((el) => el.getBoundingClientRect().left));
+        const cRight = Math.max(...contentEls.map((el) => el.getBoundingClientRect().right));
+        const cBottom = Math.max(...contentEls.map((el) => el.getBoundingClientRect().bottom));
+        const floorH = vh - cBottom - 18;
+        if (floorH >= estH + 14) {
+          const yFloor = vh - estH - 18;
+          const maxDyFloor = Math.max(0, Math.min(48, Math.round(yFloor - cBottom - 24)));
+          const spanW = Math.max(0, (cRight - cLeft) - estW);
+          [0.1 + Math.random() * 0.7, 0.0, 0.35, 0.7, 1.0].forEach((xf) => {
+            addCandidate(cLeft + Math.round(spanW * xf), yFloor, maxDyFloor);
+          });
+        }
+      }
+
+      // Zone C: Open horizontal gutters outside options & question card
+      if (isVisible(optEl) || isVisible(qCardEl)) {
+        const refRect = isVisible(optEl) ? optEl.getBoundingClientRect() : qCardEl.getBoundingClientRect();
+        const rightGap = vw - refRect.right - 20;
+        const leftGap = refRect.left - minX - 16;
+        if (rightGap >= estW) {
+          const rx = refRect.right + 14;
+          [0.25, 0.5, 0.75, 0.1].forEach((yf) => addCandidate(rx, minY + (maxY - minY) * yf, 56));
+        }
+        if (leftGap >= estW) {
+          const lMaxX = Math.max(minX, refRect.left - estW - 14);
+          [0.25, 0.5, 0.75, 0.1].forEach((yf) => {
+            addCandidate(minX + Math.round(Math.random() * Math.max(0, lMaxX - minX)), minY + (maxY - minY) * yf, 56);
+            addCandidate(minX, minY + (maxY - minY) * yf, 56);
+          });
+        }
+      }
+
+      // Zone D: Empty top margin above question card
+      if (isVisible(qCardEl)) {
+        const qr = qCardEl.getBoundingClientRect();
+        if (qr.top - minY >= estH + 10) {
+          [1.0, 0.5, 0.0].forEach((xf) => {
+            const x = qr.left + Math.round(Math.max(0, qr.width - estW) * xf);
+            addCandidate(x, minY + 2, 6);
+          });
+        }
+      }
+
+      // Zone E: Full viewport scan fallback for Lobby/Victory or saturated screen
+      if (!candidates.some((c) => c.penalty === 0)) {
+        const stepX = Math.max(36, Math.round((maxX - minX) / 8));
+        const stepY = Math.max(32, Math.round((maxY - minY) / 8));
+        for (let y = maxY; y >= minY; y -= stepY) {
+          for (let x = minX; x <= maxX; x += stepX) {
+            addCandidate(x, y, 16);
+          }
+        }
+      }
+
+      candidates.sort((a, b) => a.penalty - b.penalty);
+      return candidates[0] || { x: clampX(vw - estW - 20), y: clampY(minY + 8), dy: -16, penalty: 0 };
+    }
+
     // =========================================================================
     // 9. LIVE BIG EMOJIS, GIRL STICKER COMMENTARY & VICTORY PODIUM
     // =========================================================================
@@ -10579,41 +11128,16 @@
         }
       }
 
-      // 3. Fallback when all side docks are hidden: clamp strictly outside #battle-options-container bounds!
+      // 3. Fallback when all side docks are hidden: place strictly inside open free viewport space
       const layer = document.getElementById('reaction-layer');
       if (!layer) return;
       const el = document.createElement('div');
-      const optRect = document.getElementById('battle-options-container')?.getBoundingClientRect();
-      const swapLeft = state.battleDockCollapsed
-        ? (state.gamePrefs.autoNextPosition || 'bottom-right') === 'bottom-left'
-        : Boolean(state.gamePrefs.battleLayoutSwap);
-
-      if (optRect && optRect.width > 0) {
-        const minLeft = state.sidebarCollapsed ? 14 : 268;
-        const leftGutter = optRect.left - minLeft - 14;
-        const rightGutter = window.innerWidth - optRect.right - 28;
-        if (swapLeft && leftGutter >= 200) {
-          el.style.left = `${minLeft}px`;
-          el.style.right = 'auto';
-          el.style.maxWidth = `${Math.min(280, leftGutter)}px`;
-          el.style.bottom = '84px';
-        } else if (!swapLeft && rightGutter >= 200) {
-          el.style.left = 'auto';
-          el.style.right = '14px';
-          el.style.maxWidth = `${Math.min(280, rightGutter)}px`;
-          el.style.bottom = '84px';
-        } else {
-          // Insufficient side gutter: dock cleanly at very top corner above stage header, NEVER over options
-          el.style.top = '12px';
-          el.style.bottom = 'auto';
-          el.style.right = '14px';
-          el.style.left = 'auto';
-          el.style.maxWidth = '280px';
-        }
-      } else {
-        el.style.right = '14px';
-        el.style.top = '12px';
-      }
+      const freePos = findFreeFloatingAnchor(268, 72, { pad: 10 });
+      el.style.left = `${freePos.x}px`;
+      el.style.top = `${freePos.y}px`;
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      el.style.maxWidth = `${Math.min(280, Math.max(190, window.innerWidth - freePos.x - 12))}px`;
 
       el.className = `commentary-dock-card sticker-comment-card absolute flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border-2 shadow-2xl ${borderClass}`;
       el.innerHTML = buildCardHtml(false);
@@ -10679,7 +11203,8 @@
     }
 
     function spawnFloatingReaction(text, senderName, senderAvatar = null, forceShow = false, senderColor = null) {
-      if (!state.gamePrefs.reactionsEnabled && !forceShow && isPureEmojiReaction(text)) return;
+      const pureEmoji = isPureEmojiReaction(text);
+      if (!state.gamePrefs.reactionsEnabled && !forceShow && pureEmoji) return;
 
       const matchedProf = state.savedProfiles.find((p) => p.name === senderName) ||
         (state.activeProfile?.name === senderName ? state.activeProfile : null);
@@ -10687,29 +11212,20 @@
       const resolvedColor = normalizeHexColor(senderColor || matchedProf?.profileColor, '#C026D3');
 
       const layer = document.getElementById('reaction-layer');
+      if (!layer) return;
       const el = document.createElement('div');
-      const isDesktop = window.innerWidth >= 1024;
-      if (isDesktop) {
-        const isSideLeft = state.battleDockCollapsed
-          ? ((state.gamePrefs.autoNextPosition || 'bottom-right') === 'bottom-left')
-          : Boolean(state.gamePrefs.battleLayoutSwap);
-        if (isSideLeft) {
-          const baseLeft = state.sidebarCollapsed ? 18 : 272;
-          el.style.right = 'auto';
-          el.style.left = `${baseLeft + Math.round(Math.random() * 90)}px`;
-        } else {
-          el.style.left = 'auto';
-          el.style.right = `${18 + Math.round(Math.random() * 110)}px`;
-        }
-        el.style.bottom = '76px';
-      } else {
-        el.style.left = `${12 + Math.random() * 68}%`;
-        el.style.bottom = state.battleDockCollapsed
-          ? (state.roomData?.phase === 'revealed' ? '76px' : '60px')
-          : '118px';
-      }
+      const estW = pureEmoji
+        ? 124
+        : Math.min(280, Math.max(155, 96 + String(text || '').length * 7));
+      const estH = pureEmoji ? 88 : 48;
+      const pos = findFreeFloatingAnchor(estW, estH, { pad: 10 });
+      el.style.left = `${pos.x}px`;
+      el.style.top = `${pos.y}px`;
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      el.style.setProperty('--float-dy', `${pos.dy}px`);
 
-      if (isPureEmojiReaction(text)) {
+      if (pureEmoji) {
         el.className = 'big-emoji-float absolute flex flex-col items-center gap-1 select-none';
         el.innerHTML = `
           <span class="text-5xl sm:text-6xl leading-none drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]">${escapeHtml(text)}</span>
@@ -10718,7 +11234,7 @@
             <span>${escapeHtml(senderName)}</span>
           </span>`;
       } else {
-        el.className = 'reaction-float reaction-bubble-card absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw] lg:max-w-[320px]';
+        el.className = 'reaction-float reaction-bubble-card absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw] lg:max-w-[290px]';
         el.style.borderColor = resolvedColor;
         el.innerHTML = `<span class="inline-flex items-center justify-center shrink-0">${renderAvatarHtml(resolvedAvatar, 'w-5 h-5')}</span><span class="text-xs shrink-0" style="color: ${resolvedColor};">${escapeHtml(senderName)}:</span> <span class="truncate">${escapeHtml(text)}</span>`;
       }
@@ -10726,11 +11242,63 @@
       setTimeout(() => el.remove(), 3300);
     }
 
+    function restoreReactionPopoverHome() {
+      const pop = document.getElementById('reaction-popover');
+      const wrap = document.getElementById('battle-chat-btn-wrap');
+      if (!pop) return;
+      pop.classList.add('hidden');
+      pop.style.position = '';
+      pop.style.left = '';
+      pop.style.right = '';
+      pop.style.bottom = '';
+      pop.style.top = '';
+      pop.style.width = '';
+      pop.style.zIndex = '';
+      pop.style.marginBottom = '';
+      if (wrap && pop.parentElement !== wrap) {
+        wrap.appendChild(pop);
+      }
+    }
+
+    function openFloatingQuickChatPopover(focusInput = true) {
+      const pop = document.getElementById('reaction-popover');
+      const wrap = document.getElementById('battle-chat-btn-wrap');
+      if (!pop) return;
+      if (!state.battleDockCollapsed) {
+        if (wrap && pop.parentElement !== wrap) restoreReactionPopoverHome();
+        pop.classList.remove('hidden');
+      } else {
+        if (pop.parentElement !== document.body) {
+          document.body.appendChild(pop);
+        }
+        const isLeft = (state.gamePrefs.autoNextPosition || 'bottom-right') === 'bottom-left';
+        const leftPx = (window.innerWidth >= 1024 && !state.sidebarCollapsed) ? 270 : 12;
+        pop.style.position = 'fixed';
+        pop.style.zIndex = '48';
+        pop.style.bottom = '74px';
+        pop.style.top = 'auto';
+        pop.style.marginBottom = '0';
+        pop.style.width = 'min(calc(100vw - 1.5rem), 22rem)';
+        if (isLeft) {
+          pop.style.left = `${leftPx}px`;
+          pop.style.right = 'auto';
+        } else {
+          pop.style.right = '12px';
+          pop.style.left = 'auto';
+        }
+        pop.classList.remove('hidden');
+        restartCssAnim(pop, 'modal-pop-in');
+      }
+      if (focusInput) {
+        setTimeout(() => document.getElementById('battle-live-chat-input')?.focus(), 20);
+      }
+    }
+
     async function sendReaction(text, forceShow = false) {
       const clean = text.trim();
       if (!clean) return;
       SoundFX.chat();
-      document.getElementById('reaction-popover').classList.add('hidden');
+      restoreReactionPopoverHome();
       if (!isPureEmojiReaction(clean)) {
         // Defer inline bar reordering until next question/modal so clicked pill stays steady under cursor
         recordRecentUsedChat(clean, false);
@@ -11945,6 +12513,7 @@
       const expWrap = document.getElementById('battle-explanation-wrap');
       const edgePlayersStrip = document.getElementById('edge-players-strip');
       const edgeActionsFooter = document.getElementById('edge-actions-footer');
+      const edgePrevBtn = document.getElementById('edge-prev-btn');
       const edgeNextBtn = document.getElementById('edge-next-btn');
       const edgeNextSec = document.getElementById('edge-next-sec');
       const edgeGuestCountdown = document.getElementById('edge-guest-countdown');
@@ -12003,6 +12572,8 @@
           edgeRail.className = 'fixed z-30 bottom-4 right-2.5 flex flex-col items-end gap-2 w-auto';
           if (edgeHudBox) edgeHudBox.classList.add('hidden');
           if (edgePlayersStrip) edgePlayersStrip.classList.add('hidden');
+          const showEdgePrev = Boolean(isHost && (Number(state.roomData.currentQuestionIndex) || 0) > 0 && p.hostPrevArrowEnabled && state.roomData.status === 'playing');
+          if (edgePrevBtn) edgePrevBtn.classList.toggle('hidden', !showEdgePrev);
           if (edgeNextBtn) edgeNextBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
           if (edgeGuestCountdown) edgeGuestCountdown.classList.toggle('hidden', !(isAutoNextActive && !isHost));
           if (edgePauseBtn) edgePauseBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
@@ -12085,6 +12656,9 @@
           dock.classList.remove('hidden');
           if (animateOpen) restartCssAnim(dock, 'modal-pop-in');
         }
+        if (pop && pop.parentElement !== document.getElementById('battle-chat-btn-wrap')) {
+          restoreReactionPopoverHome();
+        }
         if (dockBody) dockBody.classList.remove('hidden');
         const floatOnLeft = !p.battleLayoutSwap;
         if (battleStage) {
@@ -12110,7 +12684,7 @@
           }
         }
       } else {
-        if (pop) pop.classList.add('hidden');
+        if (pop && pop.parentElement !== document.body) restoreReactionPopoverHome();
         if (dock) dock.classList.add('hidden');
 
         const isLeft = (p.autoNextPosition || 'bottom-right') === 'bottom-left';
@@ -12147,6 +12721,11 @@
           }
           if (edgeActionsFooter) {
             edgeActionsFooter.className = `flex items-center ${isLeft ? 'justify-between flex-row-reverse' : 'justify-end'} gap-2 w-full shrink-0`;
+          }
+          const showEdgePrev = Boolean(isHost && (Number(state.roomData.currentQuestionIndex) || 0) > 0 && p.hostPrevArrowEnabled && state.roomData.status === 'playing');
+          if (edgePrevBtn) {
+            edgePrevBtn.setAttribute('data-kbd-pos', tipDir);
+            edgePrevBtn.classList.toggle('hidden', !showEdgePrev);
           }
           if (edgeNextBtn) {
             edgeNextBtn.setAttribute('data-kbd-pos', tipDir);
@@ -12389,7 +12968,12 @@
         const px = Math.min(26, Math.max(13, Number(e.target.value) || 18));
         state.gamePrefs.explanationFontSize = 'custom';
         state.gamePrefs.explanationFontPx = px;
-        state.gamePrefs.pcLayoutPreset = 'custom';
+        saveGamePrefs();
+      });
+      document.getElementById('studio-opt-font-slider')?.addEventListener('input', (e) => {
+        const px = Math.min(30, Math.max(15, Number(e.target.value) || 21));
+        state.gamePrefs.optionFontSize = 'custom';
+        state.gamePrefs.optionFontPx = px;
         saveGamePrefs();
       });
       document.getElementById('side-exit-btn')?.addEventListener('click', () => {
@@ -12457,6 +13041,12 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (state.pendingRebindChatIdx !== null) {
+            e.preventDefault();
+            state.pendingRebindChatIdx = null;
+            renderCustomChatsUI();
+            return;
+          }
           ALL_MODAL_IDS.forEach((mid) => {
             const modalEl = document.getElementById(mid);
             if (modalEl && !modalEl.classList.contains('hidden')) {
@@ -12464,7 +13054,7 @@
             }
           });
           hideFloatingOmrTooltip();
-          document.getElementById('reaction-popover').classList.add('hidden');
+          restoreReactionPopoverHome();
           closeMobileSidebar();
           if (document.activeElement && typeof document.activeElement.blur === 'function') {
             document.activeElement.blur();
@@ -12477,6 +13067,36 @@
         const targetEl = e.target;
         const tag = (targetEl?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || targetEl?.isContentEditable) {
+          return;
+        }
+
+        // Capture Shortcut Rebinding inside Custom Chat Modal
+        const chatModalEl = document.getElementById('custom-chat-modal');
+        if (state.pendingRebindChatIdx !== null && chatModalEl && !chatModalEl.classList.contains('hidden')) {
+          if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock'].includes(e.key)) return;
+          e.preventDefault();
+          const pickedKey = eventToShortcutKey(e);
+          if (RESERVED_CHAT_SHORTCUT_KEYS.has(pickedKey)) {
+            SoundFX.wrong();
+            showToast(`"${pickedKey}" কীটি গেমের জরুরি শর্টকাটের জন্য সংরক্ষিত — অন্য কী (যেমন Z-M ব্যতীত অক্ষর বা 5-0) চাপো!`, 'error');
+            return;
+          }
+          const targetIdx = state.pendingRebindChatIdx;
+          const targetMsg = state.customChats[targetIdx];
+          state.pendingRebindChatIdx = null;
+          if (targetMsg) {
+            Object.keys(state.customChatShortcuts).forEach((m) => {
+              if (String(state.customChatShortcuts[m] || '').toUpperCase() === pickedKey) {
+                delete state.customChatShortcuts[m];
+              }
+            });
+            state.customChatShortcuts[targetMsg] = pickedKey;
+            SoundFX.click();
+            saveCustomChatKeysToStorage();
+            showToast(`"${targetMsg}" এখন [${pickedKey}] কী-তে সেট হয়েছে!`, 'success');
+          } else {
+            renderCustomChatsUI();
+          }
           return;
         }
 
@@ -12520,14 +13140,26 @@
 
         if (anyModalOpen) return;
 
-        // Global Spacebar Hold (Push-to-Talk: Hold = Unmute, Release = Mute immediately)
+        // Global Spacebar Action: User choice between Push-to-Talk Voice ('ptt') or Auto-Next Pause/Resume ('pause')
         if (code === 'Space' || e.key === ' ') {
-          e.preventDefault();
-          if (document.activeElement?.tagName === 'BUTTON' && typeof document.activeElement.blur === 'function') {
-            document.activeElement.blur();
-          }
-          if (!e.repeat && !VoiceEngine.pttHolding) {
-            VoiceEngine.startPushToTalk();
+          if (state.gamePrefs.spacebarAction === 'pause') {
+            if (state.currentViewId === 'battle') {
+              e.preventDefault();
+              if (document.activeElement?.tagName === 'BUTTON' && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+              }
+              if (!e.repeat && state.roomData?.phase === 'revealed' && state.activeProfile && state.roomData.hostId === state.activeProfile.id) {
+                document.getElementById('pause-autonext-btn')?.click();
+              }
+            }
+          } else {
+            e.preventDefault();
+            if (document.activeElement?.tagName === 'BUTTON' && typeof document.activeElement.blur === 'function') {
+              document.activeElement.blur();
+            }
+            if (!e.repeat && !VoiceEngine.pttHolding) {
+              VoiceEngine.startPushToTalk();
+            }
           }
           return;
         }
@@ -12585,26 +13217,29 @@
           return;
         }
 
-        // ArrowRight or D -> Next Question (Host during revealed countdown)
-        if (code === 'ArrowRight' || code === 'KeyD' || e.key?.toLowerCase() === 'd') {
-          if (state.roomData?.phase === 'revealed') {
+        // ArrowLeft -> Go to Previous Question (Host when enabled)
+        if (code === 'ArrowLeft') {
+          if (state.gamePrefs.hostPrevArrowEnabled && state.roomData?.status === 'playing' && state.activeProfile && state.roomData.hostId === state.activeProfile.id) {
             e.preventDefault();
-            const hostBtn = document.getElementById('skip-autonext-btn');
-            const edgeBtn = document.getElementById('edge-next-btn');
-            if (edgeBtn && !edgeBtn.classList.contains('hidden')) edgeBtn.click();
-            else if (hostBtn && !hostBtn.classList.contains('hidden')) hostBtn.click();
+            goToPreviousQuestion();
           }
           return;
         }
 
-        // P -> Pause / Resume Auto-Next Countdown (Dedicated Stop/Pause shortcut!)
-        if (code === 'KeyP' || e.key?.toLowerCase() === 'p') {
-          if (state.roomData?.phase === 'revealed') {
+        // ArrowRight or D -> Next Question (Host during revealed countdown)
+        if (code === 'ArrowRight' || code === 'KeyD' || e.key?.toLowerCase() === 'd') {
+          if (state.roomData?.phase === 'revealed' && state.activeProfile && state.roomData.hostId === state.activeProfile.id) {
             e.preventDefault();
-            const pauseBtn = document.getElementById('pause-autonext-btn');
-            const edgePauseBtn = document.getElementById('edge-pause-btn');
-            if (edgePauseBtn && !edgePauseBtn.classList.contains('hidden')) edgePauseBtn.click();
-            else if (pauseBtn && !pauseBtn.classList.contains('hidden')) pauseBtn.click();
+            document.getElementById('skip-autonext-btn')?.click();
+          }
+          return;
+        }
+
+        // P -> Pause / Resume Auto-Next Countdown
+        if (code === 'KeyP' || e.key?.toLowerCase() === 'p') {
+          if (state.roomData?.phase === 'revealed' && state.activeProfile && state.roomData.hostId === state.activeProfile.id) {
+            e.preventDefault();
+            document.getElementById('pause-autonext-btn')?.click();
           }
           return;
         }
@@ -12645,28 +13280,25 @@
           return;
         }
 
-        // F -> Open / Focus Quick Chat & Emoji Popover
+        // F or / -> Open & Focus Quick Chat Input cleanly (without permanently uncollapsing dock)
+        if ((code === 'Slash' && !e.shiftKey) || (e.key === '/' && !e.shiftKey)) {
+          e.preventDefault();
+          openFloatingQuickChatPopover(true);
+          return;
+        }
         if (code === 'KeyF' || e.key?.toLowerCase() === 'f') {
           e.preventDefault();
-          if (state.battleDockCollapsed) {
-            document.getElementById('edge-restore-btn')?.click();
-          }
           const pop = document.getElementById('reaction-popover');
-          const wasHidden = pop.classList.contains('hidden');
-          pop.classList.toggle('hidden');
-          if (wasHidden) {
-            setTimeout(() => document.getElementById('battle-live-chat-input')?.focus(), 20);
+          if (pop && !pop.classList.contains('hidden')) {
+            restoreReactionPopoverHome();
+          } else {
+            openFloatingQuickChatPopover(true);
           }
           return;
         }
 
-        // Q W E R T and Y U I O [ -> Quick Emojis in exact display order
-        const upperKey = (code.startsWith('Key') && code.length === 4)
-          ? code.slice(3)
-          : code === 'BracketLeft' ? '['
-          : code === 'Comma' ? ','
-          : code === 'Period' ? '.'
-          : (e.key || '').toUpperCase();
+        // Q W E R T Y U I O [ -> Quick Emojis
+        const upperKey = eventToShortcutKey(e);
         const emojiIdx = EMOJI_SHORTCUT_KEYS.indexOf(upperKey);
         if (emojiIdx !== -1) {
           const emojiBtns = document.querySelectorAll('#battle-emoji-bar .react-send-btn');
@@ -12678,15 +13310,14 @@
           return;
         }
 
-        // Z X C V B N M -> Quick Pre-written Chats in exact display order
-        const chatIdx = CHAT_SHORTCUT_KEYS.indexOf(upperKey);
-        if (chatIdx !== -1) {
-          const inlineBtns = document.querySelectorAll('#battle-inline-chats-bar .react-send-btn');
-          const popBtns = document.querySelectorAll('#battle-preset-chats-list .react-send-btn');
-          const chatVal = inlineBtns[chatIdx]?.dataset?.react || popBtns[chatIdx]?.dataset?.react || getFrequentCommentPills(10)[chatIdx];
-          if (chatVal) {
+        // Customizable Pre-written Quick Chat Shortcuts
+        const orderedChats = Array.from(new Set([...state.recentUsedChats, ...state.customChats])).filter(Boolean);
+        const chatKeyMap = getResolvedChatShortcutMap(orderedChats);
+        for (const [msg, mappedKey] of chatKeyMap.entries()) {
+          if (mappedKey === upperKey) {
             e.preventDefault();
-            sendReaction(chatVal, true);
+            sendReaction(msg, true);
+            break;
           }
         }
       });
@@ -12941,6 +13572,13 @@
         state.customChats = [...DEFAULT_CUSTOM_CHATS];
         saveCustomChatsToStorage();
         showToast('ডিফল্ট মেসেজ তালিকা ফিরিয়ে আনা হয়েছে।', 'info');
+      });
+      document.getElementById('reset-chat-keys-btn')?.addEventListener('click', () => {
+        state.customChatShortcuts = {};
+        state.pendingRebindChatIdx = null;
+        SoundFX.click();
+        saveCustomChatKeysToStorage();
+        showToast('সব কুইক চ্যাট শর্টকাট ডিফল্টে (Z X C V B , .) রিসেট হয়েছে!', 'info');
       });
 
       // Optional Graph/Image Toggle & Client-side Compressed Upload
@@ -13319,6 +13957,12 @@
       document.getElementById('skip-autonext-btn').addEventListener('click', triggerSkipAutoNext);
       document.getElementById('edge-next-btn').addEventListener('click', triggerSkipAutoNext);
 
+      document.querySelectorAll('.prev-question-action-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          goToPreviousQuestion();
+        });
+      });
+
       document.querySelectorAll('.unified-swap-btn').forEach((btn) => {
         btn.addEventListener('click', performUnifiedLayoutSwap);
       });
@@ -13344,7 +13988,12 @@
       document.getElementById('reaction-picker-btn').addEventListener('click', (e) => {
         e.stopPropagation();
         SoundFX.click();
-        document.getElementById('reaction-popover').classList.toggle('hidden');
+        const pop = document.getElementById('reaction-popover');
+        if (pop && !pop.classList.contains('hidden')) {
+          restoreReactionPopoverHome();
+        } else {
+          openFloatingQuickChatPopover(false);
+        }
       });
 
       document.getElementById('battle-live-chat-send').addEventListener('click', () => {
@@ -13525,7 +14174,7 @@
         // Close reaction popover when clicking outside
         const pop = document.getElementById('reaction-popover');
         if (pop && !pop.classList.contains('hidden') && !e.target.closest('#reaction-popover') && !e.target.closest('#reaction-picker-btn')) {
-          pop.classList.add('hidden');
+          restoreReactionPopoverHome();
         }
 
         const openLayoutBtn = e.target.closest('.open-layout-studio-btn');
@@ -13579,7 +14228,7 @@
           const val = layoutSegBtn.dataset.layoutVal;
           if (opt && val && opt in state.gamePrefs) {
             state.gamePrefs[opt] = val;
-            if (opt !== 'uiNumberStyle') {
+            if (!['uiNumberStyle', 'optionFontSize', 'explanationFontSize', 'spacebarAction'].includes(opt)) {
               state.gamePrefs.pcLayoutPreset = 'custom';
             }
             SoundFX.click();
@@ -13619,10 +14268,33 @@
           return;
         }
 
+        const rebindChatBtn = e.target.closest('.rebind-chat-key-btn');
+        if (rebindChatBtn) {
+          const idx = Number(rebindChatBtn.dataset.rebindChatIdx);
+          if (Number.isFinite(idx) && state.customChats[idx]) {
+            state.pendingRebindChatIdx = state.pendingRebindChatIdx === idx ? null : idx;
+            SoundFX.click();
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+              document.activeElement.blur();
+            }
+            renderCustomChatsUI();
+            if (state.pendingRebindChatIdx !== null) {
+              showToast(`"${state.customChats[idx]}"-এর জন্য কীবোর্ডে পছন্দের কী চাপো!`, 'info');
+            }
+          }
+          return;
+        }
+
         const delChatBtn = e.target.closest('.del-custom-chat-btn');
         if (delChatBtn) {
           const idx = Number(delChatBtn.dataset.delChat);
+          const removed = state.customChats[idx];
           state.customChats.splice(idx, 1);
+          if (removed && state.customChatShortcuts?.[removed]) {
+            delete state.customChatShortcuts[removed];
+            try { localStorage.setItem('qc3x_custom_chat_keys', JSON.stringify(state.customChatShortcuts)); } catch (err) {}
+          }
+          state.pendingRebindChatIdx = null;
           SoundFX.click();
           saveCustomChatsToStorage();
           return;
