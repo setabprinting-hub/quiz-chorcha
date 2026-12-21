@@ -350,6 +350,96 @@
       opacity: 1;
     }
 
+    /* Unique Profile Avatar Frame Styles (Zero jitter, GPU-friendly) */
+    .avatar-frame-minimal {
+      border-style: solid;
+    }
+    .avatar-frame-ring {
+      box-shadow: 0 0 0 2px currentColor, 0 0 0 4px rgba(15, 23, 42, 0.72);
+    }
+    .avatar-frame-double {
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22), 0 0 0 2px currentColor;
+    }
+    .avatar-frame-glow {
+      box-shadow: 0 0 18px -2px currentColor, inset 0 0 8px rgba(255, 255, 255, 0.14);
+    }
+    .avatar-frame-gradient {
+      background-image: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(16, 185, 129, 0.22)) !important;
+      box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.75), 0 8px 18px -6px rgba(124, 58, 237, 0.45);
+    }
+
+    /* Material 3 Motion Intensity & Micro-Tactile Press Feedback */
+    html.m3-calm-motion .view-enter,
+    html.m3-calm-motion .question-enter,
+    html.m3-calm-motion .option-stagger,
+    html.m3-calm-motion .modal-pop-in {
+      animation-duration: 0.12s !important;
+    }
+    html.m3-expressive-motion .btn-fx:active:not(:disabled) {
+      transform: scale(0.965);
+    }
+
+    /* Interactive Corner-Drag Resize Grips for Freeform Battle Layout */
+    .resize-corner-grip {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(21, 24, 35, 0.92);
+      border: 1px solid rgba(167, 139, 250, 0.55);
+      color: #C4B5FD;
+      z-index: 28;
+      opacity: 0;
+      pointer-events: none;
+      touch-action: none;
+      user-select: none;
+      transition: opacity 0.16s ease, transform 0.16s var(--m3-spring), background-color 0.16s ease;
+    }
+    html.free-resize-active .resize-corner-grip,
+    #battle-stage:hover > .resize-corner-grip,
+    #battle-bottom-dock:hover > .resize-corner-grip,
+    #battle-edge-rail:hover > .resize-corner-grip,
+    #edge-circular-timer:hover > .resize-corner-grip {
+      opacity: 0.92;
+      pointer-events: auto;
+    }
+    .resize-corner-grip:hover {
+      opacity: 1 !important;
+      background: #7C3AED;
+      color: #FFFFFF;
+      transform: scale(1.08);
+    }
+    .resize-corner-grip[data-resize-target="stage"] {
+      bottom: 6px;
+      right: 6px;
+      cursor: nwse-resize;
+    }
+    .resize-corner-grip[data-resize-target="dock"] {
+      bottom: 6px;
+      left: 6px;
+      cursor: nesw-resize;
+    }
+    .resize-corner-grip[data-resize-target="rail"] {
+      top: -8px;
+      left: -8px;
+      cursor: nwse-resize;
+    }
+    .resize-corner-grip[data-resize-target="dial"] {
+      bottom: -4px;
+      right: -4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      cursor: nwse-resize;
+    }
+    .panel-resizing-active {
+      outline: 2px dashed rgba(16, 185, 129, 0.7) !important;
+      outline-offset: 2px;
+    }
+
     @media (max-width: 1023px) {
       #sidebar {
         transition: transform 0.22s var(--m3-emph-decel);
@@ -1227,6 +1317,9 @@
 
   <!-- Truly Fixed Viewport Action, Side Cockpit & Live Vertical Rail (Zero movement on scroll; swappable Right <-> Left) -->
   <div id="battle-edge-rail" class="hidden fixed bottom-4 right-2.5 z-30 flex flex-col items-end gap-2">
+    <button type="button" data-resize-target="rail" class="resize-corner-grip hidden lg:flex" title="কর্নার টেনে সাইড প্যানেল ছোট-বড় করো" aria-label="সাইড প্যানেল রিসাইজ">
+      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+    </button>
     <!-- Top Side HUD Box: Larger Circular Green Timer Dial + Compact Migrated Header Controls -->
     <div id="edge-hud-box" class="hidden w-full rounded-2xl bg-[#151823] border border-[#252A3B] p-3 shadow-xl space-y-2.5">
       <div id="edge-hud-top-row" class="flex items-center justify-between gap-3">
@@ -1241,6 +1334,9 @@
             <span id="edge-circular-label" class="text-[9px] font-bold text-slate-400 tracking-wide mt-0.5">বাকি</span>
           </div>
           <span class="dial-drag-hint absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#151823] border border-emerald-500/45 text-[8px] font-bold text-emerald-300 whitespace-nowrap pointer-events-none shadow">⋮⋮ সরাও</span>
+          <button type="button" data-resize-target="dial" class="resize-corner-grip" title="টেনে ডায়াল ছোট-বড় করো" aria-label="ডায়াল রিসাইজ">
+            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
         </div>
 
         <!-- Compact Status & Progress inside Side HUD -->
@@ -1284,7 +1380,10 @@
         <button id="side-sound-btn" type="button" data-kbd="S" class="btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
         </button>
-        <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-4)" class="game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট আইকন চালু/বন্ধ">
+        <button id="side-live-time-btn" type="button" data-kbd="T" class="open-live-time-btn hidden btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:text-white items-center justify-center" title="পরীক্ষার মাঝে সময় বাড়াও/কমাও (হোস্ট)">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+        <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-5)" class="game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট আইকন চালু/বন্ধ">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8.5 13h7"/></svg>
         </button>
       </div>
@@ -1320,6 +1419,10 @@
       <div id="edge-controls-row" class="flex items-center gap-1.5 flex-wrap justify-end">
         <button id="edge-layout-btn" type="button" data-kbd="লেআউট" data-kbd-pos="left" class="open-layout-studio-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="লেআউট স্টুডিও ও কাস্টমাইজেশন">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        </button>
+
+        <button id="edge-live-time-btn" type="button" data-kbd="T" data-kbd-pos="left" class="open-live-time-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-emerald-500/40 text-emerald-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="পরীক্ষার মাঝে সময় কাস্টমাইজ (হোস্ট)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         </button>
 
         <button id="edge-self-mic-btn" type="button" data-kbd="M" data-kbd-pos="left" class="toggle-self-mic-icon-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="পার্মানেন্ট মাইক্রোফোন চালু / বন্ধ [M]">
@@ -1615,6 +1718,7 @@
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-semibold text-violet-300 bg-violet-500/15 px-2 py-0.5 rounded-full">বর্তমান প্রোফাইল</span>
+                <span id="banner-profile-track" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300"></span>
                 <span id="banner-profile-tag" class="text-xs text-slate-400"></span>
                 <span id="banner-online-others-pill" class="hidden inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 shadow-sm shadow-sky-500/15">
                   <span class="w-2 h-2 rounded-full bg-sky-400"></span>
@@ -1622,9 +1726,14 @@
                 </span>
                 <button id="voice-link-chip" type="button" class="hidden inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-emerald-300 cursor-pointer btn-fx" title="ট্যাপ করলে ক্লাউড রিলে / অটো মোড বদলাবে"></button>
               </div>
-              <div class="text-base sm:text-lg font-bold text-white mt-0.5">
+              <div class="text-base sm:text-lg font-bold text-white mt-0.5 flex items-center gap-2 flex-wrap">
                 <span id="banner-profile-name">কোনো প্রোফাইল বেছে নেওয়া হয়নি</span>
+                <button id="banner-copy-friend-btn" type="button" class="copy-my-friend-link-btn hidden btn-fx inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-[10.5px] font-bold text-sky-300" title="বন্ধুদের যোগ করার লিংক কপি করো">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                  <span>বন্ধু লিংক কপি</span>
+                </button>
               </div>
+              <div id="banner-profile-bio" class="hidden text-[11px] text-slate-400 mt-0.5 truncate max-w-md"></div>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -1732,15 +1841,23 @@
               </button>
             </div>
 
-            <!-- TAB 1: MANUAL FORM BUILDER (LATEX + OPTIONAL GRAPH IMAGES + PER-OPTION EXPLANATIONS) -->
+            <!-- TAB 1: MANUAL FORM BUILDER (LATEX + 2-5 OPTIONS + EXAM STANDARD + IMAGES) -->
             <div id="builder-panel-manual" class="space-y-3 mb-4 p-4 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <span id="manual-editor-mode-label" class="text-xs font-bold text-violet-300">নতুন প্রশ্ন যোগ করো</span>
-                <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#151823] border border-[#252A3B]">
-                    <button type="button" data-qtype="mcq" class="manual-qtype-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white">🔘 MCQ (৪ অপশন)</button>
+                    <button type="button" data-qtype="mcq" class="manual-qtype-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white">🔘 MCQ (২–৫ অপশন)</button>
                     <button type="button" data-qtype="written" class="manual-qtype-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">✍️ রিটেন (লিখিত)</button>
                   </div>
+                  <select id="manual-q-standard" class="px-2 py-1 rounded-lg bg-[#151823] border border-[#252A3B] text-[11px] font-semibold text-amber-200 outline-none" title="প্রশ্নের স্ট্যান্ডার্ড">
+                    <option value="">সাধারণ প্রশ্ন</option>
+                    <option value="মেডিকেল স্ট্যান্ডার্ড">মেডিকেল স্ট্যান্ডার্ড</option>
+                    <option value="ইঞ্জিনিয়ারিং স্ট্যান্ডার্ড">ইঞ্জিনিয়ারিং স্ট্যান্ডার্ড</option>
+                    <option value="ভার্সিটি স্ট্যান্ডার্ড">ভার্সিটি স্ট্যান্ডার্ড</option>
+                    <option value="HSC / বোর্ড">HSC / বোর্ড</option>
+                    <option value="BCS / চাকরি">BCS / চাকরি</option>
+                  </select>
                   <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold">∑ LaTeX: $...$</span>
                   <button id="cancel-edit-q-btn" type="button" class="hidden text-xs text-rose-400 hover:text-rose-300 font-semibold">✕ এডিট বাতিল</button>
                 </div>
@@ -1776,11 +1893,17 @@
                 ></textarea>
               </div>
 
-              <!-- 4 Exact Option Inputs + Individual Option Explanation + Correct Answer Selector -->
+              <!-- 2–5 Exact Option Inputs + Individual Option Explanation + Correct Answer Selector -->
               <div id="manual-mcq-options-block" class="space-y-2.5">
-                <div class="flex items-center justify-between flex-wrap gap-1">
-                  <label class="text-xs font-semibold text-slate-300">অপশনসমূহ (LaTeX সমীকরণ ও ব্যাখ্যাসহ) *</label>
-                  <span class="text-[11px] text-emerald-400">সবুজ বাটনে ক্লিক করে সঠিক উত্তর চিহ্নিত করো</span>
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <label class="text-xs font-semibold text-slate-300">অপশনসমূহ (সর্বোচ্চ ৫টি • LaTeX ও ব্যাখ্যাসহ) *</label>
+                  <div class="flex items-center gap-2">
+                    <div class="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[#151823] border border-[#252A3B]">
+                      <button type="button" data-opt-count="4" class="mcq-opt-count-btn btn-fx px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-violet-600 text-white">৪ অপশন (ক-ঘ)</button>
+                      <button type="button" data-opt-count="5" class="mcq-opt-count-btn btn-fx px-2 py-0.5 rounded-md text-[10.5px] font-bold text-slate-400 hover:text-white">৫ অপশন (ক-ঙ)</button>
+                    </div>
+                    <span class="text-[11px] text-emerald-400 hidden sm:inline">সবুজ বাটনে সঠিক উত্তর চিহ্নিত করো</span>
+                  </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1818,6 +1941,15 @@
                       <input id="manual-opt-3" type="text" placeholder="অপশন ঘ (ঐচ্ছিক)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
                     </div>
                     <input id="manual-opt-exp-3" type="text" placeholder="ঘ-এর ব্যাখ্যা (ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
+                  </div>
+
+                  <!-- Option 4 (5th Option: ঙ — shown when 5-option mode is toggled or filled) -->
+                  <div id="manual-opt-card-4" class="hidden sm:col-span-2 p-2.5 rounded-xl bg-[#151823] border border-violet-500/35 space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-correct-idx="4" class="correct-pick-btn btn-fx w-8 h-9 rounded-lg border-2 border-[#252A3B] bg-[#0D0F17] text-slate-400 font-bold text-xs shrink-0" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">ঙ</button>
+                      <input id="manual-opt-4" type="text" placeholder="অপশন ঙ (৫ম অপশন — ঐচ্ছিক)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm" />
+                    </div>
+                    <input id="manual-opt-exp-4" type="text" placeholder="ঙ-এর ব্যাখ্যা (ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
                   </div>
                 </div>
               </div>
@@ -1858,6 +1990,10 @@
                       <input id="manual-opt-img-3" type="text" placeholder="অপশন ঘ গ্রাফ/ছবি URL" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[11px] text-white outline-none" />
                       <label class="btn-fx cursor-pointer px-2 py-1 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] text-slate-300 shrink-0 inline-flex items-center justify-center" title="অপশন ঘ-এর ছবি"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" accept="image/*" data-img-target="manual-opt-img-3" class="img-upload-input hidden" /></label>
                     </div>
+                    <div id="manual-opt-img-wrap-4" class="hidden flex items-center gap-1.5 sm:col-span-2">
+                      <input id="manual-opt-img-4" type="text" placeholder="অপশন ঙ গ্রাফ/ছবি URL" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[11px] text-white outline-none" />
+                      <label class="btn-fx cursor-pointer px-2 py-1 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] text-slate-300 shrink-0 inline-flex items-center justify-center" title="অপশন ঙ-এর ছবি"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" accept="image/*" data-img-target="manual-opt-img-4" class="img-upload-input hidden" /></label>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1890,7 +2026,7 @@
               <textarea
                 id="bulk-paste-input"
                 rows="10"
-                placeholder="উদাহরণ ফরম্যাট:&#10;১. বেগের সমীকরণ $v = u + at$ হলে $t = 0$ সময়ে বেগ কত?&#10;ক) $u$&#10;- $t=0$ বসালে $v = u + 0 = u$ হয়।&#10;খ) $at$&#10;- এটি কেবল বেগের পরিবর্তন নির্দেশ করে।&#10;গ) $\frac{1}{2}at^2$&#10;- এটি অতিক্রান্ত দূরত্বের অংশ।&#10;ঘ) $0$&#10;- আদিবেগ শূন্য না হলে বেগ শূন্য হয় না।&#10;উত্তর: ক&#10;ব্যাখ্যা: গতির প্রথম সমীকরণ $v = u + at$ অনুযায়ী $t=0$ সময়ে বেগ আদিবেগ $u$-এর সমান।&#10;&#10;(ছবি যোগ করতে চাইলে লাইনের শেষে [img:URL] লিখতে পারো)"
+                placeholder="উদাহরণ ফরম্যাট (৪ বা ৫ অপশন ক..ঙ সাপোর্টেড):&#10;১. বেগের সমীকরণ $v = u + at$ হলে $t = 0$ সময়ে বেগ কত?&#10;ক) $u$&#10;- $t=0$ বসালে $v = u + 0 = u$ হয়।&#10;খ) $at$&#10;- এটি কেবল বেগের পরিবর্তন নির্দেশ করে।&#10;গ) $\frac{1}{2}at^2$&#10;- এটি অতিক্রান্ত দূরত্বের অংশ।&#10;ঘ) $0$&#10;- আদিবেগ শূন্য না হলে বেগ শূন্য হয় না।&#10;ঙ) উপরের কোনোটিই নয় (ঐচ্ছিক ৫ম অপশন)&#10;উত্তর: ক&#10;ব্যাখ্যা: গতির প্রথম সমীকরণ $v = u + at$ অনুযায়ী $t=0$ সময়ে বেগ আদিবেগ $u$-এর সমান।&#10;&#10;(ছবি যোগ করতে চাইলে লাইনের শেষে [img:URL] লিখতে পারো)"
                 class="w-full px-3.5 py-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs sm:text-sm font-mono leading-relaxed resize-y"
               ></textarea>
               <div class="flex flex-wrap gap-2">
@@ -1959,14 +2095,21 @@
               </button>
             </div>
 
-            <!-- Saved 3-Player Profiles Quick Preview Card -->
-            <div class="rounded-2xl glass-card border border-[#252A3B] p-5">
-              <div class="flex items-center justify-between mb-3">
+            <!-- Saved 3-Player Profiles & Friends Quick Card -->
+            <div class="rounded-2xl glass-card border border-[#252A3B] p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
                 <h4 class="text-sm font-bold text-amber-300 flex items-center gap-2">
                   <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  <span>সেভ করা প্লেয়ার প্রোফাইল</span>
+                  <span>প্রোফাইল ও বন্ধু তালিকা</span>
                 </h4>
-                <button id="quick-new-profile-btn" class="text-xs font-bold text-violet-400 hover:text-violet-300">+ নতুন প্রোফাইল</button>
+                <div class="flex items-center gap-2">
+                  <button type="button" class="copy-my-friend-link-btn hidden text-[11px] font-bold text-sky-400 hover:text-sky-300">🔗 লিংক কপি</button>
+                  <button id="quick-new-profile-btn" class="text-xs font-bold text-violet-400 hover:text-violet-300">+ নতুন প্রোফাইল</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="home-add-friend-input" type="text" placeholder="বন্ধুর কোড (QC-...) বা ইনভাইট লিংক বসাও" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white placeholder-slate-500" />
+                <button id="home-add-friend-btn" type="button" class="btn-fx px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold shrink-0">+ বন্ধু যোগ</button>
               </div>
               <div id="home-profiles-strip" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
             </div>
@@ -2050,16 +2193,35 @@
       <!-- ========================================================= -->
       <!-- VIEW 4: PLAYER PROFILES & LEADERBOARD                     -->
       <!-- ========================================================= -->
-      <section id="view-profiles" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
-        <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <section id="view-profiles" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h2 class="text-2xl font-bold text-white">প্লেয়ার প্রোফাইল ও ম্যাচ রেকর্ড</h2>
-            <p class="text-sm text-slate-400 mt-1">৩ জন বন্ধু নিজেদের আলাদা নামে প্রোফাইল সেভ করে রাখো; প্রতিটি ম্যাচের স্কোর ম্যাচের ভেতরেই হিসাব হবে।</p>
+            <h2 class="text-2xl font-bold text-white">প্লেয়ার প্রোফাইল, পিন লক ও বন্ধু তালিকা</h2>
+            <p class="text-sm text-slate-400 mt-1">প্রতিটি প্রোফাইল নিজস্ব ডিভাইস ও পিনে সুরক্ষিত থাকবে; বন্ধুদের যোগ করো ইনভাইট লিংক বা কোড শেয়ার করে।</p>
           </div>
-          <button id="profiles-page-add-btn" class="btn-fx btn-sheen px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">
-            + নতুন প্রোফাইল সেভ করো
-          </button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" class="copy-my-friend-link-btn hidden btn-fx px-3.5 py-2.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/45 text-sky-200 text-xs sm:text-sm font-bold">
+              🔗 আমার বন্ধু লিংক কপি
+            </button>
+            <button id="profiles-page-add-btn" class="btn-fx btn-sheen px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">
+              + নতুন প্রোফাইল সেভ করো
+            </button>
+          </div>
         </div>
+
+        <!-- Add Friend + Profile Filter Bar -->
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <input id="profiles-add-friend-input" type="text" placeholder="বন্ধুর শেয়ার করা লিংক অথবা কোড (QC-XXXXXX) বসাও..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-sky-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500" />
+            <button id="profiles-add-friend-btn" type="button" class="btn-fx px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0">+ বন্ধু যোগ করো</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0">
+            <button type="button" data-profile-filter="all" class="profile-filter-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white">সবাই</button>
+            <button type="button" data-profile-filter="mine" class="profile-filter-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">আমার</button>
+            <button type="button" data-profile-filter="friends" class="profile-filter-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">বন্ধুরা</button>
+          </div>
+        </div>
+
         <div id="profiles-leaderboard-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
@@ -2278,6 +2440,10 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
               </button>
 
+              <button id="battle-top-live-time-btn" type="button" data-kbd="T" data-kbd-pos="bottom" class="open-live-time-btn hidden btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-emerald-500/45 text-emerald-300 hover:text-white items-center justify-center" title="চলমান পরীক্ষার সময় বাড়াও/কমাও (হোস্ট)">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </button>
+
               <button type="button" class="toggle-fullscreen-btn btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="ফুল-স্ক্রিন মোড (উপরের সাইডবার ও ব্রাউজার বার সরাও)" aria-label="ফুল-স্ক্রিন মোড">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
               </button>
@@ -2318,8 +2484,11 @@
         <!-- Responsive Battle Workspace: Center Question Stage + PC Right Side Dock (Mobile keeps bottom sticky dock) -->
         <div id="battle-workspace" class="flex-1 flex flex-col lg:flex-row lg:items-start lg:gap-5 lg:max-w-[1680px] lg:mx-auto lg:w-full lg:px-5 lg:py-4">
 
-          <!-- Center Exact Question & Option Cards (Steady Width + Unobstructed Full Visibility) -->
-          <div id="battle-stage" class="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-2 pt-3.5 pb-6 sm:pt-4 lg:py-2 max-w-4xl mx-auto w-full transition-[padding] duration-200">
+          <!-- Center Exact Question & Option Cards (Steady Width + Interactive Corner Resize Grip + Unobstructed Visibility) -->
+          <div id="battle-stage" class="relative flex-1 min-w-0 px-3.5 sm:px-6 lg:px-2 pt-3.5 pb-6 sm:pt-4 lg:py-2 max-w-4xl mx-auto w-full transition-[padding] duration-200">
+            <button type="button" data-resize-target="stage" class="resize-corner-grip hidden lg:flex" title="কর্নার টেনে প্রশ্নের প্রস্থ ছোট-বড় করো" aria-label="প্রশ্নের প্রস্থ রিসাইজ">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
           <!-- Ultra-Minimal Pure MCQ Fullscreen Top Bar (Optional extra-compact pill) -->
           <div id="fullscreen-mcq-minibar" class="hidden items-center justify-between gap-2 mb-2.5 px-3 py-1.5 rounded-full bg-[#151823] border border-[#252A3B] shadow-md">
             <div class="flex items-center gap-2">
@@ -2339,11 +2508,12 @@
           </div>
 
           <div id="battle-stage-header-row" class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
-            <div class="flex items-center gap-2 min-w-0 flex-wrap">
+              <div class="flex items-center gap-2 min-w-0 flex-wrap">
               <button id="battle-stage-menu-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 text-violet-300 hover:text-white items-center justify-center shrink-0" title="সাইড মেনু খুলুন [J]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
               </button>
               <span id="battle-topic-badge" class="text-[11px] sm:text-xs font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/25 px-2.5 py-0.5 rounded-full truncate">কুইজ</span>
+              <span id="battle-stage-standard-badge" class="hidden text-[10.5px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 rounded-full"></span>
               <!-- Inline Waiting Status Badge (Zero vertical layout shift on click!) -->
               <span id="individual-waiting-banner" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 soft-pulse"></span>
@@ -2352,6 +2522,10 @@
             </div>
               <div id="battle-stage-meta-right" class="flex items-center gap-2 flex-wrap">
               <span id="battle-mode-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold border"></span>
+              <button id="battle-stage-live-time-btn" type="button" class="open-live-time-btn hidden btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-300" title="চলমান প্রশ্ন ও পরীক্ষার সময় কাস্টমাইজ (হোস্ট)">
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span>সময় ⏱</span>
+              </button>
               <button id="battle-prev-q-btn" type="button" data-kbd="←" class="prev-question-action-btn hidden btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-[11px] font-bold text-slate-300 hover:text-white" title="আগের প্রশ্নে ফিরে যান (একক / AI মোড) [←]">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                 <span>আগের প্রশ্ন</span>
@@ -2401,6 +2575,9 @@
 
         <!-- Side Dock on PC (lg:) / Sticky Bottom Strip on Mobile -->
         <div id="battle-bottom-dock" class="dock-glow-shell sticky bottom-0 z-20 bg-[#11141E] border-t border-[#252A3B] px-3 sm:px-6 pt-2.5 pb-3 w-full lg:sticky lg:top-16 lg:bottom-auto lg:w-72 xl:w-[340px] lg:shrink-0 lg:rounded-2xl lg:border lg:p-4 transition-colors duration-200">
+          <button type="button" data-resize-target="dock" class="resize-corner-grip hidden lg:flex" title="কর্নার টেনে চ্যাট প্যানেলের প্রস্থ ছোট-বড় করো" aria-label="ডক রিসাইজ">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
           <div id="battle-dock-inner" class="max-w-4xl mx-auto flex flex-col gap-2 lg:gap-2.5">
             <!-- Neat Inline Header Controls Inside Dock (Zero Overlapping Tabs) -->
             <div class="flex items-center justify-between gap-2 pb-1 border-b border-[#252A3B]/60">
@@ -2516,6 +2693,49 @@
         </div>
         </div>
       </section>
+
+      <!-- Host Floating Live In-Exam Time Customization Popover -->
+      <div id="live-time-popover" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[min(calc(100vw-1.5rem),22rem)] rounded-2xl bg-[#151823] border border-emerald-500/50 shadow-2xl p-4 space-y-3 modal-pop-in">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#252A3B]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">চলমান সময় কাস্টমাইজ (হোস্ট)</div>
+              <div class="text-[10px] text-slate-400">পরীক্ষার মাঝেই প্রশ্ন বা উত্তর দেখার সময় বদলাও</div>
+            </div>
+          </div>
+          <button id="close-live-time-popover" type="button" class="btn-fx w-7 h-7 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-white flex items-center justify-center shrink-0">✕</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-emerald-300">বর্তমান ধাপের সময়:</span>
+            <span id="live-time-bonus-status" class="text-slate-300 font-bold tabular-nums">+০s অতিরিক্ত</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1">
+            <button type="button" data-time-delta="-10" class="live-time-delta-btn btn-fx py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-200 text-[11px] font-bold">-১০s</button>
+            <button type="button" data-time-delta="15" class="live-time-delta-btn btn-fx py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/35 text-emerald-200 text-[11px] font-bold">+১৫s</button>
+            <button type="button" data-time-delta="30" class="live-time-delta-btn btn-fx py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/35 text-emerald-200 text-[11px] font-bold">+৩০s</button>
+            <button type="button" data-time-delta="60" class="live-time-delta-btn btn-fx py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/35 text-emerald-200 text-[11px] font-bold">+৬০s</button>
+            <button type="button" data-time-delta="reset" class="live-time-delta-btn btn-fx py-1.5 rounded-lg bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-300 text-[10.5px] font-bold">রিসেট</button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-[#252A3B] grid grid-cols-2 gap-2 text-[11px]">
+          <div>
+            <label class="block text-slate-400 mb-1">পরবর্তী প্রশ্নের সময় (সেকেন্ড)</label>
+            <input id="live-time-setting-perq" type="number" min="10" max="600" step="5" value="45" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white font-bold text-xs" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">অটো-নেক্সট সময় (সেকেন্ড)</label>
+            <input id="live-time-setting-autonext" type="number" min="1" max="120" step="1" value="9" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white font-bold text-xs" />
+          </div>
+        </div>
+
+        <button id="apply-live-time-settings-btn" type="button" class="btn-fx w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">✓ রুমের ডিফল্ট সময় আপডেট করো</button>
+      </div>
 
       <!-- ========================================================= -->
       <!-- VIEW 7: CHAMPIONSHIP RESULT & ANALYTICS DASHBOARD         -->
@@ -2763,6 +2983,54 @@
             </div>
           </div>
 
+          <!-- Study Track, Bio & Secret Ownership PIN -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">লক্ষ্য / পরীক্ষার ধরন</label>
+              <select id="new-profile-track" class="w-full px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-violet-500 outline-none text-white text-xs font-semibold">
+                <option value="সাধারণ">সাধারণ অনুশীলন</option>
+                <option value="মেডিকেল ভর্তি">মেডিকেল ভর্তি</option>
+                <option value="ইঞ্জিনিয়ারিং ভর্তি">ইঞ্জিনিয়ারিং ভর্তি</option>
+                <option value="ভার্সিটি ক/খ">ভার্সিটি ক / খ</option>
+                <option value="HSC">HSC / কলেজ</option>
+                <option value="BCS">BCS / চাকরি</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">গোপন পিন লক (অন্য ডিভাইসে আনলক 🔒)</label>
+              <div class="flex items-center gap-1.5">
+                <input id="new-profile-pin" type="password" inputmode="numeric" maxlength="10" placeholder="যেমন: 4321 (সুরক্ষার জন্য)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-amber-500 outline-none text-white text-xs" />
+                <button id="toggle-pin-visibility-btn" type="button" class="btn-fx px-2.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] text-[11px] text-slate-300 hover:text-white shrink-0" title="পিন দেখো/লুকাও">👁️</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">ছোট বায়ো / স্ট্যাটাস (ঐচ্ছিক)</label>
+              <input id="new-profile-bio" type="text" maxlength="48" placeholder="যেমন: প্রতিদিন ৫০টি ফিজিক্স MCQ টার্গেট" class="w-full px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-violet-500 outline-none text-white text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">আইকন ফ্রেম স্টাইল</label>
+              <div class="grid grid-cols-5 gap-1">
+                <button type="button" data-frame="minimal" class="avatar-frame-btn btn-fx py-1.5 px-1 rounded-lg bg-violet-600 text-white text-[10px] font-bold">সিম্পল</button>
+                <button type="button" data-frame="ring" class="avatar-frame-btn btn-fx py-1.5 px-1 rounded-lg bg-[#151823] border border-[#252A3B] text-slate-300 text-[10px] font-bold">রিং</button>
+                <button type="button" data-frame="double" class="avatar-frame-btn btn-fx py-1.5 px-1 rounded-lg bg-[#151823] border border-[#252A3B] text-slate-300 text-[10px] font-bold">ডাবল</button>
+                <button type="button" data-frame="glow" class="avatar-frame-btn btn-fx py-1.5 px-1 rounded-lg bg-[#151823] border border-[#252A3B] text-slate-300 text-[10px] font-bold">গ্লো</button>
+                <button type="button" data-frame="gradient" class="avatar-frame-btn btn-fx py-1.5 px-1 rounded-lg bg-[#151823] border border-[#252A3B] text-slate-300 text-[10px] font-bold">শাইন</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Share Friend Link (Shown while editing/owning a profile) -->
+          <div id="modal-profile-friend-wrap" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-400/35 text-xs">
+            <div class="min-w-0">
+              <span class="text-slate-300 font-semibold">তোমার বন্ধু কোড: </span>
+              <span id="modal-profile-friend-code" class="font-mono font-extrabold text-sky-300">QC-000000</span>
+            </div>
+            <button type="button" class="copy-my-friend-link-btn btn-fx px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold shrink-0">🔗 বন্ধু লিংক কপি</button>
+          </div>
+
           <!-- Personal Profile Theme Color Picker -->
           <div class="space-y-1.5 pt-2 border-t border-[#252A3B]/80">
             <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -2784,6 +3052,40 @@
           <button id="save-new-profile-btn" type="button" class="btn-fx btn-sheen w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">
             ✓ নতুন প্রোফাইল সেভ ও চালু করো
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1B: UNIQUE PROFILE PIN LOCK & FRIEND ACCESS         -->
+  <!-- ========================================================= -->
+  <div id="profile-pin-modal" class="fixed inset-0 z-[58] hidden bg-black/80 flex items-center justify-center p-4">
+    <div class="modal-pop-in w-full max-w-sm rounded-2xl bg-[#151823] border border-amber-500/45 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🔒</span>
+          <h3 class="text-sm sm:text-base font-bold text-white">প্রোফাইল সুরক্ষিত আছে</h3>
+        </div>
+        <button id="close-profile-pin-modal" type="button" class="btn-fx w-7 h-7 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="pin-modal-target-info" class="flex items-center gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
+        <p id="pin-modal-desc" class="text-xs text-slate-300 leading-relaxed">
+          এই প্রোফাইলটি অন্য ডিভাইসের মালিকানাধীন। অনুমতি ছাড়া খেলা যাবে না — বন্ধুর সাথে খেলতে তাকে বন্ধু তালিকায় যোগ করো, অথবা নিজের প্রোফাইল হলে গোপন পিন দিয়ে আনলক করো।
+        </p>
+
+        <button id="pin-modal-add-friend-btn" type="button" class="btn-fx w-full py-2.5 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/50 text-sky-200 text-xs font-bold">
+          🤝 শুধু বন্ধু হিসেবে যোগ করো (স্বয়ংক্রিয়ভাবে আনলক ছাড়াই)
+        </button>
+
+        <div id="pin-modal-unlock-box" class="space-y-2 pt-2 border-t border-[#252A3B]">
+          <label id="pin-modal-input-label" class="block text-[11px] font-semibold text-amber-300">তোমার নিজের প্রোফাইল হলে গোপন পিন দাও:</label>
+          <div class="flex items-center gap-2">
+            <input id="pin-modal-input" type="password" inputmode="numeric" maxlength="10" placeholder="গোপন পিন..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-amber-500 outline-none text-sm text-white" />
+            <button id="pin-modal-submit-btn" type="button" class="btn-fx px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shrink-0">আনলক</button>
+          </div>
+          <div id="pin-modal-error" class="hidden text-[11px] font-semibold text-rose-400"></div>
         </div>
       </div>
     </div>
@@ -2857,10 +3159,14 @@
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-amber-300">তোমার খেলার স্ক্রিনের ইমোজি তালিকা:</span>
-            <button id="reset-default-emojis-btn" type="button" class="text-[11px] text-slate-400 hover:text-violet-300">ডিফল্ট ফিরিয়ে আনো</button>
+          <div class="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
+            <span class="text-xs font-bold text-amber-300">তোমার খেলার স্ক্রিনের ইমোজি ও কীবোর্ড শর্টকাট:</span>
+            <div class="flex items-center gap-2">
+              <button id="reset-emoji-keys-btn" type="button" class="text-[11px] text-amber-300 hover:text-white underline">শর্টকাট রিসেট</button>
+              <button id="reset-default-emojis-btn" type="button" class="text-[11px] text-slate-400 hover:text-violet-300">ডিফল্ট ফিরিয়ে আনো</button>
+            </div>
           </div>
+          <p class="text-[11px] text-slate-400 mb-2">ব্যাটেলে প্রতিটি ইমোজির ডানের কী-বাটনে ক্লিক করে নিজের ইচ্ছামতো কীবোর্ড শর্টকাট সেট করতে পারো</p>
           <div id="custom-emoji-manager-list" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
@@ -3265,8 +3571,8 @@
 
           <div class="hidden lg:flex items-center justify-between gap-3 py-1.5 border-t border-[#252A3B]/70">
             <div>
-              <div class="text-xs font-bold text-white">অপশন ও বাটনে কীবোর্ড শর্টকাট (`1 2 3 4`) দেখাও</div>
-              <div class="text-[10px] text-slate-400">বন্ধ করলে ডেস্কটপ স্ক্রিনে 1 2 3 4 ও শর্টকাট ব্যাজ লুকানো থাকবে</div>
+              <div class="text-xs font-bold text-white">অপশন ও বাটনে কীবোর্ড শর্টকাট (`1 2 3 4 5`) দেখাও</div>
+              <div class="text-[10px] text-slate-400">বন্ধ করলে ডেস্কটপ স্ক্রিনে 1 2 3 4 5 ও শর্টকাট ব্যাজ লুকানো থাকবে</div>
             </div>
             <button type="button" data-pref-key="showShortcutHints" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
           </div>
@@ -3420,14 +3726,33 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
-            <div>
-              <div class="text-xs font-bold text-slate-200">উত্তর দেখানোর পর অপশন টেক্সট ছোট করো</div>
-              <div class="text-[10.5px] text-slate-400">শুরুতে অপশন বড় দেখাবে, ব্যাখ্যা এলে জায়গা বাঁচাতে কিছুটা ছোট হবে</div>
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
+              <div>
+                <div class="text-xs font-bold text-slate-200">উত্তর দেখানোর পর অপশন টেক্সট ছোট করো</div>
+                <div class="text-[10.5px] text-slate-400">শুরুতে অপশন বড় দেখাবে, ব্যাখ্যা এলে জায়গা বাঁচাতে কিছুটা ছোট হবে</div>
+              </div>
+              <button type="button" data-pref-key="optionShrinkOnReveal" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
             </div>
-            <button type="button" data-pref-key="optionShrinkOnReveal" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
+              <div>
+                <div class="text-xs font-bold text-slate-200">হ্যাপটিক ভাইব্রেশন ও টাচ ফিডব্যাক 📳</div>
+                <div class="text-[10.5px] text-slate-400">অপশন ক্লিক, সঠিক/ভুল উত্তর ও বাটন চাপে ম্যাটেরিয়াল ভাইব্রেশন অনুভূতি</div>
+              </div>
+              <button type="button" data-pref-key="hapticsEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#252A3B]/80">
+              <div>
+                <div class="text-xs font-bold text-slate-200">ম্যাটেরিয়াল ৩ অ্যানিমেশন অনুভূতি ✨</div>
+                <div class="text-[10.5px] text-slate-400">এক্সপ্রেসিভ স্প্রিং ট্রানজিশন অথবা শান্ত/দ্রুত মোশন</div>
+              </div>
+              <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#151823] border border-[#252A3B] shrink-0">
+                <button type="button" data-layout-opt="materialMotion" data-layout-val="expressive" class="layout-seg-btn btn-fx py-1 px-2.5 rounded-lg text-[11px] font-bold">✨ এক্সপ্রেসিভ</button>
+                <button type="button" data-layout-opt="materialMotion" data-layout-val="calm" class="layout-seg-btn btn-fx py-1 px-2.5 rounded-lg text-[11px] font-bold">🌊 শান্ত/ফাস্ট</button>
+              </div>
+            </div>
           </div>
-        </div>
 
         <!-- Toggle 6: Auto-save Match History -->
         <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
@@ -3497,8 +3822,8 @@
         <!-- Enable/Disable Shortcut Labels Visibility Toggle -->
         <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-violet-500/10 border border-violet-500/35">
           <div>
-            <div class="text-xs sm:text-sm font-bold text-white">অপশন ও বাটনে কীবোর্ড শর্টকাট লেখা (`1 2 3 4`) দেখাও</div>
-            <div class="text-[11px] text-slate-400">বন্ধ করলে অপশন ক/খ/গ/ঘ ও বাটনে 1 2 3 4, A, Q W E লেখা দেখাবে না</div>
+            <div class="text-xs sm:text-sm font-bold text-white">অপশন ও বাটনে কীবোর্ড শর্টকাট লেখা (`1 2 3 4 5`) দেখাও</div>
+            <div class="text-[11px] text-slate-400">বন্ধ করলে অপশন ক-ঙ ও বাটনে 1 2 3 4 5, A, কাস্টম কী লেখা দেখাবে না</div>
           </div>
           <button type="button" data-pref-key="showShortcutHints" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
         </div>
@@ -3507,8 +3832,8 @@
           <div class="text-[11px] font-bold text-emerald-400">ব্যাটেল, মাইক ও উত্তর নিয়ন্ত্রণ</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
-              <span class="text-slate-200">অপশন ক / খ / গ / ঘ</span>
-              <kbd class="kbd-cap">1 2 3 4</kbd>
+              <span class="text-slate-200">অপশন ক / খ / গ / ঘ / ঙ</span>
+              <kbd class="kbd-cap">1 2 3 4 5</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
               <span class="text-slate-200">পরবর্তী প্রশ্ন (হোস্ট)</span>
@@ -3537,12 +3862,8 @@
           <div class="text-[11px] font-bold text-fuchsia-300">ইমোজি ও চ্যাট শর্টকাট</div>
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
-              <span class="text-slate-200">প্রথম ৫টি ইমোজি (ক্রম অনুযায়ী)</span>
-              <kbd class="kbd-cap">Q W E R T</kbd>
-            </div>
-            <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
-              <span class="text-slate-200">পরবর্তী ইমোজি (৬–১০ নম্বর)</span>
-              <kbd class="kbd-cap">Y U I O [</kbd>
+              <span class="text-slate-200">কুইক ইমোজি (কাস্টম শর্টকাট)</span>
+              <kbd id="shortcuts-modal-emoji-keys" class="kbd-cap">Q W E R T Y U I O [</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
               <span class="text-slate-200">কুইক চ্যাট (কাস্টম শর্টকাট)</span>
@@ -3776,7 +4097,35 @@
               </div>
             </div>
 
-            <!-- 6. Spacebar & Previous-Question Timer Behavior -->
+            <!-- 7. Interactive Corner-Drag Resize & Panel Dimensions -->
+            <div class="space-y-2.5 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <span class="font-bold text-slate-200">ফ্রি কর্নার ড্র্যাগ ও প্যানেল রিসাইজ</span>
+                  <div class="text-[10px] text-slate-400">ব্যাটেলে প্রতিটি প্যানেলের কর্নার টেনে ইচ্ছামতো ছোট-বড় করো</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-pref-key="freeResizeHandles" class="game-pref-toggle-btn btn-fx px-2.5 py-1 rounded-lg text-[10.5px] font-bold">চালু</button>
+                  <button id="studio-reset-dims-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#151823] hover:bg-rose-500/20 border border-[#252A3B] text-[10.5px] font-bold text-rose-300">সাইজ রিসেট</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
+                <div class="space-y-1">
+                  <div class="flex justify-between"><span class="text-slate-400">প্রশ্নের প্রস্থ:</span><span id="studio-stage-w-readout" class="font-bold text-violet-300">৮৯৬px</span></div>
+                  <input id="studio-stage-w-slider" type="range" min="540" max="1280" step="16" value="896" class="w-full accent-violet-500 cursor-pointer" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><span class="text-slate-400">ডক প্যানেল প্রস্থ:</span><span id="studio-dock-w-readout" class="font-bold text-fuchsia-300">৩৪০px</span></div>
+                  <input id="studio-dock-w-slider" type="range" min="250" max="520" step="10" value="340" class="w-full accent-fuchsia-500 cursor-pointer" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><span class="text-slate-400">সাইড রেল প্রস্থ:</span><span id="studio-rail-w-readout" class="font-bold text-emerald-300">২৬০px</span></div>
+                  <input id="studio-rail-w-slider" type="range" min="210" max="440" step="10" value="260" class="w-full accent-emerald-500 cursor-pointer" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 8. Spacebar & Previous-Question Timer Behavior -->
             <div class="space-y-2.5 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <span class="font-bold text-slate-200">স্পেসবার (Spacebar) কাস্টমাইজ</span>
@@ -3970,22 +4319,44 @@
     // 1. UTILITIES, SCORING FORMATTERS & BENGALI HELPERS
     // =========================================================================
     const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-    const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+    const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
     const PUTTY_AVATAR_PRESETS = {
-      'putty:pebble':      { shape: 'smile',  style: 'stroke', tint: '#C084FC', sym: '☺' },
-      'putty:cat':         { shape: 'cool',   style: 'stroke', tint: '#FB923C', sym: '😎' },
-      'putty:bear':        { shape: 'genius', style: 'stroke', tint: '#34D399', sym: '🤓' },
-      'putty:cloud':       { shape: 'wink',   style: 'stroke', tint: '#38BDF8', sym: '😉' },
-      'putty:bloom':       { shape: 'love',   style: 'stroke', tint: '#F472B6', sym: '😍' },
-      'putty:moon':        { shape: 'chill',  style: 'stroke', tint: '#FACC15', sym: '😌' },
-      'putty:star':        { shape: 'hyped',  style: 'stroke', tint: '#2DD4BF', sym: '🤩' },
-      'putty:ghost':       { shape: 'shock',  style: 'stroke', tint: '#A5B4FC', sym: '😮' },
-      'putty:pebble_rose': { shape: 'smirk',  style: 'stroke', tint: '#FB7185', sym: '😏' },
-      'putty:cat_mint':    { shape: 'laugh',  style: 'stroke', tint: '#34D399', sym: '😄' },
-      'putty:cloud_lilac': { shape: 'think',  style: 'stroke', tint: '#C084FC', sym: '🤔' },
-      'putty:star_peach':  { shape: 'proud',  style: 'stroke', tint: '#FDBA74', sym: '🥳' }
+      'putty:pebble':      { shape: 'smile',   style: 'stroke', tint: '#C084FC', sym: '☺' },
+      'putty:cat':         { shape: 'cool',    style: 'stroke', tint: '#FB923C', sym: '😎' },
+      'putty:bear':        { shape: 'genius',  style: 'stroke', tint: '#34D399', sym: '🤓' },
+      'putty:cloud':       { shape: 'wink',    style: 'stroke', tint: '#38BDF8', sym: '😉' },
+      'putty:bloom':       { shape: 'love',    style: 'stroke', tint: '#F472B6', sym: '😍' },
+      'putty:moon':        { shape: 'chill',   style: 'stroke', tint: '#FACC15', sym: '😌' },
+      'putty:star':        { shape: 'hyped',   style: 'stroke', tint: '#2DD4BF', sym: '🤩' },
+      'putty:ghost':       { shape: 'shock',   style: 'stroke', tint: '#A5B4FC', sym: '😮' },
+      'putty:pebble_rose': { shape: 'smirk',   style: 'stroke', tint: '#FB7185', sym: '😏' },
+      'putty:cat_mint':    { shape: 'laugh',   style: 'stroke', tint: '#34D399', sym: '😄' },
+      'putty:cloud_lilac': { shape: 'think',   style: 'stroke', tint: '#C084FC', sym: '🤔' },
+      'putty:star_peach':  { shape: 'proud',   style: 'stroke', tint: '#FDBA74', sym: '🥳' },
+      'putty:crown':       { shape: 'crown',   style: 'tinted', tint: '#FBBF24', sym: '👑' },
+      'putty:scholar':     { shape: 'scholar', style: 'tinted', tint: '#60A5FA', sym: '🎓' },
+      'putty:rocket':      { shape: 'rocket',  style: 'tinted', tint: '#34D399', sym: '🚀' },
+      'putty:atom':        { shape: 'atom',    style: 'stroke', tint: '#38BDF8', sym: '⚛' },
+      'putty:bolt':        { shape: 'bolt',    style: 'tinted', tint: '#FACC15', sym: '⚡' },
+      'putty:flame':       { shape: 'flame',   style: 'tinted', tint: '#FB7185', sym: '🔥' },
+      'putty:prism':       { shape: 'prism',   style: 'ring',   tint: '#A78BFA', sym: '💎' },
+      'putty:compass':     { shape: 'compass', style: 'stroke', tint: '#2DD4BF', sym: '🧭' },
+      'putty:sparkle':     { shape: 'sparkle', style: 'tinted', tint: '#E879F9', sym: '✨' },
+      'putty:shield':      { shape: 'shield',  style: 'ring',   tint: '#10B981', sym: '🛡' },
+      'putty:leaf':        { shape: 'leaf',    style: 'tinted', tint: '#4ADE80', sym: '🌿' },
+      'putty:luna':        { shape: 'moon',    style: 'ring',   tint: '#818CF8', sym: '🌙' }
     };
     const AVATARS = Object.keys(PUTTY_AVATAR_PRESETS);
+    const AVATAR_FRAME_CLASSES = {
+      minimal: 'avatar-frame-minimal',
+      ring: 'avatar-frame-ring',
+      double: 'avatar-frame-double',
+      glow: 'avatar-frame-glow',
+      gradient: 'avatar-frame-gradient'
+    };
+    function getAvatarFrameClass(frame = 'minimal') {
+      return AVATAR_FRAME_CLASSES[frame] || 'avatar-frame-minimal';
+    }
 
     const PROFILE_THEME_COLORS = [
       { id: 'violet', label: 'ভায়োলেট', hex: '#8B5CF6' },
@@ -4102,6 +4473,18 @@
         case 'sparkle':
           paths = `<path d="m12 3 1.9 5.9L20 10.8l-6.1 1.9L12 18.6l-1.9-5.9L4 10.8l6.1-1.9Z"/><circle cx="18.2" cy="5.5" r="1.1" fill="${col}" stroke="none"/>`;
           break;
+        case 'scholar':
+          paths = `<path d="M2 10 12 5l10 5-10 5-10-5Z"/><path d="M6 12v4.2c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8V12"/><path d="M20 10.5v5" stroke-width="1.7"/>`;
+          break;
+        case 'rocket':
+          paths = `<path d="M12 3c3.5 2.5 5 6.8 5 11.2L14 16H10l-3-1.8C7 9.8 8.5 5.5 12 3Z"/><circle cx="12" cy="10" r="1.5" fill="${col}" stroke="none"/><path d="M9.5 16 8 20.5l4-1.8 4 1.8L14.5 16" fill="none"/>`;
+          break;
+        case 'shield':
+          paths = `<path d="M12 3 4.5 6.2v5.3c0 4.6 3.2 8.5 7.5 9.8 4.3-1.3 7.5-5.2 7.5-9.8V6.2L12 3Z"/><path d="m9.2 12.2 1.9 1.9 3.8-4" fill="none"/>`;
+          break;
+        case 'leaf':
+          paths = `<path d="M19.5 4.5C12.5 4.5 6.5 8 5.5 15c0 0 2.5 4 7 4 5.5 0 7.5-4.5 7-14.5Z"/><path d="M5 19.5c3.5-3.5 7-6.5 11-9.5" fill="none"/>`;
+          break;
         default: // smile
           paths = `<circle cx="12" cy="12" r="8.2"/><circle cx="9.3" cy="10.4" r="0.95" fill="${col}" stroke="none"/><circle cx="14.7" cy="10.4" r="0.95" fill="${col}" stroke="none"/><path d="M9 14c.8 1.5 2 2.2 3 2.2s2.2-.7 3-2.2" fill="none"/>`;
       }
@@ -4215,7 +4598,13 @@
       pcLayoutPreset: 'cockpit-bento-left',
       showMobileInlineChat: false,
       showMobileNotices: false,
-      autoNextPosition: 'bottom-left'
+      autoNextPosition: 'bottom-left',
+      hapticsEnabled: true,
+      materialMotion: 'expressive',
+      freeResizeHandles: true,
+      stageMaxWidthPx: 0,
+      dockWidthPx: 0,
+      railWidthPx: 0
     };
 
     const PC_LAYOUT_PRESETS = [
@@ -4700,8 +5089,23 @@
     }
 
     // =========================================================================
-    // 2. WEB AUDIO STUDIO-MINIMAL SOUND EFFECTS
+    // 2. WEB AUDIO + MATERIAL 3 TACTILE HAPTIC ENGINE
     // =========================================================================
+    const Haptics = {
+      pulse(pattern = 12) {
+        try {
+          if (typeof state !== 'undefined' && state.gamePrefs && state.gamePrefs.hapticsEnabled === false) return;
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (e) {}
+      },
+      tap() { this.pulse(9); },
+      confirm() { this.pulse([12, 20, 15]); },
+      success() { this.pulse([14, 24, 20, 28, 28]); },
+      error() { this.pulse([34, 24, 34]); }
+    };
+
     const SoundFX = {
       ctx: null,
       muted: false,
@@ -4743,15 +5147,18 @@
         } catch (e) {}
       },
       click() {
+        Haptics.tap();
         // Minimal velvety glass-wood UI tap
         this.playTone(740, 0.045, 'sine', 0.055, 0, 460, 2600);
       },
       lock() {
+        Haptics.confirm();
         // Soft two-step option confirmation
         this.playTone(587.33, 0.075, 'sine', 0.07, 0, null, 3200);
         this.playTone(880, 0.11, 'sine', 0.06, 0.045, null, 3600);
       },
       correct() {
+        Haptics.success();
         // Warm ascending crystal chime + soft harmonic shimmer
         this.playTone(523.25, 0.14, 'sine', 0.09, 0, null, 3600);
         this.playTone(659.25, 0.16, 'sine', 0.09, 0.07, null, 3800);
@@ -4759,6 +5166,7 @@
         this.playTone(1046.5, 0.28, 'sine', 0.065, 0.2, null, 4200);
       },
       wrong() {
+        Haptics.error();
         // Soft damped low double-pulse (warm, non-jarring)
         this.playTone(230, 0.14, 'triangle', 0.085, 0, 195, 1100);
         this.playTone(180, 0.22, 'sine', 0.09, 0.11, 145, 900);
@@ -4816,6 +5224,107 @@
     // 2B. REALISTIC WEBRTC LIVE VOICE CHAT ENGINE (DASHBOARD, LOBBY & BATTLE)
     // =========================================================================
     const DEVICE_SESSION_ID = generateId('dev');
+    const DEVICE_OWNER_ID = (() => {
+      try {
+        let existing = localStorage.getItem('qc3x_device_owner_id');
+        if (existing) return existing;
+        existing = generateId('own');
+        localStorage.setItem('qc3x_device_owner_id', existing);
+        return existing;
+      } catch (e) {
+        return DEVICE_SESSION_ID;
+      }
+    })();
+
+    function loadOwnedProfileIds() {
+      try {
+        const raw = localStorage.getItem('qc3x_owned_profile_ids');
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return new Set(arr.map(String));
+        }
+      } catch (e) {}
+      return new Set();
+    }
+
+    function saveOwnedProfileIdsToStorage() {
+      try {
+        localStorage.setItem('qc3x_owned_profile_ids', JSON.stringify(Array.from(state.ownedProfileIds || [])));
+      } catch (e) {}
+    }
+
+    function loadFriendIds() {
+      try {
+        const raw = localStorage.getItem('qc3x_friend_ids');
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return new Set(arr.map(String));
+        }
+      } catch (e) {}
+      return new Set();
+    }
+
+    function saveFriendIdsToStorage() {
+      try {
+        localStorage.setItem('qc3x_friend_ids', JSON.stringify(Array.from(state.friendIds || [])));
+      } catch (e) {}
+    }
+
+    function hashProfilePin(pin) {
+      const clean = String(pin || '').trim();
+      if (!clean) return '';
+      let h = 2166136261;
+      const salted = `qc3x_${clean}_pin_v1`;
+      for (let i = 0; i < salted.length; i++) {
+        h ^= salted.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return `p1_${(h >>> 0).toString(36)}`;
+    }
+
+    function getProfileFriendCode(prof) {
+      if (!prof) return '';
+      if (prof.friendCode) return String(prof.friendCode).toUpperCase();
+      const clean = String(prof.id || '').replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase() || '000000';
+      return `QC-${clean}`;
+    }
+
+    function buildFriendInviteUrl(prof) {
+      const code = getProfileFriendCode(prof);
+      try {
+        const u = new URL(window.location.href);
+        u.search = '';
+        u.searchParams.set('friend', code);
+        return u.toString();
+      } catch (e) {
+        return `${window.location.origin}${window.location.pathname}?friend=${encodeURIComponent(code)}`;
+      }
+    }
+
+    function isProfileOwnedLocally(prof) {
+      if (!prof || !prof.id) return false;
+      if (prof.ownerDeviceId === DEVICE_OWNER_ID) return true;
+      if (typeof state !== 'undefined' && state.ownedProfileIds?.has(prof.id)) return true;
+      if (typeof state !== 'undefined' && state.activeProfile?.id === prof.id && !prof.pinHash && !prof.ownerDeviceId) return true;
+      // Legacy profile without owner & PIN can be claimed once
+      if (!prof.ownerDeviceId && !prof.pinHash) return true;
+      return false;
+    }
+
+    function isProfileLockedForMe(prof) {
+      if (!prof || !prof.id) return false;
+      if (prof.ownerDeviceId === DEVICE_OWNER_ID) return false;
+      if (typeof state !== 'undefined' && state.ownedProfileIds?.has(prof.id)) return false;
+      return Boolean(prof.ownerDeviceId || prof.pinHash);
+    }
+
+    function isProfileFriend(prof) {
+      if (!prof || !prof.id || typeof state === 'undefined') return false;
+      if (state.friendIds?.has(prof.id)) return true;
+      if (Array.isArray(state.activeProfile?.friendIds) && state.activeProfile.friendIds.includes(prof.id)) return true;
+      return false;
+    }
+
     const PROFILE_ONLINE_TTL_MS = 45000;
 
     function isProfileOnline(prof) {
@@ -6799,6 +7308,17 @@
                 if (['auto', 'opposite', 'hidden'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'pcLayoutPreset') {
                 if (typeof parsed[k] === 'string') prefs[k] = parsed[k];
+              } else if (k === 'materialMotion') {
+                if (['expressive', 'calm'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'stageMaxWidthPx') {
+                const n = Number(parsed[k]);
+                if (n === 0 || (Number.isFinite(n) && n >= 540 && n <= 1280)) prefs[k] = Math.round(n);
+              } else if (k === 'dockWidthPx') {
+                const n = Number(parsed[k]);
+                if (n === 0 || (Number.isFinite(n) && n >= 250 && n <= 520)) prefs[k] = Math.round(n);
+              } else if (k === 'railWidthPx') {
+                const n = Number(parsed[k]);
+                if (n === 0 || (Number.isFinite(n) && n >= 210 && n <= 440)) prefs[k] = Math.round(n);
               } else if (typeof parsed[k] === 'boolean') {
                 prefs[k] = parsed[k];
               }
@@ -6859,6 +7379,23 @@
         return {};
       })(),
       pendingRebindChatIdx: null,
+      customEmojiShortcuts: (() => {
+        try {
+          const raw = localStorage.getItem('qc3x_custom_emoji_keys');
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === 'object' && !Array.isArray(p)) return p;
+          }
+        } catch (e) {}
+        return {};
+      })(),
+      pendingRebindEmojiIdx: null,
+      ownedProfileIds: loadOwnedProfileIds(),
+      friendIds: loadFriendIds(),
+      profileFilter: 'all',
+      pendingUnlockProfileId: null,
+      selectedAvatarFrame: 'minimal',
+      manualOptionCount: 4,
       recentUsedChats: loadRecentUsedChats(),
       customEmojis: loadSavedCustomEmojis(),
       chatModalTab: 'chats',
@@ -7433,6 +7970,7 @@
         subscribeToSavedPalettes();
         subscribeToMatchHistory();
         checkUrlRoomParam();
+        if (typeof checkUrlFriendParam === 'function') checkUrlFriendParam();
         if (typeof VoiceEngine !== 'undefined' && typeof VoiceEngine.syncCloudSignalsAfterFirebaseReady === 'function') {
           VoiceEngine.syncCloudSignalsAfterFirebaseReady();
         }
@@ -7540,12 +8078,13 @@
           if (!state.activeProfile && list.length > 0) {
             let savedPid = '';
             try { savedPid = localStorage.getItem('qc3x_active_profile_id') || ''; } catch (e) {}
-            const restored = list.find((p) => p.id === savedPid) || null;
+            const restored = list.find((p) => p.id === savedPid && !isProfileLockedForMe(p)) || null;
             if (restored) {
               selectActiveProfile(restored);
               return;
             }
           }
+          if (typeof checkUrlFriendParam === 'function') checkUrlFriendParam(true);
           if (list.length === 0 && !state.activeProfile) {
             openProfileModal();
           }
@@ -7685,15 +8224,79 @@
       }
     }
 
-    const EMOJI_SHORTCUT_KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', '['];
-    const CHAT_SHORTCUT_KEYS = ['Z', 'X', 'C', 'V', 'B', ',', '.', ']', ';', "'", '5', '6', '7', '8', '9', '0'];
-    const RESERVED_CHAT_SHORTCUT_KEYS = new Set([
-      '1', '2', '3', '4',
+    const EMOJI_SHORTCUT_KEYS = ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', '[', ';', "'", '6', '7', '8', '9', '0'];
+    const CHAT_SHORTCUT_KEYS = ['Z', 'X', 'C', 'V', 'B', ',', '.', ']', '6', '7', '8', '9', '0', ';', "'"];
+    const RESERVED_SYSTEM_SHORTCUT_KEYS = new Set([
+      '1', '2', '3', '4', '5',
       'F', 'M', 'N', 'S', 'H', 'A', 'L', 'P', 'D', 'G', 'K', 'J',
-      'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', '[',
       '/', '?', ' ', 'SPACE', 'ESCAPE', 'ENTER', 'TAB', 'BACKSPACE',
       'ARROWLEFT', 'ARROWRIGHT', 'ARROWUP', 'ARROWDOWN'
     ]);
+    const RESERVED_CHAT_SHORTCUT_KEYS = RESERVED_SYSTEM_SHORTCUT_KEYS;
+
+    function saveCustomEmojiKeysToStorage() {
+      try {
+        localStorage.setItem('qc3x_custom_emoji_keys', JSON.stringify(state.customEmojiShortcuts || {}));
+      } catch (e) {}
+      renderCustomEmojisUI();
+      renderCustomChatsUI(false);
+      if (typeof renderGamePrefsUI === 'function') renderGamePrefsUI();
+    }
+
+    function getResolvedEmojiAndChatShortcutMaps(emojis = [], messages = []) {
+      const emojiMap = new Map();
+      const chatMap = new Map();
+      const used = new Set();
+      const emojiOverrides = state.customEmojiShortcuts || {};
+      const chatOverrides = state.customChatShortcuts || {};
+
+      // 1. Apply explicit custom emoji shortcuts
+      emojis.forEach((em) => {
+        const raw = emojiOverrides[em];
+        if (typeof raw === 'string' && raw.trim()) {
+          const upper = raw.trim().toUpperCase();
+          if (!RESERVED_SYSTEM_SHORTCUT_KEYS.has(upper) && !used.has(upper)) {
+            emojiMap.set(em, upper);
+            used.add(upper);
+          }
+        }
+      });
+      // 2. Apply explicit custom chat shortcuts
+      messages.forEach((msg) => {
+        const raw = chatOverrides[msg];
+        if (typeof raw === 'string' && raw.trim()) {
+          const upper = raw.trim().toUpperCase();
+          if (!RESERVED_SYSTEM_SHORTCUT_KEYS.has(upper) && !used.has(upper)) {
+            chatMap.set(msg, upper);
+            used.add(upper);
+          }
+        }
+      });
+      // 3. Auto-fill remaining emojis from defaults
+      emojis.forEach((em) => {
+        if (emojiMap.has(em)) return;
+        const freeKey = EMOJI_SHORTCUT_KEYS.find((k) => !used.has(k));
+        if (freeKey) {
+          emojiMap.set(em, freeKey);
+          used.add(freeKey);
+        }
+      });
+      // 4. Auto-fill remaining chats from defaults
+      messages.forEach((msg) => {
+        if (chatMap.has(msg)) return;
+        const freeKey = CHAT_SHORTCUT_KEYS.find((k) => !used.has(k));
+        if (freeKey) {
+          chatMap.set(msg, freeKey);
+          used.add(freeKey);
+        }
+      });
+      return { emojiMap, chatMap };
+    }
+
+    function getResolvedEmojiShortcutMap(emojis = []) {
+      const orderedChats = Array.from(new Set([...(state.recentUsedChats || []), ...(state.customChats || [])])).filter(Boolean);
+      return getResolvedEmojiAndChatShortcutMaps(emojis, orderedChats).emojiMap;
+    }
 
     function eventToShortcutKey(e) {
       const code = e.code || '';
@@ -7723,28 +8326,7 @@
     }
 
     function getResolvedChatShortcutMap(messages = []) {
-      const map = new Map();
-      const used = new Set();
-      const overrides = state.customChatShortcuts || {};
-      messages.forEach((msg) => {
-        const raw = overrides[msg];
-        if (typeof raw === 'string' && raw.trim()) {
-          const upper = raw.trim().toUpperCase();
-          if (!RESERVED_CHAT_SHORTCUT_KEYS.has(upper) && !used.has(upper)) {
-            map.set(msg, upper);
-            used.add(upper);
-          }
-        }
-      });
-      messages.forEach((msg) => {
-        if (map.has(msg)) return;
-        const freeKey = CHAT_SHORTCUT_KEYS.find((k) => !used.has(k));
-        if (freeKey) {
-          map.set(msg, freeKey);
-          used.add(freeKey);
-        }
-      });
-      return map;
+      return getResolvedEmojiAndChatShortcutMaps(state.customEmojis || [], messages).chatMap;
     }
 
     function renderCustomChatsUI(refreshInlineBar = true) {
@@ -7843,14 +8425,21 @@
     }
 
     function renderCustomEmojisUI() {
-      const renderEmojiButtons = (emojis, compact = false) => emojis.map((em, idx) => {
-        const kbd = EMOJI_SHORTCUT_KEYS[idx] || '';
+      const orderedChats = Array.from(new Set([...(state.recentUsedChats || []), ...(state.customChats || [])])).filter(Boolean);
+      const { emojiMap: emojiKeyMap } = getResolvedEmojiAndChatShortcutMaps(state.customEmojis, orderedChats);
+
+      const renderEmojiButtons = (emojis, compact = false) => emojis.map((em) => {
+        const kbd = emojiKeyMap.get(em) || '';
         const padClass = compact ? 'px-2 py-1 text-base' : 'px-2 py-1 text-lg';
         return `
-          <button type="button" data-react="${escapeHtml(em)}" ${kbd ? `data-kbd="${kbd}"` : ''} class="react-send-btn recent-comment-pill btn-fx inline-flex items-center gap-1 ${padClass} rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] hover:border-violet-400 leading-none shrink-0" title="${escapeHtml(em)} পাঠাও${kbd ? ` [কী: ${kbd}]` : ''}">
-            <span>${escapeHtml(em)}</span>${kbd ? `<kbd class="kbd-cap hidden lg:inline-flex">${kbd}</kbd>` : ''}
+          <button type="button" data-react="${escapeHtml(em)}" ${kbd ? `data-kbd="${escapeHtml(kbd)}"` : ''} class="react-send-btn recent-comment-pill btn-fx inline-flex items-center gap-1 ${padClass} rounded-xl bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] hover:border-violet-400 leading-none shrink-0" title="${escapeHtml(em)} পাঠাও${kbd ? ` [কী: ${kbd}]` : ''}">
+            <span>${escapeHtml(em)}</span>${kbd ? `<kbd class="kbd-cap hidden lg:inline-flex">${escapeHtml(kbd)}</kbd>` : ''}
           </button>`;
       }).join('');
+
+      const emojiKeysSummary = state.customEmojis.slice(0, 10).map((em) => emojiKeyMap.get(em)).filter(Boolean).join(' ');
+      const modalEmojiKeysEl = document.getElementById('shortcuts-modal-emoji-keys');
+      if (modalEmojiKeysEl) modalEmojiKeysEl.textContent = emojiKeysSummary || 'Q W E R T Y U I O [';
 
       const emojiBar = document.getElementById('battle-emoji-bar');
       if (emojiBar) {
@@ -7867,8 +8456,7 @@
 
       const inlineChatsBar = document.getElementById('battle-inline-chats-bar');
       if (inlineChatsBar) {
-        const orderedChats = Array.from(new Set([...state.recentUsedChats, ...state.customChats])).filter(Boolean);
-        const chatKeyMap = getResolvedChatShortcutMap(orderedChats);
+        const { chatMap: chatKeyMap } = getResolvedEmojiAndChatShortcutMaps(state.customEmojis, orderedChats);
         const quickMessages = orderedChats.slice(0, 10);
         inlineChatsBar.innerHTML =
           `<span class="text-[10px] font-bold text-fuchsia-300 shrink-0">মেসেজ:</span>` +
@@ -7896,11 +8484,18 @@
 
       const managerList = document.getElementById('custom-emoji-manager-list');
       if (managerList) {
-        managerList.innerHTML = state.customEmojis.map((em, idx) => `
-          <div class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
-            <span class="text-lg leading-none">${escapeHtml(em)}</span>
-            <button type="button" data-del-emoji="${idx}" class="del-custom-emoji-btn btn-fx px-1 rounded text-rose-400 hover:bg-rose-500/20 text-xs font-bold">✕</button>
-          </div>`).join('');
+        managerList.innerHTML = state.customEmojis.map((em, idx) => {
+          const isPending = state.pendingRebindEmojiIdx === idx;
+          const assignedKey = emojiKeyMap.get(em) || '';
+          return `
+            <div class="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-xl bg-[#0D0F17] border ${isPending ? 'border-amber-400/75 ring-1 ring-amber-400/40' : 'border-[#252A3B]'}">
+              <span class="text-lg leading-none">${escapeHtml(em)}</span>
+              <button type="button" data-rebind-emoji-idx="${idx}" class="rebind-emoji-key-btn btn-fx px-1.5 py-0.5 rounded-md border text-[10px] font-mono font-bold ${isPending ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-[#151823] hover:bg-violet-500/20 border-violet-500/40 text-violet-300'}" title="ক্লিক করে ইমোজির কীবোর্ড শর্টকাট বদলাও">
+                ${isPending ? 'কী...' : (assignedKey ? escapeHtml(assignedKey) : '+ কী')}
+              </button>
+              <button type="button" data-del-emoji="${idx}" class="del-custom-emoji-btn btn-fx px-1 rounded text-rose-400 hover:bg-rose-500/20 text-xs font-bold">✕</button>
+            </div>`;
+        }).join('');
       }
     }
 
@@ -8069,6 +8664,9 @@
 
       document.documentElement.classList.toggle('hide-kbd-hints', !p.showShortcutHints);
       document.documentElement.classList.toggle('hide-voice-waves', !p.voiceWaveEnabled);
+      document.documentElement.classList.toggle('free-resize-active', p.freeResizeHandles !== false);
+      document.documentElement.classList.toggle('m3-calm-motion', p.materialMotion === 'calm');
+      document.documentElement.classList.toggle('m3-expressive-motion', p.materialMotion !== 'calm');
       const sideKbdBtn = document.getElementById('side-kbd-vis-btn');
       if (sideKbdBtn) {
         sideKbdBtn.innerHTML = p.showShortcutHints
@@ -8216,6 +8814,9 @@
       }
       if (typeof applyTimerDialPrefs === 'function') {
         applyTimerDialPrefs();
+      }
+      if (typeof applyCustomLayoutDimensions === 'function') {
+        applyCustomLayoutDimensions();
       }
       if (typeof VoiceEngine !== 'undefined') {
         VoiceEngine.refreshVoiceControlsUI();
@@ -8585,7 +9186,49 @@
       });
       applyExplanationTypography();
       applyOptionTypography();
+      if (typeof applyCustomLayoutDimensions === 'function') applyCustomLayoutDimensions();
       if (typeof renderPortalPreview === 'function') renderPortalPreview();
+    }
+
+    function applyCustomLayoutDimensions() {
+      const p = state.gamePrefs;
+      const isPC = (window.innerWidth || 1280) >= 1024;
+      const stageEl = document.getElementById('battle-stage');
+      const dockEl = document.getElementById('battle-bottom-dock');
+      const railEl = document.getElementById('battle-edge-rail');
+
+      const stW = Number(p.stageMaxWidthPx) || 0;
+      const dkW = Number(p.dockWidthPx) || 0;
+      const rlW = Number(p.railWidthPx) || 0;
+
+      if (stageEl) {
+        stageEl.style.maxWidth = (isPC && stW >= 540) ? `${stW}px` : '';
+      }
+      if (dockEl) {
+        dockEl.style.width = (isPC && dkW >= 250) ? `${dkW}px` : '';
+      }
+      if (railEl) {
+        const isCockpitWide = !railEl.classList.contains('w-auto');
+        railEl.style.width = (isPC && rlW >= 210 && isCockpitWide) ? `${rlW}px` : '';
+      }
+
+      const stReadout = document.getElementById('studio-stage-w-readout');
+      const stSlider = document.getElementById('studio-stage-w-slider');
+      const effStW = stW >= 540 ? stW : 896;
+      if (stReadout) stReadout.textContent = stW >= 540 ? `${toBnNum(stW)}px` : 'অটো';
+      if (stSlider && stSlider.value !== String(effStW)) stSlider.value = String(effStW);
+
+      const dkReadout = document.getElementById('studio-dock-w-readout');
+      const dkSlider = document.getElementById('studio-dock-w-slider');
+      const effDkW = dkW >= 250 ? dkW : 340;
+      if (dkReadout) dkReadout.textContent = dkW >= 250 ? `${toBnNum(dkW)}px` : 'অটো';
+      if (dkSlider && dkSlider.value !== String(effDkW)) dkSlider.value = String(effDkW);
+
+      const rlReadout = document.getElementById('studio-rail-w-readout');
+      const rlSlider = document.getElementById('studio-rail-w-slider');
+      const effRlW = rlW >= 210 ? rlW : 296;
+      if (rlReadout) rlReadout.textContent = rlW >= 210 ? `${toBnNum(rlW)}px` : 'অটো';
+      if (rlSlider && rlSlider.value !== String(effRlW)) rlSlider.value = String(effRlW);
     }
 
     function applyLayoutPreset(presetId) {
@@ -8714,9 +9357,34 @@
     }
 
     function selectActiveProfile(profile) {
+      if (profile && isProfileLockedForMe(profile)) {
+        openProfilePinModal(profile);
+        return false;
+      }
       const prevId = state.activeProfile?.id;
       if (prevId && prevId !== profile?.id) {
         pushProfilePresencePatch(prevId, false);
+      }
+      if (profile && profile.id) {
+        // Auto-claim legacy unclaimed profile once
+        if (!profile.ownerDeviceId && !profile.pinHash) {
+          profile.ownerDeviceId = DEVICE_OWNER_ID;
+          profile.friendCode = getProfileFriendCode(profile);
+          if (firebaseReady && currentUser) {
+            try {
+              updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', profile.id), {
+                ownerDeviceId: DEVICE_OWNER_ID,
+                friendCode: profile.friendCode
+              }).catch(() => {});
+            } catch (e) {}
+          }
+        }
+        state.ownedProfileIds.add(profile.id);
+        saveOwnedProfileIdsToStorage();
+        if (Array.isArray(profile.friendIds)) {
+          profile.friendIds.forEach((fid) => state.friendIds.add(String(fid)));
+          saveFriendIdsToStorage();
+        }
       }
       state.activeProfile = profile;
       try {
@@ -8777,6 +9445,150 @@
       }
     }
 
+    function openProfilePinModal(prof) {
+      if (!prof || !prof.id) return;
+      state.pendingUnlockProfileId = prof.id;
+      const col = getPlayerProfileColor(prof);
+      const infoEl = document.getElementById('pin-modal-target-info');
+      if (infoEl) {
+        infoEl.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl border-2 ${getAvatarFrameClass(prof.avatarFrame)} flex items-center justify-center shrink-0" style="border-color: ${col}; background-color: ${col}22;">
+            ${renderAvatarHtml(prof.avatar, 'w-7 h-7')}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold text-white truncate flex items-center gap-1.5">
+              <span>${escapeHtml(prof.name)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/35 shrink-0">🔒 সুরক্ষিত</span>
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(prof.track || prof.tag || 'প্লেয়ার')} • কোড: ${escapeHtml(getProfileFriendCode(prof))}</div>
+          </div>`;
+      }
+      const hasPin = Boolean(prof.pinHash);
+      const unlockBox = document.getElementById('pin-modal-unlock-box');
+      const descEl = document.getElementById('pin-modal-desc');
+      const errEl = document.getElementById('pin-modal-error');
+      const inpEl = document.getElementById('pin-modal-input');
+      const friendBtn = document.getElementById('pin-modal-add-friend-btn');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      if (inpEl) inpEl.value = '';
+      if (friendBtn) {
+        const alreadyFriend = isProfileFriend(prof);
+        friendBtn.textContent = alreadyFriend
+          ? '✓ ইতিমধ্যেই আপনার বন্ধু তালিকায় আছেন'
+          : '🤝 শুধু বন্ধু হিসেবে যোগ করো (অনুমতি ও ভয়েস লাইভ)';
+      }
+      if (unlockBox) unlockBox.classList.toggle('hidden', !hasPin);
+      if (descEl) {
+        descEl.textContent = hasPin
+          ? 'এই প্রোফাইলটি অন্য ডিভাইসের মালিকানাধীন। অনুমতি ছাড়া খেলা যাবে না — বন্ধু হিসেবে যোগ করো অথবা গোপন পিন দিয়ে আনলক করো।'
+          : 'এই প্রোফাইলটি অন্য ডিভাইসে তৈরি এবং কোনো রিকভারি পিন সেট করা নেই। শুধু বন্ধু তালিকায় যোগ করে একসাথে খেলতে ও কথা বলতে পারো!';
+      }
+      document.getElementById('profile-pin-modal')?.classList.remove('hidden');
+      if (hasPin) setTimeout(() => inpEl?.focus(), 60);
+    }
+
+    function unlockLockedProfileWithPin(pinRaw) {
+      const pid = state.pendingUnlockProfileId;
+      const prof = state.savedProfiles.find((p) => p.id === pid);
+      if (!prof) return false;
+      const cleanPin = String(pinRaw || '').trim();
+      const errEl = document.getElementById('pin-modal-error');
+      if (!cleanPin) {
+        if (errEl) { errEl.textContent = 'দয়া করে গোপন পিন লিখুন!'; errEl.classList.remove('hidden'); }
+        SoundFX.wrong();
+        return false;
+      }
+      if (!prof.pinHash || hashProfilePin(cleanPin) !== prof.pinHash) {
+        if (errEl) { errEl.textContent = 'ভুল পিন! সঠিক গোপন পিন দিন অথবা বন্ধু হিসেবে যোগ করুন।'; errEl.classList.remove('hidden'); }
+        SoundFX.wrong();
+        return false;
+      }
+      state.ownedProfileIds.add(prof.id);
+      saveOwnedProfileIdsToStorage();
+      state.pendingUnlockProfileId = null;
+      document.getElementById('profile-pin-modal')?.classList.add('hidden');
+      document.getElementById('profile-modal')?.classList.add('hidden');
+      selectActiveProfile(prof);
+      SoundFX.correct();
+      showToast(`"${prof.name}" প্রোফাইল নিরাপদে আনলক ও চালু হয়েছে! ✓`, 'success');
+      return true;
+    }
+
+    function addFriendToRoster(prof) {
+      if (!prof || !prof.id) return false;
+      if (state.activeProfile?.id === prof.id) {
+        showToast('এটি আপনার নিজেরই সক্রিয় প্রোফাইল!', 'info');
+        return false;
+      }
+      state.friendIds.add(prof.id);
+      saveFriendIdsToStorage();
+      if (state.activeProfile?.id) {
+        const merged = Array.from(new Set([...(state.activeProfile.friendIds || []), prof.id]));
+        state.activeProfile.friendIds = merged;
+        if (firebaseReady && currentUser) {
+          try {
+            updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', state.activeProfile.id), {
+              friendIds: merged,
+              updatedAt: Date.now()
+            }).catch(() => {});
+          } catch (e) {}
+        }
+      }
+      renderProfilesUI();
+      if (!state.roomCode && typeof VoiceEngine !== 'undefined') {
+        VoiceEngine.syncDashboardPeers();
+      }
+      SoundFX.lock();
+      showToast(`${prof.name} আপনার বন্ধু তালিকায় যুক্ত হয়েছে! 🤝`, 'success');
+      return true;
+    }
+
+    function addFriendByCodeOrLink(rawInput) {
+      let token = String(rawInput || '').trim();
+      if (!token) {
+        showToast('দয়া করে বন্ধুর কোড (QC-...) অথবা ইনভাইট লিংক বসাও!', 'error');
+        return false;
+      }
+      try {
+        if (token.includes('friend=')) {
+          const u = new URL(token.startsWith('http') ? token : `https://dummy.local/${token.replace(/^\?/, '')}`);
+          token = u.searchParams.get('friend') || token;
+        }
+      } catch (e) {}
+      token = decodeURIComponent(token).trim();
+      const upper = token.toUpperCase();
+      const target = state.savedProfiles.find((p) => {
+        const fCode = getProfileFriendCode(p).toUpperCase();
+        return fCode === upper || String(p.id || '').toUpperCase() === upper || p.name?.trim().toUpperCase() === upper;
+      });
+      if (!target) {
+        showToast(`"${token}" কোডের কোনো প্রোফাইল খুঁজে পাওয়া যায়নি। বন্ধু আগে প্রোফাইল তৈরি করেছে কিনা দেখুন।`, 'error');
+        return false;
+      }
+      return addFriendToRoster(target);
+    }
+
+    function checkUrlFriendParam(fromSnapshot = false) {
+      const params = new URLSearchParams(window.location.search);
+      const friendParam = params.get('friend');
+      if (!friendParam) return;
+      state.pendingUrlFriendCode = friendParam;
+      if (!state.savedProfiles.length) return;
+      const upper = friendParam.trim().toUpperCase();
+      const target = state.savedProfiles.find((p) => getProfileFriendCode(p).toUpperCase() === upper || String(p.id || '').toUpperCase() === upper);
+      if (target) {
+        addFriendToRoster(target);
+        state.pendingUrlFriendCode = '';
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('friend');
+          window.history.replaceState({}, '', cleanUrl.toString());
+        } catch (e) {}
+      } else if (fromSnapshot) {
+        // Wait until peer profile syncs if not found yet
+      }
+    }
+
     async function createAndSaveNewProfile(name, tag, avatar, profileColor = '#8B5CF6') {
       const cleanName = name.trim();
       if (!cleanName) {
@@ -8787,6 +9599,10 @@
       const finalAvatar = avatar || AVATARS[0];
       const finalColor = normalizeHexColor(profileColor, '#8B5CF6');
       const finalTag = tag.trim() || 'প্লেয়ার';
+      const finalTrack = (document.getElementById('new-profile-track')?.value || 'সাধারণ').trim();
+      const finalBio = (document.getElementById('new-profile-bio')?.value || '').trim().slice(0, 60);
+      const rawPin = (document.getElementById('new-profile-pin')?.value || '').trim();
+      const finalFrame = state.selectedAvatarFrame || 'minimal';
 
       // Optional: apply player's signature color to app accent too if checkbox checked
       const applyToApp = document.getElementById('apply-profile-color-app-checkbox')?.checked;
@@ -8798,10 +9614,20 @@
       if (state.editingProfileId) {
         const target = state.savedProfiles.find((p) => p.id === state.editingProfileId);
         if (target) {
+          if (isProfileLockedForMe(target)) {
+            openProfilePinModal(target);
+            return;
+          }
           target.name = cleanName;
           target.tag = finalTag;
           target.avatar = finalAvatar;
           target.profileColor = finalColor;
+          target.track = finalTrack;
+          target.bio = finalBio;
+          target.avatarFrame = finalFrame;
+          if (!target.ownerDeviceId) target.ownerDeviceId = DEVICE_OWNER_ID;
+          if (!target.friendCode) target.friendCode = getProfileFriendCode(target);
+          if (rawPin) target.pinHash = hashProfilePin(rawPin);
           if (state.activeProfile?.id === target.id) {
             state.activeProfile = { ...target };
           }
@@ -8812,6 +9638,12 @@
                 tag: finalTag,
                 avatar: finalAvatar,
                 profileColor: finalColor,
+                track: finalTrack,
+                bio: finalBio,
+                avatarFrame: finalFrame,
+                ownerDeviceId: target.ownerDeviceId,
+                friendCode: target.friendCode,
+                ...(target.pinHash ? { pinHash: target.pinHash } : {}),
                 updatedAt: Date.now()
               });
             } catch (e) {}
@@ -8832,20 +9664,28 @@
         }
       }
 
-      const exists = state.savedProfiles.find((p) => p.name.toLowerCase() === cleanName.toLowerCase());
-      if (exists) {
-        selectActiveProfile(exists);
+      const existsUnlocked = state.savedProfiles.find((p) => p.name.toLowerCase() === cleanName.toLowerCase() && !isProfileLockedForMe(p));
+      if (existsUnlocked) {
+        selectActiveProfile(existsUnlocked);
         document.getElementById('profile-modal').classList.add('hidden');
-        showToast(`"${exists.name}" প্রোফাইলটি আগে থেকেই সেভ আছে — এটি চালু করা হলো!`, 'info');
+        showToast(`"${existsUnlocked.name}" আপনার ডিভাইসের প্রোফাইল — এটি চালু করা হলো!`, 'info');
         return;
       }
 
+      const newPid = generateId('prof');
       const newProfile = {
-        id: generateId('prof'),
+        id: newPid,
         name: cleanName,
         tag: finalTag,
+        track: finalTrack,
+        bio: finalBio,
         avatar: finalAvatar,
+        avatarFrame: finalFrame,
         profileColor: finalColor,
+        ownerDeviceId: DEVICE_OWNER_ID,
+        pinHash: rawPin ? hashProfilePin(rawPin) : '',
+        friendCode: `QC-${newPid.replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase()}`,
+        friendIds: Array.from(state.friendIds || []),
         totalPoints: 0,
         matchesPlayed: 0,
         wins: 0,
@@ -8853,6 +9693,8 @@
         customEmojis: [...state.customEmojis],
         createdAt: Date.now()
       };
+      state.ownedProfileIds.add(newPid);
+      saveOwnedProfileIdsToStorage();
 
       if (firebaseReady && currentUser) {
         try {
@@ -8869,13 +9711,22 @@
       selectActiveProfile(newProfile);
       document.getElementById('new-profile-name').value = '';
       document.getElementById('new-profile-tag').value = '';
+      const pinInp = document.getElementById('new-profile-pin');
+      const bioInp = document.getElementById('new-profile-bio');
+      if (pinInp) pinInp.value = '';
+      if (bioInp) bioInp.value = '';
       document.getElementById('profile-modal').classList.add('hidden');
-      showToast(`"${newProfile.name}" প্রোফাইল সফলভাবে সেভ হয়েছে!`, 'success');
+      showToast(`"${newProfile.name}" ইউনিক প্রোফাইল নিরাপদে তৈরি ও চালু হয়েছে!`, 'success');
     }
 
     async function deleteSavedProfile(profileId) {
       const target = state.savedProfiles.find((p) => p.id === profileId);
       if (!target) return;
+      if (isProfileLockedForMe(target)) {
+        openProfilePinModal(target);
+        showToast('অন্যের সুরক্ষিত প্রোফাইল মুছতে গোপন পিন প্রয়োজন!', 'error');
+        return;
+      }
       showConfirmDialog(
         'প্রোফাইল মুছুন',
         `আপনি কি "${target.name}" প্রোফাইলটি মুছে ফেলতে চান?`,
@@ -8887,7 +9738,8 @@
               state.savedProfiles = state.savedProfiles.filter((p) => p.id !== profileId);
             }
             if (state.activeProfile?.id === profileId) {
-              state.activeProfile = state.savedProfiles[0] || null;
+              const nextUnlocked = state.savedProfiles.find((p) => !isProfileLockedForMe(p)) || null;
+              state.activeProfile = nextUnlocked;
             }
             renderProfilesUI();
             showToast('প্রোফাইল মুছে ফেলা হয়েছে।', 'info');
@@ -8901,6 +9753,11 @@
     async function resetProfilePoints(profileId) {
       const target = state.savedProfiles.find((p) => p.id === profileId);
       if (!target) return;
+      if (isProfileLockedForMe(target)) {
+        openProfilePinModal(target);
+        showToast('অন্যের সুরক্ষিত প্রোফাইল রিসেট করতে গোপন পিন প্রয়োজন!', 'error');
+        return;
+      }
       showConfirmDialog(
         'প্রোফাইল রেকর্ড রিসেট',
         `আপনি কি "${target.name}"-এর ম্যাচ ও জয়ের সংখ্যা শূন্য (০) করতে চান?`,
@@ -8938,8 +9795,15 @@
       state.editingProfileId = null;
       document.getElementById('new-profile-name').value = '';
       document.getElementById('new-profile-tag').value = '';
+      const trackEl = document.getElementById('new-profile-track');
+      const bioEl = document.getElementById('new-profile-bio');
+      const pinEl = document.getElementById('new-profile-pin');
+      if (trackEl) trackEl.value = 'সাধারণ';
+      if (bioEl) bioEl.value = '';
+      if (pinEl) { pinEl.value = ''; pinEl.placeholder = 'যেমন: 4321 (সুরক্ষার জন্য)'; }
       state.selectedNewAvatar = AVATARS[0];
       state.selectedProfileColor = PROFILE_THEME_COLORS[0].hex;
+      state.selectedAvatarFrame = 'minimal';
       syncProfileEditorChrome();
       renderAvatarPicker();
       renderProfileColorPicker();
@@ -8948,11 +9812,25 @@
 
     function loadProfileIntoEditor(prof) {
       if (!prof) return;
+      if (isProfileLockedForMe(prof)) {
+        openProfilePinModal(prof);
+        return;
+      }
       state.editingProfileId = prof.id;
       document.getElementById('new-profile-name').value = prof.name || '';
       document.getElementById('new-profile-tag').value = prof.tag || '';
+      const trackEl = document.getElementById('new-profile-track');
+      const bioEl = document.getElementById('new-profile-bio');
+      const pinEl = document.getElementById('new-profile-pin');
+      if (trackEl) trackEl.value = prof.track || 'সাধারণ';
+      if (bioEl) bioEl.value = prof.bio || '';
+      if (pinEl) {
+        pinEl.value = '';
+        pinEl.placeholder = prof.pinHash ? 'পিন সেট আছে (বদলাতে নতুন লিখো)' : 'নতুন পিন সেট করো (ঐচ্ছিক)';
+      }
       state.selectedNewAvatar = prof.avatar || AVATARS[0];
       state.selectedProfileColor = normalizeHexColor(prof.profileColor, PROFILE_THEME_COLORS[0].hex);
+      state.selectedAvatarFrame = prof.avatarFrame || 'minimal';
       syncProfileEditorChrome();
       renderAvatarPicker();
       renderProfileColorPicker();
@@ -8966,16 +9844,32 @@
       const cancelBtn = document.getElementById('cancel-edit-profile-btn');
       const saveBtn = document.getElementById('save-new-profile-btn');
       const previewBadge = document.getElementById('profile-live-preview-badge');
+      const friendWrap = document.getElementById('modal-profile-friend-wrap');
+      const friendCodeEl = document.getElementById('modal-profile-friend-code');
+      const editProf = isEditing ? state.savedProfiles.find((x) => x.id === state.editingProfileId) : state.activeProfile;
+      if (friendWrap && friendCodeEl) {
+        const showFriendCode = Boolean(editProf && isProfileOwnedLocally(editProf));
+        friendWrap.classList.toggle('hidden', !showFriendCode);
+        if (showFriendCode) friendCodeEl.textContent = getProfileFriendCode(editProf);
+      }
       if (heading) heading.textContent = isEditing ? 'প্রোফাইল এডিট ও কাস্টমাইজ করো' : 'নতুন প্রোফাইল তৈরি করো';
       if (modeBadge) modeBadge.textContent = isEditing ? 'চলমান প্রোফাইল পরিবর্তন' : 'অথবা নতুন প্রোফাইল সেভ করো';
       if (cancelBtn) cancelBtn.classList.toggle('hidden', !isEditing);
       if (saveBtn) saveBtn.textContent = isEditing ? '✓ প্রোফাইল পরিবর্তন সেভ করো' : '✓ নতুন প্রোফাইল সেভ ও চালু করো';
       if (previewBadge) {
         const col = normalizeHexColor(state.selectedProfileColor, '#8B5CF6');
+        previewBadge.className = `w-11 h-11 rounded-2xl bg-[#151823] border-2 ${getAvatarFrameClass(state.selectedAvatarFrame)} flex items-center justify-center shrink-0`;
         previewBadge.innerHTML = renderAvatarHtml(state.selectedNewAvatar, 'w-8 h-8');
         previewBadge.style.borderColor = col;
+        previewBadge.style.color = col;
         previewBadge.style.boxShadow = `0 0 18px -4px ${col}99`;
       }
+      document.querySelectorAll('.avatar-frame-btn').forEach((btn) => {
+        const active = btn.dataset.frame === (state.selectedAvatarFrame || 'minimal');
+        btn.className = active
+          ? 'avatar-frame-btn btn-fx py-1.5 px-1 rounded-lg bg-violet-600 text-white text-[10px] font-bold shadow'
+          : 'avatar-frame-btn btn-fx py-1.5 px-1 rounded-lg bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white text-[10px] font-bold';
+      });
     }
 
     function openProfileModal(editTarget = null) {
@@ -9079,7 +9973,9 @@
       const modalSig = state.savedProfiles.map((p) => {
         const ro = isProfileRemoteOnline(p);
         const me = state.activeProfile?.id === p.id;
-        return `${p.id}:${p.name}:${p.avatar}:${p.tag}:${p.wins}:${p.profileColor}:${ro}:${me}:${me ? VoiceEngine.micEnabled : Boolean(p.micOn)}:${VoiceEngine.mutedPeers.has(p.id)}:${state.gamePrefs.muteAllVoices}`;
+        const locked = isProfileLockedForMe(p);
+        const friend = isProfileFriend(p);
+        return `${p.id}:${p.name}:${p.avatar}:${p.avatarFrame}:${p.track}:${p.wins}:${p.profileColor}:${ro}:${me}:${locked}:${friend}:${me ? VoiceEngine.micEnabled : Boolean(p.micOn)}:${VoiceEngine.mutedPeers.has(p.id)}:${state.gamePrefs.muteAllVoices}`;
       }).join('|');
       if (container.dataset.sig === modalSig) return;
       container.dataset.sig = modalSig;
@@ -9087,28 +9983,34 @@
       container.innerHTML = state.savedProfiles.map((p) => {
         const isActive = state.activeProfile?.id === p.id;
         const remoteOnline = isProfileRemoteOnline(p);
+        const locked = isProfileLockedForMe(p);
+        const friend = isProfileFriend(p);
         const pCol = getPlayerProfileColor(p);
+        const frameCls = getAvatarFrameClass(p.avatarFrame);
         const ringColor = remoteOnline ? '#38BDF8' : (isActive ? pCol : `${pCol}55`);
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${remoteOnline ? 'bg-sky-500/10 ring-1 ring-sky-400/40' : (isActive ? 'bg-violet-500/15' : 'bg-[#0D0F17]')}" style="border-color: ${ringColor}; border-left-width: 4px;">
             <button type="button" data-pick-profile="${escapeHtml(p.id)}" class="pick-profile-btn btn-fx flex items-center gap-2.5 min-w-0 flex-1 text-left">
-              <span class="relative w-9 h-9 rounded-full bg-[#151823] border-2 flex items-center justify-center text-lg shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol};">
+              <span class="relative w-9 h-9 rounded-full bg-[#151823] border-2 ${frameCls} flex items-center justify-center text-lg shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol}; color: ${pCol};">
                 ${renderAvatarHtml(p.avatar, 'w-6 h-6')}
                 ${remoteOnline ? '<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-sky-400 border-2 border-[#0D0F17] animate-pulse" title="অন্য ডিভাইসে সক্রিয়"></span>' : ''}
               </span>
               <div class="min-w-0">
-                <div class="text-sm font-bold text-white truncate flex items-center gap-1.5">
+                <div class="text-sm font-bold text-white truncate flex items-center gap-1">
                   <span class="truncate">${escapeHtml(p.name)}</span>
+                  ${locked ? '<span class="text-[10px]" title="অন্য ডিভাইসে লক করা">🔒</span>' : ''}
+                  ${friend ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 shrink-0">বন্ধু</span>' : ''}
                   ${isActive ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">চালু</span>' : ''}
                   ${remoteOnline ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/50 text-sky-200 shrink-0">সক্রিয়</span>' : ''}
                 </div>
-                <div class="text-[11px] text-slate-400 truncate inline-flex items-center gap-1">${escapeHtml(p.tag || 'প্লেয়ার')} • ${uiSvg('trophy', 'w-3 h-3 text-amber-400 inline')} ${toBnNum(p.wins || 0)} জয়</div>
+                <div class="text-[11px] text-slate-400 truncate inline-flex items-center gap-1">${escapeHtml(p.track || p.tag || 'প্লেয়ার')} • ${uiSvg('trophy', 'w-3 h-3 text-amber-400 inline')} ${toBnNum(p.wins || 0)} জয়</div>
               </div>
             </button>
             <div class="flex items-center gap-1 shrink-0">
               ${buildDashboardProfileMicBtnHtml(p)}
-              <button type="button" data-edit-profile="${escapeHtml(p.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white shrink-0" title="এই প্রোফাইল কাস্টমাইজ ও কালার বদলাও">
-                ${uiSvg('pencil', 'w-3.5 h-3.5')}
+              ${!isActive && locked && !friend ? `<button type="button" data-add-friend-id="${escapeHtml(p.id)}" class="add-friend-quick-btn btn-fx px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-[10px] font-bold shrink-0" title="বন্ধু তালিকায় যোগ করো">+ বন্ধু</button>` : ''}
+              <button type="button" data-edit-profile="${escapeHtml(p.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white shrink-0" title="${locked ? 'পিন দিয়ে আনলক ও এডিট করো' : 'এই প্রোফাইল কাস্টমাইজ ও কালার বদলাও'}">
+                ${locked ? '🔒' : uiSvg('pencil', 'w-3.5 h-3.5')}
               </button>
             </div>
           </div>`;
@@ -9118,22 +10020,25 @@
     function renderProfilesUI() {
       const p = state.activeProfile;
       const activeCol = p ? getPlayerProfileColor(p) : '#8B5CF6';
+      const activeFrame = getAvatarFrameClass(p?.avatarFrame);
       const remoteOnlineList = state.savedProfiles.filter((prof) => isProfileRemoteOnline(prof));
 
       const sbBtn = document.getElementById('open-profile-switcher-btn');
       if (sbBtn) sbBtn.style.borderColor = p ? `${activeCol}99` : '';
-      const avSig = p ? `${p.id}:${p.avatar}:${activeCol}` : 'none';
+      const avSig = p ? `${p.id}:${p.avatar}:${p.avatarFrame}:${activeCol}` : 'none';
       const sbAvatarEl = document.getElementById('sidebar-avatar');
       if (sbAvatarEl) {
         if (sbAvatarEl.dataset.avSig !== avSig) {
           sbAvatarEl.dataset.avSig = avSig;
           sbAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-7 h-7') : uiSvg('user', 'w-5 h-5 text-violet-300');
         }
+        sbAvatarEl.className = `w-10 h-10 rounded-full border-2 ${activeFrame} flex items-center justify-center shrink-0`;
         sbAvatarEl.style.borderColor = activeCol;
+        sbAvatarEl.style.color = activeCol;
         sbAvatarEl.style.backgroundColor = `${activeCol}22`;
       }
       document.getElementById('sidebar-username').textContent = p ? p.name : 'প্রোফাইল বাছো';
-      document.getElementById('sidebar-profile-sub').textContent = p ? (p.tag || '৩× প্লেয়ার') : 'প্রোফাইল নির্বাচন করো';
+      document.getElementById('sidebar-profile-sub').textContent = p ? `${p.track || p.tag || '৩× প্লেয়ার'}` : 'প্রোফাইল নির্বাচন করো';
 
       const mobBtn = document.getElementById('mobile-profile-btn');
       if (mobBtn) mobBtn.style.borderColor = p ? `${activeCol}88` : '';
@@ -9165,18 +10070,44 @@
           banAvatarEl.dataset.avSig = avSig;
           banAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-8 h-8') : uiSvg('user', 'w-6 h-6 text-violet-300');
         }
+        banAvatarEl.className = `w-12 h-12 rounded-2xl border-2 ${activeFrame} flex items-center justify-center shrink-0 shadow-inner`;
         banAvatarEl.style.borderColor = activeCol;
+        banAvatarEl.style.color = activeCol;
         banAvatarEl.style.backgroundColor = `${activeCol}22`;
       }
       document.getElementById('banner-profile-name').textContent = p ? p.name : 'কোনো প্রোফাইল বেছে নেওয়া হয়নি';
       document.getElementById('banner-profile-tag').textContent = p?.tag ? `• ${p.tag}` : '';
+      const banTrackEl = document.getElementById('banner-profile-track');
+      if (banTrackEl) {
+        const showTr = Boolean(p?.track && p.track !== 'সাধারণ');
+        banTrackEl.classList.toggle('hidden', !showTr);
+        if (showTr) banTrackEl.textContent = p.track;
+      }
+      const banBioEl = document.getElementById('banner-profile-bio');
+      if (banBioEl) {
+        const showBio = Boolean(p?.bio);
+        banBioEl.classList.toggle('hidden', !showBio);
+        if (showBio) banBioEl.textContent = `"${p.bio}" • কোড: ${getProfileFriendCode(p)}`;
+      }
+      document.querySelectorAll('.copy-my-friend-link-btn').forEach((btn) => {
+        btn.classList.toggle('hidden', !p);
+      });
       document.getElementById('sidebar-profiles-count').textContent = toBnNum(state.savedProfiles.length);
 
+      document.querySelectorAll('.profile-filter-btn').forEach((btn) => {
+        const active = btn.dataset.profileFilter === (state.profileFilter || 'all');
+        btn.className = active
+          ? 'profile-filter-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white shadow'
+          : 'profile-filter-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white';
+      });
+
       const homeStrip = document.getElementById('home-profiles-strip');
-      const stripSig = state.savedProfiles.map((prof) => {
+      const stripSig = `${state.profileFilter}|` + state.savedProfiles.map((prof) => {
         const isActive = state.activeProfile?.id === prof.id;
         const ro = isProfileRemoteOnline(prof);
-        return `${prof.id}:${prof.name}:${prof.avatar}:${prof.tag}:${prof.matchesPlayed}:${prof.wins}:${prof.profileColor}:${isActive}:${ro}:${isActive ? VoiceEngine.micEnabled : Boolean(prof.micOn)}:${VoiceEngine.mutedPeers.has(prof.id)}:${state.gamePrefs.muteAllVoices}`;
+        const locked = isProfileLockedForMe(prof);
+        const friend = isProfileFriend(prof);
+        return `${prof.id}:${prof.name}:${prof.avatar}:${prof.avatarFrame}:${prof.track}:${prof.bio}:${prof.tag}:${prof.matchesPlayed}:${prof.wins}:${prof.profileColor}:${isActive}:${ro}:${locked}:${friend}:${isActive ? VoiceEngine.micEnabled : Boolean(prof.micOn)}:${VoiceEngine.mutedPeers.has(prof.id)}:${state.gamePrefs.muteAllVoices}`;
       }).join('|');
 
       if (!state.savedProfiles.length) {
@@ -9187,20 +10118,24 @@
         homeStrip.innerHTML = state.savedProfiles.map((prof) => {
           const isActive = state.activeProfile?.id === prof.id;
           const remoteOnline = isProfileRemoteOnline(prof);
+          const locked = isProfileLockedForMe(prof);
+          const friend = isProfileFriend(prof);
           const pCol = getPlayerProfileColor(prof);
           const borderCol = remoteOnline ? '#38BDF8' : (isActive ? pCol : `${pCol}44`);
           return `
             <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${remoteOnline ? 'bg-sky-500/10 ring-1 ring-sky-400/45 shadow-md shadow-sky-500/10' : 'bg-[#0D0F17]'}" style="border-color: ${borderCol}; border-left-width: 3px;">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span data-voice-card="${escapeHtml(prof.id)}" class="relative w-8 h-8 rounded-full bg-[#151823] border flex items-center justify-center text-base shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol};">
+                <span data-voice-card="${escapeHtml(prof.id)}" class="relative w-8 h-8 rounded-full bg-[#151823] border ${getAvatarFrameClass(prof.avatarFrame)} flex items-center justify-center text-base shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol}; color: ${pCol};">
                   ${renderAvatarHtml(prof.avatar, 'w-5 h-5')}
                   ${VoiceEngine.buildAvatarWavePillHtml()}
                   ${remoteOnline ? '<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-sky-400 border-2 border-[#0D0F17] animate-pulse" title="অন্য ডিভাইসে সক্রিয়"></span>' : ''}
                 </span>
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-white truncate flex items-center gap-1.5">
+                  <div class="text-xs font-bold text-white truncate flex items-center gap-1">
                     <span class="truncate">${escapeHtml(prof.name)}</span>
-                    ${remoteOnline ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/60 text-sky-200 shrink-0">সক্রিয়</span>' : `<span class="text-[10px] text-slate-400 font-normal truncate">(${escapeHtml(prof.tag || 'প্লেয়ার')})</span>`}
+                    ${locked ? '<span class="text-[10px]" title="অন্য ডিভাইসে লক করা">🔒</span>' : ''}
+                    ${friend ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 shrink-0">বন্ধু</span>' : ''}
+                    ${remoteOnline ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/60 text-sky-200 shrink-0">সক্রিয়</span>' : `<span class="text-[10px] text-slate-400 font-normal truncate">(${escapeHtml(prof.track || prof.tag || 'প্লেয়ার')})</span>`}
                   </div>
                   <div class="text-[11px] text-slate-400 flex items-center gap-2">
                     <span class="inline-flex items-center gap-1">${uiSvg('gamepad', 'w-3 h-3 text-violet-400')} ${toBnNum(prof.matchesPlayed || 0)} ম্যাচ</span>
@@ -9210,9 +10145,10 @@
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 ${buildDashboardProfileMicBtnHtml(prof)}
-                <button data-edit-profile="${escapeHtml(prof.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-400 hover:text-white" title="সাজাও">${uiSvg('pencil', 'w-3 h-3')}</button>
-                <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-[#1C2030] hover:bg-violet-600 text-slate-200'}">
-                  ${isActive ? 'চালু ✓' : 'খেলো'}
+                ${!isActive && locked && !friend ? `<button type="button" data-add-friend-id="${escapeHtml(prof.id)}" class="add-friend-quick-btn btn-fx px-1.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-[10px] font-bold" title="বন্ধু তালিকায় যোগ করো">+বন্ধু</button>` : ''}
+                ${!locked ? `<button data-edit-profile="${escapeHtml(prof.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-400 hover:text-white" title="সাজাও">${uiSvg('pencil', 'w-3 h-3')}</button>` : ''}
+                <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : (locked ? 'bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200' : 'bg-[#1C2030] hover:bg-violet-600 text-slate-200')}">
+                  ${isActive ? 'চালু ✓' : (locked ? '🔒 আনলক' : 'খেলো')}
                 </button>
               </div>
             </div>`;
@@ -9220,60 +10156,82 @@
       }
 
       const lbEl = document.getElementById('profiles-leaderboard-list');
+      const filteredList = state.savedProfiles.filter((prof) => {
+        if (state.profileFilter === 'mine') return isProfileOwnedLocally(prof);
+        if (state.profileFilter === 'friends') return isProfileFriend(prof);
+        return true;
+      });
       if (!state.savedProfiles.length) {
         lbEl.dataset.sig = '';
         lbEl.innerHTML = `<div class="col-span-full rounded-2xl bg-[#151823] border border-[#252A3B] p-8 text-center text-sm text-slate-400">এখনো কোনো প্রোফাইল সেভ করা হয়নি। উপরে "+ নতুন প্রোফাইল সেভ করো" বাটনে ক্লিক করে ৩ জনের প্রোফাইল সেভ করুন।</div>`;
       } else if (lbEl.dataset.sig !== stripSig) {
         lbEl.dataset.sig = stripSig;
-        lbEl.innerHTML = state.savedProfiles.map((prof, idx) => {
-          const medal = rankBadgeHtml(idx);
-          const isActive = state.activeProfile?.id === prof.id;
-          const remoteOnline = isProfileRemoteOnline(prof);
-          const pCol = getPlayerProfileColor(prof);
-          const cardBorder = remoteOnline ? '#38BDF8' : (isActive ? pCol : `${pCol}55`);
-          return `
-            <div class="rounded-2xl glass-card border p-5 flex flex-col justify-between gap-4 ${remoteOnline ? 'ring-1 ring-sky-400/45 shadow-lg shadow-sky-500/15' : ''}" style="border-color: ${cardBorder}; box-shadow: ${remoteOnline ? '0 12px 30px -14px rgba(56, 189, 248, 0.55)' : (isActive ? `0 12px 30px -14px ${pCol}66` : '')};">
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div data-voice-card="${escapeHtml(prof.id)}" class="relative w-12 h-12 rounded-2xl border-2 flex items-center justify-center text-2xl shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol}; background-color: ${pCol}20;">
-                    ${renderAvatarHtml(prof.avatar, 'w-8 h-8')}
-                    ${VoiceEngine.buildAvatarWavePillHtml()}
-                    ${remoteOnline ? '<span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-sky-400 border-2 border-[#0D0F17] animate-pulse" title="অন্য ডিভাইসে সক্রিয়"></span>' : ''}
-                  </div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="text-sm">${medal}</span>
-                      <h4 class="font-bold text-white text-base truncate">${escapeHtml(prof.name)}</h4>
-                      ${remoteOnline ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/60 text-sky-200 shrink-0">অন্য ডিভাইসে সক্রিয়</span>' : ''}
+        if (!filteredList.length) {
+          lbEl.innerHTML = `<div class="col-span-full rounded-2xl bg-[#151823] border border-[#252A3B] p-8 text-center text-sm text-slate-400">এই ফিল্টারে কোনো প্রোফাইল নেই। উপরের বক্সে বন্ধুর কোড বসিয়ে বন্ধু যোগ করো!</div>`;
+        } else {
+          lbEl.innerHTML = filteredList.map((prof, idx) => {
+            const medal = rankBadgeHtml(idx);
+            const isActive = state.activeProfile?.id === prof.id;
+            const remoteOnline = isProfileRemoteOnline(prof);
+            const locked = isProfileLockedForMe(prof);
+            const friend = isProfileFriend(prof);
+            const isMine = isProfileOwnedLocally(prof);
+            const fCode = getProfileFriendCode(prof);
+            const pCol = getPlayerProfileColor(prof);
+            const cardBorder = remoteOnline ? '#38BDF8' : (isActive ? pCol : `${pCol}55`);
+            return `
+              <div class="rounded-2xl glass-card border p-5 flex flex-col justify-between gap-3.5 ${remoteOnline ? 'ring-1 ring-sky-400/45 shadow-lg shadow-sky-500/15' : ''}" style="border-color: ${cardBorder}; box-shadow: ${remoteOnline ? '0 12px 30px -14px rgba(56, 189, 248, 0.55)' : (isActive ? `0 12px 30px -14px ${pCol}66` : '')};">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div data-voice-card="${escapeHtml(prof.id)}" class="relative w-12 h-12 rounded-2xl border-2 ${getAvatarFrameClass(prof.avatarFrame)} flex items-center justify-center text-2xl shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol}; color: ${pCol}; background-color: ${pCol}20;">
+                      ${renderAvatarHtml(prof.avatar, 'w-8 h-8')}
+                      ${VoiceEngine.buildAvatarWavePillHtml()}
+                      ${remoteOnline ? '<span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-sky-400 border-2 border-[#0D0F17] animate-pulse" title="অন্য ডিভাইসে সক্রিয়"></span>' : ''}
                     </div>
-                    <span class="inline-flex items-center gap-1.5 text-xs text-slate-400">
-                      <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${remoteOnline ? '#38BDF8' : pCol};"></span>
-                      <span>${escapeHtml(prof.tag || 'প্লেয়ার')}</span>
-                    </span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-sm">${medal}</span>
+                        <h4 class="font-bold text-white text-base truncate">${escapeHtml(prof.name)}</h4>
+                        ${locked ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 font-bold">🔒 লক</span>' : '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">আমার</span>'}
+                        ${friend ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold">🤝 বন্ধু</span>' : ''}
+                        ${remoteOnline ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/60 text-sky-200 shrink-0">অন্য ডিভাইসে সক্রিয়</span>' : ''}
+                      </div>
+                      <span class="inline-flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
+                        <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${remoteOnline ? '#38BDF8' : pCol};"></span>
+                        <span>${escapeHtml(prof.track || 'সাধারণ')} • ${escapeHtml(prof.tag || 'প্লেয়ার')}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    ${buildDashboardProfileMicBtnHtml(prof)}
+                    ${isMine ? `
+                      <button data-edit-profile="${escapeHtml(prof.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg text-slate-400 hover:text-violet-300 hover:bg-violet-500/10 inline-flex items-center justify-center" title="অ্যাভাটার, পিন ও কালার সাজাও">${uiSvg('pencil', 'w-3.5 h-3.5')}</button>
+                      <button data-reset-profile="${escapeHtml(prof.id)}" class="reset-profile-btn btn-fx p-1.5 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-amber-500/10 inline-flex items-center justify-center" title="ম্যাচ ও জয় ০ রিসেট করো">${uiSvg('refresh', 'w-3.5 h-3.5')}</button>
+                      <button data-delete-profile="${escapeHtml(prof.id)}" class="delete-profile-btn btn-fx p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 inline-flex items-center justify-center" title="প্রোফাইল মুছুন">${uiSvg('trash', 'w-3.5 h-3.5')}</button>
+                    ` : ''}
                   </div>
                 </div>
-                <div class="flex items-center gap-1">
-                  ${buildDashboardProfileMicBtnHtml(prof)}
-                  <button data-edit-profile="${escapeHtml(prof.id)}" class="edit-profile-btn btn-fx p-1.5 rounded-lg text-slate-400 hover:text-violet-300 hover:bg-violet-500/10 inline-flex items-center justify-center" title="অ্যাভাটার ও থিম কালার সাজাও">${uiSvg('pencil', 'w-3.5 h-3.5')}</button>
-                  <button data-reset-profile="${escapeHtml(prof.id)}" class="reset-profile-btn btn-fx p-1.5 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-amber-500/10 inline-flex items-center justify-center" title="ম্যাচ ও জয় ০ রিসেট করো">${uiSvg('refresh', 'w-3.5 h-3.5')}</button>
-                  <button data-delete-profile="${escapeHtml(prof.id)}" class="delete-profile-btn btn-fx p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 inline-flex items-center justify-center" title="প্রোফাইল মুছুন">${uiSvg('trash', 'w-3.5 h-3.5')}</button>
+                ${prof.bio ? `<div class="text-[11px] text-slate-300 bg-[#0D0F17]/75 rounded-lg px-2.5 py-1.5 border border-[#252A3B]/80 truncate">💬 ${escapeHtml(prof.bio)}</div>` : ''}
+                <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+                  <span>বন্ধু কোড: <strong class="font-mono text-sky-300">${escapeHtml(fCode)}</strong></span>
+                  ${!isActive && !friend ? `<button type="button" data-add-friend-id="${escapeHtml(prof.id)}" class="add-friend-quick-btn btn-fx px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 font-bold">+ বন্ধু যোগ</button>` : ''}
                 </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2 text-center bg-[#0D0F17] rounded-xl p-2.5 border border-[#252A3B]">
-                <div>
-                  <div class="text-[10px] text-slate-400">খেলা ম্যাচ</div>
-                  <div class="text-sm font-bold text-white">${toBnNum(prof.matchesPlayed || 0)}</div>
+                <div class="grid grid-cols-2 gap-2 text-center bg-[#0D0F17] rounded-xl p-2.5 border border-[#252A3B]">
+                  <div>
+                    <div class="text-[10px] text-slate-400">খেলা ম্যাচ</div>
+                    <div class="text-sm font-bold text-white">${toBnNum(prof.matchesPlayed || 0)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-slate-400">জয়</div>
+                    <div class="text-sm font-bold text-amber-400 inline-flex items-center justify-center gap-1">${uiSvg('trophy', 'w-3.5 h-3.5')} ${toBnNum(prof.wins || 0)}</div>
+                  </div>
                 </div>
-                <div>
-                  <div class="text-[10px] text-slate-400">জয়</div>
-                  <div class="text-sm font-bold text-amber-400 inline-flex items-center justify-center gap-1">${uiSvg('trophy', 'w-3.5 h-3.5')} ${toBnNum(prof.wins || 0)}</div>
-                </div>
-              </div>
-              <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx w-full py-2.5 rounded-xl font-bold text-xs ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : (remoteOnline ? 'bg-sky-600 hover:bg-sky-500 text-white' : 'bg-violet-600 hover:bg-violet-500 text-white')}">
-                ${isActive ? 'বর্তমানে এই প্রোফাইল চালু আছে ✓' : 'এই প্রোফাইল দিয়ে খেলো'}
-              </button>
-            </div>`;
-        }).join('');
+                <button data-pick-profile="${escapeHtml(prof.id)}" class="pick-profile-btn btn-fx w-full py-2.5 rounded-xl font-bold text-xs ${isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : (locked ? 'bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/50 text-amber-200' : (remoteOnline ? 'bg-sky-600 hover:bg-sky-500 text-white' : 'bg-violet-600 hover:bg-violet-500 text-white'))}">
+                  ${isActive ? 'বর্তমানে এই প্রোফাইল চালু আছে ✓' : (locked ? '🔒 গোপন পিন দিয়ে আনলক করো' : 'এই প্রোফাইল দিয়ে খেলো')}
+                </button>
+              </div>`;
+          }).join('');
+        }
       }
 
       renderModalSavedProfiles();
@@ -9305,20 +10263,42 @@
       });
     }
 
+    function setManualOptionCount(count = 4) {
+      const cnt = Number(count) >= 5 ? 5 : 4;
+      state.manualOptionCount = cnt;
+      document.querySelectorAll('.mcq-opt-count-btn').forEach((btn) => {
+        const active = Number(btn.dataset.optCount) === cnt;
+        btn.className = active
+          ? 'mcq-opt-count-btn btn-fx px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-violet-600 text-white shadow'
+          : 'mcq-opt-count-btn btn-fx px-2 py-0.5 rounded-md text-[10.5px] font-bold text-slate-400 hover:text-white';
+      });
+      document.getElementById('manual-opt-card-4')?.classList.toggle('hidden', cnt < 5);
+      document.getElementById('manual-opt-img-wrap-4')?.classList.toggle('hidden', cnt < 5);
+      if (cnt < 5 && state.manualCorrectIdx >= 4) {
+        setManualCorrectIdx(0);
+      }
+    }
+
     function clearManualQuestionForm() {
       document.getElementById('manual-q-text').value = '';
       document.getElementById('manual-q-img').value = '';
+      const stdEl = document.getElementById('manual-q-standard');
+      if (stdEl) stdEl.value = '';
       const wAns = document.getElementById('manual-written-ans');
       const wSteps = document.getElementById('manual-written-steps');
       if (wAns) wAns.value = '';
       if (wSteps) wSteps.value = '';
-      for (let i = 0; i < 4; i++) {
-        document.getElementById(`manual-opt-${i}`).value = '';
-        document.getElementById(`manual-opt-exp-${i}`).value = '';
-        document.getElementById(`manual-opt-img-${i}`).value = '';
+      for (let i = 0; i < 5; i++) {
+        const oEl = document.getElementById(`manual-opt-${i}`);
+        const eEl = document.getElementById(`manual-opt-exp-${i}`);
+        const iEl = document.getElementById(`manual-opt-img-${i}`);
+        if (oEl) oEl.value = '';
+        if (eEl) eEl.value = '';
+        if (iEl) iEl.value = '';
       }
       document.getElementById('manual-q-exp').value = '';
       setManualCorrectIdx(0);
+      setManualOptionCount(4);
       setManualQuestionType('mcq');
       state.editingQuestionIdx = null;
       document.getElementById('manual-editor-mode-label').textContent = 'নতুন প্রশ্ন যোগ করো';
@@ -9328,7 +10308,7 @@
     }
 
     function normalizeQuestionObj(raw) {
-      const opts = Array.isArray(raw?.options) ? raw.options.slice(0, 4).map((o) => String(o || '').trim()).filter((x, i, a) => Boolean(x) || Boolean(raw?.optionImages?.[i])) : [];
+      const opts = Array.isArray(raw?.options) ? raw.options.slice(0, 5).map((o) => String(o || '').trim()).filter((x, i) => Boolean(x) || Boolean(raw?.optionImages?.[i])) : [];
       const isWritten = raw?.type === 'written' || (Boolean(String(raw?.writtenAnswer || '').trim()) && opts.length < 2);
       const optExps = isWritten
         ? []
@@ -9342,6 +10322,7 @@
             : opts.map(() => ''));
       return {
         type: isWritten ? 'written' : 'mcq',
+        standard: raw?.standard ? String(raw.standard).trim() : '',
         question: String(raw?.question || '').trim(),
         image: sanitizeImageSrc(raw?.image || ''),
         writtenAnswer: String(raw?.writtenAnswer || '').trim(),
@@ -9358,6 +10339,7 @@
       const qText = document.getElementById('manual-q-text').value.trim();
       const qImg = sanitizeImageSrc(document.getElementById('manual-q-img').value);
       const expText = document.getElementById('manual-q-exp').value.trim();
+      const qStd = (document.getElementById('manual-q-standard')?.value || '').trim();
 
       if (!qText && !qImg) {
         showToast('দয়া করে প্রশ্নটি লিখুন (অথবা প্রশ্নের ছবি দিন)!', 'error');
@@ -9374,6 +10356,7 @@
         }
         questionObj = normalizeQuestionObj({
           type: 'written',
+          standard: qStd,
           question: qText,
           image: qImg,
           writtenAnswer: wAns,
@@ -9381,9 +10364,10 @@
           explanation: expText
         });
       } else {
-        const rawOpts = [0, 1, 2, 3].map((i) => document.getElementById(`manual-opt-${i}`).value.trim());
-        const rawOptExps = [0, 1, 2, 3].map((i) => document.getElementById(`manual-opt-exp-${i}`).value.trim());
-        const rawOptImgs = [0, 1, 2, 3].map((i) => sanitizeImageSrc(document.getElementById(`manual-opt-img-${i}`).value));
+        const optIndices = state.manualOptionCount >= 5 ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
+        const rawOpts = optIndices.map((i) => (document.getElementById(`manual-opt-${i}`)?.value || '').trim());
+        const rawOptExps = optIndices.map((i) => (document.getElementById(`manual-opt-exp-${i}`)?.value || '').trim());
+        const rawOptImgs = optIndices.map((i) => sanitizeImageSrc(document.getElementById(`manual-opt-img-${i}`)?.value || ''));
 
         const finalOptions = [];
         const finalOptExps = [];
@@ -9404,13 +10388,14 @@
           return;
         }
 
-        if (rawOpts[state.manualCorrectIdx] === '' && rawOptImgs[state.manualCorrectIdx] === '') {
+        if ((rawOpts[state.manualCorrectIdx] || '') === '' && (rawOptImgs[state.manualCorrectIdx] || '') === '') {
           showToast('যে অপশনটি সঠিক হিসেবে চিহ্নিত করেছেন, সেটিতে টেক্সট বা ছবি দিন!', 'error');
           return;
         }
 
         questionObj = normalizeQuestionObj({
           type: 'mcq',
+          standard: qStd,
           question: qText,
           image: qImg,
           options: finalOptions,
@@ -9463,11 +10448,12 @@
       const questions = [];
       let current = null;
 
-      const optRegex = /^\s*(\*?)\s*(?:\(?([কখগঘA-Da-d1-4])[\)\.\:]\s+)(.+)$/;
+      const optRegex = /^\s*(\*?)\s*(?:\(?([কখগঘঙA-Ea-e1-5])[\)\.\:]\s+)(.+)$/;
       const optSubExpRegex = /^\s*(?:[\-–—•>]\s+|(?:অপশন\s*ব্যাখ্যা|Option\s*Exp)\s*[:\-]\s*)(.+)$/i;
       const ansRegex = /^\s*(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*[:\-–—]\s*(.+)$/i;
       const hintSkipRegex = /^\s*(?:হিন্ট|ক্লু|Hint|Clue)\s*[:\-–—]\s*(.+)$/i;
       const writtenTypeRegex = /^\s*(?:ধরন|Type|ফরম্যাট)\s*[:\-–—]\s*(?:রিটেন|লিখিত|written|short)/i;
+      const standardRegex = /^\s*(?:স্ট্যান্ডার্ড|Standard)\s*[:\-–—]\s*(.+)$/i;
       const writtenStepsRegex = /^\s*(?:ধাপ|সমাধান|মূল্যায়ন|Steps?|Rubric)\s*[:\-–—]\s*(.+)$/i;
       const expRegex = /^\s*(?:ব্যাখ্যা|Explanation|Exp)\s*[:\-–—]\s*(.+)$/i;
       const qNumberedRegex = /^\s*(?:প্রশ্ন\s*[\d০-৯]+\s*[:\.\-]|Q\s*\d+[\.\:\-]|[\d০-৯]+[\.\)])\s+/i;
@@ -9481,6 +10467,7 @@
         if (/^(খ|b|2|২)(?:[\)\.]|\s|$)/i.test(t)) return 1;
         if (/^(গ|c|3|৩)(?:[\)\.]|\s|$)/i.test(t)) return 2;
         if (/^(ঘ|d|4|৪)(?:[\)\.]|\s|$)/i.test(t)) return 3;
+        if (/^(ঙ|e|5|৫)(?:[\)\.]|\s|$)/i.test(t)) return 4;
         return -1;
       };
 
@@ -9492,6 +10479,7 @@
         if (current.type === 'written' || (current.options.length === 0 && current.writtenAnswer)) {
           questions.push(normalizeQuestionObj({
             type: 'written',
+            standard: current.standard || '',
             question: current.question.trim(),
             image: current.image || '',
             writtenAnswer: (current.writtenAnswer || '').trim(),
@@ -9501,11 +10489,12 @@
         } else if (current.options.length >= 2) {
           questions.push(normalizeQuestionObj({
             type: 'mcq',
+            standard: current.standard || '',
             question: current.question.trim(),
             image: current.image || '',
-            options: current.options.slice(0, 4),
-            optionExplanations: current.optionExplanations.slice(0, 4),
-            optionImages: current.optionImages.slice(0, 4),
+            options: current.options.slice(0, 5),
+            optionExplanations: current.optionExplanations.slice(0, 5),
+            optionImages: current.optionImages.slice(0, 5),
             correctIndex: Math.min(current.options.length - 1, Math.max(0, current.correctIndex)),
             explanation: current.explanation.trim()
           }));
@@ -9542,6 +10531,12 @@
 
         if (writtenTypeRegex.test(line)) {
           if (current) current.type = 'written';
+          continue;
+        }
+
+        const stdMatch = line.match(standardRegex);
+        if (stdMatch && current) {
+          current.standard = stdMatch[1].trim();
           continue;
         }
 
@@ -9632,9 +10627,16 @@
           let rawQ = line.replace(qPrefixRegex, '').trim() || line;
           const isTaggedWritten = /\[(?:রিটেন|লিখিত|written)\]/i.test(rawQ);
           rawQ = rawQ.replace(/\[(?:রিটেন|লিখিত|written)\]/gi, '').trim();
+          let taggedStd = '';
+          const stdTagM = rawQ.match(/\[([^\]\[]*স্ট্যান্ডার্ড[^\]\[]*|মেডিকেল|ইঞ্জিনিয়ারিং|ভার্সিটি|HSC|BCS)\]/i);
+          if (stdTagM) {
+            taggedStd = stdTagM[1].trim();
+            rawQ = rawQ.replace(stdTagM[0], '').trim();
+          }
           const { text: cleanQ, img: qImg } = extractInlineImgTag(rawQ);
           current = {
             type: isTaggedWritten ? 'written' : 'mcq',
+            standard: taggedStd,
             question: cleanQ,
             image: qImg,
             writtenAnswer: '',
@@ -9681,7 +10683,7 @@
         <div class="rounded-xl bg-[#0D0F17] border ${isW ? 'border-emerald-500/35' : 'border-[#252A3B]'} p-3.5">
           <div class="flex items-start justify-between gap-2 mb-2">
             <div class="text-xs sm:text-sm font-bold text-white whitespace-pre-wrap math-render">
-              <span class="text-violet-400 mr-1">${toBnNum(idx + 1)}.</span>${isW ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300">✍️ রিটেন</span>' : ''}${escapeHtml(q.question)}
+              <span class="text-violet-400 mr-1">${toBnNum(idx + 1)}.</span>${isW ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300">✍️ রিটেন</span>' : ''}${q.standard ? `<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-bold text-amber-300">${escapeHtml(q.standard)}</span>` : ''}${escapeHtml(q.question)}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-move-q="${idx}" data-dir="-1" class="move-q-btn btn-fx p-1 rounded-md bg-[#151823] hover:bg-[#1C2030] text-slate-400 hover:text-white text-xs" title="উপরে নাও">↑</button>
@@ -10664,6 +11666,20 @@
       document.querySelectorAll('.instant-next-action-btn').forEach((btn) => {
         btn.classList.toggle('hidden', !showInstantNextBtn);
       });
+      document.querySelectorAll('.open-live-time-btn').forEach((btn) => {
+        const showLiveTime = Boolean(isHost && room.status === 'playing');
+        btn.classList.toggle('hidden', !showLiveTime);
+      });
+      const stdBadgeEl = document.getElementById('battle-stage-standard-badge');
+      if (stdBadgeEl) {
+        const hasStd = Boolean(question.standard);
+        stdBadgeEl.classList.toggle('hidden', !hasStd);
+        if (hasStd) stdBadgeEl.textContent = question.standard;
+      }
+      if (typeof syncLiveTimePopoverUI === 'function' && !document.getElementById('live-time-popover')?.classList.contains('hidden')) {
+        syncLiveTimePopoverUI();
+      }
+
       const modePill = document.getElementById('battle-mode-pill');
       if (modePill) {
         modePill.classList.remove('hidden');
@@ -10952,13 +11968,14 @@
             }
 
             const staggerClass = isNewQuestionTransition ? 'option-stagger' : '';
+            const spanOdd5thCls = (gridMode === 'grid' && question.options.length % 2 === 1 && optIdx === question.options.length - 1) ? 'lg:col-span-2' : '';
 
             return `
               <button
                 data-opt-idx="${optIdx}"
                 style="--opt-i: ${optIdx};"
                 ${isRevealedForMe ? 'disabled' : ''}
-                class="battle-option-btn btn-fx ${staggerClass} ${popClass} relative w-full min-h-[68px] sm:min-h-[84px] ${gridMode === 'grid' ? 'h-full' : ''} text-left px-4 sm:px-5 lg:px-6 pt-3 pb-3 sm:pt-3.5 sm:pb-3.5 rounded-xl border-2 overflow-hidden flex flex-col justify-start ${cardClass}"
+                class="battle-option-btn btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full min-h-[68px] sm:min-h-[84px] ${gridMode === 'grid' ? 'h-full' : ''} text-left px-4 sm:px-5 lg:px-6 pt-3 pb-3 sm:pt-3.5 sm:pb-3.5 rounded-xl border-2 overflow-hidden flex flex-col justify-start ${cardClass}"
               >
                 ${isCollectiveRevealed ? `<div class="poll-bar-fill absolute inset-y-0 left-0 ${pollBarClass}" style="width: ${pct}%"></div>` : ''}
                 <div class="relative z-10 w-full flex items-center justify-between gap-3">
@@ -11227,8 +12244,11 @@
           state.questionTimerElapsed += Math.min(0.25, Math.max(0, dt));
         }
         const elapsed = state.questionTimerElapsed;
-        const remaining = Math.max(0, totalSec - elapsed);
-        const ratio = Math.max(0, Math.min(1, remaining / totalSec));
+        const dynBaseSec = Number(state.roomData.settings?.timePerQuestion || totalSec || DEFAULT_QUESTION_TIME);
+        const dynBonusSec = Number(state.roomData.questionTimeBonusSec) || 0;
+        const dynTotalSec = Math.max(5, dynBaseSec + dynBonusSec);
+        const remaining = Math.max(0, dynTotalSec - elapsed);
+        const ratio = Math.max(0, Math.min(1, remaining / dynTotalSec));
 
         bar.style.transform = `scaleX(${ratio})`;
         if (circRing) {
@@ -11531,9 +12551,13 @@
           state.autoNextElapsed += Math.min(250, Math.max(0, delta));
         }
 
-        const ratio = Math.min(1, state.autoNextElapsed / durationMs);
+        const dynRevBase = Number(state.roomData.settings?.autoNextSec || durationSec || DEFAULT_AUTONEXT_TIME);
+        const dynRevBonus = Number(state.roomData.autoNextBonusSec) || 0;
+        const dynDurationMs = Math.max(1, dynRevBase + dynRevBonus) * 1000;
+
+        const ratio = Math.min(1, state.autoNextElapsed / dynDurationMs);
         const remainRatio = Math.max(0, 1 - ratio);
-        const leftSec = Math.max(0, Math.ceil((durationMs - state.autoNextElapsed) / 1000));
+        const leftSec = Math.max(0, Math.ceil((dynDurationMs - state.autoNextElapsed) / 1000));
         bar.style.transform = `scaleX(${ratio})`;
         const nextText = state.autoNextPaused
           ? `কাউন্টডাউন বিরতিতে (${toBnNum(leftSec)}s)`
@@ -11585,7 +12609,7 @@
         if (circRing) circRing.style.strokeDashoffset = String((213.63 * ratio).toFixed(2));
         if (circSec && circSec.textContent !== shortSec) circSec.textContent = shortSec;
 
-        if (state.autoNextElapsed >= durationMs) {
+        if (state.autoNextElapsed >= (Math.max(1, (Number(state.roomData?.settings?.autoNextSec || durationSec || DEFAULT_AUTONEXT_TIME) + (Number(state.roomData?.autoNextBonusSec) || 0))) * 1000)) {
           state.autoNextRafId = null;
           if (isHost) advanceToNextQuestion();
           return;
@@ -11624,12 +12648,16 @@
         ? await updateRoomFields({
             [`reviewTimes.${curIdx}`]: actualReviewSec,
             revisitPaused: false,
+            questionTimeBonusSec: 0,
+            autoNextBonusSec: 0,
             status: 'finished',
             finishedAt: Date.now()
           })
         : await updateRoomFields({
             [`reviewTimes.${curIdx}`]: actualReviewSec,
             revisitPaused: false,
+            questionTimeBonusSec: 0,
+            autoNextBonusSec: 0,
             currentQuestionIndex: nextIdx,
             phase: 'answering',
             questionStartedAt: Date.now()
@@ -11690,12 +12718,16 @@
             currentQuestionIndex: prevIdx,
             phase: 'revealed',
             revealedAt: Date.now(),
+            questionTimeBonusSec: 0,
+            autoNextBonusSec: 0,
             revisitPaused: shouldPauseOnRevisit
           }
         : {
             currentQuestionIndex: prevIdx,
             phase: 'answering',
             questionStartedAt: Date.now(),
+            questionTimeBonusSec: 0,
+            autoNextBonusSec: 0,
             revisitPaused: shouldPauseOnRevisit
           };
 
@@ -11713,6 +12745,71 @@
           'info'
         );
       }
+    }
+
+    function syncLiveTimePopoverUI() {
+      const room = state.roomData;
+      if (!room) return;
+      const isRev = room.phase === 'revealed';
+      const bonus = isRev ? (Number(room.autoNextBonusSec) || 0) : (Number(room.questionTimeBonusSec) || 0);
+      const statusEl = document.getElementById('live-time-bonus-status');
+      if (statusEl) {
+        const sign = bonus >= 0 ? '+' : '';
+        statusEl.textContent = `${sign}${toBnNum(bonus)}s ${isRev ? 'রিভিউ' : 'প্রশ্ন'}`;
+      }
+      const perQInp = document.getElementById('live-time-setting-perq');
+      const autoInp = document.getElementById('live-time-setting-autonext');
+      if (perQInp && document.activeElement !== perQInp) {
+        perQInp.value = String(room.settings?.timePerQuestion || DEFAULT_QUESTION_TIME);
+      }
+      if (autoInp && document.activeElement !== autoInp) {
+        autoInp.value = String(room.settings?.autoNextSec || DEFAULT_AUTONEXT_TIME);
+      }
+    }
+
+    async function adjustLiveRoomTime(deltaOrReset) {
+      const room = state.roomData;
+      if (!room || room.status !== 'playing') return;
+      if (!state.activeProfile || room.hostId !== state.activeProfile.id) {
+        showToast('শুধু হোস্ট পরীক্ষার সময় পরিবর্তন করতে পারবেন!', 'error');
+        return;
+      }
+      const isRev = room.phase === 'revealed';
+      const field = isRev ? 'autoNextBonusSec' : 'questionTimeBonusSec';
+      const curBonus = Number(room[field]) || 0;
+      let nextBonus = 0;
+      if (deltaOrReset !== 'reset') {
+        const delta = Number(deltaOrReset) || 0;
+        const base = isRev ? (room.settings?.autoNextSec || DEFAULT_AUTONEXT_TIME) : (room.settings?.timePerQuestion || DEFAULT_QUESTION_TIME);
+        nextBonus = curBonus + delta;
+        const minTotal = isRev ? 2 : 5;
+        if (base + nextBonus < minTotal) nextBonus = minTotal - base;
+      }
+      room[field] = nextBonus;
+      syncLiveTimePopoverUI();
+      SoundFX.click();
+      await updateRoomFields({ [field]: nextBonus });
+      const msg = deltaOrReset === 'reset'
+        ? 'বর্তমান প্রশ্নের অতিরিক্ত সময় রিসেট হয়েছে!'
+        : `চলমান সময় ${nextBonus >= 0 ? '+' : ''}${toBnNum(nextBonus)}s আপডেট হয়েছে!`;
+      showToast(msg, 'success');
+    }
+
+    async function applyLiveTimeDefaults(perQSec, autoNextSec) {
+      const room = state.roomData;
+      if (!room || !state.activeProfile || room.hostId !== state.activeProfile.id) return;
+      const cleanPerQ = Math.min(600, Math.max(10, Math.round(Number(perQSec) || DEFAULT_QUESTION_TIME)));
+      const cleanAuto = Math.min(120, Math.max(1, Math.round(Number(autoNextSec) || DEFAULT_AUTONEXT_TIME)));
+      if (!room.settings) room.settings = {};
+      room.settings.timePerQuestion = cleanPerQ;
+      room.settings.autoNextSec = cleanAuto;
+      syncLiveTimePopoverUI();
+      SoundFX.lock();
+      await updateRoomFields({
+        'settings.timePerQuestion': cleanPerQ,
+        'settings.autoNextSec': cleanAuto
+      });
+      showToast(`পরবর্তী প্রশ্ন থেকে সময়: ${toBnNum(cleanPerQ)}s ও উত্তর দেখার সময়: ${toBnNum(cleanAuto)}s সেট হয়েছে!`, 'success');
     }
 
     function findFreeFloatingAnchor(estW = 240, estH = 52, opts = {}) {
@@ -13598,7 +14695,9 @@
 
       // Single-owner Layout & Swap buttons: edge footer shows them ONLY when both Top HUD and Side Controls are hidden (topHudMode === 'hidden')
       const showEdgeLayoutControls = isPC && p.topHudMode === 'hidden';
+      const edgeLiveTimeBtn = document.getElementById('edge-live-time-btn');
       if (edgeLayoutBtn) edgeLayoutBtn.classList.toggle('hidden', !showEdgeLayoutControls);
+      if (edgeLiveTimeBtn) edgeLiveTimeBtn.classList.toggle('hidden', !(showEdgeLayoutControls && isHost && state.roomData?.status === 'playing'));
       if (edgeSwapSideBtn) edgeSwapSideBtn.classList.toggle('hidden', !showEdgeLayoutControls);
       if (edgeSelfMicBtn) edgeSelfMicBtn.classList.toggle('hidden', !showEdgeLayoutControls);
       if (edgeMuteAllBtn) edgeMuteAllBtn.classList.toggle('hidden', !showEdgeLayoutControls);
@@ -13726,6 +14825,7 @@
       }
 
       applyTimerDialPrefs();
+      if (typeof applyCustomLayoutDimensions === 'function') applyCustomLayoutDimensions();
       syncDesktopMenuBtnVisibility();
       if (typeof applyExplanationTypography === 'function') {
         requestAnimationFrame(applyExplanationTypography);
@@ -13900,7 +15000,7 @@
       });
 
       // Smooth Modal Backdrop Click & Full Keyboard Shortcuts System
-      const ALL_MODAL_IDS = ['profile-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'pwa-guide-modal'];
+      const ALL_MODAL_IDS = ['profile-modal', 'profile-pin-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'pwa-guide-modal'];
       ALL_MODAL_IDS.forEach((mid) => {
         const modalEl = document.getElementById(mid);
         if (modalEl) {
@@ -13966,6 +15066,109 @@
         saveGamePrefs();
         showToast('ডায়াল টাইমার HUD-তে ফেরানো হয়েছে!', 'info');
       });
+      document.getElementById('studio-stage-w-slider')?.addEventListener('input', (e) => {
+        const px = Math.min(1280, Math.max(540, Number(e.target.value) || 896));
+        state.gamePrefs.stageMaxWidthPx = px;
+        state.gamePrefs.pcLayoutPreset = 'custom';
+        saveGamePrefs();
+      });
+      document.getElementById('studio-dock-w-slider')?.addEventListener('input', (e) => {
+        const px = Math.min(520, Math.max(250, Number(e.target.value) || 340));
+        state.gamePrefs.dockWidthPx = px;
+        state.gamePrefs.pcLayoutPreset = 'custom';
+        saveGamePrefs();
+      });
+      document.getElementById('studio-rail-w-slider')?.addEventListener('input', (e) => {
+        const px = Math.min(440, Math.max(210, Number(e.target.value) || 296));
+        state.gamePrefs.railWidthPx = px;
+        state.gamePrefs.pcLayoutPreset = 'custom';
+        saveGamePrefs();
+      });
+      document.getElementById('studio-reset-dims-btn')?.addEventListener('click', () => {
+        state.gamePrefs.stageMaxWidthPx = 0;
+        state.gamePrefs.dockWidthPx = 0;
+        state.gamePrefs.railWidthPx = 0;
+        state.gamePrefs.timerDialSize = 76;
+        state.gamePrefs.timerDialCorner = 'dock';
+        state.gamePrefs.timerDialCustomPos = null;
+        SoundFX.click();
+        saveGamePrefs();
+        showToast('সব প্যানেলের আকার ডিফল্টে রিসেট হয়েছে!', 'info');
+      });
+
+      // Interactive Corner-Drag Panel Resize (Stage Width, Dock Width, Rail Width, Dial Size)
+      (() => {
+        let resizeState = null;
+        document.querySelectorAll('.resize-corner-grip[data-resize-target]').forEach((grip) => {
+          grip.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const targetType = grip.dataset.resizeTarget;
+            const hostEl = grip.parentElement;
+            const rect = hostEl ? hostEl.getBoundingClientRect() : { width: 320, height: 80 };
+            let initVal = 0;
+            if (targetType === 'stage') initVal = Number(state.gamePrefs.stageMaxWidthPx) || Math.round(rect.width || 896);
+            else if (targetType === 'dock') initVal = Number(state.gamePrefs.dockWidthPx) || Math.round(rect.width || 340);
+            else if (targetType === 'rail') initVal = Number(state.gamePrefs.railWidthPx) || Math.round(rect.width || 296);
+            else if (targetType === 'dial') initVal = Number(state.gamePrefs.timerDialSize) || Math.round(rect.width || 76);
+
+            resizeState = {
+              targetType,
+              hostEl,
+              startX: e.clientX,
+              startY: e.clientY,
+              initVal,
+              lastVal: initVal
+            };
+            if (hostEl) hostEl.classList.add('panel-resizing-active');
+            if (typeof grip.setPointerCapture === 'function') {
+              try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+            Haptics.tap();
+          });
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!resizeState) return;
+          const dx = e.clientX - resizeState.startX;
+          const dy = e.clientY - resizeState.startY;
+          const t = resizeState.targetType;
+          let nextVal = resizeState.initVal;
+          if (t === 'stage') {
+            nextVal = Math.min(1280, Math.max(540, Math.round(resizeState.initVal + dx)));
+            state.gamePrefs.stageMaxWidthPx = nextVal;
+          } else if (t === 'dock') {
+            const onLeftSide = Boolean(state.gamePrefs.battleLayoutSwap);
+            const delta = onLeftSide ? dx : -dx;
+            nextVal = Math.min(520, Math.max(250, Math.round(resizeState.initVal + delta)));
+            state.gamePrefs.dockWidthPx = nextVal;
+          } else if (t === 'rail') {
+            const onLeftSide = (state.gamePrefs.autoNextPosition || 'bottom-right') === 'bottom-left';
+            const delta = onLeftSide ? dx : -dx;
+            nextVal = Math.min(440, Math.max(210, Math.round(resizeState.initVal + delta)));
+            state.gamePrefs.railWidthPx = nextVal;
+          } else if (t === 'dial') {
+            const delta = Math.round((dx + dy) * 0.65);
+            nextVal = Math.min(116, Math.max(54, Math.round(resizeState.initVal + delta)));
+            state.gamePrefs.timerDialSize = nextVal;
+          }
+          if (nextVal !== resizeState.lastVal) {
+            resizeState.lastVal = nextVal;
+            if (t === 'dial') applyTimerDialPrefs();
+            else applyCustomLayoutDimensions();
+          }
+        });
+
+        const endResize = () => {
+          if (!resizeState) return;
+          if (resizeState.hostEl) resizeState.hostEl.classList.remove('panel-resizing-active');
+          resizeState = null;
+          saveGamePrefs();
+        };
+        window.addEventListener('pointerup', endResize);
+        window.addEventListener('pointercancel', endResize);
+      })();
       document.getElementById('save-gemini-key-btn')?.addEventListener('click', () => {
         const inp = document.getElementById('gemini-api-key-input');
         saveGeminiApiKey(inp?.value || '');
@@ -14076,6 +15279,8 @@
         if (document.visibilityState === 'visible' && state.activeProfile?.id) {
           pushProfilePresencePatch(state.activeProfile.id, true);
           VoiceEngine.unlockAudioPlayback();
+          VoiceEngine.applyMuteSettingsToAudioElements();
+          if (!state.roomCode) VoiceEngine.syncDashboardPeers();
         }
       });
       window.addEventListener('pagehide', () => {
@@ -14097,12 +15302,15 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (state.pendingRebindChatIdx !== null) {
+          if (state.pendingRebindChatIdx !== null || state.pendingRebindEmojiIdx !== null) {
             e.preventDefault();
             state.pendingRebindChatIdx = null;
+            state.pendingRebindEmojiIdx = null;
             renderCustomChatsUI();
+            renderCustomEmojisUI();
             return;
           }
+          document.getElementById('live-time-popover')?.classList.add('hidden');
           ALL_MODAL_IDS.forEach((mid) => {
             const modalEl = document.getElementById(mid);
             if (modalEl && !modalEl.classList.contains('hidden')) {
@@ -14130,17 +15338,40 @@
           return;
         }
 
-        // Capture Shortcut Rebinding inside Custom Chat Modal
+        // Capture Shortcut Rebinding for BOTH Emojis and Quick Chats inside Custom Chat Modal
         const chatModalEl = document.getElementById('custom-chat-modal');
-        if (state.pendingRebindChatIdx !== null && chatModalEl && !chatModalEl.classList.contains('hidden')) {
+        if ((state.pendingRebindChatIdx !== null || state.pendingRebindEmojiIdx !== null) && chatModalEl && !chatModalEl.classList.contains('hidden')) {
           if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock'].includes(e.key)) return;
           e.preventDefault();
           const pickedKey = eventToShortcutKey(e);
           if (RESERVED_CHAT_SHORTCUT_KEYS.has(pickedKey)) {
             SoundFX.wrong();
-            showToast(`"${pickedKey}" কীটি গেমের জরুরি শর্টকাটের জন্য সংরক্ষিত — অন্য কী (যেমন Z-M ব্যতীত অক্ষর বা 5-0) চাপো!`, 'error');
+            showToast(`"${pickedKey}" কীটি গেমের জরুরি শর্টকাটের জন্য সংরক্ষিত — অন্য কী (যেমন Q-O, Z-M বা 6-0) চাপো!`, 'error');
             return;
           }
+
+          if (state.pendingRebindEmojiIdx !== null) {
+            const targetIdx = state.pendingRebindEmojiIdx;
+            const targetEmoji = state.customEmojis[targetIdx];
+            state.pendingRebindEmojiIdx = null;
+            if (targetEmoji) {
+              Object.keys(state.customEmojiShortcuts).forEach((em) => {
+                if (String(state.customEmojiShortcuts[em] || '').toUpperCase() === pickedKey) delete state.customEmojiShortcuts[em];
+              });
+              Object.keys(state.customChatShortcuts).forEach((m) => {
+                if (String(state.customChatShortcuts[m] || '').toUpperCase() === pickedKey) delete state.customChatShortcuts[m];
+              });
+              state.customEmojiShortcuts[targetEmoji] = pickedKey;
+              SoundFX.click();
+              saveCustomEmojiKeysToStorage();
+              saveCustomChatKeysToStorage();
+              showToast(`ইমোজি "${targetEmoji}" এখন [${pickedKey}] কী-তে সেট হয়েছে!`, 'success');
+            } else {
+              renderCustomEmojisUI();
+            }
+            return;
+          }
+
           const targetIdx = state.pendingRebindChatIdx;
           const targetMsg = state.customChats[targetIdx];
           state.pendingRebindChatIdx = null;
@@ -14150,8 +15381,14 @@
                 delete state.customChatShortcuts[m];
               }
             });
+            Object.keys(state.customEmojiShortcuts).forEach((em) => {
+              if (String(state.customEmojiShortcuts[em] || '').toUpperCase() === pickedKey) {
+                delete state.customEmojiShortcuts[em];
+              }
+            });
             state.customChatShortcuts[targetMsg] = pickedKey;
             SoundFX.click();
+            saveCustomEmojiKeysToStorage();
             saveCustomChatKeysToStorage();
             showToast(`"${targetMsg}" এখন [${pickedKey}] কী-তে সেট হয়েছে!`, 'success');
           } else {
@@ -14260,8 +15497,8 @@
         // Active Live Battle Shortcuts
         if (state.currentViewId !== 'battle') return;
 
-        // 1-4 -> Select Answer Option A/B/C/D
-        const digitMatch = code.match(/^(?:Digit|Numpad)([1-4])$/) || (/^[1-4]$/.test(e.key) ? [null, e.key] : null);
+        // 1-5 -> Select Answer Option A/B/C/D/E
+        const digitMatch = code.match(/^(?:Digit|Numpad)([1-5])$/) || (/^[1-5]$/.test(e.key) ? [null, e.key] : null);
         if (digitMatch) {
           if (state.roomData?.phase === 'answering') {
             const keyIdx = Number(digitMatch[1]) - 1;
@@ -14359,23 +15596,18 @@
           return;
         }
 
-        // Q W E R T Y U I O [ -> Quick Emojis
+        // Customizable Quick Emojis & Quick Chat Shortcuts (Unified Conflict-Free Dispatch)
         const upperKey = eventToShortcutKey(e);
-        const emojiIdx = EMOJI_SHORTCUT_KEYS.indexOf(upperKey);
-        if (emojiIdx !== -1) {
-          const emojiBtns = document.querySelectorAll('#battle-emoji-bar .react-send-btn');
-          const emojiVal = emojiBtns[emojiIdx]?.dataset?.react || state.customEmojis[emojiIdx];
-          if (emojiVal) {
-            e.preventDefault();
-            sendReaction(emojiVal, true);
-          }
-          return;
-        }
-
-        // Customizable Pre-written Quick Chat Shortcuts
         const orderedChats = Array.from(new Set([...state.recentUsedChats, ...state.customChats])).filter(Boolean);
-        const chatKeyMap = getResolvedChatShortcutMap(orderedChats);
-        for (const [msg, mappedKey] of chatKeyMap.entries()) {
+        const { emojiMap, chatMap } = getResolvedEmojiAndChatShortcutMaps(state.customEmojis, orderedChats);
+        for (const [em, mappedKey] of emojiMap.entries()) {
+          if (mappedKey === upperKey) {
+            e.preventDefault();
+            sendReaction(em, true);
+            return;
+          }
+        }
+        for (const [msg, mappedKey] of chatMap.entries()) {
           if (mappedKey === upperKey) {
             e.preventDefault();
             sendReaction(msg, true);
@@ -14635,9 +15867,17 @@
       });
       document.getElementById('reset-default-emojis-btn').addEventListener('click', () => {
         state.customEmojis = [...DEFAULT_CUSTOM_EMOJIS];
+        state.pendingRebindEmojiIdx = null;
         SoundFX.click();
         saveCustomEmojisToStorage(true);
         showToast('ডিফল্ট ইমোজি তালিকা ফিরিয়ে আনা হয়েছে।', 'info');
+      });
+      document.getElementById('reset-emoji-keys-btn')?.addEventListener('click', () => {
+        state.customEmojiShortcuts = {};
+        state.pendingRebindEmojiIdx = null;
+        SoundFX.click();
+        saveCustomEmojiKeysToStorage();
+        showToast('সব ইমোজির শর্টকাট ডিফল্টে (Q W E R T Y U I O [) রিসেট হয়েছে!', 'info');
       });
 
       document.getElementById('add-custom-chat-btn').addEventListener('click', () => {
@@ -14790,6 +16030,54 @@
           state.selectedProfileColor
         );
       });
+      document.getElementById('toggle-pin-visibility-btn')?.addEventListener('click', () => {
+        const inp = document.getElementById('new-profile-pin');
+        if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        SoundFX.click();
+      });
+      document.getElementById('close-profile-pin-modal')?.addEventListener('click', () => {
+        state.pendingUnlockProfileId = null;
+        document.getElementById('profile-pin-modal')?.classList.add('hidden');
+      });
+      document.getElementById('pin-modal-submit-btn')?.addEventListener('click', () => {
+        unlockLockedProfileWithPin(document.getElementById('pin-modal-input')?.value || '');
+      });
+      document.getElementById('pin-modal-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          unlockLockedProfileWithPin(e.target.value || '');
+        }
+      });
+      document.getElementById('pin-modal-add-friend-btn')?.addEventListener('click', () => {
+        const prof = state.savedProfiles.find((p) => p.id === state.pendingUnlockProfileId);
+        if (prof) {
+          addFriendToRoster(prof);
+          document.getElementById('profile-pin-modal')?.classList.add('hidden');
+        }
+      });
+      document.getElementById('home-add-friend-btn')?.addEventListener('click', () => {
+        const inp = document.getElementById('home-add-friend-input');
+        if (addFriendByCodeOrLink(inp?.value || '')) inp.value = '';
+      });
+      document.getElementById('home-add-friend-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('home-add-friend-btn')?.click();
+      });
+      document.getElementById('profiles-add-friend-btn')?.addEventListener('click', () => {
+        const inp = document.getElementById('profiles-add-friend-input');
+        if (addFriendByCodeOrLink(inp?.value || '')) inp.value = '';
+      });
+      document.getElementById('profiles-add-friend-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('profiles-add-friend-btn')?.click();
+      });
+      document.getElementById('close-live-time-popover')?.addEventListener('click', () => {
+        document.getElementById('live-time-popover')?.classList.add('hidden');
+      });
+      document.getElementById('apply-live-time-settings-btn')?.addEventListener('click', () => {
+        const perQ = document.getElementById('live-time-setting-perq')?.value;
+        const autoN = document.getElementById('live-time-setting-autonext')?.value;
+        applyLiveTimeDefaults(perQ, autoN);
+      });
 
       // Builder Mode Tabs
       document.querySelectorAll('.builder-tab-btn').forEach((btn) => {
@@ -14812,6 +16100,12 @@
         btn.addEventListener('click', () => {
           SoundFX.click();
           setManualQuestionType(btn.dataset.qtype);
+        });
+      });
+      document.querySelectorAll('.mcq-opt-count-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          setManualOptionCount(Number(btn.dataset.optCount) || 4);
         });
       });
 
@@ -14876,17 +16170,18 @@
       document.getElementById('export-drafts-btn').addEventListener('click', () => {
         if (!state.draftQuestions.length) return;
         const formatted = state.draftQuestions.map((q, idx) => {
+          const stdTag = q.standard ? `[${q.standard}] ` : '';
           if (q.type === 'written') {
             const stepsBlock = q.writtenSteps ? `\nধাপ: ${q.writtenSteps}` : '';
             const expBlock = q.explanation ? `\nব্যাখ্যা: ${q.explanation}` : '';
-            return `${toBnNum(idx + 1)}. [রিটেন] ${q.question}\nউত্তর: ${q.writtenAnswer}${stepsBlock}${expBlock}`;
+            return `${toBnNum(idx + 1)}. [রিটেন] ${stdTag}${q.question}\nউত্তর: ${q.writtenAnswer}${stepsBlock}${expBlock}`;
           }
           const opts = q.options.map((o, i) => {
             const exp = q.optionExplanations?.[i] ? `\n- ${q.optionExplanations[i]}` : '';
             return `${OPTION_LABELS[i]}) ${o}${exp}`;
           }).join('\n');
           const expBlock = q.explanation ? `\nব্যাখ্যা: ${q.explanation}` : '';
-          return `${toBnNum(idx + 1)}. ${q.question}\n${opts}\nউত্তর: ${OPTION_LABELS[q.correctIndex] || 'ক'}${expBlock}`;
+          return `${toBnNum(idx + 1)}. ${stdTag}${q.question}\n${opts}\nউত্তর: ${OPTION_LABELS[q.correctIndex] || 'ক'}${expBlock}`;
         }).join('\n\n');
         copyTextToClipboard(formatted);
         SoundFX.click();
@@ -15307,6 +16602,64 @@
           return;
         }
 
+        const openLiveTimeBtn = e.target.closest('.open-live-time-btn');
+        if (openLiveTimeBtn) {
+          SoundFX.click();
+          const pop = document.getElementById('live-time-popover');
+          if (pop) {
+            const willShow = pop.classList.contains('hidden');
+            pop.classList.toggle('hidden', !willShow);
+            if (willShow) syncLiveTimePopoverUI();
+          }
+          return;
+        }
+
+        const liveTimeDeltaBtn = e.target.closest('.live-time-delta-btn');
+        if (liveTimeDeltaBtn) {
+          adjustLiveRoomTime(liveTimeDeltaBtn.dataset.timeDelta);
+          return;
+        }
+
+        const copyFriendBtn = e.target.closest('.copy-my-friend-link-btn');
+        if (copyFriendBtn) {
+          const targetProf = state.editingProfileId
+            ? (state.savedProfiles.find((p) => p.id === state.editingProfileId) || state.activeProfile)
+            : state.activeProfile;
+          if (!targetProf) {
+            showToast('আগে নিজের একটি প্রোফাইল বেছে নিন!', 'info');
+            return;
+          }
+          const url = buildFriendInviteUrl(targetProf);
+          copyTextToClipboard(url);
+          SoundFX.lock();
+          showToast(`বন্ধু লিংক কপি হয়েছে! (কোড: ${getProfileFriendCode(targetProf)})`, 'success');
+          return;
+        }
+
+        const profFilterBtn = e.target.closest('.profile-filter-btn');
+        if (profFilterBtn) {
+          state.profileFilter = profFilterBtn.dataset.profileFilter || 'all';
+          SoundFX.click();
+          renderProfilesUI();
+          return;
+        }
+
+        const frameBtn = e.target.closest('.avatar-frame-btn');
+        if (frameBtn) {
+          state.selectedAvatarFrame = frameBtn.dataset.frame || 'minimal';
+          SoundFX.click();
+          syncProfileEditorChrome();
+          return;
+        }
+
+        const addFriendQuickBtn = e.target.closest('.add-friend-quick-btn');
+        if (addFriendQuickBtn) {
+          const pid = addFriendQuickBtn.dataset.addFriendId;
+          const target = state.savedProfiles.find((p) => p.id === pid);
+          if (target) addFriendToRoster(target);
+          return;
+        }
+
         const layoutPresetBtn = e.target.closest('[data-layout-preset]');
         if (layoutPresetBtn) {
           SoundFX.click();
@@ -15392,10 +16745,29 @@
           return;
         }
 
+        const rebindEmojiBtn = e.target.closest('.rebind-emoji-key-btn');
+        if (rebindEmojiBtn) {
+          const idx = Number(rebindEmojiBtn.dataset.rebindEmojiIdx);
+          if (Number.isFinite(idx) && state.customEmojis[idx]) {
+            state.pendingRebindChatIdx = null;
+            state.pendingRebindEmojiIdx = state.pendingRebindEmojiIdx === idx ? null : idx;
+            SoundFX.click();
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+              document.activeElement.blur();
+            }
+            renderCustomEmojisUI();
+            if (state.pendingRebindEmojiIdx !== null) {
+              showToast(`ইমোজি "${state.customEmojis[idx]}"-এর জন্য কীবোর্ডে পছন্দের কী চাপো!`, 'info');
+            }
+          }
+          return;
+        }
+
         const rebindChatBtn = e.target.closest('.rebind-chat-key-btn');
         if (rebindChatBtn) {
           const idx = Number(rebindChatBtn.dataset.rebindChatIdx);
           if (Number.isFinite(idx) && state.customChats[idx]) {
+            state.pendingRebindEmojiIdx = null;
             state.pendingRebindChatIdx = state.pendingRebindChatIdx === idx ? null : idx;
             SoundFX.click();
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -15484,6 +16856,8 @@
           document.querySelector('[data-builder-tab="manual"]').click();
           document.getElementById('manual-q-text').value = q.question || '';
           document.getElementById('manual-q-img').value = q.image || '';
+          const stdEl = document.getElementById('manual-q-standard');
+          if (stdEl) stdEl.value = q.standard || '';
           if (q.type === 'written') {
             setManualQuestionType('written');
             const wAnsEl = document.getElementById('manual-written-ans');
@@ -15492,10 +16866,14 @@
             if (wStepsEl) wStepsEl.value = q.writtenSteps || '';
           } else {
             setManualQuestionType('mcq');
-            for (let i = 0; i < 4; i++) {
-              document.getElementById(`manual-opt-${i}`).value = q.options[i] || '';
-              document.getElementById(`manual-opt-exp-${i}`).value = q.optionExplanations?.[i] || '';
-              document.getElementById(`manual-opt-img-${i}`).value = q.optionImages?.[i] || '';
+            setManualOptionCount((q.options || []).length >= 5 ? 5 : 4);
+            for (let i = 0; i < 5; i++) {
+              const oEl = document.getElementById(`manual-opt-${i}`);
+              const eEl = document.getElementById(`manual-opt-exp-${i}`);
+              const iEl = document.getElementById(`manual-opt-img-${i}`);
+              if (oEl) oEl.value = q.options[i] || '';
+              if (eEl) eEl.value = q.optionExplanations?.[i] || '';
+              if (iEl) iEl.value = q.optionImages?.[i] || '';
             }
             setManualCorrectIdx(q.correctIndex || 0);
           }
@@ -15905,7 +17283,13 @@
             showToast('অন্তত ১টি ইমোজি তালিকায় রাখতে হবে।', 'error');
             return;
           }
+          const removedEmoji = state.customEmojis[idx];
           state.customEmojis.splice(idx, 1);
+          if (removedEmoji && state.customEmojiShortcuts?.[removedEmoji]) {
+            delete state.customEmojiShortcuts[removedEmoji];
+            try { localStorage.setItem('qc3x_custom_emoji_keys', JSON.stringify(state.customEmojiShortcuts)); } catch (err) {}
+          }
+          state.pendingRebindEmojiIdx = null;
           SoundFX.click();
           saveCustomEmojisToStorage(true);
           return;
