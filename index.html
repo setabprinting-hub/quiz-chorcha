@@ -216,32 +216,34 @@
     }
 
     @keyframes optionLockPop {
-      0% { transform: scale(0.985); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
-      45% { transform: scale(1.008); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.08); }
-      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+      45% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.14); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
     .option-lock-pop {
       animation: optionLockPop 0.44s var(--m3-spring) both;
     }
 
-    /* Smooth Wrong Option Horizontal Vibrate & Error Indicator */
+    /* Wrong Option Visual Feedback (Zero Card Displacement) */
     @keyframes wrongOptionShake {
       0%, 100% { transform: translate3d(0, 0, 0); }
-      16% { transform: translate3d(-7px, 0, 0); }
-      33% { transform: translate3d(6px, 0, 0); }
-      50% { transform: translate3d(-5px, 0, 0); }
-      66% { transform: translate3d(4px, 0, 0); }
-      83% { transform: translate3d(-2px, 0, 0); }
+      18% { transform: translate3d(-4px, 0, 0); }
+      38% { transform: translate3d(4px, 0, 0); }
+      58% { transform: translate3d(-3px, 0, 0); }
+      78% { transform: translate3d(2px, 0, 0); }
     }
     @keyframes wrongGlowPulse {
-      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
       65% { box-shadow: 0 0 0 9px rgba(244, 63, 94, 0); }
       100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
     }
     .option-wrong-shake {
       animation:
-        wrongOptionShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both,
+        wrongOptionShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both,
         wrongGlowPulse 0.65s ease-out both;
+    }
+    .option-wrong-glow {
+      animation: wrongGlowPulse 0.65s ease-out both;
     }
 
     @keyframes pollFillGrow {
@@ -251,6 +253,14 @@
     .poll-bar-fill {
       transform-origin: left center;
       animation: pollFillGrow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .poll-bar-line {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3.5px;
+      border-radius: 0 0 0.65rem 0.65rem;
+      pointer-events: none;
     }
 
     @keyframes modalPopIn {
@@ -295,15 +305,19 @@
     #battle-options-container .option-main-label {
       font-size: var(--opt-q-px, 20px);
       line-height: 1.38;
-      transition: font-size 0.2s var(--m3-standard), color 0.16s ease;
+      transition: font-size 0.18s var(--m3-standard), color 0.16s ease;
     }
     #battle-options-container[data-opt-revealed="1"][data-opt-shrink="1"] .option-main-label {
       font-size: var(--opt-r-px, 16px);
       line-height: 1.34;
     }
     #battle-options-container .option-exp-text {
-      font-size: var(--opt-exp-px, 13.5px);
-      line-height: 1.5;
+      font-size: var(--opt-exp-px, 12.5px);
+      line-height: 1.44;
+    }
+    #battle-options-container .option-feedback-slot {
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
     @media (max-width: 639px) {
       #battle-options-container .option-main-label {
@@ -314,22 +328,25 @@
       }
     }
     #battle-options-container[data-opt-style="compact"] .battle-option-btn {
-      min-height: 54px;
-      padding: 0.55rem 0.9rem;
-      border-radius: 0.7rem;
+      min-height: 82px;
+      padding: 0.6rem 0.95rem;
+      border-radius: 0.75rem;
+    }
+    #battle-options-container[data-opt-style="card"] .battle-option-btn {
+      min-height: 108px;
     }
     #battle-options-container[data-opt-style="spacious"] .battle-option-btn {
-      min-height: 98px;
-      padding: 1.05rem 1.45rem;
+      min-height: 128px;
+      padding: 1rem 1.4rem;
       border-radius: 1.1rem;
     }
 
-    /* Hover-Draggable & Resizable Circular Timer Dial */
+    /* Hover-Draggable & Resizable Circular Timer Dial + Magnetic HUD Return Highlight */
     #edge-circular-timer {
       touch-action: none;
       user-select: none;
       cursor: grab;
-      transition: transform 0.18s var(--m3-standard), box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
     }
     #edge-circular-timer:hover {
       border-color: rgba(16, 185, 129, 0.5);
@@ -337,9 +354,14 @@
     }
     #edge-circular-timer.timer-dial-dragging {
       cursor: grabbing !important;
-      transform: scale(1.06);
       z-index: 65 !important;
-      box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.7), 0 0 22px -2px rgba(16, 185, 129, 0.55);
+      box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.7), 0 0 24px -2px rgba(16, 185, 129, 0.65);
+    }
+    #edge-hud-box.dial-dock-drop-active {
+      border-color: rgba(16, 185, 129, 0.9) !important;
+      outline: 2px dashed rgba(52, 211, 153, 0.85);
+      outline-offset: 2px;
+      box-shadow: 0 0 28px -4px rgba(16, 185, 129, 0.45) !important;
     }
     #edge-circular-timer .dial-drag-hint {
       opacity: 0;
@@ -379,64 +401,125 @@
       transform: scale(0.965);
     }
 
-    /* Interactive Corner-Drag Resize Grips for Freeform Battle Layout */
+    /* Interactive Sleek Whisper Edge-Drag Resize & Free-Move Grips (Zero clutter at rest; 1-click hideable!) */
     .resize-corner-grip {
       position: absolute;
-      width: 22px;
-      height: 22px;
-      border-radius: 7px;
+      width: 14px;
+      height: 36px;
+      border-radius: 9999px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(21, 24, 35, 0.92);
-      border: 1px solid rgba(167, 139, 250, 0.55);
+      background: rgba(21, 24, 35, 0.88);
+      border: 1px solid rgba(167, 139, 250, 0.5);
       color: #C4B5FD;
       z-index: 28;
       opacity: 0;
       pointer-events: none;
       touch-action: none;
       user-select: none;
-      transition: opacity 0.16s ease, transform 0.16s var(--m3-spring), background-color 0.16s ease;
+      cursor: ew-resize;
+      transition: opacity 0.18s ease, transform 0.18s var(--m3-spring), background-color 0.16s ease, border-color 0.16s ease;
     }
-    html.free-resize-active .resize-corner-grip,
-    #battle-stage:hover > .resize-corner-grip,
-    #battle-bottom-dock:hover > .resize-corner-grip,
-    #battle-edge-rail:hover > .resize-corner-grip,
-    #edge-circular-timer:hover > .resize-corner-grip {
-      opacity: 0.92;
+    .resize-corner-grip.resize-grip-bottom {
+      width: 44px;
+      height: 12px;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      cursor: ns-resize;
+    }
+    .widget-drag-handle {
+      position: absolute;
+      top: -8px;
+      right: 12px;
+      height: 17px;
+      padding: 0 7px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(21, 24, 35, 0.92);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6EE7B7;
+      font-size: 9px;
+      font-weight: 700;
+      z-index: 29;
+      opacity: 0;
+      pointer-events: none;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+      transition: opacity 0.16s ease, background-color 0.16s ease;
+    }
+    .widget-drag-handle:active {
+      cursor: grabbing;
+    }
+    html.free-resize-active #battle-stage:hover > .resize-corner-grip,
+    html.free-resize-active #battle-bottom-dock:hover > .resize-corner-grip,
+    html.free-resize-active #battle-edge-rail:hover > .resize-corner-grip,
+    html.free-resize-active #battle-question-card:hover > .resize-corner-grip,
+    html.free-resize-active #battle-options-shell:hover > .resize-corner-grip,
+    html.free-resize-active #battle-explanation-wrap:hover > .resize-corner-grip,
+    html.free-resize-active #side-explanation-card:hover > .resize-corner-grip,
+    html.free-resize-active #edge-circular-timer:hover > .resize-corner-grip,
+    html.free-resize-active #battle-question-card:hover > .widget-drag-handle,
+    html.free-resize-active #battle-options-shell:hover > .widget-drag-handle,
+    html.free-resize-active #battle-explanation-wrap:hover > .widget-drag-handle,
+    html.free-resize-active #side-explanation-card:hover > .widget-drag-handle,
+    html.free-resize-active #battle-bottom-dock:hover > .widget-drag-handle,
+    html.free-resize-active #edge-hud-box:hover > .widget-drag-handle,
+    .panel-resizing-active > .resize-corner-grip,
+    .widget-dragging-active > .widget-drag-handle {
+      opacity: 0.96;
       pointer-events: auto;
     }
-    .resize-corner-grip:hover {
+    #battle-explanation-wrap > .widget-drag-handle,
+    #side-explanation-card > .widget-drag-handle {
+      top: 5px;
+      right: 10px;
+    }
+    #battle-explanation-wrap > .resize-grip-bottom {
+      bottom: 2px;
+    }
+    html.hide-resize-handles .resize-corner-grip,
+    html.hide-resize-handles .widget-drag-handle {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .resize-corner-grip:hover,
+    .widget-drag-handle:hover {
       opacity: 1 !important;
       background: #7C3AED;
+      border-color: #C4B5FD;
       color: #FFFFFF;
-      transform: scale(1.08);
     }
-    .resize-corner-grip[data-resize-target="stage"] {
-      bottom: 6px;
-      right: 6px;
-      cursor: nwse-resize;
+    .resize-corner-grip.grip-side-right {
+      top: 50%;
+      right: -7px;
+      left: auto;
+      transform: translateY(-50%);
+      cursor: ew-resize;
     }
-    .resize-corner-grip[data-resize-target="dock"] {
-      bottom: 6px;
-      left: 6px;
-      cursor: nesw-resize;
-    }
-    .resize-corner-grip[data-resize-target="rail"] {
-      top: -8px;
-      left: -8px;
-      cursor: nwse-resize;
+    .resize-corner-grip.grip-side-left {
+      top: 50%;
+      left: -7px;
+      right: auto;
+      transform: translateY(-50%);
+      cursor: ew-resize;
     }
     .resize-corner-grip[data-resize-target="dial"] {
-      bottom: -4px;
-      right: -4px;
-      width: 18px;
-      height: 18px;
+      bottom: -3px;
+      right: -3px;
+      width: 17px;
+      height: 17px;
       border-radius: 999px;
       cursor: nwse-resize;
     }
-    .panel-resizing-active {
-      outline: 2px dashed rgba(16, 185, 129, 0.7) !important;
+    .panel-resizing-active,
+    .widget-dragging-active {
+      outline: 2px dashed rgba(16, 185, 129, 0.75) !important;
       outline-offset: 2px;
     }
 
@@ -1343,11 +1426,12 @@
 
   <!-- Truly Fixed Viewport Action, Side Cockpit & Live Vertical Rail (Zero movement on scroll; swappable Right <-> Left) -->
   <div id="battle-edge-rail" class="hidden fixed bottom-4 right-2.5 z-30 flex flex-col items-end gap-2">
-    <button type="button" data-resize-target="rail" class="resize-corner-grip hidden lg:flex" title="কর্নার টেনে সাইড প্যানেল ছোট-বড় করো" aria-label="সাইড প্যানেল রিসাইজ">
-      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+    <button type="button" data-resize-target="rail" class="resize-corner-grip grip-side-right hidden lg:flex" title="হোভার করে টেনে সাইড প্যানেলের প্রস্থ ছোট-বড় করো" aria-label="সাইড প্যানেল রিসাইজ">
+      <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
     </button>
     <!-- Top Side HUD Box: Larger Circular Green Timer Dial + Compact Migrated Header Controls -->
-    <div id="edge-hud-box" class="hidden w-full rounded-2xl bg-[#151823] border border-[#252A3B] p-3 shadow-xl space-y-2.5">
+    <div id="edge-hud-box" class="relative hidden w-full rounded-2xl bg-[#151823] border border-[#252A3B] p-3 shadow-xl space-y-2.5">
+      <button type="button" data-move-target="rail" class="widget-drag-handle" title="ধরে সাইড প্যানেল যেকোনো জায়গায় সরাও">⋮⋮ সরাও</button>
       <div id="edge-hud-top-row" class="flex items-center justify-between gap-3">
         <!-- Enlarged Hover-Draggable & Resizable Circular Green Countdown Dial -->
         <div id="edge-circular-timer" class="hidden relative w-[76px] h-[76px] shrink-0 flex items-center justify-center rounded-full bg-[#0D0F17]/85 shadow-inner border border-white/10" title="হোভার করে ধরে যেকোনো জায়গায় সরাতে পারো">
@@ -1412,11 +1496,15 @@
         <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-5)" class="game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট আইকন চালু/বন্ধ">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8.5 13h7"/></svg>
         </button>
+        <button id="side-resize-vis-btn" type="button" data-pref-key="freeResizeHandles" data-kbd="রিসাইজ/মুভ" class="game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center" title="রিসাইজ ও মুভ হ্যান্ডেল দেখাও / লুকাও">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
       </div>
     </div>
 
     <!-- Compact Pill Before Answer -> Smoothly Expands After Answer (Zero clutter!) -->
-    <div id="side-explanation-card" class="hidden w-full rounded-2xl bg-[#102922] border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-colors duration-200">
+    <div id="side-explanation-card" class="relative hidden w-full rounded-2xl bg-[#102922] border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-colors duration-200">
+      <button type="button" data-move-target="expSide" class="widget-drag-handle" title="ধরে সাইড ব্যাখ্যা কার্ড সরাও">⋮⋮ সরাও</button>
       <div id="side-explanation-header" class="px-3 py-2 border-b border-emerald-500/25 flex items-center justify-between gap-1.5 shrink-0">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">✦</span>
@@ -2512,8 +2600,8 @@
 
           <!-- Center Exact Question & Option Cards (Steady Width + Interactive Corner Resize Grip + Unobstructed Visibility) -->
           <div id="battle-stage" class="relative flex-1 min-w-0 px-3.5 sm:px-6 lg:px-2 pt-3.5 pb-6 sm:pt-4 lg:py-2 max-w-4xl mx-auto w-full transition-[padding] duration-200">
-            <button type="button" data-resize-target="stage" class="resize-corner-grip hidden lg:flex" title="কর্নার টেনে প্রশ্নের প্রস্থ ছোট-বড় করো" aria-label="প্রশ্নের প্রস্থ রিসাইজ">
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <button type="button" data-resize-target="stage" class="resize-corner-grip grip-side-right hidden lg:flex" title="হোভার করে টেনে প্রশ্নের প্রস্থ ছোট-বড় করো" aria-label="প্রশ্নের প্রস্থ রিসাইজ">
+              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
             </button>
           <!-- Ultra-Minimal Pure MCQ Fullscreen Top Bar (Optional extra-compact pill) -->
           <div id="fullscreen-mcq-minibar" class="hidden items-center justify-between gap-2 mb-2.5 px-3 py-1.5 rounded-full bg-[#151823] border border-[#252A3B] shadow-md">
@@ -2533,7 +2621,7 @@
             </div>
           </div>
 
-          <div id="battle-stage-header-row" class="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+          <div id="battle-stage-header-row" class="flex items-center justify-between gap-2 mb-2.5 flex-wrap min-h-[28px]">
               <div class="flex items-center gap-2 min-w-0 flex-wrap">
               <button id="battle-stage-menu-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 text-violet-300 hover:text-white items-center justify-center shrink-0" title="সাইড মেনু খুলুন [J]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
@@ -2569,19 +2657,33 @@
             </div>
           </div>
 
-          <!-- Question Text + Optional Question Image/Graph -->
-          <div id="battle-question-card" class="battle-question-glow rounded-2xl p-4 sm:p-5 lg:p-6 mb-3.5 sm:mb-4">
+          <!-- Question Text + Optional Question Image/Graph (Freely Movable & Height-Resizable) -->
+          <div id="battle-question-card" class="relative battle-question-glow rounded-2xl p-4 sm:p-5 lg:p-6 mb-3.5 sm:mb-4">
+            <button type="button" data-move-target="question" class="widget-drag-handle" title="ধরে প্রশ্ন কার্ডটি যেকোনো জায়গায় সরাও">⋮⋮ সরাও</button>
+            <button type="button" data-resize-target="question" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে প্রশ্ন কার্ডের উচ্চতা ছোট-বড় করো" aria-label="প্রশ্ন কার্ড রিসাইজ">
+              <svg class="w-3 h-2" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+            </button>
             <h2 id="battle-question-text" class="math-render text-base sm:text-xl lg:text-[22px] font-bold text-white leading-relaxed whitespace-pre-wrap">
               প্রশ্ন লোড হচ্ছে...
             </h2>
             <div id="battle-question-image-wrap" class="hidden mt-3"></div>
           </div>
 
-          <!-- Exact Options Container (Fixed-Geometry Cards + Non-Reflow Voter Slot + Per-Option Explanations!) -->
-          <div id="battle-options-container" class="space-y-2.5 sm:space-y-3"></div>
+          <!-- Exact Fixed-Geometry Options Shell (Freely Movable & Card-Height Resizable) -->
+          <div id="battle-options-shell" class="relative">
+            <button type="button" data-move-target="options" class="widget-drag-handle" title="ধরে অপশন ব্লকটি সরাও">⋮⋮ সরাও</button>
+            <button type="button" data-resize-target="options" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে অপশন কার্ডের উচ্চতা ছোট-বড় করো" aria-label="অপশন উচ্চতা রিসাইজ">
+              <svg class="w-3 h-2" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+            </button>
+            <div id="battle-options-container" class="space-y-2.5 sm:space-y-3"></div>
+          </div>
 
-          <!-- Expandable Overall "ব্যাখ্যা" Accordion (shown once revealed for you or all) -->
-          <div id="battle-explanation-wrap" class="hidden mt-4 rounded-xl bg-[#102922] border border-emerald-500/40 overflow-hidden">
+          <!-- Expandable Overall "ব্যাখ্যা" Accordion (Freely Movable & Height-Resizable) -->
+          <div id="battle-explanation-wrap" class="relative hidden mt-4 rounded-xl bg-[#102922] border border-emerald-500/40 overflow-hidden">
+            <button type="button" data-move-target="expBottom" class="widget-drag-handle" title="ধরে ব্যাখ্যা কার্ডটি সরাও">⋮⋮ সরাও</button>
+            <button type="button" data-resize-target="explanation" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে ব্যাখ্যা বক্স ছোট-বড় করো" aria-label="ব্যাখ্যা বক্স রিসাইজ">
+              <svg class="w-3 h-2" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+            </button>
             <div class="px-4 py-2.5 flex items-center justify-between gap-2">
               <button id="toggle-explanation-btn" data-kbd="A" class="btn-fx flex items-center gap-2 text-left flex-1 min-w-0" title="সামগ্রিক ব্যাখ্যা খুলুন/বন্ধ করুন [A]">
                 <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0">✦</span>
@@ -2601,8 +2703,9 @@
 
         <!-- Side Dock on PC (lg:) / Sticky Bottom Strip on Mobile -->
         <div id="battle-bottom-dock" class="dock-glow-shell sticky bottom-0 z-20 bg-[#11141E] border-t border-[#252A3B] px-3 sm:px-6 pt-2.5 pb-3 w-full lg:sticky lg:top-16 lg:bottom-auto lg:w-72 xl:w-[340px] lg:shrink-0 lg:rounded-2xl lg:border lg:p-4 transition-colors duration-200">
-          <button type="button" data-resize-target="dock" class="resize-corner-grip hidden lg:flex" title="কর্নার টেনে চ্যাট প্যানেলের প্রস্থ ছোট-বড় করো" aria-label="ডক রিসাইজ">
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          <button type="button" data-move-target="dock" class="widget-drag-handle hidden lg:inline-flex" title="ধরে ডক প্যানেল সরাও">⋮⋮ সরাও</button>
+          <button type="button" data-resize-target="dock" class="resize-corner-grip grip-side-left hidden lg:flex" title="হোভার করে টেনে চ্যাট প্যানেলের প্রস্থ ছোট-বড় করো" aria-label="ডক রিসাইজ">
+            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
           </button>
           <div id="battle-dock-inner" class="max-w-4xl mx-auto flex flex-col gap-2 lg:gap-2.5">
             <!-- Neat Inline Header Controls Inside Dock (Zero Overlapping Tabs) -->
@@ -3837,16 +3940,36 @@
 
             <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
               <div>
-                <div class="text-xs font-bold text-slate-200">উত্তর দেখানোর পর অপশন টেক্সট ছোট করো</div>
-                <div class="text-[10.5px] text-slate-400">শুরুতে অপশন বড় দেখাবে, ব্যাখ্যা এলে জায়গা বাঁচাতে কিছুটা ছোট হবে</div>
+                <div class="text-xs font-bold text-slate-200">রিসাইজ ও ড্র্যাগ হ্যান্ডেল দেখাও / লুকাও</div>
+                <div class="text-[10.5px] text-slate-400">বন্ধ করলে সব রিসাইজ/মুভ বাটন পুরোপুরি হাইড থাকবে</div>
               </div>
-              <button type="button" data-pref-key="optionShrinkOnReveal" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+              <button type="button" data-pref-key="freeResizeHandles" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#252A3B]/80">
+              <div>
+                <div class="text-xs font-bold text-slate-200">ভোটের পার্সেন্টেজ ডিজাইন</div>
+                <div class="text-[10.5px] text-slate-400">ব্যাকগ্রাউন্ড কালার বদলের বদলে সিম্পল নিচের লাইন বা শুধু সংখ্যা</div>
+              </div>
+              <div class="grid grid-cols-3 gap-1 p-0.5 rounded-xl bg-[#151823] border border-[#252A3B] shrink-0">
+                <button type="button" data-layout-opt="optionPollStyle" data-layout-val="line" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">━━ লাইন</button>
+                <button type="button" data-layout-opt="optionPollStyle" data-layout-val="pill" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">% সংখ্যা</button>
+                <button type="button" data-layout-opt="optionPollStyle" data-layout-val="fill" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">▓ ফিল</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
+              <div>
+                <div class="text-xs font-bold text-slate-200">উত্তর দেখানোর পর মূল অপশন লেখা ছোট করো</div>
+                <div class="text-[10.5px] text-slate-400">বন্ধ রাখলে মূল অপশন ফন্ট স্থির থাকবে (অপশন কার্ড কখনোই নড়বে না)</div>
+              </div>
+              <button type="button" data-pref-key="optionShrinkOnReveal" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
             </div>
 
             <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
               <div>
                 <div class="text-xs font-bold text-slate-200">হ্যাপটিক ভাইব্রেশন ও টাচ ফিডব্যাক 📳</div>
-                <div class="text-[10.5px] text-slate-400">অপশন ক্লিক, সঠিক/ভুল উত্তর ও বাটন চাপে ম্যাটেরিয়াল ভাইব্রেশন অনুভূতি</div>
+                <div class="text-[10.5px] text-slate-400">ভুল হলে ডাবল পালস ও সঠিক/ট্যাপে সিঙ্গেল পালস (ফোন ও ল্যাপটপ)</div>
               </div>
               <button type="button" data-pref-key="hapticsEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
             </div>
@@ -4206,30 +4329,42 @@
               </div>
             </div>
 
-            <!-- 7. Interactive Corner-Drag Resize & Panel Dimensions -->
+            <!-- 7. Interactive Free-Move Drag, Edge Resize & Panel Dimensions -->
             <div class="space-y-2.5 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <span class="font-bold text-slate-200">ফ্রি কর্নার ড্র্যাগ ও প্যানেল রিসাইজ</span>
-                  <div class="text-[10px] text-slate-400">ব্যাটেলে প্রতিটি প্যানেলের কর্নার টেনে ইচ্ছামতো ছোট-বড় করো</div>
+                  <span class="font-bold text-slate-200">ফ্রি ড্র্যাগ-মুভ ও রিসাইজ হ্যান্ডেল</span>
+                  <div class="text-[10px] text-slate-400">প্রতিটি কার্ডের প্রান্ত/হ্যান্ডেল ধরে সরানো ও ছোট-বড় করা (চাইলে পুরোপুরি লুকাও)</div>
                 </div>
                 <div class="flex items-center gap-2">
                   <button type="button" data-pref-key="freeResizeHandles" class="game-pref-toggle-btn btn-fx px-2.5 py-1 rounded-lg text-[10.5px] font-bold">চালু</button>
-                  <button id="studio-reset-dims-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#151823] hover:bg-rose-500/20 border border-[#252A3B] text-[10.5px] font-bold text-rose-300">সাইজ রিসেট</button>
+                  <button id="studio-reset-dims-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#151823] hover:bg-rose-500/20 border border-[#252A3B] text-[10.5px] font-bold text-rose-300">সব পজিশন ও সাইজ রিসেট</button>
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[11px]">
                 <div class="space-y-1">
-                  <div class="flex justify-between"><span class="text-slate-400">প্রশ্নের প্রস্থ:</span><span id="studio-stage-w-readout" class="font-bold text-violet-300">৮৯৬px</span></div>
+                  <div class="flex justify-between"><span class="text-slate-400">প্রশ্নের প্রস্থ:</span><span id="studio-stage-w-readout" class="font-bold text-violet-300">অটো</span></div>
                   <input id="studio-stage-w-slider" type="range" min="540" max="1280" step="16" value="896" class="w-full accent-violet-500 cursor-pointer" />
                 </div>
                 <div class="space-y-1">
-                  <div class="flex justify-between"><span class="text-slate-400">ডক প্যানেল প্রস্থ:</span><span id="studio-dock-w-readout" class="font-bold text-fuchsia-300">৩৪০px</span></div>
+                  <div class="flex justify-between"><span class="text-slate-400">অপশন উচ্চতা:</span><span id="studio-opt-h-readout" class="font-bold text-cyan-300">অটো</span></div>
+                  <input id="studio-opt-h-slider" type="range" min="88" max="260" step="4" value="116" class="w-full accent-cyan-500 cursor-pointer" />
+                </div>
+                <div class="space-y-1">
+                  <div class="flex justify-between"><span class="text-slate-400">ডক প্রস্থ:</span><span id="studio-dock-w-readout" class="font-bold text-fuchsia-300">অটো</span></div>
                   <input id="studio-dock-w-slider" type="range" min="250" max="520" step="10" value="340" class="w-full accent-fuchsia-500 cursor-pointer" />
                 </div>
                 <div class="space-y-1">
-                  <div class="flex justify-between"><span class="text-slate-400">সাইড রেল প্রস্থ:</span><span id="studio-rail-w-readout" class="font-bold text-emerald-300">২৬০px</span></div>
-                  <input id="studio-rail-w-slider" type="range" min="210" max="440" step="10" value="260" class="w-full accent-emerald-500 cursor-pointer" />
+                  <div class="flex justify-between"><span class="text-slate-400">সাইড রেল প্রস্থ:</span><span id="studio-rail-w-readout" class="font-bold text-emerald-300">অটো</span></div>
+                  <input id="studio-rail-w-slider" type="range" min="210" max="440" step="10" value="296" class="w-full accent-emerald-500 cursor-pointer" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#252A3B]/50">
+                <span class="font-bold text-slate-200">ভোট পার্সেন্টেজ ডিজাইন</span>
+                <div class="grid grid-cols-3 gap-1">
+                  <button type="button" data-layout-opt="optionPollStyle" data-layout-val="line" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">━━ নিচের লাইন</button>
+                  <button type="button" data-layout-opt="optionPollStyle" data-layout-val="pill" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">% শুধু ব্যাজ</button>
+                  <button type="button" data-layout-opt="optionPollStyle" data-layout-val="fill" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">▓ ফিল</button>
                 </div>
               </div>
             </div>
@@ -4682,7 +4817,7 @@
     const DEFAULT_GAME_PREFS = {
       commentaryEnabled: false,
       reactionsEnabled: true,
-      wrongShakeEnabled: true,
+      wrongShakeEnabled: false,
       soundEnabled: true,
       muteAllVoices: false,
       voiceWaveEnabled: true,
@@ -4705,7 +4840,8 @@
       optionFontSize: 'auto',
       optionFontPx: 21,
       optionBoxStyle: 'card',
-      optionShrinkOnReveal: true,
+      optionShrinkOnReveal: false,
+      optionPollStyle: 'line',
       timerDialSize: 76,
       timerDialCorner: 'dock',
       timerDialCustomPos: null,
@@ -4728,7 +4864,11 @@
       freeResizeHandles: true,
       stageMaxWidthPx: 0,
       dockWidthPx: 0,
-      railWidthPx: 0
+      railWidthPx: 0,
+      optionsMinHeightPx: 0,
+      questionCardMinHeightPx: 0,
+      expMaxHeightPx: 0,
+      widgetOffsets: {}
     };
 
     const PC_LAYOUT_PRESETS = [
@@ -5216,18 +5356,73 @@
     // 2. WEB AUDIO + MATERIAL 3 TACTILE HAPTIC ENGINE
     // =========================================================================
     const Haptics = {
-      pulse(pattern = 12) {
+      isEnabled() {
+        return !(typeof state !== 'undefined' && state.gamePrefs && state.gamePrefs.hapticsEnabled === false);
+      },
+      pulseHardware(pattern = 14) {
         try {
-          if (typeof state !== 'undefined' && state.gamePrefs && state.gamePrefs.hapticsEnabled === false) return;
           if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
             navigator.vibrate(pattern);
           }
+          if (typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function') {
+            const pads = navigator.getGamepads() || [];
+            for (let i = 0; i < pads.length; i += 1) {
+              const act = pads[i]?.vibrationActuator;
+              if (act && typeof act.playEffect === 'function') {
+                const isDouble = Array.isArray(pattern) && pattern.length >= 3;
+                act.playEffect('dual-rumble', { duration: isDouble ? 55 : 35, strongMagnitude: 0.7, weakMagnitude: 0.45 }).catch(() => {});
+                if (isDouble) {
+                  setTimeout(() => {
+                    act.playEffect('dual-rumble', { duration: 60, strongMagnitude: 0.85, weakMagnitude: 0.5 }).catch(() => {});
+                  }, 110);
+                }
+              }
+            }
+          }
         } catch (e) {}
       },
-      tap() { this.pulse(9); },
-      confirm() { this.pulse([12, 20, 15]); },
-      success() { this.pulse([14, 24, 20, 28, 28]); },
-      error() { this.pulse([34, 24, 34]); }
+      pulseTrackpadThump(count = 1) {
+        // Browsers on macOS do not expose Force Touch Taptic Engine APIs directly;
+        // fire a brief damped low-frequency chassis impulse so MacBook palm-rest gives crisp 1x vs 2x tactile thump.
+        try {
+          const ctx = (typeof SoundFX !== 'undefined' && (SoundFX.init(), SoundFX.ctx)) || null;
+          if (!ctx) return;
+          const fireAt = (offsetSec, freqStart, peakGain) => {
+            const now = ctx.currentTime + offsetSec;
+            const osc = ctx.createOscillator();
+            const lp = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freqStart, now);
+            osc.frequency.exponentialRampToValueAtTime(28, now + 0.028);
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(125, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(peakGain, now + 0.003);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+            osc.connect(lp);
+            lp.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.038);
+          };
+          if (count === 2) {
+            fireAt(0, 62, 0.14);
+            fireAt(0.105, 56, 0.16);
+          } else {
+            fireAt(0, 66, 0.12);
+          }
+        } catch (e) {}
+      },
+      pulse(pattern = 14, trackpadCount = 0) {
+        if (!this.isEnabled()) return;
+        this.pulseHardware(pattern);
+        if (trackpadCount > 0) this.pulseTrackpadThump(trackpadCount);
+      },
+      tap() { this.pulse(10, 0); },
+      confirm() { this.pulse(26, 1); },
+      success() { this.pulse(32, 1); },
+      error() { this.pulse([44, 78, 52], 2); }
     };
 
     const SoundFX = {
@@ -7480,6 +7675,8 @@
                 if (Number.isFinite(n) && n >= 15 && n <= 30) prefs[k] = Math.round(n);
               } else if (k === 'optionBoxStyle') {
                 if (['compact', 'card', 'spacious'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'optionPollStyle') {
+                if (['line', 'pill', 'fill'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'timerDialSize') {
                 const n = Number(parsed[k]);
                 if (Number.isFinite(n) && n >= 54 && n <= 116) prefs[k] = Math.round(n);
@@ -7516,6 +7713,30 @@
               } else if (k === 'railWidthPx') {
                 const n = Number(parsed[k]);
                 if (n === 0 || (Number.isFinite(n) && n >= 210 && n <= 440)) prefs[k] = Math.round(n);
+              } else if (k === 'optionsMinHeightPx') {
+                const n = Number(parsed[k]);
+                if (n === 0 || (Number.isFinite(n) && n >= 80 && n <= 260)) prefs[k] = Math.round(n);
+              } else if (k === 'questionCardMinHeightPx') {
+                const n = Number(parsed[k]);
+                if (n === 0 || (Number.isFinite(n) && n >= 80 && n <= 420)) prefs[k] = Math.round(n);
+              } else if (k === 'expMaxHeightPx') {
+                const n = Number(parsed[k]);
+                if (n === 0 || (Number.isFinite(n) && n >= 90 && n <= 560)) prefs[k] = Math.round(n);
+              } else if (k === 'widgetOffsets') {
+                if (parsed[k] && typeof parsed[k] === 'object' && !Array.isArray(parsed[k])) {
+                  const cleanOffsets = {};
+                  ['question', 'options', 'expBottom', 'expSide', 'dock', 'rail'].forEach((wk) => {
+                    const entry = parsed[k][wk];
+                    if (entry && typeof entry === 'object') {
+                      const ox = Math.round(Number(entry.x) || 0);
+                      const oy = Math.round(Number(entry.y) || 0);
+                      if (Number.isFinite(ox) && Number.isFinite(oy) && (ox !== 0 || oy !== 0)) {
+                        cleanOffsets[wk] = { x: Math.min(900, Math.max(-900, ox)), y: Math.min(700, Math.max(-700, oy)) };
+                      }
+                    }
+                  });
+                  prefs[k] = cleanOffsets;
+                }
               } else if (typeof parsed[k] === 'boolean') {
                 prefs[k] = parsed[k];
               }
@@ -7527,6 +7748,11 @@
             if (!parsed._layoutV3) {
               const defLayoutPatch = PC_LAYOUT_PRESETS[0].patch;
               Object.assign(prefs, defLayoutPatch, { pcLayoutPreset: 'cockpit-bento-left' });
+            }
+            if (!parsed._optLockV1) {
+              prefs.optionShrinkOnReveal = false;
+              prefs.optionPollStyle = 'line';
+              prefs.wrongShakeEnabled = false;
             }
           }
         }
@@ -8701,8 +8927,8 @@
       document.querySelectorAll('.chat-emoji-tab-btn').forEach((btn) => {
         const active = btn.dataset.chatTab === tab;
         btn.className = active
-          ? 'chat-emoji-tab-btn btn-fx py-2 px-2 rounded-lg text-xs font-bold bg-violet-600 text-white'
-          : 'chat-emoji-tab-btn btn-fx py-2 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+          ? 'chat-emoji-tab-btn btn-fx inline-flex items-center justify-center gap-1.5 whitespace-nowrap py-2 px-2.5 rounded-lg text-xs font-bold bg-violet-600 text-white'
+          : 'chat-emoji-tab-btn btn-fx inline-flex items-center justify-center gap-1.5 whitespace-nowrap py-2 px-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
       });
       const p1 = document.getElementById('chat-tab-panel-chats');
       const p2 = document.getElementById('chat-tab-panel-emojis');
@@ -8769,7 +8995,7 @@
     function saveGamePrefs() {
       try {
         // Persist user prefs while always keeping commentary default-OFF across fresh loads
-        const persisted = { ...state.gamePrefs, commentaryEnabled: false, _fsV2: true, _layoutV3: true };
+        const persisted = { ...state.gamePrefs, commentaryEnabled: false, _fsV2: true, _layoutV3: true, _optLockV1: true };
         localStorage.setItem('qc3x_game_prefs', JSON.stringify(persisted));
         localStorage.setItem('qc3x_battle_dock_collapsed', state.gamePrefs.autoHidePanel ? '1' : '0');
       } catch (e) {}
@@ -8821,7 +9047,7 @@
       }
 
       document.querySelectorAll('.game-pref-toggle-btn').forEach((btn) => {
-        if (btn.id === 'side-kbd-vis-btn' || btn.id === 'autoplay-global-btn') return;
+        if (btn.id === 'side-kbd-vis-btn' || btn.id === 'side-resize-vis-btn' || btn.id === 'autoplay-global-btn') return;
         const key = btn.dataset.prefKey;
         const on = Boolean(p[key]);
         if (key === 'historyAutoSave' && btn.classList.contains('toggle-history-autosave-btn')) {
@@ -8862,8 +9088,18 @@
       document.documentElement.classList.toggle('hide-kbd-hints', !p.showShortcutHints);
       document.documentElement.classList.toggle('hide-voice-waves', !p.voiceWaveEnabled);
       document.documentElement.classList.toggle('free-resize-active', p.freeResizeHandles !== false);
+      document.documentElement.classList.toggle('hide-resize-handles', p.freeResizeHandles === false);
       document.documentElement.classList.toggle('m3-calm-motion', p.materialMotion === 'calm');
       document.documentElement.classList.toggle('m3-expressive-motion', p.materialMotion !== 'calm');
+      const sideResizeBtn = document.getElementById('side-resize-vis-btn');
+      if (sideResizeBtn) {
+        const handlesOn = p.freeResizeHandles !== false;
+        sideResizeBtn.className = handlesOn
+          ? 'game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/55 text-emerald-200 flex items-center justify-center shadow-sm shadow-emerald-500/15'
+          : 'game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-400 hover:text-slate-200 flex items-center justify-center';
+        sideResizeBtn.setAttribute('aria-pressed', handlesOn ? 'true' : 'false');
+        sideResizeBtn.setAttribute('title', handlesOn ? 'রিসাইজ ও মুভ হ্যান্ডেল চালু (লুকাতে ক্লিক করো)' : 'রিসাইজ ও মুভ হ্যান্ডেল লুকানো (দেখাতে ক্লিক করো)');
+      }
       const sideKbdBtn = document.getElementById('side-kbd-vis-btn');
       if (sideKbdBtn) {
         sideKbdBtn.innerHTML = p.showShortcutHints
@@ -9064,7 +9300,11 @@
       const dialEl = document.getElementById('edge-circular-timer');
       const secEl = document.getElementById('edge-circular-sec');
       const topRow = document.getElementById('edge-hud-top-row');
+      const hudBox = document.getElementById('edge-hud-box');
       if (!dialEl) return;
+      if (hudBox) hudBox.classList.remove('dial-dock-drop-active');
+      const hintEl = dialEl.querySelector('.dial-drag-hint');
+      if (hintEl) hintEl.textContent = '⋮⋮ সরাও';
 
       const sizePx = Math.min(116, Math.max(54, Number(p.timerDialSize) || 76));
       dialEl.style.width = `${sizePx}px`;
@@ -9340,11 +9580,28 @@
       }
     }
 
+    function fitOptionExplanationsInsideLockedCards(container) {
+      if (!container || typeof container.querySelectorAll !== 'function') return;
+      container.querySelectorAll('.option-feedback-slot').forEach((slot) => {
+        const expEl = slot.querySelector('.option-exp-text');
+        if (!expEl) return;
+        expEl.style.fontSize = '';
+        const avail = slot.clientHeight || 0;
+        const need = slot.scrollHeight || 0;
+        if (avail > 16 && need > avail + 2) {
+          for (let sz = 12; sz >= 9.5; sz -= 0.5) {
+            expEl.style.fontSize = `${sz}px`;
+            if ((slot.scrollHeight || 0) <= avail + 1) break;
+          }
+        }
+      });
+    }
+
     function applyOptionTypography() {
       const p = state.gamePrefs;
       const mode = p.optionFontSize || 'auto';
       const customPx = Math.min(30, Math.max(15, Number(p.optionFontPx) || 21));
-      const shrinkOn = p.optionShrinkOnReveal !== false;
+      const shrinkOn = Boolean(p.optionShrinkOnReveal);
       const presetMap = { auto: 21, lg: 19, xl: 22, '2xl': 25, custom: customPx };
       const qPx = presetMap[mode] || 21;
       const rPx = shrinkOn ? Math.max(14, Math.min(18, Math.round(qPx * 0.76))) : qPx;
@@ -9361,6 +9618,7 @@
         optContainer.style.setProperty('--opt-exp-px', `${expPx}px`);
         optContainer.dataset.optShrink = shrinkOn ? '1' : '0';
         optContainer.dataset.optStyle = p.optionBoxStyle || 'card';
+        optContainer.dataset.optPollStyle = p.optionPollStyle || 'line';
       }
 
       const readout = document.getElementById('studio-opt-font-readout');
@@ -9400,8 +9658,8 @@
         const val = btn.dataset.layoutVal;
         const active = p[opt] === val;
         btn.className = active
-          ? 'layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow'
-          : 'layout-seg-btn btn-fx py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white';
+          ? 'layout-seg-btn btn-fx inline-flex items-center justify-center gap-1 whitespace-nowrap py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow'
+          : 'layout-seg-btn btn-fx inline-flex items-center justify-center gap-1 whitespace-nowrap py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white';
       });
       applyExplanationTypography();
       applyOptionTypography();
@@ -9415,10 +9673,19 @@
       const stageEl = document.getElementById('battle-stage');
       const dockEl = document.getElementById('battle-bottom-dock');
       const railEl = document.getElementById('battle-edge-rail');
+      const qCardEl = document.getElementById('battle-question-card');
+      const optShellEl = document.getElementById('battle-options-shell');
+      const expBottomEl = document.getElementById('battle-explanation-wrap');
+      const expBottomBody = document.getElementById('battle-explanation-body');
+      const expSideEl = document.getElementById('side-explanation-card');
+      const expSideBody = document.getElementById('side-explanation-body');
 
       const stW = Number(p.stageMaxWidthPx) || 0;
       const dkW = Number(p.dockWidthPx) || 0;
       const rlW = Number(p.railWidthPx) || 0;
+      const optMinH = Number(p.optionsMinHeightPx) || 0;
+      const qMinH = Number(p.questionCardMinHeightPx) || 0;
+      const expMaxH = Number(p.expMaxHeightPx) || 0;
 
       if (stageEl) {
         stageEl.style.maxWidth = (isPC && stW >= 540) ? `${stW}px` : '';
@@ -9430,6 +9697,61 @@
         const isCockpitWide = !railEl.classList.contains('w-auto');
         railEl.style.width = (isPC && rlW >= 210 && isCockpitWide) ? `${rlW}px` : '';
       }
+      if (qCardEl) {
+        qCardEl.style.minHeight = qMinH >= 80 ? `${qMinH}px` : '';
+      }
+      if (expBottomBody) {
+        expBottomBody.style.maxHeight = expMaxH >= 90 ? `${expMaxH}px` : '';
+      }
+      if (expSideBody && expSideEl && !expSideEl.classList.contains('hidden')) {
+        expSideBody.style.maxHeight = expMaxH >= 90 ? `${expMaxH}px` : '';
+      }
+
+      // Apply Directional Resize Grips So Dragging Inward/Outward Always Tracks Cursor 1:1
+      const dockVisible = Boolean(dockEl && !dockEl.classList.contains('hidden'));
+      const railOnLeft = dockVisible ? !p.battleLayoutSwap : (p.autoNextPosition || 'bottom-right') === 'bottom-left';
+      const railGripSide = railOnLeft ? 'right' : 'left';
+      const dockGripSide = p.battleLayoutSwap ? 'right' : 'left';
+      const qAlign = p.questionAlign || 'fill';
+      const stageAnchoredRight = (qAlign === 'corner' && railOnLeft);
+      const stageGripSide = stageAnchoredRight ? 'left' : 'right';
+
+      const syncGripSide = (targetName, side) => {
+        const grip = document.querySelector(`.resize-corner-grip[data-resize-target="${targetName}"]`);
+        if (!grip) return;
+        grip.dataset.resizeSide = side;
+        grip.classList.toggle('grip-side-right', side === 'right');
+        grip.classList.toggle('grip-side-left', side === 'left');
+      };
+      syncGripSide('rail', railGripSide);
+      syncGripSide('dock', dockGripSide);
+      syncGripSide('stage', stageGripSide);
+
+      // Apply Free-Moved Widget Offsets
+      const offsets = (p.widgetOffsets && typeof p.widgetOffsets === 'object') ? p.widgetOffsets : {};
+      const widgetTargetMap = {
+        question: qCardEl,
+        options: optShellEl,
+        expBottom: expBottomEl,
+        expSide: expSideEl,
+        dock: dockEl,
+        rail: railEl
+      };
+      Object.entries(widgetTargetMap).forEach(([wKey, el]) => {
+        if (!el) return;
+        const pos = offsets[wKey];
+        if (pos && (Number(pos.x) || Number(pos.y))) {
+          el.style.transform = `translate3d(${Math.round(Number(pos.x) || 0)}px, ${Math.round(Number(pos.y) || 0)}px, 0)`;
+        } else {
+          el.style.transform = '';
+        }
+      });
+
+      const optHReadout = document.getElementById('studio-opt-h-readout');
+      const optHSlider = document.getElementById('studio-opt-h-slider');
+      const effOptH = optMinH >= 80 ? optMinH : 116;
+      if (optHReadout) optHReadout.textContent = optMinH >= 80 ? `${toBnNum(optMinH)}px` : 'অটো';
+      if (optHSlider && optHSlider.value !== String(effOptH)) optHSlider.value = String(effOptH);
 
       const stReadout = document.getElementById('studio-stage-w-readout');
       const stSlider = document.getElementById('studio-stage-w-slider');
@@ -9533,8 +9855,8 @@
       document.querySelectorAll('.comm-cat-tab').forEach((btn) => {
         const active = btn.dataset.commCat === cat;
         btn.className = active
-          ? 'comm-cat-tab btn-fx py-2 px-2 rounded-lg text-xs font-bold bg-violet-600 text-white'
-          : 'comm-cat-tab btn-fx py-2 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+          ? 'comm-cat-tab btn-fx inline-flex items-center justify-center gap-1 whitespace-nowrap py-2 px-2 rounded-lg text-xs font-bold bg-violet-600 text-white'
+          : 'comm-cat-tab btn-fx inline-flex items-center justify-center gap-1 whitespace-nowrap py-2 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
       });
 
       const lblEl = document.getElementById('commentary-cat-list-label');
@@ -12012,9 +12334,12 @@
       const totalVoters = Object.keys(qAnswers).length;
       const shouldPopNow = isRevealedForMe && state.lastFeedbackKey !== feedbackKey;
       const aiSig = myAnswer?.aiFeedback ? `${myAnswer.aiFeedback.score}_${myAnswer.aiFeedback.checkedAt}` : 'noai';
+      const boxStyleNow = state.gamePrefs.optionBoxStyle || 'card';
+      const pollStyleNow = state.gamePrefs.optionPollStyle || 'line';
+      const optMinNow = Number(state.gamePrefs.optionsMinHeightPx) || 0;
       const optionsStateKey = isWrittenQ
         ? `${qAnimKey}_written_${myAnswer ? `sub_${myAnswer.answeredAt}_${myAnswer.isCorrect}_${myAnswer.pointsEarned}_${aiSig}` : 'edit'}_${isCollectiveRevealed ? Object.entries(qAnswers).map(([k, v]) => `${k}:${v?.isCorrect}:${v?.pointsEarned}`).sort().join(',') : 'priv'}`
-        : `${qAnimKey}_${gridMode}_${myAnswer ? myAnswer.optionIndex : 'none'}_${isCollectiveRevealed ? Object.entries(qAnswers).map(([k, v]) => `${k}:${v?.optionIndex}`).sort().join(',') : 'priv'}`;
+        : `${qAnimKey}_${gridMode}_${boxStyleNow}_${pollStyleNow}_${optMinNow}_${myAnswer ? myAnswer.optionIndex : 'none'}_${isCollectiveRevealed ? Object.entries(qAnswers).map(([k, v]) => `${k}:${v?.optionIndex}`).sort().join(',') : 'priv'}`;
 
       if (state.lastOptionsRenderKey !== optionsStateKey) {
         state.lastOptionsRenderKey = optionsStateKey;
@@ -12121,6 +12446,51 @@
           }
           renderMathAll(optionsContainer);
         } else {
+          const boxStyle = state.gamePrefs.optionBoxStyle || 'card';
+          const pollStyle = state.gamePrefs.optionPollStyle || 'line';
+          const optMinPref = Number(state.gamePrefs.optionsMinHeightPx) || 0;
+          const qFontPx = (() => {
+            const m = state.gamePrefs.optionFontSize || 'auto';
+            const customP = Math.min(30, Math.max(15, Number(state.gamePrefs.optionFontPx) || 21));
+            return ({ auto: 21, lg: 19, xl: 22, '2xl': 25, custom: customP }[m]) || 21;
+          })();
+          const computeLockedOptionHeight = () => {
+            const vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 1280;
+            const styleFloorMap = { compact: 88, card: 112, spacious: 132 };
+            const padMap = { compact: 18, card: 24, spacious: 32 };
+            const styleFloor = styleFloorMap[boxStyle] || 112;
+            const basePad = padMap[boxStyle] || 24;
+            const charsPerOptLine = (gridMode === 'grid' && vw >= 1024) ? 28 : (vw < 640 ? 24 : 52);
+            const charsPerExpLine = (gridMode === 'grid' && vw >= 1024) ? 34 : (vw < 640 ? 28 : 66);
+            const optFontUsed = vw < 640 ? Math.max(15, Math.round(qFontPx * 0.84)) : qFontPx;
+            const anyOptHasImg = (question.options || []).some((_, idx) => Boolean(sanitizeImageSrc(question.optionImages?.[idx] || '')));
+
+            let maxCardH = styleFloor;
+            (question.options || []).forEach((optText, idx) => {
+              const txt = String(optText || '');
+              const txtBreaks = (txt.match(/\n/g) || []).length;
+              const optLines = Math.max(1, Math.ceil(txt.length / charsPerOptLine) + txtBreaks);
+              const optH = optLines * Math.round(optFontUsed * 1.42);
+              const expTxt = String(question.optionExplanations?.[idx] || '');
+              const expBreaks = (expTxt.match(/\n/g) || []).length;
+              const expLines = expTxt ? Math.min(4, Math.max(1, Math.ceil(expTxt.length / charsPerExpLine) + expBreaks)) : 0;
+              const expH = expLines > 0 ? (expLines * 18 + 8) : 0;
+              const imgH = (anyOptHasImg && (gridMode === 'grid' || sanitizeImageSrc(question.optionImages?.[idx] || ''))) ? 136 : 0;
+              const rowContentH = Math.max(36, optH) + imgH;
+              const statusReserveH = 24;
+              const cardTotal = basePad + rowContentH + statusReserveH + expH;
+              if (cardTotal > maxCardH) maxCardH = cardTotal;
+            });
+
+            if (optMinPref >= 88) {
+              return Math.min(340, Math.round(optMinPref));
+            }
+            const autoMaxCap = anyOptHasImg ? 340 : 260;
+            return Math.min(autoMaxCap, Math.ceil(maxCardH / 4) * 4);
+          };
+
+          const lockedOptH = computeLockedOptionHeight();
+          optionsContainer.dataset.lockedOptH = String(lockedOptH);
           optionsContainer.innerHTML = question.options.map((opt, optIdx) => {
             const voters = players.filter((p) => qAnswers[p.id]?.optionIndex === optIdx);
             const isMyPick = myAnswer?.optionIndex === optIdx;
@@ -12130,31 +12500,42 @@
 
             let cardClass = 'bg-[#151823] border-[#252A3B] hover:border-violet-400/70 hover:bg-[#191D2C] hover:shadow-[0_8px_22px_-8px_rgba(139,92,246,0.28)] text-slate-100';
             let pollBarClass = 'bg-slate-600/20';
+            let pollLineClass = 'bg-slate-400/45';
             let popClass = '';
 
             if (isRevealedForMe) {
               if (isCorrectOpt) {
                 cardClass = 'bg-[#102922] border-emerald-500 text-emerald-100 shadow-lg shadow-emerald-950/30';
-                pollBarClass = 'bg-emerald-500/25';
+                pollBarClass = 'bg-emerald-500/20';
+                pollLineClass = 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.55)]';
                 if (shouldPopNow) popClass = 'option-lock-pop';
               } else if (isMyPick) {
                 cardClass = 'bg-[#2D161D] border-rose-500 text-rose-100 shadow-lg shadow-rose-950/30';
-                pollBarClass = 'bg-rose-500/25';
+                pollBarClass = 'bg-rose-500/20';
+                pollLineClass = 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.5)]';
                 if (shouldPopNow) {
-                  popClass = state.gamePrefs.wrongShakeEnabled ? 'option-wrong-shake' : 'option-lock-pop';
+                  popClass = state.gamePrefs.wrongShakeEnabled ? 'option-wrong-shake' : 'option-wrong-glow';
                 }
               } else if (isCollectiveRevealed && voters.length > 0) {
                 cardClass = 'bg-[#231922] border-rose-500/60 text-slate-200';
-                pollBarClass = 'bg-rose-500/20';
+                pollBarClass = 'bg-rose-500/18';
+                pollLineClass = 'bg-rose-400/75';
               } else {
                 cardClass = 'bg-[#151823]/85 border-[#252A3B] text-slate-300';
               }
             }
 
             const pct = isCollectiveRevealed && totalVoters > 0 ? Math.round((voters.length / players.length) * 100) : 0;
+            const pollVisualHtml = (isCollectiveRevealed && pct > 0)
+              ? (pollStyle === 'fill'
+                  ? `<div class="poll-bar-fill absolute inset-y-0 left-0 ${pollBarClass}" style="width: ${pct}%"></div>`
+                  : (pollStyle === 'line'
+                      ? `<div class="poll-bar-fill poll-bar-line ${pollLineClass}" style="width: ${pct}%"></div>`
+                      : ''))
+              : '';
             const voterBadges = isCollectiveRevealed && voters.length > 0
-              ? `<div class="flex items-center gap-1.5 ml-2 shrink-0">
-                  <span class="text-[11px] font-bold text-slate-300">${toBnNum(pct)}%</span>
+              ? `<div class="flex items-center gap-1.5 ml-1 shrink-0">
+                  <span class="text-[11px] font-bold text-slate-300 tabular-nums">${toBnNum(pct)}%</span>
                   <div class="flex items-center -space-x-1.5">
                     ${voters.map((v) => {
                       const vCol = getPlayerProfileColor(v);
@@ -12174,7 +12555,7 @@
               }
 
               const expLine = perOptionExp
-                ? `<div class="math-render option-exp-text ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1.5 leading-relaxed whitespace-pre-wrap">${escapeHtml(perOptionExp)}</div>`
+                ? `<div class="math-render option-exp-text ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1 leading-relaxed whitespace-pre-wrap">${escapeHtml(perOptionExp)}</div>`
                 : '';
 
               if (statusLine || expLine) {
@@ -12188,12 +12569,12 @@
             return `
               <button
                 data-opt-idx="${optIdx}"
-                style="--opt-i: ${optIdx};"
+                style="--opt-i: ${optIdx}; height: ${lockedOptH}px; min-height: ${lockedOptH}px;"
                 ${isRevealedForMe ? 'disabled' : ''}
-                class="battle-option-btn btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full min-h-[68px] sm:min-h-[84px] ${gridMode === 'grid' ? 'h-full' : ''} text-left px-4 sm:px-5 lg:px-6 pt-3 pb-3 sm:pt-3.5 sm:pb-3.5 rounded-xl border-2 overflow-hidden flex flex-col justify-start ${cardClass}"
+                class="battle-option-btn btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full text-left px-4 sm:px-5 lg:px-6 pt-3 pb-3 sm:pt-3.5 sm:pb-3.5 rounded-xl border-2 overflow-hidden flex flex-col justify-start ${cardClass}"
               >
-                ${isCollectiveRevealed ? `<div class="poll-bar-fill absolute inset-y-0 left-0 ${pollBarClass}" style="width: ${pct}%"></div>` : ''}
-                <div class="relative z-10 w-full flex items-center justify-between gap-3">
+                ${pollVisualHtml}
+                <div class="relative z-10 w-full flex items-center justify-between gap-2.5 shrink-0">
                   <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
                     <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0D0F17]/75 border border-white/10 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
                       ${OPTION_LABELS[optIdx]}
@@ -12203,18 +12584,21 @@
                       ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" class="mt-2 max-h-32 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
                     </div>
                   </div>
-                  <div class="min-w-[32px] sm:min-w-[44px] flex items-center justify-end gap-1.5 shrink-0">
+                  <div class="min-w-[82px] sm:min-w-[106px] flex items-center justify-end gap-1.5 shrink-0">
                     <kbd class="kbd-cap hidden lg:inline-flex">${optIdx + 1}</kbd>
                     ${voterBadges}
                   </div>
                 </div>
-                <div class="relative z-10 w-full">
+                <div class="relative z-10 w-full flex-1 min-h-0 option-feedback-slot">
                   ${feedbackBlockHtml}
                 </div>
               </button>`;
           }).join('');
 
           renderMathAll(optionsContainer);
+          if (typeof fitOptionExplanationsInsideLockedCards === 'function') {
+            fitOptionExplanationsInsideLockedCards(optionsContainer);
+          }
         }
       }
 
@@ -12253,7 +12637,7 @@
         if (sideExpTools) sideExpTools.classList.remove('hidden');
         if (sideExpTitle) sideExpTitle.textContent = isWrittenQ ? 'সমাধান ও বিস্তারিত ব্যাখ্যা' : 'সামগ্রিক ব্যাখ্যা';
         if (sideExpHeader) sideExpHeader.className = 'px-3 py-2 border-b border-emerald-500/25 flex items-center justify-between gap-1.5 shrink-0';
-        if (sideExpCard) sideExpCard.className = 'w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-colors duration-200 flex-1 min-h-0 feedback-reveal-fade';
+        if (sideExpCard) sideExpCard.className = 'relative w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-colors duration-200 flex-1 min-h-0 feedback-reveal-fade';
       } else if (questionHasExp) {
         const waitSig = `${qAnimKey}_waiting`;
         if (sideExpBody && sideExpBody.dataset.expSig !== waitSig) {
@@ -12265,7 +12649,7 @@
         if (sideExpTools) sideExpTools.classList.add('hidden');
         if (sideExpTitle) sideExpTitle.textContent = 'উত্তর দিলে ব্যাখ্যা আসবে';
         if (sideExpHeader) sideExpHeader.className = 'px-3 py-2.5 flex items-center justify-between gap-1.5 shrink-0';
-        if (sideExpCard) sideExpCard.className = 'w-full rounded-2xl bg-[#102922]/70 border border-emerald-500/30 shadow-lg flex flex-col overflow-hidden transition-colors duration-200 shrink-0';
+        if (sideExpCard) sideExpCard.className = 'relative w-full rounded-2xl bg-[#102922]/70 border border-emerald-500/30 shadow-lg flex flex-col overflow-hidden transition-colors duration-200 shrink-0';
       }
       if (expWrap) expWrap.dataset.hasExp = hasExp ? '1' : '0';
       if (sideExpCard) sideExpCard.dataset.hasExp = hasExp ? '1' : '0';
@@ -15570,38 +15954,72 @@
         state.gamePrefs.pcLayoutPreset = 'custom';
         saveGamePrefs();
       });
+      document.getElementById('studio-opt-h-slider')?.addEventListener('input', (e) => {
+        const px = Math.min(260, Math.max(88, Number(e.target.value) || 116));
+        state.gamePrefs.optionsMinHeightPx = px;
+        state.gamePrefs.pcLayoutPreset = 'custom';
+        state.lastOptionsRenderKey = '';
+        saveGamePrefs();
+        if (state.roomData && state.currentViewId === 'battle') {
+          handleRoomUpdate(state.roomData);
+        }
+      });
       document.getElementById('studio-reset-dims-btn')?.addEventListener('click', () => {
         state.gamePrefs.stageMaxWidthPx = 0;
         state.gamePrefs.dockWidthPx = 0;
         state.gamePrefs.railWidthPx = 0;
+        state.gamePrefs.optionsMinHeightPx = 0;
+        state.gamePrefs.questionCardMinHeightPx = 0;
+        state.gamePrefs.expMaxHeightPx = 0;
+        state.gamePrefs.widgetOffsets = {};
         state.gamePrefs.timerDialSize = 76;
         state.gamePrefs.timerDialCorner = 'dock';
         state.gamePrefs.timerDialCustomPos = null;
+        state.lastOptionsRenderKey = '';
         SoundFX.click();
         saveGamePrefs();
-        showToast('সব প্যানেলের আকার ডিফল্টে রিসেট হয়েছে!', 'info');
+        if (state.roomData && state.currentViewId === 'battle') {
+          handleRoomUpdate(state.roomData);
+        }
+        showToast('সব উইজেটের অবস্থান ও আকার ডিফল্টে রিসেট হয়েছে!', 'info');
       });
 
-      // Interactive Corner-Drag Panel Resize (Stage Width, Dock Width, Rail Width, Dial Size)
+      // Universal Directional Panel & Widget Resize + Free-Move Drag System
       (() => {
         let resizeState = null;
         document.querySelectorAll('.resize-corner-grip[data-resize-target]').forEach((grip) => {
           grip.addEventListener('pointerdown', (e) => {
             if (e.button !== undefined && e.button !== 0) return;
+            if (state.gamePrefs.freeResizeHandles === false) return;
             e.preventDefault();
             e.stopPropagation();
             const targetType = grip.dataset.resizeTarget;
             const hostEl = grip.parentElement;
-            const rect = hostEl ? hostEl.getBoundingClientRect() : { width: 320, height: 80 };
+            const rect = hostEl ? hostEl.getBoundingClientRect() : { width: 320, height: 110 };
             let initVal = 0;
             if (targetType === 'stage') initVal = Number(state.gamePrefs.stageMaxWidthPx) || Math.round(rect.width || 896);
             else if (targetType === 'dock') initVal = Number(state.gamePrefs.dockWidthPx) || Math.round(rect.width || 340);
             else if (targetType === 'rail') initVal = Number(state.gamePrefs.railWidthPx) || Math.round(rect.width || 296);
             else if (targetType === 'dial') initVal = Number(state.gamePrefs.timerDialSize) || Math.round(rect.width || 76);
+            else if (targetType === 'question') initVal = Number(state.gamePrefs.questionCardMinHeightPx) || Math.round(rect.height || 132);
+            else if (targetType === 'options') {
+              const firstBtn = document.querySelector('#battle-options-container .battle-option-btn');
+              const bRect = firstBtn ? firstBtn.getBoundingClientRect() : null;
+              initVal = Number(state.gamePrefs.optionsMinHeightPx) || Math.round(bRect?.height || 116);
+            } else if (targetType === 'explanation') {
+              const expBody = document.getElementById('battle-explanation-body');
+              const eRect = expBody ? expBody.getBoundingClientRect() : rect;
+              initVal = Number(state.gamePrefs.expMaxHeightPx) || Math.round(eRect.height || 190);
+            }
+
+            const qAlignNow = state.gamePrefs.questionAlign || 'fill';
+            const sideAttr = grip.dataset.resizeSide || (grip.classList.contains('grip-side-left') ? 'left' : 'right');
 
             resizeState = {
               targetType,
               hostEl,
+              sideAttr,
+              isCenteredStage: targetType === 'stage' && qAlignNow === 'center',
               startX: e.clientX,
               startY: e.clientY,
               initVal,
@@ -15622,22 +16040,35 @@
           const t = resizeState.targetType;
           let nextVal = resizeState.initVal;
           if (t === 'stage') {
-            nextVal = Math.min(1280, Math.max(540, Math.round(resizeState.initVal + dx)));
+            const rawDelta = resizeState.sideAttr === 'left' ? -dx : dx;
+            const scaledDelta = resizeState.isCenteredStage ? rawDelta * 2 : rawDelta;
+            nextVal = Math.min(1280, Math.max(540, Math.round(resizeState.initVal + scaledDelta)));
             state.gamePrefs.stageMaxWidthPx = nextVal;
           } else if (t === 'dock') {
-            const onLeftSide = Boolean(state.gamePrefs.battleLayoutSwap);
-            const delta = onLeftSide ? dx : -dx;
+            const delta = resizeState.sideAttr === 'right' ? dx : -dx;
             nextVal = Math.min(520, Math.max(250, Math.round(resizeState.initVal + delta)));
             state.gamePrefs.dockWidthPx = nextVal;
           } else if (t === 'rail') {
-            const onLeftSide = (state.gamePrefs.autoNextPosition || 'bottom-right') === 'bottom-left';
-            const delta = onLeftSide ? dx : -dx;
+            const delta = resizeState.sideAttr === 'right' ? dx : -dx;
             nextVal = Math.min(440, Math.max(210, Math.round(resizeState.initVal + delta)));
             state.gamePrefs.railWidthPx = nextVal;
           } else if (t === 'dial') {
             const delta = Math.round((dx + dy) * 0.65);
             nextVal = Math.min(116, Math.max(54, Math.round(resizeState.initVal + delta)));
             state.gamePrefs.timerDialSize = nextVal;
+          } else if (t === 'question') {
+            nextVal = Math.min(420, Math.max(88, Math.round(resizeState.initVal + dy)));
+            state.gamePrefs.questionCardMinHeightPx = nextVal;
+          } else if (t === 'options') {
+            nextVal = Math.min(260, Math.max(88, Math.round(resizeState.initVal + dy)));
+            state.gamePrefs.optionsMinHeightPx = nextVal;
+            document.querySelectorAll('#battle-options-container .battle-option-btn').forEach((b) => {
+              b.style.height = `${nextVal}px`;
+              b.style.minHeight = `${nextVal}px`;
+            });
+          } else if (t === 'explanation') {
+            nextVal = Math.min(560, Math.max(100, Math.round(resizeState.initVal + dy)));
+            state.gamePrefs.expMaxHeightPx = nextVal;
           }
           if (nextVal !== resizeState.lastVal) {
             resizeState.lastVal = nextVal;
@@ -15648,12 +16079,93 @@
 
         const endResize = () => {
           if (!resizeState) return;
+          const prevTarget = resizeState.targetType;
           if (resizeState.hostEl) resizeState.hostEl.classList.remove('panel-resizing-active');
           resizeState = null;
+          if (prevTarget === 'options') state.lastOptionsRenderKey = '';
           saveGamePrefs();
+          if (prevTarget === 'options' && state.roomData && state.currentViewId === 'battle') {
+            handleRoomUpdate(state.roomData);
+          }
         };
         window.addEventListener('pointerup', endResize);
         window.addEventListener('pointercancel', endResize);
+
+        // Universal Free-Move Dragging for Simple Battle Widgets (double-click handle resets position)
+        let widgetDrag = null;
+        const moveTargetSelector = {
+          question: '#battle-question-card',
+          options: '#battle-options-shell',
+          expBottom: '#battle-explanation-wrap',
+          expSide: '#side-explanation-card',
+          dock: '#battle-bottom-dock',
+          rail: '#battle-edge-rail'
+        };
+        document.querySelectorAll('.widget-drag-handle[data-move-target]').forEach((handle) => {
+          handle.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const key = handle.dataset.moveTarget;
+            if (key && state.gamePrefs.widgetOffsets && key in state.gamePrefs.widgetOffsets) {
+              delete state.gamePrefs.widgetOffsets[key];
+              SoundFX.click();
+              saveGamePrefs();
+              showToast('উইজেটের অবস্থান রিসেট হয়েছে!', 'info');
+            }
+          });
+          handle.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            if (state.gamePrefs.freeResizeHandles === false) return;
+            const key = handle.dataset.moveTarget;
+            const targetEl = key ? document.querySelector(moveTargetSelector[key] || '') : handle.parentElement;
+            if (!key || !targetEl) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const cur = state.gamePrefs.widgetOffsets?.[key] || { x: 0, y: 0 };
+            widgetDrag = {
+              key,
+              targetEl,
+              parentEl: handle.parentElement,
+              startX: e.clientX,
+              startY: e.clientY,
+              origX: Number(cur.x) || 0,
+              origY: Number(cur.y) || 0,
+              moved: false
+            };
+            targetEl.classList.add('widget-dragging-active');
+            if (handle.parentElement) handle.parentElement.classList.add('widget-dragging-active');
+            if (typeof handle.setPointerCapture === 'function') {
+              try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+            Haptics.tap();
+          });
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!widgetDrag) return;
+          const dx = e.clientX - widgetDrag.startX;
+          const dy = e.clientY - widgetDrag.startY;
+          if (!widgetDrag.moved && Math.hypot(dx, dy) < 4) return;
+          widgetDrag.moved = true;
+          const nx = Math.min(900, Math.max(-900, Math.round(widgetDrag.origX + dx)));
+          const ny = Math.min(700, Math.max(-700, Math.round(widgetDrag.origY + dy)));
+          if (!state.gamePrefs.widgetOffsets || typeof state.gamePrefs.widgetOffsets !== 'object') {
+            state.gamePrefs.widgetOffsets = {};
+          }
+          state.gamePrefs.widgetOffsets[widgetDrag.key] = { x: nx, y: ny };
+          widgetDrag.targetEl.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+        });
+
+        const endWidgetDrag = () => {
+          if (!widgetDrag) return;
+          const moved = widgetDrag.moved;
+          widgetDrag.targetEl.classList.remove('widget-dragging-active');
+          if (widgetDrag.parentEl) widgetDrag.parentEl.classList.remove('widget-dragging-active');
+          widgetDrag = null;
+          if (moved) saveGamePrefs();
+        };
+        window.addEventListener('pointerup', endWidgetDrag);
+        window.addEventListener('pointercancel', endWidgetDrag);
       })();
       document.getElementById('save-gemini-key-btn')?.addEventListener('click', () => {
         const inp = document.getElementById('gemini-api-key-input');
@@ -15661,21 +16173,35 @@
         SoundFX.click();
         showToast(getSavedGeminiApiKey() ? 'AI খাতা চেকিং কী নিরাপদে ব্রাউজারে সেভ হয়েছে ✓' : 'AI কী মুছে ফেলা হয়েছে।', 'success');
       });
-      // Hover-Draggable Circular Timer Dial Pointer Dragging
+      // Hover-Draggable Circular Timer Dial with Magnetic Drop-Zone Snap Back to HUD
       (() => {
         const dial = document.getElementById('edge-circular-timer');
         if (!dial) return;
         let dragState = null;
+        dial.addEventListener('dblclick', (e) => {
+          if (e.target?.closest('[data-resize-target="dial"]')) return;
+          if ((state.gamePrefs.timerDialCorner || 'dock') !== 'dock') {
+            state.gamePrefs.timerDialCorner = 'dock';
+            state.gamePrefs.timerDialCustomPos = null;
+            SoundFX.lock();
+            saveGamePrefs();
+            showToast('ডায়াল টাইমার HUD-তে ফিরেছে!', 'info');
+          }
+        });
         dial.addEventListener('pointerdown', (e) => {
           if (e.button !== undefined && e.button !== 0) return;
+          if (e.target?.closest('[data-resize-target="dial"]')) return;
           const r = dial.getBoundingClientRect();
-          dragState = {
+            dragState = {
             pointerId: e.pointerId,
             startX: e.clientX,
             startY: e.clientY,
             origLeft: r.left,
             origTop: r.top,
             moved: false,
+            inDockZone: false,
+            tempShownHud: false,
+            tempShownRail: false,
             size: Math.max(54, Math.round(r.width || state.gamePrefs.timerDialSize || 76))
           };
           if (typeof dial.setPointerCapture === 'function') {
@@ -15687,9 +16213,19 @@
           const dx = e.clientX - dragState.startX;
           const dy = e.clientY - dragState.startY;
           if (!dragState.moved && Math.hypot(dx, dy) < 6) return;
+          const hudBox = document.getElementById('edge-hud-box');
+          const railEl = document.getElementById('battle-edge-rail');
           if (!dragState.moved) {
             dragState.moved = true;
             dial.classList.add('timer-dial-dragging');
+            if (railEl && railEl.classList.contains('hidden')) {
+              railEl.classList.remove('hidden');
+              dragState.tempShownRail = true;
+            }
+            if (hudBox && hudBox.classList.contains('hidden')) {
+              hudBox.classList.remove('hidden');
+              dragState.tempShownHud = true;
+            }
             if (dial.parentElement !== document.body) {
               document.body.appendChild(dial);
             }
@@ -15704,15 +16240,53 @@
           dial.style.top = `${ny}px`;
           dragState.lastX = nx;
           dragState.lastY = ny;
+
+          let inZone = false;
+          if (hudBox && !hudBox.classList.contains('hidden')) {
+            const hr = hudBox.getBoundingClientRect();
+            if (hr.width > 0 && hr.height > 0) {
+              const cx = nx + dragState.size / 2;
+              const cy = ny + dragState.size / 2;
+              const pad = 28;
+              inZone = (
+                (e.clientX >= hr.left - pad && e.clientX <= hr.right + pad && e.clientY >= hr.top - pad && e.clientY <= hr.bottom + pad) ||
+                (cx >= hr.left - pad && cx <= hr.right + pad && cy >= hr.top - pad && cy <= hr.bottom + pad)
+              );
+            }
+          }
+          dragState.inDockZone = inZone;
+          if (hudBox) hudBox.classList.toggle('dial-dock-drop-active', inZone);
+          const hintEl = dial.querySelector('.dial-drag-hint');
+          if (hintEl) hintEl.textContent = inZone ? '✓ ছাড়লে HUD-তে বসবে' : '⋮⋮ সরাও';
         });
         const finishDrag = () => {
           if (!dragState) return;
           const wasMoved = dragState.moved;
+          const snappedToDock = dragState.inDockZone;
+          const tempShown = dragState.tempShownHud;
+          const tempShownRail = dragState.tempShownRail;
           const fx = dragState.lastX;
           const fy = dragState.lastY;
           dragState = null;
           dial.classList.remove('timer-dial-dragging');
-          if (wasMoved && Number.isFinite(fx) && Number.isFinite(fy)) {
+          const hudBox = document.getElementById('edge-hud-box');
+          const railEl = document.getElementById('battle-edge-rail');
+          if (hudBox) {
+            hudBox.classList.remove('dial-dock-drop-active');
+            if (tempShown && !snappedToDock) hudBox.classList.add('hidden');
+          }
+          if (railEl && tempShownRail && !snappedToDock) {
+            railEl.classList.add('hidden');
+          }
+          const hintEl = dial.querySelector('.dial-drag-hint');
+          if (hintEl) hintEl.textContent = '⋮⋮ সরাও';
+          if (wasMoved && snappedToDock) {
+            state.gamePrefs.timerDialCorner = 'dock';
+            state.gamePrefs.timerDialCustomPos = null;
+            SoundFX.lock();
+            saveGamePrefs();
+            showToast('ডায়াল টাইমার HUD-তে বসেছে!', 'info');
+          } else if (wasMoved && Number.isFinite(fx) && Number.isFinite(fy)) {
             state.gamePrefs.timerDialCorner = 'custom';
             state.gamePrefs.timerDialCustomPos = { x: fx, y: fy };
             saveGamePrefs();
@@ -16916,7 +17490,7 @@
           lpTimer = setTimeout(() => {
             lpTimer = null;
             btn._suppressNextPrevClick = true;
-            triggerHaptic('medium');
+            Haptics.tap();
             handlePrevBtnRightClickAction(btn, lpStartX, lpStartY, true);
           }, 460);
         }, { passive: true });
@@ -17265,18 +17839,18 @@
           const val = layoutSegBtn.dataset.layoutVal;
           if (opt && val && opt in state.gamePrefs) {
             state.gamePrefs[opt] = val;
-            if (!['uiNumberStyle', 'optionFontSize', 'optionBoxStyle', 'explanationFontSize', 'spacebarAction', 'mKeyAction', 'prevQuestionAutoTimer', 'prevBtnRightClickAction', 'timerDialCorner'].includes(opt)) {
+            if (!['uiNumberStyle', 'optionFontSize', 'optionBoxStyle', 'optionPollStyle', 'explanationFontSize', 'spacebarAction', 'mKeyAction', 'prevQuestionAutoTimer', 'prevBtnRightClickAction', 'timerDialCorner'].includes(opt)) {
               state.gamePrefs.pcLayoutPreset = 'custom';
             }
             if (opt === 'timerDialCorner' && val !== 'custom') {
               state.gamePrefs.timerDialCustomPos = null;
             }
             SoundFX.click();
-            if (opt === 'optionGridMode') {
+            if (['optionGridMode', 'optionBoxStyle', 'optionPollStyle'].includes(opt)) {
               state.lastOptionsRenderKey = '';
             }
             saveGamePrefs();
-            if (opt === 'optionGridMode' && state.roomData && state.currentViewId === 'battle') {
+            if (['optionGridMode', 'optionBoxStyle', 'optionPollStyle'].includes(opt) && state.roomData && state.currentViewId === 'battle') {
               handleRoomUpdate(state.roomData);
             }
             if (opt === 'uiNumberStyle') {
@@ -17756,9 +18330,15 @@
             if (key === 'autoHidePanel') {
               state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
             }
+            if (['optionShrinkOnReveal', 'wrongShakeEnabled'].includes(key)) {
+              state.lastOptionsRenderKey = '';
+            }
             saveGamePrefs();
             if (key === 'autoHidePanel') {
               syncBattleDockVisibility(!state.battleDockCollapsed);
+            }
+            if (['optionShrinkOnReveal', 'wrongShakeEnabled'].includes(key) && state.roomData && state.currentViewId === 'battle') {
+              handleRoomUpdate(state.roomData);
             }
             if (state.currentViewId === 'battle' && state.roomData && (key === 'showMobileNotices' || key === 'showMobileInlineChat')) {
               const room = state.roomData;
