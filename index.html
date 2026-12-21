@@ -313,6 +313,42 @@
         font-size: var(--opt-r-mob-px, 14.5px);
       }
     }
+    #battle-options-container[data-opt-style="compact"] .battle-option-btn {
+      min-height: 54px;
+      padding: 0.55rem 0.9rem;
+      border-radius: 0.7rem;
+    }
+    #battle-options-container[data-opt-style="spacious"] .battle-option-btn {
+      min-height: 98px;
+      padding: 1.05rem 1.45rem;
+      border-radius: 1.1rem;
+    }
+
+    /* Hover-Draggable & Resizable Circular Timer Dial */
+    #edge-circular-timer {
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+      transition: transform 0.18s var(--m3-standard), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    #edge-circular-timer:hover {
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 0 18px -4px rgba(16, 185, 129, 0.35);
+    }
+    #edge-circular-timer.timer-dial-dragging {
+      cursor: grabbing !important;
+      transform: scale(1.06);
+      z-index: 65 !important;
+      box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.7), 0 0 22px -2px rgba(16, 185, 129, 0.55);
+    }
+    #edge-circular-timer .dial-drag-hint {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    #edge-circular-timer:hover .dial-drag-hint,
+    #edge-circular-timer.timer-dial-dragging .dial-drag-hint {
+      opacity: 1;
+    }
 
     @media (max-width: 1023px) {
       #sidebar {
@@ -1193,10 +1229,10 @@
   <div id="battle-edge-rail" class="hidden fixed bottom-4 right-2.5 z-30 flex flex-col items-end gap-2">
     <!-- Top Side HUD Box: Larger Circular Green Timer Dial + Compact Migrated Header Controls -->
     <div id="edge-hud-box" class="hidden w-full rounded-2xl bg-[#151823] border border-[#252A3B] p-3 shadow-xl space-y-2.5">
-      <div class="flex items-center justify-between gap-3">
-        <!-- Enlarged Floating Circular Green Countdown Dial -->
-        <div id="edge-circular-timer" class="hidden relative w-[76px] h-[76px] shrink-0 flex items-center justify-center rounded-full bg-[#0D0F17]/75 shadow-inner border border-white/5" title="প্রশ্নের বাকি সময়">
-          <svg class="w-full h-full -rotate-90 drop-shadow-[0_0_10px_rgba(16,185,129,0.28)]" viewBox="0 0 80 80">
+      <div id="edge-hud-top-row" class="flex items-center justify-between gap-3">
+        <!-- Enlarged Hover-Draggable & Resizable Circular Green Countdown Dial -->
+        <div id="edge-circular-timer" class="hidden relative w-[76px] h-[76px] shrink-0 flex items-center justify-center rounded-full bg-[#0D0F17]/85 shadow-inner border border-white/10" title="হোভার করে ধরে যেকোনো জায়গায় সরাতে পারো">
+          <svg class="w-full h-full -rotate-90 drop-shadow-[0_0_10px_rgba(16,185,129,0.28)] pointer-events-none" viewBox="0 0 80 80">
             <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="5.2" />
             <circle id="edge-circular-ring" cx="40" cy="40" r="34" fill="none" stroke="#10B981" stroke-width="5.6" stroke-linecap="round" stroke-dasharray="213.63" stroke-dashoffset="0" />
           </svg>
@@ -1204,6 +1240,7 @@
             <span id="edge-circular-sec" class="text-lg font-black text-emerald-400 tabular-nums leading-none">৪৫s</span>
             <span id="edge-circular-label" class="text-[9px] font-bold text-slate-400 tracking-wide mt-0.5">বাকি</span>
           </div>
+          <span class="dial-drag-hint absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#151823] border border-emerald-500/45 text-[8px] font-bold text-emerald-300 whitespace-nowrap pointer-events-none shadow">⋮⋮ সরাও</span>
         </div>
 
         <!-- Compact Status & Progress inside Side HUD -->
@@ -1297,11 +1334,15 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
 
-        <button id="edge-prev-btn" type="button" data-kbd="←" data-kbd-pos="left" class="prev-question-action-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="আগের প্রশ্নে যাও (হোস্ট) [←]">
+        <button id="edge-prev-btn" type="button" data-kbd="←" data-kbd-pos="left" class="prev-question-action-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="আগের প্রশ্নে যাও (একক / AI মোড) [←]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </button>
 
-        <button id="edge-pause-btn" type="button" data-kbd="P" data-kbd-pos="left" class="hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg btn-fx" title="অটো-নেক্সট থামাও / চালু করো [P]">
+        <button id="edge-instant-next-btn" type="button" data-kbd="→" data-kbd-pos="left" class="instant-next-action-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-emerald-500/20 border border-emerald-500/35 text-emerald-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="যেকোনো সময় পরের প্রশ্নে যাও (একক / AI মোড) [→]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+
+        <button id="edge-pause-btn" type="button" data-kbd="P" data-kbd-pos="left" class="hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-200 flex items-center justify-center shadow-lg btn-fx" title="টাইমার / অটো-নেক্সট থামাও বা চালু করো [P]">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
 
@@ -1657,6 +1698,9 @@
                   <option value="45" selected>৪৫ সেকেন্ড</option>
                   <option value="60">৬০ সেকেন্ড</option>
                   <option value="90">৯০ সেকেন্ড</option>
+                  <option value="120">১২০ সেকেন্ড (২ মি.)</option>
+                  <option value="180">১৮০ সেকেন্ড (৩ মি.)</option>
+                  <option value="300">৩০০ সেকেন্ড (৫ মি.)</option>
                 </select>
               </div>
               <div class="sm:col-span-3">
@@ -1692,8 +1736,12 @@
             <div id="builder-panel-manual" class="space-y-3 mb-4 p-4 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <span id="manual-editor-mode-label" class="text-xs font-bold text-violet-300">নতুন প্রশ্ন যোগ করো</span>
-                <div class="flex items-center gap-2">
-                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold">∑ LaTeX: $...$ / $$...$$ / \(...\)</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#151823] border border-[#252A3B]">
+                    <button type="button" data-qtype="mcq" class="manual-qtype-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white">🔘 MCQ (৪ অপশন)</button>
+                    <button type="button" data-qtype="written" class="manual-qtype-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">✍️ রিটেন (লিখিত)</button>
+                  </div>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold">∑ LaTeX: $...$</span>
                   <button id="cancel-edit-q-btn" type="button" class="hidden text-xs text-rose-400 hover:text-rose-300 font-semibold">✕ এডিট বাতিল</button>
                 </div>
               </div>
@@ -1708,8 +1756,28 @@
                 ></textarea>
               </div>
 
+              <!-- Written Mode Inputs (Hidden cleanly when MCQ active) -->
+              <div id="manual-written-block" class="hidden space-y-2.5 p-3 rounded-xl bg-[#151823] border border-emerald-500/35">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-emerald-300">✍️ রিটেন / লিখিত প্রশ্নের সঠিক উত্তর</span>
+                  <span class="text-[10px] text-slate-400">একাধিক গ্রহণযোগ্য রূপ থাকলে <code>||</code> দিয়ে লেখো</span>
+                </div>
+                <input
+                  id="manual-written-ans"
+                  type="text"
+                  placeholder="যেমন: 23 J || 23 || ২৩ (অথবা চূড়ান্ত সংক্ষিপ্ত উত্তর)"
+                  class="w-full px-3 py-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm"
+                />
+                <textarea
+                  id="manual-written-steps"
+                  rows="2"
+                  placeholder="সমাধানের মূল ধাপ / মূল্যায়ন নির্দেশনা (ঐচ্ছিক — AI খাতা চেকারের জন্য সহায়ক)"
+                  class="w-full px-3 py-1.5 rounded-lg bg-[#0D0F17]/85 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs resize-y"
+                ></textarea>
+              </div>
+
               <!-- 4 Exact Option Inputs + Individual Option Explanation + Correct Answer Selector -->
-              <div class="space-y-2.5">
+              <div id="manual-mcq-options-block" class="space-y-2.5">
                 <div class="flex items-center justify-between flex-wrap gap-1">
                   <label class="text-xs font-semibold text-slate-300">অপশনসমূহ (LaTeX সমীকরণ ও ব্যাখ্যাসহ) *</label>
                   <span class="text-[11px] text-emerald-400">সবুজ বাটনে ক্লিক করে সঠিক উত্তর চিহ্নিত করো</span>
@@ -2282,11 +2350,16 @@
                 <span>বাকিদের উত্তরের অপেক্ষায়...</span>
               </span>
             </div>
-            <div id="battle-stage-meta-right" class="flex items-center gap-2 flex-wrap">
-              <button id="battle-prev-q-btn" type="button" data-kbd="←" class="prev-question-action-btn hidden btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-[11px] font-bold text-slate-300 hover:text-white" title="আগের প্রশ্নে ফিরে যান (হোস্ট) [←]">
+              <div id="battle-stage-meta-right" class="flex items-center gap-2 flex-wrap">
+              <span id="battle-mode-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold border"></span>
+              <button id="battle-prev-q-btn" type="button" data-kbd="←" class="prev-question-action-btn hidden btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-[11px] font-bold text-slate-300 hover:text-white" title="আগের প্রশ্নে ফিরে যান (একক / AI মোড) [←]">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                 <span>আগের প্রশ্ন</span>
                 <kbd class="kbd-cap hidden lg:inline-flex">←</kbd>
+              </button>
+              <button id="battle-instant-next-btn" type="button" data-kbd="→" class="instant-next-action-btn hidden btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/45 text-[11px] font-bold text-emerald-300 hover:text-white" title="যেকোনো সময় পরের প্রশ্নে যাও (একক / AI মোড) [→]">
+                <span>পরের প্রশ্ন</span>
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </button>
               <button id="battle-commentary-toggle-btn" type="button" class="toggle-commentary-pref-btn btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold transition" title="পরীক্ষার সময় লাইভ কমেন্টারি চালু বা বন্ধ করো">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
@@ -3368,6 +3441,21 @@
           <button type="button" data-pref-key="historyAutoSave" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
         </div>
 
+        <!-- Quick AI Khata Check Key Config (Optional, 100% Local in Browser) -->
+        <div class="p-3 rounded-xl bg-[#0D0F17] border border-sky-500/30 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="text-xs font-bold text-sky-300">🤖 রিটেন প্রশ্নের AI খাতা চেকিং (ঐচ্ছিক)</div>
+              <div class="text-[10.5px] text-slate-400">কী না দিলেও অটো স্মার্ট ম্যাচ + বিস্তারিত ব্যাখ্যা কাজ করবে</div>
+            </div>
+            <span id="gemini-key-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">কী সেট নেই</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="gemini-api-key-input" type="password" placeholder="ঐচ্ছিক Gemini API Key বসাও (AIza...)" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#151823] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white" />
+            <button id="save-gemini-key-btn" type="button" class="btn-fx px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0">সেভ</button>
+          </div>
+        </div>
+
         <!-- Quick Cleanup Actions inside Game Controls -->
         <div class="pt-2 border-t border-[#252A3B] grid grid-cols-3 gap-2">
           <button type="button" id="toggles-open-commentary-btn" class="btn-fx py-2.5 px-2 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-[11px] font-bold inline-flex items-center justify-center gap-1">
@@ -3537,6 +3625,28 @@
       </div>
 
       <div class="p-5 space-y-4 overflow-y-auto">
+        <!-- LIVE VISUAL PORTAL: Schematic Preview of Active Layout & Blank Floating Comment Zones -->
+        <div class="rounded-2xl bg-[#0A0D16] border border-[#252A3B] p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-emerald-300 inline-flex items-center gap-1.5">
+              <span>✨</span>
+              <span>লাইভ লেআউট পোর্টাল (প্রিভিউ ও উপাদান সুইচ)</span>
+            </span>
+            <span id="portal-active-summary" class="text-[10px] font-semibold text-slate-400">ড্যাশড বক্স = ব্যাকগ্রাউন্ড-মুক্ত ফাঁকা কমেন্ট এলাকা</span>
+          </div>
+          <div id="portal-live-preview" class="relative h-36 rounded-xl bg-[#06080F] border border-[#1E2336] overflow-hidden p-2 select-none"></div>
+          <!-- One-Tap Component Show/Hide Matrix right inside the Portal -->
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" data-pref-key="showBattleTimer" class="portal-vis-chip btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border">⏱️ টাইমার</button>
+            <button type="button" data-pref-key="showBattlePlayers" class="portal-vis-chip btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border">👥 স্কোর</button>
+            <button type="button" data-pref-key="showProgressMeta" class="portal-vis-chip btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border">📊 ক্রম/প্রগ্রেস</button>
+            <button type="button" data-pref-key="reactionsEnabled" class="portal-vis-chip btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border">🔥 ইমোজি</button>
+            <button type="button" data-pref-key="showBattleChats" class="portal-vis-chip btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border">💬 চ্যাট</button>
+            <button type="button" data-pref-key="commentaryEnabled" class="toggle-commentary-pref-btn portal-vis-chip-comm btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border">📣 কমেন্টারি</button>
+            <button type="button" data-pref-key="hostPrevArrowEnabled" class="portal-vis-chip btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border">←→ ন্যাভ</button>
+          </div>
+        </div>
+
         <!-- 6 Balanced Expressive Layout Presets -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -3615,8 +3725,16 @@
               </div>
             </div>
 
-            <!-- 5. Option Font Size & Auto-Compact After Reveal -->
-            <div class="space-y-1.5 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
+            <!-- 5. Option Box & Typography Customization -->
+            <div class="space-y-2 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-bold text-slate-200">অপশন বক্সের ধরন (সাইজ ও স্টাইল)</span>
+                <div class="grid grid-cols-3 gap-1">
+                  <button type="button" data-layout-opt="optionBoxStyle" data-layout-val="compact" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[11px] font-bold">কম্প্যাক্ট</button>
+                  <button type="button" data-layout-opt="optionBoxStyle" data-layout-val="card" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[11px] font-bold">স্ট্যান্ডার্ড</button>
+                  <button type="button" data-layout-opt="optionBoxStyle" data-layout-val="spacious" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[11px] font-bold">প্রশস্ত</button>
+                </div>
+              </div>
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 font-bold text-slate-200">
                   <span class="w-5 h-5 rounded-md bg-fuchsia-500/15 text-fuchsia-300 flex items-center justify-center shrink-0">
@@ -3635,6 +3753,26 @@
               <div class="flex items-center gap-2.5 pt-1">
                 <span class="text-[10.5px] text-slate-400 shrink-0">কাস্টম সাইজ:</span>
                 <input id="studio-opt-font-slider" type="range" min="15" max="30" step="1" value="21" class="flex-1 accent-fuchsia-500 cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- 6. Circular Timer Dial Size & Free Position (Also Hover-Draggable!) -->
+            <div class="space-y-2 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-bold text-slate-200">ডায়াল টাইমার সাইজ ও অবস্থান (হোভার করে টেনে সরাতে পারো)</span>
+                <span id="studio-dial-size-readout" class="text-[10px] font-bold text-emerald-300">৭৬px • ডকে</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="text-[10.5px] text-slate-400 shrink-0">ছোট ↔ বড়:</span>
+                <input id="studio-dial-size-slider" type="range" min="54" max="116" step="2" value="76" class="flex-1 accent-emerald-500 cursor-pointer" />
+                <button id="studio-dial-reset-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#151823] hover:bg-emerald-500/20 border border-[#252A3B] text-[10.5px] font-bold text-emerald-300 shrink-0">ডকে ফেরাও</button>
+              </div>
+              <div class="grid grid-cols-5 gap-1">
+                <button type="button" data-layout-opt="timerDialCorner" data-layout-val="dock" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">HUD</button>
+                <button type="button" data-layout-opt="timerDialCorner" data-layout-val="top-left" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">উপর-বাম</button>
+                <button type="button" data-layout-opt="timerDialCorner" data-layout-val="top-right" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">উপর-ডান</button>
+                <button type="button" data-layout-opt="timerDialCorner" data-layout-val="bottom-left" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">নিচ-বাম</button>
+                <button type="button" data-layout-opt="timerDialCorner" data-layout-val="bottom-right" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">নিচ-ডান</button>
               </div>
             </div>
 
@@ -4062,7 +4200,12 @@
       explanationFontPx: 18,
       optionFontSize: 'auto',
       optionFontPx: 21,
+      optionBoxStyle: 'card',
       optionShrinkOnReveal: true,
+      timerDialSize: 76,
+      timerDialCorner: 'dock',
+      timerDialCustomPos: null,
+      showProgressMeta: true,
       spacebarAction: 'ptt',
       hostPrevArrowEnabled: true,
       prevQuestionAutoTimer: 'pause',
@@ -6633,6 +6776,17 @@
               } else if (k === 'optionFontPx') {
                 const n = Number(parsed[k]);
                 if (Number.isFinite(n) && n >= 15 && n <= 30) prefs[k] = Math.round(n);
+              } else if (k === 'optionBoxStyle') {
+                if (['compact', 'card', 'spacious'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'timerDialSize') {
+                const n = Number(parsed[k]);
+                if (Number.isFinite(n) && n >= 54 && n <= 116) prefs[k] = Math.round(n);
+              } else if (k === 'timerDialCorner') {
+                if (['dock', 'top-left', 'top-right', 'bottom-left', 'bottom-right', 'custom'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'timerDialCustomPos') {
+                if (parsed[k] && typeof parsed[k] === 'object' && Number.isFinite(Number(parsed[k].x)) && Number.isFinite(Number(parsed[k].y))) {
+                  prefs[k] = { x: Math.round(Number(parsed[k].x)), y: Math.round(Number(parsed[k].y)) };
+                }
               } else if (k === 'spacebarAction') {
                 if (['ptt', 'pause'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'prevQuestionAutoTimer') {
@@ -6713,6 +6867,7 @@
       gamePrefs: loadGamePrefs(),
 
       builderTab: 'manual',
+      manualQuestionType: 'mcq',
       manualCorrectIdx: 0,
       editingQuestionIdx: null,
       draftQuestions: [],
@@ -6744,6 +6899,7 @@
       questionTimerPaused: false,
       questionTimerElapsed: 0,
       floatingSlotSeq: 0,
+      pendingAiChecks: new Set(),
       knownRemoteOnlineMap: new Map(),
       profilePresencePrimed: false,
       botTimeouts: [],
@@ -8013,8 +8169,37 @@
       const spaceDescEl = document.getElementById('shortcut-space-desc');
       if (spaceDescEl) {
         spaceDescEl.textContent = p.spacebarAction === 'pause'
-          ? 'অটো-নেক্সট পজ / চালু (স্পেস)'
+          ? 'টাইমার / অটো-নেক্সট পজ / চালু (স্পেস)'
           : 'হোল্ডে আনমিউট, ছাড়লেই মিউট (PTT)';
+      }
+
+      const showProg = p.showProgressMeta !== false;
+      ['battle-q-counter', 'battle-answered-progress', 'side-q-counter', 'side-answered-progress'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !showProg);
+      });
+
+      document.querySelectorAll('.portal-vis-chip').forEach((btn) => {
+        const key = btn.dataset.prefKey;
+        const on = Boolean(p[key]);
+        btn.className = on
+          ? 'portal-vis-chip btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+          : 'portal-vis-chip btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border bg-[#151823] border-[#252A3B] text-slate-400 hover:text-white';
+      });
+      document.querySelectorAll('.portal-vis-chip-comm').forEach((btn) => {
+        const on = Boolean(p.commentaryEnabled);
+        btn.className = on
+          ? 'toggle-commentary-pref-btn portal-vis-chip-comm btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border bg-pink-500/20 border-pink-400/60 text-pink-200'
+          : 'toggle-commentary-pref-btn portal-vis-chip-comm btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold border bg-[#151823] border-[#252A3B] text-slate-400 hover:text-white';
+      });
+
+      const keyStatusPill = document.getElementById('gemini-key-status-pill');
+      if (keyStatusPill) {
+        const hasKey = Boolean(getSavedGeminiApiKey());
+        keyStatusPill.textContent = hasKey ? 'কী সেভড ✓' : 'কী সেট নেই';
+        keyStatusPill.className = hasKey
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400';
       }
 
       if (typeof renderLayoutStudioUI === 'function') {
@@ -8029,9 +8214,144 @@
       if (typeof applyOptionTypography === 'function') {
         applyOptionTypography();
       }
+      if (typeof applyTimerDialPrefs === 'function') {
+        applyTimerDialPrefs();
+      }
       if (typeof VoiceEngine !== 'undefined') {
         VoiceEngine.refreshVoiceControlsUI();
       }
+    }
+
+    function getSavedGeminiApiKey() {
+      try {
+        return String(localStorage.getItem('qc3x_gemini_key') || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveGeminiApiKey(val) {
+      const clean = String(val || '').trim();
+      try {
+        if (clean) localStorage.setItem('qc3x_gemini_key', clean);
+        else localStorage.removeItem('qc3x_gemini_key');
+      } catch (e) {}
+      renderGamePrefsUI();
+    }
+
+    function applyTimerDialPrefs() {
+      const p = state.gamePrefs;
+      const dialEl = document.getElementById('edge-circular-timer');
+      const secEl = document.getElementById('edge-circular-sec');
+      const topRow = document.getElementById('edge-hud-top-row');
+      if (!dialEl) return;
+
+      const sizePx = Math.min(116, Math.max(54, Number(p.timerDialSize) || 76));
+      dialEl.style.width = `${sizePx}px`;
+      dialEl.style.height = `${sizePx}px`;
+      if (secEl) {
+        secEl.style.fontSize = `${Math.max(13, Math.round(sizePx * 0.24))}px`;
+      }
+
+      const corner = p.timerDialCorner || 'dock';
+      const isPC = (window.innerWidth || 1280) >= 1024;
+      const isWideTabletOrPC = (window.innerWidth || 1280) >= 768;
+      const inBattle = Boolean(state.currentViewId === 'battle' && state.roomData && state.roomData.status === 'playing' && !document.documentElement.classList.contains('mcq-fullscreen-focus'));
+      const isTimerHiddenTop = !p.showBattleTimer || (isPC && p.topHudMode !== 'full');
+      const wantDialVisible = isWideTabletOrPC && (p.showCircularTimer === 'always' || (p.showCircularTimer !== 'off' && isTimerHiddenTop));
+      const isFloatingDetached = corner !== 'dock' && wantDialVisible && inBattle;
+
+      if (isFloatingDetached) {
+        if (dialEl.parentElement !== document.body) {
+          document.body.appendChild(dialEl);
+        }
+        dialEl.classList.remove('hidden');
+        dialEl.classList.add('fixed', 'z-[42]', 'shadow-2xl');
+        dialEl.classList.remove('relative');
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 800;
+        const sbOpen = vw >= 1024 && !state.sidebarCollapsed;
+        const minL = sbOpen ? 268 : 14;
+        let x = minL;
+        let y = 14;
+        if (corner === 'custom' && p.timerDialCustomPos) {
+          x = Math.min(vw - sizePx - 12, Math.max(12, Number(p.timerDialCustomPos.x) || 14));
+          y = Math.min(vh - sizePx - 12, Math.max(12, Number(p.timerDialCustomPos.y) || 14));
+        } else if (corner === 'top-left') {
+          x = minL; y = 14;
+        } else if (corner === 'top-right') {
+          x = vw - sizePx - 16; y = 14;
+        } else if (corner === 'bottom-left') {
+          x = minL; y = vh - sizePx - 18;
+        } else if (corner === 'bottom-right') {
+          x = vw - sizePx - 16; y = vh - sizePx - 18;
+        }
+        dialEl.style.left = `${Math.round(x)}px`;
+        dialEl.style.top = `${Math.round(y)}px`;
+      } else {
+        if (topRow && dialEl.parentElement !== topRow) {
+          topRow.insertBefore(dialEl, topRow.firstChild);
+        }
+        dialEl.classList.remove('fixed', 'z-[42]', 'shadow-2xl');
+        dialEl.classList.add('relative');
+        dialEl.style.left = '';
+        dialEl.style.top = '';
+        if (!wantDialVisible) dialEl.classList.add('hidden');
+      }
+
+      const readout = document.getElementById('studio-dial-size-readout');
+      if (readout) {
+        const cornerNames = { dock: 'HUD-তে', 'top-left': 'উপর-বাম', 'top-right': 'উপর-ডান', 'bottom-left': 'নিচ-বাম', 'bottom-right': 'নিচ-ডান', custom: 'কাস্টম পজিশন' };
+        readout.textContent = `${toBnNum(sizePx)}px • ${cornerNames[corner] || 'HUD-তে'}`;
+      }
+      const slider = document.getElementById('studio-dial-size-slider');
+      if (slider && slider.value !== String(sizePx)) {
+        slider.value = String(sizePx);
+      }
+    }
+
+    function renderPortalPreview() {
+      const box = document.getElementById('portal-live-preview');
+      if (!box) return;
+      const p = state.gamePrefs;
+      const dockHidden = Boolean(p.autoHidePanel);
+      const isLeftSide = dockHidden
+        ? (p.autoNextPosition || 'bottom-left') === 'bottom-left'
+        : Boolean(p.battleLayoutSwap);
+      const isGrid = p.optionGridMode === 'grid';
+      const showExpSide = p.explanationPlacement === 'side' || (dockHidden && p.explanationPlacement === 'auto');
+      const showExpBottom = !showExpSide;
+      const dialCorner = p.timerDialCorner || 'dock';
+
+      const sidePanelHtml = `
+        <div class="w-[26%] h-full flex flex-col justify-between gap-1 shrink-0">
+          ${(p.topHudMode === 'side' || p.showBattleTimer) ? `<div class="rounded-lg bg-[#151823] border border-[#252A3B] p-1 flex items-center gap-1">
+            ${(dialCorner === 'dock' && p.showCircularTimer !== 'off' && p.showBattleTimer) ? `<div class="w-4 h-4 rounded-full border-2 border-emerald-400 bg-emerald-500/20 shrink-0"></div>` : ''}
+            <div class="flex-1 h-2 rounded bg-slate-700/70"></div>
+          </div>` : ''}
+          ${showExpSide ? `<div class="flex-1 rounded-lg bg-emerald-950/60 border border-emerald-500/40 p-1 text-[8px] text-emerald-300 font-bold">ব্যাখ্যা</div>` : `<div class="flex-1 rounded-lg border border-dashed border-fuchsia-400/50 bg-fuchsia-500/5 flex items-center justify-center text-[7.5px] text-fuchsia-300 font-bold">ফাঁকা এলাকা (২)</div>`}
+          ${p.showBattlePlayers ? `<div class="rounded-lg bg-[#151823] border border-[#252A3B] p-1 space-y-0.5"><div class="h-1.5 rounded bg-emerald-500/40"></div><div class="h-1.5 rounded bg-rose-500/40"></div></div>` : ''}
+        </div>`;
+
+      const stageHtml = `
+        <div class="flex-1 h-full flex flex-col gap-1 min-w-0">
+          <div class="h-5 rounded-lg bg-[#151823] border border-violet-500/35 px-1.5 flex items-center justify-between text-[8px] text-slate-200 font-bold">
+            <span>প্রশ্ন কার্ড</span>
+            ${p.showProgressMeta ? '<span class="text-violet-300">১/১০</span>' : ''}
+          </div>
+          <div class="${isGrid ? 'grid grid-cols-2' : 'flex flex-col'} gap-1">
+            <div class="h-3.5 rounded bg-emerald-500/20 border border-emerald-500/45 px-1 text-[7.5px] text-emerald-200 flex items-center">ক</div>
+            <div class="h-3.5 rounded bg-[#151823] border border-[#252A3B] px-1 text-[7.5px] text-slate-400 flex items-center">খ</div>
+            <div class="h-3.5 rounded bg-[#151823] border border-[#252A3B] px-1 text-[7.5px] text-slate-400 flex items-center">গ</div>
+            <div class="h-3.5 rounded bg-[#151823] border border-[#252A3B] px-1 text-[7.5px] text-slate-400 flex items-center">ঘ</div>
+          </div>
+          ${showExpBottom ? '<div class="h-3 rounded bg-emerald-950/55 border border-emerald-500/35 px-1 text-[7px] text-emerald-300 flex items-center">সামগ্রিক ব্যাখ্যা</div>' : ''}
+          <div class="flex-1 rounded-lg border border-dashed border-fuchsia-400/60 bg-fuchsia-500/10 flex items-center justify-center text-[8px] text-fuchsia-300 font-bold">
+            ★ প্রাইমারি ফাঁকা কমেন্ট এলাকা (ব্যাকগ্রাউন্ড-মুক্ত)
+          </div>
+        </div>`;
+
+      box.innerHTML = `<div class="h-full flex gap-1.5">${isLeftSide ? `${sidePanelHtml}${stageHtml}` : `${stageHtml}${sidePanelHtml}`}</div>`;
     }
 
     function renderLayoutPresetThumb(wf) {
@@ -8220,6 +8540,7 @@
         optContainer.style.setProperty('--opt-r-mob-px', `${rMobPx}px`);
         optContainer.style.setProperty('--opt-exp-px', `${expPx}px`);
         optContainer.dataset.optShrink = shrinkOn ? '1' : '0';
+        optContainer.dataset.optStyle = p.optionBoxStyle || 'card';
       }
 
       const readout = document.getElementById('studio-opt-font-readout');
@@ -8264,6 +8585,7 @@
       });
       applyExplanationTypography();
       applyOptionTypography();
+      if (typeof renderPortalPreview === 'function') renderPortalPreview();
     }
 
     function applyLayoutPreset(presetId) {
@@ -8384,6 +8706,8 @@
 
     function openGameTogglesModal() {
       if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
+      const keyInp = document.getElementById('gemini-api-key-input');
+      if (keyInp) keyInp.value = getSavedGeminiApiKey();
       renderGamePrefsUI();
       if (typeof syncFullscreenUI === 'function') syncFullscreenUI();
       document.getElementById('game-toggles-modal').classList.remove('hidden');
@@ -8958,6 +9282,19 @@
     // =========================================================================
     // 6. EXACT CUSTOM QUESTION BUILDER (LATEX + IMAGES + BULK PARSER)
     // =========================================================================
+    function setManualQuestionType(qType = 'mcq') {
+      const cleanType = qType === 'written' ? 'written' : 'mcq';
+      state.manualQuestionType = cleanType;
+      document.querySelectorAll('.manual-qtype-btn').forEach((btn) => {
+        const active = btn.dataset.qtype === cleanType;
+        btn.className = active
+          ? 'manual-qtype-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white'
+          : 'manual-qtype-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white';
+      });
+      document.getElementById('manual-written-block')?.classList.toggle('hidden', cleanType !== 'written');
+      document.getElementById('manual-mcq-options-block')?.classList.toggle('hidden', cleanType === 'written');
+    }
+
     function setManualCorrectIdx(idx) {
       state.manualCorrectIdx = idx;
       document.querySelectorAll('.correct-pick-btn').forEach((btn) => {
@@ -8971,6 +9308,10 @@
     function clearManualQuestionForm() {
       document.getElementById('manual-q-text').value = '';
       document.getElementById('manual-q-img').value = '';
+      const wAns = document.getElementById('manual-written-ans');
+      const wSteps = document.getElementById('manual-written-steps');
+      if (wAns) wAns.value = '';
+      if (wSteps) wSteps.value = '';
       for (let i = 0; i < 4; i++) {
         document.getElementById(`manual-opt-${i}`).value = '';
         document.getElementById(`manual-opt-exp-${i}`).value = '';
@@ -8978,6 +9319,7 @@
       }
       document.getElementById('manual-q-exp').value = '';
       setManualCorrectIdx(0);
+      setManualQuestionType('mcq');
       state.editingQuestionIdx = null;
       document.getElementById('manual-editor-mode-label').textContent = 'নতুন প্রশ্ন যোগ করো';
       const addManualLbl = document.getElementById('add-manual-q-label');
@@ -8986,20 +9328,28 @@
     }
 
     function normalizeQuestionObj(raw) {
-      const opts = Array.isArray(raw?.options) ? raw.options.slice(0, 4).map((o) => String(o || '').trim()) : [];
-      const optExps = Array.isArray(raw?.optionExplanations)
-        ? opts.map((_, i) => String(raw.optionExplanations[i] || '').trim())
-        : opts.map(() => '');
-      const optImgs = Array.isArray(raw?.optionImages)
-        ? opts.map((_, i) => sanitizeImageSrc(raw.optionImages[i] || ''))
-        : opts.map(() => '');
+      const opts = Array.isArray(raw?.options) ? raw.options.slice(0, 4).map((o) => String(o || '').trim()).filter((x, i, a) => Boolean(x) || Boolean(raw?.optionImages?.[i])) : [];
+      const isWritten = raw?.type === 'written' || (Boolean(String(raw?.writtenAnswer || '').trim()) && opts.length < 2);
+      const optExps = isWritten
+        ? []
+        : (Array.isArray(raw?.optionExplanations)
+            ? opts.map((_, i) => String(raw.optionExplanations[i] || '').trim())
+            : opts.map(() => ''));
+      const optImgs = isWritten
+        ? []
+        : (Array.isArray(raw?.optionImages)
+            ? opts.map((_, i) => sanitizeImageSrc(raw.optionImages[i] || ''))
+            : opts.map(() => ''));
       return {
+        type: isWritten ? 'written' : 'mcq',
         question: String(raw?.question || '').trim(),
         image: sanitizeImageSrc(raw?.image || ''),
-        options: opts,
+        writtenAnswer: String(raw?.writtenAnswer || '').trim(),
+        writtenSteps: String(raw?.writtenSteps || '').trim(),
+        options: isWritten ? [] : opts,
         optionExplanations: optExps,
         optionImages: optImgs,
-        correctIndex: Math.min(Math.max(0, opts.length - 1), Math.max(0, Number(raw?.correctIndex) || 0)),
+        correctIndex: isWritten ? 0 : Math.min(Math.max(0, opts.length - 1), Math.max(0, Number(raw?.correctIndex) || 0)),
         explanation: raw?.explanation ? String(raw.explanation).trim() : ''
       };
     }
@@ -9007,9 +9357,6 @@
     function saveManualQuestion() {
       const qText = document.getElementById('manual-q-text').value.trim();
       const qImg = sanitizeImageSrc(document.getElementById('manual-q-img').value);
-      const rawOpts = [0, 1, 2, 3].map((i) => document.getElementById(`manual-opt-${i}`).value.trim());
-      const rawOptExps = [0, 1, 2, 3].map((i) => document.getElementById(`manual-opt-exp-${i}`).value.trim());
-      const rawOptImgs = [0, 1, 2, 3].map((i) => sanitizeImageSrc(document.getElementById(`manual-opt-img-${i}`).value));
       const expText = document.getElementById('manual-q-exp').value.trim();
 
       if (!qText && !qImg) {
@@ -9017,39 +9364,62 @@
         return;
       }
 
-      const finalOptions = [];
-      const finalOptExps = [];
-      const finalOptImgs = [];
-      let mappedCorrectIdx = 0;
-
-      rawOpts.forEach((opt, i) => {
-        if (opt !== '' || rawOptImgs[i] !== '') {
-          if (i === state.manualCorrectIdx) mappedCorrectIdx = finalOptions.length;
-          finalOptions.push(opt || `চিত্র ${OPTION_LABELS[i]}`);
-          finalOptExps.push(rawOptExps[i] || '');
-          finalOptImgs.push(rawOptImgs[i] || '');
+      let questionObj;
+      if (state.manualQuestionType === 'written') {
+        const wAns = (document.getElementById('manual-written-ans')?.value || '').trim();
+        const wSteps = (document.getElementById('manual-written-steps')?.value || '').trim();
+        if (!wAns) {
+          showToast('রিটেন প্রশ্নের সঠিক উত্তর / চূড়ান্ত মান লিখুন!', 'error');
+          return;
         }
-      });
+        questionObj = normalizeQuestionObj({
+          type: 'written',
+          question: qText,
+          image: qImg,
+          writtenAnswer: wAns,
+          writtenSteps: wSteps,
+          explanation: expText
+        });
+      } else {
+        const rawOpts = [0, 1, 2, 3].map((i) => document.getElementById(`manual-opt-${i}`).value.trim());
+        const rawOptExps = [0, 1, 2, 3].map((i) => document.getElementById(`manual-opt-exp-${i}`).value.trim());
+        const rawOptImgs = [0, 1, 2, 3].map((i) => sanitizeImageSrc(document.getElementById(`manual-opt-img-${i}`).value));
 
-      if (finalOptions.length < 2) {
-        showToast('কমপক্ষে ২টি অপশন (ক এবং খ) দিতে হবে!', 'error');
-        return;
+        const finalOptions = [];
+        const finalOptExps = [];
+        const finalOptImgs = [];
+        let mappedCorrectIdx = 0;
+
+        rawOpts.forEach((opt, i) => {
+          if (opt !== '' || rawOptImgs[i] !== '') {
+            if (i === state.manualCorrectIdx) mappedCorrectIdx = finalOptions.length;
+            finalOptions.push(opt || `চিত্র ${OPTION_LABELS[i]}`);
+            finalOptExps.push(rawOptExps[i] || '');
+            finalOptImgs.push(rawOptImgs[i] || '');
+          }
+        });
+
+        if (finalOptions.length < 2) {
+          showToast('কমপক্ষে ২টি অপশন (ক এবং খ) দিতে হবে!', 'error');
+          return;
+        }
+
+        if (rawOpts[state.manualCorrectIdx] === '' && rawOptImgs[state.manualCorrectIdx] === '') {
+          showToast('যে অপশনটি সঠিক হিসেবে চিহ্নিত করেছেন, সেটিতে টেক্সট বা ছবি দিন!', 'error');
+          return;
+        }
+
+        questionObj = normalizeQuestionObj({
+          type: 'mcq',
+          question: qText,
+          image: qImg,
+          options: finalOptions,
+          optionExplanations: finalOptExps,
+          optionImages: finalOptImgs,
+          correctIndex: mappedCorrectIdx,
+          explanation: expText
+        });
       }
-
-      if (rawOpts[state.manualCorrectIdx] === '' && rawOptImgs[state.manualCorrectIdx] === '') {
-        showToast('যে অপশনটি সঠিক হিসেবে চিহ্নিত করেছেন, সেটিতে টেক্সট বা ছবি দিন!', 'error');
-        return;
-      }
-
-      const questionObj = normalizeQuestionObj({
-        question: qText,
-        image: qImg,
-        options: finalOptions,
-        optionExplanations: finalOptExps,
-        optionImages: finalOptImgs,
-        correctIndex: mappedCorrectIdx,
-        explanation: expText
-      });
 
       if (state.editingQuestionIdx !== null) {
         state.draftQuestions[state.editingQuestionIdx] = questionObj;
@@ -9083,7 +9453,7 @@
           const arr = Array.isArray(parsed) ? parsed : parsed.questions;
           if (Array.isArray(arr)) {
             return arr
-              .filter((q) => q && (q.question || q.image) && Array.isArray(q.options) && q.options.length >= 2)
+              .filter((q) => q && (q.question || q.image) && (q.type === 'written' || Boolean(q.writtenAnswer) || (Array.isArray(q.options) && q.options.length >= 2)))
               .map((q) => normalizeQuestionObj(q));
           }
         } catch (e) {}
@@ -9097,6 +9467,8 @@
       const optSubExpRegex = /^\s*(?:[\-–—•>]\s+|(?:অপশন\s*ব্যাখ্যা|Option\s*Exp)\s*[:\-]\s*)(.+)$/i;
       const ansRegex = /^\s*(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*[:\-–—]\s*(.+)$/i;
       const hintSkipRegex = /^\s*(?:হিন্ট|ক্লু|Hint|Clue)\s*[:\-–—]\s*(.+)$/i;
+      const writtenTypeRegex = /^\s*(?:ধরন|Type|ফরম্যাট)\s*[:\-–—]\s*(?:রিটেন|লিখিত|written|short)/i;
+      const writtenStepsRegex = /^\s*(?:ধাপ|সমাধান|মূল্যায়ন|Steps?|Rubric)\s*[:\-–—]\s*(.+)$/i;
       const expRegex = /^\s*(?:ব্যাখ্যা|Explanation|Exp)\s*[:\-–—]\s*(.+)$/i;
       const qNumberedRegex = /^\s*(?:প্রশ্ন\s*[\d০-৯]+\s*[:\.\-]|Q\s*\d+[\.\:\-]|[\d০-৯]+[\.\)])\s+/i;
       const qPrefixRegex = /^\s*(?:প্রশ্ন\s*[\d০-৯]*\s*[:\.\-]|Q\s*\d*[\.\:\-]|[\d০-৯]+[\.\)])\s*/i;
@@ -9105,16 +9477,30 @@
 
       const letterToIdx = (token) => {
         const t = token.trim().toLowerCase();
-        if (/^(ক|a|1|১)/.test(t)) return 0;
-        if (/^(খ|b|2|২)/.test(t)) return 1;
-        if (/^(গ|c|3|৩)/.test(t)) return 2;
-        if (/^(ঘ|d|4|৪)/.test(t)) return 3;
+        if (/^(ক|a|1|১)(?:[\)\.]|\s|$)/i.test(t)) return 0;
+        if (/^(খ|b|2|২)(?:[\)\.]|\s|$)/i.test(t)) return 1;
+        if (/^(গ|c|3|৩)(?:[\)\.]|\s|$)/i.test(t)) return 2;
+        if (/^(ঘ|d|4|৪)(?:[\)\.]|\s|$)/i.test(t)) return 3;
         return -1;
       };
 
       const pushCurrent = () => {
-        if (current && (current.question || current.image) && current.options.length >= 2) {
-          questions.push({
+        if (!current || !(current.question || current.image)) {
+          current = null;
+          return;
+        }
+        if (current.type === 'written' || (current.options.length === 0 && current.writtenAnswer)) {
+          questions.push(normalizeQuestionObj({
+            type: 'written',
+            question: current.question.trim(),
+            image: current.image || '',
+            writtenAnswer: (current.writtenAnswer || '').trim(),
+            writtenSteps: (current.writtenSteps || '').trim(),
+            explanation: current.explanation.trim()
+          }));
+        } else if (current.options.length >= 2) {
+          questions.push(normalizeQuestionObj({
+            type: 'mcq',
             question: current.question.trim(),
             image: current.image || '',
             options: current.options.slice(0, 4),
@@ -9122,7 +9508,7 @@
             optionImages: current.optionImages.slice(0, 4),
             correctIndex: Math.min(current.options.length - 1, Math.max(0, current.correctIndex)),
             explanation: current.explanation.trim()
-          });
+          }));
         }
         current = null;
       };
@@ -9130,7 +9516,7 @@
       for (let li = 0; li < lines.length; li++) {
         const line = lines[li].trim();
         if (!line) {
-          if (current && current.options.length >= 2) {
+          if (current && (current.options.length >= 2 || current.type === 'written' || current.writtenAnswer)) {
             // Peek ahead at next non-empty line so blank lines before উত্তর:/ব্যাখ্যা:/অপশন don't cut the question early
             let nextNonEmpty = '';
             for (let k = li + 1; k < lines.length; k++) {
@@ -9142,6 +9528,8 @@
             const continuesSameQ = nextNonEmpty && (
               ansRegex.test(nextNonEmpty) ||
               expRegex.test(nextNonEmpty) ||
+              writtenStepsRegex.test(nextNonEmpty) ||
+              writtenTypeRegex.test(nextNonEmpty) ||
               hintSkipRegex.test(nextNonEmpty) ||
               rightTagRegex.test(nextNonEmpty) ||
               wrongTagRegex.test(nextNonEmpty) ||
@@ -9149,6 +9537,11 @@
             );
             if (!continuesSameQ) pushCurrent();
           }
+          continue;
+        }
+
+        if (writtenTypeRegex.test(line)) {
+          if (current) current.type = 'written';
           continue;
         }
 
@@ -9163,6 +9556,12 @@
           continue;
         }
 
+        const stepsMatch = line.match(writtenStepsRegex);
+        if (stepsMatch && current) {
+          current.writtenSteps = current.writtenSteps ? `${current.writtenSteps}\n${stepsMatch[1].trim()}` : stepsMatch[1].trim();
+          continue;
+        }
+
         const expMatch = line.match(expRegex);
         if (expMatch && current) {
           current.explanation = current.explanation ? `${current.explanation}\n${expMatch[1].trim()}` : expMatch[1].trim();
@@ -9172,12 +9571,17 @@
         const ansMatch = line.match(ansRegex);
         if (ansMatch && current) {
           const val = ansMatch[1].trim();
-          const idx = letterToIdx(val);
-          if (idx !== -1) {
-            current.correctIndex = idx;
+          if (current.type === 'written' || current.options.length === 0) {
+            current.type = 'written';
+            current.writtenAnswer = val;
           } else {
-            const textMatchIdx = current.options.findIndex((o) => o.toLowerCase() === val.toLowerCase());
-            if (textMatchIdx !== -1) current.correctIndex = textMatchIdx;
+            const idx = letterToIdx(val);
+            if (idx !== -1) {
+              current.correctIndex = idx;
+            } else {
+              const textMatchIdx = current.options.findIndex((o) => o.toLowerCase() === val.toLowerCase());
+              if (textMatchIdx !== -1) current.correctIndex = textMatchIdx;
+            }
           }
           current.ansSeen = true;
           continue;
@@ -9221,15 +9625,20 @@
           continue;
         }
 
-        if (current && current.options.length >= 2) {
+        if (current && (current.options.length >= 2 || current.type === 'written' || current.writtenAnswer)) {
           pushCurrent();
         }
         if (!current) {
-          const rawQ = line.replace(qPrefixRegex, '').trim() || line;
+          let rawQ = line.replace(qPrefixRegex, '').trim() || line;
+          const isTaggedWritten = /\[(?:রিটেন|লিখিত|written)\]/i.test(rawQ);
+          rawQ = rawQ.replace(/\[(?:রিটেন|লিখিত|written)\]/gi, '').trim();
           const { text: cleanQ, img: qImg } = extractInlineImgTag(rawQ);
           current = {
+            type: isTaggedWritten ? 'written' : 'mcq',
             question: cleanQ,
             image: qImg,
+            writtenAnswer: '',
+            writtenSteps: '',
             options: [],
             optionExplanations: [],
             optionImages: [],
@@ -9267,11 +9676,12 @@
 
       listEl.innerHTML = state.draftQuestions.map((q, idx) => {
         const qImg = sanitizeImageSrc(q.image);
+        const isW = q.type === 'written';
         return `
-        <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-3.5">
+        <div class="rounded-xl bg-[#0D0F17] border ${isW ? 'border-emerald-500/35' : 'border-[#252A3B]'} p-3.5">
           <div class="flex items-start justify-between gap-2 mb-2">
             <div class="text-xs sm:text-sm font-bold text-white whitespace-pre-wrap math-render">
-              <span class="text-violet-400 mr-1">${toBnNum(idx + 1)}.</span>${escapeHtml(q.question)}
+              <span class="text-violet-400 mr-1">${toBnNum(idx + 1)}.</span>${isW ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300">✍️ রিটেন</span>' : ''}${escapeHtml(q.question)}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-move-q="${idx}" data-dir="-1" class="move-q-btn btn-fx p-1 rounded-md bg-[#151823] hover:bg-[#1C2030] text-slate-400 hover:text-white text-xs" title="উপরে নাও">↑</button>
@@ -9281,7 +9691,12 @@
             </div>
           </div>
           ${qImg ? `<div class="mb-2"><img src="${qImg}" alt="প্রশ্ন চিত্র" class="max-h-28 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" /></div>` : ''}
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          ${isW ? `
+            <div class="px-3 py-2 rounded-lg bg-[#102922] border border-emerald-500/50 text-xs text-emerald-200 math-render">
+              <span class="font-bold">✓ সঠিক উত্তর:</span> ${escapeHtml(q.writtenAnswer || '')}
+              ${q.writtenSteps ? `<div class="text-[11px] text-emerald-100/80 mt-1">ধাপ: ${escapeHtml(q.writtenSteps)}</div>` : ''}
+            </div>
+          ` : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             ${q.options.map((opt, oIdx) => {
               const optExp = q.optionExplanations?.[oIdx] || '';
               const optImg = sanitizeImageSrc(q.optionImages?.[oIdx] || '');
@@ -9292,7 +9707,7 @@
                   ${optExp ? `<div class="text-[11px] text-slate-400 mt-0.5 leading-snug math-render">↳ ${escapeHtml(optExp)}</div>` : ''}
                 </div>`;
             }).join('')}
-          </div>
+          </div>`}
           ${q.explanation ? `<div class="mt-1.5 text-[11px] text-emerald-300/80 bg-[#102922]/50 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 whitespace-pre-wrap math-render">ব্যাখ্যা: ${escapeHtml(q.explanation)}</div>` : ''}
         </div>`;
       }).join('');
@@ -9382,11 +9797,151 @@
 
     function getAnswerPoints(ans, question = null) {
       if (!ans) return SCORE_UNANSWERED;
+      if (question?.type === 'written' || ans.isWritten) {
+        if (typeof ans.pointsEarned === 'number' && Number.isFinite(ans.pointsEarned)) {
+          return roundScore(ans.pointsEarned);
+        }
+        return ans.isCorrect ? SCORE_CORRECT : 0;
+      }
       const isRight = question && typeof ans.optionIndex === 'number'
         ? ans.optionIndex === question.correctIndex
         : Boolean(ans.isCorrect);
-      // Strictly enforce +1 for correct and -0.25 for wrong
+      // Strictly enforce +1 for correct and -0.25 for wrong on MCQ
       return isRight ? SCORE_CORRECT : SCORE_WRONG;
+    }
+
+    function normalizeWrittenMathText(str) {
+      let s = String(str || '').trim();
+      const bnDigits = '০১২৩৪৫৬৭৮৯';
+      s = s.replace(/[০-৯]/g, (ch) => String(bnDigits.indexOf(ch)));
+      s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)');
+      s = s.replace(/\\text\{([^{}]+)\}/g, '$1');
+      s = s.replace(/[\$\{\}\\\(\)]/g, '');
+      s = s.replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-');
+      s = s.replace(/\s+/g, ' ').trim().toLowerCase();
+      return s;
+    }
+
+    function tryExtractNumericValue(str) {
+      const clean = normalizeWrittenMathText(str);
+      // Strip trailing unit tokens e.g. "23 j", "10 m/s", "50%"
+      const pctMatch = clean.match(/^(-?\d+(?:\.\d+)?)\s*%$/);
+      if (pctMatch) return Number(pctMatch[1]) / 100;
+      const eqParts = clean.split('=');
+      const expr = (eqParts[eqParts.length - 1] || clean).replace(/[a-z/\s]+$/i, '').trim();
+      if (/^[0-9+\-*/().\s]+$/.test(expr) && /\d/.test(expr)) {
+        try {
+          const val = Function(`"use strict"; return (${expr});`)();
+          if (typeof val === 'number' && Number.isFinite(val)) return val;
+        } catch (e) {}
+      }
+      const numMatch = clean.match(/-?\d+(?:\.\d+)?/);
+      if (numMatch && clean.replace(numMatch[0], '').trim().length <= 6) {
+        return Number(numMatch[0]);
+      }
+      return null;
+    }
+
+    function gradeWrittenAnswerLocal(submittedText, question) {
+      const rawUser = String(submittedText || '').trim();
+      const rawModel = String(question?.writtenAnswer || '').trim();
+      if (!rawUser) {
+        return { matched: false, isCorrect: false, method: 'empty', points: 0, note: 'কোনো উত্তর লেখা হয়নি।' };
+      }
+      const userNorm = normalizeWrittenMathText(rawUser);
+      const userCompact = userNorm.replace(/\s+/g, '');
+      const userNum = tryExtractNumericValue(rawUser);
+
+      const candidates = rawModel.split(/\s*\|\|\s*|\s*;\s*/).map((c) => c.trim()).filter(Boolean);
+      for (const cand of candidates) {
+        const cNorm = normalizeWrittenMathText(cand);
+        if (!cNorm) continue;
+        if (userNorm === cNorm || userCompact === cNorm.replace(/\s+/g, '')) {
+          return { matched: true, isCorrect: true, method: 'exact', points: SCORE_CORRECT, note: 'হুবহু সঠিক উত্তর ম্যাচ করেছে ✓' };
+        }
+        const cNum = tryExtractNumericValue(cand);
+        if (userNum !== null && cNum !== null && Math.abs(userNum - cNum) <= Math.max(1e-3, Math.abs(cNum) * 1e-3)) {
+          return { matched: true, isCorrect: true, method: 'numeric', points: SCORE_CORRECT, note: 'গাণিতিক মান সঠিক উত্তর হিসেবে মিলেছে ✓' };
+        }
+      }
+      return {
+        matched: false,
+        isCorrect: false,
+        method: 'review',
+        points: 0,
+        note: 'মডেল উত্তরের সাথে সরাসরি টেক্সট/সংখ্যা মিলেনি — নিজে মিলিয়ে নিতে বা AI দিয়ে চেক করাতে পারো।'
+      };
+    }
+
+    async function evaluateWrittenAnswerWithAI(qIdx, playerId) {
+      const room = state.roomData;
+      if (!room) return;
+      const q = room.questions?.[qIdx];
+      const qKey = String(qIdx);
+      const ans = room.answers?.[qKey]?.[playerId];
+      if (!q || !ans || q.type !== 'written') return;
+
+      const apiKey = getSavedGeminiApiKey();
+      if (!apiKey) {
+        showToast('AI খাতা চেকার কী সেট করা নেই — গেম কন্ট্রোল (G) থেকে Gemini API Key দিতে পারো, অথবা নিজেই মিলিয়ে নাও।', 'info');
+        return;
+      }
+
+      const btn = document.querySelector(`.ai-check-written-btn[data-q="${qIdx}"][data-p="${playerId}"]`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'AI খাতা দেখছে...';
+      }
+
+      try {
+        const prompt = [
+          'তুমি একজন অভিজ্ঞ বাংলা বিজ্ঞান/গণিত পরীক্ষক। নিচের লিখিত প্রশ্নের উত্তর মূল্যায়ন করে শুধু বৈধ JSON ফেরত দাও:',
+          `প্রশ্ন: ${q.question}`,
+          `মডেল সঠিক উত্তর: ${q.writtenAnswer}`,
+          q.writtenSteps ? `মূল্যায়ন ধাপ: ${q.writtenSteps}` : '',
+          q.explanation ? `ব্যাখ্যা: ${q.explanation}` : '',
+          ans.writtenWork ? `শিক্ষার্থীর রাফ/ধাপসমূহ: ${ans.writtenWork}` : '',
+          `শিক্ষার্থীর চূড়ান্ত উত্তর: ${ans.writtenText || '(খালি)'}`,
+          'Return ONLY JSON with keys: {"isCorrect": boolean, "score": number (0 or 0.5 or 1), "verdict": string in Bengali, "feedback": string concise 1-2 lines in Bengali}.'
+        ].filter(Boolean).join('\n');
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+          })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(rawText);
+        const aiScore = Math.max(0, Math.min(1, Number(parsed.score ?? (parsed.isCorrect ? 1 : 0)) || 0));
+        const aiCorrect = Boolean(parsed.isCorrect || aiScore >= 0.75);
+        const aiFeedback = {
+          verdict: String(parsed.verdict || (aiCorrect ? 'সঠিক' : 'ভুল')),
+          feedback: String(parsed.feedback || ''),
+          score: aiScore,
+          checkedAt: Date.now()
+        };
+        await updateRoomFields({
+          [`answers.${qKey}.${playerId}.isCorrect`]: aiCorrect,
+          [`answers.${qKey}.${playerId}.pointsEarned`]: roundScore(aiScore),
+          [`answers.${qKey}.${playerId}.aiFeedback`]: aiFeedback
+        });
+        state.lastOptionsRenderKey = '';
+        if (state.roomData) renderBattle(state.roomData);
+        if (aiCorrect) SoundFX.correct();
+        else SoundFX.wrong();
+        showToast(`AI মূল্যায়ন সম্পন্ন: ${aiFeedback.verdict} (${formatScore(aiScore, true)})`, aiCorrect ? 'success' : 'info');
+      } catch (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🤖 আবার AI দিয়ে চেক করো';
+        }
+        showToast('AI খাতা চেক করতে সমস্যা হয়েছে (কী বা নেটওয়ার্ক পরীক্ষা করো)। স্মার্ট মিল ও ব্যাখ্যা নিচেই আছে।', 'error');
+      }
     }
 
     /**
@@ -9463,9 +10018,12 @@
 
           if (ans) {
             const t = Number(Math.min(defaultTime, Math.max(0.1, Number(ans.timeTaken || 0))).toFixed(1));
-            const isRight = qObj && typeof ans.optionIndex === 'number'
-              ? ans.optionIndex === qObj.correctIndex
-              : Boolean(ans.isCorrect);
+            const isWrittenAns = Boolean(qObj?.type === 'written' || ans.isWritten);
+            const isRight = isWrittenAns
+              ? Boolean(ans.isCorrect)
+              : (qObj && typeof ans.optionIndex === 'number'
+                  ? ans.optionIndex === qObj.correctIndex
+                  : Boolean(ans.isCorrect));
             const pts = getAnswerPoints(ans, qObj);
             const preRevealReview = isCompletedQ ? Math.max(0, Number((qLastSubmitTime - t).toFixed(1))) : 0;
             const qAnalysisTime = isCompletedQ ? Number((preRevealReview + qCollectiveReview).toFixed(1)) : 0;
@@ -9496,10 +10054,14 @@
               collectiveReview: qCollectiveReview,
               analysisTime: qAnalysisTime,
               isFastest: fastestTimeInQ !== null && Math.abs(t - fastestTimeInQ) < 0.05,
-              isCorrect: Boolean(ans.isCorrect),
+              isCorrect: isRight,
               answered: true,
               pointsEarned: pts,
-              optionIndex: ans.optionIndex
+              optionIndex: ans.optionIndex,
+              isWritten: isWrittenAns,
+              writtenText: ans.writtenText || '',
+              writtenWork: ans.writtenWork || '',
+              aiFeedback: ans.aiFeedback || null
             });
           } else if (isCompletedQ) {
             const qAnalysisTime = Number(qCollectiveReview.toFixed(1));
@@ -10021,11 +10583,30 @@
         document.getElementById('lobby-status-text').textContent = '৩ জন প্লেয়ারই যুক্ত হয়েছে! এখন ব্যাটেল শুরু করো।';
         startBtn.disabled = false;
         fillBtn.classList.add('hidden');
+      } else if (players.length === 1) {
+        document.getElementById('lobby-status-text').textContent = '১ জন প্লেয়ার — একা (পার্সোনাল মোড) অথবা নিচ থেকে AI বট / বন্ধু যোগ করে শুরু করো!';
+        startBtn.disabled = false;
+        fillBtn.classList.remove('hidden');
       } else {
         document.getElementById('lobby-status-text').textContent = `${toBnNum(players.length)}/৩ জন প্লেয়ার যুক্ত হয়েছে...`;
-        startBtn.disabled = players.length < 2;
+        startBtn.disabled = players.length < 1;
         fillBtn.classList.remove('hidden');
       }
+    }
+
+    function getHumanPlayersCount(room) {
+      return getOrderedPlayers(room).filter((p) => !p.isBot).length;
+    }
+
+    function isPersonalPracticeMode(room) {
+      if (!room) return false;
+      return getHumanPlayersCount(room) <= 1;
+    }
+
+    function canHostFreeNavigate(room) {
+      if (!room || room.status !== 'playing') return false;
+      const isHost = Boolean(state.activeProfile && room.hostId === state.activeProfile.id);
+      return isHost && isPersonalPracticeMode(room);
     }
 
     function renderBattle(room) {
@@ -10072,10 +10653,28 @@
       const sideAnsProg = document.getElementById('side-answered-progress');
       if (sideAnsProg) sideAnsProg.textContent = `${toBnNum(Object.keys(qAnswers).length)}/${toBnNum(players.length)} উত্তর`;
 
-      const showPrevQBtn = Boolean(isHost && qIdx > 0 && state.gamePrefs.hostPrevArrowEnabled && room.status === 'playing');
+      const humanCount = getHumanPlayersCount(room);
+      const isSoloPersonal = humanCount <= 1;
+      const canFreeNav = Boolean(isHost && isSoloPersonal && room.status === 'playing');
+      const showPrevQBtn = Boolean(canFreeNav && qIdx > 0 && state.gamePrefs.hostPrevArrowEnabled);
       document.querySelectorAll('.prev-question-action-btn').forEach((btn) => {
         btn.classList.toggle('hidden', !showPrevQBtn);
       });
+      const showInstantNextBtn = Boolean(canFreeNav && room.phase === 'answering');
+      document.querySelectorAll('.instant-next-action-btn').forEach((btn) => {
+        btn.classList.toggle('hidden', !showInstantNextBtn);
+      });
+      const modePill = document.getElementById('battle-mode-pill');
+      if (modePill) {
+        modePill.classList.remove('hidden');
+        if (isSoloPersonal) {
+          modePill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 shrink-0';
+          modePill.textContent = 'একক / AI প্র্যাকটিস';
+        } else {
+          modePill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold border border-amber-500/40 bg-amber-500/15 text-amber-300 shrink-0';
+          modePill.textContent = `লাইভ পরীক্ষা • ${toBnNum(humanCount)} জন (ফ্রি-নেভ লক)`;
+        }
+      }
 
       const indivBanner = document.getElementById('individual-waiting-banner');
       const showWaitingNow = Boolean(myAnswer && !isCollectiveRevealed);
@@ -10167,115 +10766,224 @@
         scoreboardEl.innerHTML = scoreboardHtml;
       }
 
-      // Option Cards: Rebuild ONLY when question/my-selection/collective-reveal/gridMode changes (ZERO blink on opponent clicks!)
+      // Option Cards OR Written Solve/Check Workspace
       const optionsContainer = document.getElementById('battle-options-container');
-      const gridMode = state.gamePrefs.optionGridMode === 'grid' ? 'grid' : 'list';
-      optionsContainer.className = gridMode === 'grid'
-        ? 'grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-3.5 items-stretch'
-        : 'space-y-2.5 sm:space-y-3';
+      const isWrittenQ = question.type === 'written';
+      const gridMode = (!isWrittenQ && state.gamePrefs.optionGridMode === 'grid') ? 'grid' : 'list';
+      optionsContainer.className = isWrittenQ
+        ? 'space-y-3'
+        : (gridMode === 'grid'
+            ? 'grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-3.5 items-stretch'
+            : 'space-y-2.5 sm:space-y-3');
       optionsContainer.dataset.optRevealed = isRevealedForMe ? '1' : '0';
       optionsContainer.dataset.optShrink = state.gamePrefs.optionShrinkOnReveal === false ? '0' : '1';
       if (typeof applyOptionTypography === 'function') applyOptionTypography();
       const totalVoters = Object.keys(qAnswers).length;
       const shouldPopNow = isRevealedForMe && state.lastFeedbackKey !== feedbackKey;
-      const optionsStateKey = `${qAnimKey}_${gridMode}_${myAnswer ? myAnswer.optionIndex : 'none'}_${isCollectiveRevealed ? Object.entries(qAnswers).map(([k, v]) => `${k}:${v?.optionIndex}`).sort().join(',') : 'priv'}`;
+      const aiSig = myAnswer?.aiFeedback ? `${myAnswer.aiFeedback.score}_${myAnswer.aiFeedback.checkedAt}` : 'noai';
+      const optionsStateKey = isWrittenQ
+        ? `${qAnimKey}_written_${myAnswer ? `sub_${myAnswer.answeredAt}_${myAnswer.isCorrect}_${myAnswer.pointsEarned}_${aiSig}` : 'edit'}_${isCollectiveRevealed ? Object.entries(qAnswers).map(([k, v]) => `${k}:${v?.isCorrect}:${v?.pointsEarned}`).sort().join(',') : 'priv'}`
+        : `${qAnimKey}_${gridMode}_${myAnswer ? myAnswer.optionIndex : 'none'}_${isCollectiveRevealed ? Object.entries(qAnswers).map(([k, v]) => `${k}:${v?.optionIndex}`).sort().join(',') : 'priv'}`;
 
       if (state.lastOptionsRenderKey !== optionsStateKey) {
         state.lastOptionsRenderKey = optionsStateKey;
 
-        optionsContainer.innerHTML = question.options.map((opt, optIdx) => {
-          const voters = players.filter((p) => qAnswers[p.id]?.optionIndex === optIdx);
-          const isMyPick = myAnswer?.optionIndex === optIdx;
-          const isCorrectOpt = optIdx === question.correctIndex;
-          const perOptionExp = question.optionExplanations?.[optIdx] || '';
-          const optImgSrc = sanitizeImageSrc(question.optionImages?.[optIdx] || '');
-
-          let cardClass = 'bg-[#151823] border-[#252A3B] hover:border-violet-400/70 hover:bg-[#191D2C] hover:shadow-[0_8px_22px_-8px_rgba(139,92,246,0.28)] text-slate-100';
-          let pollBarClass = 'bg-slate-600/20';
-          let popClass = '';
-
-          if (isRevealedForMe) {
-            if (isCorrectOpt) {
-              cardClass = 'bg-[#102922] border-emerald-500 text-emerald-100 shadow-lg shadow-emerald-950/30';
-              pollBarClass = 'bg-emerald-500/25';
-              if (shouldPopNow) popClass = 'option-lock-pop';
-            } else if (isMyPick) {
-              cardClass = 'bg-[#2D161D] border-rose-500 text-rose-100 shadow-lg shadow-rose-950/30';
-              pollBarClass = 'bg-rose-500/25';
-              if (shouldPopNow) {
-                popClass = state.gamePrefs.wrongShakeEnabled ? 'option-wrong-shake' : 'option-lock-pop';
-              }
-            } else if (isCollectiveRevealed && voters.length > 0) {
-              cardClass = 'bg-[#231922] border-rose-500/60 text-slate-200';
-              pollBarClass = 'bg-rose-500/20';
-            } else {
-              cardClass = 'bg-[#151823]/85 border-[#252A3B] text-slate-300';
-            }
-          }
-
-          const pct = isCollectiveRevealed && totalVoters > 0 ? Math.round((voters.length / players.length) * 100) : 0;
-          const voterBadges = isCollectiveRevealed && voters.length > 0
-            ? `<div class="flex items-center gap-1.5 ml-2 shrink-0">
-                <span class="text-[11px] font-bold text-slate-300">${toBnNum(pct)}%</span>
-                <div class="flex items-center -space-x-1.5">
-                  ${voters.map((v) => {
-                    const vCol = getPlayerProfileColor(v);
-                    return `<span title="${escapeHtml(v.name)} (${toBnNum(qAnswers[v.id]?.timeTaken || 0)}s)" class="w-6 h-6 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-xs shadow" style="border-color: ${vCol};">${renderAvatarHtml(v.avatar, 'w-4 h-4')}</span>`;
-                  }).join('')}
+        if (isWrittenQ) {
+          if (!isRevealedForMe) {
+            optionsContainer.innerHTML = `
+              <div class="rounded-2xl bg-[#151823] border-2 border-violet-500/35 p-4 sm:p-5 space-y-3.5 shadow-xl question-enter">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-fuchsia-500/15 border border-fuchsia-500/35 text-[11px] font-extrabold text-fuchsia-300">✍️ রিটেন প্রশ্ন</span>
+                    <span class="text-xs font-semibold text-slate-300">রাফ / ধাপ লিখে চূড়ান্ত উত্তর সাবমিট করো</span>
+                  </div>
+                  <span class="text-[10px] font-semibold text-sky-300 bg-sky-500/10 border border-sky-500/25 px-2 py-0.5 rounded-full">LaTeX: $...$ সাপোর্টেড</span>
                 </div>
-              </div>`
-            : '';
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">সমাধানের ধাপ / রাফ ওয়ার্ক (ঐচ্ছিক)</label>
+                  <textarea id="written-work-input" rows="3" placeholder="সূত্র ও ধাপগুলো সংক্ষেপে লিখতে পারো (যেমন: v = u + at = 0 + 2×5 = 10)..." class="w-full rounded-xl bg-[#0D0F17] border border-[#252A3B] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500 resize-y leading-relaxed"></textarea>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-end">
+                  <div class="flex-1 min-w-0">
+                    <label class="block text-[11px] font-bold text-emerald-300 mb-1">চূড়ান্ত উত্তর (Final Answer) *</label>
+                    <input id="written-answer-input" type="text" placeholder="যেমন: 10 m/s বা 2x + 3 বা ২৪" class="w-full rounded-xl bg-[#0D0F17] border border-emerald-500/40 px-3.5 py-2.5 text-sm sm:text-base font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+                  </div>
+                  <button id="submit-written-btn" type="button" class="btn-fx btn-sheen px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold text-sm shadow-lg inline-flex items-center justify-center gap-2 shrink-0">
+                    <span>উত্তর সাবমিট করো</span>
+                    <kbd class="kbd-cap kbd-cap-solid hidden lg:inline-flex">Enter</kbd>
+                  </button>
+                </div>
+              </div>`;
+          } else {
+            const myText = myAnswer?.writtenText || '';
+            const myWork = myAnswer?.writtenWork || '';
+            const aiFb = myAnswer?.aiFeedback || null;
+            const localRes = myAnswer ? gradeWrittenAnswerLocal(myText, question) : { matched: false, isCorrect: false, points: 0, note: 'সময় শেষ — উত্তর দেওয়া হয়নি।' };
+            const effectivePts = myAnswer ? getAnswerPoints(myAnswer, question) : 0;
+            const effectiveRight = myAnswer ? Boolean(myAnswer.isCorrect) : false;
+            const hasGeminiKey = Boolean(getSavedGeminiApiKey());
 
-          let feedbackBlockHtml = '';
-          if (isRevealedForMe) {
-            let statusLine = '';
-            if (isCorrectOpt) {
-              statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1.5"><span>✓</span><span>সঠিক উত্তর${isMyPick ? ' • +১ পয়েন্ট' : ''}</span></div>`;
-            } else if (isMyPick) {
-              statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1.5"><span>✕</span><span>ভুল উত্তর! সঠিক নয় • -০.২৫ পয়েন্ট</span></div>`;
-            }
-
-            const expLine = perOptionExp
-              ? `<div class="math-render option-exp-text ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1.5 leading-relaxed whitespace-pre-wrap">${escapeHtml(perOptionExp)}</div>`
+            const peerResponsesHtml = (isCollectiveRevealed && players.length > 1)
+              ? `<div class="pt-2.5 border-t border-[#252A3B]/80 space-y-1.5">
+                  <div class="text-[11px] font-bold text-slate-400">সবার লিখিত উত্তর:</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${players.filter((p) => p.id !== myId).map((p) => {
+                      const pa = qAnswers[p.id];
+                      const pPts = pa ? formatScore(getAnswerPoints(pa, question), true) : '০';
+                      return `
+                        <div class="px-2.5 py-2 rounded-xl border ${!pa ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' : pa.isCorrect ? 'bg-[#102922]/85 border-emerald-500/45 text-emerald-100' : 'bg-[#2D161D]/85 border-rose-500/45 text-rose-100'} text-xs">
+                          <div class="flex items-center justify-between gap-1 font-bold mb-0.5">
+                            <span class="truncate">${escapeHtml(p.name)}</span>
+                            <span class="shrink-0">${pa ? `${pPts} • ${toBnNum(pa.timeTaken)}s` : 'উত্তর দেয়নি'}</span>
+                          </div>
+                          <div class="text-[11px] opacity-90 math-render truncate">${escapeHtml(pa?.writtenText || '—')}</div>
+                        </div>`;
+                    }).join('')}
+                  </div>
+                </div>`
               : '';
 
-            if (statusLine || expLine) {
-              feedbackBlockHtml = `<div class="pl-11 sm:pl-12 pr-2 ${shouldPopNow ? 'feedback-reveal-fade' : ''}">${statusLine}${expLine}</div>`;
-            }
-          }
+            optionsContainer.innerHTML = `
+              <div class="rounded-2xl bg-[#151823] border-2 ${!myAnswer ? 'border-amber-500/50' : effectiveRight ? 'border-emerald-500/75' : 'border-rose-500/65'} p-4 sm:p-5 space-y-3.5 shadow-xl ${shouldPopNow ? 'feedback-reveal-fade' : ''}">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg ${!myAnswer ? 'bg-amber-500/15 text-amber-300 border-amber-500/35' : effectiveRight ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/45' : 'bg-rose-500/20 text-rose-300 border-rose-500/45'} border text-xs font-extrabold">
+                      ${!myAnswer ? '⏱ সময় শেষ (০)' : effectiveRight ? `✓ সঠিক উত্তর (${formatScore(effectivePts, true)})` : `✕ মডেল মিলেনি (${formatScore(effectivePts, true)})`}
+                    </span>
+                    ${myAnswer ? `<span class="text-[11px] font-semibold text-slate-400">সময়: ${toBnNum(myAnswer.timeTaken)}s</span>` : ''}
+                  </div>
+                  ${myAnswer ? `
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <button type="button" data-q="${qIdx}" data-p="${escapeHtml(myId || '')}" class="ai-check-written-btn btn-fx px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-bold shadow">
+                        ${aiFb ? '🤖 আবার AI চেক করো' : hasGeminiKey ? '🤖 AI দিয়ে খাতা চেক করো' : '🤖 AI খাতা চেকার (কী দাও)'}
+                      </button>
+                      <button type="button" data-q="${qIdx}" data-p="${escapeHtml(myId || '')}" data-grade="1" class="manual-grade-written-btn btn-fx px-2 py-1 rounded-lg ${effectiveRight ? 'bg-emerald-600 text-white' : 'bg-[#0D0F17] border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20'} text-[11px] font-bold">✓ সঠিক ধরো</button>
+                      <button type="button" data-q="${qIdx}" data-p="${escapeHtml(myId || '')}" data-grade="0" class="manual-grade-written-btn btn-fx px-2 py-1 rounded-lg ${!effectiveRight ? 'bg-rose-600 text-white' : 'bg-[#0D0F17] border border-rose-500/40 text-rose-300 hover:bg-rose-500/20'} text-[11px] font-bold">✕ ভুল ধরো</button>
+                    </div>` : ''}
+                </div>
 
-          const staggerClass = isNewQuestionTransition ? 'option-stagger' : '';
-
-          return `
-            <button
-              data-opt-idx="${optIdx}"
-              style="--opt-i: ${optIdx};"
-              ${isRevealedForMe ? 'disabled' : ''}
-              class="battle-option-btn btn-fx ${staggerClass} ${popClass} relative w-full min-h-[68px] sm:min-h-[84px] ${gridMode === 'grid' ? 'h-full' : ''} text-left px-4 sm:px-5 lg:px-6 pt-3 pb-3 sm:pt-3.5 sm:pb-3.5 rounded-xl border-2 overflow-hidden flex flex-col justify-start ${cardClass}"
-            >
-              ${isCollectiveRevealed ? `<div class="poll-bar-fill absolute inset-y-0 left-0 ${pollBarClass}" style="width: ${pct}%"></div>` : ''}
-              <div class="relative z-10 w-full flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
-                  <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0D0F17]/75 border border-white/10 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
-                    ${OPTION_LABELS[optIdx]}
-                  </span>
-                  <div class="min-w-0 flex-1">
-                    <div class="math-render option-math-text option-main-label font-semibold leading-snug whitespace-pre-wrap">${escapeHtml(opt)}</div>
-                    ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" class="mt-2 max-h-32 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div class="p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] space-y-1.5">
+                    <div class="text-[11px] font-bold text-slate-400">তোমার দেওয়া উত্তর</div>
+                    <div class="math-render text-sm sm:text-base font-bold text-white whitespace-pre-wrap">${escapeHtml(myText || '— (কোনো উত্তর সাবমিট হয়নি)')}</div>
+                    ${myWork ? `<div class="pt-1.5 mt-1.5 border-t border-[#252A3B] text-xs text-slate-300 whitespace-pre-wrap math-render"><span class="text-[10px] font-bold text-slate-400 block mb-0.5">তোমার রাফ / ধাপ:</span>${escapeHtml(myWork)}</div>` : ''}
+                  </div>
+                  <div class="p-3 rounded-xl bg-[#102922] border border-emerald-500/50 space-y-1.5">
+                    <div class="text-[11px] font-bold text-emerald-300">✓ মডেল সঠিক উত্তর</div>
+                    <div class="math-render text-sm sm:text-base font-extrabold text-emerald-100 whitespace-pre-wrap">${escapeHtml(question.writtenAnswer || '—')}</div>
                   </div>
                 </div>
-                <div class="min-w-[32px] sm:min-w-[44px] flex items-center justify-end gap-1.5 shrink-0">
-                  <kbd class="kbd-cap hidden lg:inline-flex">${optIdx + 1}</kbd>
-                  ${voterBadges}
-                </div>
-              </div>
-              <div class="relative z-10 w-full">
-                ${feedbackBlockHtml}
-              </div>
-            </button>`;
-        }).join('');
 
-        renderMathAll(optionsContainer);
+                <div id="written-ai-result-box" class="p-3 rounded-xl ${aiFb ? 'bg-violet-500/12 border-violet-500/40 text-violet-100' : 'bg-[#0D0F17]/90 border-[#252A3B] text-slate-300'} border text-xs leading-relaxed">
+                  ${aiFb
+                    ? `<div class="font-bold text-violet-300 mb-0.5">🤖 AI খাতা মূল্যায়ন: ${escapeHtml(aiFb.verdict)} (${formatScore(aiFb.score, true)})</div><div class="math-render">${escapeHtml(aiFb.feedback)}</div>`
+                    : `<div><strong>স্মার্ট অটো-চেক:</strong> ${escapeHtml(localRes.note)}</div>`}
+                </div>
+                ${peerResponsesHtml}
+              </div>`;
+
+            const aiCheckKey = myAnswer ? `${qAnimKey}_${myId}_${myAnswer.answeredAt}` : '';
+            if (myAnswer?.isWritten && myId && hasGeminiKey && !aiFb && state.pendingAiChecks && !state.pendingAiChecks.has(aiCheckKey)) {
+              state.pendingAiChecks.add(aiCheckKey);
+              setTimeout(() => evaluateWrittenAnswerWithAI(qIdx, myId), 80);
+            }
+          }
+          renderMathAll(optionsContainer);
+        } else {
+          optionsContainer.innerHTML = question.options.map((opt, optIdx) => {
+            const voters = players.filter((p) => qAnswers[p.id]?.optionIndex === optIdx);
+            const isMyPick = myAnswer?.optionIndex === optIdx;
+            const isCorrectOpt = optIdx === question.correctIndex;
+            const perOptionExp = question.optionExplanations?.[optIdx] || '';
+            const optImgSrc = sanitizeImageSrc(question.optionImages?.[optIdx] || '');
+
+            let cardClass = 'bg-[#151823] border-[#252A3B] hover:border-violet-400/70 hover:bg-[#191D2C] hover:shadow-[0_8px_22px_-8px_rgba(139,92,246,0.28)] text-slate-100';
+            let pollBarClass = 'bg-slate-600/20';
+            let popClass = '';
+
+            if (isRevealedForMe) {
+              if (isCorrectOpt) {
+                cardClass = 'bg-[#102922] border-emerald-500 text-emerald-100 shadow-lg shadow-emerald-950/30';
+                pollBarClass = 'bg-emerald-500/25';
+                if (shouldPopNow) popClass = 'option-lock-pop';
+              } else if (isMyPick) {
+                cardClass = 'bg-[#2D161D] border-rose-500 text-rose-100 shadow-lg shadow-rose-950/30';
+                pollBarClass = 'bg-rose-500/25';
+                if (shouldPopNow) {
+                  popClass = state.gamePrefs.wrongShakeEnabled ? 'option-wrong-shake' : 'option-lock-pop';
+                }
+              } else if (isCollectiveRevealed && voters.length > 0) {
+                cardClass = 'bg-[#231922] border-rose-500/60 text-slate-200';
+                pollBarClass = 'bg-rose-500/20';
+              } else {
+                cardClass = 'bg-[#151823]/85 border-[#252A3B] text-slate-300';
+              }
+            }
+
+            const pct = isCollectiveRevealed && totalVoters > 0 ? Math.round((voters.length / players.length) * 100) : 0;
+            const voterBadges = isCollectiveRevealed && voters.length > 0
+              ? `<div class="flex items-center gap-1.5 ml-2 shrink-0">
+                  <span class="text-[11px] font-bold text-slate-300">${toBnNum(pct)}%</span>
+                  <div class="flex items-center -space-x-1.5">
+                    ${voters.map((v) => {
+                      const vCol = getPlayerProfileColor(v);
+                      return `<span title="${escapeHtml(v.name)} (${toBnNum(qAnswers[v.id]?.timeTaken || 0)}s)" class="w-6 h-6 rounded-full bg-[#0D0F17] border-2 flex items-center justify-center text-xs shadow" style="border-color: ${vCol};">${renderAvatarHtml(v.avatar, 'w-4 h-4')}</span>`;
+                    }).join('')}
+                  </div>
+                </div>`
+              : '';
+
+            let feedbackBlockHtml = '';
+            if (isRevealedForMe) {
+              let statusLine = '';
+              if (isCorrectOpt) {
+                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1.5"><span>✓</span><span>সঠিক উত্তর${isMyPick ? ' • +১ পয়েন্ট' : ''}</span></div>`;
+              } else if (isMyPick) {
+                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1.5"><span>✕</span><span>ভুল উত্তর! সঠিক নয় • -০.২৫ পয়েন্ট</span></div>`;
+              }
+
+              const expLine = perOptionExp
+                ? `<div class="math-render option-exp-text ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1.5 leading-relaxed whitespace-pre-wrap">${escapeHtml(perOptionExp)}</div>`
+                : '';
+
+              if (statusLine || expLine) {
+                feedbackBlockHtml = `<div class="pl-11 sm:pl-12 pr-2 ${shouldPopNow ? 'feedback-reveal-fade' : ''}">${statusLine}${expLine}</div>`;
+              }
+            }
+
+            const staggerClass = isNewQuestionTransition ? 'option-stagger' : '';
+
+            return `
+              <button
+                data-opt-idx="${optIdx}"
+                style="--opt-i: ${optIdx};"
+                ${isRevealedForMe ? 'disabled' : ''}
+                class="battle-option-btn btn-fx ${staggerClass} ${popClass} relative w-full min-h-[68px] sm:min-h-[84px] ${gridMode === 'grid' ? 'h-full' : ''} text-left px-4 sm:px-5 lg:px-6 pt-3 pb-3 sm:pt-3.5 sm:pb-3.5 rounded-xl border-2 overflow-hidden flex flex-col justify-start ${cardClass}"
+              >
+                ${isCollectiveRevealed ? `<div class="poll-bar-fill absolute inset-y-0 left-0 ${pollBarClass}" style="width: ${pct}%"></div>` : ''}
+                <div class="relative z-10 w-full flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
+                    <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0D0F17]/75 border border-white/10 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
+                      ${OPTION_LABELS[optIdx]}
+                    </span>
+                    <div class="min-w-0 flex-1">
+                      <div class="math-render option-math-text option-main-label font-semibold leading-snug whitespace-pre-wrap">${escapeHtml(opt)}</div>
+                      ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" class="mt-2 max-h-32 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
+                    </div>
+                  </div>
+                  <div class="min-w-[32px] sm:min-w-[44px] flex items-center justify-end gap-1.5 shrink-0">
+                    <kbd class="kbd-cap hidden lg:inline-flex">${optIdx + 1}</kbd>
+                    ${voterBadges}
+                  </div>
+                </div>
+                <div class="relative z-10 w-full">
+                  ${feedbackBlockHtml}
+                </div>
+              </button>`;
+          }).join('');
+
+          renderMathAll(optionsContainer);
+        }
       }
 
       // Overall Explanation Accordion + Side Corner Explanation Spotlight (Compact pill before answer, smooth expand on reveal!)
@@ -10286,29 +10994,32 @@
       const sideExpTitle = document.getElementById('side-explanation-title');
       const sideExpTools = document.getElementById('side-exp-tools');
       const sideExpBody = document.getElementById('side-explanation-body');
-      const questionHasExp = Boolean(question.explanation);
+      const combinedExpText = isWrittenQ
+        ? [question.writtenSteps ? `মূল্যায়ন ও সমাধান ধাপ:\n${question.writtenSteps}` : '', question.explanation || ''].filter(Boolean).join('\n\n')
+        : (question.explanation || '');
+      const questionHasExp = Boolean(combinedExpText);
       const hasExp = Boolean(isRevealedForMe && questionHasExp);
 
       if (battleStage) battleStage.dataset.hasQuestionExp = questionHasExp ? '1' : '0';
 
       if (hasExp) {
-        const expSig = `${qAnimKey}_${question.explanation}`;
+        const expSig = `${qAnimKey}_${combinedExpText}`;
         if (expBody && expBody.dataset.expSig !== expSig) {
           expBody.dataset.expSig = expSig;
-          expBody.textContent = question.explanation;
+          expBody.textContent = combinedExpText;
           renderMath(expBody);
         }
         if (sideExpBody && sideExpBody.dataset.expSig !== expSig) {
           sideExpBody.dataset.expSig = expSig;
           sideExpBody.dataset.isWaiting = '0';
           sideExpBody.className = 'math-render p-3.5 text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px] transition-[font-size] duration-150';
-          sideExpBody.textContent = question.explanation;
+          sideExpBody.textContent = combinedExpText;
           renderMath(sideExpBody);
         } else if (sideExpBody) {
           sideExpBody.classList.remove('hidden');
         }
         if (sideExpTools) sideExpTools.classList.remove('hidden');
-        if (sideExpTitle) sideExpTitle.textContent = 'সামগ্রিক ব্যাখ্যা';
+        if (sideExpTitle) sideExpTitle.textContent = isWrittenQ ? 'সমাধান ও বিস্তারিত ব্যাখ্যা' : 'সামগ্রিক ব্যাখ্যা';
         if (sideExpHeader) sideExpHeader.className = 'px-3 py-2 border-b border-emerald-500/25 flex items-center justify-between gap-1.5 shrink-0';
         if (sideExpCard) sideExpCard.className = 'w-full rounded-2xl bg-[#102922]/95 border border-emerald-500/45 shadow-2xl flex flex-col overflow-hidden transition-colors duration-200 flex-1 min-h-0 feedback-reveal-fade';
       } else if (questionHasExp) {
@@ -10348,14 +11059,14 @@
             cardStyle = 'bg-amber-500/10 border-amber-500/50';
             statusHtml = '<span class="text-[11px] font-bold text-amber-400">সময় শেষ (০)</span>';
           } else if (ans.isCorrect) {
-            const pts = getAnswerPoints(ans);
+            const pts = getAnswerPoints(ans, question);
             cardStyle = 'bg-[#102922] border-emerald-500 shadow-sm shadow-emerald-500/15';
             statusHtml = `<span class="text-[11px] font-bold text-emerald-400">✓ সঠিক (${formatScore(pts, true)}) • ${toBnNum(ans.timeTaken)}s</span>`;
             if (isMe && shouldPopNow) {
               popHtml = `<span class="score-pop absolute -top-4 right-2 text-xs font-extrabold text-emerald-300 bg-emerald-950/90 px-2 py-0.5 rounded-full border border-emerald-400">${formatScore(pts, true)}</span>`;
             }
           } else {
-            const pts = getAnswerPoints(ans);
+            const pts = getAnswerPoints(ans, question);
             cardStyle = 'bg-[#2D161D] border-rose-500 shadow-sm shadow-rose-500/15';
             statusHtml = `<span class="text-[11px] font-bold text-rose-400">✕ ভুল (${formatScore(pts, true)}) • ${toBnNum(ans.timeTaken)}s</span>`;
             if (isMe && shouldPopNow) {
@@ -10420,7 +11131,7 @@
               inlineBorder = 'style="border-left-width: 3px;"';
               statusChip = '<span class="text-[10px] font-bold text-amber-300">সময় শেষ (০)</span>';
             } else if (ans) {
-              const pts = getAnswerPoints(ans);
+              const pts = getAnswerPoints(ans, question);
               if (ans.isCorrect) {
                 rowBg = 'bg-[#102922]/95 border-emerald-500/85 shadow-[0_4px_14px_-4px_rgba(16,185,129,0.45)]';
                 inlineBorder = `style="border-left-width: 3px; border-left-color: ${pCol};"`;
@@ -10477,12 +11188,20 @@
       state.timerRafId = null;
       state.autoNextRafId = null;
       document.getElementById('auto-next-wrap').classList.add('hidden');
+      const isHost = Boolean(state.activeProfile && room.hostId === state.activeProfile.id);
+      const canPauseHere = Boolean(isHost && isPersonalPracticeMode(room));
+      state.questionTimerPaused = Boolean(canPauseHere && room.revisitPaused);
+      const edgePauseBtn = document.getElementById('edge-pause-btn');
+      if (edgePauseBtn && canPauseHere) {
+        edgePauseBtn.innerHTML = state.questionTimerPaused ? uiSvg('play', 'w-4 h-4') : uiSvg('pause', 'w-4 h-4');
+      }
       syncBattleDockVisibility();
 
       const totalSec = room.settings.timePerQuestion || DEFAULT_QUESTION_TIME;
       const qIdx = room.currentQuestionIndex;
       const qKey = `${room.code}_${qIdx}_${room.questionStartedAt}`;
       const startedAt = state.localQuestionStartMap[qKey] || room.questionStartedAt || Date.now();
+      state.questionTimerElapsed = room.revisitPaused ? 0 : Math.max(0, (Date.now() - startedAt) / 1000);
       const bar = document.getElementById('battle-timer-bar');
       const numEl = document.getElementById('battle-timer-num');
       const fsNumEl = document.getElementById('fs-mcq-timer-num');
@@ -10493,15 +11212,21 @@
       bar.style.transition = 'none';
       bar.style.transformOrigin = 'left center';
       if (circRing) circRing.style.strokeDashoffset = '0';
-      if (circWrap) circWrap.title = 'প্রশ্নের বাকি সময়';
+      if (circWrap) circWrap.title = 'হোভার করে ধরে যেকোনো জায়গায় সরাতে পারো';
+      let lastTs = performance.now();
       let lastUrgentTier = '';
 
-      const step = () => {
+      const step = (now) => {
         if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.phase !== 'answering') {
           state.timerRafId = null;
           return;
         }
-        const elapsed = (Date.now() - startedAt) / 1000;
+        const dt = (now - lastTs) / 1000;
+        lastTs = now;
+        if (!state.questionTimerPaused) {
+          state.questionTimerElapsed += Math.min(0.25, Math.max(0, dt));
+        }
+        const elapsed = state.questionTimerElapsed;
         const remaining = Math.max(0, totalSec - elapsed);
         const ratio = Math.max(0, Math.min(1, remaining / totalSec));
 
@@ -10509,35 +11234,39 @@
         if (circRing) {
           circRing.style.strokeDashoffset = String((213.63 * (1 - ratio)).toFixed(2));
         }
-        const tier = remaining <= 3 ? 'final3' : (remaining <= 5 ? 'warn5' : 'normal');
+        const tier = state.questionTimerPaused
+          ? 'paused'
+          : (remaining <= 3 ? 'final3' : (remaining <= 5 ? 'warn5' : 'normal'));
         if (lastUrgentTier !== tier) {
           lastUrgentTier = tier;
-          bar.className = tier === 'final3'
-            ? 'h-full w-full bg-gradient-to-r from-rose-600 via-pink-500 to-rose-400 rounded-full shadow-[0_0_16px_rgba(244,63,94,0.75)]'
-            : tier === 'warn5'
-              ? 'h-full w-full bg-gradient-to-r from-amber-500 via-orange-400 to-rose-400 rounded-full shadow-[0_0_14px_rgba(245,158,11,0.55)]'
-              : 'h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
+          bar.className = tier === 'paused'
+            ? 'h-full w-full bg-gradient-to-r from-slate-500 to-slate-400 rounded-full opacity-75'
+            : tier === 'final3'
+              ? 'h-full w-full bg-gradient-to-r from-rose-600 via-pink-500 to-rose-400 rounded-full shadow-[0_0_16px_rgba(244,63,94,0.75)]'
+              : tier === 'warn5'
+                ? 'h-full w-full bg-gradient-to-r from-amber-500 via-orange-400 to-rose-400 rounded-full shadow-[0_0_14px_rgba(245,158,11,0.55)]'
+                : 'h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
 
           if (numEl) {
             numEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300');
-            numEl.classList.add(tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
+            numEl.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
           }
           if (fsNumEl) {
-            fsNumEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400');
-            fsNumEl.classList.add(tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
+            fsNumEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-slate-300');
+            fsNumEl.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
           }
           if (circRing) {
-            circRing.setAttribute('stroke', tier === 'final3' ? '#F43F5E' : tier === 'warn5' ? '#F59E0B' : '#10B981');
+            circRing.setAttribute('stroke', tier === 'paused' ? '#94A3B8' : tier === 'final3' ? '#F43F5E' : tier === 'warn5' ? '#F59E0B' : '#10B981');
           }
           if (circSec) {
             circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'soft-pulse');
-            circSec.classList.add(tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
+            circSec.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
             if (tier === 'final3') circSec.classList.add('soft-pulse');
           }
           if (circLabel) {
             circLabel.classList.remove('text-slate-400', 'text-amber-300', 'text-rose-300', 'text-violet-300');
-            circLabel.classList.add(tier === 'final3' ? 'text-rose-300' : tier === 'warn5' ? 'text-amber-300' : 'text-slate-400');
-            circLabel.textContent = tier === 'final3' ? `শেষ ${toBnNum(3)}s` : tier === 'warn5' ? 'দ্রুত দাও' : 'বাকি';
+            circLabel.classList.add(tier === 'paused' ? 'text-slate-400' : tier === 'final3' ? 'text-rose-300' : tier === 'warn5' ? 'text-amber-300' : 'text-slate-400');
+            circLabel.textContent = tier === 'paused' ? 'বিরতি' : (tier === 'final3' ? `শেষ ${toBnNum(3)}s` : tier === 'warn5' ? 'দ্রুত দাও' : 'বাকি');
           }
         }
 
@@ -10547,7 +11276,7 @@
           numEl.textContent = secStr;
           if (circSec) circSec.textContent = secStr;
           if (fsNumEl) fsNumEl.textContent = secStr;
-          if (ceilSec <= 5 && ceilSec > 0) SoundFX.tick();
+          if (!state.questionTimerPaused && ceilSec <= 5 && ceilSec > 0) SoundFX.tick();
         } else if ((circSec && circSec.textContent !== secStr) || (fsNumEl && fsNumEl.textContent !== secStr)) {
           if (circSec) circSec.textContent = secStr;
           if (fsNumEl) fsNumEl.textContent = secStr;
@@ -10583,6 +11312,11 @@
             return;
           }
           const isSmartCorrect = Math.random() < (idx === 0 ? 0.7 : 0.6);
+          if (question.type === 'written') {
+            const firstCand = String(question.writtenAnswer || 'উত্তর').split(/\s*\|\|\s*|\s*;\s*/)[0]?.trim() || 'উত্তর';
+            submitWrittenAnswer(bot.id, isSmartCorrect ? firstCand : 'ভুল/অসম্পূর্ণ উত্তর', '');
+            return;
+          }
           let optIdx = question.correctIndex;
           if (!isSmartCorrect) {
             const wrongOpts = question.options.map((_, i) => i).filter((o) => o !== question.correctIndex);
@@ -10592,6 +11326,78 @@
         }, delayMs);
         state.botTimeouts.push(t);
       });
+    }
+
+    async function submitWrittenAnswer(playerId, writtenText, writtenWork = '') {
+      const room = state.roomData;
+      if (!room || room.phase !== 'answering') return;
+
+      const qIdx = room.currentQuestionIndex;
+      const qKey = String(qIdx);
+      const qAnswers = (room.answers && room.answers[qKey]) || {};
+      const subKey = `${room.code}_${qIdx}_${playerId}`;
+      if (qAnswers[playerId] || state.pendingSubmissions.has(subKey)) return;
+      state.pendingSubmissions.add(subKey);
+
+      const cleanText = String(writtenText || '').trim();
+      const cleanWork = String(writtenWork || '').trim();
+      const question = room.questions[qIdx];
+      const grade = gradeWrittenAnswerLocal(cleanText, question);
+      const totalSec = room.settings.timePerQuestion || DEFAULT_QUESTION_TIME;
+      const animKey = `${room.code}_${qIdx}_${room.questionStartedAt}`;
+      const localAnchor = (!playerId.startsWith('bot_') && state.localQuestionStartMap[animKey])
+        ? state.localQuestionStartMap[animKey]
+        : (room.questionStartedAt || Date.now());
+      const elapsedSec = Math.max(0.1, (Date.now() - localAnchor) / 1000);
+
+      const ansObj = {
+        isWritten: true,
+        writtenText: cleanText,
+        writtenWork: cleanWork,
+        isCorrect: Boolean(grade.isCorrect),
+        pointsEarned: roundScore(grade.points),
+        timeTaken: Number(Math.min(totalSec, elapsedSec).toFixed(1)),
+        answeredAt: Date.now()
+      };
+
+      const players = getOrderedPlayers(room);
+      const willCompleteAll = (Object.keys(qAnswers).length + 1) >= players.length;
+      const patch = {
+        [`answers.${qKey}.${playerId}`]: ansObj,
+        ...(willCompleteAll ? { phase: 'revealed', revealedAt: Date.now() } : {})
+      };
+
+      if (!room.answers) room.answers = {};
+      if (!room.answers[qKey]) room.answers[qKey] = {};
+      room.answers[qKey][playerId] = ansObj;
+      if (willCompleteAll) {
+        room.phase = 'revealed';
+        room.revealedAt = Date.now();
+      }
+      state.lastOptionsRenderKey = '';
+      renderBattle(room);
+      const ok = await updateRoomFields(patch);
+      if (!ok) {
+        state.pendingSubmissions.delete(subKey);
+      }
+    }
+
+    async function manualOverrideWrittenGrade(qIdx, playerId, markCorrect) {
+      const room = state.roomData;
+      if (!room) return;
+      const qKey = String(qIdx);
+      const ans = room.answers?.[qKey]?.[playerId];
+      if (!ans) return;
+      const isRight = Boolean(markCorrect);
+      const pts = isRight ? SCORE_CORRECT : 0;
+      await updateRoomFields({
+        [`answers.${qKey}.${playerId}.isCorrect`]: isRight,
+        [`answers.${qKey}.${playerId}.pointsEarned`]: pts
+      });
+      state.lastOptionsRenderKey = '';
+      if (state.roomData) renderBattle(state.roomData);
+      if (isRight) SoundFX.correct();
+      else SoundFX.click();
     }
 
     async function submitPlayerAnswer(playerId, optionIndex) {
@@ -10670,7 +11476,7 @@
     function startAutoNextCountdown(room) {
       if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
       state.autoNextRafId = null;
-      state.autoNextPaused = false;
+      state.autoNextPaused = Boolean(room.revisitPaused);
       state.autoNextElapsed = 0;
 
       const wrap = document.getElementById('auto-next-wrap');
@@ -10683,9 +11489,13 @@
       wrap.classList.remove('hidden');
       pauseBtn.classList.toggle('hidden', !isHost);
       skipBtn.classList.toggle('hidden', !isHost);
-      pauseBtn.innerHTML = `${uiSvg('pause', 'w-3 h-3 shrink-0')}<span>থামাও</span>`;
+      pauseBtn.innerHTML = state.autoNextPaused
+        ? `${uiSvg('play', 'w-3 h-3 shrink-0')}<span>চালু করো</span>`
+        : `${uiSvg('pause', 'w-3 h-3 shrink-0')}<span>থামাও</span>`;
       const edgePauseBtn = document.getElementById('edge-pause-btn');
-      if (edgePauseBtn) edgePauseBtn.innerHTML = uiSvg('pause', 'w-4 h-4');
+      if (edgePauseBtn) {
+        edgePauseBtn.innerHTML = state.autoNextPaused ? uiSvg('play', 'w-4 h-4') : uiSvg('pause', 'w-4 h-4');
+      }
       syncBattleDockVisibility();
 
       bar.style.transition = 'none';
@@ -10702,7 +11512,7 @@
         topTimerBar.style.transition = 'none';
         topTimerBar.style.transformOrigin = 'left center';
       }
-      if (circWrap) circWrap.title = 'বিশ্লেষণ / পরবর্তী প্রশ্নের কাউন্টডাউন';
+      if (circWrap) circWrap.title = 'হোভার করে ধরে যেকোনো জায়গায় সরাতে পারো';
 
       const isLast = room.currentQuestionIndex >= room.questions.length - 1;
       const durationSec = room.settings.autoNextSec || DEFAULT_AUTONEXT_TIME;
@@ -10725,9 +11535,11 @@
         const remainRatio = Math.max(0, 1 - ratio);
         const leftSec = Math.max(0, Math.ceil((durationMs - state.autoNextElapsed) / 1000));
         bar.style.transform = `scaleX(${ratio})`;
-        const nextText = isLast
-          ? `আল্টিমেট রেজাল্ট আসছে (${toBnNum(leftSec)}s)...`
-          : `পরবর্তী প্রশ্নে যাওয়া হচ্ছে (${toBnNum(leftSec)}s)...`;
+        const nextText = state.autoNextPaused
+          ? `কাউন্টডাউন বিরতিতে (${toBnNum(leftSec)}s)`
+          : (isLast
+              ? `আল্টিমেট রেজাল্ট আসছে (${toBnNum(leftSec)}s)...`
+              : `পরবর্তী প্রশ্নে যাওয়া হচ্ছে (${toBnNum(leftSec)}s)...`);
         if (label.textContent !== nextText) label.textContent = nextText;
 
         const shortSec = `${toBnNum(leftSec)}s`;
@@ -10789,6 +11601,12 @@
         cancelAnimationFrame(state.autoNextRafId);
         state.autoNextRafId = null;
       }
+      if (state.timerRafId) {
+        cancelAnimationFrame(state.timerRafId);
+        state.timerRafId = null;
+      }
+      state.autoNextPaused = false;
+      state.questionTimerPaused = false;
       const room = state.roomData;
       if (!room) return;
 
@@ -10805,11 +11623,13 @@
       const ok = nextIdx >= room.questions.length
         ? await updateRoomFields({
             [`reviewTimes.${curIdx}`]: actualReviewSec,
+            revisitPaused: false,
             status: 'finished',
             finishedAt: Date.now()
           })
         : await updateRoomFields({
             [`reviewTimes.${curIdx}`]: actualReviewSec,
+            revisitPaused: false,
             currentQuestionIndex: nextIdx,
             phase: 'answering',
             questionStartedAt: Date.now()
@@ -10817,10 +11637,25 @@
       if (!ok) state.advancingFromKey = '';
     }
 
+    async function goToNextQuestionInstant() {
+      const room = state.roomData;
+      if (!room || room.status !== 'playing') return;
+      if (!canHostFreeNavigate(room)) {
+        showToast('একাধিক বন্ধু থাকায় লাইভ পরীক্ষায় প্রশ্ন স্কিপ করা লক রাখা হয়েছে!', 'info');
+        return;
+      }
+      SoundFX.click();
+      await advanceToNextQuestion();
+    }
+
     async function goToPreviousQuestion() {
       const room = state.roomData;
       if (!room || room.status !== 'playing') return;
       if (!state.activeProfile || room.hostId !== state.activeProfile.id) return;
+      if (!isPersonalPracticeMode(room)) {
+        showToast('একাধিক বন্ধু থাকায় লাইভ পরীক্ষায় আগের প্রশ্নে যাওয়া লক রাখা হয়েছে!', 'info');
+        return;
+      }
       const curIdx = Number(room.currentQuestionIndex) || 0;
       if (curIdx <= 0) {
         showToast('এটিই প্রথম প্রশ্ন — এর আগে আর কোনো প্রশ্ন নেই।', 'info');
@@ -10831,6 +11666,10 @@
         cancelAnimationFrame(state.autoNextRafId);
         state.autoNextRafId = null;
       }
+      if (state.timerRafId) {
+        cancelAnimationFrame(state.timerRafId);
+        state.timerRafId = null;
+      }
       state.advancingFromKey = '';
       state.lastQuestionAnimKey = '';
       state.lastOptionsRenderKey = '';
@@ -10839,7 +11678,9 @@
       const prevIdx = curIdx - 1;
       const prevAnswers = (room.answers && room.answers[String(prevIdx)]) || {};
       const hasPrevAnswers = Object.keys(prevAnswers).length > 0;
-      state.autoNextPaused = hasPrevAnswers;
+      const shouldPauseOnRevisit = state.gamePrefs.prevQuestionAutoTimer !== 'auto';
+      state.autoNextPaused = hasPrevAnswers && shouldPauseOnRevisit;
+      state.questionTimerPaused = !hasPrevAnswers && shouldPauseOnRevisit;
       if (hasPrevAnswers) {
         state.lastFeedbackKey = `${room.code}_${prevIdx}_${room.questionStartedAt}`;
       }
@@ -10848,60 +11689,80 @@
         ? {
             currentQuestionIndex: prevIdx,
             phase: 'revealed',
-            revealedAt: Date.now()
+            revealedAt: Date.now(),
+            revisitPaused: shouldPauseOnRevisit
           }
         : {
             currentQuestionIndex: prevIdx,
             phase: 'answering',
-            questionStartedAt: Date.now()
+            questionStartedAt: Date.now(),
+            revisitPaused: shouldPauseOnRevisit
           };
 
       const ok = await updateRoomFields(patch);
       if (ok) {
-        if (hasPrevAnswers) {
+        if (shouldPauseOnRevisit) {
           const btn = document.getElementById('pause-autonext-btn');
           if (btn) btn.innerHTML = `${uiSvg('play', 'w-3 h-3 shrink-0')}<span>চালু করো</span>`;
           const edgePause = document.getElementById('edge-pause-btn');
           if (edgePause) edgePause.innerHTML = uiSvg('play', 'w-4 h-4');
         }
         SoundFX.click();
-        showToast(`আগের প্রশ্নে (${toBnNum(prevIdx + 1)}/${toBnNum(room.questions.length)}) ফিরে যাওয়া হয়েছে${hasPrevAnswers ? ' • অটো-নেক্সট পজড' : ''}`, 'info');
+        showToast(
+          `আগের প্রশ্নে (${toBnNum(prevIdx + 1)}/${toBnNum(room.questions.length)}) ফিরে যাওয়া হয়েছে${shouldPauseOnRevisit ? ' • টাইমার বিরতিতে' : ' • অটো-টাইমার চালু'}`,
+          'info'
+        );
       }
     }
 
     function findFreeFloatingAnchor(estW = 240, estH = 52, opts = {}) {
       const vw = window.innerWidth || 1280;
       const vh = window.innerHeight || 720;
-      const pad = Number(opts.pad ?? 10);
+      const pad = Math.max(12, Number(opts.pad ?? 16));
+      const excludeEl = opts.excludeEl || null;
+
       const isVisible = (el) => {
-        if (!el || el.classList.contains('hidden')) return false;
+        if (!el) return false;
+        if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+          const cs = window.getComputedStyle(el);
+          if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+        } else if (String(el.className || '').trim() === 'hidden') {
+          return false;
+        }
         const r = el.getBoundingClientRect();
         return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
       };
-      const expandRect = (r, extra = pad) => ({
-        left: r.left - extra,
-        top: r.top - extra,
-        right: r.right + extra,
-        bottom: r.bottom + extra
+      const expandRect = (r, extraL = pad, extraT = pad, extraR = pad, extraB = pad) => ({
+        left: r.left - extraL,
+        top: r.top - extraT,
+        right: r.right + extraR,
+        bottom: r.bottom + extraB
       });
 
-      const protectedIds = [
-        'battle-question-card',
-        'battle-options-container',
-        'battle-explanation-wrap',
-        'side-explanation-card',
-        'edge-hud-box',
-        'edge-players-strip',
-        'edge-actions-footer',
-        'battle-bottom-dock',
-        'battle-top-hud',
-        'live-scoreboard-strip',
-        'reaction-popover'
+      const protectedConfigs = [
+        { id: 'battle-question-card', l: pad, t: pad, r: pad, b: pad + 18 },
+        { id: 'battle-options-container', l: pad, t: pad, r: pad, b: pad + 22 },
+        { id: 'battle-explanation-wrap', l: pad, t: pad, r: pad, b: pad + 22 },
+        { id: 'side-explanation-card', l: pad, t: pad, r: pad, b: pad + 18 },
+        { id: 'edge-hud-box', l: pad, t: pad, r: pad, b: pad + 16 },
+        { id: 'edge-players-strip', l: pad + 4, t: pad + 28, r: pad + 4, b: pad + 12 },
+        { id: 'edge-actions-footer', l: pad, t: pad + 16, r: pad, b: pad },
+        { id: 'battle-bottom-dock', l: pad, t: pad + 16, r: pad, b: pad },
+        { id: 'battle-top-hud', l: pad, t: pad, r: pad, b: pad + 14 },
+        { id: 'live-scoreboard-strip', l: pad, t: pad, r: pad, b: pad + 14 },
+        { id: 'reaction-popover', l: pad, t: pad, r: pad, b: pad },
+        { id: 'battle-stage-header-row', l: pad, t: pad, r: pad, b: pad + 12 },
+        { id: 'battle-topic-badge', l: pad, t: pad, r: pad, b: pad + 12 },
+        { id: 'battle-stage-meta-right', l: pad, t: pad, r: pad, b: pad + 12 },
+        { id: 'battle-stage-menu-btn', l: pad, t: pad, r: pad, b: pad + 10 },
+        { id: 'fullscreen-focus-bar', l: pad, t: pad, r: pad, b: pad + 12 },
+        { id: 'mobile-top-header', l: pad, t: pad, r: pad, b: pad + 10 },
+        { id: 'edge-circular-timer', l: pad + 6, t: pad + 6, r: pad + 6, b: pad + 6 }
       ];
       const blocked = [];
-      protectedIds.forEach((id) => {
-        const el = document.getElementById(id);
-        if (isVisible(el)) blocked.push(expandRect(el.getBoundingClientRect(), pad));
+      protectedConfigs.forEach((cfg) => {
+        const el = document.getElementById(cfg.id);
+        if (isVisible(el)) blocked.push(expandRect(el.getBoundingClientRect(), cfg.l, cfg.t, cfg.r, cfg.b));
       });
 
       const sb = document.getElementById('sidebar');
@@ -10909,57 +11770,51 @@
         sb && vw >= 1024 && !state.sidebarCollapsed && !sb.classList.contains('pc-collapsed') && isVisible(sb)
       );
       if (sbOpenOnDesktop) {
-        blocked.push(expandRect(sb.getBoundingClientRect(), 8));
+        blocked.push(expandRect(sb.getBoundingClientRect(), 8, 8, 14, 8));
       }
 
       const layer = document.getElementById('reaction-layer');
       if (layer) {
         Array.from(layer.children).forEach((child) => {
-          if (child.style.opacity === '0') return;
+          if (child === excludeEl || child.style.opacity === '0' || child.style.visibility === 'hidden') return;
           const r = child.getBoundingClientRect();
           if (r.width > 4 && r.height > 4) {
-            blocked.push(expandRect(r, 6));
+            blocked.push(expandRect(r, 14, 14, 14, 14));
           }
         });
       }
 
       const intersects = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
       const minX = sbOpenOnDesktop
-        ? Math.max(12, Math.round(sb.getBoundingClientRect().right + 10))
-        : 12;
-      const maxX = Math.max(minX, vw - estW - 12);
-      const minY = vw >= 1024 ? 12 : 56;
-      const maxY = Math.max(minY, vh - estH - 22);
+        ? Math.max(14, Math.round(sb.getBoundingClientRect().right + 16))
+        : 14;
+      const maxX = Math.max(minX, vw - estW - 14);
+      const minY = vw >= 1024 ? 14 : 62;
+      const maxY = Math.max(minY, vh - estH - 18);
       const clampX = (x) => Math.min(maxX, Math.max(minX, Math.round(x)));
       const clampY = (y) => Math.min(maxY, Math.max(minY, Math.round(y)));
 
-      const scoreCandidate = (x, y, floatDist) => {
-        const startBox = { left: x, top: y - 4, right: x + estW, bottom: y + estH + 14 };
-        const sweepBox = { left: x, top: y - floatDist - 22, right: x + estW, bottom: y + estH + 14 };
-        let overlapScore = 0;
-        for (const b of blocked) {
-          if (intersects(startBox, b)) overlapScore += 1000;
-          else if (intersects(sweepBox, b)) overlapScore += 220;
-        }
-        return overlapScore;
-      };
-
       const candidates = [];
-      const addCandidate = (cx, cy, maxFloat = 68) => {
+      const seenCoords = new Set();
+      const addCandidate = (cx, cy, priorityBias = 0) => {
         const x = clampX(cx);
         const y = clampY(cy);
-        let ceiling = minY;
+        const key = `${Math.round(x / 8)}_${Math.round(y / 8)}`;
+        if (seenCoords.has(key)) return;
+        seenCoords.add(key);
+
+        // Box including gentle Material 3 in-place rise (-6px up, +6px start)
+        const footprint = { left: x, top: y - 8, right: x + estW, bottom: y + estH + 8 };
+        let overlapScore = 0;
         for (const b of blocked) {
-          if (!(x + estW <= b.left || x >= b.right) && b.bottom <= y + 4) {
-            ceiling = Math.max(ceiling, b.bottom + 4);
-          }
+          if (intersects(footprint, b)) overlapScore += 1000;
         }
-        const safeDy = Math.max(0, Math.min(maxFloat, Math.round(y - ceiling - 24)));
         candidates.push({
           x,
           y,
-          dy: -safeDy,
-          penalty: scoreCandidate(x, y, safeDy)
+          dy: -5,
+          overlapScore,
+          priorityBias
         });
       };
 
@@ -10971,88 +11826,97 @@
       const expEl = document.getElementById('battle-explanation-wrap');
       const qCardEl = document.getElementById('battle-question-card');
 
-      // Zone A: Open middle pocket inside side rail between HUD box & players strip (scan clean grid slots)
-      if (isVisible(edgeRail)) {
-        const er = edgeRail.getBoundingClientRect();
-        const topLimit = isVisible(hudEl) ? hudEl.getBoundingClientRect().bottom + 14 : (minY + 8);
-        const botLimit = isVisible(playersEl)
-          ? playersEl.getBoundingClientRect().top - 14
-          : (isVisible(footerEl) ? footerEl.getBoundingClientRect().top - 14 : vh - 80);
-        if (botLimit - topLimit >= estH + 22) {
-          const pocketSpanY = botLimit - topLimit - estH - 14;
-          const xStart = Math.max(minX, Math.round(er.left));
-          const xEnd = Math.max(xStart, Math.round(er.right - estW));
-          const yFracs = [0.85, 0.55, 0.25, 0.05];
-          const xFracs = [Math.random() * 0.45, 0, 0.5, 1.0];
-          yFracs.forEach((yf) => {
-            const cy = topLimit + 6 + Math.round(pocketSpanY * yf);
-            const maxDy = Math.max(8, Math.min(64, Math.round(cy - topLimit - 24)));
-            xFracs.forEach((xf) => {
-              addCandidate(xStart + Math.round((xEnd - xStart) * xf), cy, maxDy);
-            });
-          });
-        }
-      }
-
-      // Zone B: Open floor below overall explanation / options grid
+      // Zone 1 (Top Priority): Pure blank floor canvas below Options / Overall Explanation / Question
       const contentEls = [expEl, optEl, qCardEl].filter(isVisible);
       if (contentEls.length) {
         const cLeft = Math.min(...contentEls.map((el) => el.getBoundingClientRect().left));
         const cRight = Math.max(...contentEls.map((el) => el.getBoundingClientRect().right));
         const cBottom = Math.max(...contentEls.map((el) => el.getBoundingClientRect().bottom));
-        const floorH = vh - cBottom - 18;
-        if (floorH >= estH + 14) {
-          const yFloor = vh - estH - 18;
-          const maxDyFloor = Math.max(0, Math.min(48, Math.round(yFloor - cBottom - 24)));
+        const floorTop = Math.round(cBottom + 24);
+        const floorBottom = vh - estH - 18;
+        if (floorBottom >= floorTop) {
+          const yRows = [
+            Math.round((floorTop + floorBottom) * 0.55),
+            Math.round(floorTop + Math.max(0, floorBottom - floorTop) * 0.25),
+            floorBottom
+          ];
           const spanW = Math.max(0, (cRight - cLeft) - estW);
-          [0.1 + Math.random() * 0.7, 0.0, 0.35, 0.7, 1.0].forEach((xf) => {
-            addCandidate(cLeft + Math.round(spanW * xf), yFloor, maxDyFloor);
+          const xFracs = [0.78, 0.22, 0.5, 0.94, 0.06, 0.36, 0.64];
+          yRows.forEach((yr, rIdx) => {
+            xFracs.forEach((xf, xIdx) => {
+              addCandidate(cLeft + Math.round(spanW * xf), yr, rIdx * 10 + xIdx);
+            });
           });
         }
       }
 
-      // Zone C: Open horizontal gutters outside options & question card
+      // Zone 2: Pure outer horizontal blank gutters outside Options & Question Card
       if (isVisible(optEl) || isVisible(qCardEl)) {
         const refRect = isVisible(optEl) ? optEl.getBoundingClientRect() : qCardEl.getBoundingClientRect();
         const rightGap = vw - refRect.right - 20;
-        const leftGap = refRect.left - minX - 16;
-        if (rightGap >= estW) {
-          const rx = refRect.right + 14;
-          [0.25, 0.5, 0.75, 0.1].forEach((yf) => addCandidate(rx, minY + (maxY - minY) * yf, 56));
+        const leftGap = refRect.left - minX - 18;
+        if (rightGap >= estW + 14) {
+          const rx = refRect.right + 16;
+          [0.35, 0.62, 0.18, 0.82].forEach((yf, i) => addCandidate(rx, minY + (maxY - minY) * yf, 120 + i));
         }
-        if (leftGap >= estW) {
-          const lMaxX = Math.max(minX, refRect.left - estW - 14);
-          [0.25, 0.5, 0.75, 0.1].forEach((yf) => {
-            addCandidate(minX + Math.round(Math.random() * Math.max(0, lMaxX - minX)), minY + (maxY - minY) * yf, 56);
-            addCandidate(minX, minY + (maxY - minY) * yf, 56);
+        if (leftGap >= estW + 14) {
+          const lx = Math.max(minX, Math.round(refRect.left - estW - 18));
+          [0.35, 0.62, 0.18, 0.82].forEach((yf, i) => addCandidate(lx, minY + (maxY - minY) * yf, 130 + i));
+        }
+      }
+
+      // Zone 3: Safe middle pocket inside Side Rail (>= 28px clearance above SETAB/players strip)
+      if (isVisible(edgeRail)) {
+        const er = edgeRail.getBoundingClientRect();
+        const topLimit = isVisible(hudEl) ? hudEl.getBoundingClientRect().bottom + 18 : (minY + 12);
+        const botLimit = isVisible(playersEl)
+          ? playersEl.getBoundingClientRect().top - 30
+          : (isVisible(footerEl) ? footerEl.getBoundingClientRect().top - 24 : vh - 90);
+        if (botLimit - topLimit >= estH + 16 && er.width >= estW) {
+          const xStart = Math.max(minX, Math.round(er.left));
+          const xEnd = Math.max(xStart, Math.round(er.right - estW));
+          [0.25, 0.65, 0.05].forEach((yf, rIdx) => {
+            const cy = Math.min(botLimit - estH, topLimit + Math.round((botLimit - topLimit - estH) * yf));
+            [0.5, 0.1, 0.9].forEach((xf, xIdx) => {
+              addCandidate(xStart + Math.round((xEnd - xStart) * xf), cy, 220 + rIdx * 10 + xIdx);
+            });
           });
         }
       }
 
-      // Zone D: Empty top margin above question card
+      // Zone 4: Empty top margin above Question Card
       if (isVisible(qCardEl)) {
         const qr = qCardEl.getBoundingClientRect();
-        if (qr.top - minY >= estH + 10) {
-          [1.0, 0.5, 0.0].forEach((xf) => {
-            const x = qr.left + Math.round(Math.max(0, qr.width - estW) * xf);
-            addCandidate(x, minY + 2, 6);
+        if (qr.top - minY >= estH + 20) {
+          [0.85, 0.5, 0.15].forEach((xf, i) => {
+            addCandidate(qr.left + Math.round(Math.max(0, qr.width - estW) * xf), minY + 2, 300 + i);
           });
         }
       }
 
-      // Zone E: Full viewport scan fallback for Lobby/Victory or saturated screen
-      if (!candidates.some((c) => c.penalty === 0)) {
-        const stepX = Math.max(36, Math.round((maxX - minX) / 8));
-        const stepY = Math.max(32, Math.round((maxY - minY) / 8));
+      // Zone 5: Strict 0-overlap full-viewport scan across blank spaces
+      if (!candidates.some((c) => c.overlapScore === 0)) {
+        const stepX = Math.max(38, Math.round((maxX - minX) / 9));
+        const stepY = Math.max(34, Math.round((maxY - minY) / 9));
         for (let y = maxY; y >= minY; y -= stepY) {
-          for (let x = minX; x <= maxX; x += stepX) {
-            addCandidate(x, y, 16);
+          for (let x = maxX; x >= minX; x -= stepX) {
+            addCandidate(x, y, 400);
           }
         }
       }
 
-      candidates.sort((a, b) => a.penalty - b.penalty);
-      return candidates[0] || { x: clampX(vw - estW - 20), y: clampY(minY + 8), dy: -16, penalty: 0 };
+      const zeroOverlap = candidates.filter((c) => c.overlapScore === 0);
+      if (zeroOverlap.length > 0) {
+        zeroOverlap.sort((a, b) => a.priorityBias - b.priorityBias);
+        const topTier = zeroOverlap.slice(0, Math.min(6, zeroOverlap.length));
+        const slotIdx = (state.floatingSlotSeq || 0) % topTier.length;
+        state.floatingSlotSeq = ((state.floatingSlotSeq || 0) + 1) % 100000;
+        return { ...topTier[slotIdx], penalty: 0 };
+      }
+
+      candidates.sort((a, b) => (a.overlapScore + a.priorityBias) - (b.overlapScore + b.priorityBias));
+      const best = candidates[0] || { x: clampX(vw - estW - 24), y: clampY(vh - estH - 24), dy: -5, overlapScore: 0 };
+      return { x: best.x, y: best.y, dy: -5, penalty: best.overlapScore };
     }
 
     // =========================================================================
@@ -11164,20 +12028,35 @@
         }
       }
 
-      // 3. Fallback when all side docks are hidden: place strictly inside open free viewport space
+      // 3. Fallback when all side docks are hidden: measure real DOM box, enforce FIFO cap, place in strict 0-overlap blank slot
       const layer = document.getElementById('reaction-layer');
       if (!layer) return;
+      while (layer.children.length >= 6 && layer.firstElementChild) {
+        layer.firstElementChild.remove();
+      }
       const el = document.createElement('div');
-      const freePos = findFreeFloatingAnchor(268, 72, { pad: 10 });
+      el.className = `sticker-comment-card absolute flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border-2 shadow-2xl ${borderClass}`;
+      el.style.visibility = 'hidden';
+      el.style.left = '-9999px';
+      el.style.top = '-9999px';
+      el.style.maxWidth = '280px';
+      el.innerHTML = buildCardHtml(false);
+      layer.appendChild(el);
+      const meas = el.getBoundingClientRect();
+      const realW = meas.width > 10 ? Math.ceil(meas.width) : 268;
+      const realH = meas.height > 10 ? Math.ceil(meas.height) : 76;
+      let freePos = findFreeFloatingAnchor(realW, realH, { pad: 16, excludeEl: el });
+      if (freePos.penalty >= 1000 && layer.children.length > 1) {
+        Array.from(layer.children).find((c) => c !== el)?.remove();
+        freePos = findFreeFloatingAnchor(realW, realH, { pad: 14, excludeEl: el });
+      }
       el.style.left = `${freePos.x}px`;
       el.style.top = `${freePos.y}px`;
       el.style.right = 'auto';
       el.style.bottom = 'auto';
-      el.style.maxWidth = `${Math.min(280, Math.max(190, window.innerWidth - freePos.x - 12))}px`;
-
-      el.className = `commentary-dock-card sticker-comment-card absolute flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border-2 shadow-2xl ${borderClass}`;
-      el.innerHTML = buildCardHtml(false);
-      layer.appendChild(el);
+      el.style.maxWidth = `${Math.min(280, Math.max(190, (window.innerWidth || 1280) - freePos.x - 14))}px`;
+      el.style.visibility = 'visible';
+      el.classList.add('commentary-dock-card');
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 320);
@@ -11249,20 +12128,16 @@
 
       const layer = document.getElementById('reaction-layer');
       if (!layer) return;
+      while (layer.children.length >= 6 && layer.firstElementChild) {
+        layer.firstElementChild.remove();
+      }
       const el = document.createElement('div');
-      const estW = pureEmoji
-        ? 124
-        : Math.min(280, Math.max(155, 96 + String(text || '').length * 7));
-      const estH = pureEmoji ? 88 : 48;
-      const pos = findFreeFloatingAnchor(estW, estH, { pad: 10 });
-      el.style.left = `${pos.x}px`;
-      el.style.top = `${pos.y}px`;
-      el.style.right = 'auto';
-      el.style.bottom = 'auto';
-      el.style.setProperty('--float-dy', `${pos.dy}px`);
+      el.style.visibility = 'hidden';
+      el.style.left = '-9999px';
+      el.style.top = '-9999px';
 
       if (pureEmoji) {
-        el.className = 'big-emoji-float absolute flex flex-col items-center gap-1 select-none';
+        el.className = 'absolute flex flex-col items-center gap-1 select-none';
         el.innerHTML = `
           <span class="text-5xl sm:text-6xl leading-none drop-shadow-[0_8px_18px_rgba(0,0,0,0.45)]">${escapeHtml(text)}</span>
           <span class="reaction-sender-pill px-2.5 py-0.5 rounded-full bg-[#1C2030]/92 border text-[11px] font-bold text-fuchsia-300 shadow inline-flex items-center gap-1.5" style="border-color: ${resolvedColor};">
@@ -11270,11 +12145,30 @@
             <span>${escapeHtml(senderName)}</span>
           </span>`;
       } else {
-        el.className = 'reaction-float reaction-bubble-card absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw] lg:max-w-[290px]';
+        el.className = 'reaction-bubble-card absolute px-3.5 py-2 rounded-2xl bg-[#1C2030]/95 border shadow-2xl text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 max-w-[85vw] lg:max-w-[290px]';
         el.style.borderColor = resolvedColor;
         el.innerHTML = `<span class="inline-flex items-center justify-center shrink-0">${renderAvatarHtml(resolvedAvatar, 'w-5 h-5')}</span><span class="text-xs shrink-0" style="color: ${resolvedColor};">${escapeHtml(senderName)}:</span> <span class="truncate">${escapeHtml(text)}</span>`;
       }
       layer.appendChild(el);
+
+      const meas = el.getBoundingClientRect();
+      const estW = meas.width > 10
+        ? Math.ceil(meas.width)
+        : (pureEmoji ? 132 : Math.min(290, Math.max(165, 100 + String(text || '').length * 7)));
+      const estH = meas.height > 10 ? Math.ceil(meas.height) : (pureEmoji ? 104 : 52);
+
+      let pos = findFreeFloatingAnchor(estW, estH, { pad: 16, excludeEl: el });
+      if (pos.penalty >= 1000 && layer.children.length > 1) {
+        Array.from(layer.children).find((c) => c !== el)?.remove();
+        pos = findFreeFloatingAnchor(estW, estH, { pad: 14, excludeEl: el });
+      }
+      el.style.left = `${pos.x}px`;
+      el.style.top = `${pos.y}px`;
+      el.style.right = 'auto';
+      el.style.bottom = 'auto';
+      el.style.setProperty('--float-dy', `${pos.dy}px`);
+      el.style.visibility = 'visible';
+      el.classList.add(pureEmoji ? 'big-emoji-float' : 'reaction-float');
       setTimeout(() => el.remove(), 3300);
     }
 
@@ -11992,10 +12886,10 @@
               });
             } else if (ans.isCorrect) {
               totalCorrect += 1;
-              totalScoreSum = roundScore(totalScoreSum + SCORE_CORRECT);
+              totalScoreSum = roundScore(totalScoreSum + getAnswerPoints(ans, q));
             } else {
               totalWrong += 1;
-              totalScoreSum = roundScore(totalScoreSum + SCORE_WRONG);
+              totalScoreSum = roundScore(totalScoreSum + getAnswerPoints(ans, q));
               mistakes.push({
                 matchId: m.id,
                 matchTitle: m.title,
@@ -12044,11 +12938,13 @@
           </div>`;
       } else {
         mistakesListEl.innerHTML = mistakes.slice(0, 40).map((mk) => {
-          const correctLetter = OPTION_LABELS[mk.q.correctIndex] || 'ক';
-          const correctOptText = mk.q.options?.[mk.q.correctIndex] || '';
-          const wrongLetter = mk.ans ? (OPTION_LABELS[mk.ans.optionIndex] || '?') : null;
-          const wrongOptText = mk.ans ? (mk.q.options?.[mk.ans.optionIndex] || '') : '';
-          const wrongExp = mk.ans ? (mk.q.optionExplanations?.[mk.ans.optionIndex] || '') : '';
+          const isWrittenMk = mk.q?.type === 'written';
+          const correctLetter = isWrittenMk ? 'লিখিত' : (OPTION_LABELS[mk.q.correctIndex] || 'ক');
+          const correctOptText = isWrittenMk ? (mk.q.writtenAnswer || '—') : (mk.q.options?.[mk.q.correctIndex] || '');
+          const wrongLetter = mk.ans ? (isWrittenMk ? 'লিখিত' : (OPTION_LABELS[mk.ans.optionIndex] || '?')) : null;
+          const wrongOptText = mk.ans ? (isWrittenMk ? (mk.ans.writtenText || '—') : (mk.q.options?.[mk.ans.optionIndex] || '')) : '';
+          const wrongExp = mk.ans && !isWrittenMk ? (mk.q.optionExplanations?.[mk.ans.optionIndex] || '') : '';
+          const wrongPtsStr = mk.ans ? formatScore(getAnswerPoints(mk.ans, mk.q), true) : '০';
 
           return `
             <div class="rounded-xl bg-[#0D0F17] border ${mk.type === 'wrong' ? 'border-rose-500/45' : 'border-amber-500/40'} p-3.5 space-y-2">
@@ -12057,7 +12953,7 @@
                   <span class="inline-flex items-center shrink-0">${renderAvatarHtml(mk.player.avatar, 'w-4 h-4')}</span>
                   <span class="text-white">${escapeHtml(mk.player.name)}</span>
                   <span class="px-2 py-0.5 rounded-full text-[10px] ${mk.type === 'wrong' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">
-                    ${mk.type === 'wrong' ? `ভুল (-০.২৫ • ${toBnNum(mk.ans.timeTaken)}s)` : 'উত্তর দেয়নি (০)'}
+                    ${mk.type === 'wrong' ? `ভুল (${wrongPtsStr} • ${toBnNum(mk.ans.timeTaken)}s)` : 'উত্তর দেয়নি (০)'}
                   </span>
                 </div>
                 <div class="flex items-center gap-2">
@@ -12183,8 +13079,9 @@
       if (!q) return '';
       const players = getOrderedPlayers(room);
       const qAnsMap = room.answers?.[String(qIdx)] || {};
-      const correctLetter = OPTION_LABELS[q.correctIndex] || 'ক';
-      const correctText = q.options?.[q.correctIndex] || '';
+      const isWrittenQ = q.type === 'written';
+      const correctLetter = isWrittenQ ? 'লিখিত' : (OPTION_LABELS[q.correctIndex] || 'ক');
+      const correctText = isWrittenQ ? (q.writtenAnswer || '—') : (q.options?.[q.correctIndex] || '');
 
       let focusBannerHtml = '';
       if (focusPlayerId) {
@@ -12198,9 +13095,9 @@
                 <span>${escapeHtml(fp.name)}: উত্তর দেয়নি (০)</span>
               </div>`;
           } else {
-            const pLetter = OPTION_LABELS[fa.optionIndex] || '?';
-            const pOptText = q.options?.[fa.optionIndex] || '';
-            const pts = formatScore(getAnswerPoints(fa), true);
+            const pLetter = isWrittenQ ? 'লিখিত' : (OPTION_LABELS[fa.optionIndex] || '?');
+            const pOptText = isWrittenQ ? (fa.writtenText || '—') : (q.options?.[fa.optionIndex] || '');
+            const pts = formatScore(getAnswerPoints(fa, q), true);
             focusBannerHtml = `
               <div class="px-2.5 py-1.5 rounded-lg ${fa.isCorrect ? 'bg-[#102922] border-emerald-500/50 text-emerald-200' : 'bg-[#2D161D] border-rose-500/50 text-rose-200'} border text-[11px] math-render">
                 <strong class="inline-flex items-center gap-1 mr-1"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(fp.avatar, 'w-4 h-4')}</span>${escapeHtml(fp.name)} ${fa.isCorrect ? 'দিয়েছে' : 'ভুল দিয়েছে'} (${pLetter}):</strong>${escapeHtml(pOptText)} <span class="opacity-85">(${pts} • ${toBnNum(fa.timeTaken)}s)</span>
@@ -12218,21 +13115,21 @@
               <span class="font-bold text-amber-300 shrink-0">ফাঁকা (০)</span>
             </div>`;
         }
-        const chosen = OPTION_LABELS[a.optionIndex] || '?';
-        const pts = formatScore(getAnswerPoints(a), true);
+        const chosen = isWrittenQ ? (a.writtenText ? `${String(a.writtenText).slice(0, 18)}${String(a.writtenText).length > 18 ? '…' : ''}` : 'লিখিত') : (OPTION_LABELS[a.optionIndex] || '?');
+        const pts = formatScore(getAnswerPoints(a, q), true);
         return `
           <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg ${a.isCorrect ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-rose-500/10 border-rose-500/35'} border text-[11px]">
             <span class="inline-flex items-center gap-1 truncate text-slate-200"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span><span class="truncate">${escapeHtml(p.name)}</span></span>
-            <span class="font-bold ${a.isCorrect ? 'text-emerald-300' : 'text-rose-300'} shrink-0">${chosen} (${pts} • ${toBnNum(a.timeTaken)}s)</span>
+            <span class="font-bold ${a.isCorrect ? 'text-emerald-300' : 'text-rose-300'} shrink-0 truncate max-w-[165px]">${escapeHtml(chosen)} (${pts} • ${toBnNum(a.timeTaken)}s)</span>
           </div>`;
       }).join('');
 
-      const correctExp = q.optionExplanations?.[q.correctIndex] || q.explanation || '';
+      const correctExp = isWrittenQ ? (q.writtenSteps || q.explanation || '') : (q.optionExplanations?.[q.correctIndex] || q.explanation || '');
 
       return `
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-violet-300">প্রশ্ন #${toBnNum(qIdx + 1)}</span>
-          <span class="text-[11px] font-bold text-emerald-400">সঠিক উত্তর: ${correctLetter})</span>
+          <span class="text-[11px] font-bold text-emerald-400">${isWrittenQ ? '✍️ লিখিত উত্তর' : `সঠিক উত্তর: ${correctLetter})`}</span>
         </div>
         <div class="text-xs font-semibold text-white leading-snug ${detailedOptions ? '' : 'line-clamp-3'} math-render">${escapeHtml(q.question || 'চিত্র প্রশ্ন')}</div>
         ${focusBannerHtml}
@@ -12440,19 +13337,46 @@
 
       listEl.innerHTML = filtered.map((item) => {
         const { q, qIdx, qAnsMap, myAns, wrongCount, nonCorrectCount } = item;
+        const isWrittenQ = q.type === 'written';
         const qImg = sanitizeImageSrc(q.image);
+        const myPtsStr = myAns ? formatScore(getAnswerPoints(myAns, q), true) : '০';
 
         const myBadge = !myAns
           ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold">তুমি উত্তর দাওনি (০)</span>'
           : myAns.isCorrect
-          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">✓ তোমার সঠিক (+১ • ${toBnNum(myAns.timeTaken)}s)</span>`
-          : `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 text-[11px] font-bold">✕ তোমার ভুল (-০.২৫ • ${toBnNum(myAns.timeTaken)}s)</span>`;
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">✓ তোমার সঠিক (${myPtsStr} • ${toBnNum(myAns.timeTaken)}s)</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 text-[11px] font-bold">✕ তোমার ভুল (${myPtsStr} • ${toBnNum(myAns.timeTaken)}s)</span>`;
 
         const wrongRateBadge = nonCorrectCount > 0
           ? `<span class="px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-300 text-[11px] font-bold inline-flex items-center gap-1">${uiSvg('flame', 'w-3 h-3 shrink-0')} ${toBnNum(wrongCount)} জন ভুল • ${toBnNum(nonCorrectCount - wrongCount)} জন বাকি</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-[11px] font-bold inline-flex items-center gap-1">${uiSvg('target', 'w-3 h-3 shrink-0')} সবাই সঠিক দিয়েছে</span>`;
 
-        const optionsHtml = q.options.map((opt, optIdx) => {
+        const optionsHtml = isWrittenQ
+          ? `<div class="space-y-2.5">
+              <div class="p-3 rounded-xl border bg-[#102922] border-emerald-500 text-emerald-100 space-y-1">
+                <div class="text-xs font-extrabold text-emerald-300">✓ মডেল সঠিক উত্তর (রিটেন)</div>
+                <div class="text-xs sm:text-sm font-bold math-render whitespace-pre-wrap">${escapeHtml(q.writtenAnswer || '—')}</div>
+                ${q.writtenSteps ? `<div class="text-xs text-emerald-100/90 pt-1 border-t border-emerald-500/25 math-render whitespace-pre-wrap"><strong>সমাধান ধাপ:</strong> ${escapeHtml(q.writtenSteps)}</div>` : ''}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${players.map((pk) => {
+                  const pa = qAnsMap[pk.id];
+                  if (!pa) return '';
+                  const pPts = formatScore(getAnswerPoints(pa, q), true);
+                  return `
+                    <div class="p-2.5 rounded-xl border ${pa.isCorrect ? 'bg-[#102922]/75 border-emerald-500/50 text-emerald-100' : 'bg-[#2D161D]/75 border-rose-500/50 text-rose-100'} text-xs space-y-1">
+                      <div class="flex items-center justify-between gap-1 font-bold">
+                        <span>${escapeHtml(pk.name)}</span>
+                        <span>${pPts} • ${toBnNum(pa.timeTaken)}s</span>
+                      </div>
+                      <div class="math-render whitespace-pre-wrap">${escapeHtml(pa.writtenText || '—')}</div>
+                      ${pa.writtenWork ? `<div class="text-[11px] opacity-80 border-t border-white/10 pt-1 math-render whitespace-pre-wrap">রাফ: ${escapeHtml(pa.writtenWork)}</div>` : ''}
+                      ${pa.aiFeedback ? `<div class="text-[11px] text-violet-200 math-render">🤖 AI: ${escapeHtml(pa.aiFeedback.verdict)} — ${escapeHtml(pa.aiFeedback.feedback)}</div>` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>`
+          : q.options.map((opt, optIdx) => {
           const isCorrectOpt = optIdx === q.correctIndex;
           const pickers = players.filter((p) => qAnsMap[p.id]?.optionIndex === optIdx);
           const optExp = q.optionExplanations?.[optIdx] || '';
@@ -12500,8 +13424,8 @@
           if (!a) {
             return `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 inline-flex items-center gap-1"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span>${escapeHtml(p.name)}: উত্তর দেয়নি (০)${analysisStr}</span>`;
           }
-          const chosenLetter = OPTION_LABELS[a.optionIndex] || '?';
-          const pts = formatScore(getAnswerPoints(a), true);
+          const chosenLetter = isWrittenQ ? 'লিখিত' : (OPTION_LABELS[a.optionIndex] || '?');
+          const pts = formatScore(getAnswerPoints(a, q), true);
           return `<span class="text-[11px] px-2.5 py-1 rounded-lg border ${a.isCorrect ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300' : 'bg-rose-500/10 border-rose-500/35 text-rose-300'} inline-flex items-center gap-1">
             <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span><span>${escapeHtml(p.name)}: <strong>${chosenLetter}</strong> (${pts} •</span> ${uiSvg('clock', 'w-3 h-3 shrink-0')} <span>${toBnNum(a.timeTaken)}s${analysisStr})</span>
           </span>`;
@@ -12550,6 +13474,7 @@
       const edgePlayersStrip = document.getElementById('edge-players-strip');
       const edgeActionsFooter = document.getElementById('edge-actions-footer');
       const edgePrevBtn = document.getElementById('edge-prev-btn');
+      const edgeInstantNextBtn = document.getElementById('edge-instant-next-btn');
       const edgeNextBtn = document.getElementById('edge-next-btn');
       const edgeNextSec = document.getElementById('edge-next-sec');
       const edgeGuestCountdown = document.getElementById('edge-guest-countdown');
@@ -12575,6 +13500,11 @@
         scoreboardStrip.classList.toggle('hidden', !(hideDock && p.showBattlePlayers));
       }
 
+      const battleAnsProg = document.getElementById('battle-answered-progress');
+      const sideAnsProg = document.getElementById('side-answered-progress');
+      if (battleAnsProg) battleAnsProg.classList.toggle('hidden', p.showProgressMeta === false);
+      if (sideAnsProg) sideAnsProg.classList.toggle('hidden', p.showProgressMeta === false);
+
       const stageAlignClasses = [
         'sm:pr-44', 'lg:pr-[188px]', 'md:pr-[296px]', 'lg:pr-[316px]', 'xl:pr-[340px]',
         'sm:pl-44', 'lg:pl-[188px]', 'md:pl-[296px]', 'lg:pl-[316px]', 'xl:pl-[340px]',
@@ -12587,13 +13517,20 @@
           battleStage.classList.remove(...stageAlignClasses);
           battleStage.classList.add('max-w-4xl', 'mx-auto');
         }
+        applyTimerDialPrefs();
         syncDesktopMenuBtnVisibility();
         return;
       }
 
+      const isSoloPersonal = isPersonalPracticeMode(state.roomData);
+      const isHost = Boolean(state.activeProfile && state.roomData.hostId === state.activeProfile.id);
+      const canFreeNav = Boolean(isHost && isSoloPersonal && state.roomData.status === 'playing');
+      const showEdgePrev = Boolean(canFreeNav && (Number(state.roomData.currentQuestionIndex) || 0) > 0 && p.hostPrevArrowEnabled);
+      const showEdgeInstantNext = Boolean(canFreeNav && state.roomData.phase === 'answering');
+
       if (document.documentElement.classList.contains('mcq-fullscreen-focus')) {
         const isAutoNextActive = Boolean(state.roomData.phase === 'revealed');
-        const isHost = Boolean(state.activeProfile && state.roomData.hostId === state.activeProfile.id);
+        const showEdgePause = Boolean(isHost && (isAutoNextActive || (isSoloPersonal && state.roomData.phase === 'answering')));
         const hasRevealedExp = expWrap?.dataset?.hasExp === '1';
         if (dock) dock.classList.add('hidden');
         if (pop) pop.classList.add('hidden');
@@ -12608,17 +13545,18 @@
           edgeRail.className = 'fixed z-30 bottom-4 right-2.5 flex flex-col items-end gap-2 w-auto';
           if (edgeHudBox) edgeHudBox.classList.add('hidden');
           if (edgePlayersStrip) edgePlayersStrip.classList.add('hidden');
-          const showEdgePrev = Boolean(isHost && (Number(state.roomData.currentQuestionIndex) || 0) > 0 && p.hostPrevArrowEnabled && state.roomData.status === 'playing');
           if (edgePrevBtn) edgePrevBtn.classList.toggle('hidden', !showEdgePrev);
+          if (edgeInstantNextBtn) edgeInstantNextBtn.classList.toggle('hidden', !showEdgeInstantNext);
           if (edgeNextBtn) edgeNextBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
           if (edgeGuestCountdown) edgeGuestCountdown.classList.toggle('hidden', !(isAutoNextActive && !isHost));
-          if (edgePauseBtn) edgePauseBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
+          if (edgePauseBtn) edgePauseBtn.classList.toggle('hidden', !showEdgePause);
           if (edgeRestoreBtn) edgeRestoreBtn.classList.toggle('hidden', !hasVisibleDockContent);
           if (edgeLayoutBtn) edgeLayoutBtn.classList.remove('hidden');
           if (edgeSwapSideBtn) edgeSwapSideBtn.classList.add('hidden');
           if (edgeSelfMicBtn) edgeSelfMicBtn.classList.add('hidden');
           if (edgeMuteAllBtn) edgeMuteAllBtn.classList.remove('hidden');
         }
+        applyTimerDialPrefs();
         syncDesktopMenuBtnVisibility();
         if (typeof applyExplanationTypography === 'function') requestAnimationFrame(applyExplanationTypography);
         return;
@@ -12649,10 +13587,12 @@
         p.showCircularTimer === 'always' ||
         (p.showCircularTimer !== 'off' && isTimerHiddenTop)
       );
+      const dialDetachedCorner = (p.timerDialCorner || 'dock') !== 'dock';
+      const showDialInHudBox = showDialTimer && !dialDetachedCorner;
       const showSideControls = isPC && p.topHudMode === 'side';
-      const showHudBox = isWideTabletOrPC && canShowSideOppositeDock && (showDialTimer || showSideControls);
+      const showHudBox = isWideTabletOrPC && canShowSideOppositeDock && (showDialInHudBox || showSideControls);
 
-      if (edgeCircTimer) edgeCircTimer.classList.toggle('hidden', !showDialTimer);
+      if (edgeCircTimer && !dialDetachedCorner) edgeCircTimer.classList.toggle('hidden', !showDialInHudBox);
       if (edgeSideControls) edgeSideControls.classList.toggle('hidden', !showSideControls);
       if (edgeHudBox) edgeHudBox.classList.toggle('hidden', !showHudBox);
 
@@ -12664,10 +13604,7 @@
       if (edgeMuteAllBtn) edgeMuteAllBtn.classList.toggle('hidden', !showEdgeLayoutControls);
 
       const isAutoNextActive = Boolean(state.roomData.phase === 'revealed');
-      const isHost = Boolean(
-        state.activeProfile &&
-        state.roomData.hostId === state.activeProfile.id
-      );
+      const showEdgePause = Boolean(isHost && (isAutoNextActive || (isSoloPersonal && state.roomData.phase === 'answering')));
 
       // Apply question fill / corner / center alignment cleanly with zero dead side gaps
       const applyQuestionAlign = (isSideLeft) => {
@@ -12746,7 +13683,7 @@
             ? ((isPC && p.topHudMode !== 'full') ? 'md:top-3 bottom-3' : 'md:top-[3.6rem] bottom-3')
             : 'bottom-4 max-h-[calc(100vh-4.5rem)]';
           const widthClass = isFullCockpitRail ? 'md:w-[280px] lg:w-[296px] xl:w-[320px]' : 'w-auto';
-          const shouldShowRail = isAutoNextActive || hasVisibleDockContent || showEdgePlayerCards || showHudBox || wantSideExp;
+          const shouldShowRail = isAutoNextActive || showEdgeInstantNext || showEdgePrev || showEdgePause || hasVisibleDockContent || showEdgePlayerCards || showHudBox || wantSideExp;
           const tipDir = isLeft ? 'right' : 'left';
 
           edgeRail.className = `${shouldShowRail ? '' : 'hidden '}fixed z-30 flex flex-col gap-2 ${topBoundClass} ${widthClass} ${sideClasses}`;
@@ -12758,10 +13695,13 @@
           if (edgeActionsFooter) {
             edgeActionsFooter.className = `flex items-center ${isLeft ? 'justify-between flex-row-reverse' : 'justify-end'} gap-2 w-full shrink-0`;
           }
-          const showEdgePrev = Boolean(isHost && (Number(state.roomData.currentQuestionIndex) || 0) > 0 && p.hostPrevArrowEnabled && state.roomData.status === 'playing');
           if (edgePrevBtn) {
             edgePrevBtn.setAttribute('data-kbd-pos', tipDir);
             edgePrevBtn.classList.toggle('hidden', !showEdgePrev);
+          }
+          if (edgeInstantNextBtn) {
+            edgeInstantNextBtn.setAttribute('data-kbd-pos', tipDir);
+            edgeInstantNextBtn.classList.toggle('hidden', !showEdgeInstantNext);
           }
           if (edgeNextBtn) {
             edgeNextBtn.setAttribute('data-kbd-pos', tipDir);
@@ -12775,7 +13715,7 @@
           if (edgeSwapSideBtn) edgeSwapSideBtn.setAttribute('data-kbd-pos', tipDir);
           if (edgePauseBtn) {
             edgePauseBtn.setAttribute('data-kbd-pos', tipDir);
-            edgePauseBtn.classList.toggle('hidden', !(isAutoNextActive && isHost));
+            edgePauseBtn.classList.toggle('hidden', !showEdgePause);
           }
           if (edgeGuestCountdown) edgeGuestCountdown.classList.toggle('hidden', !(isAutoNextActive && !isHost));
           if (edgeRestoreBtn) {
@@ -12785,6 +13725,7 @@
         }
       }
 
+      applyTimerDialPrefs();
       syncDesktopMenuBtnVisibility();
       if (typeof applyExplanationTypography === 'function') {
         requestAnimationFrame(applyExplanationTypography);
@@ -13012,6 +13953,85 @@
         state.gamePrefs.optionFontPx = px;
         saveGamePrefs();
       });
+      document.getElementById('studio-dial-size-slider')?.addEventListener('input', (e) => {
+        const px = Math.min(116, Math.max(54, Number(e.target.value) || 76));
+        state.gamePrefs.timerDialSize = px;
+        saveGamePrefs();
+      });
+      document.getElementById('studio-dial-reset-btn')?.addEventListener('click', () => {
+        state.gamePrefs.timerDialCorner = 'dock';
+        state.gamePrefs.timerDialCustomPos = null;
+        state.gamePrefs.timerDialSize = 76;
+        SoundFX.click();
+        saveGamePrefs();
+        showToast('ডায়াল টাইমার HUD-তে ফেরানো হয়েছে!', 'info');
+      });
+      document.getElementById('save-gemini-key-btn')?.addEventListener('click', () => {
+        const inp = document.getElementById('gemini-api-key-input');
+        saveGeminiApiKey(inp?.value || '');
+        SoundFX.click();
+        showToast(getSavedGeminiApiKey() ? 'AI খাতা চেকিং কী নিরাপদে ব্রাউজারে সেভ হয়েছে ✓' : 'AI কী মুছে ফেলা হয়েছে।', 'success');
+      });
+      // Hover-Draggable Circular Timer Dial Pointer Dragging
+      (() => {
+        const dial = document.getElementById('edge-circular-timer');
+        if (!dial) return;
+        let dragState = null;
+        dial.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          const r = dial.getBoundingClientRect();
+          dragState = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            origLeft: r.left,
+            origTop: r.top,
+            moved: false,
+            size: Math.max(54, Math.round(r.width || state.gamePrefs.timerDialSize || 76))
+          };
+          if (typeof dial.setPointerCapture === 'function') {
+            try { dial.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!dragState) return;
+          const dx = e.clientX - dragState.startX;
+          const dy = e.clientY - dragState.startY;
+          if (!dragState.moved && Math.hypot(dx, dy) < 6) return;
+          if (!dragState.moved) {
+            dragState.moved = true;
+            dial.classList.add('timer-dial-dragging');
+            if (dial.parentElement !== document.body) {
+              document.body.appendChild(dial);
+            }
+            dial.classList.remove('relative', 'hidden');
+            dial.classList.add('fixed', 'z-[42]', 'shadow-2xl');
+          }
+          const vw = window.innerWidth || 1280;
+          const vh = window.innerHeight || 800;
+          const nx = Math.min(vw - dragState.size - 10, Math.max(10, Math.round(dragState.origLeft + dx)));
+          const ny = Math.min(vh - dragState.size - 10, Math.max(10, Math.round(dragState.origTop + dy)));
+          dial.style.left = `${nx}px`;
+          dial.style.top = `${ny}px`;
+          dragState.lastX = nx;
+          dragState.lastY = ny;
+        });
+        const finishDrag = () => {
+          if (!dragState) return;
+          const wasMoved = dragState.moved;
+          const fx = dragState.lastX;
+          const fy = dragState.lastY;
+          dragState = null;
+          dial.classList.remove('timer-dial-dragging');
+          if (wasMoved && Number.isFinite(fx) && Number.isFinite(fy)) {
+            state.gamePrefs.timerDialCorner = 'custom';
+            state.gamePrefs.timerDialCustomPos = { x: fx, y: fy };
+            saveGamePrefs();
+          }
+        };
+        window.addEventListener('pointerup', finishDrag);
+        window.addEventListener('pointercancel', finishDrag);
+      })();
       document.getElementById('side-exit-btn')?.addEventListener('click', () => {
         document.getElementById('battle-exit-btn')?.click();
       });
@@ -13103,6 +14123,10 @@
         const targetEl = e.target;
         const tag = (targetEl?.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || targetEl?.isContentEditable) {
+          if (tag === 'input' && targetEl?.id === 'written-answer-input' && e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.getElementById('submit-written-btn')?.click();
+          }
           return;
         }
 
@@ -13176,23 +14200,20 @@
 
         if (anyModalOpen) return;
 
-        // Global Spacebar Action: User choice between Push-to-Talk Voice ('ptt') or Auto-Next Pause/Resume ('pause')
+        // Global Spacebar Action: User choice between Push-to-Talk Voice ('ptt') or Timer Pause/Resume ('pause')
         if (code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          const activeEl = document.activeElement;
+          if (activeEl && ['BUTTON', 'A', 'SUMMARY'].includes(activeEl.tagName) && typeof activeEl.blur === 'function') {
+            activeEl.blur();
+          }
           if (state.gamePrefs.spacebarAction === 'pause') {
-            if (state.currentViewId === 'battle') {
-              e.preventDefault();
-              if (document.activeElement?.tagName === 'BUTTON' && typeof document.activeElement.blur === 'function') {
-                document.activeElement.blur();
-              }
-              if (!e.repeat && state.roomData?.phase === 'revealed' && state.activeProfile && state.roomData.hostId === state.activeProfile.id) {
-                document.getElementById('pause-autonext-btn')?.click();
+            if (state.currentViewId === 'battle' && !e.repeat && state.activeProfile && state.roomData?.hostId === state.activeProfile.id) {
+              if (state.roomData.phase === 'revealed' || (state.roomData.phase === 'answering' && isPersonalPracticeMode(state.roomData))) {
+                toggleAutoNextPause();
               }
             }
           } else {
-            e.preventDefault();
-            if (document.activeElement?.tagName === 'BUTTON' && typeof document.activeElement.blur === 'function') {
-              document.activeElement.blur();
-            }
             if (!e.repeat && !VoiceEngine.pttHolding) {
               VoiceEngine.startPushToTalk();
             }
@@ -13253,29 +14274,34 @@
           return;
         }
 
-        // ArrowLeft -> Go to Previous Question (Host when enabled)
+        // ArrowLeft -> Go to Previous Question (Solo / AI Personal Practice Host Only)
         if (code === 'ArrowLeft') {
-          if (state.gamePrefs.hostPrevArrowEnabled && state.roomData?.status === 'playing' && state.activeProfile && state.roomData.hostId === state.activeProfile.id) {
+          if (state.gamePrefs.hostPrevArrowEnabled && canHostFreeNavigate(state.roomData)) {
             e.preventDefault();
             goToPreviousQuestion();
           }
           return;
         }
 
-        // ArrowRight or D -> Next Question (Host during revealed countdown)
+        // ArrowRight or D -> Next Question (Revealed countdown Host, OR anytime in Solo / AI Practice Mode via ArrowRight)
         if (code === 'ArrowRight' || code === 'KeyD' || e.key?.toLowerCase() === 'd') {
           if (state.roomData?.phase === 'revealed' && state.activeProfile && state.roomData.hostId === state.activeProfile.id) {
             e.preventDefault();
             document.getElementById('skip-autonext-btn')?.click();
+          } else if (code === 'ArrowRight' && state.roomData?.phase === 'answering' && canHostFreeNavigate(state.roomData)) {
+            e.preventDefault();
+            goToNextQuestionInstant();
           }
           return;
         }
 
-        // P -> Pause / Resume Auto-Next Countdown
+        // P -> Pause / Resume Auto-Next Countdown OR Solo Answering Timer
         if (code === 'KeyP' || e.key?.toLowerCase() === 'p') {
-          if (state.roomData?.phase === 'revealed' && state.activeProfile && state.roomData.hostId === state.activeProfile.id) {
-            e.preventDefault();
-            document.getElementById('pause-autonext-btn')?.click();
+          if (state.activeProfile && state.roomData?.hostId === state.activeProfile.id) {
+            if (state.roomData.phase === 'revealed' || (state.roomData.phase === 'answering' && isPersonalPracticeMode(state.roomData))) {
+              e.preventDefault();
+              toggleAutoNextPause();
+            }
           }
           return;
         }
@@ -13358,13 +14384,37 @@
         }
       });
 
-      // Spacebar Release -> Immediately Mute Push-to-Talk
+      // Spacebar Release -> Always prevent focused-button native Space click & Immediately Mute Push-to-Talk
       document.addEventListener('keyup', (e) => {
         const code = e.code || '';
-        if ((code === 'Space' || e.key === ' ') && VoiceEngine.pttHolding) {
-          e.preventDefault();
-          VoiceEngine.stopPushToTalk();
+        if (code === 'Space' || e.key === ' ') {
+          const targetEl = e.target;
+          const tag = (targetEl?.tagName || '').toLowerCase();
+          const isTypingInput = tag === 'input' || tag === 'textarea' || tag === 'select' || targetEl?.isContentEditable;
+          if (!isTypingInput) {
+            e.preventDefault();
+            const activeEl = document.activeElement;
+            if (activeEl && ['BUTTON', 'A', 'SUMMARY'].includes(activeEl.tagName) && typeof activeEl.blur === 'function') {
+              activeEl.blur();
+            }
+          }
+          if (VoiceEngine.pttHolding) {
+            e.preventDefault();
+            VoiceEngine.stopPushToTalk();
+          }
         }
+      });
+
+      // Prevent mouse clicks from leaving keyboard focus on <button>, which triggers Space keyup clicks
+      document.addEventListener('pointerup', (e) => {
+        const btn = e.target?.closest?.('button, summary');
+        if (btn && e.pointerType === 'mouse' && typeof btn.blur === 'function') {
+          setTimeout(() => { if (document.activeElement === btn) btn.blur(); }, 0);
+        }
+      }, true);
+
+      window.addEventListener('blur', () => {
+        if (VoiceEngine.pttHolding) VoiceEngine.stopPushToTalk();
       });
 
       window.addEventListener('scroll', hideFloatingOmrTooltip, { passive: true });
@@ -13750,11 +14800,18 @@
           document.querySelectorAll('.builder-tab-btn').forEach((b) => {
             const active = b.dataset.builderTab === tab;
             b.className = active
-              ? 'builder-tab-btn btn-fx py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-violet-600 text-white shadow'
-              : 'builder-tab-btn btn-fx py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white hover:bg-[#1C2030]';
+              ? 'builder-tab-btn btn-fx py-2.5 px-3 min-h-[42px] rounded-lg text-xs sm:text-sm font-bold bg-violet-600 text-white shadow inline-flex items-center justify-center gap-1.5 whitespace-nowrap'
+              : 'builder-tab-btn btn-fx py-2.5 px-3 min-h-[42px] rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white hover:bg-[#1C2030] inline-flex items-center justify-center gap-1.5 whitespace-nowrap';
           });
           document.getElementById('builder-panel-manual').classList.toggle('hidden', tab !== 'manual');
           document.getElementById('builder-panel-bulk').classList.toggle('hidden', tab !== 'bulk');
+        });
+      });
+
+      document.querySelectorAll('.manual-qtype-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          setManualQuestionType(btn.dataset.qtype);
         });
       });
 
@@ -13790,7 +14847,12 @@
 খ) শক্তি || শক্তির কোনো নির্দিষ্ট দিক নেই।
 গ) সরণ || সরণের মান ও নির্দিষ্ট দিক উভয়ই আছে।
 ঘ) দ্রুতি || দ্রুতি কেবল দূরত্বের পরিবর্তনের হার।
-উত্তর: গ`;
+উত্তর: গ
+
+৩. [রিটেন] একটি বস্তু স্থির অবস্থান থেকে $2\\text{ m/s}^2$ সুষম ত্বরণে $5\\text{ s}$ চললে শেষ বেগ কত হবে?
+উত্তর: 10 m/s || 10
+ধাপ: ১) দেওয়া আছে $u = 0, a = 2\\text{ m/s}^2, t = 5\\text{ s}$। ২) সূত্র: $v = u + at = 0 + 2 \\times 5 = 10\\text{ m/s}$।
+ব্যাখ্যা: স্থির অবস্থান থেকে শুরু হওয়ায় আদিবেগ শূন্য ($u = 0$) ধরে গতির প্রথম সমীকরণ প্রয়োগ করা হয়েছে।`;
       });
 
       document.getElementById('parse-bulk-btn').addEventListener('click', () => {
@@ -13814,6 +14876,11 @@
       document.getElementById('export-drafts-btn').addEventListener('click', () => {
         if (!state.draftQuestions.length) return;
         const formatted = state.draftQuestions.map((q, idx) => {
+          if (q.type === 'written') {
+            const stepsBlock = q.writtenSteps ? `\nধাপ: ${q.writtenSteps}` : '';
+            const expBlock = q.explanation ? `\nব্যাখ্যা: ${q.explanation}` : '';
+            return `${toBnNum(idx + 1)}. [রিটেন] ${q.question}\nউত্তর: ${q.writtenAnswer}${stepsBlock}${expBlock}`;
+          }
           const opts = q.options.map((o, i) => {
             const exp = q.optionExplanations?.[i] ? `\n- ${q.optionExplanations[i]}` : '';
             return `${OPTION_LABELS[i]}) ${o}${exp}`;
@@ -13961,6 +15028,18 @@
       });
 
       const toggleAutoNextPause = () => {
+        const room = state.roomData;
+        const isAnsweringPhase = room?.phase === 'answering';
+        if (isAnsweringPhase) {
+          if (!canHostFreeNavigate(room)) return;
+          state.questionTimerPaused = !state.questionTimerPaused;
+          const edgePause = document.getElementById('edge-pause-btn');
+          if (edgePause) {
+            edgePause.innerHTML = state.questionTimerPaused ? uiSvg('play', 'w-4 h-4') : uiSvg('pause', 'w-4 h-4');
+          }
+          SoundFX.click();
+          return;
+        }
         state.autoNextPaused = !state.autoNextPaused;
         const btn = document.getElementById('pause-autonext-btn');
         if (btn) {
@@ -13973,8 +15052,8 @@
           edgePause.innerHTML = state.autoNextPaused ? uiSvg('play', 'w-4 h-4') : uiSvg('pause', 'w-4 h-4');
         }
         const circLabel = document.getElementById('edge-circular-label');
-        if (circLabel && state.roomData && state.roomData.phase === 'revealed') {
-          const isLastQ = state.roomData.currentQuestionIndex >= state.roomData.questions.length - 1;
+        if (circLabel && room && room.phase === 'revealed') {
+          const isLastQ = room.currentQuestionIndex >= room.questions.length - 1;
           circLabel.textContent = state.autoNextPaused ? 'বিরতি' : (isLastQ ? 'রেজাল্ট' : 'পরবর্তী');
         }
         SoundFX.click();
@@ -13996,6 +15075,12 @@
       document.querySelectorAll('.prev-question-action-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           goToPreviousQuestion();
+        });
+      });
+
+      document.querySelectorAll('.instant-next-action-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          goToNextQuestionInstant();
         });
       });
 
@@ -14264,8 +15349,11 @@
           const val = layoutSegBtn.dataset.layoutVal;
           if (opt && val && opt in state.gamePrefs) {
             state.gamePrefs[opt] = val;
-            if (!['uiNumberStyle', 'optionFontSize', 'explanationFontSize', 'spacebarAction'].includes(opt)) {
+            if (!['uiNumberStyle', 'optionFontSize', 'optionBoxStyle', 'explanationFontSize', 'spacebarAction', 'prevQuestionAutoTimer', 'timerDialCorner'].includes(opt)) {
               state.gamePrefs.pcLayoutPreset = 'custom';
+            }
+            if (opt === 'timerDialCorner' && val !== 'custom') {
+              state.gamePrefs.timerDialCustomPos = null;
             }
             SoundFX.click();
             if (opt === 'optionGridMode') {
@@ -14396,13 +15484,22 @@
           document.querySelector('[data-builder-tab="manual"]').click();
           document.getElementById('manual-q-text').value = q.question || '';
           document.getElementById('manual-q-img').value = q.image || '';
-          for (let i = 0; i < 4; i++) {
-            document.getElementById(`manual-opt-${i}`).value = q.options[i] || '';
-            document.getElementById(`manual-opt-exp-${i}`).value = q.optionExplanations?.[i] || '';
-            document.getElementById(`manual-opt-img-${i}`).value = q.optionImages?.[i] || '';
+          if (q.type === 'written') {
+            setManualQuestionType('written');
+            const wAnsEl = document.getElementById('manual-written-ans');
+            const wStepsEl = document.getElementById('manual-written-steps');
+            if (wAnsEl) wAnsEl.value = q.writtenAnswer || '';
+            if (wStepsEl) wStepsEl.value = q.writtenSteps || '';
+          } else {
+            setManualQuestionType('mcq');
+            for (let i = 0; i < 4; i++) {
+              document.getElementById(`manual-opt-${i}`).value = q.options[i] || '';
+              document.getElementById(`manual-opt-exp-${i}`).value = q.optionExplanations?.[i] || '';
+              document.getElementById(`manual-opt-img-${i}`).value = q.optionImages?.[i] || '';
+            }
+            setManualCorrectIdx(q.correctIndex || 0);
           }
           document.getElementById('manual-q-exp').value = q.explanation || '';
-          setManualCorrectIdx(q.correctIndex || 0);
 
           if (q.image || (q.optionImages && q.optionImages.some(Boolean))) {
             document.getElementById('image-fields-panel').classList.remove('hidden');
@@ -14500,6 +15597,44 @@
           if (!ensureProfileSelected()) return;
           SoundFX.lock();
           submitPlayerAnswer(state.activeProfile.id, Number(optBtn.dataset.optIdx));
+          return;
+        }
+
+        const submitWrittenBtn = e.target.closest('#submit-written-btn');
+        if (submitWrittenBtn) {
+          if (!ensureProfileSelected()) return;
+          const ansEl = document.getElementById('written-answer-input');
+          const workEl = document.getElementById('written-work-input');
+          const val = (ansEl?.value || '').trim();
+          if (!val) {
+            showToast('দয়া করে চূড়ান্ত উত্তর লিখো!', 'error');
+            ansEl?.focus();
+            return;
+          }
+          SoundFX.lock();
+          submitWrittenAnswer(state.activeProfile.id, val, workEl?.value || '');
+          return;
+        }
+
+        const aiCheckWrittenBtn = e.target.closest('.ai-check-written-btn');
+        if (aiCheckWrittenBtn) {
+          SoundFX.click();
+          const qIdx = Number(aiCheckWrittenBtn.dataset.q);
+          const pid = aiCheckWrittenBtn.dataset.p || state.activeProfile?.id;
+          if (Number.isFinite(qIdx) && pid) {
+            evaluateWrittenAnswerWithAI(qIdx, pid);
+          }
+          return;
+        }
+
+        const manualGradeBtn = e.target.closest('.manual-grade-written-btn');
+        if (manualGradeBtn) {
+          const qIdx = Number(manualGradeBtn.dataset.q);
+          const pid = manualGradeBtn.dataset.p || state.activeProfile?.id;
+          const markCorrect = manualGradeBtn.dataset.grade === '1';
+          if (Number.isFinite(qIdx) && pid) {
+            manualOverrideWrittenGrade(qIdx, pid, markCorrect);
+          }
           return;
         }
 
@@ -14658,7 +15793,7 @@
           return;
         }
 
-        const gamePrefBtn = e.target.closest('.game-pref-toggle-btn');
+        const gamePrefBtn = e.target.closest('.game-pref-toggle-btn, .portal-vis-chip');
         if (gamePrefBtn) {
           const key = gamePrefBtn.dataset.prefKey;
           if (key === 'muteAllVoices') {
