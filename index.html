@@ -704,6 +704,32 @@
     html.hide-voice-waves .m3-avatar-wave-pill {
       display: none !important;
     }
+    /* Smooth M3 Expressive Push-to-Talk Hold Glow (Spacebar & Hold-M) */
+    html.ptt-live .ptt-hold-btn,
+    html.ptt-live .toggle-self-mic-btn,
+    html.ptt-live .toggle-self-mic-icon-btn {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.85), 0 0 22px -2px rgba(16, 185, 129, 0.65) !important;
+      border-color: rgba(52, 211, 153, 0.95) !important;
+    }
+    .prev-question-action-btn {
+      position: relative;
+    }
+    .prev-question-action-btn::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: rgba(167, 139, 250, 0.65);
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      pointer-events: none;
+    }
+    .prev-question-action-btn:hover::before {
+      opacity: 1;
+    }
     .voice-profile-card {
       cursor: pointer;
     }
@@ -1437,7 +1463,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
 
-        <button id="edge-prev-btn" type="button" data-kbd="←" data-kbd-pos="left" class="prev-question-action-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="আগের প্রশ্নে যাও (একক / AI মোড) [←]">
+        <button id="edge-prev-btn" type="button" data-kbd="← • রাইট-ক্লিক: কাস্টম" data-kbd-pos="left" class="prev-question-action-btn hidden w-9 h-9 rounded-xl bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center shadow-lg btn-fx" title="আগের প্রশ্নে যাও [←] • রাইট-ক্লিক/লং-প্রেস: কাস্টম মেনু">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </button>
 
@@ -2526,7 +2552,7 @@
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                 <span>সময় ⏱</span>
               </button>
-              <button id="battle-prev-q-btn" type="button" data-kbd="←" class="prev-question-action-btn hidden btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-[11px] font-bold text-slate-300 hover:text-white" title="আগের প্রশ্নে ফিরে যান (একক / AI মোড) [←]">
+              <button id="battle-prev-q-btn" type="button" data-kbd="← • রাইট-ক্লিক: কাস্টম" class="prev-question-action-btn hidden btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-[11px] font-bold text-slate-300 hover:text-white" title="আগের প্রশ্নে ফিরে যান [←] • রাইট-ক্লিক/হোল্ড: কাস্টম মেনু">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                 <span>আগের প্রশ্ন</span>
                 <kbd class="kbd-cap hidden lg:inline-flex">←</kbd>
@@ -2613,8 +2639,11 @@
                   <div id="auto-next-bar" class="h-full w-full autonext-bar-shimmer rounded-full" style="transform-origin: left center; transform: scaleX(0); will-change: transform;"></div>
                   <span id="auto-next-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow whitespace-nowrap px-2">পরবর্তী প্রশ্নে যাওয়া হচ্ছে...</span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button id="pause-autonext-btn" data-kbd="P" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="অটো-নেক্সট থামাও / চালু করো [P]">
+                <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                  <button id="autoplay-global-btn" type="button" data-pref-key="autoNextEnabled" data-kbd="সবসময় অটোপ্লে" class="game-pref-toggle-btn hidden btn-fx px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/25 shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="সব প্রশ্নের জন্য স্বয়ংক্রিয় পরবর্তী প্রশ্ন চালু / বন্ধ করো">
+                    <span>অটোপ্লে: চালু</span>
+                  </button>
+                  <button id="pause-autonext-btn" data-kbd="P" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="শুধু এই প্রশ্নের কাউন্টডাউন থামাও / চালু করো [P]">
                     <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
                     <span>থামাও</span>
                   </button>
@@ -2735,6 +2764,53 @@
         </div>
 
         <button id="apply-live-time-settings-btn" type="button" class="btn-fx w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">✓ রুমের ডিফল্ট সময় আপডেট করো</button>
+      </div>
+
+      <!-- Previous-Question Button Right-Click Customizable Context Popover -->
+      <div id="prev-btn-context-menu" class="hidden fixed z-50 w-[min(calc(100vw-1.5rem),20rem)] rounded-2xl bg-[#151823] border border-violet-500/50 shadow-2xl p-3.5 space-y-3 modal-pop-in">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#252A3B]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">আগের বাটন কাস্টমাইজ</div>
+              <div class="text-[10px] text-slate-400">Shift+রাইট-ক্লিক করলে সবসময় মেনু খুলবে</div>
+            </div>
+          </div>
+          <button id="close-prev-btn-context-menu" type="button" class="btn-fx w-6 h-6 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-white flex items-center justify-center shrink-0 text-xs">✕</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-emerald-300">অটোপ্লে (স্বয়ংক্রিয় পরবর্তী)</div>
+            <div class="text-[10px] text-slate-400">বন্ধ থাকলে কোনো প্রশ্নেই নিজে পরের পেজে যাবে না</div>
+          </div>
+          <button type="button" data-pref-key="autoNextEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-xs font-bold shrink-0">চালু</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-200">আগের প্রশ্নে ফিরলে অটো-স্টপ</div>
+          <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+            <button type="button" data-layout-opt="prevQuestionAutoTimer" data-layout-val="pause" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">⏸️ অটো-স্টপ</button>
+            <button type="button" data-layout-opt="prevQuestionAutoTimer" data-layout-val="auto" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">⏱️ অটো চলবে</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-violet-300">রাইট-ক্লিকে সরাসরি কী কাজ করবে?</div>
+          <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+            <button type="button" data-layout-opt="prevBtnRightClickAction" data-layout-val="menu" class="layout-seg-btn btn-fx py-1.5 px-2 rounded-lg text-[10.5px] font-bold">🎛️ মেনু খুলবে</button>
+            <button type="button" data-layout-opt="prevBtnRightClickAction" data-layout-val="toggle-autoplay" class="layout-seg-btn btn-fx py-1.5 px-2 rounded-lg text-[10.5px] font-bold">⏯️ অটোপ্লে টগল</button>
+            <button type="button" data-layout-opt="prevBtnRightClickAction" data-layout-val="repractice-prev" class="layout-seg-btn btn-fx py-1.5 px-2 rounded-lg text-[10.5px] font-bold">🔄 রিসেট ও অনুশীলন</button>
+            <button type="button" data-layout-opt="prevBtnRightClickAction" data-layout-val="jump-first" class="layout-seg-btn btn-fx py-1.5 px-2 rounded-lg text-[10.5px] font-bold">⏮️ ১ম প্রশ্নে যাও</button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-[#252A3B] grid grid-cols-2 gap-1.5">
+          <button id="ctx-reset-current-q-btn" type="button" class="btn-fx py-1.5 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-[10.5px] font-bold">🔄 এই প্রশ্ন রিসেট</button>
+          <button id="ctx-jump-first-q-btn" type="button" class="btn-fx py-1.5 px-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/40 text-violet-200 text-[10.5px] font-bold">⏮️ ১ম প্রশ্নে যাও</button>
+        </div>
       </div>
 
       <!-- ========================================================= -->
@@ -3707,6 +3783,26 @@
             </div>
           </div>
 
+          <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#252A3B]/80">
+            <div>
+              <div class="text-xs font-bold text-slate-200">M বাটন (মাইক্রোফোন) আচরণ</div>
+              <div class="text-[10.5px] text-slate-400">স্মার্ট: ধরে রাখলে স্পেসবারের মতো হোল্ড PTT, ট্যাপ করলে চালু/বন্ধ</div>
+            </div>
+            <div class="grid grid-cols-3 gap-1 p-0.5 rounded-xl bg-[#151823] border border-[#252A3B] shrink-0">
+              <button type="button" data-layout-opt="mKeyAction" data-layout-val="smart" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">✨ স্মার্ট</button>
+              <button type="button" data-layout-opt="mKeyAction" data-layout-val="ptt" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">🎙️ শুধু হোল্ড</button>
+              <button type="button" data-layout-opt="mKeyAction" data-layout-val="toggle" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">🔘 শুধু ট্যাপ</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
+            <div>
+              <div class="text-xs font-bold text-emerald-300">অটোপ্লে (স্বয়ংক্রিয় পরবর্তী প্রশ্ন)</div>
+              <div class="text-[10.5px] text-slate-400">বন্ধ করলে উত্তর দেখানোর পর নিজে থেকে পরের প্রশ্নে যাবে না (সবসময় সেভ থাকবে)</div>
+            </div>
+            <button type="button" data-pref-key="autoNextEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
+          </div>
+
           <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
             <div>
               <div class="text-xs font-bold text-slate-200">হোস্ট ← (Left Arrow) দিয়ে আগের প্রশ্নে যাবে</div>
@@ -3717,12 +3813,25 @@
 
           <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#252A3B]/80">
             <div>
-              <div class="text-xs font-bold text-slate-200">আগের প্রশ্নে ফিরলে টাইমার / কাউন্টডাউন</div>
-              <div class="text-[10.5px] text-slate-400">আগের প্রশ্নে গেলে অটো-কাউন্টডাউন থামানো থাকবে নাকি নিজে থেকেই চলবে</div>
+              <div class="text-xs font-bold text-slate-200">আগের প্রশ্নে ফিরলে অটো-স্টপ / টাইমার</div>
+              <div class="text-[10.5px] text-slate-400">আগের প্রশ্নে গেলে অটো-স্টপ হয়ে স্থির থাকবে নাকি নিজে থেকেই চলবে</div>
             </div>
             <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#151823] border border-[#252A3B] shrink-0">
-              <button type="button" data-layout-opt="prevQuestionAutoTimer" data-layout-val="pause" class="layout-seg-btn btn-fx py-1 px-2.5 rounded-lg text-[11px] font-bold">⏸️ স্থির (পজ)</button>
+              <button type="button" data-layout-opt="prevQuestionAutoTimer" data-layout-val="pause" class="layout-seg-btn btn-fx py-1 px-2.5 rounded-lg text-[11px] font-bold">⏸️ অটো-স্টপ</button>
               <button type="button" data-layout-opt="prevQuestionAutoTimer" data-layout-val="auto" class="layout-seg-btn btn-fx py-1 px-2.5 rounded-lg text-[11px] font-bold">⏱️ অটো চলবে</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#252A3B]/80">
+            <div>
+              <div class="text-xs font-bold text-slate-200">আগের বাটন রাইট-ক্লিক অ্যাকশন</div>
+              <div class="text-[10.5px] text-slate-400">"আগের প্রশ্ন" বাটনে মাউস রাইট-ক্লিক (বা লং-প্রেস) করলে কী ঘটবে</div>
+            </div>
+            <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#151823] border border-[#252A3B] shrink-0">
+              <button type="button" data-layout-opt="prevBtnRightClickAction" data-layout-val="menu" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">🎛️ মেনু খুলবে</button>
+              <button type="button" data-layout-opt="prevBtnRightClickAction" data-layout-val="toggle-autoplay" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">⏯️ অটোপ্লে টগল</button>
+              <button type="button" data-layout-opt="prevBtnRightClickAction" data-layout-val="repractice-prev" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">🔄 রিসেট-অনুশীলন</button>
+              <button type="button" data-layout-opt="prevBtnRightClickAction" data-layout-val="jump-first" class="layout-seg-btn btn-fx py-1 px-2 rounded-lg text-[10.5px] font-bold">⏮️ ১ম প্রশ্নে যাও</button>
             </div>
           </div>
 
@@ -3884,7 +3993,7 @@
               <kbd class="kbd-cap">H</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
-              <span class="text-slate-200">পার্মানেন্ট মাইক চালু / বন্ধ</span>
+              <span id="shortcut-m-desc" class="text-slate-200">হোল্ডে মাইক (PTT) • ট্যাপে চালু/বন্ধ</span>
               <kbd class="kbd-cap">M</kbd>
             </div>
             <div class="flex items-center justify-between gap-2 bg-[#151823] px-2.5 py-2 rounded-lg border border-[#252A3B]/80">
@@ -4125,7 +4234,7 @@
               </div>
             </div>
 
-            <!-- 8. Spacebar & Previous-Question Timer Behavior -->
+            <!-- 8. Spacebar, M-Key, Auto-Play & Previous-Question Customization -->
             <div class="space-y-2.5 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <span class="font-bold text-slate-200">স্পেসবার (Spacebar) কাস্টমাইজ</span>
@@ -4135,9 +4244,21 @@
                 </div>
               </div>
               <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#252A3B]/50">
-                <span class="font-bold text-slate-200">আগের প্রশ্নে (←) ফিরলে কাউন্টডাউন</span>
+                <span class="font-bold text-slate-200">M বাটন (হোল্ড / ট্যাপ)</span>
+                <div class="grid grid-cols-3 gap-1">
+                  <button type="button" data-layout-opt="mKeyAction" data-layout-val="smart" class="layout-seg-btn btn-fx py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold">✨ স্মার্ট</button>
+                  <button type="button" data-layout-opt="mKeyAction" data-layout-val="ptt" class="layout-seg-btn btn-fx py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold">🎙️ হোল্ড</button>
+                  <button type="button" data-layout-opt="mKeyAction" data-layout-val="toggle" class="layout-seg-btn btn-fx py-1.5 px-2.5 rounded-lg text-[10.5px] font-bold">🔘 ট্যাপ</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#252A3B]/50">
+                <span class="font-bold text-emerald-300">অটোপ্লে (স্বয়ংক্রিয় পরবর্তী প্রশ্ন)</span>
+                <button type="button" data-pref-key="autoNextEnabled" class="game-pref-toggle-btn btn-fx px-3 py-1 rounded-lg text-[11px] font-bold shrink-0">চালু</button>
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[#252A3B]/50">
+                <span class="font-bold text-slate-200">আগের প্রশ্নে (←) ফিরলে অটো-স্টপ</span>
                 <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" data-layout-opt="prevQuestionAutoTimer" data-layout-val="pause" class="layout-seg-btn btn-fx py-1.5 px-3 rounded-lg text-[11px] font-bold">⏸️ পজ থাকবে</button>
+                  <button type="button" data-layout-opt="prevQuestionAutoTimer" data-layout-val="pause" class="layout-seg-btn btn-fx py-1.5 px-3 rounded-lg text-[11px] font-bold">⏸️ অটো-স্টপ</button>
                   <button type="button" data-layout-opt="prevQuestionAutoTimer" data-layout-val="auto" class="layout-seg-btn btn-fx py-1.5 px-3 rounded-lg text-[11px] font-bold">⏱️ অটো চলবে</button>
                 </div>
               </div>
@@ -4590,8 +4711,11 @@
       timerDialCustomPos: null,
       showProgressMeta: true,
       spacebarAction: 'ptt',
+      mKeyAction: 'smart',
+      autoNextEnabled: true,
       hostPrevArrowEnabled: true,
       prevQuestionAutoTimer: 'pause',
+      prevBtnRightClickAction: 'menu',
       uiNumberStyle: 'bn',
       questionAlign: 'fill',
       menuPlacement: 'auto',
@@ -5399,6 +5523,9 @@
       sharedCtx: null,
       micEnabled: false,
       pttHolding: false,
+      pointerPttHolding: false,
+      mTapPromoted: false,
+      mHoldSession: null,
       pttReqToken: 0,
       micPresenceSeq: 0,
       mutedPeers: new Set(),
@@ -6020,7 +6147,7 @@
             this.refreshVoiceControlsUI();
             return false;
           }
-          if (opts.requirePttToken !== undefined && (!this.pttHolding || this.pttReqToken !== opts.requirePttToken)) {
+          if (opts.requirePttToken !== undefined && ((!this.pttHolding && !this.mTapPromoted) || this.pttReqToken !== opts.requirePttToken)) {
             stream.getAudioTracks().forEach((t) => { t.enabled = false; });
             this.micEnabled = false;
             this.stopRelayCapture();
@@ -6045,7 +6172,7 @@
         }
 
         await this.attachLocalTrackToAllPeers();
-        if (opts.requirePttToken !== undefined && (!this.pttHolding || this.pttReqToken !== opts.requirePttToken)) {
+        if (opts.requirePttToken !== undefined && ((!this.pttHolding && !this.mTapPromoted) || this.pttReqToken !== opts.requirePttToken)) {
           this.micEnabled = false;
           this.syncLocalTrackEnabledState();
           this.stopRelayCapture();
@@ -6077,7 +6204,7 @@
         });
       },
 
-      async startPushToTalk() {
+      async startPushToTalk(opts = {}) {
         this.unlockAudioPlayback();
         if (!state.activeProfile?.id) {
           if (typeof openProfileModal === 'function') openProfileModal();
@@ -6085,6 +6212,8 @@
           return false;
         }
         this.pttHolding = true;
+        this.mTapPromoted = false;
+        if (opts.fromPointer) this.pointerPttHolding = true;
         const token = ++this.pttReqToken;
         document.documentElement.classList.add('ptt-live');
 
@@ -6100,7 +6229,7 @@
           this.syncLocalTrackEnabledState();
           this.myId = state.activeProfile.id;
           this.attachAnalyser(this.myId, this.localStream);
-          SoundFX.micOn();
+          if (!opts.silentSound) SoundFX.micOn();
           this.refreshVoiceControlsUI();
           if (!state.roomCode) this.syncDashboardPeers();
           this.attachLocalTrackToAllPeers();
@@ -6110,19 +6239,43 @@
         }
 
         const ok = await this.setMicEnabled(true, { silentToast: true, silentSound: true, requirePttToken: token });
-        if (!ok || !this.pttHolding || token !== this.pttReqToken) {
+        if (!ok || (!this.pttHolding && !this.mTapPromoted) || token !== this.pttReqToken) {
           this.micEnabled = false;
           this.syncLocalTrackEnabledState();
           this.stopRelayCapture();
           return false;
         }
-        SoundFX.micOn();
+        if (!opts.silentSound) SoundFX.micOn();
+        return true;
+      },
+
+      promotePushToTalkToPermanent() {
+        this.pttHolding = false;
+        this.pointerPttHolding = false;
+        this.mTapPromoted = true;
+        document.documentElement.classList.remove('ptt-live');
+        if (this.localStream && this.localStream.getAudioTracks().some((t) => t.readyState === 'live')) {
+          this.micEnabled = true;
+          this.syncLocalTrackEnabledState();
+          if (state.activeProfile?.id) {
+            this.myId = state.activeProfile.id;
+            this.attachAnalyser(this.myId, this.localStream);
+          }
+          if (!state.roomCode) this.syncDashboardPeers();
+          this.attachLocalTrackToAllPeers();
+          this.syncRelayCaptureState();
+          this.syncSelfMicPresenceToCloud(true);
+        }
+        this.refreshVoiceControlsUI();
         return true;
       },
 
       stopPushToTalk(opts = {}) {
-        if (!this.pttHolding && !document.documentElement.classList.contains('ptt-live')) return false;
+        if (!opts.forceStop && !this.pttHolding && !document.documentElement.classList.contains('ptt-live')) return false;
         this.pttHolding = false;
+        this.pointerPttHolding = false;
+        this.mTapPromoted = false;
+        if (!opts.keepMSession) this.mHoldSession = null;
         ++this.pttReqToken;
         document.documentElement.classList.remove('ptt-live');
         this.micEnabled = false;
@@ -6135,8 +6288,48 @@
         return true;
       },
 
+      handleMKeyDown(e) {
+        this.unlockAudioPlayback();
+        const mode = state.gamePrefs.mKeyAction || 'smart';
+        if (mode === 'toggle') {
+          if (!e.repeat) this.toggleSelfMic();
+          return;
+        }
+        if (e.repeat) {
+          if (this.mHoldSession) this.mHoldSession.repeated = true;
+          return;
+        }
+        const wasMicOn = Boolean(this.micEnabled && !this.pttHolding);
+        this.mHoldSession = { downAt: Date.now(), wasMicOn, repeated: false };
+        if (!this.pttHolding) {
+          this.startPushToTalk({ silentSound: wasMicOn });
+        }
+      },
+
+      handleMKeyUp() {
+        const sess = this.mHoldSession;
+        this.mHoldSession = null;
+        const mode = state.gamePrefs.mKeyAction || 'smart';
+        if (mode === 'toggle') return false;
+        if (!sess) {
+          return this.pttHolding ? this.stopPushToTalk() : false;
+        }
+        const heldMs = Date.now() - sess.downAt;
+        const treatedAsHold = mode === 'ptt' || sess.repeated || heldMs >= 210;
+        if (treatedAsHold) {
+          return this.stopPushToTalk({ forceStop: true });
+        }
+        if (sess.wasMicOn) {
+          return this.stopPushToTalk({ forceStop: true });
+        }
+        return this.promotePushToTalkToPermanent();
+      },
+
       async toggleSelfMic() {
         this.pttHolding = false;
+        this.pointerPttHolding = false;
+        this.mTapPromoted = false;
+        this.mHoldSession = null;
         ++this.pttReqToken;
         document.documentElement.classList.remove('ptt-live');
         const nextOn = !this.micEnabled;
@@ -7298,8 +7491,12 @@
                 }
               } else if (k === 'spacebarAction') {
                 if (['ptt', 'pause'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'mKeyAction') {
+                if (['smart', 'ptt', 'toggle'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'prevQuestionAutoTimer') {
                 if (['pause', 'auto'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'prevBtnRightClickAction') {
+                if (['menu', 'toggle-autoplay', 'repractice-prev', 'jump-first'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'uiNumberStyle') {
                 if (['bn', 'en'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'questionAlign') {
@@ -8624,7 +8821,7 @@
       }
 
       document.querySelectorAll('.game-pref-toggle-btn').forEach((btn) => {
-        if (btn.id === 'side-kbd-vis-btn') return;
+        if (btn.id === 'side-kbd-vis-btn' || btn.id === 'autoplay-global-btn') return;
         const key = btn.dataset.prefKey;
         const on = Boolean(p[key]);
         if (key === 'historyAutoSave' && btn.classList.contains('toggle-history-autosave-btn')) {
@@ -8770,6 +8967,28 @@
           ? 'টাইমার / অটো-নেক্সট পজ / চালু (স্পেস)'
           : 'হোল্ডে আনমিউট, ছাড়লেই মিউট (PTT)';
       }
+
+      const mDescEl = document.getElementById('shortcut-m-desc');
+      if (mDescEl) {
+        mDescEl.textContent = p.mKeyAction === 'ptt'
+          ? 'হোল্ডে আনমিউট, ছাড়লেই মিউট (PTT)'
+          : p.mKeyAction === 'toggle'
+            ? 'পার্মানেন্ট মাইক চালু / বন্ধ (ট্যাপ)'
+            : 'হোল্ডে মাইক (PTT) • ট্যাপে চালু/বন্ধ';
+      }
+
+      const rightClickLabelMap = {
+        'menu': 'কাস্টম মেনু',
+        'toggle-autoplay': 'অটোপ্লে চালু/বন্ধ',
+        'repractice-prev': 'রিসেট-অনুশীলন',
+        'jump-first': '১ম প্রশ্নে যাও'
+      };
+      const rcLabel = rightClickLabelMap[p.prevBtnRightClickAction || 'menu'] || 'কাস্টম মেনু';
+      document.querySelectorAll('.prev-question-action-btn').forEach((btn) => {
+        btn.setAttribute('data-kbd', `← • রাইট-ক্লিক: ${rcLabel}`);
+        btn.setAttribute('title', `আগের প্রশ্নে যাও [←] • রাইট-ক্লিক: ${rcLabel}`);
+      });
+      if (typeof syncAutoNextGlobalUI === 'function') syncAutoNextGlobalUI();
 
       const showProg = p.showProgressMeta !== false;
       ['battle-q-counter', 'battle-answered-progress', 'side-q-counter', 'side-answered-progress'].forEach((id) => {
@@ -11239,12 +11458,8 @@
         state.unsubscribeRoom = null;
       }
       clearInterval(state.postMatchClockInterval);
-      if (state.timerRafId) cancelAnimationFrame(state.timerRafId);
-      if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
-      state.timerRafId = null;
-      state.autoNextRafId = null;
-      state.botTimeouts.forEach((t) => clearTimeout(t));
-      state.botTimeouts = [];
+      clearBattleTimersAndBots();
+      if (typeof closePrevBtnContextMenu === 'function') closePrevBtnContextMenu();
       lastRenderedKey = '';
       state.lastFeedbackKey = '';
       state.lastQuestionAnimKey = '';
@@ -11626,7 +11841,7 @@
       const qAnswers = (room.answers && room.answers[String(qIdx)]) || {};
       const myAnswer = myId ? qAnswers[myId] : null;
       const isRevealedForMe = Boolean(myAnswer) || isCollectiveRevealed;
-      const renderKey = `${room.code}_${qIdx}_${room.phase}_${room.questionStartedAt}`;
+      const renderKey = `${room.code}_${qIdx}_${room.phase}_${room.questionStartedAt}_${room.revisitNonce || 0}`;
       const feedbackKey = `${room.code}_${qIdx}_${room.questionStartedAt}`;
       const qAnimKey = `${room.code}_${qIdx}_${room.questionStartedAt}`;
       const isHost = myId === room.hostId;
@@ -12199,12 +12414,141 @@
       }
     }
 
+    function clearBotTimeouts() {
+      if (Array.isArray(state.botTimeouts)) {
+        state.botTimeouts.forEach((t) => clearTimeout(t));
+      }
+      state.botTimeouts = [];
+    }
+
+    function clearBattleTimersAndBots() {
+      if (state.timerRafId) {
+        cancelAnimationFrame(state.timerRafId);
+        state.timerRafId = null;
+      }
+      if (state.autoNextRafId) {
+        cancelAnimationFrame(state.autoNextRafId);
+        state.autoNextRafId = null;
+      }
+      clearBotTimeouts();
+    }
+
+    let questionTimerLastUrgentTier = '';
+
+    function applyQuestionTimerVisualFrame(room, elapsedSec, isPaused) {
+      const totalSec = room?.settings?.timePerQuestion || DEFAULT_QUESTION_TIME;
+      const dynBaseSec = Number(room?.settings?.timePerQuestion || totalSec || DEFAULT_QUESTION_TIME);
+      const dynBonusSec = Number(room?.questionTimeBonusSec) || 0;
+      const dynTotalSec = Math.max(5, dynBaseSec + dynBonusSec);
+      const remaining = Math.max(0, dynTotalSec - elapsedSec);
+      const ratio = Math.max(0, Math.min(1, remaining / dynTotalSec));
+
+      const bar = document.getElementById('battle-timer-bar');
+      const numEl = document.getElementById('battle-timer-num');
+      const fsNumEl = document.getElementById('fs-mcq-timer-num');
+      const circRing = document.getElementById('edge-circular-ring');
+      const circSec = document.getElementById('edge-circular-sec');
+      const circLabel = document.getElementById('edge-circular-label');
+
+      if (bar) {
+        bar.style.transition = 'none';
+        bar.style.transformOrigin = 'left center';
+        bar.style.transform = `scaleX(${ratio})`;
+      }
+      if (circRing) {
+        circRing.style.strokeDashoffset = String((213.63 * (1 - ratio)).toFixed(2));
+      }
+
+      const tier = isPaused
+        ? 'paused'
+        : (remaining <= 3 ? 'final3' : (remaining <= 5 ? 'warn5' : 'normal'));
+      if (questionTimerLastUrgentTier !== tier) {
+        questionTimerLastUrgentTier = tier;
+        if (bar) {
+          bar.className = tier === 'paused'
+            ? 'h-full w-full bg-gradient-to-r from-slate-500 to-slate-400 rounded-full opacity-75'
+            : tier === 'final3'
+              ? 'h-full w-full bg-gradient-to-r from-rose-600 via-pink-500 to-rose-400 rounded-full shadow-[0_0_16px_rgba(244,63,94,0.75)]'
+              : tier === 'warn5'
+                ? 'h-full w-full bg-gradient-to-r from-amber-500 via-orange-400 to-rose-400 rounded-full shadow-[0_0_14px_rgba(245,158,11,0.55)]'
+                : 'h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
+        }
+        if (numEl) {
+          numEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300');
+          numEl.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
+        }
+        if (fsNumEl) {
+          fsNumEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-slate-300');
+          fsNumEl.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
+        }
+        if (circRing) {
+          circRing.setAttribute('stroke', tier === 'paused' ? '#94A3B8' : tier === 'final3' ? '#F43F5E' : tier === 'warn5' ? '#F59E0B' : '#10B981');
+        }
+        if (circSec) {
+          circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'soft-pulse');
+          circSec.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
+          if (tier === 'final3') circSec.classList.add('soft-pulse');
+        }
+        if (circLabel) {
+          circLabel.classList.remove('text-slate-400', 'text-amber-300', 'text-rose-300', 'text-violet-300');
+          circLabel.classList.add(tier === 'paused' ? 'text-slate-400' : tier === 'final3' ? 'text-rose-300' : tier === 'warn5' ? 'text-amber-300' : 'text-slate-400');
+          circLabel.textContent = tier === 'paused' ? 'বিরতি' : (tier === 'final3' ? `শেষ ${toBnNum(3)}s` : tier === 'warn5' ? 'দ্রুত দাও' : 'বাকি');
+        }
+      }
+
+      const ceilSec = Math.ceil(remaining);
+      const secStr = `${toBnNum(ceilSec)}s`;
+      if (numEl && numEl.textContent !== secStr) {
+        numEl.textContent = secStr;
+        if (circSec) circSec.textContent = secStr;
+        if (fsNumEl) fsNumEl.textContent = secStr;
+        if (!isPaused && ceilSec <= 5 && ceilSec > 0) SoundFX.tick();
+      } else {
+        if (circSec && circSec.textContent !== secStr) circSec.textContent = secStr;
+        if (fsNumEl && fsNumEl.textContent !== secStr) fsNumEl.textContent = secStr;
+      }
+      return { remaining };
+    }
+
+    function launchQuestionTimerRaf() {
+      if (state.timerRafId) {
+        cancelAnimationFrame(state.timerRafId);
+        state.timerRafId = null;
+      }
+      const room = state.roomData;
+      if (!room || room.status !== 'playing' || room.phase !== 'answering' || state.questionTimerPaused || room.revisitPaused) {
+        return;
+      }
+      let lastTs = performance.now();
+      const step = (now) => {
+        const curRoom = state.roomData;
+        if (!curRoom || curRoom.status !== 'playing' || curRoom.phase !== 'answering' || state.questionTimerPaused || curRoom.revisitPaused) {
+          state.timerRafId = null;
+          return;
+        }
+        const dt = (now - lastTs) / 1000;
+        lastTs = now;
+        state.questionTimerElapsed += Math.min(0.25, Math.max(0, dt));
+        const { remaining } = applyQuestionTimerVisualFrame(curRoom, state.questionTimerElapsed, false);
+        if (remaining <= 0) {
+          state.timerRafId = null;
+          if (state.activeProfile && curRoom.hostId === state.activeProfile.id && curRoom.phase === 'answering') {
+            updateRoomFields({ phase: 'revealed', revealedAt: Date.now() });
+          }
+          return;
+        }
+        state.timerRafId = requestAnimationFrame(step);
+      };
+      state.timerRafId = requestAnimationFrame(step);
+    }
+
     function startQuestionTimer(room) {
       if (state.timerRafId) cancelAnimationFrame(state.timerRafId);
       if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
       state.timerRafId = null;
       state.autoNextRafId = null;
       document.getElementById('auto-next-wrap').classList.add('hidden');
+
       const isHost = Boolean(state.activeProfile && room.hostId === state.activeProfile.id);
       const canPauseHere = Boolean(isHost && isPersonalPracticeMode(room));
       state.questionTimerPaused = Boolean(canPauseHere && room.revisitPaused);
@@ -12214,111 +12558,24 @@
       }
       syncBattleDockVisibility();
 
-      const totalSec = room.settings.timePerQuestion || DEFAULT_QUESTION_TIME;
       const qIdx = room.currentQuestionIndex;
       const qKey = `${room.code}_${qIdx}_${room.questionStartedAt}`;
       const startedAt = state.localQuestionStartMap[qKey] || room.questionStartedAt || Date.now();
       state.questionTimerElapsed = room.revisitPaused ? 0 : Math.max(0, (Date.now() - startedAt) / 1000);
-      const bar = document.getElementById('battle-timer-bar');
-      const numEl = document.getElementById('battle-timer-num');
-      const fsNumEl = document.getElementById('fs-mcq-timer-num');
-      const circRing = document.getElementById('edge-circular-ring');
-      const circSec = document.getElementById('edge-circular-sec');
-      const circLabel = document.getElementById('edge-circular-label');
+      questionTimerLastUrgentTier = '';
       const circWrap = document.getElementById('edge-circular-timer');
-      bar.style.transition = 'none';
-      bar.style.transformOrigin = 'left center';
-      if (circRing) circRing.style.strokeDashoffset = '0';
       if (circWrap) circWrap.title = 'হোভার করে ধরে যেকোনো জায়গায় সরাতে পারো';
-      let lastTs = performance.now();
-      let lastUrgentTier = '';
 
-      const step = (now) => {
-        if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.phase !== 'answering') {
-          state.timerRafId = null;
-          return;
-        }
-        const dt = (now - lastTs) / 1000;
-        lastTs = now;
-        if (!state.questionTimerPaused) {
-          state.questionTimerElapsed += Math.min(0.25, Math.max(0, dt));
-        }
-        const elapsed = state.questionTimerElapsed;
-        const dynBaseSec = Number(state.roomData.settings?.timePerQuestion || totalSec || DEFAULT_QUESTION_TIME);
-        const dynBonusSec = Number(state.roomData.questionTimeBonusSec) || 0;
-        const dynTotalSec = Math.max(5, dynBaseSec + dynBonusSec);
-        const remaining = Math.max(0, dynTotalSec - elapsed);
-        const ratio = Math.max(0, Math.min(1, remaining / dynTotalSec));
-
-        bar.style.transform = `scaleX(${ratio})`;
-        if (circRing) {
-          circRing.style.strokeDashoffset = String((213.63 * (1 - ratio)).toFixed(2));
-        }
-        const tier = state.questionTimerPaused
-          ? 'paused'
-          : (remaining <= 3 ? 'final3' : (remaining <= 5 ? 'warn5' : 'normal'));
-        if (lastUrgentTier !== tier) {
-          lastUrgentTier = tier;
-          bar.className = tier === 'paused'
-            ? 'h-full w-full bg-gradient-to-r from-slate-500 to-slate-400 rounded-full opacity-75'
-            : tier === 'final3'
-              ? 'h-full w-full bg-gradient-to-r from-rose-600 via-pink-500 to-rose-400 rounded-full shadow-[0_0_16px_rgba(244,63,94,0.75)]'
-              : tier === 'warn5'
-                ? 'h-full w-full bg-gradient-to-r from-amber-500 via-orange-400 to-rose-400 rounded-full shadow-[0_0_14px_rgba(245,158,11,0.55)]'
-                : 'h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]';
-
-          if (numEl) {
-            numEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300');
-            numEl.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
-          }
-          if (fsNumEl) {
-            fsNumEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-slate-300');
-            fsNumEl.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
-          }
-          if (circRing) {
-            circRing.setAttribute('stroke', tier === 'paused' ? '#94A3B8' : tier === 'final3' ? '#F43F5E' : tier === 'warn5' ? '#F59E0B' : '#10B981');
-          }
-          if (circSec) {
-            circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'soft-pulse');
-            circSec.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
-            if (tier === 'final3') circSec.classList.add('soft-pulse');
-          }
-          if (circLabel) {
-            circLabel.classList.remove('text-slate-400', 'text-amber-300', 'text-rose-300', 'text-violet-300');
-            circLabel.classList.add(tier === 'paused' ? 'text-slate-400' : tier === 'final3' ? 'text-rose-300' : tier === 'warn5' ? 'text-amber-300' : 'text-slate-400');
-            circLabel.textContent = tier === 'paused' ? 'বিরতি' : (tier === 'final3' ? `শেষ ${toBnNum(3)}s` : tier === 'warn5' ? 'দ্রুত দাও' : 'বাকি');
-          }
-        }
-
-        const ceilSec = Math.ceil(remaining);
-        const secStr = `${toBnNum(ceilSec)}s`;
-        if (numEl.textContent !== secStr) {
-          numEl.textContent = secStr;
-          if (circSec) circSec.textContent = secStr;
-          if (fsNumEl) fsNumEl.textContent = secStr;
-          if (!state.questionTimerPaused && ceilSec <= 5 && ceilSec > 0) SoundFX.tick();
-        } else if ((circSec && circSec.textContent !== secStr) || (fsNumEl && fsNumEl.textContent !== secStr)) {
-          if (circSec) circSec.textContent = secStr;
-          if (fsNumEl) fsNumEl.textContent = secStr;
-        }
-
-        if (remaining <= 0) {
-          state.timerRafId = null;
-          if (state.activeProfile && room.hostId === state.activeProfile.id && state.roomData.phase === 'answering') {
-            updateRoomFields({ phase: 'revealed', revealedAt: Date.now() });
-          }
-          return;
-        }
-        state.timerRafId = requestAnimationFrame(step);
-      };
-
-      state.timerRafId = requestAnimationFrame(step);
+      applyQuestionTimerVisualFrame(room, state.questionTimerElapsed, state.questionTimerPaused);
+      if (!state.questionTimerPaused) {
+        launchQuestionTimerRaf();
+      }
     }
 
     function scheduleBotAnswersIfHost(room) {
-      state.botTimeouts.forEach((t) => clearTimeout(t));
-      state.botTimeouts = [];
+      clearBotTimeouts();
       if (!state.activeProfile || room.hostId !== state.activeProfile.id) return;
+      if (room.revisitPaused || state.questionTimerPaused) return;
 
       const qIdx = room.currentQuestionIndex;
       const question = room.questions[qIdx];
@@ -12328,7 +12585,7 @@
       players.filter((p) => p.isBot).forEach((bot, idx) => {
         const delayMs = (2.5 + Math.random() * Math.min(8, Math.max(3, maxSec - 4))) * 1000;
         const t = setTimeout(() => {
-          if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.currentQuestionIndex !== qIdx || state.roomData.phase !== 'answering') {
+          if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.currentQuestionIndex !== qIdx || state.roomData.phase !== 'answering' || state.questionTimerPaused || state.roomData.revisitPaused) {
             return;
           }
           const isSmartCorrect = Math.random() < (idx === 0 ? 0.7 : 0.6);
@@ -12493,142 +12750,239 @@
       }
     }
 
-    function startAutoNextCountdown(room) {
-      if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
-      state.autoNextRafId = null;
-      state.autoNextPaused = Boolean(room.revisitPaused);
-      state.autoNextElapsed = 0;
+    let autoNextLastReviewTier = '';
 
-      const wrap = document.getElementById('auto-next-wrap');
+    function syncAutoNextGlobalUI() {
+      const autoOn = state.gamePrefs.autoNextEnabled !== false;
+      const room = state.roomData;
+      const isHost = Boolean(state.activeProfile && room && room.hostId === state.activeProfile.id);
+
+      const globalBtn = document.getElementById('autoplay-global-btn');
+      if (globalBtn) {
+        globalBtn.classList.toggle('hidden', !isHost);
+        globalBtn.setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+        globalBtn.innerHTML = autoOn
+          ? `${uiSvg('play', 'w-3 h-3 shrink-0')}<span>অটোপ্লে: চালু</span>`
+          : `${uiSvg('pause', 'w-3 h-3 shrink-0')}<span>অটোপ্লে: বন্ধ</span>`;
+        globalBtn.className = `game-pref-toggle-btn btn-fx ${isHost ? '' : 'hidden '}px-2.5 py-1 rounded-full border text-[11px] font-bold shrink-0 whitespace-nowrap inline-flex items-center gap-1 ${
+          autoOn
+            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 hover:bg-emerald-500/25'
+            : 'bg-amber-500/20 border-amber-400/60 text-amber-200 hover:bg-amber-500/30 shadow-sm shadow-amber-500/15'
+        }`;
+      }
+
+      const pauseBtn = document.getElementById('pause-autonext-btn');
+      if (pauseBtn) {
+        pauseBtn.classList.toggle('hidden', !isHost || !autoOn);
+        pauseBtn.innerHTML = state.autoNextPaused
+          ? `${uiSvg('play', 'w-3 h-3 shrink-0')}<span>চালু করো</span>`
+          : `${uiSvg('pause', 'w-3 h-3 shrink-0')}<span>থামাও</span>`;
+      }
+
+      const edgePauseBtn = document.getElementById('edge-pause-btn');
+      if (edgePauseBtn && room?.phase === 'revealed') {
+        const showPaused = Boolean(!autoOn || state.autoNextPaused);
+        edgePauseBtn.innerHTML = showPaused ? uiSvg('play', 'w-4 h-4') : uiSvg('pause', 'w-4 h-4');
+        edgePauseBtn.title = !autoOn
+          ? 'অটোপ্লে বন্ধ আছে (চালু করতে ক্লিক করো)'
+          : 'টাইমার / অটো-নেক্সট থামাও বা চালু করো [P]';
+      }
+    }
+
+    function renderAutoNextVisualFrame(room, elapsedMs) {
       const bar = document.getElementById('auto-next-bar');
       const label = document.getElementById('auto-next-label');
-      const pauseBtn = document.getElementById('pause-autonext-btn');
-      const skipBtn = document.getElementById('skip-autonext-btn');
-      const isHost = state.activeProfile && room.hostId === state.activeProfile.id;
-
-      wrap.classList.remove('hidden');
-      pauseBtn.classList.toggle('hidden', !isHost);
-      skipBtn.classList.toggle('hidden', !isHost);
-      pauseBtn.innerHTML = state.autoNextPaused
-        ? `${uiSvg('play', 'w-3 h-3 shrink-0')}<span>চালু করো</span>`
-        : `${uiSvg('pause', 'w-3 h-3 shrink-0')}<span>থামাও</span>`;
-      const edgePauseBtn = document.getElementById('edge-pause-btn');
-      if (edgePauseBtn) {
-        edgePauseBtn.innerHTML = state.autoNextPaused ? uiSvg('play', 'w-4 h-4') : uiSvg('pause', 'w-4 h-4');
-      }
-      syncBattleDockVisibility();
-
-      bar.style.transition = 'none';
-      bar.style.transformOrigin = 'left center';
-      bar.style.transform = 'scaleX(0)';
-
       const topTimerBar = document.getElementById('battle-timer-bar');
       const topTimerNum = document.getElementById('battle-timer-num');
       const circRing = document.getElementById('edge-circular-ring');
       const circSec = document.getElementById('edge-circular-sec');
       const circLabel = document.getElementById('edge-circular-label');
-      const circWrap = document.getElementById('edge-circular-timer');
-      if (topTimerBar) {
-        topTimerBar.style.transition = 'none';
-        topTimerBar.style.transformOrigin = 'left center';
-      }
-      if (circWrap) circWrap.title = 'হোভার করে ধরে যেকোনো জায়গায় সরাতে পারো';
+      const edgeNextSec = document.getElementById('edge-next-sec');
+      const edgeGuestSec = document.getElementById('edge-guest-sec');
+      const edgeNextRing = document.getElementById('edge-next-ring');
 
+      const autoPlayEnabled = state.gamePrefs.autoNextEnabled !== false;
       const isLast = room.currentQuestionIndex >= room.questions.length - 1;
-      const durationSec = room.settings.autoNextSec || DEFAULT_AUTONEXT_TIME;
-      const durationMs = durationSec * 1000;
-      let lastTs = performance.now();
-      let lastReviewTier = '';
+      const dynRevBase = Number(room.settings?.autoNextSec || DEFAULT_AUTONEXT_TIME);
+      const dynRevBonus = Number(room.autoNextBonusSec) || 0;
+      const dynDurationMs = Math.max(1, dynRevBase + dynRevBonus) * 1000;
 
+      const ratio = autoPlayEnabled ? Math.min(1, Math.max(0, elapsedMs / dynDurationMs)) : 0;
+      const remainRatio = Math.max(0, 1 - ratio);
+      const leftSec = Math.max(0, Math.ceil((dynDurationMs - elapsedMs) / 1000));
+      const shortSec = autoPlayEnabled ? `${toBnNum(leftSec)}s` : 'হাতে';
+
+      if (bar) {
+        bar.style.transition = 'none';
+        bar.style.transformOrigin = 'left center';
+        bar.style.transform = `scaleX(${ratio})`;
+      }
+      if (label) {
+        const nextText = !autoPlayEnabled
+          ? 'অটোপ্লে বন্ধ আছে • পরবর্তী বাটনে ক্লিক করো'
+          : state.autoNextPaused
+            ? `কাউন্টডাউন বিরতিতে (${toBnNum(leftSec)}s)`
+            : (isLast
+                ? `আল্টিমেট রেজাল্ট আসছে (${toBnNum(leftSec)}s)...`
+                : `পরবর্তী প্রশ্নে যাওয়া হচ্ছে (${toBnNum(leftSec)}s)...`);
+        if (label.textContent !== nextText) label.textContent = nextText;
+      }
+
+      if (edgeNextSec && edgeNextSec.textContent !== shortSec) edgeNextSec.textContent = shortSec;
+      if (edgeGuestSec && edgeGuestSec.textContent !== shortSec) edgeGuestSec.textContent = shortSec;
+      if (edgeNextRing) {
+        edgeNextRing.style.strokeDashoffset = String((150.80 * (1 - ratio)).toFixed(2));
+      }
+
+      const reviewTier = !autoPlayEnabled ? 'manual' : (state.autoNextPaused ? 'paused' : (leftSec <= 3 ? 'final3' : 'review'));
+      if (autoNextLastReviewTier !== reviewTier) {
+        autoNextLastReviewTier = reviewTier;
+        if (topTimerBar) {
+          topTimerBar.style.transition = 'none';
+          topTimerBar.style.transformOrigin = 'left center';
+          topTimerBar.className = (reviewTier === 'paused' || reviewTier === 'manual')
+            ? 'h-full w-full bg-gradient-to-r from-slate-500 to-slate-400 rounded-full opacity-75'
+            : reviewTier === 'final3'
+              ? 'h-full w-full bg-gradient-to-r from-amber-500 via-orange-400 to-amber-300 rounded-full shadow-[0_0_14px_rgba(245,158,11,0.65)]'
+              : 'h-full w-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-purple-400 rounded-full shadow-[0_0_14px_rgba(168,85,247,0.55)]';
+        }
+        if (topTimerNum) {
+          topTimerNum.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300');
+          topTimerNum.classList.add(reviewTier === 'manual' ? 'text-amber-400' : reviewTier === 'paused' ? 'text-slate-300' : reviewTier === 'final3' ? 'text-amber-400' : 'text-violet-300');
+        }
+        if (circRing) {
+          circRing.setAttribute('stroke', reviewTier === 'manual' ? '#F59E0B' : reviewTier === 'paused' ? '#94A3B8' : reviewTier === 'final3' ? '#F59E0B' : '#A855F7');
+        }
+        if (circSec) {
+          circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'soft-pulse');
+          circSec.classList.add(reviewTier === 'manual' ? 'text-amber-400' : reviewTier === 'paused' ? 'text-slate-300' : reviewTier === 'final3' ? 'text-amber-400' : 'text-violet-300');
+        }
+        if (circLabel) {
+          circLabel.classList.remove('text-slate-400', 'text-amber-300', 'text-rose-300', 'text-violet-300');
+          circLabel.classList.add(reviewTier === 'manual' ? 'text-amber-300' : reviewTier === 'paused' ? 'text-slate-400' : reviewTier === 'final3' ? 'text-amber-300' : 'text-violet-300');
+          circLabel.textContent = reviewTier === 'manual' ? 'হাতে' : reviewTier === 'paused' ? 'বিরতি' : (isLast ? 'রেজাল্ট' : 'পরবর্তী');
+        }
+      }
+
+      if (topTimerBar) topTimerBar.style.transform = `scaleX(${autoPlayEnabled ? remainRatio : 1})`;
+      if (topTimerNum && topTimerNum.textContent !== shortSec) topTimerNum.textContent = shortSec;
+      if (circRing) circRing.style.strokeDashoffset = String((213.63 * ratio).toFixed(2));
+      if (circSec && circSec.textContent !== shortSec) circSec.textContent = shortSec;
+
+      return { dynDurationMs };
+    }
+
+    function launchAutoNextRaf() {
+      if (state.autoNextRafId) {
+        cancelAnimationFrame(state.autoNextRafId);
+        state.autoNextRafId = null;
+      }
+      const room = state.roomData;
+      if (!room || room.status !== 'playing' || room.phase !== 'revealed') return;
+      if (state.gamePrefs.autoNextEnabled === false || state.autoNextPaused || room.revisitPaused) return;
+
+      const isHost = Boolean(state.activeProfile && room.hostId === state.activeProfile.id);
+      let lastTs = performance.now();
       const step = (now) => {
-        if (!state.roomData || state.roomData.status !== 'playing' || state.roomData.phase !== 'revealed') {
+        const curRoom = state.roomData;
+        if (!curRoom || curRoom.status !== 'playing' || curRoom.phase !== 'revealed' || state.autoNextPaused || state.gamePrefs.autoNextEnabled === false || curRoom.revisitPaused) {
           state.autoNextRafId = null;
           return;
         }
         const delta = now - lastTs;
         lastTs = now;
-        if (!state.autoNextPaused) {
-          state.autoNextElapsed += Math.min(250, Math.max(0, delta));
-        }
+        state.autoNextElapsed += Math.min(250, Math.max(0, delta));
 
-        const dynRevBase = Number(state.roomData.settings?.autoNextSec || durationSec || DEFAULT_AUTONEXT_TIME);
-        const dynRevBonus = Number(state.roomData.autoNextBonusSec) || 0;
-        const dynDurationMs = Math.max(1, dynRevBase + dynRevBonus) * 1000;
-
-        const ratio = Math.min(1, state.autoNextElapsed / dynDurationMs);
-        const remainRatio = Math.max(0, 1 - ratio);
-        const leftSec = Math.max(0, Math.ceil((dynDurationMs - state.autoNextElapsed) / 1000));
-        bar.style.transform = `scaleX(${ratio})`;
-        const nextText = state.autoNextPaused
-          ? `কাউন্টডাউন বিরতিতে (${toBnNum(leftSec)}s)`
-          : (isLast
-              ? `আল্টিমেট রেজাল্ট আসছে (${toBnNum(leftSec)}s)...`
-              : `পরবর্তী প্রশ্নে যাওয়া হচ্ছে (${toBnNum(leftSec)}s)...`);
-        if (label.textContent !== nextText) label.textContent = nextText;
-
-        const shortSec = `${toBnNum(leftSec)}s`;
-        const edgeNextSec = document.getElementById('edge-next-sec');
-        if (edgeNextSec && edgeNextSec.textContent !== shortSec) edgeNextSec.textContent = shortSec;
-        const edgeGuestSec = document.getElementById('edge-guest-sec');
-        if (edgeGuestSec && edgeGuestSec.textContent !== shortSec) edgeGuestSec.textContent = shortSec;
-        const edgeNextRing = document.getElementById('edge-next-ring');
-        if (edgeNextRing) {
-          edgeNextRing.style.strokeDashoffset = String((150.80 * (1 - ratio)).toFixed(2));
-        }
-
-        // Drive main dial & top timer bar in distinct Violet/Amber review colors so 3s/2s countdown is clearly visible
-        const reviewTier = state.autoNextPaused ? 'paused' : (leftSec <= 3 ? 'final3' : 'review');
-        if (lastReviewTier !== reviewTier) {
-          lastReviewTier = reviewTier;
-          if (topTimerBar) {
-            topTimerBar.className = reviewTier === 'paused'
-              ? 'h-full w-full bg-gradient-to-r from-slate-500 to-slate-400 rounded-full opacity-75'
-              : reviewTier === 'final3'
-                ? 'h-full w-full bg-gradient-to-r from-amber-500 via-orange-400 to-amber-300 rounded-full shadow-[0_0_14px_rgba(245,158,11,0.65)]'
-                : 'h-full w-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-purple-400 rounded-full shadow-[0_0_14px_rgba(168,85,247,0.55)]';
-          }
-          if (topTimerNum) {
-            topTimerNum.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300');
-            topTimerNum.classList.add(reviewTier === 'paused' ? 'text-slate-300' : reviewTier === 'final3' ? 'text-amber-400' : 'text-violet-300');
-          }
-          if (circRing) {
-            circRing.setAttribute('stroke', reviewTier === 'paused' ? '#94A3B8' : reviewTier === 'final3' ? '#F59E0B' : '#A855F7');
-          }
-          if (circSec) {
-            circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'soft-pulse');
-            circSec.classList.add(reviewTier === 'paused' ? 'text-slate-300' : reviewTier === 'final3' ? 'text-amber-400' : 'text-violet-300');
-          }
-          if (circLabel) {
-            circLabel.classList.remove('text-slate-400', 'text-amber-300', 'text-rose-300', 'text-violet-300');
-            circLabel.classList.add(reviewTier === 'paused' ? 'text-slate-400' : reviewTier === 'final3' ? 'text-amber-300' : 'text-violet-300');
-            circLabel.textContent = reviewTier === 'paused' ? 'বিরতি' : (isLast ? 'রেজাল্ট' : 'পরবর্তী');
-          }
-        }
-        if (topTimerBar) topTimerBar.style.transform = `scaleX(${remainRatio})`;
-        if (topTimerNum && topTimerNum.textContent !== shortSec) topTimerNum.textContent = shortSec;
-        if (circRing) circRing.style.strokeDashoffset = String((213.63 * ratio).toFixed(2));
-        if (circSec && circSec.textContent !== shortSec) circSec.textContent = shortSec;
-
-        if (state.autoNextElapsed >= (Math.max(1, (Number(state.roomData?.settings?.autoNextSec || durationSec || DEFAULT_AUTONEXT_TIME) + (Number(state.roomData?.autoNextBonusSec) || 0))) * 1000)) {
+        const { dynDurationMs } = renderAutoNextVisualFrame(curRoom, state.autoNextElapsed);
+        if (state.autoNextElapsed >= dynDurationMs) {
           state.autoNextRafId = null;
-          if (isHost) advanceToNextQuestion();
+          if (isHost && state.gamePrefs.autoNextEnabled !== false && !state.autoNextPaused && !curRoom.revisitPaused) {
+            advanceToNextQuestion({ autoTriggered: true });
+          }
           return;
         }
         state.autoNextRafId = requestAnimationFrame(step);
       };
-
       state.autoNextRafId = requestAnimationFrame(step);
     }
 
-    async function advanceToNextQuestion() {
-      if (state.autoNextRafId) {
-        cancelAnimationFrame(state.autoNextRafId);
-        state.autoNextRafId = null;
+    function startAutoNextCountdown(room) {
+      if (state.autoNextRafId) cancelAnimationFrame(state.autoNextRafId);
+      state.autoNextRafId = null;
+
+      const autoPlayEnabled = state.gamePrefs.autoNextEnabled !== false;
+      state.autoNextPaused = Boolean(room.revisitPaused || !autoPlayEnabled);
+      state.autoNextElapsed = 0;
+      autoNextLastReviewTier = '';
+
+      const wrap = document.getElementById('auto-next-wrap');
+      const skipBtn = document.getElementById('skip-autonext-btn');
+      const circWrap = document.getElementById('edge-circular-timer');
+      const isHost = Boolean(state.activeProfile && room.hostId === state.activeProfile.id);
+
+      wrap.classList.remove('hidden');
+      skipBtn.classList.toggle('hidden', !isHost);
+      if (circWrap) circWrap.title = 'হোভার করে ধরে যেকোনো জায়গায় সরাতে পারো';
+      syncAutoNextGlobalUI();
+      syncBattleDockVisibility();
+
+      renderAutoNextVisualFrame(room, 0);
+      if (autoPlayEnabled && !state.autoNextPaused && !room.revisitPaused) {
+        launchAutoNextRaf();
       }
-      if (state.timerRafId) {
-        cancelAnimationFrame(state.timerRafId);
-        state.timerRafId = null;
+    }
+
+    function applyAutoNextPrefLive() {
+      const autoOn = state.gamePrefs.autoNextEnabled !== false;
+      syncAutoNextGlobalUI();
+      const room = state.roomData;
+      if (!room || state.currentViewId !== 'battle' || room.status !== 'playing') return;
+      if (room.phase === 'revealed') {
+        if (!autoOn) {
+          if (state.autoNextRafId) {
+            cancelAnimationFrame(state.autoNextRafId);
+            state.autoNextRafId = null;
+          }
+          state.autoNextPaused = true;
+          state.autoNextElapsed = 0;
+          autoNextLastReviewTier = '';
+          renderAutoNextVisualFrame(room, 0);
+          syncAutoNextGlobalUI();
+          syncBattleDockVisibility();
+        } else {
+          room.revisitPaused = false;
+          state.autoNextPaused = false;
+          autoNextLastReviewTier = '';
+          startAutoNextCountdown(room);
+          if (canHostFreeNavigate(room) && !state.isOfflineMode && firebaseReady && currentUser) {
+            updateRoomFields({ revisitPaused: false });
+          }
+        }
       }
+    }
+
+    function toggleAutoNextGlobalPref() {
+      state.gamePrefs.autoNextEnabled = state.gamePrefs.autoNextEnabled === false;
+      saveGamePrefs();
+      applyAutoNextPrefLive();
+      SoundFX.click();
+      showToast(
+        state.gamePrefs.autoNextEnabled
+          ? 'অটোপ্লে চালু হয়েছে — এখন সময় শেষে স্বয়ংক্রিয়ভাবে পরের প্রশ্নে যাবে।'
+          : 'অটোপ্লে বন্ধ রাখা হয়েছে — আপনি "পরবর্তী" না চাপা পর্যন্ত পরের প্রশ্নে যাবে না।',
+        'info'
+      );
+    }
+
+    async function advanceToNextQuestion(opts = {}) {
+      if (opts.autoTriggered && (state.gamePrefs.autoNextEnabled === false || state.autoNextPaused || state.roomData?.revisitPaused)) {
+        if (state.autoNextRafId) {
+          cancelAnimationFrame(state.autoNextRafId);
+          state.autoNextRafId = null;
+        }
+        return;
+      }
+      clearBattleTimersAndBots();
       state.autoNextPaused = false;
       state.questionTimerPaused = false;
       const room = state.roomData;
@@ -12656,6 +13010,7 @@
         : await updateRoomFields({
             [`reviewTimes.${curIdx}`]: actualReviewSec,
             revisitPaused: false,
+            revisitNonce: Date.now(),
             questionTimeBonusSec: 0,
             autoNextBonusSec: 0,
             currentQuestionIndex: nextIdx,
@@ -12676,7 +13031,115 @@
       await advanceToNextQuestion();
     }
 
-    async function goToPreviousQuestion() {
+    async function navigateToPracticeQuestion(targetIdx, opts = {}) {
+      const room = state.roomData;
+      if (!room || room.status !== 'playing') return false;
+      if (!state.activeProfile || room.hostId !== state.activeProfile.id) return false;
+      if (!isPersonalPracticeMode(room)) {
+        showToast('একাধিক বন্ধু থাকায় লাইভ পরীক্ষায় ফ্রি-নেভিগেশন লক রাখা হয়েছে!', 'info');
+        return false;
+      }
+      const totalQ = room.questions?.length || 0;
+      const safeIdx = Math.max(0, Math.min(totalQ - 1, Number(targetIdx) || 0));
+
+      clearBattleTimersAndBots();
+      state.advancingFromKey = '';
+      state.lastQuestionAnimKey = '';
+      state.lastOptionsRenderKey = '';
+      state.revealingKey = '';
+
+      const repractice = Boolean(opts.repractice);
+      const existingAnswers = (room.answers && room.answers[String(safeIdx)]) || {};
+      const hasTargetAnswers = !repractice && Object.keys(existingAnswers).length > 0;
+      const shouldStopOnRevisit = state.gamePrefs.prevQuestionAutoTimer !== 'auto' || state.gamePrefs.autoNextEnabled === false;
+      const nonce = Date.now();
+
+      state.autoNextPaused = Boolean(hasTargetAnswers && (shouldStopOnRevisit || state.gamePrefs.autoNextEnabled === false));
+      state.questionTimerPaused = Boolean(!hasTargetAnswers && shouldStopOnRevisit);
+      if (hasTargetAnswers) {
+        state.lastFeedbackKey = `${room.code}_${safeIdx}_${room.questionStartedAt}`;
+      }
+
+      const patch = hasTargetAnswers
+        ? {
+            currentQuestionIndex: safeIdx,
+            phase: 'revealed',
+            revealedAt: Date.now(),
+            questionTimeBonusSec: 0,
+            autoNextBonusSec: 0,
+            revisitPaused: shouldStopOnRevisit,
+            revisitNonce: nonce
+          }
+        : {
+            ...(repractice ? { [`answers.${safeIdx}`]: {} } : {}),
+            currentQuestionIndex: safeIdx,
+            phase: 'answering',
+            questionStartedAt: Date.now(),
+            questionTimeBonusSec: 0,
+            autoNextBonusSec: 0,
+            revisitPaused: shouldStopOnRevisit,
+            revisitNonce: nonce
+          };
+
+      const isOnlineMode = Boolean(!state.isOfflineMode && firebaseReady && currentUser);
+      const prevSnapshot = isOnlineMode ? {
+        currentQuestionIndex: room.currentQuestionIndex,
+        phase: room.phase,
+        questionStartedAt: room.questionStartedAt,
+        revealedAt: room.revealedAt,
+        revisitPaused: room.revisitPaused,
+        revisitNonce: room.revisitNonce,
+        answersBackup: repractice && room.answers?.[String(safeIdx)] ? JSON.parse(JSON.stringify(room.answers[String(safeIdx)])) : undefined
+      } : null;
+
+      if (isOnlineMode) {
+        if (repractice) {
+          if (!room.answers) room.answers = {};
+          room.answers[String(safeIdx)] = {};
+        }
+        room.currentQuestionIndex = patch.currentQuestionIndex;
+        room.phase = patch.phase;
+        if (patch.questionStartedAt) room.questionStartedAt = patch.questionStartedAt;
+        if (patch.revealedAt) room.revealedAt = patch.revealedAt;
+        room.questionTimeBonusSec = 0;
+        room.autoNextBonusSec = 0;
+        room.revisitPaused = shouldStopOnRevisit;
+        room.revisitNonce = nonce;
+        renderBattle(room);
+      }
+
+      const ok = await updateRoomFields(patch);
+      if (!ok && isOnlineMode && prevSnapshot) {
+        if (repractice && room.answers) {
+          if (prevSnapshot.answersBackup !== undefined) room.answers[String(safeIdx)] = prevSnapshot.answersBackup;
+          else delete room.answers[String(safeIdx)];
+        }
+        room.currentQuestionIndex = prevSnapshot.currentQuestionIndex;
+        room.phase = prevSnapshot.phase;
+        room.questionStartedAt = prevSnapshot.questionStartedAt;
+        room.revealedAt = prevSnapshot.revealedAt;
+        room.revisitPaused = prevSnapshot.revisitPaused;
+        room.revisitNonce = prevSnapshot.revisitNonce;
+        renderBattle(room);
+        return false;
+      }
+
+      if (shouldStopOnRevisit) {
+        const btn = document.getElementById('pause-autonext-btn');
+        if (btn) btn.innerHTML = `${uiSvg('play', 'w-3 h-3 shrink-0')}<span>চালু করো</span>`;
+        const edgePause = document.getElementById('edge-pause-btn');
+        if (edgePause) edgePause.innerHTML = uiSvg('play', 'w-4 h-4');
+      }
+      SoundFX.click();
+      const prefix = opts.toastPrefix || 'আগের প্রশ্নে';
+      showToast(
+        `${prefix} (${toBnNum(safeIdx + 1)}/${toBnNum(totalQ)}) ${repractice ? 'নতুন করে শুরু' : 'ফিরে যাওয়া হয়েছে'}${shouldStopOnRevisit ? ' • অটো-স্টপ সক্রিয়' : ' • অটো-টাইমার চালু'}`,
+        'info'
+      );
+      return true;
+    }
+
+    async function goToPreviousQuestion(opts = {}) {
       const room = state.roomData;
       if (!room || room.status !== 'playing') return;
       if (!state.activeProfile || room.hostId !== state.activeProfile.id) return;
@@ -12689,62 +13152,83 @@
         showToast('এটিই প্রথম প্রশ্ন — এর আগে আর কোনো প্রশ্ন নেই।', 'info');
         return;
       }
+      return navigateToPracticeQuestion(curIdx - 1, {
+        repractice: Boolean(opts.repractice),
+        toastPrefix: opts.repractice ? 'আগের প্রশ্ন' : 'আগের প্রশ্নে'
+      });
+    }
 
-      if (state.autoNextRafId) {
-        cancelAnimationFrame(state.autoNextRafId);
-        state.autoNextRafId = null;
+    async function goToFirstQuestion(opts = {}) {
+      const room = state.roomData;
+      if (!room || room.status !== 'playing') return;
+      if ((Number(room.currentQuestionIndex) || 0) === 0 && !opts.repractice) {
+        showToast('আপনি ইতিমধ্যেই ১ম প্রশ্নে আছেন।', 'info');
+        return;
       }
-      if (state.timerRafId) {
-        cancelAnimationFrame(state.timerRafId);
-        state.timerRafId = null;
+      return navigateToPracticeQuestion(0, {
+        repractice: Boolean(opts.repractice),
+        toastPrefix: '১ম প্রশ্নে'
+      });
+    }
+
+    async function resetQuestionForRepractice(targetIdx) {
+      const room = state.roomData;
+      if (!room || room.status !== 'playing') return;
+      const idx = targetIdx !== undefined ? Number(targetIdx) : (Number(room.currentQuestionIndex) || 0);
+      return navigateToPracticeQuestion(idx, {
+        repractice: true,
+        toastPrefix: 'প্রশ্ন'
+      });
+    }
+
+    function closePrevBtnContextMenu() {
+      document.getElementById('prev-btn-context-menu')?.classList.add('hidden');
+    }
+
+    function openPrevBtnContextMenu(clientX, clientY, anchorEl = null) {
+      const menu = document.getElementById('prev-btn-context-menu');
+      if (!menu) return;
+      document.getElementById('live-time-popover')?.classList.add('hidden');
+      menu.classList.remove('hidden');
+
+      let x = Number(clientX);
+      let y = Number(clientY);
+      if ((!Number.isFinite(x) || !Number.isFinite(y) || (x === 0 && y === 0)) && anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        x = rect.left;
+        y = rect.bottom + 8;
       }
-      state.advancingFromKey = '';
-      state.lastQuestionAnimKey = '';
-      state.lastOptionsRenderKey = '';
-      state.revealingKey = '';
+      const vw = window.innerWidth || 1024;
+      const vh = window.innerHeight || 768;
+      const menuW = Math.min(320, vw - 24);
+      const menuH = menu.offsetHeight || 340;
+      const clampedLeft = Math.max(12, Math.min(vw - menuW - 12, x));
+      const clampedTop = Math.max(12, Math.min(vh - menuH - 12, y));
+      menu.style.left = `${Math.round(clampedLeft)}px`;
+      menu.style.top = `${Math.round(clampedTop)}px`;
+      if (typeof renderGamePrefsUI === 'function') renderGamePrefsUI();
+    }
 
-      const prevIdx = curIdx - 1;
-      const prevAnswers = (room.answers && room.answers[String(prevIdx)]) || {};
-      const hasPrevAnswers = Object.keys(prevAnswers).length > 0;
-      const shouldPauseOnRevisit = state.gamePrefs.prevQuestionAutoTimer !== 'auto';
-      state.autoNextPaused = hasPrevAnswers && shouldPauseOnRevisit;
-      state.questionTimerPaused = !hasPrevAnswers && shouldPauseOnRevisit;
-      if (hasPrevAnswers) {
-        state.lastFeedbackKey = `${room.code}_${prevIdx}_${room.questionStartedAt}`;
-      }
-
-      const patch = hasPrevAnswers
-        ? {
-            currentQuestionIndex: prevIdx,
-            phase: 'revealed',
-            revealedAt: Date.now(),
-            questionTimeBonusSec: 0,
-            autoNextBonusSec: 0,
-            revisitPaused: shouldPauseOnRevisit
-          }
-        : {
-            currentQuestionIndex: prevIdx,
-            phase: 'answering',
-            questionStartedAt: Date.now(),
-            questionTimeBonusSec: 0,
-            autoNextBonusSec: 0,
-            revisitPaused: shouldPauseOnRevisit
-          };
-
-      const ok = await updateRoomFields(patch);
-      if (ok) {
-        if (shouldPauseOnRevisit) {
-          const btn = document.getElementById('pause-autonext-btn');
-          if (btn) btn.innerHTML = `${uiSvg('play', 'w-3 h-3 shrink-0')}<span>চালু করো</span>`;
-          const edgePause = document.getElementById('edge-pause-btn');
-          if (edgePause) edgePause.innerHTML = uiSvg('play', 'w-4 h-4');
-        }
+    function handlePrevBtnRightClickAction(anchorBtn, clientX, clientY, forceMenu = false) {
+      const action = forceMenu ? 'menu' : (state.gamePrefs.prevBtnRightClickAction || 'menu');
+      if (action === 'menu') {
         SoundFX.click();
-        showToast(
-          `আগের প্রশ্নে (${toBnNum(prevIdx + 1)}/${toBnNum(room.questions.length)}) ফিরে যাওয়া হয়েছে${shouldPauseOnRevisit ? ' • টাইমার বিরতিতে' : ' • অটো-টাইমার চালু'}`,
-          'info'
-        );
+        openPrevBtnContextMenu(clientX, clientY, anchorBtn);
+        return;
       }
+      if (action === 'toggle-autoplay') {
+        toggleAutoNextGlobalPref();
+        return;
+      }
+      if (action === 'repractice-prev') {
+        goToPreviousQuestion({ repractice: true });
+        return;
+      }
+      if (action === 'jump-first') {
+        goToFirstQuestion();
+        return;
+      }
+      openPrevBtnContextMenu(clientX, clientY, anchorBtn);
     }
 
     function syncLiveTimePopoverUI() {
@@ -14962,7 +15446,7 @@
         if (fxBtn) spawnButtonRipple(e, fxBtn);
         const pttBtn = e.target.closest('.ptt-hold-btn');
         if (pttBtn) {
-          VoiceEngine.startPushToTalk();
+          VoiceEngine.startPushToTalk({ fromPointer: true });
         }
       }, { passive: true });
       ['click', 'touchend', 'keydown'].forEach((evtName) => {
@@ -14984,16 +15468,18 @@
           openMobileSidebar();
         }
       });
-      const releasePttIfHeld = () => {
-        if (VoiceEngine.pttHolding) VoiceEngine.stopPushToTalk();
+      const releasePointerPttIfHeld = () => {
+        if (VoiceEngine.pointerPttHolding) VoiceEngine.stopPushToTalk();
       };
-      document.addEventListener('pointerup', releasePttIfHeld, { passive: true });
-      document.addEventListener('pointercancel', releasePttIfHeld, { passive: true });
+      document.addEventListener('pointerup', releasePointerPttIfHeld, { passive: true });
+      document.addEventListener('pointercancel', releasePointerPttIfHeld, { passive: true });
       document.addEventListener('contextmenu', (e) => {
         if (e.target.closest('.ptt-hold-btn')) e.preventDefault();
       });
       window.addEventListener('blur', () => {
-        if (VoiceEngine.pttHolding) VoiceEngine.stopPushToTalk({ silentSound: true });
+        if (VoiceEngine.pttHolding || VoiceEngine.mHoldSession) {
+          VoiceEngine.stopPushToTalk({ forceStop: true, silentSound: true });
+        }
       });
       window.addEventListener('beforeunload', () => {
         VoiceEngine.leaveRoom();
@@ -15273,8 +15759,8 @@
         showToast('অ্যাপ ইনস্টল সম্পন্ন হয়েছে! হোম স্ক্রিন থেকে খুললে সম্পূর্ণ ফুল-স্ক্রিন মোড পাবে।', 'success');
       });
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden' && VoiceEngine.pttHolding) {
-          VoiceEngine.stopPushToTalk({ silentSound: true });
+        if (document.visibilityState === 'hidden' && (VoiceEngine.pttHolding || VoiceEngine.mHoldSession)) {
+          VoiceEngine.stopPushToTalk({ forceStop: true, silentSound: true });
         }
         if (document.visibilityState === 'visible' && state.activeProfile?.id) {
           pushProfilePresencePatch(state.activeProfile.id, true);
@@ -15311,6 +15797,7 @@
             return;
           }
           document.getElementById('live-time-popover')?.classList.add('hidden');
+          closePrevBtnContextMenu();
           ALL_MODAL_IDS.forEach((mid) => {
             const modalEl = document.getElementById(mid);
             if (modalEl && !modalEl.classList.contains('hidden')) {
@@ -15473,11 +15960,14 @@
           }
         }
 
-        // Global M Key -> Permanent Mic Toggle (1st press = Unmute permanently, 2nd press = Mute)
+        // Global M Key -> Smart Hold-to-Talk (exact Spacebar PTT while held) OR Tap Mic Toggle
         if (code === 'KeyM' || e.key?.toLowerCase() === 'm') {
           e.preventDefault();
-          VoiceEngine.unlockAudioPlayback();
-          VoiceEngine.toggleSelfMic();
+          const activeEl = document.activeElement;
+          if (activeEl && ['BUTTON', 'A', 'SUMMARY'].includes(activeEl.tagName) && typeof activeEl.blur === 'function') {
+            activeEl.blur();
+          }
+          VoiceEngine.handleMKeyDown(e);
           return;
         }
 
@@ -15616,13 +16106,13 @@
         }
       });
 
-      // Spacebar Release -> Always prevent focused-button native Space click & Immediately Mute Push-to-Talk
+      // Spacebar & Hold-M Key Release -> Immediately Mute Push-to-Talk / Promote Quick-Tap
       document.addEventListener('keyup', (e) => {
         const code = e.code || '';
+        const targetEl = e.target;
+        const tag = (targetEl?.tagName || '').toLowerCase();
+        const isTypingInput = tag === 'input' || tag === 'textarea' || tag === 'select' || targetEl?.isContentEditable;
         if (code === 'Space' || e.key === ' ') {
-          const targetEl = e.target;
-          const tag = (targetEl?.tagName || '').toLowerCase();
-          const isTypingInput = tag === 'input' || tag === 'textarea' || tag === 'select' || targetEl?.isContentEditable;
           if (!isTypingInput) {
             e.preventDefault();
             const activeEl = document.activeElement;
@@ -15634,6 +16124,11 @@
             e.preventDefault();
             VoiceEngine.stopPushToTalk();
           }
+          return;
+        }
+        if ((code === 'KeyM' || e.key?.toLowerCase() === 'm') && (VoiceEngine.mHoldSession || (!isTypingInput && VoiceEngine.pttHolding))) {
+          e.preventDefault();
+          VoiceEngine.handleMKeyUp();
         }
       });
 
@@ -15644,10 +16139,6 @@
           setTimeout(() => { if (document.activeElement === btn) btn.blur(); }, 0);
         }
       }, true);
-
-      window.addEventListener('blur', () => {
-        if (VoiceEngine.pttHolding) VoiceEngine.stopPushToTalk();
-      });
 
       window.addEventListener('scroll', hideFloatingOmrTooltip, { passive: true });
       const analysisScrollEl = document.getElementById('analysis-modal-scroll');
@@ -16073,6 +16564,17 @@
       document.getElementById('close-live-time-popover')?.addEventListener('click', () => {
         document.getElementById('live-time-popover')?.classList.add('hidden');
       });
+      document.getElementById('close-prev-btn-context-menu')?.addEventListener('click', () => {
+        closePrevBtnContextMenu();
+      });
+      document.getElementById('ctx-reset-current-q-btn')?.addEventListener('click', () => {
+        closePrevBtnContextMenu();
+        resetQuestionForRepractice();
+      });
+      document.getElementById('ctx-jump-first-q-btn')?.addEventListener('click', () => {
+        closePrevBtnContextMenu();
+        goToFirstQuestion();
+      });
       document.getElementById('apply-live-time-settings-btn')?.addEventListener('click', () => {
         const perQ = document.getElementById('live-time-setting-perq')?.value;
         const autoN = document.getElementById('live-time-setting-autonext')?.value;
@@ -16324,32 +16826,54 @@
 
       const toggleAutoNextPause = () => {
         const room = state.roomData;
-        const isAnsweringPhase = room?.phase === 'answering';
+        if (!room || room.status !== 'playing') return;
+        const isAnsweringPhase = room.phase === 'answering';
         if (isAnsweringPhase) {
           if (!canHostFreeNavigate(room)) return;
           state.questionTimerPaused = !state.questionTimerPaused;
+          room.revisitPaused = state.questionTimerPaused;
           const edgePause = document.getElementById('edge-pause-btn');
           if (edgePause) {
             edgePause.innerHTML = state.questionTimerPaused ? uiSvg('play', 'w-4 h-4') : uiSvg('pause', 'w-4 h-4');
           }
+          if (state.questionTimerPaused) {
+            if (state.timerRafId) {
+              cancelAnimationFrame(state.timerRafId);
+              state.timerRafId = null;
+            }
+            clearBotTimeouts();
+            applyQuestionTimerVisualFrame(room, state.questionTimerElapsed, true);
+          } else {
+            launchQuestionTimerRaf();
+            scheduleBotAnswersIfHost(room);
+          }
+          if (!state.isOfflineMode && firebaseReady && currentUser) {
+            updateRoomFields({ revisitPaused: state.questionTimerPaused });
+          }
           SoundFX.click();
           return;
         }
+
+        if (state.gamePrefs.autoNextEnabled === false) {
+          toggleAutoNextGlobalPref();
+          return;
+        }
+
         state.autoNextPaused = !state.autoNextPaused;
-        const btn = document.getElementById('pause-autonext-btn');
-        if (btn) {
-          btn.innerHTML = state.autoNextPaused
-            ? `${uiSvg('play', 'w-3 h-3 shrink-0')}<span>চালু করো</span>`
-            : `${uiSvg('pause', 'w-3 h-3 shrink-0')}<span>থামাও</span>`;
+        room.revisitPaused = state.autoNextPaused;
+        autoNextLastReviewTier = '';
+        if (state.autoNextPaused) {
+          if (state.autoNextRafId) {
+            cancelAnimationFrame(state.autoNextRafId);
+            state.autoNextRafId = null;
+          }
+        } else {
+          launchAutoNextRaf();
         }
-        const edgePause = document.getElementById('edge-pause-btn');
-        if (edgePause) {
-          edgePause.innerHTML = state.autoNextPaused ? uiSvg('play', 'w-4 h-4') : uiSvg('pause', 'w-4 h-4');
-        }
-        const circLabel = document.getElementById('edge-circular-label');
-        if (circLabel && room && room.phase === 'revealed') {
-          const isLastQ = room.currentQuestionIndex >= room.questions.length - 1;
-          circLabel.textContent = state.autoNextPaused ? 'বিরতি' : (isLastQ ? 'রেজাল্ট' : 'পরবর্তী');
+        syncAutoNextGlobalUI();
+        renderAutoNextVisualFrame(room, state.autoNextElapsed);
+        if (canHostFreeNavigate(room) && !state.isOfflineMode && firebaseReady && currentUser) {
+          updateRoomFields({ revisitPaused: state.autoNextPaused });
         }
         SoundFX.click();
       };
@@ -16368,8 +16892,47 @@
       document.getElementById('edge-next-btn').addEventListener('click', triggerSkipAutoNext);
 
       document.querySelectorAll('.prev-question-action-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        let lpTimer = null;
+        let lpStartX = 0;
+        let lpStartY = 0;
+        btn.addEventListener('click', (e) => {
+          if (btn._suppressNextPrevClick) {
+            btn._suppressNextPrevClick = false;
+            e.preventDefault();
+            return;
+          }
           goToPreviousQuestion();
+        });
+        btn.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handlePrevBtnRightClickAction(btn, e.clientX, e.clientY, Boolean(e.shiftKey));
+        });
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse') return;
+          clearTimeout(lpTimer);
+          lpStartX = e.clientX;
+          lpStartY = e.clientY;
+          lpTimer = setTimeout(() => {
+            lpTimer = null;
+            btn._suppressNextPrevClick = true;
+            triggerHaptic('medium');
+            handlePrevBtnRightClickAction(btn, lpStartX, lpStartY, true);
+          }, 460);
+        }, { passive: true });
+        btn.addEventListener('pointermove', (e) => {
+          if (lpTimer && (Math.abs(e.clientX - lpStartX) > 10 || Math.abs(e.clientY - lpStartY) > 10)) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          }
+        }, { passive: true });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach((evt) => {
+          btn.addEventListener(evt, () => {
+            if (lpTimer) {
+              clearTimeout(lpTimer);
+              lpTimer = null;
+            }
+          }, { passive: true });
         });
       });
 
@@ -16702,7 +17265,7 @@
           const val = layoutSegBtn.dataset.layoutVal;
           if (opt && val && opt in state.gamePrefs) {
             state.gamePrefs[opt] = val;
-            if (!['uiNumberStyle', 'optionFontSize', 'optionBoxStyle', 'explanationFontSize', 'spacebarAction', 'prevQuestionAutoTimer', 'timerDialCorner'].includes(opt)) {
+            if (!['uiNumberStyle', 'optionFontSize', 'optionBoxStyle', 'explanationFontSize', 'spacebarAction', 'mKeyAction', 'prevQuestionAutoTimer', 'prevBtnRightClickAction', 'timerDialCorner'].includes(opt)) {
               state.gamePrefs.pcLayoutPreset = 'custom';
             }
             if (opt === 'timerDialCorner' && val !== 'custom') {
@@ -17171,12 +17734,21 @@
           return;
         }
 
+        const prevCtxMenu = document.getElementById('prev-btn-context-menu');
+        if (prevCtxMenu && !prevCtxMenu.classList.contains('hidden') && !e.target.closest('#prev-btn-context-menu')) {
+          prevCtxMenu.classList.add('hidden');
+        }
+
         const gamePrefBtn = e.target.closest('.game-pref-toggle-btn, .portal-vis-chip');
         if (gamePrefBtn) {
           const key = gamePrefBtn.dataset.prefKey;
           if (key === 'muteAllVoices') {
             VoiceEngine.unlockAudioPlayback();
             VoiceEngine.setMuteAllVoices(!state.gamePrefs.muteAllVoices);
+            return;
+          }
+          if (key === 'autoNextEnabled') {
+            toggleAutoNextGlobalPref();
             return;
           }
           if (key && key in state.gamePrefs) {
