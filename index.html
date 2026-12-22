@@ -2035,6 +2035,16 @@
             <span id="sidebar-saved-quizzes-count" class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 text-[11px] font-bold">০</span>
           </button>
 
+          <button data-nav="qbank" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="nav-icon w-7 h-7 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+              </span>
+              <span>প্রশ্ন ব্যাংক (AI)</span>
+            </div>
+            <span id="sidebar-qbank-count" class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[11px] font-bold">০</span>
+          </button>
+
           <button data-nav="profiles" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-3">
               <span class="nav-icon w-7 h-7 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
@@ -2520,6 +2530,35 @@
                 </div>
               </div>
 
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <div class="sm:col-span-8">
+                  <label class="flex items-center gap-1 text-xs font-semibold text-slate-400 mb-1">
+                    <svg class="w-3 h-3 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                    <span>পরীক্ষার রেফারেন্স ও বছর (ঐচ্ছিক)</span>
+                  </label>
+                  <input
+                    id="manual-q-ref"
+                    type="text"
+                    placeholder="যেমন: বুয়েট ২৫-২৬ বা DU 24-25 বা মেডিকেল ২৪-২৫"
+                    class="w-full h-9 px-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-teal-500 outline-none text-white placeholder-slate-500 text-xs"
+                  />
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="flex items-center gap-1 text-xs font-semibold text-slate-400 mb-1">
+                    <svg class="w-3 h-3 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>প্রশ্নের সময় (সেকেন্ড)</span>
+                  </label>
+                  <input
+                    id="manual-q-time"
+                    type="number"
+                    min="5"
+                    max="600"
+                    placeholder="ডিফল্ট (যেমন: 45)"
+                    class="w-full h-9 px-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-amber-500 outline-none text-white placeholder-slate-500 text-xs tabular-nums"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label class="block text-xs font-semibold text-slate-400 mb-1">সামগ্রিক ব্যাখ্যা (ঐচ্ছিক)</label>
                 <input
@@ -2548,7 +2587,7 @@
               <textarea
                 id="bulk-paste-input"
                 rows="10"
-                placeholder="উদাহরণ ফরম্যাট (৪ বা ৫ অপশন ক..ঙ সাপোর্টেড):&#10;১. বেগের সমীকরণ $v = u + at$ হলে $t = 0$ সময়ে বেগ কত?&#10;ক) $u$&#10;- $t=0$ বসালে $v = u + 0 = u$ হয়।&#10;খ) $at$&#10;- এটি কেবল বেগের পরিবর্তন নির্দেশ করে।&#10;গ) $\frac{1}{2}at^2$&#10;- এটি অতিক্রান্ত দূরত্বের অংশ।&#10;ঘ) $0$&#10;- আদিবেগ শূন্য না হলে বেগ শূন্য হয় না।&#10;ঙ) উপরের কোনোটিই নয় (ঐচ্ছিক ৫ম অপশন)&#10;উত্তর: ক&#10;ব্যাখ্যা: গতির প্রথম সমীকরণ $v = u + at$ অনুযায়ী $t=0$ সময়ে বেগ আদিবেগ $u$-এর সমান।&#10;&#10;(ছবি যোগ করতে চাইলে লাইনের শেষে [img:URL] লিখতে পারো)"
+                placeholder="উদাহরণ ফরম্যাট (রেফারেন্স ও সময়সহ — ৪ বা ৫ অপশন সাপোর্টেড):&#10;১. [বুয়েট ২৫-২৬] [60s] বেগের সমীকরণ $v = u + at$ হলে $t = 0$ সময়ে বেগ কত?&#10;ক) $u$&#10;- $t=0$ বসালে $v = u$ হয়।&#10;খ) $at$&#10;গ) $\frac{1}{2}at^2$&#10;ঘ) $0$&#10;উত্তর: ক&#10;রেফারেন্স: বুয়েট ২৫-২৬&#10;সময়: 60s&#10;ব্যাখ্যা: $t=0$ সময়ে বেগ আদিবেগ $u$-এর সমান।&#10;&#10;(ছবি যোগ করতে [img:URL] লিখতে পারো • রেফ: বা সূত্র: বা [DU 24-25] ও চলে)"
                 class="w-full px-3.5 py-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs sm:text-sm font-mono leading-relaxed resize-y"
               ></textarea>
               <div class="flex flex-wrap gap-2">
@@ -2567,6 +2606,10 @@
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="text-xs font-bold text-slate-300">যুক্ত করা প্রশ্নগুলোর প্রিভিউ (ঠিক এইভাবেই শো করবে)</span>
                 <div class="flex items-center gap-2.5">
+                  <button id="save-drafts-to-qbank-btn" type="button" class="hidden text-[11px] font-semibold text-teal-400 hover:text-teal-300 inline-flex items-center gap-1" title="এই প্রশ্নগুলো প্রশ্ন ব্যাংকে স্থায়ীভাবে সংরক্ষণ করো">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                    <span>ব্যাংকে সেভ</span>
+                  </button>
                   <button id="export-drafts-btn" type="button" class="hidden text-[11px] font-semibold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1">
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                     <span>প্রশ্ন কপি</span>
@@ -2745,6 +2788,251 @@
           </div>
         </div>
         <div id="saved-quizzes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3B: ADMISSION & PAST-YEAR QUESTION BANK (AI + EXAM)  -->
+      <!-- ========================================================= -->
+      <section id="view-qbank" class="view-section hidden flex-1 px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 max-w-6xl mx-auto w-full space-y-5">
+        <!-- Header -->
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-teal-600/25">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+            </span>
+            <div class="min-w-0">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-tight flex items-center gap-2 flex-wrap">
+                <span>প্রশ্ন ব্যাংক (বিগত বছর ও AI)</span>
+                <span id="qbank-total-badge" class="px-2.5 py-0.5 rounded-full bg-teal-500/15 border border-teal-400/35 text-teal-300 text-xs font-bold tabular-nums">০টি</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">রেফারেন্স অ্যাক্রোনিম (যেমন BUET ২৫-২৬) সহ সংরক্ষণ, AI দিয়ে তৈরি/ক্লিন এবং মোট টাইমে কাস্টম পরীক্ষা।</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+            <button id="qbank-export-json-btn" type="button" class="dash-btn-lift h-9 px-3 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-sky-300 text-xs font-bold inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>এক্সপোর্ট</span>
+            </button>
+            <label for="qbank-import-json-input" class="dash-btn-lift cursor-pointer h-9 px-3 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>ইমপোর্ট</span>
+            </label>
+            <input id="qbank-import-json-input" type="file" accept=".json,application/json" class="hidden" />
+            <button id="qbank-clear-all-btn" type="button" class="dash-btn-lift h-9 px-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/22 border border-rose-500/35 text-rose-300 text-xs font-bold inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <span>সব মুছো</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Top 2-Column Studio: AI Collector (7 cols) + Custom Total-Time Exam Launcher (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- AI Past-Year Question Generator & Smart Importer -->
+          <div class="lg:col-span-7 dash-card-polish rounded-2xl glass-card border border-[#252A3B] p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-violet-500/20 border border-violet-400/35 text-violet-300 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                </span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white">AI দিয়ে প্রশ্ন ব্যাংকে সেভ করো</h3>
+                  <p class="text-[11px] text-slate-400">বিগত বছরের কাঁচা প্রশ্ন ক্লিন করো অথবা টপিক অনুযায়ী অনুশীলন প্রশ্ন তৈরি করো</p>
+                </div>
+              </div>
+              <span id="qbank-ai-key-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 border border-amber-500/35 text-amber-300">Gemini Key নেই</span>
+            </div>
+
+            <!-- Inline Quick Gemini API Key Bar (Collapsible/always tidy when missing) -->
+            <div id="qbank-ai-key-row" class="flex items-center gap-1.5 p-2 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+              <input id="qbank-gemini-key-input" type="password" placeholder="Gemini API Key (AIza...) — AI তৈরি/ক্লিন করতে লাগবে" class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[#151823] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white placeholder-slate-500" />
+              <button id="qbank-save-gemini-key-btn" type="button" class="dash-btn-lift h-8 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold shrink-0">কী সেভ</button>
+            </div>
+
+            <!-- Mode Tabs -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+              <button type="button" data-qbank-tab="generate" class="qbank-tab-btn btn-fx h-9 px-3 rounded-lg text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow inline-flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span>AI প্রশ্ন তৈরি</span>
+              </button>
+              <button type="button" data-qbank-tab="paste" class="qbank-tab-btn btn-fx h-9 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white hover:bg-[#1C2030] inline-flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                <span>পেস্ট করে সেভ</span>
+              </button>
+            </div>
+
+            <!-- Tab A: AI Generate -->
+            <div id="qbank-panel-generate" class="space-y-2.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                  <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">পরীক্ষা / প্রতিষ্ঠান</label>
+                  <select id="qbank-ai-exam" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                    <option value="BUET">BUET (বুয়েট)</option>
+                    <option value="DU">DU (ঢাবি)</option>
+                    <option value="MAT">MAT (মেডিকেল)</option>
+                    <option value="CKRUET">CKRUET (ইঞ্জি. গুচ্ছ)</option>
+                    <option value="DAT">DAT (ডেন্টাল)</option>
+                    <option value="JU">JU (জাবি)</option>
+                    <option value="RU">RU (রাবি)</option>
+                    <option value="GST">GST (গুচ্ছ)</option>
+                    <option value="SUST">SUST (সাস্ট)</option>
+                    <option value="HSC">HSC / বোর্ড</option>
+                    <option value="BCS">BCS / চাকরি</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">সাল / সেশন</label>
+                  <input id="qbank-ai-year" type="text" value="২৫-২৬" placeholder="যেমন: ২৫-২৬" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">সংখ্যা</label>
+                  <select id="qbank-ai-count" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                    <option value="5" selected>৫টি প্রশ্ন</option>
+                    <option value="10">১০টি প্রশ্ন</option>
+                    <option value="15">১৫টি প্রশ্ন</option>
+                    <option value="20">২০টি প্রশ্ন</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">ধরন</label>
+                  <select id="qbank-ai-type" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                    <option value="mcq" selected>MCQ (৪ অপশন)</option>
+                    <option value="written">রিটেন (লিখিত)</option>
+                    <option value="mixed">মিশ্র</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="qbank-ai-topic" type="text" placeholder="বিষয় ও অধ্যায় লেখো (যেমন: পদার্থবিজ্ঞান — ভেক্টর ও গতিবিদ্যা, জৈব রসায়ন)" class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-violet-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500" />
+                <button id="qbank-ai-gen-btn" type="button" class="dash-btn-lift btn-sheen h-10 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-bold shrink-0 inline-flex items-center justify-center gap-1.5 shadow-md shadow-violet-600/25">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                  <span>তৈরি ও সেভ করো</span>
+                </button>
+              </div>
+              <div class="text-[10.5px] text-slate-400">টিপস: AI দিয়ে তৈরি প্রশ্নগুলোকে ‘স্টাইল/অনুশীলন’ রেফারেন্সসহ সংরক্ষণ করা হয়; আসল বিগত প্রশ্ন যাচাইয়ের জন্য ‘পেস্ট করে সেভ’ ট্যাব ব্যবহার করো।</div>
+            </div>
+
+            <!-- Tab B: Paste Raw Past-Year Questions (AI Clean OR Instant Offline Parse) -->
+            <div id="qbank-panel-paste" class="hidden space-y-2.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <input id="qbank-paste-default-ref" type="text" placeholder="ডিফল্ট রেফারেন্স (যেমন: বুয়েট ২৫-২৬)" class="flex-1 min-w-[160px] h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-teal-500 outline-none text-xs text-white placeholder-slate-500" />
+                <input id="qbank-paste-default-time" type="number" min="5" max="600" placeholder="ডিফল্ট সময় (সে.)" class="w-32 h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-amber-500 outline-none text-xs text-white placeholder-slate-500 tabular-nums" />
+                <button id="qbank-fill-sample-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#1C2030] hover:bg-violet-500/25 border border-[#252A3B] text-[11px] font-bold text-violet-300">নমুনা বসাও</button>
+              </div>
+              <textarea id="qbank-paste-textarea" rows="5" placeholder="বিগত বছরের প্রশ্ন এখানে পেস্ট করো...&#10;১. [বুয়েট ২৫-২৬] [60s] প্রশ্ন লিখো...&#10;ক) ... খ) ... গ) ... ঘ) ...&#10;উত্তর: ক&#10;রেফারেন্স: বুয়েট ২৫-২৬&#10;ব্যাখ্যা: ..." class="w-full p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-teal-500 outline-none text-xs text-white placeholder-slate-500 font-mono leading-relaxed resize-y"></textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button id="qbank-parse-offline-btn" type="button" class="dash-btn-lift h-10 px-3 rounded-xl bg-teal-600/20 hover:bg-teal-600/35 border border-teal-400/45 text-teal-200 text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>অফলাইন পার্স ও সেভ</span>
+                </button>
+                <button id="qbank-ai-clean-paste-btn" type="button" class="dash-btn-lift btn-sheen h-10 px-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-md shadow-violet-600/25">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                  <span>AI ক্লিন, ব্যাখ্যা ও সেভ</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Total-Time / Per-Question Exam Builder -->
+          <div class="lg:col-span-5 dash-card-polish rounded-2xl glass-card border border-emerald-500/35 p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+            <div class="space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-600/25">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white">নিজের মতো করে এক্সাম দাও</h3>
+                  <p class="text-[11px] text-slate-400">মোট টাইম বা প্রতি প্রশ্নে টাইম + নেগেটিভ মার্ক কাস্টমাইজ</p>
+                </div>
+              </div>
+
+              <div>
+                <input id="qbank-exam-title" type="text" placeholder="পরীক্ষার নাম (যেমন: BUET মডেল টেস্ট ১)" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs text-white placeholder-slate-500" />
+              </div>
+
+              <!-- Time Mode Switch: Total Time vs Per-Question -->
+              <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+                <button type="button" data-qbank-tmode="total" class="qbank-tmode-btn btn-fx h-8 px-2 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow">মোট সময় (Total)</button>
+                <button type="button" data-qbank-tmode="perq" class="qbank-tmode-btn btn-fx h-8 px-2 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">প্রতি প্রশ্নে সময়</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div id="qbank-total-time-wrap">
+                  <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">মোট পরীক্ষার সময় (মিনিট)</label>
+                  <input id="qbank-total-minutes" type="number" min="1" max="300" value="15" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs font-bold text-emerald-300 tabular-nums" />
+                </div>
+                <div id="qbank-perq-time-wrap" class="hidden">
+                  <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">প্রতি প্রশ্নে (সেকেন্ড)</label>
+                  <input id="qbank-perq-seconds" type="number" min="5" max="600" value="45" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs font-bold text-emerald-300 tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">নেগেটিভ মার্ক (ভুল)</label>
+                  <select id="qbank-neg-mark" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                    <option value="-0.25" selected>-০.২৫ (ডিফল্ট)</option>
+                    <option value="0">০ (নেগেটিভ নেই)</option>
+                    <option value="-0.5">-০.৫০ (কঠোর)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Quick Question Selection & Shuffle -->
+              <div class="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                <span class="font-bold text-teal-300 tabular-nums">নির্বাচিত: <span id="qbank-selected-count">০</span>টি</span>
+                <div class="flex items-center gap-1 flex-wrap">
+                  <button type="button" data-qbank-rand="5" class="qbank-rand-btn btn-fx px-2 py-0.5 rounded-md bg-[#1C2030] hover:bg-violet-600/30 border border-[#252A3B] text-slate-300 font-bold">৫</button>
+                  <button type="button" data-qbank-rand="10" class="qbank-rand-btn btn-fx px-2 py-0.5 rounded-md bg-[#1C2030] hover:bg-violet-600/30 border border-[#252A3B] text-slate-300 font-bold">১০</button>
+                  <button type="button" data-qbank-rand="20" class="qbank-rand-btn btn-fx px-2 py-0.5 rounded-md bg-[#1C2030] hover:bg-violet-600/30 border border-[#252A3B] text-slate-300 font-bold">২০</button>
+                  <button type="button" data-qbank-rand="all" class="qbank-rand-btn btn-fx px-2 py-0.5 rounded-md bg-[#1C2030] hover:bg-emerald-600/30 border border-[#252A3B] text-emerald-300 font-bold">সব</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-4 text-[11px] text-slate-300">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="qbank-shuffle-q" type="checkbox" checked class="accent-emerald-500 rounded" />
+                  <span>প্রশ্ন এলোমেলো</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="qbank-shuffle-opt" type="checkbox" class="accent-emerald-500 rounded" />
+                  <span>অপশন এলোমেলো</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#252A3B]">
+              <button id="qbank-start-offline-btn" type="button" class="dash-btn-lift btn-sheen h-10 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/25">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span>এক্সাম শুরু</span>
+              </button>
+              <button id="qbank-create-room-btn" type="button" class="dash-btn-lift h-10 px-3 rounded-xl bg-violet-600/20 hover:bg-violet-600/35 border border-violet-400/45 text-violet-200 text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+                <span>লাইভ রুম</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="qbank-search-input" type="text" placeholder="প্রশ্ন, ব্যাখ্যা বা রেফারেন্স খুঁজো (যেমন: ভেক্টর, BUET ২৫-২৬)..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-teal-500 outline-none text-xs text-white placeholder-slate-500" />
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <select id="qbank-year-filter" class="h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="all">সব সাল</option>
+              </select>
+              <select id="qbank-type-filter" class="h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="all">সব ধরন</option>
+                <option value="mcq">MCQ</option>
+                <option value="written">রিটেন</option>
+              </select>
+              <button id="qbank-clear-sel-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-300 text-[11px] font-bold">বাছাই খালি</button>
+            </div>
+          </div>
+          <div id="qbank-inst-chips" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+
+        <!-- Stored Questions List -->
+        <div id="qbank-questions-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
 
       <!-- ========================================================= -->
@@ -3147,6 +3435,7 @@
               </div>
 
               <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <div id="battle-total-timer-pill" class="hidden px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-[10px] sm:text-xs font-extrabold text-amber-300 shrink-0 tabular-nums whitespace-nowrap" title="মোট পরীক্ষার বাকি সময়">মোট ১৫:০০</div>
                 <div id="battle-timer-num" class="text-[11px] sm:text-sm font-extrabold text-emerald-400 min-w-[26px] sm:w-10 text-center tabular-nums">৪৫s</div>
                 <div id="battle-timer-spacer" class="hidden lg:block lg:flex-1"></div>
                 <div id="battle-q-counter" class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-[#151823] border border-[#252A3B] text-[10.5px] sm:text-xs font-bold text-slate-200 shrink-0 tabular-nums">১/৫</div>
@@ -3272,10 +3561,15 @@
             <button type="button" data-resize-target="question" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে প্রশ্ন কার্ডের উচ্চতা ছোট-বড় করো" aria-label="প্রশ্ন কার্ড রিসাইজ">
               <svg class="w-3 h-2" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
             </button>
+            <span id="battle-q-ref-corner" class="hidden absolute top-2 right-2.5 px-2 py-0.5 rounded-md bg-teal-500/15 border border-teal-400/35 text-[9.5px] sm:text-[10px] font-extrabold text-teal-300 tracking-wide whitespace-nowrap max-w-[140px] truncate" title=""></span>
             <h2 id="battle-question-text" class="math-render text-[15.5px] sm:text-lg lg:text-[20px] font-bold text-white leading-snug sm:leading-relaxed whitespace-pre-wrap">
               প্রশ্ন লোড হচ্ছে...
             </h2>
             <div id="battle-question-image-wrap" class="hidden mt-2.5"></div>
+            <div id="battle-q-meta-footer" class="mt-2 pt-1.5 border-t border-white/5 flex items-center justify-between gap-2 text-[10px] sm:text-[10.5px] text-slate-400 flex-wrap">
+              <span id="battle-q-ref-note" class="hidden inline-flex items-center gap-1 text-teal-300/90 font-semibold min-w-0 truncate"></span>
+              <span id="battle-q-time-note" class="inline-flex items-center gap-1.5 ml-auto tabular-nums whitespace-nowrap text-slate-400"></span>
+            </div>
           </div>
 
           <!-- Exact Fixed-Geometry Options Shell (Optimum Balanced Spacing) -->
@@ -8707,6 +9001,13 @@
       customCommentary: loadSavedCustomCommentary(),
       activeCommentaryCategory: 'cheerStreak',
       gamePrefs: loadGamePrefs(),
+      questionBank: [],
+      qbankFilterInst: 'all',
+      qbankFilterYear: 'all',
+      qbankFilterType: 'all',
+      qbankSearch: '',
+      qbankSelectedIds: new Set(),
+      qbankTimeMode: 'total',
 
       builderTab: 'manual',
       manualQuestionType: 'mcq',
@@ -10957,7 +11258,9 @@
         play: '<polygon points="6 3 20 12 6 21 6 3"/>',
         user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
         lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
-        check: '<polyline points="20 6 9 17 4 12"/>'
+        check: '<polyline points="20 6 9 17 4 12"/>',
+        database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+        bookmark: '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'
       };
       return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${icons[name] || ''}</svg>`;
     }
@@ -12933,6 +13236,10 @@
         if (iEl) iEl.value = '';
       }
       document.getElementById('manual-q-exp').value = '';
+      const refEl = document.getElementById('manual-q-ref');
+      const timeEl = document.getElementById('manual-q-time');
+      if (refEl) refEl.value = '';
+      if (timeEl) timeEl.value = '';
       setManualCorrectIdx(0);
       setManualOptionCount(4);
       setManualQuestionType('mcq');
@@ -12941,6 +13248,77 @@
       const addManualLbl = document.getElementById('add-manual-q-label');
       if (addManualLbl) addManualLbl.textContent = 'প্রশ্নটি তালিকায় যোগ করো';
       document.getElementById('cancel-edit-q-btn').classList.add('hidden');
+    }
+
+    const EXAM_ACRONYM_RULES = [
+      { re: /ckruet|সিকেআরইউইটি|ইঞ্জিনিয়ারিং\s*গুচ্ছ|কুয়েট.*রুয়েট.*চুয়েট/i, code: 'CKRUET' },
+      { re: /buet|বুয়েট|বাংলাদেশ\s*প্রকৌশল/i, code: 'BUET' },
+      { re: /butex|বুটেক্স/i, code: 'BUTEX' },
+      { re: /kuet|কুয়েট|খুলনা\s*প্রকৌশল/i, code: 'KUET' },
+      { re: /ruet|রুয়েট|রাজশাহী\s*প্রকৌশল/i, code: 'RUET' },
+      { re: /cuet|চুয়েট|চট্টগ্রাম\s*প্রকৌশল/i, code: 'CUET' },
+      { re: /sust|সাস্ট|শাহজালাল/i, code: 'SUST' },
+      { re: /mist|এমআইএসটি/i, code: 'MIST' },
+      { re: /iut|আইইউটি/i, code: 'IUT' },
+      { re: /bup|বিইউপি/i, code: 'BUP' },
+      { re: /medical|মেডিকেল|এমবিবিএস|mbbs|\bmat\b/i, code: 'MAT' },
+      { re: /dental|ডেন্টাল|\bdat\b/i, code: 'DAT' },
+      { re: /agri|কৃষি\s*গুচ্ছ|বাকৃবি|bau/i, code: 'AGRI' },
+      { re: /\bgst\b|গুচ্ছ/i, code: 'GST' },
+      { re: /\bdu\b|ঢাবি|ঢাকা\s*বিশ্ববিদ্যালয়/i, code: 'DU' },
+      { re: /\bju\b|জাবি|জাহাঙ্গীরনগর/i, code: 'JU' },
+      { re: /\bru\b|রাবি|রাজশাহী\s*বিশ্ববিদ্যালয়/i, code: 'RU' },
+      { re: /\bcu\b|চবি|চট্টগ্রাম\s*বিশ্ববিদ্যালয়/i, code: 'CU' },
+      { re: /\bbcs\b|বিসিএস/i, code: 'BCS' },
+      { re: /\bhsc\b|এইচএসসি/i, code: 'HSC' },
+      { re: /\bssc\b|এসএসসি/i, code: 'SSC' }
+    ];
+
+    function extractExamInst(rawRef) {
+      const s = String(rawRef || '').trim();
+      if (!s) return '';
+      for (const r of EXAM_ACRONYM_RULES) {
+        if (r.re.test(s)) return r.code;
+      }
+      return s.replace(/[\d০-৯\-\/'’•()]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 10) || 'অন্যান্য';
+    }
+
+    function extractExamYear(rawRef) {
+      const s = toEnDigits(String(rawRef || ''));
+      const mRange = s.match(/(?:20)?(\d{2})\s*[-–\/]\s*(?:20)?(\d{2})/);
+      if (mRange) return toBnNum(`${mRange[1]}-${mRange[2]}`);
+      const mFull = s.match(/\b(19|20)(\d{2})\b/);
+      if (mFull) return toBnNum(mFull[1] + mFull[2]);
+      const mShort = s.match(/['’](\d{2})\b/);
+      if (mShort) return toBnNum(mShort[1]);
+      return '';
+    }
+
+    function formatExamRefAcronym(rawRef) {
+      const s = String(rawRef || '').trim();
+      if (!s) return '';
+      const inst = extractExamInst(s);
+      const yr = extractExamYear(s);
+      if (inst && yr) {
+        const isStyle = /স্টাইল|নমুনা|style|sample/i.test(s);
+        return `${inst} ${yr}${isStyle ? '*' : ''}`.trim();
+      }
+      if (s.length <= 18) return s;
+      return `${inst || s.slice(0, 14)}${yr ? ' ' + yr : ''}`.trim();
+    }
+
+    function formatMmSsBn(sec) {
+      const s = Math.max(0, Math.ceil(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${toBnNum(String(m).padStart(2, '0'))}:${toBnNum(String(r).padStart(2, '0'))}`;
+    }
+
+    function getEffectiveQuestionTimeSec(room, qIdx = null) {
+      const idx = qIdx === null ? (room?.currentQuestionIndex || 0) : qIdx;
+      const qTime = Number(room?.questions?.[idx]?.timeSec) || 0;
+      if (qTime >= 5) return Math.min(600, Math.round(qTime));
+      return Number(room?.settings?.timePerQuestion) || DEFAULT_QUESTION_TIME;
     }
 
     function normalizeQuestionObj(raw) {
@@ -12956,9 +13334,13 @@
         : (Array.isArray(raw?.optionImages)
             ? opts.map((_, i) => sanitizeImageSrc(raw.optionImages[i] || ''))
             : opts.map(() => ''));
+      const rawTime = Number(raw?.timeSec || raw?.suggestedSec || 0);
+      const cleanTime = Number.isFinite(rawTime) && rawTime >= 5 ? Math.min(600, Math.round(rawTime)) : 0;
       return {
         type: isWritten ? 'written' : 'mcq',
         standard: raw?.standard ? String(raw.standard).trim() : '',
+        reference: String(raw?.reference || raw?.examRef || raw?.source || '').trim(),
+        timeSec: cleanTime,
         question: String(raw?.question || '').trim(),
         image: sanitizeImageSrc(raw?.image || ''),
         writtenAnswer: String(raw?.writtenAnswer || '').trim(),
@@ -12976,6 +13358,9 @@
       const qImg = sanitizeImageSrc(document.getElementById('manual-q-img').value);
       const expText = document.getElementById('manual-q-exp').value.trim();
       const qStd = (document.getElementById('manual-q-standard')?.value || '').trim();
+      const qRef = (document.getElementById('manual-q-ref')?.value || '').trim();
+      const qTimeRaw = Number(document.getElementById('manual-q-time')?.value || 0);
+      const qTimeSec = Number.isFinite(qTimeRaw) && qTimeRaw >= 5 ? Math.min(600, Math.round(qTimeRaw)) : 0;
 
       if (!qText && !qImg) {
         showToast('দয়া করে প্রশ্নটি লিখুন (অথবা প্রশ্নের ছবি দিন)!', 'error');
@@ -12993,6 +13378,8 @@
         questionObj = normalizeQuestionObj({
           type: 'written',
           standard: qStd,
+          reference: qRef,
+          timeSec: qTimeSec,
           question: qText,
           image: qImg,
           writtenAnswer: wAns,
@@ -13032,6 +13419,8 @@
         questionObj = normalizeQuestionObj({
           type: 'mcq',
           standard: qStd,
+          reference: qRef,
+          timeSec: qTimeSec,
           question: qText,
           image: qImg,
           options: finalOptions,
@@ -13090,6 +13479,8 @@
       const hintSkipRegex = /^\s*(?:হিন্ট|ক্লু|Hint|Clue)\s*[:\-–—]\s*(.+)$/i;
       const writtenTypeRegex = /^\s*(?:ধরন|Type|ফরম্যাট)\s*[:\-–—]\s*(?:রিটেন|লিখিত|written|short)/i;
       const standardRegex = /^\s*(?:স্ট্যান্ডার্ড|Standard)\s*[:\-–—]\s*(.+)$/i;
+      const refRegex = /^\s*(?:রেফারেন্স|রেফ|সূত্র|পরীক্ষা|Ref|Reference|Source|Exam)\s*[:\-–—]\s*(.+)$/i;
+      const timeRegex = /^\s*(?:সময়|সময়|বরাদ্দ\s*(?:সময়|সময়)|Time|Sec|Seconds)\s*[:\-–—]\s*([\d০-৯]+)\s*(?:s|sec|সেকেন্ড|সে\.?)?\s*$/i;
       const writtenStepsRegex = /^\s*(?:ধাপ|সমাধান|মূল্যায়ন|Steps?|Rubric)\s*[:\-–—]\s*(.+)$/i;
       const expRegex = /^\s*(?:ব্যাখ্যা|Explanation|Exp)\s*[:\-–—]\s*(.+)$/i;
       const qNumberedRegex = /^\s*(?:প্রশ্ন\s*[\d০-৯]+\s*[:\.\-]|Q\s*\d+[\.\:\-]|[\d০-৯]+[\.\)])\s+/i;
@@ -13116,6 +13507,8 @@
           questions.push(normalizeQuestionObj({
             type: 'written',
             standard: current.standard || '',
+            reference: current.reference || '',
+            timeSec: current.timeSec || 0,
             question: current.question.trim(),
             image: current.image || '',
             writtenAnswer: (current.writtenAnswer || '').trim(),
@@ -13126,6 +13519,8 @@
           questions.push(normalizeQuestionObj({
             type: 'mcq',
             standard: current.standard || '',
+            reference: current.reference || '',
+            timeSec: current.timeSec || 0,
             question: current.question.trim(),
             image: current.image || '',
             options: current.options.slice(0, 5),
@@ -13153,6 +13548,8 @@
             const continuesSameQ = nextNonEmpty && (
               ansRegex.test(nextNonEmpty) ||
               expRegex.test(nextNonEmpty) ||
+              refRegex.test(nextNonEmpty) ||
+              timeRegex.test(nextNonEmpty) ||
               writtenStepsRegex.test(nextNonEmpty) ||
               writtenTypeRegex.test(nextNonEmpty) ||
               hintSkipRegex.test(nextNonEmpty) ||
@@ -13173,6 +13570,19 @@
         const stdMatch = line.match(standardRegex);
         if (stdMatch && current) {
           current.standard = stdMatch[1].trim();
+          continue;
+        }
+
+        const refMatch = line.match(refRegex);
+        if (refMatch && current) {
+          current.reference = refMatch[1].trim();
+          continue;
+        }
+
+        const timeMatch = line.match(timeRegex);
+        if (timeMatch && current) {
+          const tVal = Number(toEnDigits(timeMatch[1]));
+          if (Number.isFinite(tVal) && tVal >= 5) current.timeSec = Math.min(600, Math.round(tVal));
           continue;
         }
 
@@ -13269,10 +13679,31 @@
             taggedStd = stdTagM[1].trim();
             rawQ = rawQ.replace(stdTagM[0], '').trim();
           }
+          let taggedTimeSec = 0;
+          const timeTagM = rawQ.match(/\[\s*(?:(?:সময়|সময়)\s*[:\-]\s*|Time\s*[:\-]\s*)?([\d০-৯]+)\s*(?:s|sec|সেকেন্ড|সে\.?)\s*\]/i);
+          if (timeTagM) {
+            const tv = Number(toEnDigits(timeTagM[1]));
+            if (Number.isFinite(tv) && tv >= 5) taggedTimeSec = Math.min(600, Math.round(tv));
+            rawQ = rawQ.replace(timeTagM[0], '').trim();
+          }
+          let taggedRef = '';
+          const refTagExplicit = rawQ.match(/\[\s*(?:রেফ(?:ারেন্স)?|সূত্র|Ref|Source|Exam)\s*[:\-]\s*([^\]]+)\]/i);
+          if (refTagExplicit) {
+            taggedRef = refTagExplicit[1].trim();
+            rawQ = rawQ.replace(refTagExplicit[0], '').trim();
+          } else {
+            const refTagAuto = rawQ.match(/\[([^\]]*(?:বুয়েট|BUET|ঢাবি|\bDU\b|জাবি|\bJU\b|রাবি|\bRU\b|চবি|\bCU\b|কুয়েট|KUET|রুয়েট|RUET|চুয়েট|CUET|CKRUET|সাস্ট|SUST|গুচ্ছ|GST|মেডিকেল|MAT|ডেন্টাল|DAT|বিসিএস|BCS|এইচএসসি|HSC|এসএসসি|SSC|বুটেক্স|BUTEX|আইইউটি|IUT|এমআইএসটি|MIST)[^\]]*)\]/i);
+            if (refTagAuto) {
+              taggedRef = refTagAuto[1].trim();
+              rawQ = rawQ.replace(refTagAuto[0], '').trim();
+            }
+          }
           const { text: cleanQ, img: qImg } = extractInlineImgTag(rawQ);
           current = {
             type: isTaggedWritten ? 'written' : 'mcq',
             standard: taggedStd,
+            reference: taggedRef,
+            timeSec: taggedTimeSec,
             question: cleanQ,
             image: qImg,
             writtenAnswer: '',
@@ -13303,6 +13734,8 @@
       countEl.textContent = toBnNum(state.draftQuestions.length);
       clearAllBtn.classList.toggle('hidden', state.draftQuestions.length === 0);
       if (exportDraftsBtn) exportDraftsBtn.classList.toggle('hidden', state.draftQuestions.length === 0);
+      const saveDraftsQbankBtn = document.getElementById('save-drafts-to-qbank-btn');
+      if (saveDraftsQbankBtn) saveDraftsQbankBtn.classList.toggle('hidden', state.draftQuestions.length === 0);
 
       if (!state.draftQuestions.length) {
         listEl.innerHTML = `
@@ -13315,11 +13748,12 @@
       listEl.innerHTML = state.draftQuestions.map((q, idx) => {
         const qImg = sanitizeImageSrc(q.image);
         const isW = q.type === 'written';
+        const refShort = q.reference ? formatExamRefAcronym(q.reference) : '';
         return `
         <div class="rounded-xl bg-[#0D0F17] border ${isW ? 'border-emerald-500/35' : 'border-[#252A3B]'} p-3.5">
           <div class="flex items-start justify-between gap-2 mb-2">
             <div class="text-xs sm:text-sm font-bold text-white whitespace-pre-wrap math-render">
-              <span class="text-violet-400 mr-1">${toBnNum(idx + 1)}.</span>${isW ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300">✍️ রিটেন</span>' : ''}${q.standard ? `<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-bold text-amber-300">${escapeHtml(q.standard)}</span>` : ''}${escapeHtml(q.question)}
+              <span class="text-violet-400 mr-1">${toBnNum(idx + 1)}.</span>${isW ? '<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300">রিটেন</span>' : ''}${q.standard ? `<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-[10px] font-bold text-amber-300">${escapeHtml(q.standard)}</span>` : ''}${refShort ? `<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-teal-500/15 border border-teal-400/35 text-[10px] font-extrabold text-teal-300" title="${escapeHtml(q.reference)}">${escapeHtml(refShort)}</span>` : ''}${q.timeSec ? `<span class="inline-block mr-1.5 px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-[10px] font-bold text-sky-300 tabular-nums">${toBnNum(q.timeSec)}s</span>` : ''}${escapeHtml(q.question)}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-move-q="${idx}" data-dir="-1" class="move-q-btn btn-fx p-1 rounded-md bg-[#151823] hover:bg-[#1C2030] text-slate-400 hover:text-white text-xs" title="উপরে নাও">↑</button>
@@ -13492,15 +13926,18 @@
               <span>${toBnNum(qz.timePerQuestion || DEFAULT_QUESTION_TIME)} সেকেন্ড</span>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button data-offline-play-quiz="${escapeHtml(qz.id)}" class="offline-play-saved-quiz-btn btn-fx py-2.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/45 text-sky-200 text-xs font-bold inline-flex items-center justify-center gap-1" title="ইন্টারনেট ছাড়াই খেলো">
-              <span>অফলাইন খেলো</span>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button data-offline-play-quiz="${escapeHtml(qz.id)}" class="offline-play-saved-quiz-btn btn-fx py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/45 text-sky-200 text-[11px] font-bold inline-flex items-center justify-center gap-1" title="ইন্টারনেট ছাড়াই খেলো">
+              <span>খেলো</span>
             </button>
-            <button data-load-quiz="${escapeHtml(qz.id)}" class="load-saved-quiz-btn btn-fx py-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-xs font-bold inline-flex items-center justify-center gap-1">
-              ${uiSvg('pencil', 'w-3.5 h-3.5')} <span>এডিট</span>
+            <button data-qbank-quiz="${escapeHtml(qz.id)}" class="save-quiz-to-qbank-btn btn-fx py-2 rounded-xl bg-teal-600/18 hover:bg-teal-600/30 border border-teal-400/40 text-teal-300 text-[11px] font-bold inline-flex items-center justify-center gap-1" title="এই কুইজের সব প্রশ্ন প্রশ্ন ব্যাংকে সংরক্ষণ করো">
+              ${uiSvg('database', 'w-3 h-3')} <span>ব্যাংকে</span>
             </button>
-            <button data-launch-quiz="${escapeHtml(qz.id)}" class="launch-saved-quiz-btn btn-fx btn-sheen py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1">
-              ${uiSvg('rocket', 'w-3.5 h-3.5')} <span>রুম খোলো</span>
+            <button data-load-quiz="${escapeHtml(qz.id)}" class="load-saved-quiz-btn btn-fx py-2 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-[11px] font-bold inline-flex items-center justify-center gap-1">
+              ${uiSvg('pencil', 'w-3 h-3')} <span>এডিট</span>
+            </button>
+            <button data-launch-quiz="${escapeHtml(qz.id)}" class="launch-saved-quiz-btn btn-fx btn-sheen py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1">
+              ${uiSvg('rocket', 'w-3 h-3')} <span>রুম</span>
             </button>
           </div>
         </div>`).join('');
@@ -13515,7 +13952,7 @@
       return Object.values(map).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
     }
 
-    function getAnswerPoints(ans, question = null) {
+    function getAnswerPoints(ans, question = null, room = null) {
       if (!ans) return SCORE_UNANSWERED;
       if (question?.type === 'written' || ans.isWritten) {
         if (typeof ans.pointsEarned === 'number' && Number.isFinite(ans.pointsEarned)) {
@@ -13526,8 +13963,9 @@
       const isRight = question && typeof ans.optionIndex === 'number'
         ? ans.optionIndex === question.correctIndex
         : Boolean(ans.isCorrect);
-      // Strictly enforce +1 for correct and -0.25 for wrong on MCQ
-      return isRight ? SCORE_CORRECT : SCORE_WRONG;
+      const negSetting = room?.settings?.negativeMark;
+      const wrongPts = (typeof negSetting === 'number' && Number.isFinite(negSetting)) ? negSetting : ((typeof ans.pointsEarned === 'number' && ans.pointsEarned <= 0) ? ans.pointsEarned : SCORE_WRONG);
+      return isRight ? SCORE_CORRECT : wrongPts;
     }
 
     function normalizeWrittenMathText(str) {
@@ -14015,8 +14453,11 @@
         title: title.trim() || 'কাস্টম ৩-জন কুইজ ব্যাটেল',
         settings: {
           timePerQuestion: settings?.timePerQuestion || DEFAULT_QUESTION_TIME,
-          autoNextSec: settings?.autoNextSec || DEFAULT_AUTONEXT_TIME
+          autoNextSec: settings?.autoNextSec || DEFAULT_AUTONEXT_TIME,
+          totalExamTimeSec: Number(settings?.totalExamTimeSec) > 0 ? Math.round(Number(settings.totalExamTimeSec)) : 0,
+          negativeMark: (typeof settings?.negativeMark === 'number' && Number.isFinite(settings.negativeMark)) ? settings.negativeMark : SCORE_WRONG
         },
+        examStartedAt: Date.now(),
         questions,
         playersMap: { [hostObj.id]: hostObj },
         status: 'lobby',
@@ -14111,8 +14552,11 @@
         title: String(title || 'অফলাইন কুইজ প্র্যাকটিস').trim(),
         settings: {
           timePerQuestion: Number(settings?.timePerQuestion) || DEFAULT_QUESTION_TIME,
-          autoNextSec: Number(settings?.autoNextSec) || DEFAULT_AUTONEXT_TIME
+          autoNextSec: Number(settings?.autoNextSec) || DEFAULT_AUTONEXT_TIME,
+          totalExamTimeSec: Number(settings?.totalExamTimeSec) > 0 ? Math.round(Number(settings.totalExamTimeSec)) : 0,
+          negativeMark: (typeof settings?.negativeMark === 'number' && Number.isFinite(settings.negativeMark)) ? settings.negativeMark : SCORE_WRONG
         },
+        examStartedAt: Date.now(),
         questions: JSON.parse(JSON.stringify(questions)),
         playersMap,
         status: 'playing',
@@ -14524,6 +14968,14 @@
         }
       }
 
+      const qTimeNoteEl = document.getElementById('battle-q-time-note');
+      if (qTimeNoteEl) {
+        const effSec = getEffectiveQuestionTimeSec(room, qIdx);
+        const isTotalExam = Number(room?.settings?.totalExamTimeSec) > 0;
+        const myAnsNow = myAnswer;
+        qTimeNoteEl.innerHTML = `${uiSvg('clock', 'w-3 h-3 shrink-0')}<span>${isTotalExam ? `প্রস্তাবিত: ${toBnNum(effSec)}s` : `বরাদ্দ: ${toBnNum(effSec)}s`}${myAnsNow ? ` • উত্তর: <strong class="text-emerald-300">${toBnNum(myAnsNow.timeTaken)}s</strong>` : ''}</span>`;
+      }
+
       // Smooth Next-Question Entrance Transition
       const isNewQuestionTransition = state.lastQuestionAnimKey !== qAnimKey;
       const qTextEl = document.getElementById('battle-question-text');
@@ -14546,6 +14998,27 @@
 
         qTextEl.textContent = question.question || '';
         renderMath(qTextEl);
+
+        const qRefCorner = document.getElementById('battle-q-ref-corner');
+        const qRefNote = document.getElementById('battle-q-ref-note');
+        const qRefFull = String(question.reference || '').trim();
+        const qRefShort = qRefFull ? formatExamRefAcronym(qRefFull) : '';
+        if (qRefCorner) {
+          qRefCorner.classList.toggle('hidden', !qRefShort);
+          if (qRefShort) {
+            qRefCorner.textContent = qRefShort;
+            qRefCorner.title = qRefFull;
+          }
+          qTextEl.classList.toggle('pr-20', Boolean(qRefShort));
+          qTextEl.classList.toggle('sm:pr-24', Boolean(qRefShort));
+        }
+        if (qRefNote) {
+          qRefNote.classList.toggle('hidden', !qRefFull);
+          if (qRefFull) {
+            qRefNote.innerHTML = `${uiSvg('bookmark', 'w-3 h-3 shrink-0')}<span class="truncate">এসেছিল: ${escapeHtml(qRefFull)}</span>`;
+            qRefNote.title = qRefFull;
+          }
+        }
 
         const qImgSrc = sanitizeImageSrc(question.image);
         if (qImgSrc) {
@@ -15124,12 +15597,40 @@
     let questionTimerLastUrgentTier = '';
 
     function applyQuestionTimerVisualFrame(room, elapsedSec, isPaused) {
-      const totalSec = room?.settings?.timePerQuestion || DEFAULT_QUESTION_TIME;
-      const dynBaseSec = Number(room?.settings?.timePerQuestion || totalSec || DEFAULT_QUESTION_TIME);
+      const totalExamSec = Number(room?.settings?.totalExamTimeSec) || 0;
+      const totalPill = document.getElementById('battle-total-timer-pill');
+      const numElCheck = document.getElementById('battle-timer-num');
+      let totalExamRemaining = Infinity;
+      if (totalExamSec > 0 && room?.examStartedAt) {
+        totalExamRemaining = Math.max(0, totalExamSec - ((Date.now() - room.examStartedAt) / 1000));
+        if (totalPill) {
+          totalPill.classList.remove('hidden');
+          const mmss = formatMmSsBn(totalExamRemaining);
+          const pillHtml = `<span class="hidden sm:inline">মোট </span>${mmss}`;
+          if (totalPill.dataset.mmss !== mmss) {
+            totalPill.dataset.mmss = mmss;
+            totalPill.innerHTML = pillHtml;
+          }
+          totalPill.className = totalExamRemaining <= 60
+            ? 'px-1.5 sm:px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/60 text-[10px] sm:text-xs font-extrabold text-rose-300 shrink-0 tabular-nums whitespace-nowrap soft-pulse'
+            : 'px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-[10px] sm:text-xs font-extrabold text-amber-300 shrink-0 tabular-nums whitespace-nowrap';
+        }
+        // Avoid showing duplicate mm:ss next to #battle-total-timer-pill
+        if (numElCheck) numElCheck.classList.add('hidden');
+      } else {
+        if (totalPill) totalPill.classList.add('hidden');
+        if (numElCheck && state.gamePrefs.showBattleTimer !== false) numElCheck.classList.remove('hidden');
+      }
+
+      const dynBaseSec = getEffectiveQuestionTimeSec(room);
       const dynBonusSec = Number(room?.questionTimeBonusSec) || 0;
       const dynTotalSec = Math.max(5, dynBaseSec + dynBonusSec);
-      const remaining = Math.max(0, dynTotalSec - elapsedSec);
-      const ratio = Math.max(0, Math.min(1, remaining / dynTotalSec));
+      const remaining = totalExamSec > 0
+        ? Math.max(0, totalExamRemaining)
+        : Math.max(0, dynTotalSec - elapsedSec);
+      const ratio = totalExamSec > 0
+        ? Math.max(0, Math.min(1, totalExamRemaining / totalExamSec))
+        : Math.max(0, Math.min(1, remaining / dynTotalSec));
 
       const bar = document.getElementById('battle-timer-bar');
       const numEl = document.getElementById('battle-timer-num');
@@ -15199,7 +15700,7 @@
       }
 
       const ceilSec = Math.ceil(remaining);
-      const secStr = `${toBnNum(ceilSec)}s`;
+      const secStr = totalExamSec > 0 ? formatMmSsBn(remaining) : `${toBnNum(ceilSec)}s`;
       if (numEl && numEl.textContent !== secStr) {
         numEl.textContent = secStr;
         if (circSec) circSec.textContent = secStr;
@@ -15209,7 +15710,7 @@
         if (circSec && circSec.textContent !== secStr) circSec.textContent = secStr;
         if (fsNumEl && fsNumEl.textContent !== secStr) fsNumEl.textContent = secStr;
       }
-      return { remaining };
+      return { remaining, totalExamExpired: totalExamSec > 0 && totalExamRemaining <= 0 };
     }
 
     function launchQuestionTimerRaf() {
@@ -15231,7 +15732,15 @@
         const dt = (now - lastTs) / 1000;
         lastTs = now;
         state.questionTimerElapsed += Math.min(0.25, Math.max(0, dt));
-        const { remaining } = applyQuestionTimerVisualFrame(curRoom, state.questionTimerElapsed, false);
+        const { remaining, totalExamExpired } = applyQuestionTimerVisualFrame(curRoom, state.questionTimerElapsed, false);
+        if (totalExamExpired) {
+          state.timerRafId = null;
+          if (state.activeProfile && curRoom.hostId === state.activeProfile.id && curRoom.status === 'playing') {
+            showToast('মোট পরীক্ষার সময় শেষ! ফলাফল তৈরি হচ্ছে...', 'info');
+            updateRoomFields({ status: 'finished', finishedAt: Date.now() });
+          }
+          return;
+        }
         if (remaining <= 0) {
           state.timerRafId = null;
           if (state.activeProfile && curRoom.hostId === state.activeProfile.id && curRoom.phase === 'answering') {
@@ -15396,14 +15905,16 @@
 
       const question = room.questions[qIdx];
       const isCorrect = optionIndex === question.correctIndex;
-      const totalSec = room.settings.timePerQuestion || DEFAULT_QUESTION_TIME;
+      const totalSec = getEffectiveQuestionTimeSec(room, qIdx);
 
       const animKey = `${room.code}_${qIdx}_${room.questionStartedAt}`;
       const localAnchor = (!playerId.startsWith('bot_') && state.localQuestionStartMap[animKey])
         ? state.localQuestionStartMap[animKey]
         : (room.questionStartedAt || Date.now());
       const elapsedSec = Math.max(0.1, (Date.now() - localAnchor) / 1000);
-      const pointsEarned = isCorrect ? SCORE_CORRECT : SCORE_WRONG;
+      const negSetting = room?.settings?.negativeMark;
+      const wrongPts = (typeof negSetting === 'number' && Number.isFinite(negSetting)) ? negSetting : SCORE_WRONG;
+      const pointsEarned = isCorrect ? SCORE_CORRECT : wrongPts;
 
       const ansObj = {
         optionIndex,
@@ -17734,7 +18245,11 @@
         return `
           <div id="analysis-card-${qIdx}" class="rounded-2xl bg-[#0D0F17] border border-[#252A3B] p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
-              <span class="text-xs font-extrabold text-violet-400 bg-violet-500/15 px-2.5 py-1 rounded-lg">প্রশ্ন #${toBnNum(qIdx + 1)}</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-violet-400 bg-violet-500/15 px-2.5 py-1 rounded-lg">প্রশ্ন #${toBnNum(qIdx + 1)}</span>
+                ${q.reference ? `<span class="px-2 py-0.5 rounded-lg bg-teal-500/15 border border-teal-400/35 text-[11px] font-extrabold text-teal-300" title="${escapeHtml(q.reference)}">${escapeHtml(formatExamRefAcronym(q.reference))}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-lg bg-[#151823] border border-[#252A3B] text-[10.5px] font-semibold text-slate-300 inline-flex items-center gap-1 tabular-nums">${uiSvg('clock', 'w-3 h-3 shrink-0')}বরাদ্দ: ${toBnNum(getEffectiveQuestionTimeSec(room, qIdx))}s</span>
+              </div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${wrongRateBadge}
                 ${myBadge}
@@ -18070,6 +18585,9 @@
       });
       if (viewId === 'battle') {
         state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
+      }
+      if (viewId === 'qbank' && typeof renderQBankView === 'function') {
+        renderQBankView();
       }
       if (typeof syncFullscreenUI === 'function') syncFullscreenUI();
       syncBattleDockVisibility(false);
@@ -19740,7 +20258,7 @@
       document.getElementById('fill-sample-format-btn').addEventListener('click', () => {
         SoundFX.click();
         document.getElementById('bulk-paste-input').value =
-`১. যদি $f(x) = x^2 + 3x + 2$ হয়, তবে $\\frac{d}{dx} f(x)$ কত?
+`১. [বুয়েট ২৫-২৬] [60s] যদি $f(x) = x^2 + 3x + 2$ হয়, তবে $\\frac{d}{dx} f(x)$ কত?
 ক) $2x + 3$
 - ঘাতের সূত্র অনুযায়ী $\\frac{d}{dx}(x^2) = 2x$ এবং $\\frac{d}{dx}(3x) = 3$।
 খ) $x^2 + 3$
@@ -19750,17 +20268,20 @@
 ঘ) $2x + 2$
 - এখানে $3x$-এর অন্তরক $3$, $2$ নয়।
 উত্তর: ক
+রেফারেন্স: বুয়েট ২৫-২৬ (নমুনা ফরম্যাট)
+সময়: 60s
 ব্যাখ্যা: $\\frac{d}{dx}(x^n) = nx^{n-1}$ সূত্র ব্যবহার করে সঠিক উত্তর $2x+3$।
 
-২. নিচের কোনটি ভেক্টর রাশি?
+২. [মেডিকেল ২৪-২৫] [30s] নিচের কোনটি ভেক্টর রাশি?
 ক) কাজ || কাজ স্কেলার গুণফল, তাই স্কেলার রাশি।
 খ) শক্তি || শক্তির কোনো নির্দিষ্ট দিক নেই।
 গ) সরণ || সরণের মান ও নির্দিষ্ট দিক উভয়ই আছে।
 ঘ) দ্রুতি || দ্রুতি কেবল দূরত্বের পরিবর্তনের হার।
 উত্তর: গ
 
-৩. [রিটেন] একটি বস্তু স্থির অবস্থান থেকে $2\\text{ m/s}^2$ সুষম ত্বরণে $5\\text{ s}$ চললে শেষ বেগ কত হবে?
+৩. [রিটেন] [DU 24-25] একটি বস্তু স্থির অবস্থান থেকে $2\\text{ m/s}^2$ সুষম ত্বরণে $5\\text{ s}$ চললে শেষ বেগ কত হবে?
 উত্তর: 10 m/s || 10
+সময়: 90s
 ধাপ: ১) দেওয়া আছে $u = 0, a = 2\\text{ m/s}^2, t = 5\\text{ s}$। ২) সূত্র: $v = u + at = 0 + 2 \\times 5 = 10\\text{ m/s}$।
 ব্যাখ্যা: স্থির অবস্থান থেকে শুরু হওয়ায় আদিবেগ শূন্য ($u = 0$) ধরে গতির প্রথম সমীকরণ প্রয়োগ করা হয়েছে।`;
       });
@@ -19787,17 +20308,21 @@
         if (!state.draftQuestions.length) return;
         const formatted = state.draftQuestions.map((q, idx) => {
           const stdTag = q.standard ? `[${q.standard}] ` : '';
+          const refTag = q.reference ? `[${q.reference}] ` : '';
+          const timeTag = q.timeSec ? `[${q.timeSec}s] ` : '';
+          const refLine = q.reference ? `\nরেফারেন্স: ${q.reference}` : '';
+          const timeLine = q.timeSec ? `\nসময়: ${q.timeSec}s` : '';
           if (q.type === 'written') {
             const stepsBlock = q.writtenSteps ? `\nধাপ: ${q.writtenSteps}` : '';
             const expBlock = q.explanation ? `\nব্যাখ্যা: ${q.explanation}` : '';
-            return `${toBnNum(idx + 1)}. [রিটেন] ${stdTag}${q.question}\nউত্তর: ${q.writtenAnswer}${stepsBlock}${expBlock}`;
+            return `${toBnNum(idx + 1)}. [রিটেন] ${stdTag}${refTag}${timeTag}${q.question}\nউত্তর: ${q.writtenAnswer}${refLine}${timeLine}${stepsBlock}${expBlock}`;
           }
           const opts = q.options.map((o, i) => {
             const exp = q.optionExplanations?.[i] ? `\n- ${q.optionExplanations[i]}` : '';
             return `${OPTION_LABELS[i]}) ${o}${exp}`;
           }).join('\n');
           const expBlock = q.explanation ? `\nব্যাখ্যা: ${q.explanation}` : '';
-          return `${toBnNum(idx + 1)}. ${stdTag}${q.question}\n${opts}\nউত্তর: ${OPTION_LABELS[q.correctIndex] || 'ক'}${expBlock}`;
+          return `${toBnNum(idx + 1)}. ${stdTag}${refTag}${timeTag}${q.question}\n${opts}\nউত্তর: ${OPTION_LABELS[q.correctIndex] || 'ক'}${refLine}${timeLine}${expBlock}`;
         }).join('\n\n');
         copyTextToClipboard(formatted);
         SoundFX.click();
@@ -19878,6 +20403,7 @@
           currentQuestionIndex: 0,
           phase: 'answering',
           questionStartedAt: Date.now(),
+          examStartedAt: Date.now(),
           answers: {},
           reviewTimes: {}
         });
@@ -20171,6 +20697,7 @@
           currentQuestionIndex: 0,
           phase: 'answering',
           questionStartedAt: Date.now(),
+          examStartedAt: Date.now(),
           finishedAt: null,
           answers: {},
           reviewTimes: {},
@@ -20550,6 +21077,10 @@
           document.getElementById('manual-q-img').value = q.image || '';
           const stdEl = document.getElementById('manual-q-standard');
           if (stdEl) stdEl.value = q.standard || '';
+          const refEl = document.getElementById('manual-q-ref');
+          if (refEl) refEl.value = q.reference || '';
+          const timeEl = document.getElementById('manual-q-time');
+          if (timeEl) timeEl.value = q.timeSec > 0 ? String(q.timeSec) : '';
           if (q.type === 'written') {
             setManualQuestionType('written');
             const wAnsEl = document.getElementById('manual-written-ans');
@@ -21068,6 +21599,580 @@
       });
     }
 
+    // =========================================================================
+    // 12. QUESTION BANK ENGINE (PAST-YEAR REFS, AI COLLECTOR & TOTAL-TIME EXAM)
+    // =========================================================================
+    const QBANK_STORAGE_KEY = 'qc3x_qbank_v1';
+    const QBANK_SEEDED_KEY = 'qc3x_qbank_seeded_v1';
+
+    function getStarterQBankItems() {
+      return [
+        {
+          type: 'mcq',
+          standard: 'ইঞ্জিনিয়ারিং স্ট্যান্ডার্ড',
+          reference: 'নমুনা • BUET স্টাইল ২৫-২৬',
+          timeSec: 60,
+          question: 'একটি বস্তুর উপর $\\vec{F} = (4\\hat{i} + 3\\hat{j})\\text{ N}$ বল প্রয়োগে সরণ $\\vec{s} = (2\\hat{i} + 5\\hat{j})\\text{ m}$ হলে কৃতকাজ $W$ কত?',
+          options: ['$15\\text{ J}$', '$21\\text{ J}$', '$23\\text{ J}$', '$8\\text{ J}$'],
+          optionExplanations: [
+            'কেবল একটি অংশকের ভুল যোগফল।',
+            'ডট গুণনের সঠিক মান ২১ নয়।',
+            '$W = \\vec{F}\\cdot\\vec{s} = (4\\times 2) + (3\\times 5) = 8 + 15 = 23\\text{ J}$।',
+            'শুধু $x$-অক্ষ বরাবর কাজ নেওয়া হয়েছে।'
+          ],
+          correctIndex: 2,
+          explanation: 'দুটি ভেক্টরের স্কেলার (ডট) গুণফল থেকেই কৃতকাজ পাওয়া যায়: $W = F_x s_x + F_y s_y = 23\\text{ J}$।'
+        },
+        {
+          type: 'mcq',
+          standard: 'ভার্সিটি স্ট্যান্ডার্ড',
+          reference: 'নমুনা • DU স্টাইল ২৪-২৫',
+          timeSec: 45,
+          question: 'যদি $f(x) = x^2 + 3x + 2$ হয়, তবে $\\frac{d}{dx} f(x)$ নিচের কোনটি?',
+          options: ['$2x + 3$', '$x^2 + 3$', '$\\frac{x^3}{3} + \\frac{3x^2}{2}$', '$2x + 2$'],
+          optionExplanations: [
+            'ঘাতের সূত্র অনুযায়ী $\\frac{d}{dx}(x^2)=2x$, $\\frac{d}{dx}(3x)=3$।',
+            '$x^2$-এর অন্তরক $2x$ হয়।',
+            'এটি সমাকলন (Integration), অন্তরকলন নয়।',
+            '$3x$-এর অন্তরক $3$, $2$ নয়।'
+          ],
+          correctIndex: 0,
+          explanation: '$\\frac{d}{dx}(x^n)=nx^{n-1}$ সূত্র প্রয়োগ করে পাওয়া যায় $f\'(x)=2x+3$।'
+        },
+        {
+          type: 'mcq',
+          standard: 'মেডিকেল স্ট্যান্ডার্ড',
+          reference: 'নমুনা • MAT স্টাইল ২৪-২৫',
+          timeSec: 30,
+          question: 'স্বাভাবিক অবস্থায় একজন সুস্থ প্রাপ্তবয়স্ক মানুষের ফুসফুসের টাইডাল ভলিউম (Tidal Volume) কত?',
+          options: ['$500\\text{ mL}$', '$1500\\text{ mL}$', '$4500\\text{ mL}$', '$6000\\text{ mL}$'],
+          optionExplanations: [
+            'প্রতিবার স্বাভাবিক শ্বাস-প্রশ্বাসে প্রায় $500\\text{ mL}$ বায়ু আদান-প্রদান হয়।',
+            'এটি রেসিডিউয়াল ভলিউমের কাছাকাছি।',
+            'এটি ভাইটাল ক্যাপাসিটি।',
+            'এটি টোটাল লাং ক্যাপাসিটি।'
+          ],
+          correctIndex: 0,
+          explanation: 'স্বাভাবিক প্রশ্বাস-নিঃশ্বাসে ফুসফুসে প্রবেশকৃত বা নির্গত বায়ুর পরিমাণকে টাইডাল ভলিউম ($500\\text{ mL}$) বলে।'
+        },
+        {
+          type: 'mcq',
+          standard: 'HSC / বোর্ড',
+          reference: 'নমুনা • HSC স্টাইল ২০২৪',
+          timeSec: 40,
+          question: 'নিচের কোনটি একটি উভধর্মী (Amphoteric) অক্সাইড?',
+          options: ['$Na_2O$', '$SO_3$', '$Al_2O_3$', '$CO$'],
+          optionExplanations: [
+            'তীব্র ক্ষারধর্মী অক্সাইড।',
+            'অম্লধর্মী অক্সাইড।',
+            '$Al_2O_3$ অ্যাসিড ও ক্ষার উভয়ের সাথেই বিক্রিয়া করে লবণ ও পানি তৈরি করে।',
+            'প্রশম (Neutral) অক্সাইড।'
+          ],
+          correctIndex: 2,
+          explanation: '$Al_2O_3, ZnO, PbO, SnO$ ইত্যাদি প্রধান উভধর্মী অক্সাইড।'
+        }
+      ].map((q) => ({ ...normalizeQuestionObj(q), id: generateId('qb'), addedAt: Date.now() }));
+    }
+
+    function loadQuestionBank() {
+      try {
+        const raw = localStorage.getItem(QBANK_STORAGE_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            state.questionBank = arr.filter((q) => q && (q.question || q.image)).map((q) => ({
+              ...normalizeQuestionObj(q),
+              id: String(q.id || generateId('qb')),
+              addedAt: Number(q.addedAt) || Date.now()
+            }));
+            return;
+          }
+        }
+        if (!localStorage.getItem(QBANK_SEEDED_KEY)) {
+          state.questionBank = getStarterQBankItems();
+          localStorage.setItem(QBANK_SEEDED_KEY, '1');
+          saveQuestionBank();
+        }
+      } catch (e) {
+        state.questionBank = [];
+      }
+    }
+
+    function saveQuestionBank() {
+      try {
+        localStorage.setItem(QBANK_STORAGE_KEY, JSON.stringify(state.questionBank));
+      } catch (e) {
+        showToast('প্রশ্ন ব্যাংক লোকাল স্টোরেজে সেভ হয়নি (জায়গা পূর্ণ হতে পারে)।', 'error');
+      }
+    }
+
+    function addQuestionsToBank(items, defaultRef = '', defaultTimeSec = 0) {
+      if (!Array.isArray(items) || !items.length) return { added: 0, skipped: 0 };
+      const existingKeys = new Set(state.questionBank.map((q) => String(q.question || '').toLowerCase().replace(/\s+/g, ' ').trim()));
+      let added = 0;
+      let skipped = 0;
+      items.forEach((raw) => {
+        const norm = normalizeQuestionObj({
+          ...raw,
+          reference: String(raw?.reference || raw?.examRef || raw?.source || defaultRef || '').trim(),
+          timeSec: (Number(raw?.timeSec) >= 5 ? Number(raw.timeSec) : defaultTimeSec) || 0
+        });
+        if (!(norm.question || norm.image)) { skipped++; return; }
+        if (norm.type === 'mcq' && norm.options.length < 2) { skipped++; return; }
+        if (norm.type === 'written' && !norm.writtenAnswer) { skipped++; return; }
+        const fp = norm.question.toLowerCase().replace(/\s+/g, ' ').trim();
+        if (fp && existingKeys.has(fp)) { skipped++; return; }
+        if (fp) existingKeys.add(fp);
+        state.questionBank.unshift({ ...norm, id: generateId('qb'), addedAt: Date.now() });
+        added++;
+      });
+      if (added > 0) saveQuestionBank();
+      renderQBankView();
+      return { added, skipped };
+    }
+
+    function getFilteredQBankItems() {
+      const qTerm = String(state.qbankSearch || '').trim().toLowerCase();
+      return state.questionBank.filter((item) => {
+        if (state.qbankFilterInst !== 'all' && extractExamInst(item.reference) !== state.qbankFilterInst) return false;
+        if (state.qbankFilterYear !== 'all' && extractExamYear(item.reference) !== state.qbankFilterYear) return false;
+        if (state.qbankFilterType !== 'all' && item.type !== state.qbankFilterType) return false;
+        if (qTerm) {
+          const hay = `${item.question} ${item.reference} ${item.standard} ${item.explanation} ${(item.options || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(qTerm)) return false;
+        }
+        return true;
+      });
+    }
+
+    function syncQBankAiKeyUI() {
+      const hasKey = Boolean(getSavedGeminiApiKey());
+      const pill = document.getElementById('qbank-ai-key-pill');
+      if (pill) {
+        pill.textContent = hasKey ? 'Gemini Key যুক্ত ✓' : 'Gemini Key নেই';
+        pill.className = hasKey
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 border border-emerald-400/40 text-emerald-300'
+          : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 border border-amber-500/35 text-amber-300';
+      }
+      const keyInp = document.getElementById('qbank-gemini-key-input');
+      if (keyInp && !keyInp.value && hasKey) keyInp.value = getSavedGeminiApiKey();
+    }
+
+    function renderQBankView() {
+      const sbBadge = document.getElementById('sidebar-qbank-count');
+      if (sbBadge) sbBadge.textContent = toBnNum(state.questionBank.length);
+      const totalBadge = document.getElementById('qbank-total-badge');
+      if (totalBadge) totalBadge.textContent = `${toBnNum(state.questionBank.length)}টি`;
+      syncQBankAiKeyUI();
+
+      // Cleanup stale selected IDs
+      const validIds = new Set(state.questionBank.map((q) => q.id));
+      Array.from(state.qbankSelectedIds).forEach((id) => { if (!validIds.has(id)) state.qbankSelectedIds.delete(id); });
+      const selCountEl = document.getElementById('qbank-selected-count');
+      if (selCountEl) selCountEl.textContent = toBnNum(state.qbankSelectedIds.size);
+
+      // Build dynamic institution chips & year dropdown
+      const instCounts = {};
+      const years = new Set();
+      state.questionBank.forEach((item) => {
+        const inst = extractExamInst(item.reference);
+        if (inst) instCounts[inst] = (instCounts[inst] || 0) + 1;
+        const yr = extractExamYear(item.reference);
+        if (yr) years.add(yr);
+      });
+
+      const chipsEl = document.getElementById('qbank-inst-chips');
+      if (chipsEl) {
+        const instKeys = Object.keys(instCounts).sort();
+        chipsEl.innerHTML = [
+          `<button type="button" data-qbank-inst="all" class="qbank-inst-chip btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold ${state.qbankFilterInst === 'all' ? 'bg-teal-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">সব (${toBnNum(state.questionBank.length)})</button>`,
+          ...instKeys.map((k) => `<button type="button" data-qbank-inst="${escapeHtml(k)}" class="qbank-inst-chip btn-fx px-2.5 py-1 rounded-full text-[11px] font-bold ${state.qbankFilterInst === k ? 'bg-teal-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-teal-300 hover:bg-teal-500/15'}">${escapeHtml(k)} (${toBnNum(instCounts[k])})</button>`)
+        ].join('');
+      }
+
+      const yearSel = document.getElementById('qbank-year-filter');
+      if (yearSel) {
+        const prev = state.qbankFilterYear;
+        yearSel.innerHTML = ['<option value="all">সব সাল</option>', ...Array.from(years).sort().reverse().map((y) => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`)].join('');
+        yearSel.value = years.has(prev) ? prev : 'all';
+        state.qbankFilterYear = yearSel.value;
+      }
+
+      const listEl = document.getElementById('qbank-questions-list');
+      if (!listEl) return;
+      const filtered = getFilteredQBankItems();
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="col-span-full rounded-2xl bg-[#0D0F17] border border-dashed border-[#252A3B] p-8 text-center text-xs sm:text-sm text-slate-400">এই ফিল্টারে কোনো প্রশ্ন নেই। উপরে AI দিয়ে প্রশ্ন তৈরি করো, পেস্ট করো, অথবা ড্রাফট/সেভ করা কুইজ থেকে "ব্যাংকে" চাপো।</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((q) => {
+        const checked = state.qbankSelectedIds.has(q.id);
+        const refShort = q.reference ? formatExamRefAcronym(q.reference) : '';
+        const ansPreview = q.type === 'written'
+          ? (q.writtenAnswer || '—')
+          : `${OPTION_LABELS[q.correctIndex] || 'ক'}) ${q.options?.[q.correctIndex] || ''}`;
+        return `
+          <div class="relative rounded-2xl bg-[#0D0F17] border ${checked ? 'border-emerald-500/75 ring-1 ring-emerald-500/35' : 'border-[#252A3B]'} p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <label class="inline-flex items-start gap-2 min-w-0 flex-1 cursor-pointer">
+                  <input type="checkbox" data-qbank-sel="${escapeHtml(q.id)}" ${checked ? 'checked' : ''} class="qbank-select-chk mt-1 accent-emerald-500 shrink-0" />
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1 flex-wrap mb-1">
+                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${q.type === 'written' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35' : 'bg-violet-500/20 text-violet-300 border border-violet-500/35'}">${q.type === 'written' ? 'রিটেন' : 'MCQ'}</span>
+                      ${q.standard ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[9.5px] font-bold text-amber-300">${escapeHtml(q.standard)}</span>` : ''}
+                      ${q.timeSec ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-[9.5px] font-bold text-sky-300 tabular-nums">${toBnNum(q.timeSec)}s</span>` : ''}
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold text-white leading-snug math-render whitespace-pre-wrap">${escapeHtml(q.question)}</div>
+                  </div>
+                </label>
+                ${refShort ? `<span class="px-1.5 py-0.5 rounded-md bg-teal-500/15 border border-teal-400/35 text-[9.5px] font-extrabold text-teal-300 whitespace-nowrap shrink-0" title="${escapeHtml(q.reference)}">${escapeHtml(refShort)}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-emerald-300 bg-[#102922]/65 border border-emerald-500/25 rounded-lg px-2.5 py-1.5 math-render">
+                <strong>উত্তর:</strong> ${escapeHtml(ansPreview)}
+              </div>
+              ${q.explanation ? `<div class="text-[10.5px] text-slate-400 leading-snug math-render line-clamp-2">${escapeHtml(q.explanation)}</div>` : ''}
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#252A3B]/70 text-[10px]">
+              <span class="text-slate-500 truncate min-w-0" title="${escapeHtml(q.reference || '')}">${q.reference ? `সূত্র: ${escapeHtml(q.reference)}` : 'রেফারেন্স নেই'}</span>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-qbank-to-draft="${escapeHtml(q.id)}" class="qbank-to-draft-btn btn-fx px-2 py-1 rounded-lg bg-[#151823] hover:bg-violet-500/25 border border-[#252A3B] text-violet-300 font-bold">+ ড্রাফটে</button>
+                <button type="button" data-qbank-del="${escapeHtml(q.id)}" class="qbank-del-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-rose-500/25 border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      renderMathAll(listEl);
+    }
+
+    function shuffleArr(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function launchQBankExam(isLiveRoom = false) {
+      const pool = state.qbankSelectedIds.size > 0
+        ? state.questionBank.filter((q) => state.qbankSelectedIds.has(q.id))
+        : getFilteredQBankItems();
+      if (!pool.length) {
+        showToast('পরীক্ষার জন্য প্রশ্ন ব্যাংকে অন্তত ১টি প্রশ্ন বাছাই করুন!', 'error');
+        return;
+      }
+      let examQs = JSON.parse(JSON.stringify(pool));
+      if (document.getElementById('qbank-shuffle-q')?.checked) {
+        examQs = shuffleArr(examQs);
+      }
+      if (document.getElementById('qbank-shuffle-opt')?.checked) {
+        examQs = examQs.map((q) => {
+          if (q.type === 'written' || !Array.isArray(q.options) || q.options.length < 2) return q;
+          const idxs = shuffleArr(q.options.map((_, i) => i));
+          return {
+            ...q,
+            options: idxs.map((i) => q.options[i]),
+            optionExplanations: idxs.map((i) => q.optionExplanations?.[i] || ''),
+            optionImages: idxs.map((i) => q.optionImages?.[i] || ''),
+            correctIndex: idxs.indexOf(q.correctIndex)
+          };
+        });
+      }
+      const title = (document.getElementById('qbank-exam-title')?.value || '').trim() || `প্রশ্ন ব্যাংক এক্সাম (${toBnNum(examQs.length)} প্রশ্ন)`;
+      const isTotal = state.qbankTimeMode === 'total';
+      const totalMins = Math.min(300, Math.max(1, Number(document.getElementById('qbank-total-minutes')?.value) || 15));
+      const perQSec = Math.min(600, Math.max(5, Number(document.getElementById('qbank-perq-seconds')?.value) || 45));
+      const negVal = Number(document.getElementById('qbank-neg-mark')?.value);
+      const settings = {
+        timePerQuestion: isTotal ? Math.max(20, Math.round((totalMins * 60) / Math.max(1, examQs.length))) : perQSec,
+        totalExamTimeSec: isTotal ? totalMins * 60 : 0,
+        autoNextSec: DEFAULT_AUTONEXT_TIME,
+        negativeMark: Number.isFinite(negVal) ? negVal : SCORE_WRONG
+      };
+      if (isLiveRoom) createLiveRoom(title, examQs, settings);
+      else startOfflineQuiz(title, examQs, settings, true);
+    }
+
+    async function callGeminiForQBank(prompt, btnEl, origLabel) {
+      const apiKey = getSavedGeminiApiKey();
+      if (!apiKey) {
+        showToast('প্রথমে উপরের বক্সে আপনার Gemini API Key (AIza...) সেভ করুন!', 'error');
+        document.getElementById('qbank-gemini-key-input')?.focus();
+        return null;
+      }
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'AI কাজ করছে...'; }
+      try {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+          })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
+      } catch (err) {
+        showToast(`AI ত্রুটি: ${err?.message || 'সংযোগ সমস্যা'}। কী বা নেটওয়ার্ক চেক করুন।`, 'error');
+        return null;
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = origLabel; }
+      }
+    }
+
+    async function generateQBankWithAI() {
+      const exam = document.getElementById('qbank-ai-exam')?.value || 'BUET';
+      const year = (document.getElementById('qbank-ai-year')?.value || '২৫-২৬').trim();
+      const count = Math.min(20, Math.max(1, Number(document.getElementById('qbank-ai-count')?.value) || 5));
+      const qType = document.getElementById('qbank-ai-type')?.value || 'mcq';
+      const topic = (document.getElementById('qbank-ai-topic')?.value || '').trim();
+      if (!topic) {
+        showToast('অনুগ্রহ করে বিষয় বা অধ্যায়ের নাম লিখুন (যেমন: ভেক্টর ও গতিবিদ্যা)!', 'error');
+        return;
+      }
+      const btn = document.getElementById('qbank-ai-gen-btn');
+      const origHtml = btn ? btn.innerHTML : '';
+      const defaultRef = `${exam} স্টাইল ${year}`;
+      const prompt = [
+        `তুমি বাংলাদেশের শীর্ষ ভর্তি পরীক্ষার প্রশ্ন প্রণয়নকারী। "${topic}" বিষয়ের উপর ${exam} মানের ${count}টি উচ্চমানের নির্ভুল ${qType === 'written' ? 'রিটেন (লিখিত)' : qType === 'mixed' ? 'মিশ্র MCQ ও রিটেন' : '৪-অপশন MCQ'} অনুশীলন প্রশ্ন তৈরি করো।`,
+        'LaTeX সূত্রের জন্য $...$ ব্যবহার করো এবং প্রতিটি MCQ অপশনের সংক্ষিপ্ত ব্যাখ্যা দাও।',
+        `প্রতিটি প্রশ্নের reference ফিল্ডে ঠিক "${defaultRef}" লিখবে এবং বাস্তবসম্মত timeSec (30–90) দেবে।`,
+        'Return ONLY a JSON array with objects: {"type":"mcq"|"written","standard":"...","reference":"...","timeSec":number,"question":"...","options":["...","...","...","..."],"optionExplanations":["...","...","...","..."],"correctIndex":0-3,"writtenAnswer":"...","writtenSteps":"...","explanation":"..."}'
+      ].join('\n');
+      const arr = await callGeminiForQBank(prompt, btn, origHtml);
+      if (!arr) return;
+      const { added, skipped } = addQuestionsToBank(arr, defaultRef, 45);
+      showToast(`${toBnNum(added)}টি প্রশ্ন প্রশ্ন ব্যাংকে সেভ হয়েছে${skipped ? ` (${toBnNum(skipped)}টি ডুপ্লিকেট বাদ)` : ''}!`, added > 0 ? 'success' : 'info');
+    }
+
+    async function cleanAndSavePasteWithAI() {
+      const rawText = (document.getElementById('qbank-paste-textarea')?.value || '').trim();
+      if (!rawText) {
+        showToast('প্রথমে বিগত বছরের কাঁচা প্রশ্নগুলো পেস্ট করুন!', 'error');
+        return;
+      }
+      const defaultRef = (document.getElementById('qbank-paste-default-ref')?.value || '').trim();
+      const defaultTime = Number(document.getElementById('qbank-paste-default-time')?.value || 0);
+      const btn = document.getElementById('qbank-ai-clean-paste-btn');
+      const origHtml = btn ? btn.innerHTML : '';
+      const prompt = [
+        'নিচের কাঁচা ভর্তি পরীক্ষার প্রশ্নগুলো পরিষ্কার করে বৈধ JSON অ্যারে হিসেবে দাও। মূল প্রশ্ন ও অপশন হুবহু ঠিক রাখো, সমীকরণে $...$ LaTeX দাও, সঠিক উত্তর ও প্রতিটি অপশনের সংক্ষিপ্ত বাংলা ব্যাখ্যা যুক্ত করো।',
+        defaultRef ? `যদি প্রশ্নে কোনো পরীক্ষা/বছরের রেফারেন্স না থাকে, তবে reference ফিল্ডে "${defaultRef}" দাও।` : '',
+        'Return ONLY a JSON array with objects: {"type":"mcq"|"written","standard":"...","reference":"...","timeSec":number,"question":"...","options":["..."],"optionExplanations":["..."],"correctIndex":0,"writtenAnswer":"...","writtenSteps":"...","explanation":"..."}',
+        '',
+        rawText
+      ].filter(Boolean).join('\n');
+      const arr = await callGeminiForQBank(prompt, btn, origHtml);
+      if (!arr) return;
+      const { added, skipped } = addQuestionsToBank(arr, defaultRef, defaultTime);
+      if (added > 0) document.getElementById('qbank-paste-textarea').value = '';
+      showToast(`${toBnNum(added)}টি প্রশ্ন AI ক্লিন করে সেভ করেছে${skipped ? ` (${toBnNum(skipped)}টি ডুপ্লিকেট বাদ)` : ''}!`, added > 0 ? 'success' : 'info');
+    }
+
+    function initQBankEvents() {
+      document.querySelectorAll('.qbank-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          const tab = btn.dataset.qbankTab;
+          document.querySelectorAll('.qbank-tab-btn').forEach((b) => {
+            const active = b.dataset.qbankTab === tab;
+            b.className = active
+              ? 'qbank-tab-btn btn-fx h-9 px-3 rounded-lg text-xs font-bold bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow inline-flex items-center justify-center gap-1.5'
+              : 'qbank-tab-btn btn-fx h-9 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white hover:bg-[#1C2030] inline-flex items-center justify-center gap-1.5';
+          });
+          document.getElementById('qbank-panel-generate')?.classList.toggle('hidden', tab !== 'generate');
+          document.getElementById('qbank-panel-paste')?.classList.toggle('hidden', tab !== 'paste');
+        });
+      });
+
+      document.getElementById('qbank-save-gemini-key-btn')?.addEventListener('click', () => {
+        const val = (document.getElementById('qbank-gemini-key-input')?.value || '').trim();
+        saveGeminiApiKey(val);
+        syncQBankAiKeyUI();
+        showToast(val ? 'Gemini API Key সেভ হয়েছে ✓' : 'Gemini API Key মুছে ফেলা হয়েছে', val ? 'success' : 'info');
+      });
+
+      document.getElementById('qbank-ai-gen-btn')?.addEventListener('click', generateQBankWithAI);
+      document.getElementById('qbank-ai-clean-paste-btn')?.addEventListener('click', cleanAndSavePasteWithAI);
+
+      document.getElementById('qbank-fill-sample-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('qbank-paste-default-ref').value = 'বুয়েট ২৫-২৬';
+        document.getElementById('qbank-paste-default-time').value = '60';
+        document.getElementById('qbank-paste-textarea').value =
+`১. [বুয়েট ২৫-২৬] [60s] কোনো বস্তুর বেগ $v = 3t^2 + 2t$ হলে $t = 2\\text{ s}$ সময়ে ত্বরণ কত?
+ক) $10\\text{ m/s}^2$
+খ) $12\\text{ m/s}^2$
+গ) $14\\text{ m/s}^2$
+ঘ) $16\\text{ m/s}^2$
+উত্তর: গ
+রেফারেন্স: বুয়েট ২৫-২৬ (নমুনা)
+ব্যাখ্যা: $a = \\frac{dv}{dt} = 6t + 2$; $t=2$ বসালে $a = 14\\text{ m/s}^2$।`;
+      });
+
+      document.getElementById('qbank-parse-offline-btn')?.addEventListener('click', () => {
+        const raw = (document.getElementById('qbank-paste-textarea')?.value || '').trim();
+        const parsed = parseExactBulkQuestions(raw);
+        if (!parsed.length) {
+          showToast('সঠিক ফরম্যাটে প্রশ্ন পাওয়া যায়নি। "নমুনা বসাও" দেখে চেষ্টা করুন।', 'error');
+          return;
+        }
+        const defaultRef = (document.getElementById('qbank-paste-default-ref')?.value || '').trim();
+        const defaultTime = Number(document.getElementById('qbank-paste-default-time')?.value || 0);
+        const { added, skipped } = addQuestionsToBank(parsed, defaultRef, defaultTime);
+        if (added > 0) document.getElementById('qbank-paste-textarea').value = '';
+        showToast(`${toBnNum(added)}টি প্রশ্ন ব্যাংকে সেভ হয়েছে${skipped ? ` (${toBnNum(skipped)}টি ডুপ্লিকেট বাদ)` : ''}!`, added > 0 ? 'success' : 'info');
+      });
+
+      document.querySelectorAll('.qbank-tmode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          state.qbankTimeMode = btn.dataset.qbankTmode === 'perq' ? 'perq' : 'total';
+          document.querySelectorAll('.qbank-tmode-btn').forEach((b) => {
+            const active = b.dataset.qbankTmode === state.qbankTimeMode;
+            b.className = active
+              ? 'qbank-tmode-btn btn-fx h-8 px-2 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow'
+              : 'qbank-tmode-btn btn-fx h-8 px-2 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white';
+          });
+          document.getElementById('qbank-total-time-wrap')?.classList.toggle('hidden', state.qbankTimeMode !== 'total');
+          document.getElementById('qbank-perq-time-wrap')?.classList.toggle('hidden', state.qbankTimeMode === 'total');
+        });
+      });
+
+      document.querySelectorAll('.qbank-rand-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          const filtered = getFilteredQBankItems();
+          if (!filtered.length) return;
+          state.qbankSelectedIds.clear();
+          const mode = btn.dataset.qbankRand;
+          const picks = mode === 'all' ? filtered : shuffleArr(filtered).slice(0, Number(mode) || 5);
+          picks.forEach((q) => state.qbankSelectedIds.add(q.id));
+          renderQBankView();
+          showToast(`${toBnNum(picks.length)}টি প্রশ্ন বাছাই হয়েছে!`, 'success');
+        });
+      });
+
+      document.getElementById('qbank-clear-sel-btn')?.addEventListener('click', () => {
+        state.qbankSelectedIds.clear();
+        renderQBankView();
+      });
+      document.getElementById('qbank-search-input')?.addEventListener('input', (e) => {
+        state.qbankSearch = e.target.value || '';
+        renderQBankView();
+      });
+      document.getElementById('qbank-year-filter')?.addEventListener('change', (e) => {
+        state.qbankFilterYear = e.target.value || 'all';
+        renderQBankView();
+      });
+      document.getElementById('qbank-type-filter')?.addEventListener('change', (e) => {
+        state.qbankFilterType = e.target.value || 'all';
+        renderQBankView();
+      });
+
+      document.getElementById('qbank-start-offline-btn')?.addEventListener('click', () => { SoundFX.click(); launchQBankExam(false); });
+      document.getElementById('qbank-create-room-btn')?.addEventListener('click', () => { SoundFX.click(); launchQBankExam(true); });
+
+      document.getElementById('qbank-export-json-btn')?.addEventListener('click', () => {
+        if (!state.questionBank.length) { showToast('এক্সপোর্ট করার মতো কোনো প্রশ্ন নেই!', 'info'); return; }
+        const blob = new Blob([JSON.stringify({ app: 'quiz-chorcha-3x', exportedAt: Date.now(), questions: state.questionBank }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `quiz-chorcha-qbank-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`${toBnNum(state.questionBank.length)}টি প্রশ্ন JSON হিসেবে এক্সপোর্ট হয়েছে!`, 'success');
+      });
+
+      document.getElementById('qbank-import-json-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
+            const { added, skipped } = addQuestionsToBank(arr);
+            showToast(`${toBnNum(added)}টি প্রশ্ন ইমপোর্ট হয়েছে${skipped ? ` (${toBnNum(skipped)}টি বাদ)` : ''}!`, added > 0 ? 'success' : 'info');
+          } catch (err) {
+            showToast('অবৈধ JSON ফাইল!', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('qbank-clear-all-btn')?.addEventListener('click', () => {
+        if (!state.questionBank.length) return;
+        showConfirmDialog('প্রশ্ন ব্যাংক খালি করুন', 'সব সংরক্ষিত প্রশ্ন স্থায়ীভাবে মুছে ফেলবেন?', () => {
+          state.questionBank = [];
+          state.qbankSelectedIds.clear();
+          saveQuestionBank();
+          renderQBankView();
+          showToast('প্রশ্ন ব্যাংক খালি করা হয়েছে।', 'info');
+        });
+      });
+
+      document.getElementById('save-drafts-to-qbank-btn')?.addEventListener('click', () => {
+        if (!state.draftQuestions.length) return;
+        const { added, skipped } = addQuestionsToBank(state.draftQuestions);
+        showToast(`${toBnNum(added)}টি ড্রাফট প্রশ্ন প্রশ্ন ব্যাংকে সেভ হয়েছে${skipped ? ` (${toBnNum(skipped)}টি আগে ছিল)` : ''}!`, added > 0 ? 'success' : 'info');
+      });
+
+      document.addEventListener('click', (e) => {
+        const chip = e.target.closest('.qbank-inst-chip');
+        if (chip) {
+          state.qbankFilterInst = chip.dataset.qbankInst || 'all';
+          renderQBankView();
+          return;
+        }
+        const saveQuizBtn = e.target.closest('.save-quiz-to-qbank-btn');
+        if (saveQuizBtn) {
+          const qz = state.savedQuizzes.find((x) => x.id === saveQuizBtn.dataset.qbankQuiz);
+          if (!qz || !Array.isArray(qz.questions)) return;
+          const { added, skipped } = addQuestionsToBank(qz.questions, '', Number(qz.timePerQuestion) || 0);
+          showToast(`"${qz.title}" থেকে ${toBnNum(added)}টি প্রশ্ন ব্যাংকে সেভ হয়েছে${skipped ? ` (${toBnNum(skipped)}টি ডুপ্লিকেট বাদ)` : ''}!`, added > 0 ? 'success' : 'info');
+          return;
+        }
+        const toDraftBtn = e.target.closest('.qbank-to-draft-btn');
+        if (toDraftBtn) {
+          const q = state.questionBank.find((x) => x.id === toDraftBtn.dataset.qbankToDraft);
+          if (!q) return;
+          state.draftQuestions.push(normalizeQuestionObj(q));
+          renderDraftQuestions();
+          SoundFX.click();
+          showToast('প্রশ্নটি হোম ড্রাফট তালিকায় যোগ হয়েছে!', 'success');
+          return;
+        }
+        const delBtn = e.target.closest('.qbank-del-btn');
+        if (delBtn) {
+          const id = delBtn.dataset.qbankDel;
+          state.questionBank = state.questionBank.filter((x) => x.id !== id);
+          state.qbankSelectedIds.delete(id);
+          saveQuestionBank();
+          renderQBankView();
+          return;
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const chk = e.target.closest('.qbank-select-chk');
+        if (chk) {
+          const id = chk.dataset.qbankSel;
+          if (chk.checked) state.qbankSelectedIds.add(id);
+          else state.qbankSelectedIds.delete(id);
+          const selEl = document.getElementById('qbank-selected-count');
+          if (selEl) selEl.textContent = toBnNum(state.qbankSelectedIds.size);
+        }
+      });
+    }
+
     // Boot Application
     applyTheme(state.activeThemeId || 'dark');
     setSidebarCollapsed(state.sidebarCollapsed);
@@ -21075,6 +22180,8 @@
     renderGamePrefsUI();
     renderDraftQuestions();
     renderSavedQuizzesUI();
+    loadQuestionBank();
+    renderQBankView();
     renderProfilesUI();
     renderCustomChatsUI();
     renderCustomEmojisUI();
@@ -21083,11 +22190,12 @@
     syncAuthUserToUI();
     renderAdminStudentsView();
     initEventListeners();
+    initQBankEvents();
     initFirebase();
 
     // Clean Read-Only Diagnostics Hook for Developing Side
     window.QC3X = {
-      version: '4.0-auth-admin-offline-twa',
+      version: '4.1-qbank-ref-totaltime',
       getStateSummary: () => ({
         view: state.currentViewId,
         theme: state.activeThemeId,
@@ -21102,6 +22210,7 @@
         isOfflineMode: state.isOfflineMode,
         draftCount: state.draftQuestions.length,
         savedQuizzesCount: state.savedQuizzes.length,
+        questionBankCount: state.questionBank.length,
         matchHistoryCount: state.matchHistory.length,
         gamePrefs: { ...state.gamePrefs }
       })
@@ -21109,3 +22218,4 @@
   </script>
 </body>
 </html>
+
