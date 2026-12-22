@@ -249,36 +249,146 @@
     html[data-ffont="tiro"] #formula-hover-tooltip {
       font-synthesis: none;
     }
-    /* Dedicated Formula Fullscreen / Focus Reading Mode (Desktop, Tablet & Mobile!) */
+    /* True Edge-to-Edge Formula Fullscreen Mode (0px -> 100vw Corner-to-Corner on ALL Devices!) */
+    html.formula-fullscreen-mode,
+    html.formula-fullscreen-mode body {
+      overflow-x: hidden;
+    }
     html.formula-fullscreen-mode #sidebar,
     html.formula-fullscreen-mode #mobile-top-header,
     html.formula-fullscreen-mode #desktop-expand-sidebar-btn,
     html.formula-fullscreen-mode #fullscreen-home-pill,
     html.formula-fullscreen-mode #formula-hero-header,
     html.formula-fullscreen-mode #formula-status-bar,
-    html.formula-fullscreen-mode #formula-subject-tabs {
+    html.formula-fullscreen-mode #formula-subject-tabs,
+    html.formula-fullscreen-mode #formula-filter-card,
+    html.formula-fullscreen-mode #formula-packs-panel,
+    html.formula-fullscreen-mode #formula-add-panel {
       display: none !important;
     }
     html.formula-fullscreen-mode #app-main {
       margin-left: 0 !important;
-      width: 100% !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
     }
     html.formula-fullscreen-mode #view-formulas {
-      max-width: 100% !important;
-      padding: 10px 14px 36px !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      margin: 0 !important;
+      padding: 0 0 28px 0 !important;
+    }
+    html.formula-fullscreen-mode #view-formulas > * + *,
+    html.formula-fullscreen-mode #formula-list-grid > * + * {
+      margin-top: 0 !important;
+    }
+    html.formula-fullscreen-mode #formula-col-studio-panel:not(.hidden) {
+      border-radius: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      margin: 0 !important;
+    }
+    html.formula-fullscreen-mode .formula-topic-block {
+      border-radius: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-top: 0 !important;
+      box-shadow: none !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      margin: 0 !important;
+    }
+    html.formula-fullscreen-mode .formula-topic-hdr {
+      padding: 5px 10px !important;
+      border-radius: 0 !important;
+    }
+    html.formula-fullscreen-mode .formula-table-scroll {
+      width: 100vw !important;
+      max-width: 100vw !important;
+      margin: 0 !important;
+    }
+    html.formula-fullscreen-mode .formula-book-table:not([data-exact-w="1"]) {
+      width: 100% !important;
+      min-width: 100% !important;
+    }
+    html.formula-fullscreen-mode .formula-card-grid {
+      padding: 8px !important;
+      gap: 8px !important;
     }
     #formula-fs-bar {
       display: none;
     }
     html.formula-fullscreen-mode #formula-fs-bar {
       display: flex !important;
+      border-radius: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-top: 0 !important;
+      padding: 5px 10px !important;
+      width: 100vw !important;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.45) !important;
     }
-    .formula-book-table[data-zebra="1"] tbody tr:nth-child(even) {
-      background: rgba(148, 163, 184, 0.045);
+    /* Crisp Book-Sheet Sub-Row Alignment (Image 2 Style: Variables & Units share exact horizontal rows!) */
+    .formula-book-table[data-zebra="1"] tbody tr[data-fg-odd="1"] > td {
+      background: rgba(148, 163, 184, 0.048);
     }
-    .formula-book-table td.fcol-latex-cell,
-    .formula-book-table td.fcol-vars-cell {
-      text-align: var(--fcol-align, left);
+    .formula-book-table tbody tr.is-fg-hover > td {
+      background: rgba(56, 189, 248, 0.095) !important;
+    }
+    .formula-book-table td.fcol-latex-cell {
+      text-align: var(--fcol-align, center);
+      padding: var(--fcol-pad-y, 7px) calc(var(--fcol-pad-x, 8px) + 2px);
+    }
+    .formula-book-table td.fsub-var-cell {
+      text-align: left !important;
+      vertical-align: middle;
+      padding: 5px 9px;
+      line-height: 1.42;
+      font-size: calc(0.75rem * var(--formula-scale, 1));
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .formula-book-table td.fsub-unit-cell {
+      text-align: center !important;
+      vertical-align: middle;
+      padding: 5px 6px;
+      line-height: 1.3;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      white-space: normal;
+      word-break: break-word;
+    }
+    .formula-book-table tbody tr[data-fg-start="1"] > td {
+      border-top: 1.5px solid rgba(148, 163, 184, 0.36);
+    }
+    .formula-book-table tbody tr[data-fg-end="1"] > td,
+    .formula-book-table td[data-fg-span-end="1"] {
+      border-bottom: 1.5px solid rgba(148, 163, 184, 0.36);
+    }
+    .formula-book-table[data-border="book"] tbody tr[data-fg-start="1"] > td {
+      border-top: 1.5px solid rgba(203, 213, 225, 0.56);
+    }
+    .formula-book-table[data-border="book"] tbody tr[data-fg-end="1"] > td,
+    .formula-book-table[data-border="book"] td[data-fg-span-end="1"] {
+      border-bottom: 1.5px solid rgba(203, 213, 225, 0.56);
+    }
+    .formula-book-table[data-border="subtle"] td.fsub-var-cell,
+    .formula-book-table[data-border="subtle"] td.fsub-unit-cell {
+      border-color: rgba(148, 163, 184, 0.08);
+    }
+    .formula-book-table .formula-eq-line {
+      margin: 0.08em 0;
+    }
+    .formula-tip-text .katex {
+      font-size: 0.98em;
+      color: #FDE68A;
+    }
+    .formula-tip-text,
+    .fsub-var-cell,
+    .formula-var-text {
+      font-feature-settings: "kern" 1, "liga" 1;
     }
     .formula-img-sized {
       max-height: var(--fcol-img-h, 96px) !important;
@@ -595,7 +705,7 @@
       transition: background-color 0.12s ease;
     }
     .formula-book-table tbody tr:hover {
-      background: rgba(56, 189, 248, 0.085);
+      background: transparent;
     }
     html.light-mode .formula-book-table th {
       background: #E0F2FE !important;
@@ -3626,16 +3736,18 @@
       <!-- VIEW 3C: SUBJECT-WISE FORMULA VAULT (CARDS + BOOK TABLE)  -->
       <!-- ========================================================= -->
       <section id="view-formulas" class="view-section hidden flex-1 min-w-0 max-w-full overflow-x-clip px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 mx-auto w-full space-y-3.5" style="max-width:72rem;">
-        <!-- Slim Floating Formula Fullscreen Reading Bar (Only visible in Formula Fullscreen Mode) -->
-        <div id="formula-fs-bar" class="sticky top-0 z-30 items-center justify-between gap-2 flex-wrap rounded-2xl bg-[#11141E]/95 border border-cyan-500/35 px-3 py-2 shadow-xl">
+        <!-- Slim Edge-to-Edge Formula Fullscreen Bar (Only visible in Fullscreen Mode) -->
+        <div id="formula-fs-bar" class="sticky top-0 z-30 items-center justify-between gap-1.5 flex-wrap bg-[#0D111D]/98 border-b border-cyan-500/40">
           <div class="flex items-center gap-2">
-            <button id="formula-fs-exit-btn" type="button" class="btn-fx h-8 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-xs font-bold">‹ ফুলস্ক্রিন বন্ধ</button>
-            <span class="text-xs font-extrabold text-cyan-300 hidden sm:inline">ফোকাস সূত্র রিডিং মোড</span>
+            <button id="formula-fs-exit-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-rose-500/22 hover:bg-rose-500/38 border border-rose-400/45 text-rose-200 text-[11px] font-bold">‹ বন্ধ (Esc)</button>
+            <span class="text-[11px] font-extrabold text-cyan-300 hidden sm:inline">ফুলস্ক্রিন সূত্র মোড</span>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="formula-fs-studio-btn" type="button" class="btn-fx h-8 px-2.5 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[11px] font-bold">কলাম ও ভিউ</button>
-            <button id="formula-fs-minus" type="button" class="btn-fx h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-200 text-xs font-bold">A−</button>
-            <button id="formula-fs-plus" type="button" class="btn-fx h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-200 text-xs font-bold">A+</button>
+          <div class="flex items-center gap-1 flex-wrap">
+            <button id="formula-fs-view-toggle" type="button" class="btn-fx h-7 px-2 rounded-lg bg-emerald-500/18 border border-emerald-400/40 text-emerald-200 text-[10.5px] font-bold">বই শিট / কার্ড</button>
+            <button id="formula-fs-opt-btn" type="button" class="btn-fx h-7 px-2 rounded-lg bg-amber-500/18 border border-amber-400/40 text-amber-200 text-[10.5px] font-bold">অপটিমাম মাপ</button>
+            <button id="formula-fs-studio-btn" type="button" class="btn-fx h-7 px-2 rounded-lg bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[10.5px] font-bold">কলাম</button>
+            <button id="formula-fs-minus" type="button" class="btn-fx h-7 px-2 rounded-lg bg-[#151A28] border border-[#252A3B] text-slate-200 text-[11px] font-bold">A−</button>
+            <button id="formula-fs-plus" type="button" class="btn-fx h-7 px-2 rounded-lg bg-[#151A28] border border-[#252A3B] text-slate-200 text-[11px] font-bold">A+</button>
           </div>
         </div>
         <div id="formula-hero-header" class="flex items-start justify-between gap-3 flex-wrap">
@@ -3997,7 +4109,7 @@
         <div id="formula-subject-tabs" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
 
         <!-- Compact Top Search + Separate Paper Tabs + Category (Basic/Advanced) + View Switch (Card / Table / All Sheet) -->
-        <div class="rounded-2xl glass-card border border-[#252A3B] p-3 sm:p-3.5 space-y-2.5">
+        <div id="formula-filter-card" class="rounded-2xl glass-card border border-[#252A3B] p-3 sm:p-3.5 space-y-2.5">
           <div class="flex flex-col lg:flex-row gap-2 items-stretch lg:items-center">
             <div class="relative flex-1 min-w-0">
               <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -10651,6 +10763,7 @@
       formulaTableDensity: 'normal',
       formulaTableBorder: 'normal',
       formulaColsExact: false,
+      formulaTopicColOverrides: {},
       formulaCols: {
         serial: { visible: true, width: 48 },
         visual: { visible: true, width: 148 },
@@ -24584,12 +24697,12 @@
     const FORMULA_FONT_STACKS = {
       default: 'var(--ui-font-family)',
       tiro: '"Tiro Bangla", "Noto Serif Bengali", Georgia, serif',
-      hind: '"Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif',
-      noto: '"Noto Sans Bengali", "Inter", system-ui, sans-serif',
-      notoserif: '"Noto Serif Bengali", "Tiro Bangla", Georgia, serif',
-      anek: '"Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif',
-      baloo: '"Baloo Da 2", "Noto Sans Bengali", system-ui, sans-serif',
-      mina: '"Mina", "Noto Sans Bengali", system-ui, sans-serif'
+      hind: '"Hind Siliguri", "Noto Sans Bengali", "DejaVu Sans", "Apple Symbols", "Segoe UI Symbol", system-ui, sans-serif',
+      noto: '"Noto Sans Bengali", "Inter", "DejaVu Sans", "Apple Symbols", "Segoe UI Symbol", system-ui, sans-serif',
+      notoserif: '"Noto Serif Bengali", "Tiro Bangla", "STIX Two Math", "DejaVu Serif", Georgia, serif',
+      anek: '"Anek Bangla", "Noto Sans Bengali", "DejaVu Sans", "Apple Symbols", system-ui, sans-serif',
+      baloo: '"Baloo Da 2", "Noto Sans Bengali", "DejaVu Sans", "Apple Symbols", system-ui, sans-serif',
+      mina: '"Mina", "Noto Sans Bengali", "DejaVu Sans", "Apple Symbols", system-ui, sans-serif'
     };
     const FORMULA_COL_META = {
       serial:  { label: 'ক্রম',         short: 'ক্রম',   min: 38,  max: 110 },
@@ -24974,14 +25087,86 @@
         .trim();
     }
 
+    // Map Mathematical Alphanumeric Unicode (bold/italic/script) back to clean ASCII/Greek so Bengali fonts NEVER emit tofu [?] boxes!
+    const MATH_GREEK_TEX_MAP = {
+      'α':'\\alpha','β':'\\beta','γ':'\\gamma','δ':'\\delta','ε':'\\varepsilon','ζ':'\\zeta','η':'\\eta','θ':'\\theta',
+      'ι':'\\iota','κ':'\\kappa','λ':'\\lambda','μ':'\\mu','ν':'\\nu','ξ':'\\xi','π':'\\pi','ρ':'\\rho','σ':'\\sigma',
+      'τ':'\\tau','υ':'\\upsilon','φ':'\\phi','χ':'\\chi','ψ':'\\psi','ω':'\\omega',
+      'Γ':'\\Gamma','Δ':'\\Delta','Θ':'\\Theta','Λ':'\\Lambda','Ξ':'\\Xi','Π':'\\Pi','Σ':'\\Sigma','Φ':'\\Phi','Ψ':'\\Psi','Ω':'\\Omega'
+    };
+    function normalizeMathAlnumUnicode(str = '') {
+      return String(str || '').replace(/[\u{1D400}-\u{1D7FF}]/gu, (ch) => {
+        const cp = ch.codePointAt(0);
+        // Mathematical Bold/Italic/Sans/Mono Latin letters
+        if (cp >= 0x1D400 && cp <= 0x1D419) return String.fromCharCode(65 + (cp - 0x1D400));
+        if (cp >= 0x1D41A && cp <= 0x1D433) return String.fromCharCode(97 + (cp - 0x1D41A));
+        if (cp >= 0x1D434 && cp <= 0x1D44D) return String.fromCharCode(65 + (cp - 0x1D434));
+        if (cp >= 0x1D44E && cp <= 0x1D467) return String.fromCharCode(97 + (cp - 0x1D44E));
+        if (cp >= 0x1D468 && cp <= 0x1D481) return String.fromCharCode(65 + (cp - 0x1D468));
+        if (cp >= 0x1D482 && cp <= 0x1D49B) return String.fromCharCode(97 + (cp - 0x1D482));
+        if (cp >= 0x1D5D4 && cp <= 0x1D5ED) return String.fromCharCode(65 + (cp - 0x1D5D4));
+        if (cp >= 0x1D5EE && cp <= 0x1D607) return String.fromCharCode(97 + (cp - 0x1D5EE));
+        if (cp >= 0x1D608 && cp <= 0x1D621) return String.fromCharCode(65 + (cp - 0x1D608));
+        if (cp >= 0x1D622 && cp <= 0x1D63B) return String.fromCharCode(97 + (cp - 0x1D622));
+        if (cp >= 0x1D7CE && cp <= 0x1D7D7) return String.fromCharCode(48 + (cp - 0x1D7CE));
+        if (cp >= 0x1D6E2 && cp <= 0x1D6FA) return 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΘΣΤΥΦΧΨΩ'[cp - 0x1D6E2] || '';
+        if (cp >= 0x1D6FC && cp <= 0x1D714) return 'αβγδεζηθικλμνξοπρςστυφχψω'[cp - 0x1D6FC] || '';
+        if (cp >= 0x1D71C && cp <= 0x1D734) return 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΘΣΤΥΦΧΨΩ'[cp - 0x1D71C] || '';
+        if (cp >= 0x1D736 && cp <= 0x1D74E) return 'αβγδεζηθικλμνξοπρςστυφχψω'[cp - 0x1D736] || '';
+        return '';
+      });
+    }
+    function sanitizeDisplayGlyphs(raw = '') {
+      let s = normalizeMathAlnumUnicode(String(raw || ''));
+      // Remove replacement char, private-use, empty box tofu chars & BOM/ZWSP (KEEP \u200C/\u200D for Bengali conjuncts!)
+      s = s.replace(/[\uFFFD\uE000-\uF8FF\u25A1\u25AF\u2B1A\u25FB\u25FC\u200B\uFEFF\u00AD]/g, '');
+      return s;
+    }
+    // Converts combining vector/hat/bar/dot marks (v⃗, ω⃗×r⃗, a⃗_t, P⃗, î, x̄) to razor-sharp KaTeX & strips any leftover broken marks!
+    function renderCleanRichTextHtml(raw = '') {
+      let s = sanitizeDisplayGlyphs(raw);
+      if (!s) return '';
+      const tokens = [];
+      const stash = (tex) => {
+        const id = tokens.length;
+        tokens.push(`<span class="math-render">$${escapeHtml(tex)}$</span>`);
+        return `\u0000QC3XM${id}\u0000`;
+      };
+      const baseToTex = (ch) => MATH_GREEK_TEX_MAP[ch] || ch;
+      // 1) Preserve existing $...$ inline math spans cleanly (handle \omega⃗ and single-letter vector arrows!)
+      s = s.replace(/\$([^$\n]{1,120})\$/g, (_, inner) => {
+        const cleanInner = inner
+          .replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])[\u20D7\u20D1\u20D6\u20E1]+/g, (__, b) => `\\vec{${baseToTex(b)}}`)
+          .replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0302/g, (__, b) => `\\hat{${baseToTex(b)}}`)
+          .replace(/[\u20D0-\u20FF\u0300-\u036F]/g, '');
+        return stash(cleanInner.trim());
+      });
+      // 2) Full vector-equation snippets with combining arrows like "v⃗ = ω⃗×r⃗", "\omega⃗", or "a⃗_t"
+      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])[\u20D7\u20D1\u20D6\u20E1]+(?:_([A-Za-z0-9]+))?/g, (_, base, sub) => {
+        const bTex = baseToTex(base);
+        return stash(sub ? `\\vec{${bTex}}_{${sub}}` : `\\vec{${bTex}}`);
+      });
+      // 3) Hat, bar, dot, double-dot combining accents
+      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0302/g, (_, base) => stash(`\\hat{${baseToTex(base)}}`));
+      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0304/g, (_, base) => stash(`\\bar{${baseToTex(base)}}`));
+      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0307/g, (_, base) => stash(`\\dot{${baseToTex(base)}}`));
+      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0308/g, (_, base) => stash(`\\ddot{${baseToTex(base)}}`));
+      // 4) Strip ANY stray leftover combining diacritical/arrow marks that cause tofu boxes in Bengali web fonts!
+      s = s.replace(/[\u20D0-\u20FF\u0300-\u036F]/g, '');
+      // 5) Escape remaining plain text and restore stashed KaTeX spans cleanly
+      let html = escapeHtml(s);
+      html = html.replace(/\u0000QC3XM(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || '');
+      return html;
+    }
+
     function formatFormulaTipDisplay(tip = '') {
-      const raw = String(tip || '').trim();
+      const raw = sanitizeDisplayGlyphs(String(tip || '').trim());
       if (!raw) return '';
       return state.formulaShowPageRefs ? raw : stripPageRefs(raw);
     }
 
     function formatFormulaTitleDisplay(title = '') {
-      const raw = String(title || '').trim();
+      const raw = sanitizeDisplayGlyphs(String(title || '').trim());
       if (!raw) return 'সূত্র';
       if (state.formulaShowTTags) return raw;
       return raw
@@ -25032,11 +25217,14 @@
       });
     }
 
-    // Format variable symbol safely with KaTeX so \theta, \varepsilon_0, \vec{A} render cleanly
+    // Format variable symbol safely with KaTeX so \theta, \varepsilon_0, \vec{A}, v⃗, ω⃗ render cleanly (ZERO tofu!)
     function formatVarSymHtml(sym = '') {
-      const t = String(sym || '').trim();
+      let t = sanitizeDisplayGlyphs(String(sym || '').trim());
       if (!t) return '—';
-      const cleaned = t.replace(/^\$|\$$/g, '');
+      if (/[\u20D7\u20D1\u20D6\u20E1\u0302\u0304\u0307\u0308]/.test(t)) {
+        return renderCleanRichTextHtml(t);
+      }
+      const cleaned = t.replace(/^\$|\$$/g, '').replace(/[\u20D0-\u20FF\u0300-\u036F]/g, '');
       if (/[\\_^]/.test(cleaned)) {
         return `<span class="math-render">$${escapeHtml(cleaned)}$</span>`;
       }
@@ -25270,22 +25458,19 @@
             if (typeof p.zebra === 'boolean') state.formulaZebra = p.zebra;
             if ([80, 220, 450].includes(Number(p.hoverDelay))) state.formulaHoverDelay = Number(p.hoverDelay);
             if (typeof p.autoOpenNotes === 'boolean') state.formulaAutoOpenNotes = p.autoOpenNotes;
-            if (typeof p.colsExact === 'boolean') state.formulaColsExact = p.colsExact;
+            // Keep column HIDE/SHOW preferences across reloads, but ALWAYS reset widths to auto-optimum on refresh!
+            state.formulaColsExact = false;
+            state.formulaTopicColOverrides = {};
             if (p.cols && typeof p.cols === 'object') {
               let anyVis = false;
               FORMULA_COL_KEYS.forEach((k) => {
                 const c = p.cols[k];
-                const meta = FORMULA_COL_META[k];
-                if (c) {
-                  const vis = c.visible !== false;
-                  if (vis) anyVis = true;
-                  state.formulaCols[k] = {
-                    visible: vis,
-                    width: Number.isFinite(Number(c.width)) ? Math.round(Math.max(meta.min, Math.min(meta.max, Number(c.width)))) : DEFAULT_FORMULA_COLS[k].width
-                  };
-                } else if (state.formulaCols[k]?.visible !== false) {
-                  anyVis = true;
-                }
+                const vis = c ? (c.visible !== false) : (state.formulaCols[k]?.visible !== false);
+                if (vis) anyVis = true;
+                state.formulaCols[k] = {
+                  visible: vis,
+                  width: DEFAULT_FORMULA_COLS[k].width
+                };
               });
               if (!anyVis) state.formulaCols.latex.visible = true;
             }
@@ -25317,23 +25502,164 @@
       } catch (e) {}
     }
 
-    function syncFormulaTableExactWidths(specificTable = null) {
-      const tables = specificTable ? [specificTable] : document.querySelectorAll('.formula-book-table');
+    // AI-Optimized Adaptive Column Spacing Engine (analyzes each topic's REAL equation, var & unit lengths!)
+    function estimateFormulaLatexVisualLen(raw = '') {
+      const clean = String(raw || '')
+        .replace(/\\(?:left|right|mathrm|text|textbf|mathbf|vec|hat|bar|dot|ddot|displaystyle|limits|quad|qquad|cdot|,|;|!)/g, '')
+        .replace(/[{}^_$]/g, '');
+      const lines = clean.split(/\\\\/).map((l) => l.trim()).filter(Boolean);
+      let maxLen = 10;
+      lines.forEach((l) => {
+        // Fractions/roots visually take ~1.12x compact width per token
+        const fracBoost = (l.match(/\\frac|\\sqrt|\\int|\\sum/g) || []).length * 3.5;
+        const stripped = l.replace(/\\[a-zA-Z]+/g, 'x');
+        maxLen = Math.max(maxLen, stripped.length + fracBoost);
+      });
+      return Math.min(82, maxLen);
+    }
+
+    function computeOptimalTopicColWidths(grp, visibleKeys, containerW, isFullscreen = false) {
+      const items = Array.isArray(grp?.items) ? grp.items : [];
+      let maxEq = 14, maxVar = 16, maxUnit = 4;
+      items.forEach((f) => {
+        maxEq = Math.max(maxEq, estimateFormulaLatexVisualLen(f.latex));
+        (Array.isArray(f.vars) ? f.vars : []).forEach((v) => {
+          const vl = String(v[0] || '').replace(/\\[a-zA-Z]+/g, 'x').length + String(v[1] || '').length + 3;
+          maxVar = Math.max(maxVar, Math.min(72, vl));
+          const ul = String(v[2] || '').replace(/\\(?:mathrm|text|left|right|cdot|\s)/g, '').replace(/[{}^_$]/g, '').length;
+          if (ul > 0 && ul < 28) maxUnit = Math.max(maxUnit, ul);
+        });
+      });
+      const clamp = (lo, hi, val) => Math.round(Math.max(lo, Math.min(hi, val)));
+      const minMap = { serial: 46, visual: 124, latex: 196, vars: 152, unit: 80, actions: 78 };
+      const minReadableSum = visibleKeys.reduce((acc, k) => acc + (minMap[k] || 90), 0);
+      const effAvail = Math.max(300, Math.round(containerW || 952));
+      const targetW = Math.max(effAvail, minReadableSum);
+
+      const out = {};
+      let fixedSum = 0;
+      const hasLatex = visibleKeys.includes('latex');
+      const hasVars = visibleKeys.includes('vars');
+      if (visibleKeys.includes('serial')) {
+        out.serial = clamp(46, isFullscreen ? 54 : 54, targetW * 0.048);
+        fixedSum += out.serial;
+      }
+      if (visibleKeys.includes('actions')) {
+        out.actions = clamp(76, isFullscreen ? 94 : 102, targetW * 0.088);
+        fixedSum += out.actions;
+      }
+      if (visibleKeys.includes('visual')) {
+        out.visual = clamp(124, isFullscreen ? 186 : 162, targetW * 0.148);
+        fixedSum += out.visual;
+      }
+      if (visibleKeys.includes('unit')) {
+        const unitWant = clamp(82, isFullscreen ? 150 : 132, 46 + maxUnit * 6.5);
+        // Never starve latex+vars
+        out.unit = Math.min(unitWant, Math.max(80, Math.round(targetW * 0.145)));
+        fixedSum += out.unit;
+      }
+      const remW = Math.max(0, targetW - fixedSum);
+      if (hasLatex && hasVars) {
+        const eqScore = Math.max(0.85, Math.min(2.8, maxEq / 21));
+        const varScore = Math.max(0.75, Math.min(2.4, maxVar / 26));
+        const latexShare = Math.max(0.46, Math.min(0.66, eqScore / (eqScore + varScore)));
+        let lW = Math.round(remW * latexShare);
+        let vW = remW - lW;
+        if (vW < 152 && remW >= 348) { vW = 152; lW = remW - vW; }
+        if (lW < 196 && remW >= 348) { lW = 196; vW = remW - lW; }
+        out.latex = lW;
+        out.vars = vW;
+      } else if (hasLatex) {
+        out.latex = remW;
+      } else if (hasVars) {
+        out.vars = remW;
+      } else {
+        // Only utility cols visible: distribute leftover cleanly across them
+        const leftover = Math.max(0, targetW - fixedSum);
+        if (leftover > 0 && visibleKeys.length) {
+          const share = Math.floor(leftover / visibleKeys.length);
+          visibleKeys.forEach((k, idx) => {
+            out[k] += (idx === visibleKeys.length - 1) ? (leftover - share * (visibleKeys.length - 1)) : share;
+          });
+        }
+      }
+      return { widths: out, totalW: visibleKeys.reduce((a, k) => a + (out[k] || 0), 0), overflows: targetW > effAvail + 1 };
+    }
+
+    function applyWidthsToSingleTable(tbl, widthsMap, isExact = false, totalW = 0) {
+      if (!tbl || !widthsMap) return;
+      Object.keys(widthsMap).forEach((k) => {
+        const w = Math.round(Number(widthsMap[k]));
+        if (Number.isFinite(w) && w > 0) tbl.style.setProperty(`--fcol-${k}`, `${w}px`);
+      });
+      if (isExact) {
+        tbl.dataset.exactW = '1';
+        tbl.style.width = `${Math.max(120, Math.round(totalW))}px`;
+      } else {
+        tbl.removeAttribute('data-exact-w');
+        tbl.style.width = '';
+      }
+    }
+
+    function applyAllTopicOptimalWidths() {
+      const isFs = document.documentElement.classList.contains('formula-fullscreen-mode');
+      const tables = document.querySelectorAll('.formula-book-table');
+      const baseFallback = isFs ? window.innerWidth : Math.max(320, Math.min(window.innerWidth - 280, 1080));
       tables.forEach((tbl) => {
+        const tk = tbl.dataset.topicKey || '';
+        const ov = tk ? state.formulaTopicColOverrides?.[tk] : null;
         const keys = (tbl.dataset.colKeys || '').split(',').filter(Boolean);
         if (!keys.length) return;
-        if (state.formulaColsExact || tbl.dataset.exactW === '1') {
-          let total = 0;
-          keys.forEach((k) => {
-            total += Math.round(Number(state.formulaCols?.[k]?.width || DEFAULT_FORMULA_COLS[k]?.width || 110));
-          });
-          tbl.dataset.exactW = '1';
-          tbl.style.width = `${Math.max(120, total)}px`;
-        } else {
-          tbl.removeAttribute('data-exact-w');
-          tbl.style.width = '';
+        if (ov && ov.exact && ov.cols) {
+          const total = keys.reduce((a, k) => a + Math.round(ov.cols[k] || DEFAULT_FORMULA_COLS[k]?.width || 110), 0);
+          applyWidthsToSingleTable(tbl, ov.cols, true, total);
+          return;
+        }
+        const wrap = tbl.closest('.formula-table-scroll');
+        const cw = (wrap && wrap.clientWidth > 120) ? wrap.clientWidth : baseFallback;
+        const grp = tbl.__qc3xGrp || null;
+        if (grp) {
+          const opt = computeOptimalTopicColWidths(grp, keys, cw, isFs);
+          applyWidthsToSingleTable(tbl, opt.widths, opt.overflows, opt.totalW);
         }
       });
+    }
+
+    function syncFormulaTableExactWidths(specificTable = null) {
+      if (specificTable) {
+        const tk = specificTable.dataset.topicKey || '';
+        const ov = tk ? state.formulaTopicColOverrides?.[tk] : null;
+        const keys = (specificTable.dataset.colKeys || '').split(',').filter(Boolean);
+        if (ov && ov.exact && ov.cols) {
+          const total = keys.reduce((a, k) => a + Math.round(ov.cols[k] || DEFAULT_FORMULA_COLS[k]?.width || 110), 0);
+          applyWidthsToSingleTable(specificTable, ov.cols, true, total);
+        } else if (state.formulaColsExact) {
+          const total = keys.reduce((a, k) => a + Math.round(state.formulaCols?.[k]?.width || DEFAULT_FORMULA_COLS[k]?.width || 110), 0);
+          const map = {};
+          keys.forEach((k) => { map[k] = Math.round(state.formulaCols?.[k]?.width || DEFAULT_FORMULA_COLS[k]?.width || 110); });
+          applyWidthsToSingleTable(specificTable, map, true, total);
+        } else {
+          applyAllTopicOptimalWidths();
+        }
+        return;
+      }
+      if (state.formulaColsExact) {
+        document.querySelectorAll('.formula-book-table').forEach((tbl) => {
+          const tk = tbl.dataset.topicKey || '';
+          if (tk && state.formulaTopicColOverrides?.[tk]?.exact) return;
+          const keys = (tbl.dataset.colKeys || '').split(',').filter(Boolean);
+          const map = {};
+          let total = 0;
+          keys.forEach((k) => {
+            const w = Math.round(state.formulaCols?.[k]?.width || DEFAULT_FORMULA_COLS[k]?.width || 110);
+            map[k] = w;
+            total += w;
+          });
+          applyWidthsToSingleTable(tbl, map, true, total);
+        });
+        return;
+      }
+      applyAllTopicOptimalWidths();
     }
 
     function renderFormulaQuickColsBar() {
@@ -25352,10 +25678,11 @@
         const meta = FORMULA_COL_META[k];
         return `<button type="button" data-quick-col="${k}" aria-pressed="${isVis ? 'true' : 'false'}" class="fquick-col-pill ${isVis ? '' : 'is-hidden-col'}" title="${isVis ? `${meta.label} কলাম সাময়িক লুকাও` : `${meta.label} কলাম ফিরিয়ে আনো`}"><span>${isVis ? '✓' : '+'}</span><span>${meta.short}</span></button>`;
       }).join('');
+      const ovCount = Object.keys(state.formulaTopicColOverrides || {}).length;
       if (resetBtn) {
         resetBtn.textContent = hiddenCount > 0
           ? `লুকানো (${toBnNum(hiddenCount)}) • রিসেট`
-          : (state.formulaColsExact ? 'কলাম ও মাপ রিসেট' : 'সব কলাম ও মাপ রিসেট');
+          : (ovCount > 0 || state.formulaColsExact ? 'অপটিমাম মাপে ফেরাও' : 'সব কলাম ও মাপ রিসেট');
       }
     }
 
@@ -25380,6 +25707,7 @@
     function resetFormulaColsToDefault() {
       state.formulaCols = JSON.parse(JSON.stringify(DEFAULT_FORMULA_COLS));
       state.formulaColsExact = false;
+      state.formulaTopicColOverrides = {};
       state.formulaTableDensity = 'normal';
       state.formulaTableBorder = 'normal';
       state.formulaShowTips = true;
@@ -25387,7 +25715,7 @@
       applyFormulaPrefs();
       renderFormulasView();
       SoundFX.click();
-      showToast('সব কলাম ও মাপ ডিফল্টে ফেরানো হয়েছে ✓', 'info');
+      showToast('সব টপিক অটোমেটিক অপটিমাম স্পেসিংয়ে ফেরানো হয়েছে ✓', 'info');
     }
 
     function applyFormulaPrefs() {
@@ -25949,7 +26277,7 @@
       if (!tipEl || !f || (window.matchMedia && !window.matchMedia('(hover: hover)').matches)) return;
       const subj = FORMULA_SUBJECT_META[f.subject] || FORMULA_SUBJECT_META.physics;
       const varsRows = (Array.isArray(f.vars) && f.vars.length)
-        ? f.vars.map((v) => `<div class="flex items-start gap-2 text-[0.92em] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><div class="min-w-0 flex-1"><span class="text-slate-100">${escapeHtml(v[1] || '')}</span>${v[2] ? ` <span class="text-[0.88em]">(${formatUnitLatexHtml(v[2])})</span>` : ''}</div></div>`).join('')
+        ? f.vars.map((v) => `<div class="flex items-start gap-2 text-[0.92em] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><div class="min-w-0 flex-1"><span class="text-slate-100">${renderCleanRichTextHtml(v[1] || '')}</span>${v[2] ? ` <span class="text-[0.88em]">(${formatUnitLatexHtml(v[2])})</span>` : ''}</div></div>`).join('')
         : `<div class="text-[0.9em] text-slate-300">বিস্তারিত রাশি পরিচিতি যোগ করতে “এডিট” বাটনে ক্লিক করো।</div>`;
       const eqPreview = isTableRow
         ? `<div class="formula-eq-box rounded-lg bg-[#090D18] border border-cyan-500/25 px-2.5 py-1.5 text-[0.95em] text-cyan-100">${renderFormulaLatexBoxHtml(f.latex)}</div>`
@@ -25957,14 +26285,14 @@
       tipEl.innerHTML = `<div class="rounded-2xl bg-[#0F1320] border border-cyan-400/60 p-3 shadow-2xl space-y-2">
         <div class="flex items-start justify-between gap-2 border-b border-[#252A3B] pb-1.5">
           <div class="min-w-0">
-            <div class="text-[1em] font-extrabold text-white leading-snug">${escapeHtml(f.title || 'সূত্র')}</div>
+            <div class="text-[1em] font-extrabold text-white leading-snug">${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title || 'সূত্র'))}</div>
             <div class="text-[0.8em] text-slate-400">${escapeHtml(f.topic || 'সাধারণ')}</div>
           </div>
           <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-[0.78em] font-bold text-cyan-200 shrink-0">${subj.short} • ${f.paper === '2' ? '২য়' : '১ম'}</span>
         </div>
         ${eqPreview}
         <div class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">${varsRows}</div>
-        ${formatFormulaTipDisplay(f.tip) ? `<div class="text-[0.88em] text-amber-200 bg-amber-500/12 border border-amber-400/35 rounded-lg px-2.5 py-1.5 leading-snug">${escapeHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
+        ${formatFormulaTipDisplay(f.tip) ? `<div class="formula-tip-text text-[0.88em] text-amber-200 bg-amber-500/12 border border-amber-400/35 rounded-lg px-2.5 py-1.5 leading-snug">${renderCleanRichTextHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
       </div>`;
       renderMathAll(tipEl);
       tipEl.classList.remove('hidden');
@@ -26345,8 +26673,27 @@
             showUnit ? 'unit' : '',
             showActions ? 'actions' : ''
           ].filter(Boolean);
-          const tblTotalW = tblKeys.reduce((acc, k) => acc + Math.round(Number(cols[k]?.width || DEFAULT_FORMULA_COLS[k]?.width || 110)), 0);
-          const exactAttr = state.formulaColsExact ? ` data-exact-w="1" style="width:${Math.max(120, tblTotalW)}px;"` : '';
+          const isFsNow = document.documentElement.classList.contains('formula-fullscreen-mode');
+          const estAvailW = isFsNow ? window.innerWidth : Math.max(320, gridEl.clientWidth || Math.min(window.innerWidth - 280, 952));
+          const topicOv = state.formulaTopicColOverrides?.[grp.key] || null;
+          let initStyle = '';
+          let exactAttr = '';
+          if (topicOv && topicOv.exact && topicOv.cols) {
+            const varDecls = tblKeys.map((k) => `--fcol-${k}:${Math.round(topicOv.cols[k] || DEFAULT_FORMULA_COLS[k]?.width || 110)}px`).join(';');
+            const totalOvW = tblKeys.reduce((a, k) => a + Math.round(topicOv.cols[k] || DEFAULT_FORMULA_COLS[k]?.width || 110), 0);
+            initStyle = ` style="${varDecls};width:${Math.max(120, totalOvW)}px;"`;
+            exactAttr = ' data-exact-w="1"';
+          } else if (state.formulaColsExact) {
+            const varDecls = tblKeys.map((k) => `--fcol-${k}:${Math.round(cols[k]?.width || DEFAULT_FORMULA_COLS[k]?.width || 110)}px`).join(';');
+            const tblTotalW = tblKeys.reduce((acc, k) => acc + Math.round(Number(cols[k]?.width || DEFAULT_FORMULA_COLS[k]?.width || 110)), 0);
+            initStyle = ` style="${varDecls};width:${Math.max(120, tblTotalW)}px;"`;
+            exactAttr = ' data-exact-w="1"';
+          } else {
+            const opt = computeOptimalTopicColWidths(grp, tblKeys, estAvailW, isFsNow);
+            const varDecls = tblKeys.map((k) => `--fcol-${k}:${opt.widths[k]}px`).join(';');
+            initStyle = opt.overflows ? ` style="${varDecls};width:${opt.totalW}px;"` : ` style="${varDecls};"`;
+            if (opt.overflows) exactAttr = ' data-exact-w="1"';
+          }
           const colgroup = `<colgroup>
             ${showSerial ? '<col data-col-key="serial" style="width:var(--fcol-serial);" />' : ''}
             ${hasAnyVisual ? '<col data-col-key="visual" style="width:var(--fcol-visual);" />' : ''}
@@ -26360,62 +26707,111 @@
             ${hasAnyVisual ? mkTh('visual', 'বস্তু ও চিত্র') : ''}
             ${showLatex ? mkTh('latex', 'সূত্র (LaTeX)') : ''}
             ${showVars ? mkTh('vars', 'পরিচিতি') : ''}
-            ${showUnit ? mkTh('unit', 'একক (LaTeX)') : ''}
+            ${showUnit ? mkTh('unit', 'একক') : ''}
             ${showActions ? mkTh('actions', 'অ্যাকশন') : ''}
           </tr></thead>`;
-          const rowsHtml = grp.items.map((f) => {
+          const rowsHtml = grp.items.map((f, fIdx) => {
             serial++;
             const gUrl = getFormulaGraphDataUrl(f);
             const isAdv = f.level === 'advanced';
-            const varsLines = (Array.isArray(f.vars) && f.vars.length)
-              ? f.vars.map((v) => `<div class="leading-snug formula-var-text">${formatVarSymHtml(v[0])} = ${escapeHtml(v[1] || '')}</div>`).join('')
-              : '<span class="text-slate-500">—</span>';
-            const unitLines = (Array.isArray(f.vars) && f.vars.length)
-              ? f.vars.map((v) => `<div class="leading-snug py-0.5">${formatUnitLatexHtml(v[2])}</div>`).join('')
-              : '<span class="text-slate-500">—</span>';
-            return `<tr data-formula-id="${escapeHtml(f.id)}">
-              ${showSerial ? `<td class="text-center font-extrabold text-cyan-300 tabular-nums">${toBnNum(serial)}</td>` : ''}
-              ${hasAnyVisual ? `<td class="text-center">
-                <div class="text-[0.9em] font-bold text-white${gUrl ? ' mb-1' : ''} leading-snug">${escapeHtml(formatFormulaTitleDisplay(f.title))}${!gUrl && isAdv ? ' <span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>
-                ${gUrl ? `<img src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img formula-img-sized cursor-zoom-in max-h-24 w-auto max-w-full mx-auto rounded-lg border border-white/10 object-contain" />` : ''}
-              </td>` : ''}
-              ${showLatex ? `<td class="fcol-latex-cell">
-                ${!hasAnyVisual ? `<div class="text-[0.9em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap leading-snug"><span>${escapeHtml(formatFormulaTitleDisplay(f.title))}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
-                <div class="formula-eq-box text-cyan-100">${renderFormulaLatexBoxHtml(f.latex)}</div>
-                ${showTips && formatFormulaTipDisplay(f.tip) ? `<div class="text-[0.83em] text-amber-200/90 mt-1 leading-snug">${escapeHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
-              </td>` : ''}
-              ${showVars ? `<td class="fcol-vars-cell text-slate-200 space-y-0.5">${varsLines}</td>` : ''}
-              ${showUnit ? `<td class="text-center space-y-0.5">${unitLines}</td>` : ''}
-              ${showActions ? `<td class="text-center whitespace-nowrap">
-                <div class="flex items-center justify-center gap-1 flex-wrap">
-                  <button type="button" data-formula-star="${escapeHtml(f.id)}" class="formula-star-btn btn-fx p-1 rounded-md border ${isAdv ? 'bg-amber-500/25 border-amber-400/50 text-amber-300' : 'bg-[#0D0F17] border-[#252A3B] text-slate-500 hover:text-amber-300'}" title="অ্যাডভান্স ট্যাগ">★</button>
-                  <button type="button" data-formula-move="${escapeHtml(f.id)}" class="formula-move-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
-                  <button type="button" data-formula-edit="${escapeHtml(f.id)}" class="formula-edit-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-violet-300" title="এডিট">${uiSvg('pencil', 'w-3 h-3')}</button>
-                  <button type="button" data-formula-del="${escapeHtml(f.id)}" class="formula-del-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
-                </div>
-              </td>` : ''}
-            </tr>`;
+            const fgOdd = fIdx % 2 === 1 ? '1' : '0';
+            const varsArr = (Array.isArray(f.vars) ? f.vars : []).filter((v) => v && (v[0] || v[1] || v[2]));
+            const useSubRows = (showVars || showUnit) && varsArr.length > 0;
+            const spanN = useSubRows ? varsArr.length : 1;
+            const rsAttr = spanN > 1 ? ` rowspan="${spanN}" data-fg-span-end="1"` : '';
+            // Merge consecutive identical NON-EMPTY units just like textbook Image 2 (e.g. P1, P2 -> Pa; V1, V2 -> m³)!
+            const normUnitKey = (u) => {
+              const s = String(u || '').trim();
+              if (!s || s === '—' || s === '-' || s === '–') return '';
+              return s.replace(/\s+/g, ' ').toLowerCase();
+            };
+            const unitSpans = new Array(spanN).fill(1);
+            if (useSubRows && showUnit) {
+              for (let i = 0; i < varsArr.length; i++) {
+                if (unitSpans[i] === 0) continue;
+                const k1 = normUnitKey(varsArr[i][2]);
+                if (!k1) continue;
+                let span = 1;
+                while (i + span < varsArr.length && normUnitKey(varsArr[i + span][2]) === k1) {
+                  unitSpans[i + span] = 0;
+                  span++;
+                }
+                unitSpans[i] = span;
+              }
+            }
+            const fid = escapeHtml(f.id);
+            const tipClean = showTips ? formatFormulaTipDisplay(f.tip) : '';
+            const serialCell = showSerial ? `<td${rsAttr} class="text-center font-extrabold text-cyan-300 tabular-nums">${toBnNum(serial)}</td>` : '';
+            const visualCell = hasAnyVisual ? `<td${rsAttr} class="text-center">
+              <div class="text-[0.9em] font-bold text-white${gUrl ? ' mb-1' : ''} leading-snug">${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title))}${!gUrl && isAdv ? ' <span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>
+              ${gUrl ? `<img src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img formula-img-sized cursor-zoom-in max-h-24 w-auto max-w-full mx-auto rounded-lg border border-white/10 object-contain" />` : ''}
+            </td>` : '';
+            const latexCell = showLatex ? `<td${rsAttr} class="fcol-latex-cell">
+              ${!hasAnyVisual ? `<div class="text-[0.9em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap leading-snug"><span>${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title))}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
+              <div class="formula-eq-box text-cyan-100">${renderFormulaLatexBoxHtml(f.latex)}</div>
+              ${tipClean ? `<div class="formula-tip-text text-[0.82em] text-amber-200/92 mt-1 leading-snug">${renderCleanRichTextHtml(tipClean)}</div>` : ''}
+            </td>` : '';
+            const actionsCell = showActions ? `<td${rsAttr} class="text-center">
+              <div class="flex items-center justify-center gap-1 flex-wrap">
+                <button type="button" data-formula-star="${fid}" class="formula-star-btn btn-fx p-1 rounded-md border ${isAdv ? 'bg-amber-500/25 border-amber-400/50 text-amber-300' : 'bg-[#0D0F17] border-[#252A3B] text-slate-500 hover:text-amber-300'}" title="অ্যাডভান্স ট্যাগ">★</button>
+                <button type="button" data-formula-move="${fid}" class="formula-move-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
+                <button type="button" data-formula-edit="${fid}" class="formula-edit-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-violet-300" title="এডিট">${uiSvg('pencil', 'w-3 h-3')}</button>
+                <button type="button" data-formula-del="${fid}" class="formula-del-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
+              </div>
+            </td>` : '';
+            if (!useSubRows) {
+              return `<tr data-formula-id="${fid}" data-fg-odd="${fgOdd}" data-fg-start="1" data-fg-end="1">
+                ${serialCell}${visualCell}${latexCell}
+                ${showVars ? '<td class="fsub-var-cell text-slate-500 text-center">—</td>' : ''}
+                ${showUnit ? '<td class="fsub-unit-cell text-slate-500">—</td>' : ''}
+                ${actionsCell}
+              </tr>`;
+            }
+            return varsArr.map((v, vi) => {
+              const isFirst = vi === 0;
+              const isLast = vi === spanN - 1;
+              const uSpan = unitSpans[vi];
+              const uEndAttr = (uSpan > 1 && (vi + uSpan) >= spanN) ? ' data-fg-span-end="1"' : '';
+              const varTextHtml = v[0] && v[1]
+                ? `${formatVarSymHtml(v[0])} = ${renderCleanRichTextHtml(v[1])}`
+                : (v[0] ? formatVarSymHtml(v[0]) : renderCleanRichTextHtml(v[1] || '—'));
+              const vCell = showVars ? `<td class="fsub-var-cell text-slate-200"><div class="formula-var-text">${varTextHtml}</div></td>` : '';
+              const uCell = (showUnit && uSpan > 0) ? `<td${uSpan > 1 ? ` rowspan="${uSpan}"` : ''}${uEndAttr} class="fsub-unit-cell">${formatUnitLatexHtml(v[2])}</td>` : '';
+              return `<tr data-formula-id="${fid}" data-fg-odd="${fgOdd}"${isFirst ? ' data-fg-start="1"' : ''}${isLast ? ' data-fg-end="1"' : ''}>
+                ${isFirst ? `${serialCell}${visualCell}${latexCell}` : ''}
+                ${vCell}${uCell}
+                ${isFirst ? actionsCell : ''}
+              </tr>`;
+            }).join('');
           }).join('');
           const noteHtml = renderTopicNoteBlock(grp);
-          return `<div class="formula-topic-block w-full max-w-full min-w-0 rounded-2xl bg-[#151823] border border-[#252A3B] overflow-hidden shadow-lg">
-            <div class="px-3.5 py-2.5 bg-[#0D0F17]/80 border-b border-[#252A3B] flex items-center justify-between gap-2 flex-wrap">
+          const topicResetBtn = topicOv ? `<button type="button" data-reset-topic-cols="${escapeHtml(grp.key)}" class="topic-reset-cols-btn btn-fx px-2 py-0.5 rounded-lg bg-amber-500/18 hover:bg-amber-500/30 border border-amber-400/45 text-[10px] font-bold text-amber-200">মাপ রিসেট</button>` : '';
+          return `<div class="formula-topic-block w-full max-w-full min-w-0 rounded-2xl bg-[#151823] border border-[#252A3B] overflow-hidden shadow-lg" data-topic-key="${escapeHtml(grp.key)}">
+            <div class="formula-topic-hdr px-3.5 py-2.5 bg-[#0D0F17]/80 border-b border-[#252A3B] flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${badgeCls}">${subj.label} • ${grp.paper === '2' ? '২য় পত্র' : '১ম পত্র'}</span>
                 ${chBadge}
                 <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(grp.topic)}</h3>
+                ${topicResetBtn}
               </div>
               ${renderTopicHeaderBtns(grp)}
             </div>
             ${noteHtml ? `<div class="p-2.5 border-b border-[#252A3B]/80">${noteHtml}</div>` : ''}
             <div class="formula-table-scroll w-full max-w-full min-w-0">
-              <table class="formula-book-table" data-border="${tblBorder}" data-zebra="${state.formulaZebra ? '1' : '0'}" data-col-keys="${tblKeys.join(',')}"${exactAttr}>
+              <table class="formula-book-table" data-topic-key="${escapeHtml(grp.key)}" data-border="${tblBorder}" data-zebra="${state.formulaZebra ? '1' : '0'}" data-col-keys="${tblKeys.join(',')}"${exactAttr}${initStyle}>
                 ${colgroup}${thead}<tbody>${rowsHtml}</tbody>
               </table>
             </div>
           </div>`;
         }).join('');
+        // Bind live topic group metadata for responsive optimum sizing & grouped hover highlight!
+        const tblNodes = gridEl.querySelectorAll('.formula-book-table');
+        tblNodes.forEach((tbl, idx) => {
+          if (sortedGroups[idx]) tbl.__qc3xGrp = sortedGroups[idx];
+        });
         if (forceFreshMath) gridEl.querySelectorAll('.math-render').forEach((m) => delete m.dataset.mathSig);
         scheduleLazyMathRender(gridEl);
+        requestAnimationFrame(() => applyAllTopicOptimalWidths());
         return;
       }
 
@@ -26436,19 +26832,19 @@
             ${renderTopicHeaderBtns(grp)}
           </div>
           ${renderTopicNoteBlock(grp)}
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+          <div class="formula-card-grid grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             ${grp.items.map((f, idx) => {
               const gUrl = getFormulaGraphDataUrl(f);
               const isAdv = f.level === 'advanced';
               const varsHtml = (Array.isArray(f.vars) && f.vars.length)
-                ? `<div class="grid grid-cols-1 gap-1 pt-1">${f.vars.map((v) => `<div class="flex items-start gap-2 formula-var-text leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><span class="text-slate-300 min-w-0 flex-1">${escapeHtml(v[1] || '')}${v[2] ? ` [${formatUnitLatexHtml(v[2])}]` : ''}</span></div>`).join('')}</div>`
+                ? `<div class="grid grid-cols-1 gap-1 pt-1">${f.vars.map((v) => `<div class="flex items-start gap-2 formula-var-text leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><span class="text-slate-300 min-w-0 flex-1">${renderCleanRichTextHtml(v[1] || '')}${v[2] ? ` [${formatUnitLatexHtml(v[2])}]` : ''}</span></div>`).join('')}</div>`
                 : '<div class="text-[11px] text-slate-400">রাশি পরিচিতি এখনো যোগ করা হয়নি।</div>';
               return `<div class="formula-card rounded-2xl bg-[#151823] border ${isAdv ? 'border-amber-500/40' : 'border-[#252A3B]'} p-3.5 space-y-2" data-formula-id="${escapeHtml(f.id)}">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div class="text-xs sm:text-sm font-bold text-white leading-snug flex items-center gap-1.5 flex-wrap" style="font-size:calc(0.86rem * var(--formula-scale, 1));">
                       <span class="px-1.5 py-0.2 rounded bg-cyan-500/12 text-cyan-300 text-[10px] font-extrabold tabular-nums">${toBnNum(idx + 1)}</span>
-                      <span>${escapeHtml(formatFormulaTitleDisplay(f.title))}</span>
+                      <span>${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title))}</span>
                       ${isAdv ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-extrabold">★ অ্যাডভান্স</span>' : ''}
                       ${f.isAdminShared ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[9px] font-bold">ক্লাউড</span>' : ''}
                       ${f.isAuto ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">অটো</span>' : ''}
@@ -26471,7 +26867,7 @@
                   </summary>
                   <div class="mt-2 pt-2 border-t border-[#252A3B]/70 space-y-2">
                     ${varsHtml}
-                    ${state.formulaShowTips !== false && formatFormulaTipDisplay(f.tip) ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${escapeHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
+                    ${state.formulaShowTips !== false && formatFormulaTipDisplay(f.tip) ? `<div class="formula-tip-text text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${renderCleanRichTextHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
                   </div>
                 </details>
               </div>`;
@@ -26554,10 +26950,13 @@
         renderFormulasView();
       });
 
-      // Refresh button + JSON Packs panel toggle + Clear pack filter
+      // Refresh button resets ALL per-topic resized column widths back to auto-optimum spacing + syncs cloud!
       document.getElementById('formula-refresh-btn')?.addEventListener('click', async () => {
         SoundFX.click();
+        state.formulaTopicColOverrides = {};
+        state.formulaColsExact = false;
         loadFormulas();
+        applyFormulaPrefs();
         renderFormulasView(true);
         if (firebaseReady) {
           const added = await fetchAndMergeSharedFormulas(true);
@@ -26621,7 +27020,6 @@
           syncFormulaTableExactWidths();
         });
         sl.addEventListener('change', () => {
-          saveFormulaPrefs();
           renderFormulaQuickColsBar();
           fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
         });
@@ -26733,6 +27131,8 @@
         const next = forceState === null ? !document.documentElement.classList.contains('formula-fullscreen-mode') : Boolean(forceState);
         state.formulaFullscreen = next;
         document.documentElement.classList.toggle('formula-fullscreen-mode', next);
+        const vtBtn = document.getElementById('formula-fs-view-toggle');
+        if (vtBtn) vtBtn.textContent = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';
         try {
           if (next && !document.fullscreenElement && document.documentElement.requestFullscreen) {
             document.documentElement.requestFullscreen().catch(() => {});
@@ -26740,10 +27140,32 @@
             document.exitFullscreen().catch(() => {});
           }
         } catch (e) {}
-        fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+        // Recompute edge-to-edge optimum spacing after layout settles
+        requestAnimationFrame(() => {
+          applyAllTopicOptimalWidths();
+          fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+        });
       };
       document.getElementById('formula-fullscreen-btn')?.addEventListener('click', () => { SoundFX.click(); toggleFormulaFullscreen(true); });
       document.getElementById('formula-fs-exit-btn')?.addEventListener('click', () => { SoundFX.click(); toggleFormulaFullscreen(false); });
+      document.getElementById('formula-fs-view-toggle')?.addEventListener('click', () => {
+        SoundFX.click();
+        state.formulaViewMode = (state.formulaViewMode === 'card') ? 'table' : 'card';
+        const vtBtn = document.getElementById('formula-fs-view-toggle');
+        if (vtBtn) vtBtn.textContent = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';
+        renderFormulasView();
+        requestAnimationFrame(() => {
+          applyAllTopicOptimalWidths();
+          fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+        });
+      });
+      document.getElementById('formula-fs-opt-btn')?.addEventListener('click', () => {
+        state.formulaTopicColOverrides = {};
+        state.formulaColsExact = false;
+        applyAllTopicOptimalWidths();
+        renderFormulasView();
+        SoundFX.click();
+      });
       document.getElementById('formula-fs-studio-btn')?.addEventListener('click', () => {
         SoundFX.click();
         document.getElementById('formula-col-studio-panel')?.classList.toggle('hidden');
@@ -26794,20 +27216,36 @@
           resizeBadgeEl.classList.remove('hidden');
         }
       };
+      // Isolated per-topic resize: writes CSS vars ONLY onto THAT single <table data-topic-key="...">!
+      // NEVER touches tables above or below! Ephemeral (never saved to localStorage -> refresh resets to auto-optimum!)
+      const ensureTopicResetBadge = (tbl) => {
+        const block = tbl?.closest?.('.formula-topic-block');
+        const tk = tbl?.dataset?.topicKey || '';
+        if (!block || !tk) return;
+        let btn = block.querySelector('.topic-reset-cols-btn');
+        if (!btn) {
+          const leftRow = block.querySelector('.formula-topic-hdr > div:first-child');
+          if (!leftRow) return;
+          btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.resetTopicCols = tk;
+          btn.className = 'topic-reset-cols-btn btn-fx px-2 py-0.5 rounded-lg bg-amber-500/18 hover:bg-amber-500/30 border border-amber-400/45 text-[10px] font-bold text-amber-200';
+          btn.textContent = 'মাপ রিসেট';
+          leftRow.appendChild(btn);
+        }
+      };
       const applyResizeFrame = (st) => {
-        if (!st) return;
+        if (!st || !st.tbl) return;
         const dx = st.latestX - st.startX;
         const newW = Math.round(Math.max(st.minW, Math.min(st.maxW, st.startW + dx)));
         const appliedDx = newW - st.startW;
         const newTotal = Math.round(st.startTotalW + appliedDx);
         st.lastW = newW;
-        state.formulaCols[st.key].width = newW;
-        document.documentElement.style.setProperty(`--fcol-${st.key}`, `${newW}px`);
-        if (st.tbl) st.tbl.style.width = `${Math.max(120, newTotal)}px`;
-        const lbl = document.getElementById(`fcol-w-${st.key}-lbl`);
-        if (lbl) lbl.textContent = `${newW}px`;
-        const sl = document.querySelector(`.fcol-width-slider[data-fcol-width="${st.key}"]`);
-        if (sl) sl.value = String(newW);
+        const ov = state.formulaTopicColOverrides[st.topicKey];
+        if (ov && ov.cols) ov.cols[st.key] = newW;
+        // Write STRICTLY onto the single dragged table — ZERO effect on any other topic!
+        st.tbl.style.setProperty(`--fcol-${st.key}`, `${newW}px`);
+        st.tbl.style.width = `${Math.max(120, newTotal)}px`;
         const guideX = st.startRightX + appliedDx;
         showResizeOverlay(guideX, st.guideTop, st.guideHeight, `${FORMULA_COL_META[st.key]?.short || st.key}: ${newW}px`);
       };
@@ -26820,11 +27258,11 @@
         document.body.classList.remove('is-col-resizing');
         hideResizeOverlay();
         try { if (st.pointerId != null && st.handle.hasPointerCapture?.(st.pointerId)) st.handle.releasePointerCapture(st.pointerId); } catch (err) {}
+        const resizedTbl = st.tbl;
         colResizeState = null;
-        saveFormulaPrefs();
+        ensureTopicResetBadge(resizedTbl);
         renderFormulaQuickColsBar();
-        syncFormulaTableExactWidths();
-        fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+        fitFormulaEquationsToCells(resizedTbl);
       };
       document.addEventListener('pointerdown', (e) => {
         const handle = e.target.closest?.('.col-resizer');
@@ -26837,26 +27275,28 @@
         const th = handle.closest('th');
         const tbl = handle.closest('.formula-book-table');
         if (!th || !tbl) return;
-        // Snapshot EVERY visible column's exact rendered width FIRST (read pass before write pass = ZERO layout thrash & ZERO sibling shift!)
+        const topicKey = tbl.dataset.topicKey || '';
+        // 2-pass snapshot (read all widths FIRST, write ONLY to THIS table!) -> 0px layout thrash, 0px sibling shift!
         const allThs = Array.from(tbl.querySelectorAll('thead th[data-col-key]'));
         const snapped = allThs.map((cell) => ({
           ck: cell.dataset.colKey,
           cw: Math.round(cell.getBoundingClientRect().width)
         }));
+        const topicCols = {};
         let totalSnap = 0;
         let startW = state.formulaCols[key].width;
-        const rootSt = document.documentElement.style;
         snapped.forEach(({ ck, cw }) => {
-          if (ck && state.formulaCols[ck]) {
+          if (ck) {
             const cm = FORMULA_COL_META[ck];
-            const clamped = Math.max(cm ? cm.min : 38, Math.min(cm ? cm.max : 760, cw));
-            state.formulaCols[ck].width = clamped;
-            rootSt.setProperty(`--fcol-${ck}`, `${clamped}px`);
+            const clamped = Math.max(cm ? cm.min : 38, Math.min(cm ? cm.max : 900, cw));
+            topicCols[ck] = clamped;
+            tbl.style.setProperty(`--fcol-${ck}`, `${clamped}px`);
             totalSnap += clamped;
             if (ck === key) startW = clamped;
           }
         });
-        state.formulaColsExact = true;
+        if (!state.formulaTopicColOverrides) state.formulaTopicColOverrides = {};
+        state.formulaTopicColOverrides[topicKey] = { exact: true, cols: topicCols };
         tbl.dataset.exactW = '1';
         tbl.style.width = `${Math.max(120, totalSnap)}px`;
         const thRect = th.getBoundingClientRect();
@@ -26865,6 +27305,7 @@
         const guideHeight = Math.min(window.innerHeight - guideTop, tblRect.height);
         colResizeState = {
           key,
+          topicKey,
           handle,
           tbl,
           pointerId: e.pointerId,
@@ -26873,7 +27314,7 @@
           startW,
           lastW: startW,
           minW: meta.min,
-          maxW: meta.max,
+          maxW: Math.max(meta.max, 920),
           startTotalW: totalSnap,
           startRightX: thRect.right,
           guideTop,
@@ -26903,23 +27344,68 @@
         if (!handle) return;
         e.preventDefault();
         e.stopPropagation();
-        const key = handle.dataset.resizeCol;
-        if (!key || !DEFAULT_FORMULA_COLS[key]) return;
-        const defW = DEFAULT_FORMULA_COLS[key].width;
-        state.formulaCols[key].width = defW;
-        saveFormulaPrefs();
-        applyFormulaPrefs();
-        fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+        const tbl = handle.closest('.formula-book-table');
+        const tk = tbl?.dataset?.topicKey || '';
+        if (!tbl) return;
+        // Double-click resets ONLY THIS topic table back to its AI-calculated optimum spacing!
+        if (tk && state.formulaTopicColOverrides?.[tk]) delete state.formulaTopicColOverrides[tk];
+        const block = tbl.closest('.formula-topic-block');
+        block?.querySelector('.topic-reset-cols-btn')?.remove();
+        syncFormulaTableExactWidths(tbl);
+        renderFormulaQuickColsBar();
+        fitFormulaEquationsToCells(tbl);
         SoundFX.click();
-        showToast(`${FORMULA_COL_META[key]?.label || key} ডিফল্ট মাপে (${defW}px) রিসেট হয়েছে ✓`, 'info');
+        showToast('এই টপিকটি অটোমেটিক অপটিমাম মাপে রিসেট হয়েছে ✓', 'info');
       });
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest?.('.topic-reset-cols-btn');
+        if (!btn) return;
+        const tk = btn.dataset.resetTopicCols || '';
+        const tbl = btn.closest('.formula-topic-block')?.querySelector('.formula-book-table');
+        if (tk && state.formulaTopicColOverrides?.[tk]) delete state.formulaTopicColOverrides[tk];
+        btn.remove();
+        if (tbl) {
+          syncFormulaTableExactWidths(tbl);
+          fitFormulaEquationsToCells(tbl);
+        }
+        renderFormulaQuickColsBar();
+        SoundFX.click();
+        showToast('এই টপিকটি অপটিমাম মাপে ফেরানো হয়েছে ✓', 'info');
+      });
+      // Grouped hover highlight across all paired variable/unit sub-rows belonging to the same formula!
+      let activeFgHoverTbl = null, activeFgHoverId = '';
+      const clearFgHover = () => {
+        if (activeFgHoverTbl) {
+          activeFgHoverTbl.querySelectorAll('tr.is-fg-hover').forEach((r) => r.classList.remove('is-fg-hover'));
+          activeFgHoverTbl = null;
+          activeFgHoverId = '';
+        }
+      };
+      document.addEventListener('pointerover', (e) => {
+        const tr = e.target.closest?.('.formula-book-table tbody tr[data-formula-id]');
+        if (!tr) { clearFgHover(); return; }
+        const tbl = tr.closest('.formula-book-table');
+        const fid = tr.dataset.formulaId;
+        if (tbl === activeFgHoverTbl && fid === activeFgHoverId) return;
+        clearFgHover();
+        if (!tbl || !fid) return;
+        activeFgHoverTbl = tbl;
+        activeFgHoverId = fid;
+        tbl.querySelectorAll(`tbody tr[data-formula-id="${CSS.escape ? CSS.escape(fid) : fid}"]`).forEach((r) => r.classList.add('is-fg-hover'));
+      }, { passive: true });
+      document.addEventListener('pointerleave', (e) => {
+        if (e.target === document.documentElement || e.target?.classList?.contains?.('formula-book-table')) clearFgHover();
+      }, { passive: true });
       let fResizeRaf = 0;
       window.addEventListener('resize', () => {
         if (fResizeRaf) return;
         fResizeRaf = requestAnimationFrame(() => {
           fResizeRaf = 0;
           const v = document.getElementById('view-formulas');
-          if (v && !v.classList.contains('hidden')) fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+          if (v && !v.classList.contains('hidden')) {
+            applyAllTopicOptimalWidths();
+            fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+          }
         });
       }, { passive: true });
 
