@@ -206,6 +206,15 @@
     }
     :root {
       --formula-scale: 1;
+      --formula-font-family: var(--ui-font-family);
+      --fcol-serial: 44px;
+      --fcol-visual: 152px;
+      --fcol-latex: 310px;
+      --fcol-vars: 220px;
+      --fcol-unit: 108px;
+      --fcol-actions: 108px;
+      --fcol-pad-y: 7px;
+      --fcol-pad-x: 8px;
     }
     /* Formula Vault Hover Tooltip & Ultra-Smooth Card/Table Styling */
     #formula-hover-tooltip {
@@ -214,6 +223,7 @@
       pointer-events: none;
       max-width: 360px;
       width: calc(100vw - 24px);
+      font-family: var(--formula-font-family);
       font-size: calc(12px * var(--formula-scale, 1));
       opacity: 0;
       transform: translate3d(0, 5px, 0) scale(0.985);
@@ -225,11 +235,12 @@
       transform: translate3d(0, 0, 0) scale(1);
     }
     .formula-topic-block {
+      font-family: var(--formula-font-family);
       contain: style;
       overflow-x: clip;
     }
     .formula-card {
-      font-family: var(--ui-font-family);
+      font-family: var(--formula-font-family);
       contain: layout style;
       transition: border-color 0.16s ease, box-shadow 0.18s ease;
     }
@@ -315,23 +326,51 @@
     }
     .formula-book-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
-      font-family: var(--ui-font-family);
+      font-family: var(--formula-font-family);
       font-size: calc(0.78rem * var(--formula-scale, 1));
     }
     .formula-book-table th,
     .formula-book-table td {
       border: 1px solid rgba(148, 163, 184, 0.22);
-      padding: 7px 9px;
+      padding: var(--fcol-pad-y, 7px) var(--fcol-pad-x, 8px);
       vertical-align: middle;
+      word-break: break-word;
+    }
+    .formula-book-table[data-border="subtle"] th,
+    .formula-book-table[data-border="subtle"] td {
+      border-color: rgba(148, 163, 184, 0.11);
+    }
+    .formula-book-table[data-border="book"] th,
+    .formula-book-table[data-border="book"] td {
+      border-color: rgba(203, 213, 225, 0.48);
     }
     .formula-book-table th {
-      background: rgba(15, 23, 42, 0.88);
+      position: relative;
+      background: rgba(15, 23, 42, 0.9);
       color: #67E8F9;
       font-size: calc(11px * var(--formula-scale, 1));
       font-weight: 800;
       text-align: center;
       white-space: nowrap;
+      user-select: none;
+    }
+    .formula-book-table th .col-resizer {
+      position: absolute;
+      top: 0;
+      right: -3px;
+      width: 7px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 6;
+      touch-action: none;
+      transition: background-color 0.14s ease;
+    }
+    .formula-book-table th .col-resizer:hover,
+    .formula-book-table th .col-resizer.is-resizing {
+      background: rgba(56, 189, 248, 0.72);
+      border-radius: 999px;
     }
     .formula-book-table tbody tr {
       transition: background-color 0.12s ease;
@@ -348,7 +387,7 @@
       border-color: #CBD5E1 !important;
     }
     .graph-card {
-      font-family: var(--ui-font-family);
+      font-family: var(--formula-font-family);
       contain: style;
       transition: border-color 0.16s ease, box-shadow 0.18s ease;
     }
@@ -3387,6 +3426,7 @@
               <span>রিফ্রেশ</span>
             </button>
             <button id="formula-packs-toggle-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-indigo-500/18 hover:bg-indigo-500/30 border border-indigo-400/45 text-indigo-200 text-[11px] font-bold" title="সংযুক্ত JSON ফাইলগুলোর তালিকা, রিমুভ ও কোন অধ্যায় বাকি আছে তা দেখো">প্যাকসমূহ (<span id="formula-packs-count">০</span>)</button>
+            <button id="formula-col-studio-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-fuchsia-500/18 hover:bg-fuchsia-500/30 border border-fuchsia-400/45 text-fuchsia-200 text-[11px] font-bold" title="কলাম হাইড/শো, রিসাইজ, ফন্ট পরিবর্তন ও হোভার পপআউট কাস্টমাইজ করো">কলাম ও ভিউ</button>
             <button id="formula-copy-ai-prompt-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-bold" title="AI-কে দিয়ে সূত্র বানানোর নমুনা ফরম্যাট কপি করো">AI প্রম্পট কপি</button>
             <button id="formula-scan-questions-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold" title="ড্রাফট ও প্রশ্নব্যাংকের ব্যাখ্যা থেকে সূত্র অটো সংগ্রহ করো">অটো সংগ্রহ</button>
             <button id="formula-sync-cloud-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-bold" title="অ্যাডমিনের প্রকাশিত সর্বশেষ সূত্রগুলো সিংক করো (তোমার এডিট মুছবে না)">ক্লাউড সিংক</button>
@@ -3415,7 +3455,89 @@
             <span id="formula-cloud-status-pill" class="px-2 py-0.5 rounded-full bg-sky-500/12 border border-sky-400/30 text-[10px] font-bold text-sky-200">লোকাল মোড</span>
             <button id="formula-clean-dummy-imgs-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-rose-500/15 border border-[#252A3B] text-[10.5px] font-bold text-rose-300" title="অপ্রয়োজনীয় ডামি / প্লেসহোল্ডার ছবি এক ক্লিকে সরাও">ডামি চিত্র সরাও</button>
             <button id="formula-reset-admin-btn" type="button" class="hidden btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/15 border border-[#252A3B] text-[10.5px] font-bold text-sky-300" title="অ্যাডমিনের মূল ভার্সন দিয়ে রিসেট করো">অ্যাডমিন রিসেট</button>
-            <button id="formula-restore-defaults-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10.5px] font-bold text-amber-300">ডিফল্ট সূত্র ফিরিয়ে আনো</button>
+            <button id="formula-restore-defaults-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10.5px] font-bold text-amber-300">ডিফল্ট ফিরিয়ে আনো</button>
+            <button id="formula-delete-all-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-[10.5px] font-bold text-rose-200" title="তোমার লোকাল সূত্র ভান্ডারের সকল সূত্র এক ক্লিকে মুছে ফেলো">সব সূত্র মুছো</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Column Studio: Hide/Show Columns, Width Resize Sliders, Density, Font, Hover Popout Mode! -->
+        <div id="formula-col-studio-panel" class="hidden rounded-2xl glass-card border border-fuchsia-500/40 p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="text-sm font-extrabold text-fuchsia-200">বই-শিট কলাম, ফন্ট ও হোভার কাস্টমাইজেশন</h3>
+              <p class="text-[11px] text-slate-400">যেকোনো কলাম হাইড/শো করো, হেডারের ডান প্রান্ত টেনে বা স্লাইডারে প্রস্থ বদলাও, এবং হোভার পপআউট চালু/বন্ধ রাখো।</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="formula-col-reset-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[11px] font-bold text-amber-300">ডিফল্ট মাপ</button>
+              <button id="formula-col-studio-close-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] font-bold text-slate-300">বন্ধ</button>
+            </div>
+          </div>
+
+          <!-- Column Visibility Checkboxes -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="serial" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>ক্রম</span></label>
+            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="visual" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>বস্তু ও চিত্র</span></label>
+            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="latex" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>সূত্র (LaTeX)</span></label>
+            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="vars" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>পরিচিতি</span></label>
+            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="unit" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>একক (LaTeX)</span></label>
+            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="actions" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>অ্যাকশন</span></label>
+          </div>
+
+          <!-- Column Width Sliders (Easy Touch/Mobile Resizing + Desktop Header Drag!) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-[10.5px] bg-[#0D0F17]/75 border border-[#252A3B] rounded-xl p-3">
+            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>ক্রম</span><span id="fcol-w-serial-lbl" class="text-cyan-300 tabular-nums">44px</span></div><input data-fcol-width="serial" type="range" min="34" max="88" step="2" value="44" class="fcol-width-slider w-full accent-cyan-500" /></label>
+            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>বস্তু/চিত্র</span><span id="fcol-w-visual-lbl" class="text-cyan-300 tabular-nums">152px</span></div><input data-fcol-width="visual" type="range" min="96" max="280" step="4" value="152" class="fcol-width-slider w-full accent-cyan-500" /></label>
+            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>সূত্র</span><span id="fcol-w-latex-lbl" class="text-cyan-300 tabular-nums">310px</span></div><input data-fcol-width="latex" type="range" min="180" max="620" step="10" value="310" class="fcol-width-slider w-full accent-cyan-500" /></label>
+            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>পরিচিতি</span><span id="fcol-w-vars-lbl" class="text-cyan-300 tabular-nums">220px</span></div><input data-fcol-width="vars" type="range" min="120" max="380" step="8" value="220" class="fcol-width-slider w-full accent-cyan-500" /></label>
+            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>একক</span><span id="fcol-w-unit-lbl" class="text-cyan-300 tabular-nums">108px</span></div><input data-fcol-width="unit" type="range" min="72" max="200" step="4" value="108" class="fcol-width-slider w-full accent-cyan-500" /></label>
+            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>অ্যাকশন</span><span id="fcol-w-actions-lbl" class="text-cyan-300 tabular-nums">108px</span></div><input data-fcol-width="actions" type="range" min="76" max="170" step="4" value="108" class="fcol-width-slider w-full accent-cyan-500" /></label>
+          </div>
+
+          <!-- Hover Popout Mode (Default OFF!) + Font Family + Table Style + Tip Visibility -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div>
+              <label class="block text-[10.5px] font-semibold text-amber-300 mb-1">হোভার পপআউট মোড</label>
+              <select id="formula-hover-mode-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="off">বন্ধ রাখো (ডিফল্ট)</option>
+                <option value="card">শুধু কার্ডে দেখাও</option>
+                <option value="table">শুধু বই শিটে দেখাও</option>
+                <option value="both">কার্ড + বই শিট</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-semibold text-cyan-300 mb-1">সূত্রের ফন্ট</label>
+              <select id="formula-font-family-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="default">ডিফল্ট (অ্যাপ ফন্ট)</option>
+                <option value="tiro">Tiro Bangla (বই স্টাইল)</option>
+                <option value="hind">Hind Siliguri (শার্প)</option>
+                <option value="noto">Noto Sans Bengali (ক্লিন)</option>
+                <option value="notoserif">Noto Serif Bengali (সেরিফ)</option>
+                <option value="anek">Anek Bangla (জ্যামিতিক)</option>
+                <option value="baloo">Baloo Da 2 (রাউন্ডেড)</option>
+                <option value="mina">Mina (মিনিমাল)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-semibold text-emerald-300 mb-1">টেবিল ঘনত্ব ও বর্ডার</label>
+              <div class="flex gap-1.5">
+                <select id="formula-table-density-select" class="flex-1 h-9 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="compact">সঙ্কুচিত</option>
+                  <option value="normal" selected>সাধারণ</option>
+                  <option value="spacious">প্রশস্ত</option>
+                </select>
+                <select id="formula-table-border-select" class="flex-1 h-9 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="subtle">হালকা</option>
+                  <option value="normal" selected>স্পষ্ট</option>
+                  <option value="book">বই স্টাইল</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex items-end">
+              <label class="w-full h-9 flex items-center gap-2 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold text-xs">
+                <input id="formula-show-tips-chk" type="checkbox" checked class="accent-amber-500 rounded" />
+                <span>সূত্রের টিপস/নোট দেখাও</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -3606,6 +3728,7 @@
                 <button id="formula-font-reset" type="button" class="btn-fx h-7 px-1.5 rounded-lg text-[10px] font-bold text-cyan-300 tabular-nums">১০০%</button>
                 <button id="formula-font-plus" type="button" class="btn-fx h-7 px-2 rounded-lg text-[10.5px] font-extrabold text-slate-300 hover:text-white">A+</button>
               </div>
+              <button id="formula-hover-quick-btn" type="button" class="btn-fx h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-400 hover:text-white whitespace-nowrap" title="হোভার পপআউট চালু/বন্ধ (বাই ডিফল্ট বন্ধ)">হোভার: বন্ধ</button>
               <span id="formula-count-pill" class="px-2.5 py-1.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি</span>
             </div>
           </div>
@@ -10177,6 +10300,19 @@
       formulaViewMode: 'card',
       formulaSort: 'chrono',
       formulaFontScale: 1,
+      formulaFontId: 'default',
+      formulaHoverMode: 'off',
+      formulaShowTips: true,
+      formulaTableDensity: 'normal',
+      formulaTableBorder: 'normal',
+      formulaCols: {
+        serial: { visible: true, width: 44 },
+        visual: { visible: true, width: 152 },
+        latex: { visible: true, width: 310 },
+        vars: { visible: true, width: 220 },
+        unit: { visible: true, width: 108 },
+        actions: { visible: true, width: 108 }
+      },
       formulaTopicsExpanded: false,
       formulaTopicNotes: {},
       formulaPacks: [],
@@ -10851,7 +10987,10 @@
             syncAuthUserToUI();
             if (isVerifiedAuthUser(u)) {
               bindAuthAccountToProfile(u);
+              subscribeToActiveUserSession(u);
               renderProfilesUI();
+            } else {
+              stopUserSessionWatcher();
             }
             renderAdminStudentsView();
           });
@@ -10872,6 +11011,7 @@
               try { sessionStorage.removeItem('qc3x_google_redirect_pending'); } catch (e) {}
               currentUser = redirRes.user;
               await bindAuthAccountToProfile(redirRes.user);
+              await registerActiveUserSession(redirRes.user);
               renderProfilesUI();
               syncAuthUserToUI();
               showToast(`${redirRes.user.email || redirRes.user.displayName || 'Google'} দিয়ে লগইন সম্পন্ন ✓`, 'success');
@@ -11400,6 +11540,7 @@
         if (cred?.user) {
           currentUser = cred.user;
           await bindAuthAccountToProfile(cred.user);
+          await registerActiveUserSession(cred.user);
           renderProfilesUI();
           syncAuthUserToUI();
           renderAdminStudentsView();
@@ -11510,6 +11651,7 @@
           currentUser = res.user;
           state.phoneConfirmationResult = null;
           await bindAuthAccountToProfile(res.user);
+          await registerActiveUserSession(res.user);
           syncAuthUserToUI();
           renderAdminStudentsView();
           SoundFX.correct();
@@ -11525,7 +11667,112 @@
       return null;
     }
 
+    // =========================================================================
+    // SINGLE ACTIVE DEVICE SESSION (Auto sign-out previous device — Admin & All Users!)
+    // =========================================================================
+    let userSessionUnsub = null;
+    let authSessionChannel = null;
+    let myActiveAuthSessionId = '';
+    try { myActiveAuthSessionId = localStorage.getItem(AUTH_SESSION_TOKEN_KEY) || ''; } catch (e) {}
+
+    function stopUserSessionWatcher() {
+      if (typeof userSessionUnsub === 'function') {
+        try { userSessionUnsub(); } catch (e) {}
+        userSessionUnsub = null;
+      }
+    }
+
+    function getShortDeviceLabel() {
+      const ua = String(navigator.userAgent || '');
+      if (/iPhone/i.test(ua)) return 'iPhone';
+      if (/iPad/i.test(ua)) return 'iPad';
+      if (/Android/i.test(ua)) return 'Android';
+      if (/Mac/i.test(ua)) return 'Mac';
+      if (/Windows/i.test(ua)) return 'Windows';
+      return 'Browser';
+    }
+
+    async function forceAutoSignOutByOtherDevice(otherDevice = '') {
+      stopUserSessionWatcher();
+      myActiveAuthSessionId = '';
+      try { localStorage.removeItem(AUTH_SESSION_TOKEN_KEY); } catch (e) {}
+      try {
+        if (auth && typeof signOut === 'function') await signOut(auth);
+      } catch (e) {}
+      currentUser = null;
+      state.phoneConfirmationResult = null;
+      if (state.currentViewId === 'admin' && typeof showView === 'function') showView('home');
+      syncAuthUserToUI();
+      renderProfilesUI();
+      renderAdminStudentsView();
+      const msg = `অন্য একটি ডিভাইস${otherDevice ? ` (${otherDevice})` : ''} থেকে এই অ্যাকাউন্টে লগইন হওয়ায় এই সেশনটি স্বয়ংক্রিয়ভাবে সাইন আউট হয়েছে।`;
+      openAuthModal();
+      showAuthFeedback(msg, true);
+      showToast(msg, 'error');
+    }
+
+    try {
+      authSessionChannel = new BroadcastChannel('qc3x_session_v1');
+      authSessionChannel.onmessage = (ev) => {
+        const d = ev.data;
+        if (!d || d.type !== 'new_login' || !d.uid || !d.sessionId) return;
+        if (isVerifiedAuthUser(currentUser) && currentUser.uid === d.uid && d.sessionId !== myActiveAuthSessionId) {
+          forceAutoSignOutByOtherDevice(d.deviceLabel || 'অন্য ট্যাব');
+        }
+      };
+    } catch (e) {}
+
+    async function registerActiveUserSession(user) {
+      if (!isVerifiedAuthUser(user)) return;
+      const newSess = generateId('sess');
+      myActiveAuthSessionId = newSess;
+      try { localStorage.setItem(AUTH_SESSION_TOKEN_KEY, newSess); } catch (e) {}
+      const devLbl = getShortDeviceLabel();
+      try {
+        authSessionChannel?.postMessage({ type: 'new_login', uid: user.uid, sessionId: newSess, deviceLabel: devLbl });
+      } catch (e) {}
+      if (firebaseReady && db && setDoc && doc) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'user_sessions', user.uid), {
+            activeSessionId: newSess,
+            deviceLabel: devLbl,
+            email: user.email || user.phoneNumber || '',
+            updatedAt: Date.now()
+          });
+        } catch (e) {}
+      }
+      subscribeToActiveUserSession(user);
+    }
+
+    function subscribeToActiveUserSession(user) {
+      stopUserSessionWatcher();
+      if (!isVerifiedAuthUser(user) || !firebaseReady || !db || !onSnapshot || !doc) return;
+      try {
+        userSessionUnsub = onSnapshot(
+          doc(db, 'artifacts', appId, 'public', 'data', 'user_sessions', user.uid),
+          (snap) => {
+            if (!snap.exists()) return;
+            const data = snap.data() || {};
+            const remoteSess = String(data.activeSessionId || '');
+            if (!remoteSess) return;
+            if (!myActiveAuthSessionId) {
+              myActiveAuthSessionId = remoteSess;
+              try { localStorage.setItem(AUTH_SESSION_TOKEN_KEY, remoteSess); } catch (e) {}
+              return;
+            }
+            if (remoteSess !== myActiveAuthSessionId) {
+              forceAutoSignOutByOtherDevice(data.deviceLabel || '');
+            }
+          },
+          () => {}
+        );
+      } catch (e) {}
+    }
+
     async function signOutAuthAccount() {
+      stopUserSessionWatcher();
+      myActiveAuthSessionId = '';
+      try { localStorage.removeItem(AUTH_SESSION_TOKEN_KEY); } catch (e) {}
       try {
         if (auth && typeof signOut === 'function') {
           await signOut(auth);
@@ -23981,6 +24228,27 @@
     const FORMULA_FONT_SCALE_KEY = 'qc3x_formula_scale_v1';
     const FORMULA_SORT_KEY = 'qc3x_formula_sort_v1';
     const FORMULA_PACKS_KEY = 'qc3x_formula_packs_v1';
+    const FORMULAS_CLEARED_KEY = 'qc3x_formulas_cleared_v1';
+    const FORMULA_PREFS_KEY = 'qc3x_formula_ui_prefs_v1';
+    const AUTH_SESSION_TOKEN_KEY = 'qc3x_auth_session_token_v1';
+    const FORMULA_FONT_STACKS = {
+      default: 'var(--ui-font-family)',
+      tiro: '"Tiro Bangla", "Noto Serif Bengali", Georgia, serif',
+      hind: '"Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif',
+      noto: '"Noto Sans Bengali", "Inter", system-ui, sans-serif',
+      notoserif: '"Noto Serif Bengali", "Tiro Bangla", Georgia, serif',
+      anek: '"Anek Bangla", "Noto Sans Bengali", system-ui, sans-serif',
+      baloo: '"Baloo Da 2", "Noto Sans Bengali", system-ui, sans-serif',
+      mina: '"Mina", "Noto Sans Bengali", system-ui, sans-serif'
+    };
+    const DEFAULT_FORMULA_COLS = {
+      serial:  { visible: true, width: 44 },
+      visual:  { visible: true, width: 152 },
+      latex:   { visible: true, width: 310 },
+      vars:    { visible: true, width: 220 },
+      unit:    { visible: true, width: 108 },
+      actions: { visible: true, width: 108 }
+    };
 
     // Official NCTB / Bangladesh HSC Syllabus Chronological Chapter Order (All 6 Papers!)
     const SYLLABUS_CHAPTERS = {
@@ -24562,9 +24830,86 @@
       if (changed) saveFormulaPacks();
     }
 
+    function loadFormulaPrefs() {
+      try {
+        const raw = localStorage.getItem(FORMULA_PREFS_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            if (['off', 'card', 'table', 'both'].includes(p.hoverMode)) state.formulaHoverMode = p.hoverMode;
+            if (FORMULA_FONT_STACKS[p.fontId]) state.formulaFontId = p.fontId;
+            if (typeof p.showTips === 'boolean') state.formulaShowTips = p.showTips;
+            if (['compact', 'normal', 'spacious'].includes(p.density)) state.formulaTableDensity = p.density;
+            if (['subtle', 'normal', 'book'].includes(p.border)) state.formulaTableBorder = p.border;
+            if (p.cols && typeof p.cols === 'object') {
+              Object.keys(DEFAULT_FORMULA_COLS).forEach((k) => {
+                const c = p.cols[k];
+                if (c) state.formulaCols[k] = {
+                  visible: c.visible !== false,
+                  width: Number.isFinite(Number(c.width)) ? Math.max(34, Math.min(680, Number(c.width))) : DEFAULT_FORMULA_COLS[k].width
+                };
+              });
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveFormulaPrefs() {
+      try {
+        localStorage.setItem(FORMULA_PREFS_KEY, JSON.stringify({
+          hoverMode: state.formulaHoverMode,
+          fontId: state.formulaFontId,
+          showTips: state.formulaShowTips,
+          density: state.formulaTableDensity,
+          border: state.formulaTableBorder,
+          cols: state.formulaCols
+        }));
+      } catch (e) {}
+    }
+
+    function applyFormulaPrefs() {
+      const root = document.documentElement.style;
+      root.setProperty('--formula-font-family', FORMULA_FONT_STACKS[state.formulaFontId] || FORMULA_FONT_STACKS.default);
+      const densMap = { compact: ['4px', '6px'], normal: ['7px', '8px'], spacious: ['11px', '12px'] };
+      const [py, px] = densMap[state.formulaTableDensity] || densMap.normal;
+      root.setProperty('--fcol-pad-y', py);
+      root.setProperty('--fcol-pad-x', px);
+      Object.keys(DEFAULT_FORMULA_COLS).forEach((k) => {
+        const w = state.formulaCols?.[k]?.width || DEFAULT_FORMULA_COLS[k].width;
+        root.setProperty(`--fcol-${k}`, `${w}px`);
+        const lbl = document.getElementById(`fcol-w-${k}-lbl`);
+        if (lbl) lbl.textContent = `${w}px`;
+        const sl = document.querySelector(`.fcol-width-slider[data-fcol-width="${k}"]`);
+        if (sl) sl.value = String(w);
+        const chk = document.querySelector(`.fcol-vis-chk[data-fcol-vis="${k}"]`);
+        if (chk) chk.checked = state.formulaCols?.[k]?.visible !== false;
+      });
+      const hmSel = document.getElementById('formula-hover-mode-select');
+      if (hmSel) hmSel.value = state.formulaHoverMode || 'off';
+      const ffSel = document.getElementById('formula-font-family-select');
+      if (ffSel) ffSel.value = state.formulaFontId || 'default';
+      const dnSel = document.getElementById('formula-table-density-select');
+      if (dnSel) dnSel.value = state.formulaTableDensity || 'normal';
+      const bdSel = document.getElementById('formula-table-border-select');
+      if (bdSel) bdSel.value = state.formulaTableBorder || 'normal';
+      const tpChk = document.getElementById('formula-show-tips-chk');
+      if (tpChk) tpChk.checked = state.formulaShowTips !== false;
+      const qBtn = document.getElementById('formula-hover-quick-btn');
+      if (qBtn) {
+        const map = { off: 'হোভার: বন্ধ', card: 'হোভার: কার্ড', table: 'হোভার: শিট', both: 'হোভার: চালু' };
+        qBtn.textContent = map[state.formulaHoverMode] || 'হোভার: বন্ধ';
+        qBtn.className = state.formulaHoverMode === 'off'
+          ? 'btn-fx h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-400 hover:text-white whitespace-nowrap'
+          : 'btn-fx h-8 px-2 rounded-xl bg-amber-500/20 border border-amber-400/50 text-[10.5px] font-bold text-amber-200 whitespace-nowrap';
+      }
+    }
+
     function loadFormulas() {
       loadTopicNotes();
       loadFormulaPacks();
+      loadFormulaPrefs();
+      applyFormulaPrefs();
       try {
         const sc = Number(localStorage.getItem(FORMULA_FONT_SCALE_KEY) || '1');
         if (Number.isFinite(sc) && sc >= 0.8 && sc <= 1.45) applyFormulaFontScale(sc);
@@ -24580,6 +24925,11 @@
         const raw = localStorage.getItem(FORMULAS_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 0 && localStorage.getItem(FORMULAS_CLEARED_KEY) === '1') {
+            state.formulas = [];
+            updateFormulaCloudStatusUI();
+            return;
+          }
           if (Array.isArray(parsed) && parsed.length) {
             const loaded = parsed.map((f, i) => normalizeFormulaRecord(f, i + 1)).filter(Boolean);
             const haveIds = new Set(loaded.map((x) => x.id));
@@ -24598,6 +24948,13 @@
           }
         }
       } catch (e) {}
+      let userClearedAll = false;
+      try { userClearedAll = localStorage.getItem(FORMULAS_CLEARED_KEY) === '1'; } catch (e) {}
+      if (userClearedAll) {
+        state.formulas = [];
+        updateFormulaCloudStatusUI();
+        return;
+      }
       state.formulas = DEFAULT_FORMULAS.map((f, i) => normalizeFormulaRecord({ ...f, isDefault: true }, i + 1)).filter(Boolean);
       saveFormulas();
       ensureInitialPacksIndexed();
@@ -25362,8 +25719,17 @@
         </details>`;
       };
 
-      // Book-Style Serial Table Sheet (Smooth native scrolling, ZERO red X badge on images, NCTB Chapter Order!)
+      // Book-Style Serial Table Sheet (Resizable & Hideable Columns + Clean Title + Optional Tips + Zero Scroll Traps!)
       if (state.formulaViewMode === 'table' || isAllSheet) {
+        const cols = state.formulaCols || DEFAULT_FORMULA_COLS;
+        const showSerial = cols.serial?.visible !== false;
+        const showLatex = cols.latex?.visible !== false;
+        const showVars = cols.vars?.visible !== false;
+        const showUnit = cols.unit?.visible !== false;
+        const showActions = cols.actions?.visible !== false;
+        const showTips = state.formulaShowTips !== false;
+        const tblBorder = state.formulaTableBorder || 'normal';
+        const mkTh = (colKey, label) => `<th data-col-key="${colKey}" style="width:var(--fcol-${colKey});">${label}<span class="col-resizer" data-resize-col="${colKey}" title="টেনে কলাম ছোট/বড় করো"></span></th>`;
         let serial = 0;
         gridEl.innerHTML = sortedGroups.map((grp) => {
           const subj = FORMULA_SUBJECT_META[grp.subject] || FORMULA_SUBJECT_META.physics;
@@ -25371,7 +25737,23 @@
             ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
             : (grp.subject === 'math' ? 'bg-amber-500/15 border-amber-400/35 text-amber-300' : 'bg-violet-500/15 border-violet-400/35 text-violet-300');
           const chBadge = grp.chNum < 99 ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-extrabold text-cyan-200">অধ্যায় ${toBnNum(grp.chNum).padStart(2, '০')}</span>` : '';
-          const hasAnyVisual = grp.items.some((f) => Boolean(getFormulaGraphDataUrl(f)));
+          const hasAnyVisual = cols.visual?.visible !== false && grp.items.some((f) => Boolean(getFormulaGraphDataUrl(f)));
+          const colgroup = `<colgroup>
+            ${showSerial ? '<col style="width:var(--fcol-serial);" />' : ''}
+            ${hasAnyVisual ? '<col style="width:var(--fcol-visual);" />' : ''}
+            ${showLatex ? '<col style="width:var(--fcol-latex);" />' : ''}
+            ${showVars ? '<col style="width:var(--fcol-vars);" />' : ''}
+            ${showUnit ? '<col style="width:var(--fcol-unit);" />' : ''}
+            ${showActions ? '<col style="width:var(--fcol-actions);" />' : ''}
+          </colgroup>`;
+          const thead = `<thead><tr>
+            ${showSerial ? mkTh('serial', 'ক্রম') : ''}
+            ${hasAnyVisual ? mkTh('visual', 'বস্তু ও চিত্র') : ''}
+            ${showLatex ? mkTh('latex', 'সূত্র (LaTeX)') : ''}
+            ${showVars ? mkTh('vars', 'পরিচিতি') : ''}
+            ${showUnit ? mkTh('unit', 'একক (LaTeX)') : ''}
+            ${showActions ? mkTh('actions', 'অ্যাকশন') : ''}
+          </tr></thead>`;
           const rowsHtml = grp.items.map((f) => {
             serial++;
             const gUrl = getFormulaGraphDataUrl(f);
@@ -25382,27 +25764,27 @@
             const unitLines = (Array.isArray(f.vars) && f.vars.length)
               ? f.vars.map((v) => `<div class="leading-snug py-0.5">${formatUnitLatexHtml(v[2])}</div>`).join('')
               : '<span class="text-slate-500">—</span>';
-            return `<tr data-formula-id="${escapeHtml(f.id)}" class="cursor-help">
-              <td class="text-center font-extrabold text-cyan-300 tabular-nums w-10">${toBnNum(serial)}</td>
-              ${hasAnyVisual ? `<td class="text-center w-40">
-                <div class="text-[0.9em] font-bold text-white mb-1">${escapeHtml(f.title || '')}</div>
-                ${gUrl ? `<img src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-24 w-auto max-w-[152px] mx-auto rounded-lg border border-white/10 object-contain" />` : '<span class="text-[10px] text-slate-500">—</span>'}
+            return `<tr data-formula-id="${escapeHtml(f.id)}">
+              ${showSerial ? `<td class="text-center font-extrabold text-cyan-300 tabular-nums">${toBnNum(serial)}</td>` : ''}
+              ${hasAnyVisual ? `<td class="text-center">
+                <div class="text-[0.9em] font-bold text-white${gUrl ? ' mb-1' : ''} leading-snug">${escapeHtml(f.title || '')}${!gUrl && isAdv ? ' <span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>
+                ${gUrl ? `<img src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-24 w-auto max-w-full mx-auto rounded-lg border border-white/10 object-contain" />` : ''}
               </td>` : ''}
-              <td class="min-w-[190px]">
-                ${!hasAnyVisual ? `<div class="text-[0.9em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap"><span>${escapeHtml(f.title || '')}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
+              ${showLatex ? `<td>
+                ${!hasAnyVisual ? `<div class="text-[0.9em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap leading-snug"><span>${escapeHtml(f.title || '')}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
                 <div class="formula-eq-box text-cyan-100">${renderFormulaLatexBoxHtml(f.latex)}</div>
-                ${f.tip ? `<div class="text-[0.83em] text-amber-200/90 mt-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
-              </td>
-              <td class="text-slate-200 min-w-[160px] space-y-0.5">${varsLines}</td>
-              <td class="text-center whitespace-nowrap space-y-0.5">${unitLines}</td>
-              <td class="w-24 text-center whitespace-nowrap">
-                <div class="flex items-center justify-center gap-1">
+                ${showTips && f.tip ? `<div class="text-[0.83em] text-amber-200/90 mt-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
+              </td>` : ''}
+              ${showVars ? `<td class="text-slate-200 space-y-0.5">${varsLines}</td>` : ''}
+              ${showUnit ? `<td class="text-center space-y-0.5">${unitLines}</td>` : ''}
+              ${showActions ? `<td class="text-center whitespace-nowrap">
+                <div class="flex items-center justify-center gap-1 flex-wrap">
                   <button type="button" data-formula-star="${escapeHtml(f.id)}" class="formula-star-btn btn-fx p-1 rounded-md border ${isAdv ? 'bg-amber-500/25 border-amber-400/50 text-amber-300' : 'bg-[#0D0F17] border-[#252A3B] text-slate-500 hover:text-amber-300'}" title="অ্যাডভান্স ট্যাগ">★</button>
                   <button type="button" data-formula-move="${escapeHtml(f.id)}" class="formula-move-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
                   <button type="button" data-formula-edit="${escapeHtml(f.id)}" class="formula-edit-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-violet-300" title="এডিট">${uiSvg('pencil', 'w-3 h-3')}</button>
                   <button type="button" data-formula-del="${escapeHtml(f.id)}" class="formula-del-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
                 </div>
-              </td>
+              </td>` : ''}
             </tr>`;
           }).join('');
           const noteHtml = renderTopicNoteBlock(grp);
@@ -25417,16 +25799,8 @@
             </div>
             ${noteHtml ? `<div class="p-2.5 border-b border-[#252A3B]/80">${noteHtml}</div>` : ''}
             <div class="formula-table-scroll w-full max-w-full min-w-0">
-              <table class="formula-book-table">
-                <thead><tr>
-                  <th>ক্রম</th>
-                  ${hasAnyVisual ? '<th>বস্তু ও চিত্র</th>' : ''}
-                  <th>সূত্র (LaTeX)</th>
-                  <th>পরিচিতি</th>
-                  <th>একক (LaTeX)</th>
-                  <th>অ্যাকশন</th>
-                </tr></thead>
-                <tbody>${rowsHtml}</tbody>
+              <table class="formula-book-table" data-border="${tblBorder}">
+                ${colgroup}${thead}<tbody>${rowsHtml}</tbody>
               </table>
             </div>
           </div>`;
@@ -25488,7 +25862,7 @@
                   </summary>
                   <div class="mt-2 pt-2 border-t border-[#252A3B]/70 space-y-2">
                     ${varsHtml}
-                    ${f.tip ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
+                    ${state.formulaShowTips !== false && f.tip ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
                   </div>
                 </details>
               </div>`;
@@ -25588,6 +25962,127 @@
         renderFormulaPacksPanel();
         document.getElementById('formula-packs-panel')?.classList.toggle('hidden');
       });
+      // Column Studio Panel & Controls (Hide/Show, Width Sliders, Drag Resize, Font Family, Hover Mode, Density, Border, Tips!)
+      document.getElementById('formula-col-studio-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        applyFormulaPrefs();
+        document.getElementById('formula-col-studio-panel')?.classList.toggle('hidden');
+      });
+      document.getElementById('formula-col-studio-close-btn')?.addEventListener('click', () => {
+        document.getElementById('formula-col-studio-panel')?.classList.add('hidden');
+      });
+      document.getElementById('formula-col-reset-btn')?.addEventListener('click', () => {
+        state.formulaCols = JSON.parse(JSON.stringify(DEFAULT_FORMULA_COLS));
+        state.formulaTableDensity = 'normal';
+        state.formulaTableBorder = 'normal';
+        state.formulaShowTips = true;
+        saveFormulaPrefs(); applyFormulaPrefs(); renderFormulasView();
+        SoundFX.click(); showToast('কলামের মাপ ও দৃশ্যমানতা ডিফল্টে ফেরানো হয়েছে ✓', 'info');
+      });
+      document.querySelectorAll('.fcol-vis-chk').forEach((chk) => {
+        chk.addEventListener('change', (e) => {
+          const k = e.target.dataset.fcolVis;
+          if (!k || !state.formulaCols[k]) return;
+          state.formulaCols[k].visible = Boolean(e.target.checked);
+          saveFormulaPrefs(); renderFormulasView();
+        });
+      });
+      document.querySelectorAll('.fcol-width-slider').forEach((sl) => {
+        sl.addEventListener('input', (e) => {
+          const k = e.target.dataset.fcolWidth;
+          const v = Number(e.target.value);
+          if (!k || !state.formulaCols[k] || !Number.isFinite(v)) return;
+          state.formulaCols[k].width = v;
+          document.documentElement.style.setProperty(`--fcol-${k}`, `${v}px`);
+          const lbl = document.getElementById(`fcol-w-${k}-lbl`);
+          if (lbl) lbl.textContent = `${v}px`;
+        });
+        sl.addEventListener('change', () => saveFormulaPrefs());
+      });
+      document.getElementById('formula-hover-mode-select')?.addEventListener('change', (e) => {
+        state.formulaHoverMode = e.target.value || 'off';
+        if (state.formulaHoverMode === 'off') hideFormulaHoverTooltip();
+        saveFormulaPrefs(); applyFormulaPrefs(); SoundFX.click();
+      });
+      document.getElementById('formula-hover-quick-btn')?.addEventListener('click', () => {
+        const order = ['off', 'both', 'card', 'table'];
+        const next = order[(order.indexOf(state.formulaHoverMode || 'off') + 1) % order.length];
+        state.formulaHoverMode = next;
+        if (next === 'off') hideFormulaHoverTooltip();
+        saveFormulaPrefs(); applyFormulaPrefs(); SoundFX.click();
+      });
+      document.getElementById('formula-font-family-select')?.addEventListener('change', (e) => {
+        state.formulaFontId = e.target.value || 'default';
+        saveFormulaPrefs(); applyFormulaPrefs(); SoundFX.click();
+        showToast('সূত্রের ফন্ট পরিবর্তন হয়েছে ✓', 'success');
+      });
+      document.getElementById('formula-table-density-select')?.addEventListener('change', (e) => {
+        state.formulaTableDensity = e.target.value || 'normal';
+        saveFormulaPrefs(); applyFormulaPrefs();
+      });
+      document.getElementById('formula-table-border-select')?.addEventListener('change', (e) => {
+        state.formulaTableBorder = e.target.value || 'normal';
+        saveFormulaPrefs(); renderFormulasView();
+      });
+      document.getElementById('formula-show-tips-chk')?.addEventListener('change', (e) => {
+        state.formulaShowTips = Boolean(e.target.checked);
+        saveFormulaPrefs(); renderFormulasView();
+      });
+
+      // Live Desktop Table Header Drag-to-Resize (120fps CSS variable update!)
+      let colResizeState = null;
+      document.addEventListener('pointerdown', (e) => {
+        const handle = e.target.closest?.('.col-resizer');
+        if (!handle) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const key = handle.dataset.resizeCol;
+        if (!key || !state.formulaCols[key]) return;
+        const th = handle.closest('th');
+        const startW = th ? th.getBoundingClientRect().width : state.formulaCols[key].width;
+        colResizeState = { key, startX: e.clientX, startW, handle };
+        handle.classList.add('is-resizing');
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!colResizeState) return;
+        const dx = e.clientX - colResizeState.startX;
+        const newW = Math.round(Math.max(36, Math.min(680, colResizeState.startW + dx)));
+        state.formulaCols[colResizeState.key].width = newW;
+        document.documentElement.style.setProperty(`--fcol-${colResizeState.key}`, `${newW}px`);
+        const lbl = document.getElementById(`fcol-w-${colResizeState.key}-lbl`);
+        if (lbl) lbl.textContent = `${newW}px`;
+        const sl = document.querySelector(`.fcol-width-slider[data-fcol-width="${colResizeState.key}"]`);
+        if (sl) sl.value = String(newW);
+      }, { passive: true });
+      window.addEventListener('pointerup', () => {
+        if (!colResizeState) return;
+        colResizeState.handle.classList.remove('is-resizing');
+        colResizeState = null;
+        saveFormulaPrefs();
+      }, { passive: true });
+
+      // Simple Delete-All Formulas Button (styled confirm modal + persists cleared flag!)
+      document.getElementById('formula-delete-all-btn')?.addEventListener('click', () => {
+        if (!state.formulas.length) {
+          showToast('সূত্র ভান্ডার ইতিমধ্যেই খালি আছে।', 'info');
+          return;
+        }
+        showConfirmDialog(
+          'সমস্ত সূত্র মুছে ফেলবেন?',
+          `আপনার লোকাল সূত্র ভান্ডারের মোট ${toBnNum(state.formulas.length)}টি সূত্র ও প্যাক তালিকা মুছে যাবে। (পরে "ডিফল্ট ফিরিয়ে আনো", "ক্লাউড সিংক" বা JSON ইমপোর্ট দিয়ে যেকোনো সময় ফিরিয়ে আনতে পারবেন।)`,
+          () => {
+            state.formulas = [];
+            state.formulaPacks = [];
+            state.formulaActivePackId = '';
+            try { localStorage.setItem(FORMULAS_CLEARED_KEY, '1'); } catch (e) {}
+            saveFormulas(); saveFormulaPacks(); hideFormulaHoverTooltip();
+            SoundFX.click(); renderFormulasView();
+            showToast('সব সূত্র মুছে ফেলা হয়েছে।', 'info');
+          },
+          'হ্যাঁ, সব মুছো'
+        );
+      });
+
       document.getElementById('formula-packs-close-btn')?.addEventListener('click', () => {
         document.getElementById('formula-packs-panel')?.classList.add('hidden');
       });
@@ -25785,6 +26280,7 @@
           createdAt: prev?.createdAt || Date.now(),
           order: prev?.order
         }, prev?.seq ?? (maxSeq + 1));
+        try { localStorage.removeItem(FORMULAS_CLEARED_KEY); } catch (e) {}
         if (state.editingFormulaId) {
           const idx = state.formulas.findIndex((x) => x.id === state.editingFormulaId);
           if (idx >= 0) state.formulas[idx] = obj; else state.formulas.push(obj);
@@ -25810,6 +26306,7 @@
         showToast(added > 0 ? `${toBnNum(added)}টি নতুন সিম্বলিক সূত্র সংগ্রহ হয়েছে!` : 'কোনো নতুন সিম্বলিক সূত্র পাওয়া যায়নি।', added > 0 ? 'success' : 'info');
       });
       document.getElementById('formula-restore-defaults-btn')?.addEventListener('click', () => {
+        try { localStorage.removeItem(FORMULAS_CLEARED_KEY); } catch (e) {}
         const have = new Set(state.formulas.map((f) => f.id));
         let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
         let added = 0;
@@ -25878,6 +26375,7 @@
             showToast(`"${file.name}" অবৈধ JSON ফাইল!`, 'error');
           }
         }
+        try { localStorage.removeItem(FORMULAS_CLEARED_KEY); } catch (e) {}
         saveFormulas();
         saveFormulaPacks();
         renderFormulasView(true);
@@ -25947,17 +26445,6 @@
           document.getElementById('formula-in-topic').value = addInBtn.dataset.addInTopic || '';
           openAddPanel(true, 'single');
           document.getElementById('formula-add-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          return;
-        }
-        const delImgBtn = e.target.closest('.formula-del-img-btn');
-        if (delImgBtn) {
-          e.stopPropagation();
-          const f = state.formulas.find((x) => x.id === delImgBtn.dataset.formulaDelImg);
-          if (f) {
-            f.image = ''; f.rawSvg = ''; f.graph = null;
-            saveFormulas(); hideFormulaHoverTooltip(); SoundFX.click(); renderFormulasView();
-            showToast('সূত্রের ছবিটি মুছে ফেলা হয়েছে ✓', 'info');
-          }
           return;
         }
         const pkFilt = e.target.closest('.pack-filter-btn');
@@ -26053,14 +26540,19 @@
       // Smooth hover concept tooltip for BOTH Formula Cards AND Book-Sheet Table Rows!
       let hoveredFormulaId = '';
       document.addEventListener('pointerover', (e) => {
+        const mode = state.formulaHoverMode || 'off';
+        if (mode === 'off') return;
         const anchor = e.target.closest?.('.formula-card[data-formula-id], .formula-book-table tbody tr[data-formula-id]');
         if (!anchor) return;
+        const isRow = anchor.tagName === 'TR';
+        if (mode === 'card' && isRow) return;
+        if (mode === 'table' && !isRow) return;
         const id = anchor.dataset.formulaId || '';
         if (id === hoveredFormulaId) return;
         const f = state.formulas.find((x) => x.id === id);
         if (f) {
           hoveredFormulaId = id;
-          showFormulaHoverTooltip(anchor, f, anchor.tagName === 'TR');
+          showFormulaHoverTooltip(anchor, f, isRow);
         }
       });
       document.addEventListener('pointerout', (e) => {
@@ -26487,7 +26979,7 @@
 
     // Clean Read-Only Diagnostics Hook for Developing Side
     window.QC3X = {
-      version: '4.3-syllabus-packs-smoothscroll',
+      version: '4.4-colstudio-hoveroff-singlesession',
       getStateSummary: () => ({
         view: state.currentViewId,
         theme: state.activeThemeId,
@@ -26507,6 +26999,8 @@
         graphsCount: (state.graphs || []).length,
         topicNotesCount: Object.keys(state.formulaTopicNotes || {}).length,
         formulaFontScale: state.formulaFontScale,
+        formulaHoverMode: state.formulaHoverMode,
+        formulaFontId: state.formulaFontId,
         matchHistoryCount: state.matchHistory.length,
         gamePrefs: { ...state.gamePrefs }
       })
