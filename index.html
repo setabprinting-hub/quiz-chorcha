@@ -46,30 +46,32 @@
             }
           }
         }
-        var touchEl = document.getElementById('apple-touch-icon-link');
-        if (touchEl) touchEl.href = iconUrl;
-
         var href = String(window.location && window.location.href || '');
         var isHttp = href.indexOf('http://') === 0 || href.indexOf('https://') === 0;
-        var baseScope = isHttp ? href.replace(/[^/]*([?#].*)?$/, '') : undefined;
-        var manifestObj = {
-          name: 'কুইজ চর্চা ৩× — কাস্টম কুইজ ও লাইভ ব্যাটেল',
-          short_name: 'কুইজ চর্চা ৩×',
-          description: 'কাস্টম কুইজ ও ৩-জন লাইভ ব্যাটেল',
-          start_url: isHttp ? href.split('#')[0] : './',
-          display: 'fullscreen',
-          display_override: ['fullscreen', 'standalone', 'minimal-ui'],
-          orientation: 'any',
-          background_color: '#0D0F17',
-          theme_color: '#0D0F17',
-          icons: [
-            { src: iconUrl, sizes: '192x192', type: iconType, purpose: 'any' },
-            { src: iconUrl, sizes: '512x512', type: iconType, purpose: 'any' }
-          ]
-        };
-        if (baseScope) manifestObj.scope = baseScope;
+        var touchEl = document.getElementById('apple-touch-icon-link');
         var manEl = document.getElementById('pwa-manifest-link');
-        if (manEl) manEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        if (isHttp) {
+          if (touchEl) touchEl.href = './icon-192.png';
+          if (manEl) manEl.href = './manifest.webmanifest';
+        } else {
+          if (touchEl) touchEl.href = iconUrl;
+          var manifestObj = {
+            name: 'কুইজ চর্চা ৩× — কাস্টম কুইজ ও লাইভ ব্যাটেল',
+            short_name: 'কুইজ চর্চা ৩×',
+            description: 'কাস্টম কুইজ, অফলাইন প্র্যাকটিস ও ৩-জন লাইভ ব্যাটেল',
+            start_url: './',
+            display: 'fullscreen',
+            display_override: ['fullscreen', 'standalone', 'minimal-ui'],
+            orientation: 'any',
+            background_color: '#0D0F17',
+            theme_color: '#0D0F17',
+            icons: [
+              { src: iconUrl, sizes: '192x192', type: iconType, purpose: 'any' },
+              { src: iconUrl, sizes: '512x512', type: iconType, purpose: 'any' }
+            ]
+          };
+          if (manEl) manEl.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        }
       } catch (e) {}
     })();
   </script>
@@ -1885,14 +1887,24 @@
             </div>
           </button>
 
-          <button id="sidebar-pwa-install-btn" type="button" class="open-pwa-install-trigger xl:hidden btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-cyan-300 hover:text-white hover:bg-[#181C2A] border border-transparent">
+          <button data-nav="admin" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="nav-icon w-7 h-7 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12l2 2 4-4"/></svg>
+              </span>
+              <span>স্টুডেন্ট ডেটাবেস</span>
+            </div>
+            <span id="sidebar-admin-count" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">০</span>
+          </button>
+
+          <button id="sidebar-pwa-install-btn" type="button" class="open-pwa-install-trigger btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-cyan-300 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-3">
               <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
               </span>
-              <span>ফুল-স্ক্রিন অ্যাপ মোড</span>
+              <span>অ্যাপ ও প্লে স্টোর</span>
             </div>
-            <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">মোবাইল</span>
+            <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">অ্যাপ</span>
           </button>
         </nav>
 
@@ -1931,15 +1943,29 @@
             <span class="text-slate-400 font-bold">ফাঁকা: ০</span>
           </div>
 
-          <div id="cloud-status-pill" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] text-xs text-slate-400">
-            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="cloud-status-text">সার্ভার সংযুক্ত হচ্ছে...</span>
+          <div id="cloud-status-pill" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] text-xs text-slate-400">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+              <span id="cloud-status-text" class="truncate">সার্ভার সংযুক্ত হচ্ছে...</span>
+            </div>
+            <span id="offline-cache-badge" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9.5px] font-bold shrink-0">অফলাইন</span>
           </div>
         </div>
       </div>
 
-      <!-- Bottom Active User Profile Card -->
-      <div class="p-3 border-t border-[#252A3B]/70">
+      <!-- Bottom Google / Mobile OTP Auth & Active Profile Card -->
+      <div class="p-3 border-t border-[#252A3B]/70 space-y-2">
+        <button id="open-auth-modal-btn" type="button" class="open-auth-modal-trigger btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-emerald-500/35 text-xs group">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-white text-slate-900 flex items-center justify-center shrink-0 font-black text-[11px]">G</span>
+            <div class="text-left min-w-0">
+              <div id="auth-sidebar-title" class="font-bold text-slate-100 truncate">গুগল / ফোন লগইন</div>
+              <div id="auth-sidebar-sub" class="text-[10px] text-slate-400 truncate">অতিথি সেশন (ক্লাউড সিংক)</div>
+            </div>
+          </div>
+          <span id="auth-sidebar-pill" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[9.5px] font-bold shrink-0">লগইন</span>
+        </button>
+
         <button id="open-profile-switcher-btn" class="btn-fx w-full flex items-center justify-between p-2.5 rounded-2xl bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 group">
           <div class="flex items-center gap-3 min-w-0">
             <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-violet-500/20 border-2 border-violet-500/60 flex items-center justify-center text-violet-300 shrink-0">
@@ -1984,6 +2010,9 @@
               </div>
               <div class="text-base sm:text-lg font-bold text-white mt-0.5 flex items-center gap-2 flex-wrap">
                 <span id="banner-profile-name">কোনো প্রোফাইল বেছে নেওয়া হয়নি</span>
+                <button id="banner-auth-btn" type="button" class="open-auth-modal-trigger btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-[10.5px] font-bold text-emerald-300" title="গুগল Gmail বা মোবাইল OTP দিয়ে সাইন ইন করো">
+                  <span id="banner-auth-label">Google / OTP লগইন</span>
+                </button>
                 <button id="banner-copy-friend-btn" type="button" class="copy-my-friend-link-btn hidden btn-fx inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-[10.5px] font-bold text-sky-300" title="বন্ধুদের যোগ করার লিংক কপি করো">
                   <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
                   <span>বন্ধু লিংক কপি</span>
@@ -2311,15 +2340,19 @@
               <div id="draft-questions-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- HOST LAUNCH & SAVE BUTTONS -->
+            <!-- HOST LAUNCH, OFFLINE PLAY & SAVE BUTTONS -->
             <div class="mt-auto grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-[#252A3B]">
-              <button id="save-quiz-set-btn" type="button" class="btn-fx sm:col-span-4 py-3.5 px-4 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 font-bold text-sm inline-flex items-center justify-center gap-1.5">
+              <button id="save-quiz-set-btn" type="button" class="btn-fx sm:col-span-4 py-3.5 px-3 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                <span>কুইজ সেভ করো</span>
+                <span>অফলাইনে সেভ</span>
               </button>
-              <button id="create-room-btn" type="button" class="btn-fx btn-sheen sm:col-span-8 py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2">
+              <button id="launch-offline-quiz-btn" type="button" class="btn-fx sm:col-span-3 py-3.5 px-3 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/45 text-sky-200 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5" title="ইন্টারনেট ছাড়াই সরাসরি অফলাইন প্র্যাকটিস শুরু করো">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span>অফলাইন খেলো</span>
+              </button>
+              <button id="create-room-btn" type="button" class="btn-fx btn-sheen sm:col-span-5 py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
-                <span>৩-জনের লাইভ রুম খোলো</span>
+                <span>৩-জন লাইভ রুম</span>
               </button>
             </div>
           </div>
@@ -2436,12 +2469,17 @@
       <section id="view-saved-quizzes" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
         <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
-            <h2 class="text-2xl font-bold text-white">সেভ করা কাস্টম কুইজ</h2>
-            <p class="text-sm text-slate-400 mt-1">আগে তৈরি করা কুইজগুলো থেকে ১-ক্লিকে নতুন ৩-জনের রুম খুলুন বা এডিট করুন।</p>
+            <h2 class="text-2xl font-bold text-white">সেভ করা কাস্টম কুইজ ও অফলাইন লাইব্রেরি</h2>
+            <p class="text-sm text-slate-400 mt-1">প্রতিটি কুইজ অফলাইনে স্থায়ীভাবে ক্যাশ করা থাকে — ইন্টারনেট ছাড়াও খেলো বা JSON ফাইলে ব্যাকআপ নাও।</p>
           </div>
-          <button id="go-create-new-quiz-btn" class="btn-fx btn-sheen px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold">
-            + নতুন কুইজ তৈরি করো
-          </button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="export-quizzes-json-btn" type="button" class="btn-fx px-3.5 py-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-sky-300 text-xs font-bold">↓ JSON ব্যাকআপ</button>
+            <label for="import-quizzes-json-input" class="btn-fx cursor-pointer px-3.5 py-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-emerald-300 text-xs font-bold">↑ JSON ইমপোর্ট</label>
+            <input id="import-quizzes-json-input" type="file" accept=".json,application/json" class="hidden" />
+            <button id="go-create-new-quiz-btn" class="btn-fx btn-sheen px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold">
+              + নতুন কুইজ তৈরি করো
+            </button>
+          </div>
         </div>
         <div id="saved-quizzes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
@@ -2557,6 +2595,169 @@
             </div>
           </div>
           <div id="history-matches-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4C: ADMIN PERMISSION, STUDENT DATABASE & PLAY STORE  -->
+      <!-- ========================================================= -->
+      <section id="view-admin" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12l2 2 4-4"/></svg>
+              </span>
+              <span>অ্যাডমিন স্টুডেন্ট ডেটাবেস ও অ্যাপ রিলিজ হাব</span>
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">শুধু ভেরিফায়েড অ্যাডমিন গুগল/ফোন অ্যাকাউন্ট থেকে স্টুডেন্ট তথ্য যোগ, এডিট ও সংরক্ষণ করা যাবে।</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="admin-role-badge" class="px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-slate-300">যাচাই হচ্ছে...</span>
+            <button id="admin-open-auth-btn" type="button" class="open-auth-modal-trigger btn-fx px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">Google / OTP অ্যাকাউন্ট</button>
+          </div>
+        </div>
+
+        <!-- Admin Gate Banner (Locked / Claim Owner / Authorized Status) -->
+        <div id="admin-gate-banner" class="rounded-2xl glass-card border border-amber-500/35 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div id="admin-gate-title" class="text-base font-bold text-amber-300">অ্যাডমিন অ্যাক্সেস যাচাই প্রয়োজন</div>
+            <p id="admin-gate-desc" class="text-xs text-slate-300 leading-relaxed">স্টুডেন্ট ডেটাবেস সুরক্ষিত রাখতে প্রথমে ব্যক্তিগত Gmail অথবা মোবাইল OTP দিয়ে সাইন ইন করুন।</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button id="admin-claim-owner-btn" type="button" class="hidden btn-fx btn-sheen px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">প্রথম অ্যাডমিন হিসেবে ক্লেইম করো ✓</button>
+            <button id="admin-gate-signin-btn" type="button" class="open-auth-modal-trigger btn-fx px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">সাইন ইন করো</button>
+          </div>
+        </div>
+
+        <!-- Authorized Admin Workspace -->
+        <div id="admin-workspace" class="hidden space-y-5">
+          <!-- Co-Admin & Permission Control Card -->
+          <div class="rounded-2xl glass-card border border-[#252A3B] p-5 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h3 class="text-base font-bold text-white">অ্যাডমিন পারমিশন ও সহ-অ্যাডমিন ম্যানেজমেন্ট</h3>
+                <p id="admin-owner-summary" class="text-xs text-slate-400">ওনার: সেট করা নেই</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-bold text-emerald-300">শুধুমাত্র অ্যাডমিন</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="admin-add-co-input" type="text" placeholder="সহ-অ্যাডমিনের Gmail (name@gmail.com) অথবা ফোন (+88017...) লিখুন..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-amber-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500" />
+              <button id="admin-add-co-btn" type="button" class="btn-fx px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shrink-0">+ সহ-অ্যাডমিন যোগ করো</button>
+            </div>
+            <div id="admin-coadmin-list" class="flex flex-wrap gap-2 empty:hidden"></div>
+          </div>
+
+          <!-- Student Database Form + List -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left: Add / Edit Student Form -->
+            <div class="lg:col-span-5 rounded-2xl glass-card border border-[#252A3B] p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 id="student-form-title" class="text-base font-bold text-white">নতুন স্টুডেন্ট যোগ করো</h3>
+                <button id="cancel-student-edit-btn" type="button" class="hidden text-xs font-bold text-rose-300 hover:text-rose-200 px-2 py-1 rounded-lg bg-rose-500/15">✕ বাতিল</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">শিক্ষার্থীর নাম *</label>
+                  <input id="student-name-input" type="text" placeholder="যেমন: তানভীর আহমেদ" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">রোল / আইডি</label>
+                  <input id="student-roll-input" type="text" placeholder="যেমন: HSC-104" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">ব্যাচ / শ্রেণি</label>
+                  <input id="student-batch-input" type="text" placeholder="যেমন: HSC 26 / Medical" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">ফোন নম্বর</label>
+                  <input id="student-phone-input" type="tel" placeholder="+8801XXXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">অভিভাবকের ফোন</label>
+                  <input id="student-guardian-phone-input" type="tel" placeholder="+8801XXXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">প্রতিষ্ঠান / কলেজ</label>
+                  <input id="student-inst-input" type="text" placeholder="যেমন: নটর ডেম / ঢামেক" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">স্ট্যাটাস</label>
+                  <select id="student-status-select" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white">
+                    <option value="active">সক্রিয়</option>
+                    <option value="regular">নিয়মিত</option>
+                    <option value="inactive">বিরতি/অসক্রিয়</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">Gmail / ইমেইল (ঐচ্ছিক)</label>
+                  <input id="student-email-input" type="email" placeholder="student@gmail.com" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">মন্তব্য / নোট</label>
+                  <input id="student-notes-input" type="text" placeholder="উপস্থিতি বা বিশেষ তথ্য..." class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white" />
+                </div>
+              </div>
+              <button id="save-student-btn" type="button" class="btn-fx btn-sheen w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">স্টুডেন্ট সেভ করো ✓</button>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="admin-import-profiles-btn" type="button" class="btn-fx py-2 px-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-violet-300 text-[11px] font-bold">+ প্রোফাইল থেকে ইমপোর্ট</button>
+                <button id="admin-export-csv-btn" type="button" class="btn-fx py-2 px-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-sky-300 text-[11px] font-bold">↓ CSV ডাউনলোড</button>
+              </div>
+              <label for="admin-import-csv-input" class="btn-fx block text-center cursor-pointer py-2 px-3 rounded-xl bg-[#0D0F17] hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 text-[11px] font-bold">↑ CSV ফাইল থেকে বাল্ক ইমপোর্ট</label>
+              <input id="admin-import-csv-input" type="file" accept=".csv,text/csv" class="hidden" />
+            </div>
+
+            <!-- Right: Student Roster Search & List -->
+            <div class="lg:col-span-7 rounded-2xl glass-card border border-[#252A3B] p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="text-base font-bold text-white">সংরক্ষিত স্টুডেন্ট তালিকা</h3>
+                <span id="admin-student-stats" class="text-xs font-bold text-emerald-400">মোট ০ জন</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input id="admin-student-search" type="text" placeholder="নাম, রোল বা ফোন লিখে খুঁজুন..." class="sm:col-span-6 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-violet-500 outline-none text-xs text-white" />
+                <select id="admin-batch-filter" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs text-white outline-none">
+                  <option value="all">সব ব্যাচ</option>
+                </select>
+                <select id="admin-status-filter" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs text-white outline-none">
+                  <option value="all">সব স্ট্যাটাস</option>
+                  <option value="active">সক্রিয়</option>
+                  <option value="regular">নিয়মিত</option>
+                  <option value="inactive">অসক্রিয়</option>
+                </select>
+              </div>
+              <div id="admin-students-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Play Store (.aab / TWA) & Firebase Production Readiness Checklist -->
+        <div class="rounded-2xl glass-card border border-cyan-500/35 p-5 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-cyan-300">Google Play Store অফিশিয়াল অ্যাপ (.aab / TWA) প্রস্তুতি চেকলিস্ট</h3>
+              <p class="text-xs text-slate-400 mt-0.5">স্ট্যাটিক ওয়েব অ্যাপকে Play Store-এ অফিশিয়াল Android অ্যাপ হিসেবে পাবলিশ করার প্রস্তুত ফাইল ও ধাপসমূহ</p>
+            </div>
+            <span id="playstore-host-pill" class="px-3 py-1 rounded-full bg-[#0D0F17] border border-[#252A3B] text-[11px] font-mono text-emerald-300">quiz-chorcha</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] space-y-1.5">
+              <div class="font-bold text-emerald-300">১. PWA, Icons ও Offline SW রেডি</div>
+              <p class="text-slate-400 leading-relaxed">`manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `twa-manifest.json`, `.nojekyll` ও `.well-known/assetlinks.json` রেডি করা আছে।</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] space-y-1.5">
+              <div class="font-bold text-amber-300">২. Firebase Console সেটআপ</div>
+              <p class="text-slate-400 leading-relaxed">Firebase Console → Authentication থেকে <strong>Google</strong> এবং <strong>Phone (OTP)</strong> চালু করুন, ডোমেইন যোগ করুন এবং `firestore.rules` ডিপ্লয় করুন।</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] space-y-1.5">
+              <div class="font-bold text-sky-300">৩. Bubblewrap দিয়ে `.aab` বিল্ড</div>
+              <p class="text-slate-400 leading-relaxed">টার্মিনালে `npx @bubblewrap/cli init --manifest=.../manifest.webmanifest` ও `npx @bubblewrap/cli build` চালিয়ে Play Console-এ `app-release-bundle.aab` আপলোড করুন।</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="copy-bubblewrap-cmd-btn" type="button" class="btn-fx px-3 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-400/40 text-cyan-200 text-xs font-bold">Bubblewrap কমান্ড কপি</button>
+            <button id="copy-domain-host-btn" type="button" class="btn-fx px-3 py-2 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-xs font-bold">Authorized Domain কপি</button>
+            <a href="./PLAY_STORE_GUIDE.md" target="_blank" rel="noopener noreferrer" class="btn-fx px-3 py-2 rounded-xl bg-violet-600/20 hover:bg-violet-600/35 border border-violet-400/40 text-violet-200 text-xs font-bold inline-flex items-center">সম্পূর্ণ Play Store গাইড খুলুন ↗</a>
+          </div>
         </div>
       </section>
 
@@ -4761,6 +4962,15 @@
           </div>
           <button type="button" class="toggle-fullscreen-btn btn-fx px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold shrink-0">ফুল-স্ক্রিন</button>
         </div>
+
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/35 p-3.5 space-y-2">
+          <div class="font-bold text-amber-300 flex items-center justify-between gap-2">
+            <span>Google Play Store অফিশিয়াল Android অ্যাপ (.aab)</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200">TWA রেডি</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">রিপোতে `manifest.webmanifest`, `sw.js`, PNG আইকন, `twa-manifest.json` এবং `assetlinks.json` যুক্ত করা হয়েছে। Bubblewrap দিয়ে `.aab` বানিয়ে Play Console-এ পাবলিশ করা যাবে।</p>
+          <button id="pwa-open-playstore-guide-btn" type="button" class="btn-fx w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Play Store ও Admin চেকলিস্ট দেখো →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -4812,6 +5022,78 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- MODAL 11: GOOGLE (GMAIL) & MOBILE OTP SIGN-IN             -->
+  <!-- ========================================================= -->
+  <div id="auth-modal" class="fixed inset-0 z-[58] hidden bg-black/80 flex items-center justify-center p-4">
+    <div class="modal-pop-in w-full max-w-md max-h-[92vh] rounded-2xl bg-[#151823] border border-emerald-500/40 flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-bold text-white">গুগল (Gmail) ও মোবাইল OTP লগইন</h3>
+          <p class="text-xs text-slate-400">তোমার প্রোফাইল, অ্যাডমিন অনুমোদন ও হিস্ট্রি সিংক করো</p>
+        </div>
+        <button id="close-auth-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Current Auth Status Card -->
+        <div id="auth-signed-in-box" class="hidden rounded-xl bg-emerald-500/10 border border-emerald-500/40 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div id="auth-user-display" class="text-sm font-bold text-white truncate">ভেরিফায়েড অ্যাকাউন্ট</div>
+              <div id="auth-user-meta" class="text-[11px] text-emerald-300 truncate">Gmail / Phone</div>
+            </div>
+            <span id="auth-admin-chip" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold shrink-0">অ্যাডমিন</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="auth-go-admin-btn" type="button" class="btn-fx flex-1 py-2 rounded-xl bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/45 text-amber-200 text-xs font-bold">স্টুডেন্ট ডেটাবেস খুলুন</button>
+            <button id="account-signout-btn" type="button" class="btn-fx px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-200 text-xs font-bold">সাইন আউট</button>
+          </div>
+        </div>
+
+        <!-- Feedback / Setup Banner -->
+        <div id="auth-feedback-box" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-200 leading-relaxed"></div>
+
+        <!-- Continue with Google (Personal Gmail) -->
+        <button id="google-signin-btn" type="button" class="btn-fx btn-sheen w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm shadow-lg flex items-center justify-center gap-2.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-1.48 3.69-5.5 3.69-3.31 0-6-2.74-6-6.11s2.69-6.11 6-6.11c1.88 0 3.14.8 3.86 1.49l2.63-2.54C16.8 2.94 14.62 2 12 2 6.48 2 2 6.48 2 12s4.48 10 10 10c5.77 0 9.6-4.05 9.6-9.75 0-.65-.07-1.15-.16-1.65H12z"/></svg>
+          <span>Continue with Google (Gmail)</span>
+        </button>
+
+        <div class="relative flex items-center">
+          <div class="flex-grow border-t border-[#252A3B]"></div>
+          <span class="px-3 text-[11px] font-bold text-slate-400">অথবা মোবাইল নম্বর + OTP</span>
+          <div class="flex-grow border-t border-[#252A3B]"></div>
+        </div>
+
+        <!-- Phone + OTP Login Section -->
+        <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-3.5 space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">মোবাইল নম্বর (বাংলাদেশ +880 বা আন্তর্জাতিক)</label>
+            <div class="flex gap-2">
+              <input id="otp-phone-input" type="tel" placeholder="01XXXXXXXXX অথবা +8801..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-sm text-white" />
+              <button id="otp-send-btn" type="button" class="btn-fx px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">OTP পাঠাও</button>
+            </div>
+          </div>
+
+          <!-- Official Firebase reCAPTCHA Widget Mount Point -->
+          <div id="recaptcha-container" class="flex justify-center overflow-x-auto py-1"></div>
+
+          <div id="otp-verify-step" class="hidden space-y-2 pt-2 border-t border-[#252A3B]/80">
+            <label class="block text-xs font-semibold text-emerald-300">SMS-এ আসা ৬-সংখ্যার OTP কোড লিখুন</label>
+            <div class="flex gap-2">
+              <input id="otp-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="৬-সংখ্যার কোড" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-emerald-500/45 focus:border-emerald-400 outline-none text-sm font-bold tracking-widest text-white text-center" />
+              <button id="otp-verify-btn" type="button" class="btn-fx btn-sheen px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shrink-0">যাচাই ও লগইন</button>
+            </div>
+            <div class="text-[10.5px] text-slate-400">কোড না পেলে reCAPTCHA সম্পন্ন করে আবার "OTP পাঠাও" চাপুন।</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- APPLICATION LOGIC (NO HOSTING / SERVER CONFIG CHANGED)    -->
   <!-- ========================================================= -->
   <script type="module">
@@ -4820,6 +5102,16 @@
     let getAuth = globalThis.__qcFirebaseMock?.getAuth || null;
     let signInAnonymously = globalThis.__qcFirebaseMock?.signInAnonymously || null;
     let signInWithCustomToken = globalThis.__qcFirebaseMock?.signInWithCustomToken || null;
+    let GoogleAuthProvider = globalThis.__qcFirebaseMock?.GoogleAuthProvider || null;
+    let signInWithPopup = globalThis.__qcFirebaseMock?.signInWithPopup || null;
+    let signInWithRedirect = globalThis.__qcFirebaseMock?.signInWithRedirect || null;
+    let getRedirectResult = globalThis.__qcFirebaseMock?.getRedirectResult || null;
+    let onAuthStateChanged = globalThis.__qcFirebaseMock?.onAuthStateChanged || null;
+    let RecaptchaVerifier = globalThis.__qcFirebaseMock?.RecaptchaVerifier || null;
+    let signInWithPhoneNumber = globalThis.__qcFirebaseMock?.signInWithPhoneNumber || null;
+    let linkWithPopup = globalThis.__qcFirebaseMock?.linkWithPopup || null;
+    let linkWithPhoneNumber = globalThis.__qcFirebaseMock?.linkWithPhoneNumber || null;
+    let signOut = globalThis.__qcFirebaseMock?.signOut || null;
     let getFirestore = globalThis.__qcFirebaseMock?.getFirestore || null;
     let doc = globalThis.__qcFirebaseMock?.doc || null;
     let setDoc = globalThis.__qcFirebaseMock?.setDoc || null;
@@ -8064,7 +8356,13 @@
 
     const state = {
       activeProfile: null,
-      savedProfiles: [],
+      savedProfiles: (() => {
+        try {
+          const raw = localStorage.getItem('qc3x_offline_profiles_v1');
+          const p = raw ? JSON.parse(raw) : [];
+          return Array.isArray(p) ? p : [];
+        } catch (e) { return []; }
+      })(),
       selectedNewAvatar: AVATARS[0],
       selectedProfileColor: PROFILE_THEME_COLORS[0].hex,
       editingProfileId: null,
@@ -8111,7 +8409,35 @@
       manualCorrectIdx: 0,
       editingQuestionIdx: null,
       draftQuestions: [],
-      savedQuizzes: [],
+      savedQuizzes: (() => {
+        try {
+          const raw = localStorage.getItem('qc3x_offline_quizzes_v1');
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      })(),
+      adminConfig: (() => {
+        try {
+          const raw = localStorage.getItem('qc3x_offline_admin_config_v1');
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed && typeof parsed === 'object') return parsed;
+        } catch (e) {}
+        return { ownerUid: '', ownerEmail: '', ownerPhone: '', ownerName: '', adminUids: [], adminEmails: [], adminPhones: [] };
+      })(),
+      studentsList: (() => {
+        try {
+          const raw = localStorage.getItem('qc3x_offline_students_v1');
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      })(),
+      editingStudentId: null,
+      studentSearchQuery: '',
+      studentBatchFilter: 'all',
+      studentStatusFilter: 'all',
+      phoneConfirmationResult: null,
+      recaptchaVerifier: null,
+      authModalBusy: false,
       matchHistory: (() => {
         try {
           const raw = localStorage.getItem('qc3x_match_history');
@@ -8617,9 +8943,66 @@
     // =========================================================================
     // 4. FIREBASE INITIALIZATION & LIVE COLLECTIONS (HOSTING CONFIG UNCHANGED)
     // =========================================================================
+    function saveOfflineProfilesToStorage() {
+      try {
+        localStorage.setItem('qc3x_offline_profiles_v1', JSON.stringify((state.savedProfiles || []).slice(0, 60)));
+      } catch (e) {}
+    }
+
+    function saveOfflineQuizzesToStorage() {
+      try {
+        localStorage.setItem('qc3x_offline_quizzes_v1', JSON.stringify((state.savedQuizzes || []).slice(0, 80)));
+      } catch (e) {
+        try {
+          const compact = (state.savedQuizzes || []).slice(0, 35).map((qz) => ({
+            ...qz,
+            questions: (qz.questions || []).map((q) => ({
+              ...q,
+              image: q.image?.startsWith('data:') ? '' : (q.image || ''),
+              optionImages: (q.optionImages || []).map((im) => (im?.startsWith('data:') ? '' : (im || '')))
+            }))
+          }));
+          localStorage.setItem('qc3x_offline_quizzes_v1', JSON.stringify(compact));
+        } catch (err) {}
+      }
+      const badge = document.getElementById('offline-cache-badge');
+      if (badge) {
+        badge.classList.toggle('hidden', !(state.savedQuizzes || []).length);
+      }
+    }
+
+    function saveOfflineStudentsToStorage() {
+      try {
+        localStorage.setItem('qc3x_offline_students_v1', JSON.stringify((state.studentsList || []).slice(0, 500)));
+      } catch (e) {}
+    }
+
+    function saveOfflineAdminConfigToStorage() {
+      try {
+        localStorage.setItem('qc3x_offline_admin_config_v1', JSON.stringify(state.adminConfig || {}));
+      } catch (e) {}
+    }
+
+    function registerOfflineServiceWorker() {
+      try {
+        if (!('serviceWorker' in navigator)) return;
+        const proto = window.location?.protocol || '';
+        if (proto !== 'https:' && proto !== 'http:') return;
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then(() => {
+          const badge = document.getElementById('offline-cache-badge');
+          if (badge) badge.classList.remove('hidden');
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    let authStateListenerAttached = false;
+    let adminConfigUnsub = null;
+    let studentsColUnsub = null;
+
     async function initFirebase() {
       const dot = document.getElementById('cloud-status-dot');
       const txt = document.getElementById('cloud-status-text');
+      registerOfflineServiceWorker();
       try {
         if (!initializeApp) {
           const [appMod, authMod, fsMod] = await Promise.all([
@@ -8631,6 +9014,16 @@
           getAuth = authMod.getAuth;
           signInAnonymously = authMod.signInAnonymously;
           signInWithCustomToken = authMod.signInWithCustomToken;
+          GoogleAuthProvider = authMod.GoogleAuthProvider;
+          signInWithPopup = authMod.signInWithPopup;
+          signInWithRedirect = authMod.signInWithRedirect;
+          getRedirectResult = authMod.getRedirectResult;
+          onAuthStateChanged = authMod.onAuthStateChanged;
+          RecaptchaVerifier = authMod.RecaptchaVerifier;
+          signInWithPhoneNumber = authMod.signInWithPhoneNumber;
+          linkWithPopup = authMod.linkWithPopup;
+          linkWithPhoneNumber = authMod.linkWithPhoneNumber;
+          signOut = authMod.signOut;
           getFirestore = fsMod.getFirestore;
           doc = fsMod.doc;
           setDoc = fsMod.setDoc;
@@ -8652,17 +9045,42 @@
         db = getFirestore(app);
         auth = getAuth(app);
 
+        if (typeof getRedirectResult === 'function') {
+          try {
+            const redirRes = await getRedirectResult(auth);
+            if (redirRes?.user) {
+              currentUser = redirRes.user;
+              bindAuthAccountToProfile(redirRes.user);
+            }
+          } catch (redirErr) {}
+        }
+
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           currentUser = cred.user;
+        } else if (auth.currentUser) {
+          currentUser = auth.currentUser;
         } else {
           const cred = await signInAnonymously(auth);
           currentUser = cred.user;
         }
 
+        if (typeof onAuthStateChanged === 'function' && !authStateListenerAttached) {
+          authStateListenerAttached = true;
+          onAuthStateChanged(auth, (u) => {
+            currentUser = u;
+            syncAuthUserToUI();
+            if (isVerifiedAuthUser(u)) {
+              bindAuthAccountToProfile(u);
+            }
+            renderAdminStudentsView();
+          });
+        }
+
         firebaseReady = true;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        txt.textContent = 'লাইভ সার্ভার যুক্ত';
+        txt.textContent = isVerifiedAuthUser(currentUser) ? 'ভেরিফায়েড ক্লাউড' : 'লাইভ সার্ভার যুক্ত';
+        syncAuthUserToUI();
 
         subscribeToSavedProfiles();
         subscribeToSavedQuizzes();
@@ -8672,6 +9090,7 @@
         subscribeToPermanentCommentaries();
         subscribeToSavedPalettes();
         subscribeToMatchHistory();
+        subscribeToAdminConfigAndStudents();
         checkUrlRoomParam();
         if (typeof checkUrlFriendParam === 'function') checkUrlFriendParam();
         if (typeof VoiceEngine !== 'undefined' && typeof VoiceEngine.syncCloudSignalsAfterFirebaseReady === 'function') {
@@ -8680,17 +9099,25 @@
       } catch (err) {
         firebaseReady = false;
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        txt.textContent = 'লোকাল সেশন মোড';
+        txt.textContent = 'অফলাইন / লোকাল মোড';
         if (state.savedProfiles.length === 0) {
           state.savedProfiles = [
             { id: generateId('p'), name: 'প্লেয়ার ১', avatar: 'putty:pebble', tag: 'হোস্ট', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() },
             { id: generateId('p'), name: 'নন্দিনী', avatar: 'putty:bloom', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 1 },
             { id: generateId('p'), name: 'লাবণ্য', avatar: 'putty:cat', tag: 'বন্ধু', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now() + 2 }
           ];
-          selectActiveProfile(state.savedProfiles[0]);
+          saveOfflineProfilesToStorage();
         }
+        if (!state.activeProfile && state.savedProfiles.length > 0) {
+          let savedPid = '';
+          try { savedPid = localStorage.getItem('qc3x_active_profile_id') || ''; } catch (e) {}
+          const restored = state.savedProfiles.find((p) => p.id === savedPid) || state.savedProfiles[0];
+          selectActiveProfile(restored);
+        }
+        syncAuthUserToUI();
         renderProfilesUI();
         renderSavedQuizzesUI();
+        renderAdminStudentsView();
         renderOpenRooms(state.openRoomsCache);
       }
     }
@@ -8765,10 +9192,18 @@
       onSnapshot(
         colRef,
         (snap) => {
-          const list = [];
-          snap.forEach((d) => list.push(d.data()));
+          const cloudList = [];
+          const cloudIds = new Set();
+          snap.forEach((d) => {
+            const data = d.data();
+            cloudList.push(data);
+            if (data?.id) cloudIds.add(data.id);
+          });
+          const localOnly = (state.savedProfiles || []).filter((p) => p?.id && !cloudIds.has(p.id) && !p.syncedToCloud);
+          const list = [...cloudList, ...localOnly];
           list.sort((a, b) => ((Number(b.wins) || 0) - (Number(a.wins) || 0)) || ((Number(b.matchesPlayed) || 0) - (Number(a.matchesPlayed) || 0)));
           state.savedProfiles = list;
+          saveOfflineProfilesToStorage();
 
           if (state.activeProfile) {
             const updated = list.find((p) => p.id === state.activeProfile.id);
@@ -8844,14 +9279,976 @@
       onSnapshot(
         colRef,
         (snap) => {
-          const list = [];
-          snap.forEach((d) => list.push(d.data()));
-          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          state.savedQuizzes = list;
+          const cloudList = [];
+          const cloudIds = new Set();
+          snap.forEach((d) => {
+            const qz = d.data();
+            if (qz) {
+              cloudList.push({ ...qz, syncedToCloud: true });
+              if (qz.id) cloudIds.add(qz.id);
+            }
+          });
+          // Keep offline-saved quizzes not yet pushed to Firestore
+          const localOnly = (state.savedQuizzes || []).filter((qz) => qz?.id && !cloudIds.has(qz.id) && qz.localOnly);
+          const merged = [...localOnly, ...cloudList];
+          merged.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.savedQuizzes = merged;
+          saveOfflineQuizzesToStorage();
           renderSavedQuizzesUI();
+        },
+        () => {
+          renderSavedQuizzesUI();
+        }
+      );
+    }
+
+    // =========================================================================
+    // 4B. GOOGLE GMAIL AUTH, MOBILE OTP LOGIN & ADMIN STUDENT DATABASE ENGINE
+    // =========================================================================
+    function isVerifiedAuthUser(user) {
+      if (!user || user.isAnonymous) return false;
+      if (user.email || user.phoneNumber) return true;
+      return Array.isArray(user.providerData) && user.providerData.some((p) => p?.providerId && p.providerId !== 'anonymous');
+    }
+
+    function normalizePhoneToE164(raw) {
+      let s = String(raw || '').trim();
+      const bnDigits = '০১২৩৪৫৬৭৮৯';
+      s = s.replace(/[০-৯]/g, (ch) => String(bnDigits.indexOf(ch)));
+      s = s.replace(/[\s\-\(\)]/g, '');
+      if (!s) return '';
+      if (/^01\d{9}$/.test(s)) return `+88${s}`;
+      if (/^8801\d{9}$/.test(s)) return `+${s}`;
+      if (/^\+[1-9]\d{7,14}$/.test(s)) return s;
+      return '';
+    }
+
+    function getAuthProviderLabel(user) {
+      if (!isVerifiedAuthUser(user)) return 'অতিথি';
+      const hasGoogle = user.email || user.providerData?.some((p) => p?.providerId === 'google.com');
+      const hasPhone = user.phoneNumber || user.providerData?.some((p) => p?.providerId === 'phone');
+      if (hasGoogle && hasPhone) return 'Google + OTP';
+      if (hasGoogle) return 'Google (Gmail)';
+      if (hasPhone) return 'মোবাইল OTP';
+      return 'ভেরিফায়েড';
+    }
+
+    function showAuthFeedback(msg, isError = true) {
+      const box = document.getElementById('auth-feedback-box');
+      if (!box) return;
+      if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+        return;
+      }
+      box.textContent = msg;
+      box.className = isError
+        ? 'rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-200 leading-relaxed'
+        : 'rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-3.5 py-2.5 text-xs text-emerald-200 leading-relaxed';
+      box.classList.remove('hidden');
+    }
+
+    function mapFirebaseAuthErrorMessage(err) {
+      const code = String(err?.code || '');
+      if (code.includes('unauthorized-domain')) {
+        const host = window.location?.hostname || 'এই ডোমেইন';
+        return `Firebase Console → Authentication → Settings → Authorized domains-এ "${host}" যোগ করুন।`;
+      }
+      if (code.includes('operation-not-allowed')) {
+        return 'Firebase Console → Authentication → Sign-in method থেকে Google এবং Phone (SMS) চালু করুন।';
+      }
+      if (code.includes('billing-not-enabled')) {
+        return 'লাইভ SMS OTP-র জন্য Firebase Blaze প্ল্যান অথবা Console-এ Test Phone Numbers যোগ করতে হবে।';
+      }
+      if (code.includes('popup-closed-by-user')) {
+        return 'Google সাইন-ইন পপআপ বন্ধ করা হয়েছে। আবার চেষ্টা করুন।';
+      }
+      if (code.includes('invalid-phone-number')) {
+        return 'সঠিক মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX অথবা +88017XXXXXXXX)।';
+      }
+      if (code.includes('invalid-verification-code')) {
+        return 'OTP কোডটি সঠিক নয়! ৬-সংখ্যার সঠিক কোড লিখুন।';
+      }
+      if (code.includes('code-expired')) {
+        return 'OTP কোডের মেয়াদ শেষ হয়ে গেছে। নতুন করে "OTP পাঠাও" চাপুন।';
+      }
+      if (code.includes('too-many-requests')) {
+        return 'অতিরিক্ত চেষ্টার কারণে সাময়িকভাবে ব্লক করা হয়েছে। কিছুক্ষণ পর চেষ্টা করুন।';
+      }
+      return err?.message || 'লগইন সম্পন্ন করতে সমস্যা হয়েছে।';
+    }
+
+    function isCurrentUserAdmin(user = currentUser) {
+      if (!isVerifiedAuthUser(user)) return false;
+      const cfg = state.adminConfig || {};
+      const uid = String(user.uid || '').trim();
+      const email = String(user.email || '').trim().toLowerCase();
+      const phone = normalizePhoneToE164(user.phoneNumber || '') || String(user.phoneNumber || '').trim();
+      if (uid && cfg.ownerUid && cfg.ownerUid === uid) return true;
+      if (uid && Array.isArray(cfg.adminUids) && cfg.adminUids.includes(uid)) return true;
+      if (email && Array.isArray(cfg.adminEmails) && cfg.adminEmails.some((e) => String(e || '').trim().toLowerCase() === email)) return true;
+      if (email && cfg.ownerEmail && String(cfg.ownerEmail).trim().toLowerCase() === email) return true;
+      if (phone && Array.isArray(cfg.adminPhones) && cfg.adminPhones.some((p) => (normalizePhoneToE164(p) || String(p || '').trim()) === phone)) return true;
+      if (phone && cfg.ownerPhone && (normalizePhoneToE164(cfg.ownerPhone) || cfg.ownerPhone) === phone) return true;
+      return false;
+    }
+
+    function hasAdminOwnerClaimed() {
+      const cfg = state.adminConfig || {};
+      return Boolean(cfg.ownerUid || cfg.ownerEmail || cfg.ownerPhone);
+    }
+
+    function syncAuthUserToUI() {
+      const verified = isVerifiedAuthUser(currentUser);
+      const isAdmin = isCurrentUserAdmin(currentUser);
+      const label = verified
+        ? (currentUser.displayName || currentUser.email || currentUser.phoneNumber || 'ভেরিফায়েড ইউজার')
+        : 'গুগল / ফোন লগইন';
+      const meta = verified
+        ? `${getAuthProviderLabel(currentUser)}${currentUser.email ? ` • ${currentUser.email}` : currentUser.phoneNumber ? ` • ${currentUser.phoneNumber}` : ''}`
+        : 'অতিথি সেশন (ক্লাউড সিংক)';
+
+      const sbTitle = document.getElementById('auth-sidebar-title');
+      const sbSub = document.getElementById('auth-sidebar-sub');
+      const sbPill = document.getElementById('auth-sidebar-pill');
+      const banLbl = document.getElementById('banner-auth-label');
+      const signedBox = document.getElementById('auth-signed-in-box');
+      const dispEl = document.getElementById('auth-user-display');
+      const metaEl = document.getElementById('auth-user-meta');
+      const adminChip = document.getElementById('auth-admin-chip');
+
+      if (sbTitle) sbTitle.textContent = label;
+      if (sbSub) sbSub.textContent = meta;
+      if (sbPill) {
+        sbPill.textContent = verified ? (isAdmin ? 'অ্যাডমিন ✓' : 'যুক্ত ✓') : 'লগইন';
+        sbPill.className = verified
+          ? 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9.5px] font-bold shrink-0'
+          : 'px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[9.5px] font-bold shrink-0';
+      }
+      if (banLbl) {
+        banLbl.textContent = verified
+          ? `${currentUser.email || currentUser.phoneNumber || currentUser.displayName || 'ভেরিফায়েড'} ✓`
+          : 'Google / OTP লগইন';
+      }
+      if (signedBox) signedBox.classList.toggle('hidden', !verified);
+      if (dispEl) dispEl.textContent = currentUser?.displayName || currentUser?.email || currentUser?.phoneNumber || 'ভেরিফায়েড অ্যাকাউন্ট';
+      if (metaEl) metaEl.textContent = meta;
+      if (adminChip) adminChip.classList.toggle('hidden', !isAdmin);
+
+      const dot = document.getElementById('cloud-status-dot');
+      const txt = document.getElementById('cloud-status-text');
+      if (dot && txt && firebaseReady) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        txt.textContent = verified ? 'ভেরিফায়েড ক্লাউড' : 'লাইভ সার্ভার যুক্ত';
+      }
+    }
+
+    async function bindAuthAccountToProfile(user) {
+      if (!isVerifiedAuthUser(user)) return null;
+      const uid = user.uid || '';
+      const email = String(user.email || '').trim().toLowerCase();
+      const phone = normalizePhoneToE164(user.phoneNumber || '') || String(user.phoneNumber || '').trim();
+      const providerLabel = getAuthProviderLabel(user);
+
+      let target = state.savedProfiles.find((p) =>
+        (uid && p.authUid === uid) ||
+        (email && String(p.authEmail || '').toLowerCase() === email) ||
+        (phone && p.authPhone === phone)
+      );
+
+      if (!target && state.activeProfile && !isProfileLockedForMe(state.activeProfile)) {
+        target = state.activeProfile;
+      }
+
+      if (target) {
+        target.authUid = uid || target.authUid || '';
+        target.authEmail = email || target.authEmail || '';
+        target.authPhone = phone || target.authPhone || '';
+        target.authProvider = providerLabel;
+        if (!target.tag || target.tag === 'প্লেয়ার') {
+          target.tag = email ? 'Gmail ভেরিফায়েড' : (phone ? 'OTP ভেরিফায়েড' : target.tag);
+        }
+        state.ownedProfileIds.add(target.id);
+        saveOwnedProfileIdsToStorage();
+        saveOfflineProfilesToStorage();
+        if (firebaseReady && currentUser) {
+          try {
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', target.id), {
+              authUid: target.authUid,
+              authEmail: target.authEmail,
+              authPhone: target.authPhone,
+              authProvider: target.authProvider,
+              updatedAt: Date.now()
+            });
+          } catch (e) {}
+        }
+        selectActiveProfile(target);
+        return target;
+      }
+
+      const fallbackName = (user.displayName || (email ? email.split('@')[0] : '') || (phone ? `প্লেয়ার ${phone.slice(-4)}` : 'ভেরিফায়েড প্লেয়ার')).slice(0, 22);
+      const newPid = generateId('prof');
+      const newProfile = {
+        id: newPid,
+        name: fallbackName,
+        tag: email ? 'Gmail ভেরিফায়েড' : 'OTP ভেরিফায়েড',
+        track: '',
+        bio: '',
+        avatar: AVATARS[0],
+        avatarFrame: 'minimal',
+        profileColor: PROFILE_THEME_COLORS[0].hex,
+        ownerDeviceId: DEVICE_OWNER_ID,
+        authUid: uid,
+        authEmail: email,
+        authPhone: phone,
+        authProvider: providerLabel,
+        pinHash: '',
+        friendCode: `QC-${newPid.replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase()}`,
+        friendIds: Array.from(state.friendIds || []),
+        totalPoints: 0,
+        matchesPlayed: 0,
+        wins: 0,
+        customChats: [...state.customChats],
+        customEmojis: [...state.customEmojis],
+        createdAt: Date.now()
+      };
+      state.ownedProfileIds.add(newPid);
+      saveOwnedProfileIdsToStorage();
+      state.savedProfiles.unshift(newProfile);
+      saveOfflineProfilesToStorage();
+      if (firebaseReady && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'player_profiles', newPid), newProfile);
+        } catch (e) {}
+      }
+      selectActiveProfile(newProfile);
+      return newProfile;
+    }
+
+    function openAuthModal() {
+      showAuthFeedback('', false);
+      syncAuthUserToUI();
+      document.getElementById('auth-modal')?.classList.remove('hidden');
+    }
+
+    async function signInWithGoogleAccount() {
+      showAuthFeedback('', false);
+      if (!firebaseReady || !auth || !GoogleAuthProvider || (!signInWithPopup && !signInWithRedirect)) {
+        const msg = 'Google (Gmail) লগইনের জন্য সক্রিয় ইন্টারনেট ও Firebase Auth সংযোগ প্রয়োজন। অফলাইন কুইজ খেলতে ইন্টারনেট ছাড়াই "অফলাইন খেলো" চাপুন।';
+        showAuthFeedback(msg, true);
+        showToast(msg, 'error');
+        return null;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        let cred = null;
+        if (auth.currentUser?.isAnonymous && typeof linkWithPopup === 'function') {
+          try {
+            cred = await linkWithPopup(auth.currentUser, provider);
+          } catch (linkErr) {
+            const lc = String(linkErr?.code || '');
+            if (lc.includes('credential-already-in-use') || lc.includes('email-already-in-use') || lc.includes('provider-already-linked')) {
+              cred = await signInWithPopup(auth, provider);
+            } else if ((lc.includes('popup-blocked') || lc.includes('operation-not-supported-in-this-environment')) && typeof signInWithRedirect === 'function') {
+              await signInWithRedirect(auth, provider);
+              return null;
+            } else {
+              throw linkErr;
+            }
+          }
+        } else {
+          try {
+            cred = await signInWithPopup(auth, provider);
+          } catch (popErr) {
+            const pc = String(popErr?.code || '');
+            if ((pc.includes('popup-blocked') || pc.includes('operation-not-supported-in-this-environment')) && typeof signInWithRedirect === 'function') {
+              await signInWithRedirect(auth, provider);
+              return null;
+            }
+            throw popErr;
+          }
+        }
+        if (cred?.user) {
+          currentUser = cred.user;
+          await bindAuthAccountToProfile(cred.user);
+          syncAuthUserToUI();
+          renderAdminStudentsView();
+          SoundFX.correct();
+          showAuthFeedback(`${cred.user.email || cred.user.displayName || 'Google'} সফলভাবে যুক্ত হয়েছে!`, false);
+          showToast('Gmail দিয়ে সফলভাবে সাইন-ইন সম্পন্ন হয়েছে! ✓', 'success');
+          return cred.user;
+        }
+      } catch (err) {
+        const msg = mapFirebaseAuthErrorMessage(err);
+        showAuthFeedback(msg, true);
+        showToast(msg, 'error');
+      }
+      return null;
+    }
+
+    function ensurePhoneRecaptchaVerifier() {
+      if (!auth || !RecaptchaVerifier) return null;
+      if (state.recaptchaVerifier) return state.recaptchaVerifier;
+      const container = document.getElementById('recaptcha-container');
+      if (container) container.innerHTML = '';
+      state.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        size: 'normal',
+        callback: () => {},
+        'expired-callback': () => {
+          showAuthFeedback('reCAPTCHA মেয়াদোত্তীর্ণ হয়েছে, অনুগ্রহ করে আবার যাচাই করুন।', true);
+        }
+      });
+      return state.recaptchaVerifier;
+    }
+
+    async function sendPhoneOtpCode(rawPhone) {
+      showAuthFeedback('', false);
+      const e164 = normalizePhoneToE164(rawPhone);
+      if (!e164) {
+        const msg = 'সঠিক মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX অথবা +88017XXXXXXXX)।';
+        showAuthFeedback(msg, true);
+        showToast(msg, 'error');
+        return false;
+      }
+      if (!firebaseReady || !auth || !signInWithPhoneNumber || !RecaptchaVerifier) {
+        const msg = 'মোবাইল OTP পাঠাতে সক্রিয় ইন্টারনেট ও Firebase Phone Auth সংযোগ প্রয়োজন।';
+        showAuthFeedback(msg, true);
+        showToast(msg, 'error');
+        return false;
+      }
+      const sendBtn = document.getElementById('otp-send-btn');
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'পাঠানো হচ্ছে...';
+      }
+      try {
+        const verifier = ensurePhoneRecaptchaVerifier();
+        let conf = null;
+        if (auth.currentUser?.isAnonymous && typeof linkWithPhoneNumber === 'function') {
+          try {
+            conf = await linkWithPhoneNumber(auth.currentUser, e164, verifier);
+          } catch (linkErr) {
+            const lc = String(linkErr?.code || '');
+            if (lc.includes('credential-already-in-use') || lc.includes('provider-already-linked')) {
+              conf = await signInWithPhoneNumber(auth, e164, verifier);
+            } else {
+              throw linkErr;
+            }
+          }
+        } else {
+          conf = await signInWithPhoneNumber(auth, e164, verifier);
+        }
+        state.phoneConfirmationResult = conf;
+        document.getElementById('otp-verify-step')?.classList.remove('hidden');
+        document.getElementById('otp-code-input')?.focus();
+        showAuthFeedback(`${e164} নম্বরে ৬-সংখ্যার OTP পাঠানো হয়েছে। SMS দেখে নিচে কোড লিখুন।`, false);
+        showToast(`OTP কোড পাঠানো হয়েছে (${e164})!`, 'success');
+        return true;
+      } catch (err) {
+        if (state.recaptchaVerifier && typeof state.recaptchaVerifier.clear === 'function') {
+          try { state.recaptchaVerifier.clear(); } catch (e) {}
+          state.recaptchaVerifier = null;
+        }
+        const msg = mapFirebaseAuthErrorMessage(err);
+        showAuthFeedback(msg, true);
+        showToast(msg, 'error');
+        return false;
+      } finally {
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'OTP পাঠাও';
+        }
+      }
+    }
+
+    async function verifyPhoneOtpCode(rawCode) {
+      showAuthFeedback('', false);
+      const code = normalizeWrittenMathText(String(rawCode || '')).replace(/\D/g, '').slice(0, 6);
+      if (code.length < 4) {
+        const msg = 'SMS-এ পাওয়া ৬-সংখ্যার সঠিক OTP কোড লিখুন।';
+        showAuthFeedback(msg, true);
+        showToast(msg, 'error');
+        return null;
+      }
+      if (!state.phoneConfirmationResult || typeof state.phoneConfirmationResult.confirm !== 'function') {
+        const msg = 'প্রথমে মোবাইল নম্বর দিয়ে "OTP পাঠাও" চাপুন।';
+        showAuthFeedback(msg, true);
+        showToast(msg, 'error');
+        return null;
+      }
+      try {
+        const res = await state.phoneConfirmationResult.confirm(code);
+        if (res?.user) {
+          currentUser = res.user;
+          state.phoneConfirmationResult = null;
+          await bindAuthAccountToProfile(res.user);
+          syncAuthUserToUI();
+          renderAdminStudentsView();
+          SoundFX.correct();
+          showAuthFeedback(`${res.user.phoneNumber || 'মোবাইল নম্বর'} সফলভাবে যাচাই ও লগইন হয়েছে!`, false);
+          showToast('মোবাইল OTP যাচাই সফল হয়েছে! ✓', 'success');
+          return res.user;
+        }
+      } catch (err) {
+        const msg = mapFirebaseAuthErrorMessage(err);
+        showAuthFeedback(msg, true);
+        showToast(msg, 'error');
+      }
+      return null;
+    }
+
+    async function signOutAuthAccount() {
+      try {
+        if (auth && typeof signOut === 'function') {
+          await signOut(auth);
+        }
+        state.phoneConfirmationResult = null;
+        if (auth && typeof signInAnonymously === 'function' && firebaseReady) {
+          try {
+            const anon = await signInAnonymously(auth);
+            currentUser = anon.user;
+          } catch (e) { currentUser = null; }
+        } else {
+          currentUser = null;
+        }
+        syncAuthUserToUI();
+        renderAdminStudentsView();
+        showAuthFeedback('অ্যাকাউন্ট থেকে সাইন-আউট সম্পন্ন হয়েছে। গেস্ট সেশন চালু আছে।', false);
+        showToast('সাইন আউট সম্পন্ন হয়েছে।', 'info');
+      } catch (e) {
+        showToast('সাইন আউট করতে সমস্যা হয়েছে।', 'error');
+      }
+    }
+
+    function subscribeToAdminConfigAndStudents() {
+      if (!firebaseReady || !currentUser) return;
+      if (typeof adminConfigUnsub === 'function') { try { adminConfigUnsub(); } catch (e) {} }
+      if (typeof studentsColUnsub === 'function') { try { studentsColUnsub(); } catch (e) {} }
+
+      const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'admin_config');
+      adminConfigUnsub = onSnapshot(
+        cfgRef,
+        (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            state.adminConfig = {
+              ownerUid: d.ownerUid || '',
+              ownerEmail: d.ownerEmail || '',
+              ownerPhone: d.ownerPhone || '',
+              ownerName: d.ownerName || '',
+              adminUids: Array.isArray(d.adminUids) ? d.adminUids : [],
+              adminEmails: Array.isArray(d.adminEmails) ? d.adminEmails : [],
+              adminPhones: Array.isArray(d.adminPhones) ? d.adminPhones : [],
+              updatedAt: d.updatedAt || Date.now()
+            };
+            saveOfflineAdminConfigToStorage();
+          }
+          syncAuthUserToUI();
+          renderAdminStudentsView();
         },
         () => {}
       );
+
+      const stuCol = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+      studentsColUnsub = onSnapshot(
+        stuCol,
+        (snap) => {
+          const cloudList = [];
+          const cloudIds = new Set();
+          snap.forEach((d) => {
+            const row = d.data();
+            if (row && (row.id || d.id)) {
+              const id = row.id || d.id;
+              cloudList.push({ ...row, id, syncedToCloud: true });
+              cloudIds.add(id);
+            }
+          });
+          const localOnly = (state.studentsList || []).filter((s) => s?.id && !cloudIds.has(s.id) && s.localOnly);
+          const merged = [...localOnly, ...cloudList].sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+          state.studentsList = merged;
+          saveOfflineStudentsToStorage();
+          renderAdminStudentsView();
+        },
+        () => {
+          renderAdminStudentsView();
+        }
+      );
+    }
+
+    async function persistAdminConfigDoc(nextCfg) {
+      state.adminConfig = nextCfg;
+      saveOfflineAdminConfigToStorage();
+      if (firebaseReady && currentUser) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'admin_config'), nextCfg);
+      }
+      syncAuthUserToUI();
+      renderAdminStudentsView();
+    }
+
+    async function claimInitialAdminOwner() {
+      if (!isVerifiedAuthUser(currentUser)) {
+        showToast('প্রথমে গুগল (Gmail) অথবা মোবাইল OTP দিয়ে সাইন ইন করুন!', 'error');
+        openAuthModal();
+        return false;
+      }
+      if (hasAdminOwnerClaimed() && !isCurrentUserAdmin(currentUser)) {
+        showToast('ইতিমধ্যেই একজন প্রাইমারি অ্যাডমিন নির্ধারিত আছেন।', 'error');
+        return false;
+      }
+      const nextCfg = {
+        ownerUid: currentUser.uid || '',
+        ownerEmail: String(currentUser.email || '').trim().toLowerCase(),
+        ownerPhone: normalizePhoneToE164(currentUser.phoneNumber || '') || '',
+        ownerName: currentUser.displayName || currentUser.email || currentUser.phoneNumber || 'প্রাইমারি অ্যাডমিন',
+        adminUids: currentUser.uid ? [currentUser.uid] : [],
+        adminEmails: currentUser.email ? [String(currentUser.email).trim().toLowerCase()] : [],
+        adminPhones: currentUser.phoneNumber ? [normalizePhoneToE164(currentUser.phoneNumber) || currentUser.phoneNumber] : [],
+        updatedAt: Date.now()
+      };
+      try {
+        await persistAdminConfigDoc(nextCfg);
+        SoundFX.correct();
+        showToast('আপনি এখন ভেরিফায়েড প্রাইমারি অ্যাডমিন! স্টুডেন্ট ডেটাবেস আনলক হয়েছে ✓', 'success');
+        return true;
+      } catch (e) {
+        showToast('অ্যাডমিন অনুমোদন সেভ করতে সমস্যা হয়েছে। Firestore Rules পরীক্ষা করুন।', 'error');
+        return false;
+      }
+    }
+
+    async function addCoAdmin(rawIdentity) {
+      if (!isCurrentUserAdmin()) {
+        showToast('শুধু বর্তমান অ্যাডমিন নতুন সহ-অ্যাডমিন যোগ করতে পারবেন!', 'error');
+        return false;
+      }
+      const clean = String(rawIdentity || '').trim();
+      if (!clean) {
+        showToast('Gmail ঠিকানা অথবা মোবাইল নম্বর লিখুন!', 'error');
+        return false;
+      }
+      const cfg = {
+        ownerUid: state.adminConfig?.ownerUid || '',
+        ownerEmail: state.adminConfig?.ownerEmail || '',
+        ownerPhone: state.adminConfig?.ownerPhone || '',
+        ownerName: state.adminConfig?.ownerName || '',
+        adminUids: [...(state.adminConfig?.adminUids || [])],
+        adminEmails: [...(state.adminConfig?.adminEmails || [])],
+        adminPhones: [...(state.adminConfig?.adminPhones || [])],
+        updatedAt: Date.now()
+      };
+      if (clean.includes('@')) {
+        const em = clean.toLowerCase();
+        if (!cfg.adminEmails.includes(em)) cfg.adminEmails.push(em);
+      } else {
+        const ph = normalizePhoneToE164(clean);
+        if (!ph) {
+          showToast('সঠিক Gmail অথবা +8801XXXXXXXXX ফোন নম্বর দিন।', 'error');
+          return false;
+        }
+        if (!cfg.adminPhones.includes(ph)) cfg.adminPhones.push(ph);
+      }
+      try {
+        await persistAdminConfigDoc(cfg);
+        SoundFX.click();
+        showToast('সহ-অ্যাডমিন তালিকা আপডেট হয়েছে! ✓', 'success');
+        return true;
+      } catch (e) {
+        showToast('সহ-অ্যাডমিন যোগ করতে সমস্যা হয়েছে।', 'error');
+        return false;
+      }
+    }
+
+    async function removeCoAdmin(kind, value) {
+      if (!isCurrentUserAdmin()) return false;
+      const cfg = {
+        ...state.adminConfig,
+        adminEmails: [...(state.adminConfig?.adminEmails || [])],
+        adminPhones: [...(state.adminConfig?.adminPhones || [])],
+        updatedAt: Date.now()
+      };
+      if (kind === 'email') cfg.adminEmails = cfg.adminEmails.filter((x) => x !== value);
+      if (kind === 'phone') cfg.adminPhones = cfg.adminPhones.filter((x) => x !== value);
+      try {
+        await persistAdminConfigDoc(cfg);
+        showToast('সহ-অ্যাডমিন সরানো হয়েছে।', 'info');
+        return true;
+      } catch (e) {
+        showToast('সহ-অ্যাডমিন সরাতে সমস্যা হয়েছে।', 'error');
+        return false;
+      }
+    }
+
+    function clearStudentForm() {
+      state.editingStudentId = null;
+      ['student-name-input', 'student-roll-input', 'student-batch-input', 'student-inst-input', 'student-phone-input', 'student-guardian-phone-input', 'student-email-input', 'student-notes-input'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const stEl = document.getElementById('student-status-select');
+      if (stEl) stEl.value = 'active';
+      const titleEl = document.getElementById('student-form-title');
+      if (titleEl) titleEl.textContent = 'নতুন স্টুডেন্ট যোগ করো';
+      const btnEl = document.getElementById('save-student-btn');
+      if (btnEl) btnEl.textContent = 'স্টুডেন্ট সেভ করো ✓';
+      document.getElementById('cancel-student-edit-btn')?.classList.add('hidden');
+    }
+
+    async function saveStudentRecordFromForm() {
+      if (!isCurrentUserAdmin()) {
+        showToast('শুধুমাত্র অ্যাডমিন স্টুডেন্ট ডেটাবেস পরিবর্তন করতে পারবেন!', 'error');
+        return false;
+      }
+      const name = (document.getElementById('student-name-input')?.value || '').trim();
+      if (!name) {
+        showToast('শিক্ষার্থীর নাম অবশ্যই দিতে হবে!', 'error');
+        document.getElementById('student-name-input')?.focus();
+        return false;
+      }
+      const existing = state.editingStudentId ? state.studentsList.find((s) => s.id === state.editingStudentId) : null;
+      const sid = existing?.id || generateId('stu');
+      const now = Date.now();
+      const rawPhone = (document.getElementById('student-phone-input')?.value || '').trim();
+      const rawGuardian = (document.getElementById('student-guardian-phone-input')?.value || '').trim();
+      const rec = {
+        id: sid,
+        name,
+        rollNo: (document.getElementById('student-roll-input')?.value || '').trim(),
+        batch: (document.getElementById('student-batch-input')?.value || '').trim() || 'General',
+        institution: (document.getElementById('student-inst-input')?.value || '').trim(),
+        phone: normalizePhoneToE164(rawPhone) || rawPhone,
+        guardianPhone: normalizePhoneToE164(rawGuardian) || rawGuardian,
+        email: (document.getElementById('student-email-input')?.value || '').trim().toLowerCase(),
+        status: document.getElementById('student-status-select')?.value || 'active',
+        notes: (document.getElementById('student-notes-input')?.value || '').trim(),
+        linkedProfileId: existing?.linkedProfileId || '',
+        createdAt: existing?.createdAt || now,
+        updatedAt: now,
+        createdByUid: existing?.createdByUid || currentUser?.uid || '',
+        localOnly: !(firebaseReady && currentUser)
+      };
+
+      if (existing) {
+        state.studentsList = state.studentsList.map((s) => (s.id === sid ? rec : s));
+      } else {
+        state.studentsList.unshift(rec);
+      }
+      saveOfflineStudentsToStorage();
+
+      if (firebaseReady && currentUser) {
+        try {
+          const payload = { ...rec };
+          delete payload.localOnly;
+          delete payload.syncedToCloud;
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', sid), payload);
+        } catch (e) {
+          showToast('Firestore-এ সেভ করতে সমস্যা হয়েছে (Permission/Rules দেখুন); লোকাল ক্যাশে সংরক্ষিত আছে।', 'error');
+        }
+      }
+      clearStudentForm();
+      renderAdminStudentsView();
+      SoundFX.correct();
+      showToast(`"${name}" স্টুডেন্ট ডেটাবেসে সংরক্ষিত হয়েছে! ✓`, 'success');
+      return true;
+    }
+
+    async function deleteStudentRecord(studentId) {
+      if (!isCurrentUserAdmin()) {
+        showToast('শুধুমাত্র অ্যাডমিন স্টুডেন্ট ডিলিট করতে পারবেন!', 'error');
+        return;
+      }
+      const target = state.studentsList.find((s) => s.id === studentId);
+      if (!target) return;
+      showConfirmDialog(
+        'স্টুডেন্ট তথ্য মুছুন',
+        `আপনি কি "${target.name}"-এর তথ্য ডেটাবেস থেকে মুছে ফেলতে চান?`,
+        async () => {
+          state.studentsList = state.studentsList.filter((s) => s.id !== studentId);
+          saveOfflineStudentsToStorage();
+          if (state.editingStudentId === studentId) clearStudentForm();
+          renderAdminStudentsView();
+          if (firebaseReady && currentUser) {
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', studentId));
+            } catch (e) {}
+          }
+          showToast('স্টুডেন্ট রেকর্ড মুছে ফেলা হয়েছে।', 'info');
+        }
+      );
+    }
+
+    async function importProfilesIntoStudents() {
+      if (!isCurrentUserAdmin()) return 0;
+      let added = 0;
+      const now = Date.now();
+      for (const prof of state.savedProfiles || []) {
+        if (!prof || prof.isBot) continue;
+        const exists = state.studentsList.some((s) => s.linkedProfileId === prof.id || s.name.trim().toLowerCase() === String(prof.name || '').trim().toLowerCase());
+        if (exists) continue;
+        const sid = generateId('stu');
+        const rec = {
+          id: sid,
+          name: prof.name || 'প্লেয়ার',
+          rollNo: prof.friendCode || '',
+          batch: prof.track || prof.tag || 'General',
+          institution: '',
+          phone: prof.authPhone || '',
+          guardianPhone: '',
+          email: prof.authEmail || '',
+          status: 'active',
+          notes: `ম্যাচ: ${prof.matchesPlayed || 0}, জয়: ${prof.wins || 0}`,
+          linkedProfileId: prof.id,
+          createdAt: now + added,
+          updatedAt: now + added,
+          createdByUid: currentUser?.uid || ''
+        };
+        state.studentsList.unshift(rec);
+        added++;
+        if (firebaseReady && currentUser) {
+          try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', sid), rec); } catch (e) {}
+        }
+      }
+      saveOfflineStudentsToStorage();
+      renderAdminStudentsView();
+      showToast(added > 0 ? `${toBnNum(added)} জন প্লেয়ার প্রোফাইল স্টুডেন্ট ডেটাবেসে যুক্ত হয়েছে! ✓` : 'সব প্লেয়ার প্রোফাইল ইতিমধ্যেই ডেটাবেসে আছে।', added > 0 ? 'success' : 'info');
+      return added;
+    }
+
+    function buildStudentsCsvString(rows = state.studentsList) {
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Name', 'RollNo', 'Batch', 'Institution', 'Phone', 'GuardianPhone', 'Email', 'Status', 'Notes'];
+      const lines = [header.map(esc).join(',')];
+      (rows || []).forEach((s) => {
+        lines.push([s.name, s.rollNo, s.batch, s.institution, s.phone, s.guardianPhone, s.email, s.status, s.notes].map(esc).join(','));
+      });
+      return lines.join('\n');
+    }
+
+    function exportStudentsCsvFile() {
+      if (!isCurrentUserAdmin()) return;
+      const csv = buildStudentsCsvString(state.studentsList);
+      try {
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `quiz-chorcha-students-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('স্টুডেন্ট ডেটাবেস CSV ডাউনলোড হয়েছে ✓', 'success');
+      } catch (e) {
+        copyTextToClipboard(csv);
+        showToast('CSV ডেটা ক্লিপবোর্ডে কপি হয়েছে ✓', 'success');
+      }
+    }
+
+    async function importStudentsCsvText(csvText) {
+      if (!isCurrentUserAdmin()) return 0;
+      const lines = String(csvText || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length < 2) {
+        showToast('CSV ফাইলে হেডার ও অন্তত ১টি স্টুডেন্ট সারি থাকতে হবে।', 'error');
+        return 0;
+      }
+      const parseRow = (line) => {
+        const out = [];
+        let cur = '';
+        let inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else { inQ = !inQ; }
+          } else if (ch === ',' && !inQ) {
+            out.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      };
+      let added = 0;
+      const now = Date.now();
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseRow(lines[i]);
+        const name = cols[0] || '';
+        if (!name) continue;
+        const sid = generateId('stu');
+        const rec = {
+          id: sid,
+          name,
+          rollNo: cols[1] || '',
+          batch: cols[2] || 'General',
+          institution: cols[3] || '',
+          phone: normalizePhoneToE164(cols[4] || '') || (cols[4] || ''),
+          guardianPhone: normalizePhoneToE164(cols[5] || '') || (cols[5] || ''),
+          email: (cols[6] || '').toLowerCase(),
+          status: ['active', 'regular', 'inactive'].includes(cols[7]) ? cols[7] : 'active',
+          notes: cols[8] || '',
+          linkedProfileId: '',
+          createdAt: now + added,
+          updatedAt: now + added,
+          createdByUid: currentUser?.uid || ''
+        };
+        state.studentsList.unshift(rec);
+        added++;
+        if (firebaseReady && currentUser) {
+          try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', sid), rec); } catch (e) {}
+        }
+      }
+      saveOfflineStudentsToStorage();
+      renderAdminStudentsView();
+      showToast(added > 0 ? `${toBnNum(added)} জন স্টুডেন্ট CSV থেকে যুক্ত হয়েছে! ✓` : 'কোনো বৈধ স্টুডেন্ট সারি পাওয়া যায়নি।', added > 0 ? 'success' : 'error');
+      return added;
+    }
+
+    function renderAdminStudentsView() {
+      const verified = isVerifiedAuthUser(currentUser);
+      const isAdmin = isCurrentUserAdmin(currentUser);
+      const ownerClaimed = hasAdminOwnerClaimed();
+
+      const badge = document.getElementById('admin-role-badge');
+      const gate = document.getElementById('admin-gate-banner');
+      const gateTitle = document.getElementById('admin-gate-title');
+      const gateDesc = document.getElementById('admin-gate-desc');
+      const claimBtn = document.getElementById('admin-claim-owner-btn');
+      const signInBtn = document.getElementById('admin-gate-signin-btn');
+      const workspace = document.getElementById('admin-workspace');
+      const sbCount = document.getElementById('sidebar-admin-count');
+      const hostPill = document.getElementById('playstore-host-pill');
+
+      if (hostPill) hostPill.textContent = window.location?.hostname || 'quiz-chorcha';
+      if (sbCount) sbCount.textContent = isAdmin ? toBnNum((state.studentsList || []).length) : 'লক';
+
+      if (badge) {
+        badge.textContent = isAdmin ? 'ভেরিফায়েড অ্যাডমিন ✓' : (verified ? 'সাধারণ ইউজার (অ্যাডমিন নয়)' : 'অতিথি (লগইন নেই)');
+        badge.className = isAdmin
+          ? 'px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/45 text-xs font-bold text-emerald-300'
+          : 'px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-amber-300';
+      }
+
+      if (isAdmin) {
+        if (gate) gate.classList.add('hidden');
+        if (workspace) workspace.classList.remove('hidden');
+      } else {
+        if (gate) gate.classList.remove('hidden');
+        if (workspace) workspace.classList.add('hidden');
+        if (!verified) {
+          if (gateTitle) gateTitle.textContent = 'অ্যাডমিন অ্যাক্সেস লকড (ভেরিফায়েড লগইন প্রয়োজন)';
+          if (gateDesc) gateDesc.textContent = 'স্টুডেন্ট ডেটাবেস ও অ্যাডমিন সেটিংস সুরক্ষিত রাখতে আপনার ব্যক্তিগত Gmail অথবা মোবাইল OTP দিয়ে সাইন ইন করুন।';
+          claimBtn?.classList.add('hidden');
+          signInBtn?.classList.remove('hidden');
+        } else if (!ownerClaimed) {
+          if (gateTitle) gateTitle.textContent = 'এখনো কোনো প্রাইমারি অ্যাডমিন সেট করা হয়নি';
+          if (gateDesc) gateDesc.textContent = `আপনি "${currentUser.email || currentUser.phoneNumber || 'অ্যাকাউন্ট'}" দিয়ে সাইন-ইন আছেন। প্রাইমারি অ্যাডমিন হিসেবে ক্লেইম করলে স্টুডেন্ট ডেটাবেসের সম্পূর্ণ নিয়ন্ত্রণ পাবেন।`;
+          claimBtn?.classList.remove('hidden');
+          signInBtn?.classList.add('hidden');
+        } else {
+          if (gateTitle) gateTitle.textContent = 'আপনার অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই';
+          if (gateDesc) gateDesc.textContent = `এই ডেটাবেসটি "${state.adminConfig?.ownerEmail || state.adminConfig?.ownerPhone || 'প্রাইমারি অ্যাডমিন'}" দ্বারা সংরক্ষিত। সহ-অ্যাডমিন হিসেবে যুক্ত হতে ওনারকে আপনার Gmail/ফোন অ্যাড করতে বলুন।`;
+          claimBtn?.classList.add('hidden');
+          signInBtn?.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const ownerSummary = document.getElementById('admin-owner-summary');
+      if (ownerSummary) {
+        ownerSummary.textContent = `প্রাইমারি ওনার: ${state.adminConfig?.ownerEmail || state.adminConfig?.ownerPhone || state.adminConfig?.ownerName || 'সেট করা'}`;
+      }
+
+      const coListEl = document.getElementById('admin-coadmin-list');
+      if (coListEl) {
+        const chips = [];
+        (state.adminConfig?.adminEmails || []).forEach((em) => {
+          const isOwner = em === state.adminConfig?.ownerEmail;
+          chips.push(`
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0D0F17] border border-amber-500/35 text-[11px] font-bold text-slate-200">
+              <span>${escapeHtml(em)}</span>
+              ${isOwner ? '<span class="text-emerald-400 text-[10px]">(ওনার)</span>' : `<button type="button" data-rm-coadmin-kind="email" data-rm-coadmin-val="${escapeHtml(em)}" class="remove-coadmin-btn text-rose-400 hover:text-rose-200 ml-0.5">✕</button>`}
+            </span>`);
+        });
+        (state.adminConfig?.adminPhones || []).forEach((ph) => {
+          const isOwner = ph === state.adminConfig?.ownerPhone;
+          chips.push(`
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0D0F17] border border-emerald-500/35 text-[11px] font-bold text-slate-200">
+              <span>${escapeHtml(ph)}</span>
+              ${isOwner ? '<span class="text-emerald-400 text-[10px]">(ওনার)</span>' : `<button type="button" data-rm-coadmin-kind="phone" data-rm-coadmin-val="${escapeHtml(ph)}" class="remove-coadmin-btn text-rose-400 hover:text-rose-200 ml-0.5">✕</button>`}
+            </span>`);
+        });
+        coListEl.innerHTML = chips.join('');
+      }
+
+      // Batch Filter Dropdown
+      const batchSelect = document.getElementById('admin-batch-filter');
+      if (batchSelect) {
+        const batches = Array.from(new Set((state.studentsList || []).map((s) => s.batch).filter(Boolean)));
+        const curVal = state.studentBatchFilter || 'all';
+        batchSelect.innerHTML = `<option value="all">সব ব্যাচ (${toBnNum(batches.length)})</option>` +
+          batches.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        batchSelect.value = batches.includes(curVal) ? curVal : 'all';
+      }
+
+      const q = (state.studentSearchQuery || '').trim().toLowerCase();
+      const bf = state.studentBatchFilter || 'all';
+      const sf = state.studentStatusFilter || 'all';
+      const filtered = (state.studentsList || []).filter((s) => {
+        if (bf !== 'all' && s.batch !== bf) return false;
+        if (sf !== 'all' && s.status !== sf) return false;
+        if (!q) return true;
+        return [s.name, s.rollNo, s.batch, s.institution, s.phone, s.guardianPhone, s.email, s.notes]
+          .some((f) => String(f || '').toLowerCase().includes(q));
+      });
+
+      const statsEl = document.getElementById('admin-student-stats');
+      if (statsEl) {
+        statsEl.textContent = `দেখানো হচ্ছে ${toBnNum(filtered.length)} / মোট ${toBnNum((state.studentsList || []).length)} জন`;
+      }
+
+      const listEl = document.getElementById('admin-students-list');
+      if (!listEl) return;
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-8 text-center text-xs text-slate-400">
+            কোনো স্টুডেন্ট রেকর্ড পাওয়া যায়নি। বাম পাশের ফর্ম দিয়ে যোগ করুন বা প্রোফাইল/CSV ইমপোর্ট করুন।
+          </div>`;
+        return;
+      }
+
+      const statusBadgeMap = {
+        active: { txt: 'সক্রিয়', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' },
+        regular: { txt: 'নিয়মিত', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/35' },
+        inactive: { txt: 'অসক্রিয়', cls: 'bg-slate-500/15 text-slate-400 border-slate-500/35' }
+      };
+
+      listEl.innerHTML = filtered.map((s) => {
+        const st = statusBadgeMap[s.status] || statusBadgeMap.active;
+        return `
+          <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-3.5 flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm text-white">${escapeHtml(s.name)}</span>
+                ${s.rollNo ? `<span class="px-2 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/35 text-[10px] font-bold text-violet-300">${escapeHtml(s.rollNo)}</span>` : ''}
+                ${s.batch ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-[10px] font-bold text-amber-300">${escapeHtml(s.batch)}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${st.cls}">${st.txt}</span>
+              </div>
+              <div class="text-[11px] text-slate-400 flex items-center gap-2 flex-wrap">
+                ${s.institution ? `<span>🏫 ${escapeHtml(s.institution)}</span>` : ''}
+                ${s.phone ? `<span>📱 ${escapeHtml(s.phone)}</span>` : ''}
+                ${s.guardianPhone ? `<span>অভিভাবক: ${escapeHtml(s.guardianPhone)}</span>` : ''}
+                ${s.email ? `<span>✉ ${escapeHtml(s.email)}</span>` : ''}
+              </div>
+              ${s.notes ? `<div class="text-[11px] text-slate-500">${escapeHtml(s.notes)}</div>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-edit-student="${escapeHtml(s.id)}" class="edit-student-btn btn-fx px-2.5 py-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-[11px] font-bold text-violet-300">এডিট</button>
+              <button type="button" data-del-student="${escapeHtml(s.id)}" class="del-student-btn btn-fx p-1.5 rounded-lg bg-[#151823] hover:bg-rose-500/20 border border-[#252A3B] text-slate-400 hover:text-rose-300" title="মুছুন">${uiSvg('trash', 'w-3.5 h-3.5')}</button>
+            </div>
+          </div>`;
+      }).join('');
     }
 
     function subscribeToOpenRooms() {
@@ -10614,6 +12011,7 @@
       } else {
         state.savedProfiles.push(newProfile);
       }
+      saveOfflineProfilesToStorage();
 
       selectActiveProfile(newProfile);
       document.getElementById('new-profile-name').value = '';
@@ -10644,6 +12042,7 @@
             } else {
               state.savedProfiles = state.savedProfiles.filter((p) => p.id !== profileId);
             }
+            saveOfflineProfilesToStorage();
             if (state.activeProfile?.id === profileId) {
               const nextUnlocked = state.savedProfiles.find((p) => !isProfileLockedForMe(p)) || null;
               state.activeProfile = nextUnlocked;
@@ -11643,16 +13042,89 @@
       };
 
       try {
-        if (firebaseReady && currentUser) {
+        // Always persist immediately to offline browser cache first so quizzes work without internet
+        const isOnlineReady = Boolean(firebaseReady && currentUser);
+        const offlineEntry = { ...quizObj, localOnly: !isOnlineReady, offlineSavedAt: Date.now() };
+        state.savedQuizzes = [offlineEntry, ...(state.savedQuizzes || []).filter((x) => x.id !== quizObj.id)];
+        saveOfflineQuizzesToStorage();
+        renderSavedQuizzesUI();
+
+        if (isOnlineReady) {
           await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes', quizObj.id), quizObj);
-        } else {
-          state.savedQuizzes.unshift(quizObj);
-          renderSavedQuizzesUI();
         }
         SoundFX.click();
-        showToast(`"${title}" সেভ করা কুইজ তালিকায় সংরক্ষিত হয়েছে!`, 'success');
+        showToast(isOnlineReady
+          ? `"${title}" ক্লাউড ও অফলাইন ক্যাশে সংরক্ষিত হয়েছে! ✓`
+          : `"${title}" অফলাইন লাইব্রেরিতে স্থায়ীভাবে সেভ হয়েছে! ✓`, 'success');
       } catch (e) {
-        showToast('কুইজটি সেভ করতে সমস্যা হয়েছে।', 'error');
+        saveOfflineQuizzesToStorage();
+        renderSavedQuizzesUI();
+        showToast(`"${title}" অফলাইন লাইব্রেরিতে সেভ আছে (ক্লাউড সিংক বাকি)।`, 'info');
+      }
+    }
+
+    function exportSavedQuizzesJson() {
+      const payload = {
+        app: 'Quiz Chorcha 3x Offline Pack',
+        exportedAt: new Date().toISOString(),
+        quizzes: state.savedQuizzes || []
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      try {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `quiz-chorcha-offline-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`${toBnNum((state.savedQuizzes || []).length)}টি কুইজ অফলাইন JSON ফাইল হিসেবে সেভ হয়েছে! ✓`, 'success');
+      } catch (e) {
+        copyTextToClipboard(jsonStr);
+        showToast('অফলাইন কুইজ JSON ক্লিপবোর্ডে কপি হয়েছে ✓', 'success');
+      }
+    }
+
+    async function importOfflineQuizzesJson(jsonText) {
+      try {
+        const parsed = JSON.parse(String(jsonText || '{}'));
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.quizzes) ? parsed.quizzes : []);
+        if (!arr.length) {
+          showToast('JSON ফাইলে কোনো বৈধ কুইজ পাওয়া যায়নি!', 'error');
+          return 0;
+        }
+        let added = 0;
+        const existingIds = new Set((state.savedQuizzes || []).map((q) => q.id));
+        arr.forEach((item) => {
+          if (!item || !Array.isArray(item.questions) || !item.questions.length) return;
+          const qid = item.id && !existingIds.has(item.id) ? item.id : generateId('quiz');
+          existingIds.add(qid);
+          const norm = {
+            ...item,
+            id: qid,
+            title: String(item.title || `অফলাইন কুইজ (${toBnNum(item.questions.length)} প্রশ্ন)`),
+            timePerQuestion: Number(item.timePerQuestion) || DEFAULT_QUESTION_TIME,
+            autoNextSec: Number(item.autoNextSec) || DEFAULT_AUTONEXT_TIME,
+            createdAt: Number(item.createdAt) || Date.now(),
+            localOnly: !(firebaseReady && currentUser),
+            offlineSavedAt: Date.now()
+          };
+          state.savedQuizzes.unshift(norm);
+          added++;
+          if (firebaseReady && currentUser) {
+            try { setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes', qid), norm); } catch (e) {}
+          }
+        });
+        saveOfflineQuizzesToStorage();
+        renderSavedQuizzesUI();
+        SoundFX.correct();
+        showToast(added > 0 ? `${toBnNum(added)}টি কুইজ অফলাইন লাইব্রেরিতে যুক্ত হয়েছে! ✓` : 'কোনো বৈধ কুইজ পাওয়া যায়নি।', added > 0 ? 'success' : 'error');
+        return added;
+      } catch (e) {
+        showToast('অবৈধ JSON ফাইল! সঠিক কুইজ ব্যাকআপ ফাইল বেছে নিন।', 'error');
+        return 0;
       }
     }
 
@@ -11664,7 +13136,7 @@
           <div class="col-span-full rounded-2xl glass-card border border-[#252A3B] p-8 text-center">
             <div class="w-12 h-12 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center mx-auto mb-3">${uiSvg('book', 'w-6 h-6')}</div>
             <div class="text-base font-bold text-white">কোনো কুইজ সেভ করা নেই</div>
-            <p class="text-xs text-slate-400 mt-1">হোম পেজে নিজের প্রশ্ন লিখে "কুইজ সেভ করো" চাপলে সেটি এখানে জমা থাকবে।</p>
+            <p class="text-xs text-slate-400 mt-1">হোম পেজে নিজের প্রশ্ন লিখে "অফলাইনে সেভ" চাপলে সেটি ইন্টারনেট ছাড়াই খেলার জন্য এখানে জমা থাকবে।</p>
           </div>`;
         return;
       }
@@ -11673,10 +13145,16 @@
         <div class="rounded-2xl glass-card border border-[#252A3B] p-5 flex flex-col justify-between gap-4">
           <div>
             <div class="flex items-start justify-between gap-2">
-              <h4 class="font-bold text-white text-base">${escapeHtml(qz.title)}</h4>
+              <div class="min-w-0 flex-1">
+                <h4 class="font-bold text-white text-base truncate">${escapeHtml(qz.title)}</h4>
+                <div class="mt-1 inline-flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[10px] font-bold text-sky-300">অফলাইন সেভ ✓</span>
+                  ${qz.localOnly ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] font-bold text-amber-300">লোকাল ক্যাশ</span>' : ''}
+                </div>
+              </div>
               <button data-delete-quiz="${escapeHtml(qz.id)}" class="delete-saved-quiz-btn btn-fx p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 inline-flex items-center justify-center" title="কুইজ মুছুন">${uiSvg('trash', 'w-3.5 h-3.5')}</button>
             </div>
-            <div class="text-xs text-slate-400 mt-1.5 flex items-center gap-2 flex-wrap">
+            <div class="text-xs text-slate-400 mt-2 flex items-center gap-2 flex-wrap">
               <span class="inline-flex items-center gap-1">${renderAvatarHtml(qz.authorAvatar || 'putty:pebble', 'w-4 h-4')} <span>${escapeHtml(qz.authorName || 'হোস্ট')}</span></span>
               <span>•</span>
               <span class="text-emerald-400 font-semibold">${toBnNum(qz.questions?.length || 0)}টি প্রশ্ন</span>
@@ -11684,11 +13162,14 @@
               <span>${toBnNum(qz.timePerQuestion || DEFAULT_QUESTION_TIME)} সেকেন্ড</span>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button data-load-quiz="${escapeHtml(qz.id)}" class="load-saved-quiz-btn btn-fx py-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-xs font-bold inline-flex items-center justify-center gap-1.5">
-              ${uiSvg('pencil', 'w-3.5 h-3.5')} <span>এডিটরে লোড করো</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-offline-play-quiz="${escapeHtml(qz.id)}" class="offline-play-saved-quiz-btn btn-fx py-2.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/45 text-sky-200 text-xs font-bold inline-flex items-center justify-center gap-1" title="ইন্টারনেট ছাড়াই খেলো">
+              <span>অফলাইন খেলো</span>
             </button>
-            <button data-launch-quiz="${escapeHtml(qz.id)}" class="launch-saved-quiz-btn btn-fx btn-sheen py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5">
+            <button data-load-quiz="${escapeHtml(qz.id)}" class="load-saved-quiz-btn btn-fx py-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-xs font-bold inline-flex items-center justify-center gap-1">
+              ${uiSvg('pencil', 'w-3.5 h-3.5')} <span>এডিট</span>
+            </button>
+            <button data-launch-quiz="${escapeHtml(qz.id)}" class="launch-saved-quiz-btn btn-fx btn-sheen py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center justify-center gap-1">
               ${uiSvg('rocket', 'w-3.5 h-3.5')} <span>রুম খোলো</span>
             </button>
           </div>
@@ -12234,6 +13715,91 @@
         renderOpenRooms(state.openRoomsCache);
         handleRoomUpdate(roomPayload);
       }
+    }
+
+    function startOfflineQuiz(title, questions, settings = {}, includeAiBots = true) {
+      if (!state.activeProfile) {
+        if (state.savedProfiles.length > 0) {
+          const unlocked = state.savedProfiles.find((p) => !isProfileLockedForMe(p)) || state.savedProfiles[0];
+          selectActiveProfile(unlocked);
+        } else {
+          const guestProf = {
+            id: generateId('p'),
+            name: 'প্লেয়ার ১',
+            avatar: 'putty:pebble',
+            profileColor: PROFILE_THEME_COLORS[0].hex,
+            tag: 'অফলাইন',
+            totalPoints: 0,
+            matchesPlayed: 0,
+            wins: 0,
+            createdAt: Date.now()
+          };
+          state.ownedProfileIds.add(guestProf.id);
+          saveOwnedProfileIdsToStorage();
+          state.savedProfiles.push(guestProf);
+          saveOfflineProfilesToStorage();
+          selectActiveProfile(guestProf);
+        }
+      }
+      if (!questions || !questions.length) {
+        showToast('অফলাইনে খেলার জন্য অন্তত ১টি প্রশ্ন যোগ করুন!', 'error');
+        return false;
+      }
+
+      cleanupRoomListeners();
+      state.hasUpdatedStatsForMatch = false;
+      state.localQuestionStartMap = {};
+      const code = `OFF${generateRoomCode().slice(0, 3)}`;
+      state.roomCode = code;
+      state.joinedRoomAt = Date.now();
+      state.isOfflineMode = true;
+
+      const hostObj = {
+        id: state.activeProfile.id,
+        name: state.activeProfile.name,
+        avatar: state.activeProfile.avatar,
+        profileColor: getPlayerProfileColor(state.activeProfile),
+        tag: state.activeProfile.tag || 'অফলাইন',
+        isBot: false,
+        micOn: false,
+        joinedAt: Date.now()
+      };
+      const playersMap = { [hostObj.id]: hostObj };
+      if (includeAiBots && Array.isArray(BOT_PROFILES)) {
+        BOT_PROFILES.slice(0, 2).forEach((bot, idx) => {
+          playersMap[bot.id] = {
+            ...bot,
+            micOn: false,
+            joinedAt: Date.now() + idx + 1
+          };
+        });
+      }
+
+      const roomPayload = {
+        code,
+        hostId: state.activeProfile.id,
+        title: String(title || 'অফলাইন কুইজ প্র্যাকটিস').trim(),
+        settings: {
+          timePerQuestion: Number(settings?.timePerQuestion) || DEFAULT_QUESTION_TIME,
+          autoNextSec: Number(settings?.autoNextSec) || DEFAULT_AUTONEXT_TIME
+        },
+        questions: JSON.parse(JSON.stringify(questions)),
+        playersMap,
+        status: 'playing',
+        currentQuestionIndex: 0,
+        phase: 'answering',
+        questionStartedAt: Date.now(),
+        answers: {},
+        reviewTimes: {},
+        lastReaction: null,
+        offlineMatch: true,
+        createdAt: Date.now()
+      };
+      state.roomData = roomPayload;
+      SoundFX.click();
+      showToast(`"${roomPayload.title}" অফলাইন কুইজ শুরু হলো! ✓`, 'success');
+      handleRoomUpdate(roomPayload);
+      return true;
     }
 
     function extractRoomCode(input) {
@@ -14649,6 +16215,11 @@
 
       state.activeProfile.matchesPlayed = newMatches;
       state.activeProfile.wins = newWins;
+      if (latestProf && latestProf !== state.activeProfile) {
+        latestProf.matchesPlayed = newMatches;
+        latestProf.wins = newWins;
+      }
+      saveOfflineProfilesToStorage();
 
       if (firebaseReady && currentUser) {
         try {
@@ -16291,7 +17862,7 @@
       });
 
       // Smooth Modal Backdrop Click & Full Keyboard Shortcuts System
-      const ALL_MODAL_IDS = ['profile-modal', 'profile-pin-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'pwa-guide-modal'];
+      const ALL_MODAL_IDS = ['profile-modal', 'profile-pin-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'pwa-guide-modal', 'auth-modal'];
       ALL_MODAL_IDS.forEach((mid) => {
         const modalEl = document.getElementById(mid);
         if (modalEl) {
@@ -16320,6 +17891,119 @@
       });
       document.getElementById('close-pwa-guide-modal')?.addEventListener('click', () => {
         document.getElementById('pwa-guide-modal')?.classList.add('hidden');
+      });
+      document.getElementById('pwa-open-playstore-guide-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('pwa-guide-modal')?.classList.add('hidden');
+        showView('admin');
+      });
+
+      // Auth (Google Gmail + Mobile OTP) Modal & Controls
+      document.querySelectorAll('.open-auth-modal-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          closeMobileSidebar();
+          openAuthModal();
+        });
+      });
+      document.getElementById('close-auth-modal')?.addEventListener('click', () => {
+        document.getElementById('auth-modal')?.classList.add('hidden');
+      });
+      document.getElementById('google-signin-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        signInWithGoogleAccount();
+      });
+      document.getElementById('otp-send-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        sendPhoneOtpCode(document.getElementById('otp-phone-input')?.value || '');
+      });
+      document.getElementById('otp-verify-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        verifyPhoneOtpCode(document.getElementById('otp-code-input')?.value || '');
+      });
+      document.getElementById('account-signout-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        signOutAuthAccount();
+      });
+      document.getElementById('auth-go-admin-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('auth-modal')?.classList.add('hidden');
+        showView('admin');
+      });
+
+      // Admin Student Database & Play Store Controls
+      document.getElementById('admin-claim-owner-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        claimInitialAdminOwner();
+      });
+      document.getElementById('admin-add-co-btn')?.addEventListener('click', async () => {
+        const inp = document.getElementById('admin-add-co-input');
+        const ok = await addCoAdmin(inp?.value || '');
+        if (ok && inp) inp.value = '';
+      });
+      document.getElementById('save-student-btn')?.addEventListener('click', saveStudentRecordFromForm);
+      document.getElementById('cancel-student-edit-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        clearStudentForm();
+      });
+      document.getElementById('admin-import-profiles-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        importProfilesIntoStudents();
+      });
+      document.getElementById('admin-export-csv-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        exportStudentsCsvFile();
+      });
+      document.getElementById('admin-import-csv-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          importStudentsCsvText(reader.result || '');
+          e.target.value = '';
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+      document.getElementById('admin-student-search')?.addEventListener('input', (e) => {
+        state.studentSearchQuery = e.target.value || '';
+        renderAdminStudentsView();
+      });
+      document.getElementById('admin-batch-filter')?.addEventListener('change', (e) => {
+        state.studentBatchFilter = e.target.value || 'all';
+        renderAdminStudentsView();
+      });
+      document.getElementById('admin-status-filter')?.addEventListener('change', (e) => {
+        state.studentStatusFilter = e.target.value || 'all';
+        renderAdminStudentsView();
+      });
+      document.getElementById('copy-bubblewrap-cmd-btn')?.addEventListener('click', () => {
+        const base = `${window.location?.origin || 'https://setabprinting-hub.github.io'}${window.location?.pathname?.replace(/[^/]*$/, '') || '/quiz-chorcha/'}`;
+        const cmd = `npx @bubblewrap/cli init --manifest=${base}manifest.webmanifest && npx @bubblewrap/cli build`;
+        copyTextToClipboard(cmd);
+        SoundFX.click();
+        showToast('Bubblewrap TWA বিল্ড কমান্ড কপি হয়েছে ✓', 'success');
+      });
+      document.getElementById('copy-domain-host-btn')?.addEventListener('click', () => {
+        const host = window.location?.hostname || 'setabprinting-hub.github.io';
+        copyTextToClipboard(host);
+        SoundFX.click();
+        showToast(`ডোমেইন "${host}" কপি হয়েছে! Firebase Console → Authorized domains-এ বসান।`, 'success');
+      });
+
+      // Offline Backup JSON Export / Import on Saved Quizzes
+      document.getElementById('export-quizzes-json-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        exportSavedQuizzesJson();
+      });
+      document.getElementById('import-quizzes-json-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          importOfflineQuizzesJson(reader.result || '');
+          e.target.value = '';
+        };
+        reader.readAsText(file, 'utf-8');
       });
 
       document.getElementById('close-layout-studio-modal')?.addEventListener('click', () => {
@@ -17775,6 +19459,13 @@
 
       // Save Quiz & Launch 3-Player Room
       document.getElementById('save-quiz-set-btn').addEventListener('click', saveCurrentQuizSet);
+      document.getElementById('launch-offline-quiz-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        const title = document.getElementById('quiz-title-input').value.trim() || 'অফলাইন প্র্যাকটিস কুইজ';
+        const timePerQuestion = Number(document.getElementById('setting-time').value) || DEFAULT_QUESTION_TIME;
+        const autoNextSec = Number(document.getElementById('setting-autonext').value) || DEFAULT_AUTONEXT_TIME;
+        startOfflineQuiz(title, state.draftQuestions, { timePerQuestion, autoNextSec }, true);
+      });
       document.getElementById('create-room-btn').addEventListener('click', () => {
         SoundFX.click();
         const title = document.getElementById('quiz-title-input').value.trim() || 'কাস্টম ৩-জন লাইভ কুইজ';
@@ -18592,6 +20283,60 @@
           return;
         }
 
+        const offlinePlayBtn = e.target.closest('.offline-play-saved-quiz-btn');
+        if (offlinePlayBtn) {
+          const qz = state.savedQuizzes.find((x) => x.id === offlinePlayBtn.dataset.offlinePlayQuiz);
+          if (qz) {
+            SoundFX.click();
+            startOfflineQuiz(qz.title, qz.questions, {
+              timePerQuestion: qz.timePerQuestion || DEFAULT_QUESTION_TIME,
+              autoNextSec: qz.autoNextSec || DEFAULT_AUTONEXT_TIME
+            }, true);
+          }
+          return;
+        }
+
+        const editStudentBtn = e.target.closest('.edit-student-btn');
+        if (editStudentBtn) {
+          const stu = state.studentsList.find((s) => s.id === editStudentBtn.dataset.editStudent);
+          if (stu && isCurrentUserAdmin()) {
+            SoundFX.click();
+            state.editingStudentId = stu.id;
+            const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+            setVal('student-name-input', stu.name);
+            setVal('student-roll-input', stu.rollNo);
+            setVal('student-batch-input', stu.batch);
+            setVal('student-inst-input', stu.institution);
+            setVal('student-phone-input', stu.phone);
+            setVal('student-guardian-phone-input', stu.guardianPhone);
+            setVal('student-email-input', stu.email);
+            setVal('student-notes-input', stu.notes);
+            const stEl = document.getElementById('student-status-select');
+            if (stEl) stEl.value = stu.status || 'active';
+            const titleEl = document.getElementById('student-form-title');
+            if (titleEl) titleEl.textContent = `"${stu.name}" এডিট করছো`;
+            const btnEl = document.getElementById('save-student-btn');
+            if (btnEl) btnEl.textContent = 'তথ্য আপডেট করো ✓';
+            document.getElementById('cancel-student-edit-btn')?.classList.remove('hidden');
+            document.getElementById('student-name-input')?.focus();
+          }
+          return;
+        }
+
+        const delStudentBtn = e.target.closest('.del-student-btn');
+        if (delStudentBtn) {
+          SoundFX.click();
+          deleteStudentRecord(delStudentBtn.dataset.delStudent);
+          return;
+        }
+
+        const rmCoAdminBtn = e.target.closest('.remove-coadmin-btn');
+        if (rmCoAdminBtn) {
+          SoundFX.click();
+          removeCoAdmin(rmCoAdminBtn.dataset.rmCoadminKind, rmCoAdminBtn.dataset.rmCoadminVal);
+          return;
+        }
+
         const delQuizBtn = e.target.closest('.delete-saved-quiz-btn');
         if (delQuizBtn) {
           const qid = delQuizBtn.dataset.deleteQuiz;
@@ -18601,11 +20346,11 @@
             `আপনি কি "${qz?.title || 'এই কুইজটি'}" মুছে ফেলতে চান?`,
             async () => {
               try {
+                state.savedQuizzes = state.savedQuizzes.filter((x) => x.id !== qid);
+                saveOfflineQuizzesToStorage();
+                renderSavedQuizzesUI();
                 if (firebaseReady && currentUser) {
                   await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'saved_quizzes', qid));
-                } else {
-                  state.savedQuizzes = state.savedQuizzes.filter((x) => x.id !== qid);
-                  renderSavedQuizzesUI();
                 }
                 showToast('কুইজটি মুছে ফেলা হয়েছে।', 'info');
               } catch (err) {
@@ -18974,23 +20719,32 @@
     syncFullscreenUI();
     renderGamePrefsUI();
     renderDraftQuestions();
+    renderSavedQuizzesUI();
+    renderProfilesUI();
     renderCustomChatsUI();
     renderCustomEmojisUI();
     renderCommentaryModalUI();
     renderHistoryView();
+    syncAuthUserToUI();
+    renderAdminStudentsView();
     initEventListeners();
     initFirebase();
 
     // Clean Read-Only Diagnostics Hook for Developing Side
     window.QC3X = {
-      version: '3.2-refined',
+      version: '4.0-auth-admin-offline-twa',
       getStateSummary: () => ({
         view: state.currentViewId,
         theme: state.activeThemeId,
         firebaseReady,
+        authProvider: getAuthProviderLabel(currentUser),
+        isVerifiedUser: isVerifiedAuthUser(currentUser),
+        isAdmin: isCurrentUserAdmin(currentUser),
+        studentsCount: (state.studentsList || []).length,
         profileId: state.activeProfile?.id || null,
         roomCode: state.roomCode,
         roomStatus: state.roomData?.status || null,
+        isOfflineMode: state.isOfflineMode,
         draftCount: state.draftQuestions.length,
         savedQuizzesCount: state.savedQuizzes.length,
         matchHistoryCount: state.matchHistory.length,
