@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" class="dark">
+<html lang="bn" data-is-admin="0" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -249,10 +249,23 @@
     html[data-ffont="tiro"] #formula-hover-tooltip {
       font-synthesis: none;
     }
-    /* True Edge-to-Edge Formula Fullscreen Mode (0px -> 100vw Corner-to-Corner on ALL Devices!) */
-    html.formula-fullscreen-mode,
+    /* Admin-Only Customization Gating (Regular users / guests see clean read-only Formula Vault!) */
+    html[data-is-admin="0"] .admin-only-ctrl {
+      display: none !important;
+    }
+    /* True Edge-to-Edge Formula Fullscreen Mode — UNLOCKED native vertical & touch scrolling on ALL Devices! */
+    html.formula-fullscreen-mode {
+      overflow-x: clip !important;
+      overflow-y: auto !important;
+      height: auto !important;
+      scroll-behavior: auto;
+    }
     html.formula-fullscreen-mode body {
-      overflow-x: hidden;
+      overflow: visible !important;
+      height: auto !important;
+      min-height: 100dvh !important;
+      overscroll-behavior-y: auto !important;
+      touch-action: pan-y pan-x;
     }
     html.formula-fullscreen-mode #sidebar,
     html.formula-fullscreen-mode #mobile-top-header,
@@ -269,14 +282,20 @@
     html.formula-fullscreen-mode #app-main {
       margin-left: 0 !important;
       padding: 0 !important;
-      width: 100vw !important;
-      max-width: 100vw !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      min-height: 100dvh !important;
+      overflow: visible !important;
     }
     html.formula-fullscreen-mode #view-formulas {
-      width: 100vw !important;
-      max-width: 100vw !important;
+      width: 100% !important;
+      max-width: 100% !important;
       margin: 0 !important;
-      padding: 0 0 28px 0 !important;
+      padding: 0 0 48px 0 !important;
+      height: auto !important;
+      overflow-x: clip !important;
+      overflow-y: visible !important;
     }
     html.formula-fullscreen-mode #view-formulas > * + *,
     html.formula-fullscreen-mode #formula-list-grid > * + * {
@@ -294,8 +313,8 @@
       border-right: 0 !important;
       border-top: 0 !important;
       box-shadow: none !important;
-      width: 100vw !important;
-      max-width: 100vw !important;
+      width: 100% !important;
+      max-width: 100% !important;
       margin: 0 !important;
     }
     html.formula-fullscreen-mode .formula-topic-hdr {
@@ -303,9 +322,11 @@
       border-radius: 0 !important;
     }
     html.formula-fullscreen-mode .formula-table-scroll {
-      width: 100vw !important;
-      max-width: 100vw !important;
+      width: 100% !important;
+      max-width: 100% !important;
       margin: 0 !important;
+      overflow-x: auto;
+      overflow-y: visible;
     }
     html.formula-fullscreen-mode .formula-book-table:not([data-exact-w="1"]) {
       width: 100% !important;
@@ -325,7 +346,8 @@
       border-right: 0 !important;
       border-top: 0 !important;
       padding: 5px 10px !important;
-      width: 100vw !important;
+      width: 100% !important;
+      max-width: 100% !important;
       box-shadow: 0 2px 12px rgba(0,0,0,0.45) !important;
     }
     /* Crisp Book-Sheet Sub-Row Alignment (Image 2 Style: Variables & Units share exact horizontal rows!) */
@@ -3745,7 +3767,7 @@
           <div class="flex items-center gap-1 flex-wrap">
             <button id="formula-fs-view-toggle" type="button" class="btn-fx h-7 px-2 rounded-lg bg-emerald-500/18 border border-emerald-400/40 text-emerald-200 text-[10.5px] font-bold">বই শিট / কার্ড</button>
             <button id="formula-fs-opt-btn" type="button" class="btn-fx h-7 px-2 rounded-lg bg-amber-500/18 border border-amber-400/40 text-amber-200 text-[10.5px] font-bold">অপটিমাম মাপ</button>
-            <button id="formula-fs-studio-btn" type="button" class="btn-fx h-7 px-2 rounded-lg bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[10.5px] font-bold">কলাম</button>
+            <button id="formula-fs-studio-btn" type="button" class="admin-only-ctrl btn-fx h-7 px-2 rounded-lg bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[10.5px] font-bold">কলাম</button>
             <button id="formula-fs-minus" type="button" class="btn-fx h-7 px-2 rounded-lg bg-[#151A28] border border-[#252A3B] text-slate-200 text-[11px] font-bold">A−</button>
             <button id="formula-fs-plus" type="button" class="btn-fx h-7 px-2 rounded-lg bg-[#151A28] border border-[#252A3B] text-slate-200 text-[11px] font-bold">A+</button>
           </div>
@@ -3761,25 +3783,26 @@
             <p class="text-xs sm:text-sm text-slate-400 mt-1">১ম ও ২য় পত্র আলাদা • জটিল LaTeX সমীকরণ • কার্ড ও বইয়ের মতো টেবিল শিট (ক্রম | চিত্র | সূত্র | পরিচিতি | একক) • অ্যাডভান্স ফিল্টার</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap min-w-0 max-w-full lg:shrink-0">
-            <button id="formula-toggle-add-btn" type="button" class="dash-btn-lift btn-sheen h-9 px-3 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-cyan-600/25">
+            <button id="formula-toggle-add-btn" type="button" class="admin-only-ctrl dash-btn-lift btn-sheen h-9 px-3 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-cyan-600/25">
               <span>+ নতুন সূত্র</span>
             </button>
-            <button id="formula-refresh-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-teal-500/18 hover:bg-teal-500/30 border border-teal-400/45 text-teal-200 text-[11px] font-bold inline-flex items-center gap-1" title="সিলেবাস ক্রমানুসারে পুনরায় সাজাও, KaTeX রিফ্রেশ করো ও ক্লাউড আপডেট চেক করো">
+            <button id="formula-refresh-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-teal-500/18 hover:bg-teal-500/30 border border-teal-400/45 text-teal-200 text-[11px] font-bold inline-flex items-center gap-1" title="সিলেবাস ক্রমানুসারে পুনরায় সাজাও, অপটিমাম মাপ ফিরিয়ে আনো ও ক্লাউড আপডেট চেক করো">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
               <span>রিফ্রেশ</span>
             </button>
-            <button id="formula-packs-toggle-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-indigo-500/18 hover:bg-indigo-500/30 border border-indigo-400/45 text-indigo-200 text-[11px] font-bold" title="সংযুক্ত JSON ফাইলগুলোর তালিকা, রিমুভ ও কোন অধ্যায় বাকি আছে তা দেখো">প্যাকসমূহ (<span id="formula-packs-count">০</span>)</button>
-            <button id="formula-col-studio-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-fuchsia-500/18 hover:bg-fuchsia-500/30 border border-fuchsia-400/45 text-fuchsia-200 text-[11px] font-bold" title="কলাম হাইড/শো, রিসাইজ, ফন্ট, পৃষ্ঠা-নং, নোটিফিকেশন ও হোভার কাস্টমাইজ করো">কলাম ও ভিউ</button>
-            <button id="formula-fullscreen-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-cyan-500/18 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1" title="সব ডিভাইসে ডিস্ট্র্যাকশন-ফ্রি ফুলস্ক্রিনে সূত্র পড়ো">
+            <button id="formula-packs-toggle-btn" type="button" class="admin-only-ctrl dash-btn-lift h-9 px-2.5 rounded-xl bg-indigo-500/18 hover:bg-indigo-500/30 border border-indigo-400/45 text-indigo-200 text-[11px] font-bold" title="সংযুক্ত JSON ও অটো বাল্ক প্যাকগুলোর তালিকা, ডাউনলোড ও রিমুভ">প্যাকসমূহ (<span id="formula-packs-count">০</span>)</button>
+            <button id="formula-col-studio-btn" type="button" class="admin-only-ctrl dash-btn-lift h-9 px-2.5 rounded-xl bg-fuchsia-500/18 hover:bg-fuchsia-500/30 border border-fuchsia-400/45 text-fuchsia-200 text-[11px] font-bold" title="কলাম হাইড/শো, ফন্ট, পৃষ্ঠা-নং, নোটিফিকেশন ও হোভার কাস্টমাইজ করো">কলাম ও ভিউ</button>
+            <button id="formula-fullscreen-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-cyan-500/18 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1" title="সব ডিভাইসে স্ক্রলযোগ্য ফুলস্ক্রিনে সূত্র পড়ো">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
               <span>ফুলস্ক্রিন</span>
             </button>
-            <button id="formula-copy-ai-prompt-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-bold" title="AI-কে দিয়ে সূত্র বানানোর নমুনা ফরম্যাট কপি করো">AI প্রম্পট কপি</button>
-            <button id="formula-scan-questions-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold" title="ড্রাফট ও প্রশ্নব্যাংকের ব্যাখ্যা থেকে সূত্র অটো সংগ্রহ করো">অটো সংগ্রহ</button>
-            <button id="formula-sync-cloud-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-bold" title="অ্যাডমিনের প্রকাশিত সর্বশেষ সূত্রগুলো সিংক করো (তোমার এডিট মুছবে না)">ক্লাউড সিংক</button>
-            <button id="formula-publish-cloud-btn" type="button" class="hidden dash-btn-lift h-9 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold" title="সকল গ্রাহকের কাছে এই JSON সূত্র, প্যাক ও টপিক নোট প্রকাশ করো (শুধু অ্যাডমিন)">সবার জন্য প্রকাশ</button>
-            <button id="formula-export-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold">JSON</button>
-            <label class="dash-btn-lift cursor-pointer h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold inline-flex items-center">
+            <button id="formula-copy-ai-prompt-btn" type="button" class="admin-only-ctrl dash-btn-lift h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-bold" title="AI-কে দিয়ে সূত্র বানানোর নমুনা ফরম্যাট কপি করো">AI প্রম্পট কপি</button>
+            <button id="formula-scan-questions-btn" type="button" class="admin-only-ctrl dash-btn-lift h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold" title="ড্রাফট ও প্রশ্নব্যাংকের ব্যাখ্যা থেকে সূত্র অটো সংগ্রহ করো">অটো সংগ্রহ</button>
+            <button id="formula-sync-cloud-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-bold" title="অ্যাডমিনের প্রকাশিত ফাইনাল সূত্রগুলো সিংক করো">ক্লাউড সিংক</button>
+            <button id="formula-publish-cloud-btn" type="button" class="hidden admin-only-ctrl dash-btn-lift h-9 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold" title="বর্তমান সূত্রগুলোই ফাইনাল ভার্সন হিসেবে সকল গ্রাহকের কাছে প্রকাশ করো (শুধু অ্যাডমিন)">ফাইনাল প্রকাশ</button>
+            <button id="formula-clear-cloud-btn" type="button" class="hidden admin-only-ctrl dash-btn-lift h-9 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 text-[11px] font-bold" title="ক্লাউডে প্রকাশিত সব পুরোনো সূত্র মুছে ফেলো (তোমার লোকাল ছবিসহ সূত্র অক্ষত থাকবে)">ক্লাউড মুছো</button>
+            <button id="formula-export-btn" type="button" class="admin-only-ctrl dash-btn-lift h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold">JSON</button>
+            <label id="formula-import-label" class="admin-only-ctrl dash-btn-lift cursor-pointer h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold inline-flex items-center">
               <span>ইমপোর্ট</span>
               <input id="formula-import-input" type="file" accept=".json,application/json" multiple class="hidden" />
             </label>
@@ -3789,7 +3812,7 @@
         <!-- Auto-Collect + Live Cloud Status + Dummy Image Cleaner Bar -->
         <div id="formula-status-bar" class="rounded-2xl bg-[#151823] border border-[#252A3B] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap text-xs">
           <div class="flex items-center gap-2.5 flex-wrap">
-            <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
+            <label class="admin-only-ctrl inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
               <input id="formula-auto-collect-chk" type="checkbox" checked class="accent-cyan-500 rounded" />
               <span>সিলেবাস ক্রম (অধ্যায় ০১→১২) ও অটো-সংগ্রহ</span>
             </label>
@@ -3800,10 +3823,11 @@
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <span id="formula-cloud-status-pill" class="px-2 py-0.5 rounded-full bg-sky-500/12 border border-sky-400/30 text-[10px] font-bold text-sky-200">লোকাল মোড</span>
-            <button id="formula-clean-dummy-imgs-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-rose-500/15 border border-[#252A3B] text-[10.5px] font-bold text-rose-300" title="অপ্রয়োজনীয় ডামি / প্লেসহোল্ডার ছবি এক ক্লিকে সরাও">ডামি চিত্র সরাও</button>
-            <button id="formula-reset-admin-btn" type="button" class="hidden btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/15 border border-[#252A3B] text-[10.5px] font-bold text-sky-300" title="অ্যাডমিনের মূল ভার্সন দিয়ে রিসেট করো">অ্যাডমিন রিসেট</button>
-            <button id="formula-restore-defaults-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10.5px] font-bold text-amber-300">ডিফল্ট ফিরিয়ে আনো</button>
-            <button id="formula-delete-all-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-[10.5px] font-bold text-rose-200" title="তোমার লোকাল সূত্র ভান্ডারের সকল সূত্র এক ক্লিকে মুছে ফেলো">সব সূত্র মুছো</button>
+            <button id="formula-purge-cloud-local-btn" type="button" class="admin-only-ctrl btn-fx px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-[10.5px] font-bold text-amber-200" title="শুধু ক্লাউড-সিংক করা ছবিহীন পুরোনো সূত্র (যেমন ২৭১টি) বাদ দাও — তোমার ছবিসহ ও লোকাল সূত্র ১০০% অক্ষত থাকবে!">পুরোনো ক্লাউড বাদ (ছবিসহ রাখো)</button>
+            <button id="formula-clean-dummy-imgs-btn" type="button" class="admin-only-ctrl btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-rose-500/15 border border-[#252A3B] text-[10.5px] font-bold text-rose-300" title="অপ্রয়োজনীয় ডামি / প্লেসহোল্ডার ছবি এক ক্লিকে সরাও">ডামি চিত্র সরাও</button>
+            <button id="formula-reset-admin-btn" type="button" class="hidden btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/15 border border-[#252A3B] text-[10.5px] font-bold text-sky-300" title="অ্যাডমিনের প্রকাশিত ফাইনাল ভার্সন দিয়ে রিসেট করো">অ্যাডমিন ফাইনাল রিসেট</button>
+            <button id="formula-restore-defaults-btn" type="button" class="admin-only-ctrl btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10.5px] font-bold text-amber-300">ডিফল্ট ফিরিয়ে আনো</button>
+            <button id="formula-delete-all-btn" type="button" class="admin-only-ctrl btn-fx px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-[10.5px] font-bold text-rose-200" title="তোমার লোকাল সূত্র ভান্ডারের সকল সূত্র এক ক্লিকে মুছে ফেলো">সব সূত্র মুছো</button>
           </div>
         </div>
 
@@ -4150,7 +4174,7 @@
             <button id="formula-topic-expand-btn" type="button" class="btn-fx h-7 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-violet-300 hover:text-white whitespace-nowrap shrink-0" title="সব টপিক একসাথে ছড়িয়ে দেখো">সব দেখাও</button>
           </div>
           <!-- Always-Visible 1-Click Column Hide/Show Pill Bar (Visible in Book Sheet & All Sheet!) -->
-          <div id="formula-quick-cols-bar" class="hidden pt-2 border-t border-[#252A3B]/80 flex items-center justify-between gap-2 flex-wrap">
+          <div id="formula-quick-cols-bar" class="admin-only-ctrl hidden pt-2 border-t border-[#252A3B]/80 flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-[10.5px] font-extrabold text-cyan-300 whitespace-nowrap">কলাম হাইড/শো:</span>
               <div id="formula-quick-col-pills" class="flex items-center gap-1 flex-wrap"></div>
@@ -11866,8 +11890,13 @@
       if (dispEl) dispEl.textContent = currentUser?.displayName || currentUser?.email || currentUser?.phoneNumber || 'ভেরিফায়েড অ্যাকাউন্ট';
       if (metaEl) metaEl.textContent = meta;
       if (adminChip) adminChip.classList.toggle('hidden', !isAdmin);
+      document.documentElement.dataset.isAdmin = isAdmin ? '1' : '0';
       document.getElementById('formula-publish-cloud-btn')?.classList.toggle('hidden', !isAdmin);
+      document.getElementById('formula-clear-cloud-btn')?.classList.toggle('hidden', !isAdmin);
       document.getElementById('graph-publish-cloud-btn')?.classList.toggle('hidden', !isAdmin);
+      if (typeof renderFormulasView === 'function' && !document.getElementById('view-formulas')?.classList.contains('hidden')) {
+        renderFormulasView();
+      }
 
       const dot = document.getElementById('cloud-status-dot');
       const txt = document.getElementById('cloud-status-text');
@@ -25525,48 +25554,54 @@
         maxEq = Math.max(maxEq, estimateFormulaLatexVisualLen(f.latex));
         (Array.isArray(f.vars) ? f.vars : []).forEach((v) => {
           const vl = String(v[0] || '').replace(/\\[a-zA-Z]+/g, 'x').length + String(v[1] || '').length + 3;
-          maxVar = Math.max(maxVar, Math.min(72, vl));
+          maxVar = Math.max(maxVar, Math.min(68, vl));
           const ul = String(v[2] || '').replace(/\\(?:mathrm|text|left|right|cdot|\s)/g, '').replace(/[{}^_$]/g, '').length;
           if (ul > 0 && ul < 28) maxUnit = Math.max(maxUnit, ul);
         });
       });
       const clamp = (lo, hi, val) => Math.round(Math.max(lo, Math.min(hi, val)));
-      const minMap = { serial: 46, visual: 124, latex: 196, vars: 152, unit: 80, actions: 78 };
-      const minReadableSum = visibleKeys.reduce((acc, k) => acc + (minMap[k] || 90), 0);
       const effAvail = Math.max(300, Math.round(containerW || 952));
-      const targetW = Math.max(effAvail, minReadableSum);
+      // On tablets/desktops (>= 740px), FIT 100% edge-to-edge with ZERO horizontal clipping!
+      const isNarrowPhone = effAvail < 640;
+      const minMap = isNarrowPhone
+        ? { serial: 40, visual: 118, latex: 190, vars: 146, unit: 74, actions: 74 }
+        : { serial: 40, visual: 112, latex: 180, vars: 138, unit: 72, actions: 72 };
+      const minReadableSum = visibleKeys.reduce((acc, k) => acc + (minMap[k] || 84), 0);
+      const targetW = isNarrowPhone ? Math.max(effAvail, minReadableSum) : effAvail;
 
       const out = {};
       let fixedSum = 0;
       const hasLatex = visibleKeys.includes('latex');
       const hasVars = visibleKeys.includes('vars');
       if (visibleKeys.includes('serial')) {
-        out.serial = clamp(46, isFullscreen ? 54 : 54, targetW * 0.048);
+        out.serial = clamp(40, isFullscreen ? 50 : 48, targetW * 0.044);
         fixedSum += out.serial;
       }
       if (visibleKeys.includes('actions')) {
-        out.actions = clamp(76, isFullscreen ? 94 : 102, targetW * 0.088);
+        out.actions = clamp(72, isFullscreen ? 90 : 88, targetW * 0.082);
         fixedSum += out.actions;
       }
       if (visibleKeys.includes('visual')) {
-        out.visual = clamp(124, isFullscreen ? 186 : 162, targetW * 0.148);
+        out.visual = clamp(118, isFullscreen ? 186 : 162, targetW * 0.165);
         fixedSum += out.visual;
       }
       if (visibleKeys.includes('unit')) {
-        const unitWant = clamp(82, isFullscreen ? 150 : 132, 46 + maxUnit * 6.5);
-        // Never starve latex+vars
-        out.unit = Math.min(unitWant, Math.max(80, Math.round(targetW * 0.145)));
+        const unitWant = clamp(74, isFullscreen ? 132 : 122, 44 + maxUnit * 6.0);
+        out.unit = Math.min(unitWant, Math.max(72, Math.round(targetW * 0.135)));
         fixedSum += out.unit;
       }
       const remW = Math.max(0, targetW - fixedSum);
       if (hasLatex && hasVars) {
-        const eqScore = Math.max(0.85, Math.min(2.8, maxEq / 21));
-        const varScore = Math.max(0.75, Math.min(2.4, maxVar / 26));
-        const latexShare = Math.max(0.46, Math.min(0.66, eqScore / (eqScore + varScore)));
+        const eqScore = Math.max(0.9, Math.min(2.8, maxEq / 22));
+        const varScore = Math.max(0.8, Math.min(2.4, maxVar / 26));
+        // Golden textbook balance: Equations always shine (48%–62%), Descriptions stay comfy (38%–52%)!
+        const latexShare = Math.max(0.48, Math.min(0.62, eqScore / (eqScore + varScore)));
         let lW = Math.round(remW * latexShare);
         let vW = remW - lW;
-        if (vW < 152 && remW >= 348) { vW = 152; lW = remW - vW; }
-        if (lW < 196 && remW >= 348) { lW = 196; vW = remW - lW; }
+        const minL = minMap.latex || 160;
+        const minV = minMap.vars || 120;
+        if (vW < minV && remW >= minL + minV) { vW = minV; lW = remW - vW; }
+        if (lW < minL && remW >= minL + minV) { lW = minL; vW = remW - lW; }
         out.latex = lW;
         out.vars = vW;
       } else if (hasLatex) {
@@ -25574,7 +25609,6 @@
       } else if (hasVars) {
         out.vars = remW;
       } else {
-        // Only utility cols visible: distribute leftover cleanly across them
         const leftover = Math.max(0, targetW - fixedSum);
         if (leftover > 0 && visibleKeys.length) {
           const share = Math.floor(leftover / visibleKeys.length);
@@ -25865,9 +25899,11 @@
           pill.className = behind
             ? 'px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-bold text-amber-200'
             : 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-bold text-emerald-200';
-          pill.textContent = behind
-            ? `নতুন ক্লাউড আপডেট v${toBnNum(remoteVer)} (${toBnNum(cm.count || 0)}টি)`
-            : `ক্লাউড সিংকড v${toBnNum(remoteVer)} (${toBnNum(cm.count || 0)}টি)`;
+          pill.textContent = (cm.cleared || Number(cm.count || 0) === 0)
+            ? `ক্লাউড খালি (v${toBnNum(remoteVer)})`
+            : (behind
+              ? `নতুন ফাইনাল আপডেট v${toBnNum(remoteVer)} (${toBnNum(cm.count || 0)}টি)`
+              : `ফাইনাল ক্লাউড v${toBnNum(remoteVer)} (${toBnNum(cm.count || 0)}টি)`);
         } else if (localVer > 0) {
           pill.className = 'px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[10px] font-bold text-sky-200';
           pill.textContent = `অ্যাডমিন ক্লাউড v${toBnNum(localVer)}`;
@@ -25954,13 +25990,15 @@
         for (let i = chunks.length; i < prevChunks; i++) {
           try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_chunks', `chunk_${i}`)); } catch (e) {}
         }
+        // Delete any leftover old chunks beyond current count so cloud stays 100% clean & exact!
         const metaObj = {
           version: nextVer,
           totalChunks: chunks.length,
           count: state.formulas.length,
           topicNotesCount: Object.keys(state.formulaTopicNotes || {}).length,
-        packsCount: (state.formulaPacks || []).length,
           packsCount: (state.formulaPacks || []).length,
+          isFinal: true,
+          cleared: state.formulas.length === 0,
           updatedAt: Date.now(),
           updatedBy: currentUser?.email || currentUser?.displayName || currentUser?.uid || 'admin'
         };
@@ -25969,7 +26007,7 @@
         try { localStorage.setItem(ADMIN_FORMULAS_VER_KEY, String(nextVer)); } catch (e) {}
         updateFormulaCloudStatusUI();
         SoundFX.correct();
-        showToast(`${toBnNum(state.formulas.length)}টি সূত্র (v${toBnNum(nextVer)}) সকল গ্রাহকের জন্য প্রকাশিত হয়েছে ✓`, 'success');
+        showToast(`${toBnNum(state.formulas.length)}টি সূত্র ফাইনাল ভার্সন (v${toBnNum(nextVer)}) হিসেবে ক্লাউডে প্রকাশিত হয়েছে ✓`, 'success');
       } catch (err) {
         const msg = String(err?.code || err?.message || '');
         if (msg.includes('permission')) {
@@ -25978,8 +26016,90 @@
           showToast(`প্রকাশ ব্যর্থ হয়েছে: ${err?.message || 'অনুমতি যাচাই করুন'}`, 'error');
         }
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'সবার জন্য প্রকাশ'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'ফাইনাল প্রকাশ'; }
       }
+    }
+
+    // Admin ONLY: Wipe ALL published formulas from Firestore cloud (leaves Admin's local image formulas 100% intact!)
+    async function clearAllSharedFormulasFromCloud() {
+      if (!firebaseReady || !db || !setDoc || !doc || !deleteDoc) {
+        showToast('ক্লাউড পরিষ্কার করতে ইন্টারনেট ও Firebase সংযোগ প্রয়োজন।', 'error');
+        return;
+      }
+      if (!isCurrentUserAdmin(currentUser)) {
+        showToast('শুধুমাত্র ভেরিফায়েড অ্যাডমিন ক্লাউড থেকে সব সূত্র মুছতে পারবেন।', 'error');
+        return;
+      }
+      const btn = document.getElementById('formula-clear-cloud-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'মুছছে...'; }
+      try {
+        const metaRef = doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_meta', 'latest');
+        let nextVer = 1;
+        let prevChunks = 8;
+        try {
+          const prevSnap = await getDoc(metaRef);
+          if (prevSnap.exists()) {
+            const d = prevSnap.data() || {};
+            nextVer = Number(d.version || 0) + 1;
+            prevChunks = Math.max(prevChunks, Number(d.totalChunks || 0));
+          }
+        } catch (e) {}
+        for (let i = 0; i < prevChunks; i++) {
+          try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_chunks', `chunk_${i}`)); } catch (e) {}
+        }
+        const metaObj = {
+          version: nextVer,
+          totalChunks: 0,
+          count: 0,
+          topicNotesCount: 0,
+          packsCount: 0,
+          isFinal: true,
+          cleared: true,
+          updatedAt: Date.now(),
+          updatedBy: currentUser?.email || currentUser?.displayName || currentUser?.uid || 'admin'
+        };
+        await setDoc(metaRef, metaObj);
+        state.formulaCloudMeta = metaObj;
+        try { localStorage.setItem(ADMIN_FORMULAS_VER_KEY, String(nextVer)); } catch (e) {}
+        updateFormulaCloudStatusUI();
+        SoundFX.click();
+        showToast('ক্লাউড থেকে সব পুরোনো সূত্র মুছে ফেলা হয়েছে ✓ (তোমার লোকাল ছবিসহ সূত্র অক্ষত আছে!)', 'success');
+      } catch (err) {
+        showToast(`ক্লাউড মোছা ব্যর্থ হয়েছে: ${err?.message || 'অনুমতি যাচাই করুন'}`, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'ক্লাউড মুছো'; }
+      }
+    }
+
+    // Keep ALL local/default/bulk/image-bearing formulas 100% SAFE while removing ONLY text-only cloud-synced ones (e.g. old 271)!
+    function purgeOldCloudFormulasLocally() {
+      const hasRealMedia = (f) => Boolean(f?.image || (f?.rawSvg && !isDummyFormulaSvg(f.rawSvg)) || isRealFormulaGraphObj(f?.graph));
+      const kept = [];
+      const removedIds = [];
+      (state.formulas || []).forEach((f) => {
+        if (f && f.isAdminShared && !hasRealMedia(f)) {
+          removedIds.push(f.id);
+        } else if (f) {
+          kept.push(f);
+        }
+      });
+      if (!removedIds.length) {
+        showToast('কোনো ছবিহীন পুরোনো ক্লাউড সূত্র পাওয়া যায়নি। সব ছবিসহ সূত্র নিরাপদ আছে ✓', 'info');
+        return 0;
+      }
+      state.formulas = kept;
+      state.formulaPacks = (state.formulaPacks || []).filter((pk) => pk.source !== 'admin' || (pk.formulaIds || []).some((id) => kept.some((kf) => kf.id === id)));
+      try {
+        const delSet = new Set(JSON.parse(localStorage.getItem(ADMIN_FORMULAS_DEL_KEY) || '[]'));
+        removedIds.forEach((id) => delSet.add(id));
+        localStorage.setItem(ADMIN_FORMULAS_DEL_KEY, JSON.stringify(Array.from(delSet).slice(-1200)));
+      } catch (e) {}
+      saveFormulas();
+      saveFormulaPacks();
+      renderFormulasView();
+      SoundFX.click();
+      showToast(`${toBnNum(removedIds.length)}টি পুরোনো ক্লাউড সূত্র সরানো হয়েছে! ছবিসহ ${toBnNum(kept.length)}টি সূত্র অক্ষত রাখা হয়েছে ✓`, 'success');
+      return removedIds.length;
     }
 
     async function fetchAndMergeSharedFormulas(forceOverwrite = false) {
@@ -26002,6 +26122,18 @@
         try { localVer = Number(localStorage.getItem(ADMIN_FORMULAS_VER_KEY) || '0'); } catch (e) {}
         if (!forceOverwrite && remoteVer <= localVer) {
           updateFormulaCloudStatusUI();
+          return 0;
+        }
+
+        if (meta.cleared === true || Number(meta.count || 0) === 0 || totalChunks === 0) {
+          try { localStorage.setItem(ADMIN_FORMULAS_VER_KEY, String(remoteVer)); } catch (e) {}
+          updateFormulaCloudStatusUI();
+          if (forceOverwrite === 'reset') {
+            state.formulas = state.formulas.filter((f) => !f.isAdminShared || Boolean(f.image || f.rawSvg || isRealFormulaGraphObj(f.graph)));
+            saveFormulas();
+            renderFormulasView();
+          }
+          if (forceOverwrite) showToast('ক্লাউডে এখন কোনো প্রকাশিত সূত্র নেই।', 'info');
           return 0;
         }
 
@@ -26425,9 +26557,10 @@
             const isDef = pk.source === 'default';
             const isAdm = pk.source === 'admin';
             const dt = pk.addedAt ? new Date(pk.addedAt).toLocaleString('bn-BD', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            const isBulk = pk.source === 'bulk';
             const srcBadge = isAdm
               ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 text-[9.5px] font-bold">ক্লাউড</span>'
-              : (isDef ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9.5px] font-bold">ডিফল্ট</span>' : '<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-200 text-[9.5px] font-bold">JSON</span>');
+              : (isBulk ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[9.5px] font-bold">বাল্ক JSON</span>' : (isDef ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9.5px] font-bold">ডিফল্ট</span>' : '<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-200 text-[9.5px] font-bold">JSON</span>'));
             const activeCls = state.formulaActivePackId === pk.id ? 'border-indigo-400 bg-indigo-500/12' : 'border-[#252A3B] bg-[#0D0F17]/80';
             const chPreview = (Array.isArray(pk.chapters) ? pk.chapters : []).slice(0, 5).map((c) => escapeHtml(c)).join(', ');
             const chMore = (pk.chapters || []).length > 5 ? ` +${toBnNum(pk.chapters.length - 5)}` : '';
@@ -26627,8 +26760,8 @@
       const renderTopicHeaderBtns = (grp) => {
         const hasNote = Boolean(state.formulaTopicNotes?.[grp.key]);
         return `<div class="flex items-center gap-1.5 flex-wrap">
-          <button type="button" data-note-subj="${grp.subject}" data-note-paper="${grp.paper}" data-note-topic="${escapeHtml(grp.topic)}" class="topic-note-open-btn btn-fx px-2 py-0.5 rounded-lg border text-[10.5px] font-bold ${hasNote ? 'bg-violet-500/20 border-violet-400/45 text-violet-200' : 'bg-[#0D0F17] border-[#252A3B] text-slate-300 hover:text-violet-200'}">${hasNote ? 'কনসেপ্ট নোট ✓' : '+ কনসেপ্ট নোট'}</button>
-          <button type="button" data-add-in-subj="${grp.subject}" data-add-in-paper="${grp.paper}" data-add-in-topic="${escapeHtml(grp.topic)}" class="topic-add-formula-btn btn-fx px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[10.5px] font-bold text-cyan-200">+ সূত্র</button>
+          <button type="button" data-note-subj="${grp.subject}" data-note-paper="${grp.paper}" data-note-topic="${escapeHtml(grp.topic)}" class="admin-only-ctrl topic-note-open-btn btn-fx px-2 py-0.5 rounded-lg border text-[10.5px] font-bold ${hasNote ? 'bg-violet-500/20 border-violet-400/45 text-violet-200' : 'bg-[#0D0F17] border-[#252A3B] text-slate-300 hover:text-violet-200'}">${hasNote ? 'কনসেপ্ট নোট ✓' : '+ কনসেপ্ট নোট'}</button>
+          <button type="button" data-add-in-subj="${grp.subject}" data-add-in-paper="${grp.paper}" data-add-in-topic="${escapeHtml(grp.topic)}" class="admin-only-ctrl topic-add-formula-btn btn-fx px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[10.5px] font-bold text-cyan-200">+ সূত্র</button>
           <span class="text-[11px] text-slate-400 tabular-nums">${toBnNum(grp.items.length)}টি সূত্র</span>
         </div>`;
       };
@@ -26652,10 +26785,11 @@
         const baseShowLatex = cols.latex?.visible !== false;
         const showVars = cols.vars?.visible !== false;
         const showUnit = cols.unit?.visible !== false;
-        const showActions = cols.actions?.visible !== false;
+        const isAdmView = isCurrentUserAdmin(currentUser);
+        const showActions = isAdmView && cols.actions?.visible !== false;
         const showTips = state.formulaShowTips !== false;
         const tblBorder = state.formulaTableBorder || 'normal';
-        const mkTh = (colKey, label) => `<th data-col-key="${colKey}" style="width:var(--fcol-${colKey});"><span class="th-inner" title="${escapeHtml(label)}">${label}</span><button type="button" class="th-hide-col-btn" data-hide-col="${colKey}" title="${escapeHtml(label)} কলাম সাময়িক লুকাও" aria-label="${escapeHtml(label)} লুকাও">×</button><span class="col-resizer" data-resize-col="${colKey}" title="টেনে রিসাইজ করো (ডাবল-ক্লিক = রিসেট)"></span></th>`;
+        const mkTh = (colKey, label, hasRightDivider = true) => `<th data-col-key="${colKey}" style="width:var(--fcol-${colKey});"><span class="th-inner" title="${escapeHtml(label === 'একক' ? 'একক (LaTeX)' : label)}">${label}</span><button type="button" class="admin-only-ctrl th-hide-col-btn" data-hide-col="${colKey}" title="${escapeHtml(label)} কলাম সাময়িক লুকাও" aria-label="${escapeHtml(label)} লুকাও">×</button>${hasRightDivider ? `<span class="admin-only-ctrl col-resizer" data-resize-col="${colKey}" title="শুধু এই লাইনটি সরাও (ডাবল-ক্লিক = অপটিমাম মাপ)"></span>` : ''}</th>`;
         let serial = 0;
         gridEl.innerHTML = sortedGroups.map((grp) => {
           const subj = FORMULA_SUBJECT_META[grp.subject] || FORMULA_SUBJECT_META.physics;
@@ -26702,14 +26836,8 @@
             ${showUnit ? '<col data-col-key="unit" style="width:var(--fcol-unit);" />' : ''}
             ${showActions ? '<col data-col-key="actions" style="width:var(--fcol-actions);" />' : ''}
           </colgroup>`;
-          const thead = `<thead><tr>
-            ${showSerial ? mkTh('serial', 'ক্রম') : ''}
-            ${hasAnyVisual ? mkTh('visual', 'বস্তু ও চিত্র') : ''}
-            ${showLatex ? mkTh('latex', 'সূত্র (LaTeX)') : ''}
-            ${showVars ? mkTh('vars', 'পরিচিতি') : ''}
-            ${showUnit ? mkTh('unit', 'একক') : ''}
-            ${showActions ? mkTh('actions', 'অ্যাকশন') : ''}
-          </tr></thead>`;
+          const lblMap = { serial: 'ক্রম', visual: 'বস্তু ও চিত্র', latex: 'সূত্র (LaTeX)', vars: 'পরিচিতি', unit: 'একক', actions: 'অ্যাকশন' };
+          const thead = `<thead><tr>${tblKeys.map((tk, ti) => mkTh(tk, lblMap[tk] || tk, ti < tblKeys.length - 1)).join('')}</tr></thead>`;
           const rowsHtml = grp.items.map((f, fIdx) => {
             serial++;
             const gUrl = getFormulaGraphDataUrl(f);
@@ -26851,11 +26979,11 @@
                     </div>
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" data-formula-star="${escapeHtml(f.id)}" class="formula-star-btn btn-fx p-1 rounded-lg border text-xs ${isAdv ? 'bg-amber-500/25 border-amber-400/50 text-amber-300' : 'bg-[#0D0F17] border-[#252A3B] text-slate-500 hover:text-amber-300'}" title="অ্যাডভান্স সূত্র হিসেবে ট্যাগ/আনট্যাগ করো">★</button>
-                    <button type="button" data-formula-move="${escapeHtml(f.id)}" class="formula-move-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-[10px] font-bold text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
+                    <button type="button" data-formula-star="${escapeHtml(f.id)}" class="admin-only-ctrl formula-star-btn btn-fx p-1 rounded-lg border text-xs ${isAdv ? 'bg-amber-500/25 border-amber-400/50 text-amber-300' : 'bg-[#0D0F17] border-[#252A3B] text-slate-500 hover:text-amber-300'}" title="অ্যাডভান্স সূত্র হিসেবে ট্যাগ/আনট্যাগ করো">★</button>
+                    <button type="button" data-formula-move="${escapeHtml(f.id)}" class="admin-only-ctrl formula-move-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-[10px] font-bold text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
                     <button type="button" data-formula-copy="${escapeHtml(f.id)}" class="formula-copy-btn btn-fx px-2 py-1 rounded-lg bg-[#0D0F17] hover:bg-cyan-500/20 border border-[#252A3B] text-[10px] font-bold text-cyan-300" title="LaTeX কপি করো">কপি</button>
-                    <button type="button" data-formula-edit="${escapeHtml(f.id)}" class="formula-edit-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300" title="এডিট">${uiSvg('pencil', 'w-3 h-3')}</button>
-                    <button type="button" data-formula-del="${escapeHtml(f.id)}" class="formula-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
+                    <button type="button" data-formula-edit="${escapeHtml(f.id)}" class="admin-only-ctrl formula-edit-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300" title="এডিট">${uiSvg('pencil', 'w-3 h-3')}</button>
+                    <button type="button" data-formula-del="${escapeHtml(f.id)}" class="admin-only-ctrl formula-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
                   </div>
                 </div>
                 <div class="formula-eq-box rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2 text-cyan-100 space-y-1">${renderFormulaLatexBoxHtml(f.latex)}</div>
@@ -27208,7 +27336,7 @@
           resizeGuideEl.classList.remove('hidden');
         }
         if (resizeBadgeEl) {
-          const bw = 116;
+          const bw = 186;
           const leftB = (xPos + bw + 14 > window.innerWidth) ? Math.max(6, xPos - bw - 8) : Math.max(6, xPos + 10);
           resizeBadgeEl.style.left = `${Math.round(leftB)}px`;
           resizeBadgeEl.style.top = `${Math.max(8, Math.round(topY + 6))}px`;
@@ -27234,20 +27362,31 @@
           leftRow.appendChild(btn);
         }
       };
+      // TRUE SPLIT-DIVIDER RESIZE: Moves ONLY the exact vertical divider between leftKey & rightKey!
+      // Total table width & ALL other columns stay 0.00px STILL! Scoped STRICTLY to THIS single topic table!
       const applyResizeFrame = (st) => {
         if (!st || !st.tbl) return;
-        const dx = st.latestX - st.startX;
-        const newW = Math.round(Math.max(st.minW, Math.min(st.maxW, st.startW + dx)));
-        const appliedDx = newW - st.startW;
-        const newTotal = Math.round(st.startTotalW + appliedDx);
-        st.lastW = newW;
+        const rawDx = st.latestX - st.startX;
+        const minDx = st.minLeft - st.startLeftW;
+        const maxDx = st.startRightW - st.minRight;
+        const appliedDx = Math.round(Math.max(minDx, Math.min(maxDx, rawDx)));
+        const newLeftW = st.startLeftW + appliedDx;
+        const newRightW = st.pairSum - newLeftW;
         const ov = state.formulaTopicColOverrides[st.topicKey];
-        if (ov && ov.cols) ov.cols[st.key] = newW;
-        // Write STRICTLY onto the single dragged table — ZERO effect on any other topic!
-        st.tbl.style.setProperty(`--fcol-${st.key}`, `${newW}px`);
-        st.tbl.style.width = `${Math.max(120, newTotal)}px`;
+        if (ov && ov.cols) {
+          ov.cols[st.leftKey] = newLeftW;
+          ov.cols[st.rightKey] = newRightW;
+        }
+        st.tbl.style.setProperty(`--fcol-${st.leftKey}`, `${newLeftW}px`);
+        st.tbl.style.setProperty(`--fcol-${st.rightKey}`, `${newRightW}px`);
+        // Table total width stays COMPLETELY FIXED -> ZERO neighbor shifting!
         const guideX = st.startRightX + appliedDx;
-        showResizeOverlay(guideX, st.guideTop, st.guideHeight, `${FORMULA_COL_META[st.key]?.short || st.key}: ${newW}px`);
+        showResizeOverlay(
+          guideX,
+          st.guideTop,
+          st.guideHeight,
+          `${FORMULA_COL_META[st.leftKey]?.short || st.leftKey}: ${newLeftW}px | ${FORMULA_COL_META[st.rightKey]?.short || st.rightKey}: ${newRightW}px`
+        );
       };
       const finishColResize = () => {
         if (!colResizeState) return;
@@ -27269,53 +27408,56 @@
         if (!handle || (e.button && e.button !== 0)) return;
         e.preventDefault();
         e.stopPropagation();
-        const key = handle.dataset.resizeCol;
-        const meta = FORMULA_COL_META[key];
-        if (!key || !meta || !state.formulaCols[key]) return;
+        const leftKey = handle.dataset.resizeCol;
         const th = handle.closest('th');
         const tbl = handle.closest('.formula-book-table');
-        if (!th || !tbl) return;
-        const topicKey = tbl.dataset.topicKey || '';
-        // 2-pass snapshot (read all widths FIRST, write ONLY to THIS table!) -> 0px layout thrash, 0px sibling shift!
+        if (!leftKey || !th || !tbl) return;
         const allThs = Array.from(tbl.querySelectorAll('thead th[data-col-key]'));
+        const idx = allThs.indexOf(th);
+        if (idx < 0 || idx >= allThs.length - 1) return;
+        const rightTh = allThs[idx + 1];
+        const rightKey = rightTh.dataset.colKey;
+        const topicKey = tbl.dataset.topicKey || '';
+        // 2-pass read -> write snapshot locks ALL columns & table total width so ONLY this single divider moves!
         const snapped = allThs.map((cell) => ({
           ck: cell.dataset.colKey,
           cw: Math.round(cell.getBoundingClientRect().width)
         }));
         const topicCols = {};
         let totalSnap = 0;
-        let startW = state.formulaCols[key].width;
         snapped.forEach(({ ck, cw }) => {
           if (ck) {
-            const cm = FORMULA_COL_META[ck];
-            const clamped = Math.max(cm ? cm.min : 38, Math.min(cm ? cm.max : 900, cw));
-            topicCols[ck] = clamped;
-            tbl.style.setProperty(`--fcol-${ck}`, `${clamped}px`);
-            totalSnap += clamped;
-            if (ck === key) startW = clamped;
+            topicCols[ck] = cw;
+            tbl.style.setProperty(`--fcol-${ck}`, `${cw}px`);
+            totalSnap += cw;
           }
         });
+        const startLeftW = topicCols[leftKey] || 120;
+        const startRightW = topicCols[rightKey] || 120;
+        const minLeft = Math.min(startLeftW, FORMULA_COL_META[leftKey]?.min || 42);
+        const minRight = Math.min(startRightW, FORMULA_COL_META[rightKey]?.min || 42);
         if (!state.formulaTopicColOverrides) state.formulaTopicColOverrides = {};
         state.formulaTopicColOverrides[topicKey] = { exact: true, cols: topicCols };
         tbl.dataset.exactW = '1';
-        tbl.style.width = `${Math.max(120, totalSnap)}px`;
+        tbl.style.width = `${totalSnap}px`;
         const thRect = th.getBoundingClientRect();
         const tblRect = tbl.getBoundingClientRect();
         const guideTop = Math.max(0, tblRect.top);
         const guideHeight = Math.min(window.innerHeight - guideTop, tblRect.height);
         colResizeState = {
-          key,
+          leftKey,
+          rightKey,
           topicKey,
           handle,
           tbl,
           pointerId: e.pointerId,
           startX: e.clientX,
           latestX: e.clientX,
-          startW,
-          lastW: startW,
-          minW: meta.min,
-          maxW: Math.max(meta.max, 920),
-          startTotalW: totalSnap,
+          startLeftW,
+          startRightW,
+          pairSum: startLeftW + startRightW,
+          minLeft,
+          minRight,
           startRightX: thRect.right,
           guideTop,
           guideHeight,
@@ -27324,7 +27466,12 @@
         handle.classList.add('is-resizing');
         document.body.classList.add('is-col-resizing');
         try { handle.setPointerCapture?.(e.pointerId); } catch (err) {}
-        showResizeOverlay(thRect.right, guideTop, guideHeight, `${meta.short}: ${startW}px`);
+        showResizeOverlay(
+          thRect.right,
+          guideTop,
+          guideHeight,
+          `${FORMULA_COL_META[leftKey]?.short || leftKey}: ${startLeftW}px | ${FORMULA_COL_META[rightKey]?.short || rightKey}: ${startRightW}px`
+        );
       });
       window.addEventListener('pointermove', (e) => {
         if (!colResizeState) return;
@@ -27453,8 +27600,24 @@
         renderFormulasView();
       });
 
-      // Cloud Publish / Sync / Reset Admin
+      // Cloud Final Publish / Wipe Cloud / Purge Old Local Cloud (Keep Images!) / Sync / Reset Admin
       document.getElementById('formula-publish-cloud-btn')?.addEventListener('click', () => { SoundFX.click(); publishSharedFormulasToCloud(); });
+      document.getElementById('formula-clear-cloud-btn')?.addEventListener('click', () => {
+        showConfirmDialog(
+          'ক্লাউড থেকে সব সূত্র মুছে ফেলবেন?',
+          'Firebase ক্লাউডে প্রকাশিত সকল পুরোনো সূত্র মুছে যাবে এবং নতুন ভার্সন খালি হবে। (আপনার লোকাল ডিভাইসের ছবিসহ সূত্রগুলো ১০০% অক্ষত থাকবে!)',
+          () => { clearAllSharedFormulasFromCloud(); },
+          'হ্যাঁ, ক্লাউড খালি করো'
+        );
+      });
+      document.getElementById('formula-purge-cloud-local-btn')?.addEventListener('click', () => {
+        showConfirmDialog(
+          'ছবিহীন পুরোনো ক্লাউড সূত্র (যেমন ২৭১টি) বাদ দেবেন?',
+          'শুধুমাত্র ক্লাউড-সিংক করা ছবিহীন পুরোনো সূত্রগুলো সরানো হবে। আপনার ছবিসহ, ডিফল্ট ও নিজে যোগ করা সকল সূত্র ১০০% অক্ষত থাকবে!',
+          () => { purgeOldCloudFormulasLocally(); },
+          'হ্যাঁ, পুরোনো বাদ দাও'
+        );
+      });
       document.getElementById('formula-sync-cloud-btn')?.addEventListener('click', () => { SoundFX.click(); fetchAndMergeSharedFormulas(true); });
       document.getElementById('formula-reset-admin-btn')?.addEventListener('click', () => { SoundFX.click(); fetchAndMergeSharedFormulas('reset'); });
 
@@ -27575,13 +27738,33 @@
       document.getElementById('formula-bulk-parse-btn')?.addEventListener('click', () => {
         const parsed = parseBulkFormulas(document.getElementById('formula-bulk-textarea')?.value || '');
         if (!parsed.length) { showToast('সঠিক ফরম্যাটে সূত্র পাওয়া যায়নি। "নমুনা বসাও" দেখে চেষ্টা করো।', 'error'); return; }
+        const packId = `pack_bulk_${Date.now()}`;
+        const topicsSet = new Set();
+        parsed.forEach((item) => {
+          item.packId = packId;
+          topicsSet.add(normalizeTopicName(item.topic));
+        });
         state.formulas.push(...parsed);
+        const dtLbl = new Date().toLocaleString('bn-BD', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        if (!Array.isArray(state.formulaPacks)) state.formulaPacks = [];
+        state.formulaPacks.push({
+          id: packId,
+          fileName: `বাল্ক JSON প্যাক (${dtLbl})`,
+          source: 'bulk',
+          addedAt: Date.now(),
+          addedCount: parsed.length,
+          skippedDupes: 0,
+          dummyCleaned: 0,
+          chapters: Array.from(topicsSet),
+          formulaIds: parsed.map((f) => f.id)
+        });
         saveFormulas();
+        saveFormulaPacks();
         document.getElementById('formula-bulk-textarea').value = '';
         openAddPanel(false);
         renderFormulasView();
         SoundFX.click();
-        showToast(`${toBnNum(parsed.length)}টি সূত্র অটো টপিক-ওয়াইজ ও ক্রমানুসারে সেভ হয়েছে!`, 'success');
+        showToast(`${toBnNum(parsed.length)}টি সূত্র অটো স্থায়ী JSON প্যাকসহ সেভ হয়েছে!`, 'success');
       });
 
       document.getElementById('formula-in-img-file')?.addEventListener('change', async (e) => {
