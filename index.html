@@ -204,45 +204,91 @@
     .math-render .katex * {
       font-synthesis: weight style !important;
     }
-    /* Formula Vault Hover Tooltip & Smooth Card Styling */
+    :root {
+      --formula-scale: 1;
+    }
+    /* Formula Vault Hover Tooltip & Ultra-Smooth Card/Table Styling */
     #formula-hover-tooltip {
       position: fixed;
       z-index: 65;
       pointer-events: none;
-      max-width: 340px;
+      max-width: 360px;
       width: calc(100vw - 24px);
+      font-size: calc(12px * var(--formula-scale, 1));
       opacity: 0;
-      transform: translate3d(0, 6px, 0) scale(0.98);
-      transition: opacity 0.16s var(--m3-emph-decel), transform 0.16s var(--m3-emph-decel);
+      transform: translate3d(0, 5px, 0) scale(0.985);
+      transition: opacity 0.14s var(--m3-emph-decel), transform 0.14s var(--m3-emph-decel);
       will-change: opacity, transform;
     }
     #formula-hover-tooltip.show {
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
     }
+    .formula-topic-block {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 340px;
+      contain: layout style;
+    }
     .formula-card {
       font-family: var(--ui-font-family);
       contain: layout style;
-      transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.18s var(--m3-standard);
+      transition: border-color 0.16s ease, box-shadow 0.18s ease;
     }
     .formula-card:hover {
       border-color: rgba(56, 189, 248, 0.55);
-      box-shadow: 0 12px 28px -12px rgba(14, 165, 233, 0.22);
+      box-shadow: 0 10px 24px -12px rgba(14, 165, 233, 0.22);
     }
     .formula-eq-box {
+      font-size: calc(0.92rem * var(--formula-scale, 1));
       scrollbar-width: thin;
-      scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+      scrollbar-color: rgba(56, 189, 248, 0.48) rgba(15, 23, 42, 0.45);
     }
     .formula-eq-box::-webkit-scrollbar {
-      height: 4px;
+      height: 7px;
     }
-    .formula-eq-box::-webkit-scrollbar-thumb {
-      background: rgba(56, 189, 248, 0.32);
+    .formula-eq-box::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
       border-radius: 999px;
     }
+    .formula-eq-box::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.48);
+      border-radius: 999px;
+    }
+    .formula-eq-box::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.72);
+    }
+    .formula-table-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.52) rgba(15, 23, 42, 0.55);
+      cursor: grab;
+      overscroll-behavior-x: contain;
+    }
+    .formula-table-scroll.is-dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+    .formula-table-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .formula-table-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 999px;
+    }
+    .formula-table-scroll::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.52);
+      border-radius: 999px;
+    }
+    .formula-chip-strip {
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+      cursor: grab;
+    }
+    .formula-chip-strip::-webkit-scrollbar { display: none; }
+    .formula-chip-strip.is-dragging { cursor: grabbing; user-select: none; }
+    .formula-chip-strip.is-wrapped { flex-wrap: wrap !important; overflow-x: visible !important; }
     /* Keep every single equation intact on its own centered line — NEVER break after "=" or "+" */
     .formula-eq-box .katex-display {
-      margin: 0.18em 0;
+      margin: 0.16em 0;
       text-align: center;
       overflow-x: auto;
       overflow-y: hidden;
@@ -263,10 +309,15 @@
       scrollbar-width: none;
     }
     .formula-eq-line::-webkit-scrollbar { display: none; }
+    .formula-unit-latex .katex {
+      font-size: 0.92em;
+      white-space: nowrap;
+    }
     .formula-book-table {
       width: 100%;
       border-collapse: collapse;
       font-family: var(--ui-font-family);
+      font-size: calc(0.78rem * var(--formula-scale, 1));
     }
     .formula-book-table th,
     .formula-book-table td {
@@ -275,15 +326,18 @@
       vertical-align: middle;
     }
     .formula-book-table th {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       color: #67E8F9;
-      font-size: 11px;
+      font-size: calc(11px * var(--formula-scale, 1));
       font-weight: 800;
       text-align: center;
       white-space: nowrap;
     }
+    .formula-book-table tbody tr {
+      transition: background-color 0.12s ease;
+    }
     .formula-book-table tbody tr:hover {
-      background: rgba(56, 189, 248, 0.045);
+      background: rgba(56, 189, 248, 0.085);
     }
     html.light-mode .formula-book-table th {
       background: #E0F2FE !important;
@@ -295,12 +349,17 @@
     }
     .graph-card {
       font-family: var(--ui-font-family);
+      content-visibility: auto;
+      contain-intrinsic-size: auto 380px;
       contain: layout style;
-      transition: border-color 0.18s ease, box-shadow 0.2s ease;
+      transition: border-color 0.16s ease, box-shadow 0.18s ease;
     }
     .graph-card:hover {
       border-color: rgba(192, 132, 252, 0.55);
-      box-shadow: 0 12px 28px -12px rgba(139, 92, 246, 0.24);
+      box-shadow: 0 10px 24px -12px rgba(139, 92, 246, 0.24);
+    }
+    .formula-var-text {
+      font-size: calc(11.5px * var(--formula-scale, 1));
     }
     html.light-mode #formula-hover-tooltip > div {
       background-color: #FFFFFF !important;
@@ -3327,6 +3386,8 @@
             </button>
             <button id="formula-copy-ai-prompt-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-bold" title="AI-কে দিয়ে সূত্র বানানোর নমুনা ফরম্যাট কপি করো">AI প্রম্পট কপি</button>
             <button id="formula-scan-questions-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold" title="ড্রাফট ও প্রশ্নব্যাংকের ব্যাখ্যা থেকে সূত্র অটো সংগ্রহ করো">অটো সংগ্রহ</button>
+            <button id="formula-sync-cloud-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-bold" title="অ্যাডমিনের প্রকাশিত সর্বশেষ সূত্রগুলো সিংক করো (তোমার এডিট মুছবে না)">ক্লাউড সিংক</button>
+            <button id="formula-publish-cloud-btn" type="button" class="hidden dash-btn-lift h-9 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold" title="সকল গ্রাহকের কাছে এই JSON সূত্র ও টপিক নোট প্রকাশ করো (শুধু অ্যাডমিন)">সবার জন্য প্রকাশ</button>
             <button id="formula-export-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold">JSON</button>
             <label class="dash-btn-lift cursor-pointer h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold inline-flex items-center">
               <span>ইমপোর্ট</span>
@@ -3335,13 +3396,18 @@
           </div>
         </div>
 
-        <!-- Auto-Collect Preference Bar -->
+        <!-- Auto-Collect + Cloud Admin Status + Dummy Image Cleaner Bar -->
         <div class="rounded-2xl bg-[#151823] border border-[#252A3B] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap text-xs">
           <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
             <input id="formula-auto-collect-chk" type="checkbox" checked class="accent-cyan-500 rounded" />
-            <span>নতুন প্রশ্ন বা ব্যাখ্যা সেভ করলেই সিম্বলিক LaTeX সূত্র অটো টপিক-ওয়াইজ জমা হবে</span>
+            <span>নতুন সূত্র আপলোডে অটো টপিক-ওয়াইজ ও ক্রমানুসারে সাজবে</span>
           </label>
-          <button id="formula-restore-defaults-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10.5px] font-bold text-amber-300">ডিফল্ট সূত্র ফিরিয়ে আনো</button>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="formula-cloud-status-pill" class="hidden px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[10px] font-bold text-sky-200"></span>
+            <button id="formula-clean-dummy-imgs-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-rose-500/15 border border-[#252A3B] text-[10.5px] font-bold text-rose-300" title="অপ্রয়োজনীয় ডামি / প্লেসহোল্ডার ছবি এক ক্লিকে সরাও">ডামি চিত্র সরাও</button>
+            <button id="formula-reset-admin-btn" type="button" class="hidden btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/15 border border-[#252A3B] text-[10.5px] font-bold text-sky-300" title="অ্যাডমিনের মূল ভার্সন দিয়ে রিসেট করো">অ্যাডমিন রিসেট</button>
+            <button id="formula-restore-defaults-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10.5px] font-bold text-amber-300">ডিফল্ট সূত্র ফিরিয়ে আনো</button>
+          </div>
         </div>
 
         <!-- Collapsible Add New Formula Panel (Manual Form + AI Bulk Text Paste) -->
@@ -3460,6 +3526,7 @@
                     <span>ফাইল</span>
                     <input id="formula-in-img-file" type="file" accept="image/*" class="hidden" />
                   </label>
+                  <button id="formula-in-clear-img-btn" type="button" class="btn-fx h-9 px-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-[10.5px] font-bold text-rose-300 shrink-0" title="সব ছবি/SVG সরাও">×</button>
                 </div>
               </div>
             </div>
@@ -3495,10 +3562,25 @@
               <div id="formula-paper-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
               <div id="formula-level-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
               <div id="formula-view-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
+              <select id="formula-sort-select" class="h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 outline-none cursor-pointer" title="সাজানোর ক্রম">
+                <option value="chrono">ক্রমানুসারে (১→ন)</option>
+                <option value="newest">নতুন আগে</option>
+                <option value="title">T-নম্বর / নাম</option>
+              </select>
+              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]" title="ফন্ট সাইজ ছোট/বড় করো">
+                <button id="formula-font-minus" type="button" class="btn-fx h-7 px-2 rounded-lg text-[10.5px] font-extrabold text-slate-300 hover:text-white">A−</button>
+                <button id="formula-font-reset" type="button" class="btn-fx h-7 px-1.5 rounded-lg text-[10px] font-bold text-cyan-300 tabular-nums">১০০%</button>
+                <button id="formula-font-plus" type="button" class="btn-fx h-7 px-2 rounded-lg text-[10.5px] font-extrabold text-slate-300 hover:text-white">A+</button>
+              </div>
               <span id="formula-count-pill" class="px-2.5 py-1.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি</span>
             </div>
           </div>
-          <div id="formula-topic-chips" class="flex items-center gap-1.5 flex-nowrap overflow-x-auto pb-0.5 formula-eq-box"></div>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button id="formula-chips-prev" type="button" class="btn-fx w-7 h-7 rounded-full bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white hover:border-cyan-400/60 flex items-center justify-center shrink-0 text-sm font-bold" title="বামে স্ক্রোল">‹</button>
+            <div id="formula-topic-chips" class="formula-chip-strip flex-1 min-w-0 flex items-center gap-1.5 flex-nowrap overflow-x-auto pb-0.5"></div>
+            <button id="formula-chips-next" type="button" class="btn-fx w-7 h-7 rounded-full bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white hover:border-cyan-400/60 flex items-center justify-center shrink-0 text-sm font-bold" title="ডানে স্ক্রোল">›</button>
+            <button id="formula-topic-expand-btn" type="button" class="btn-fx h-7 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-violet-300 hover:text-white whitespace-nowrap shrink-0" title="সব টপিক একসাথে ছড়িয়ে দেখো">সব দেখাও</button>
+          </div>
         </div>
 
         <!-- Topic-Grouped Formula Cards OR Crisp Book-Style Serial Table Sheet -->
@@ -3524,6 +3606,8 @@
               <span>+ নতুন গ্রাফ</span>
             </button>
             <button id="graph-copy-ai-prompt-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-bold">AI প্রম্পট কপি</button>
+            <button id="graph-sync-cloud-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-bold">ক্লাউড সিংক</button>
+            <button id="graph-publish-cloud-btn" type="button" class="hidden dash-btn-lift h-9 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold">সবার জন্য প্রকাশ</button>
             <button id="graph-export-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold">JSON</button>
             <label class="dash-btn-lift cursor-pointer h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold inline-flex items-center">
               <span>ইমপোর্ট</span>
@@ -6406,6 +6490,32 @@
   </div>
 
   <!-- ========================================================= -->
+  <!-- MODAL 10B: TOPIC CONCEPT / CONTENT NOTE EDITOR             -->
+  <!-- ========================================================= -->
+  <div id="topic-note-modal" class="fixed inset-0 z-[60] hidden bg-black/80 flex items-center justify-center p-4">
+    <div class="modal-pop-in w-full max-w-2xl max-h-[90vh] rounded-2xl bg-[#151823] border border-violet-500/45 flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#252A3B] flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-sm sm:text-base font-extrabold text-white truncate">টপিকের বিস্তারিত কনসেপ্ট ও কন্টেন্ট</h3>
+          <div id="topic-note-modal-sub" class="text-[11px] text-violet-300 truncate">—</div>
+        </div>
+        <button id="close-topic-note-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0">×</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
+        <textarea id="topic-note-input" rows="9" placeholder="এই টপিকের যেকোনো পরিমাণ তত্ত্ব, LaTeX সমীকরণ ($...$ বা $$...$$), শর্টকাট, শর্ত ও পরীক্ষার টিপস লিখো..." class="w-full p-3 rounded-xl bg-[#0D0F17] border border-violet-500/35 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white leading-relaxed resize-y"></textarea>
+        <div class="rounded-xl bg-[#0D0F17]/75 border border-[#252A3B] p-3">
+          <div class="text-[10.5px] font-bold text-slate-400 mb-1">লাইভ LaTeX প্রিভিউ:</div>
+          <div id="topic-note-preview" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap math-render">—</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="topic-note-save-btn" type="button" class="dash-btn-lift btn-sheen flex-1 h-10 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white text-xs sm:text-sm font-bold">কনসেপ্ট সেভ করো</button>
+          <button id="topic-note-delete-btn" type="button" class="btn-fx h-10 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-300 text-xs font-bold">মুছো</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- MODAL 11: GOOGLE (GMAIL) & MOBILE OTP SIGN-IN             -->
   <!-- ========================================================= -->
   <div id="auth-modal" class="fixed inset-0 z-[58] hidden bg-black/80 flex items-center justify-center p-4">
@@ -6440,10 +6550,13 @@
         <div id="auth-feedback-box" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2.5 text-xs text-rose-200 leading-relaxed"></div>
 
         <!-- Continue with Google (Personal Gmail) -->
-        <button id="google-signin-btn" type="button" class="btn-fx btn-sheen w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm shadow-lg flex items-center justify-center gap-2.5">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-1.48 3.69-5.5 3.69-3.31 0-6-2.74-6-6.11s2.69-6.11 6-6.11c1.88 0 3.14.8 3.86 1.49l2.63-2.54C16.8 2.94 14.62 2 12 2 6.48 2 2 6.48 2 12s4.48 10 10 10c5.77 0 9.6-4.05 9.6-9.75 0-.65-.07-1.15-.16-1.65H12z"/></svg>
-          <span>Continue with Google (Gmail)</span>
-        </button>
+        <div class="space-y-1.5">
+          <button id="google-signin-btn" type="button" class="btn-fx btn-sheen w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm shadow-lg flex items-center justify-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-1.48 3.69-5.5 3.69-3.31 0-6-2.74-6-6.11s2.69-6.11 6-6.11c1.88 0 3.14.8 3.86 1.49l2.63-2.54C16.8 2.94 14.62 2 12 2 6.48 2 2 6.48 2 12s4.48 10 10 10c5.77 0 9.6-4.05 9.6-9.75 0-.65-.07-1.15-.16-1.65H12z"/></svg>
+            <span>Continue with Google (Gmail)</span>
+          </button>
+          <button id="google-signin-redirect-btn" type="button" class="btn-fx w-full py-1.5 px-3 rounded-lg bg-[#0D0F17] hover:bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-sky-300">পপআপ ব্লক হলে: রিডাইরেক্ট দিয়ে লগইন করো</button>
+        </div>
 
         <div class="relative flex items-center">
           <div class="flex-grow border-t border-[#252A3B]"></div>
@@ -10018,6 +10131,11 @@
       formulaTopic: 'all',
       formulaLevel: 'all',
       formulaViewMode: 'card',
+      formulaSort: 'chrono',
+      formulaFontScale: 1,
+      formulaTopicsExpanded: false,
+      formulaTopicNotes: {},
+      editingTopicNoteKey: '',
       formulaSearch: '',
       editingFormulaId: null,
       autoCollectFormulas: true,
@@ -10719,6 +10837,8 @@
         subscribeToAdminConfigAndStudents();
         checkUrlRoomParam();
         if (typeof checkUrlFriendParam === 'function') checkUrlFriendParam();
+        if (typeof fetchAndMergeSharedFormulas === 'function') fetchAndMergeSharedFormulas(false);
+        if (typeof fetchAndMergeSharedGraphs === 'function') fetchAndMergeSharedGraphs(false);
         if (typeof VoiceEngine !== 'undefined' && typeof VoiceEngine.syncCloudSignalsAfterFirebaseReady === 'function') {
           VoiceEngine.syncCloudSignalsAfterFirebaseReady();
         }
@@ -10987,7 +11107,13 @@
         return 'লাইভ SMS OTP-র জন্য Firebase Blaze প্ল্যান অথবা Console-এ Test Phone Numbers যোগ করতে হবে।';
       }
       if (code.includes('popup-closed-by-user')) {
-        return 'Google সাইন-ইন পপআপ বন্ধ করা হয়েছে। আবার চেষ্টা করুন।';
+        return 'Google সাইন-ইন পপআপ বন্ধ করা হয়েছে। আবার চেষ্টা করুন বা নিচের "রিডাইরেক্ট দিয়ে লগইন" বাটন চাপুন।';
+      }
+      if (code.includes('popup-blocked')) {
+        return 'ব্রাউজার পপআপ ব্লক করেছে। পপআপ অনুমতি দিন অথবা নিচের "রিডাইরেক্ট দিয়ে লগইন করো" বাটন চাপুন।';
+      }
+      if (code.includes('operation-not-supported-in-this-environment')) {
+        return 'এই ব্রাউজারে পপআপ সাপোর্ট নেই। নিচের "রিডাইরেক্ট দিয়ে লগইন করো" ব্যবহার করুন অথবা Chrome/Safari-তে খুলুন।';
       }
       if (code.includes('invalid-phone-number')) {
         return 'সঠিক মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX অথবা +88017XXXXXXXX)।';
@@ -11060,6 +11186,8 @@
       if (dispEl) dispEl.textContent = currentUser?.displayName || currentUser?.email || currentUser?.phoneNumber || 'ভেরিফায়েড অ্যাকাউন্ট';
       if (metaEl) metaEl.textContent = meta;
       if (adminChip) adminChip.classList.toggle('hidden', !isAdmin);
+      document.getElementById('formula-publish-cloud-btn')?.classList.toggle('hidden', !isAdmin);
+      document.getElementById('graph-publish-cloud-btn')?.classList.toggle('hidden', !isAdmin);
 
       const dot = document.getElementById('cloud-status-dot');
       const txt = document.getElementById('cloud-status-text');
@@ -11157,7 +11285,7 @@
       document.getElementById('auth-modal')?.classList.remove('hidden');
     }
 
-    async function signInWithGoogleAccount() {
+    async function signInWithGoogleAccount(forceRedirect = false) {
       showAuthFeedback('', false);
       if (!firebaseReady || !auth || !GoogleAuthProvider || (!signInWithPopup && !signInWithRedirect)) {
         const msg = 'Google (Gmail) লগইনের জন্য সক্রিয় ইন্টারনেট ও Firebase Auth সংযোগ প্রয়োজন। অফলাইন কুইজ খেলতে ইন্টারনেট ছাড়াই "অফলাইন খেলো" চাপুন।';
@@ -11168,6 +11296,11 @@
       try {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
+        if (forceRedirect && typeof signInWithRedirect === 'function') {
+          showToast('রিডাইরেক্ট মোডে Google লগইন খুলছে...', 'info');
+          await signInWithRedirect(auth, provider);
+          return null;
+        }
         let cred = null;
         if (auth.currentUser?.isAnonymous && typeof linkWithPopup === 'function') {
           try {
@@ -11177,6 +11310,7 @@
             if (lc.includes('credential-already-in-use') || lc.includes('email-already-in-use') || lc.includes('provider-already-linked')) {
               cred = await signInWithPopup(auth, provider);
             } else if ((lc.includes('popup-blocked') || lc.includes('operation-not-supported-in-this-environment')) && typeof signInWithRedirect === 'function') {
+              showToast('পপআপ ব্লক হয়েছে — রিডাইরেক্ট মোডে খুলছে...', 'info');
               await signInWithRedirect(auth, provider);
               return null;
             } else {
@@ -11189,6 +11323,7 @@
           } catch (popErr) {
             const pc = String(popErr?.code || '');
             if ((pc.includes('popup-blocked') || pc.includes('operation-not-supported-in-this-environment')) && typeof signInWithRedirect === 'function') {
+              showToast('পপআপ ব্লক হয়েছে — রিডাইরেক্ট মোডে খুলছে...', 'info');
               await signInWithRedirect(auth, provider);
               return null;
             }
@@ -19938,7 +20073,7 @@
       });
 
       // Smooth Modal Backdrop Click & Full Keyboard Shortcuts System
-      const ALL_MODAL_IDS = ['profile-modal', 'profile-pin-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'svg-studio-modal', 'img-zoom-modal', 'pwa-guide-modal', 'auth-modal', 'formula-move-modal'];
+      const ALL_MODAL_IDS = ['profile-modal', 'profile-pin-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'svg-studio-modal', 'img-zoom-modal', 'pwa-guide-modal', 'auth-modal', 'formula-move-modal', 'topic-note-modal'];
       ALL_MODAL_IDS.forEach((mid) => {
         const modalEl = document.getElementById(mid);
         if (modalEl) {
@@ -19995,7 +20130,11 @@
       });
       document.getElementById('google-signin-btn')?.addEventListener('click', () => {
         SoundFX.click();
-        signInWithGoogleAccount();
+        signInWithGoogleAccount(false);
+      });
+      document.getElementById('google-signin-redirect-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        signInWithGoogleAccount(true);
       });
       document.getElementById('otp-send-btn')?.addEventListener('click', () => {
         SoundFX.click();
@@ -23772,6 +23911,17 @@
     const FORMULAS_STORAGE_KEY = 'qc3x_formulas_v1';
     const FORMULAS_AUTOCOLLECT_KEY = 'qc3x_formulas_autocollect_v1';
     const GRAPHS_STORAGE_KEY = 'qc3x_graphs_v1';
+    const FORMULA_TOPIC_NOTES_KEY = 'qc3x_formula_topic_notes_v1';
+    const FORMULA_FONT_SCALE_KEY = 'qc3x_formula_scale_v1';
+    const FORMULA_SORT_KEY = 'qc3x_formula_sort_v1';
+    const ADMIN_FORMULAS_VER_KEY = 'qc3x_admin_formulas_ver_v1';
+    const ADMIN_FORMULAS_DEL_KEY = 'qc3x_admin_formulas_del_v1';
+    const ADMIN_GRAPHS_VER_KEY = 'qc3x_admin_graphs_ver_v1';
+    const ADMIN_GRAPHS_DEL_KEY = 'qc3x_admin_graphs_del_v1';
+    const ALLOWED_FORMULA_GRAPH_KINDS = new Set([
+      'projectile', 'vector', 'circuit', 'circuit-series', 'circuit-parallel',
+      'triangle', 'graph', 'graph-linear', 'graph-quad', 'graph-sin', 'graph-cos'
+    ]);
     const ADVANCED_FORMULA_IDS = new Set([
       'f_p1_vec_grad', 'f_p1_proj_path', 'f_p1_newt_rot', 'f_p1_grav', 'f_p1_elas', 'f_p1_wave',
       'f_p1_moi_5', 'f_p1_moi_6', 'f_p1_moi_7',
@@ -24047,7 +24197,7 @@
       return lines.map((eq) => `<div class="formula-eq-line math-render">$$${eq}$$</div>`).join('');
     }
 
-    // Format variable symbol safely with KaTeX so \theta, \varepsilon_0, \vec{A} render cleanly (NO raw "\theta"!)
+    // Format variable symbol safely with KaTeX so \theta, \varepsilon_0, \vec{A} render cleanly
     function formatVarSymHtml(sym = '') {
       const t = String(sym || '').trim();
       if (!t) return '—';
@@ -24058,10 +24208,68 @@
       return escapeHtml(cleaned);
     }
 
+    // Convert plain or LaTeX units (e.g. "kg·m²", "m·s⁻¹", "J·mol⁻¹·K⁻¹", "m/s^2", "Ω") into crisp upright LaTeX!
+    function formatUnitLatexHtml(rawUnit = '') {
+      const u = String(rawUnit || '').trim();
+      if (!u || u === '—' || u === '-' || u === '–' || /^এককহীন|^unitless|^dimensionless/i.test(u)) {
+        return `<span class="text-slate-500">${escapeHtml(u || '—')}</span>`;
+      }
+      if (/^\$.*\$$/.test(u)) {
+        return `<span class="formula-unit-latex math-render">${escapeHtml(u)}</span>`;
+      }
+      if (/\\(mathrm|text|frac|cdot|Omega|mu|AA|circ|degree)/.test(u)) {
+        return `<span class="formula-unit-latex math-render">$${escapeHtml(u)}$</span>`;
+      }
+      // Separate optional trailing Bengali/explanation parenthetical like "kg·m² (কিলোগ্রাম মিটার²)"
+      let main = u, suffix = '';
+      const pm = u.match(/^([^(]+?)\s*(\([^)]*[\u0980-\u09FF][^)]*\))$/);
+      if (pm) { main = pm[1].trim(); suffix = pm[2]; }
+      // If pure Bengali text without Latin/symbols, keep clean readable text
+      if (/[\u0980-\u09FF]/.test(main) && !/[a-zA-ZΩμÅ°^]/.test(main)) {
+        return `<span class="text-emerald-300">${escapeHtml(u)}</span>`;
+      }
+      const supMap = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+' };
+      let conv = main
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, (grp) => `^{${grp.split('').map((c) => supMap[c] || c).join('')}}`)
+        .replace(/\^(\-?\d+)/g, '^{$1}')
+        .replace(/[·•⋅×]/g, ' \\cdot ')
+        .replace(/Ω/g, '\\Omega ')
+        .replace(/μ|µ/g, '\\mu ')
+        .replace(/Å/g, '\\text{\\AA}')
+        .replace(/°C/g, '^\\circ\\mathrm{C}')
+        .replace(/°/g, '^\\circ')
+        .replace(/%/g, '\\%');
+      // Wrap Latin unit tokens cleanly in \mathrm{...} without breaking existing commands or braces
+      conv = conv.replace(/\\(?:Omega|mu|cdot|text\{\\AA\}|mathrm\{C\}|circ|%)|([A-Za-z]+)/g, (m, word) => word ? `\\mathrm{${word}}` : m);
+      return `<span class="formula-unit-latex math-render text-emerald-300">$${escapeHtml(conv)}$</span>${suffix ? `<div class="text-[9.5px] text-emerald-300/80 leading-tight mt-0.5">${escapeHtml(suffix)}</div>` : ''}`;
+    }
+
+    function normalizeTopicName(raw = '') {
+      return String(raw || '').normalize('NFC').replace(/\s+/g, ' ').trim() || 'সাধারণ';
+    }
+
+    function getTopicNoteKey(subject, paper, topic) {
+      return `${subject || 'physics'}__${paper === '2' ? '2' : '1'}__${normalizeTopicName(topic)}`;
+    }
+
+    // Strict dummy/placeholder image detector so ugly "মূল সূত্র / কনসেপ্ট" cards NEVER appear in Formula Vault
+    function isDummyFormulaSvg(svgStr = '') {
+      const t = String(svgStr || '');
+      if (!t) return false;
+      return /মূল সূত্র\s*\/\s*কনসেপ্ট|মূল সূত্রটি পরিষ্কারভাবে মনে রাখো|একক ও চিহ্ন \(\+ \/ -\) যাচাই করো|সম্ভাব্য ঘোরানো প্রশ্নের জন্য প্র্যাকটিস করো/.test(t);
+    }
+
+    function isRealFormulaGraphObj(g) {
+      if (!g || !g.kind) return false;
+      const k = String(g.kind).trim();
+      if (k === 'slide' || k === 'concept' || k === 'text' || k === 'card' || k === 'note') return false;
+      return k.startsWith('moi-') || ALLOWED_FORMULA_GRAPH_KINDS.has(k);
+    }
+
     function getFormulaGraphDataUrl(f) {
       if (f?.image) return sanitizeImageSrc(f.image);
-      if (f?.rawSvg) return svgToDataUrl(f.rawSvg);
-      if (!f?.graph || !f.graph.kind) return '';
+      if (f?.rawSvg && !isDummyFormulaSvg(f.rawSvg)) return svgToDataUrl(f.rawSvg);
+      if (!isRealFormulaGraphObj(f?.graph)) return '';
       const g = f.graph;
       if (g.kind.startsWith('moi-')) return svgToDataUrl(buildMoiSvg(g.kind));
       const gKind = g.kind.startsWith('graph-') ? 'graph' : (g.kind.startsWith('circuit-') ? 'circuit' : g.kind);
@@ -24076,35 +24284,123 @@
       }));
     }
 
-    function loadFormulas() {
-      const enrich = (f) => ({
+    // Chronological ordering key: honors explicit order -> T-01/T-02/টাইপ-১/Fig-01 -> createdAt -> seq
+    function extractChronoKey(f) {
+      if (Number.isFinite(Number(f?.order)) && Number(f.order) > 0) return [0, Number(f.order), Number(f.createdAt || 0), Number(f.seq || 0)];
+      const title = toEnDigits(String(f?.title || ''));
+      const mT = title.match(/\b(?:T|Type|টাইপ|Topic|Serial|ক্রম)\s*[-–—:.#]?\s*0*(\d{1,4})\b/i);
+      const mFig = title.match(/\b(?:Fig|Figure|চিত্র)\s*[-–—:.#]?\s*0*(\d{1,3})\b/i);
+      if (mT) {
+        return [1, Number(mT[1]) * 1000 + (mFig ? Number(mFig[1]) : 0), Number(f?.createdAt || 0), Number(f?.seq || 0)];
+      }
+      if (f?.isDefault && Number.isFinite(Number(f?.seq))) return [2, Number(f.seq), 0, 0];
+      return [3, Number(f?.createdAt || 0), Number(f?.seq || 0), 0];
+    }
+
+    function compareFormulas(a, b, mode = 'chrono') {
+      if (mode === 'newest') {
+        const dt = Number(b?.createdAt || 0) - Number(a?.createdAt || 0);
+        if (dt !== 0) return dt;
+        return Number(b?.seq || 0) - Number(a?.seq || 0);
+      }
+      if (mode === 'title') {
+        const ka = extractChronoKey(a), kb = extractChronoKey(b);
+        if (ka[0] === 1 && kb[0] === 1 && ka[1] !== kb[1]) return ka[1] - kb[1];
+        return String(a?.title || '').localeCompare(String(b?.title || ''), 'bn');
+      }
+      // Default: strict chronological ascending (oldest / T-01 / first uploaded FIRST!)
+      const ka = extractChronoKey(a), kb = extractChronoKey(b);
+      for (let i = 0; i < ka.length; i++) {
+        if (ka[i] !== kb[i]) return ka[i] - kb[i];
+      }
+      return String(a?.title || '').localeCompare(String(b?.title || ''), 'bn');
+    }
+
+    function normalizeFormulaRecord(f, fallbackSeq = 0) {
+      if (!f || !f.latex) return null;
+      const subjValid = ['physics', 'chemistry', 'math'].includes(f.subject) ? f.subject : null;
+      const paperValid = (f.paper === '1' || f.paper === '2' || f.paper === 1 || f.paper === 2) ? String(f.paper) : null;
+      const autoMeta = classifyFormulaMeta(`${f.title || ''} ${f.topic || ''} ${f.latex || ''} ${f.tip || ''}`);
+      const subject = subjValid || autoMeta.subject;
+      const paper = paperValid || autoMeta.paper;
+      const topic = normalizeTopicName(f.topic || autoMeta.topic);
+      const level = f.level === 'advanced' ? 'advanced' : (ADVANCED_FORMULA_IDS.has(f.id) ? 'advanced' : 'basic');
+      return {
         ...f,
-        level: f.level === 'advanced' ? 'advanced' : (ADVANCED_FORMULA_IDS.has(f.id) ? 'advanced' : 'basic')
-      });
+        id: f.id || generateId('frm'),
+        subject,
+        paper,
+        topic,
+        level,
+        seq: Number.isFinite(Number(f.seq)) ? Number(f.seq) : fallbackSeq,
+        createdAt: Number.isFinite(Number(f.createdAt)) && Number(f.createdAt) > 0 ? Number(f.createdAt) : (1700000000000 + fallbackSeq)
+      };
+    }
+
+    function applyFormulaFontScale(scale = state.formulaFontScale) {
+      const clamped = Math.min(1.45, Math.max(0.8, Number(scale) || 1));
+      state.formulaFontScale = Math.round(clamped * 20) / 20;
+      document.documentElement.style.setProperty('--formula-scale', String(state.formulaFontScale));
+      const lbl = document.getElementById('formula-font-reset');
+      if (lbl) lbl.textContent = `${toBnNum(Math.round(state.formulaFontScale * 100))}%`;
+      try { localStorage.setItem(FORMULA_FONT_SCALE_KEY, String(state.formulaFontScale)); } catch (e) {}
+    }
+
+    function loadTopicNotes() {
+      try {
+        const raw = localStorage.getItem(FORMULA_TOPIC_NOTES_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+            state.formulaTopicNotes = obj;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.formulaTopicNotes = {};
+    }
+
+    function saveTopicNotes() {
+      try { localStorage.setItem(FORMULA_TOPIC_NOTES_KEY, JSON.stringify(state.formulaTopicNotes || {})); } catch (e) {}
+    }
+
+    function loadFormulas() {
+      loadTopicNotes();
+      try {
+        const sc = Number(localStorage.getItem(FORMULA_FONT_SCALE_KEY) || '1');
+        if (Number.isFinite(sc) && sc >= 0.8 && sc <= 1.45) applyFormulaFontScale(sc);
+        else applyFormulaFontScale(1);
+        const srt = localStorage.getItem(FORMULA_SORT_KEY) || 'chrono';
+        state.formulaSort = ['chrono', 'newest', 'title'].includes(srt) ? srt : 'chrono';
+        const sel = document.getElementById('formula-sort-select');
+        if (sel) sel.value = state.formulaSort;
+      } catch (e) {}
+
       try {
         state.autoCollectFormulas = localStorage.getItem(FORMULAS_AUTOCOLLECT_KEY) !== '0';
         const raw = localStorage.getItem(FORMULAS_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length) {
-            const loaded = parsed.filter((f) => f && f.latex).map(enrich);
-            // Auto-merge newly added built-in defaults (like the 7 Moment of Inertia SVG formulas!) without touching user entries
+            const loaded = parsed.map((f, i) => normalizeFormulaRecord(f, i + 1)).filter(Boolean);
             const haveIds = new Set(loaded.map((x) => x.id));
             let merged = false;
-            DEFAULT_FORMULAS.forEach((df) => {
+            DEFAULT_FORMULAS.forEach((df, i) => {
               if (!haveIds.has(df.id)) {
-                loaded.push(enrich({ ...df, isDefault: true }));
-                merged = true;
+                const n = normalizeFormulaRecord({ ...df, isDefault: true }, 10000 + i);
+                if (n) { loaded.push(n); merged = true; }
               }
             });
             state.formulas = loaded;
             if (merged) saveFormulas();
+            updateFormulaCloudStatusUI();
             return;
           }
         }
       } catch (e) {}
-      state.formulas = DEFAULT_FORMULAS.map((f) => enrich({ ...f, isDefault: true }));
+      state.formulas = DEFAULT_FORMULAS.map((f, i) => normalizeFormulaRecord({ ...f, isDefault: true }, i + 1)).filter(Boolean);
       saveFormulas();
+      updateFormulaCloudStatusUI();
     }
 
     function saveFormulas() {
@@ -24113,8 +24409,163 @@
       } catch (e) {}
     }
 
+    function updateFormulaCloudStatusUI() {
+      const pill = document.getElementById('formula-cloud-status-pill');
+      const resetBtn = document.getElementById('formula-reset-admin-btn');
+      let ver = 0;
+      try { ver = Number(localStorage.getItem(ADMIN_FORMULAS_VER_KEY) || '0'); } catch (e) {}
+      if (pill) {
+        if (ver > 0) {
+          pill.classList.remove('hidden');
+          pill.textContent = `অ্যাডমিন ক্লাউড v${toBnNum(ver)}`;
+        } else {
+          pill.classList.add('hidden');
+        }
+      }
+      if (resetBtn) resetBtn.classList.toggle('hidden', ver <= 0);
+    }
+
+    // Chunked Firestore Shared Formula Publisher (Admin ONLY writes; ALL users read & keep editable personal copy!)
+    async function publishSharedFormulasToCloud() {
+      if (!firebaseReady || !db || !setDoc || !doc) {
+        showToast('ক্লাউডে প্রকাশ করতে ইন্টারনেট ও Firebase সংযোগ প্রয়োজন।', 'error');
+        return;
+      }
+      if (!isCurrentUserAdmin(currentUser)) {
+        showToast('শুধুমাত্র ভেরিফায়েড অ্যাডমিন সবার জন্য সূত্র প্রকাশ করতে পারবেন।', 'error');
+        return;
+      }
+      try {
+        const metaRef = doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_meta', 'latest');
+        let nextVer = 1;
+        let prevChunks = 0;
+        try {
+          const prevSnap = await getDoc(metaRef);
+          if (prevSnap.exists()) {
+            const d = prevSnap.data() || {};
+            nextVer = Number(d.version || 0) + 1;
+            prevChunks = Number(d.totalChunks || 0);
+          }
+        } catch (e) {}
+        const payloadStr = JSON.stringify({
+          formulas: state.formulas,
+          topicNotes: state.formulaTopicNotes || {}
+        });
+        const CHUNK_SIZE = 600000;
+        const chunks = [];
+        for (let i = 0; i < payloadStr.length; i += CHUNK_SIZE) {
+          chunks.push(payloadStr.slice(i, i + CHUNK_SIZE));
+        }
+        for (let i = 0; i < chunks.length; i++) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_chunks', `chunk_${i}`), {
+            version: nextVer,
+            index: i,
+            data: chunks[i],
+            updatedAt: Date.now()
+          });
+        }
+        for (let i = chunks.length; i < prevChunks; i++) {
+          try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_chunks', `chunk_${i}`)); } catch (e) {}
+        }
+        await setDoc(metaRef, {
+          version: nextVer,
+          totalChunks: chunks.length,
+          count: state.formulas.length,
+          topicNotesCount: Object.keys(state.formulaTopicNotes || {}).length,
+          updatedAt: Date.now(),
+          updatedBy: currentUser?.email || currentUser?.displayName || currentUser?.uid || 'admin'
+        });
+        try { localStorage.setItem(ADMIN_FORMULAS_VER_KEY, String(nextVer)); } catch (e) {}
+        updateFormulaCloudStatusUI();
+        SoundFX.correct();
+        showToast(`${toBnNum(state.formulas.length)}টি সূত্র (v${toBnNum(nextVer)}) সকল গ্রাহকের জন্য প্রকাশিত হয়েছে ✓`, 'success');
+      } catch (err) {
+        showToast(`প্রকাশ ব্যর্থ হয়েছে: ${err?.message || 'অনুমতি যাচাই করুন'}`, 'error');
+      }
+    }
+
+    async function fetchAndMergeSharedFormulas(forceOverwrite = false) {
+      if (!firebaseReady || !db || !getDoc || !doc) {
+        if (forceOverwrite) showToast('ক্লাউড সিংক করতে ইন্টারনেট প্রয়োজন।', 'error');
+        return 0;
+      }
+      try {
+        const metaSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_meta', 'latest'));
+        if (!metaSnap.exists()) {
+          if (forceOverwrite) showToast('এখনো কোনো অ্যাডমিন সূত্র ক্লাউডে প্রকাশ করা হয়নি।', 'info');
+          return 0;
+        }
+        const meta = metaSnap.data() || {};
+        const remoteVer = Number(meta.version || 0);
+        const totalChunks = Number(meta.totalChunks || 0);
+        let localVer = 0;
+        try { localVer = Number(localStorage.getItem(ADMIN_FORMULAS_VER_KEY) || '0'); } catch (e) {}
+        if (!forceOverwrite && remoteVer <= localVer) return 0;
+
+        let fullStr = '';
+        for (let i = 0; i < totalChunks; i++) {
+          const cs = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_chunks', `chunk_${i}`));
+          if (cs.exists()) fullStr += String(cs.data()?.data || '');
+        }
+        if (!fullStr) return 0;
+        const parsed = JSON.parse(fullStr);
+        const remoteList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.formulas) ? parsed.formulas : []);
+        const remoteNotes = (!Array.isArray(parsed) && parsed?.topicNotes && typeof parsed.topicNotes === 'object') ? parsed.topicNotes : {};
+
+        let added = 0;
+        if (forceOverwrite === 'reset') {
+          state.formulas = remoteList.map((f, i) => normalizeFormulaRecord({ ...f, isAdminShared: true }, i + 1)).filter(Boolean);
+          state.formulaTopicNotes = { ...remoteNotes };
+          try { localStorage.removeItem(ADMIN_FORMULAS_DEL_KEY); } catch (e) {}
+          added = state.formulas.length;
+        } else {
+          let delSet = new Set();
+          try { delSet = new Set(JSON.parse(localStorage.getItem(ADMIN_FORMULAS_DEL_KEY) || '[]')); } catch (e) {}
+          const haveIds = new Set(state.formulas.map((f) => f.id));
+          const haveLatex = new Set(state.formulas.map((f) => String(f.latex || '').replace(/\s+/g, '').toLowerCase()));
+          let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
+          remoteList.forEach((rf) => {
+            if (!rf || !rf.latex) return;
+            const normL = String(rf.latex).replace(/\s+/g, '').toLowerCase();
+            if (haveIds.has(rf.id) || delSet.has(rf.id) || haveLatex.has(normL)) return;
+            const item = normalizeFormulaRecord({ ...rf, isAdminShared: true }, ++maxSeq);
+            if (item) {
+              state.formulas.push(item);
+              haveIds.add(item.id);
+              haveLatex.add(normL);
+              added++;
+            }
+          });
+          // Merge missing topic notes without clobbering user's personal edits
+          Object.keys(remoteNotes).forEach((k) => {
+            if (!state.formulaTopicNotes[k] && remoteNotes[k]) state.formulaTopicNotes[k] = remoteNotes[k];
+          });
+        }
+        try { localStorage.setItem(ADMIN_FORMULAS_VER_KEY, String(remoteVer)); } catch (e) {}
+        saveFormulas();
+        saveTopicNotes();
+        updateFormulaCloudStatusUI();
+        renderFormulasView();
+        if (added > 0 || forceOverwrite) {
+          showToast(
+            forceOverwrite === 'reset'
+              ? `অ্যাডমিনের মূল সূত্র শিট (v${toBnNum(remoteVer)}, ${toBnNum(added)}টি) রিসেট হয়েছে ✓`
+              : added > 0
+                ? `অ্যাডমিন ক্লাউড (v${toBnNum(remoteVer)}) থেকে ${toBnNum(added)}টি নতুন সূত্র যুক্ত হয়েছে! নিজের কপিতে যেকোনো এডিট করতে পারো।`
+                : `তোমার সূত্র ভান্ডার ইতিমধ্যেই আপ-টু-ডেট (v${toBnNum(remoteVer)}) ✓`,
+            added > 0 || forceOverwrite === 'reset' ? 'success' : 'info'
+          );
+        }
+        return added;
+      } catch (err) {
+        if (forceOverwrite) showToast('ক্লাউড সিংক করতে সমস্যা হয়েছে।', 'error');
+        return 0;
+      }
+    }
+
     function extractFormulasFromQuestions(questionsArr = []) {
       const existing = new Set(state.formulas.map((f) => String(f.latex || '').replace(/\s+/g, '').toLowerCase()));
+      let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
       let added = 0;
       questionsArr.forEach((q) => {
         if (!q) return;
@@ -24130,18 +24581,19 @@
           if (existing.has(normKey)) return;
           existing.add(normKey);
           const meta = classifyFormulaMeta(`${q.question || ''} ${q.explanation || ''} ${clean}`);
-          state.formulas.unshift({
+          state.formulas.push(normalizeFormulaRecord({
             id: generateId('frm'),
             subject: meta.subject,
             paper: meta.paper,
-            topic: meta.topic,
+            topic: normalizeTopicName(meta.topic),
             level: 'basic',
             title: (q.concepts && q.concepts[0]) ? String(q.concepts[0]) : (String(q.question || '').slice(0, 42) || 'সংগ্রহীত সূত্র'),
             latex: clean,
             vars: [],
             tip: q.reference ? `প্রশ্ন সূত্র: ${q.reference}` : 'প্রশ্ন/ব্যাখ্যা থেকে স্বয়ংক্রিয়ভাবে সংগৃহীত',
-            isAuto: true
-          });
+            isAuto: true,
+            createdAt: Date.now()
+          }, ++maxSeq));
           added++;
         });
       });
@@ -24157,17 +24609,17 @@
       return extractFormulasFromQuestions(questionsArr);
     }
 
-    const FORMULA_AI_PROMPT_TEMPLATE = `বাংলাদেশ HSC ও অ্যাডমিশন (BUET/CKRUET/DU/MAT) মানের সূত্রগুলো নিচের ঠিক এই ফরম্যাটে জটিল LaTeX সমীকরণ ও SVG চিত্রসহ (প্রয়োজনে) দাও। প্রতি দুটি সূত্রের মাঝে "---" দাও।
+    const FORMULA_AI_PROMPT_TEMPLATE = `বাংলাদেশ HSC ও অ্যাডমিশন (BUET/CKRUET/DU/MAT) মানের সূত্রগুলো নিচের ঠিক এই ফরম্যাটে জটিল LaTeX সমীকরণ ও LaTeX এককসহ দাও। প্রতিটি সূত্রের ক্রম T-01, T-02... অনুযায়ী লিখো এবং প্রতি দুটি সূত্রের মাঝে "---" দাও। অপ্রয়োজনীয় ডামি চিত্র দেবে না — শুধুমাত্র প্রকৃত জ্যামিতিক/পদার্থবিজ্ঞান SVG চিত্র থাকলেই চিত্রSVG লিখবে।
 
 বিষয়: পদার্থবিজ্ঞান
 পত্র: ১ম পত্র
 টপিক: জড়তার ভ্রামক
 ক্যাটাগরি: অ্যাডভান্স
-শিরোনাম: সরু দণ্ড (মধ্যবিন্দুগামী লম্ব অক্ষ)
+শিরোনাম: T-01 সরু দণ্ড (মধ্যবিন্দুগামী লম্ব অক্ষ)
 সূত্র: $$I = \\frac{1}{12}ML^2$$
 রাশি:
-- M | দণ্ডের মোট ভর | kg
-- L | দণ্ডের মোট দৈর্ঘ্য | m
+- M | দণ্ডের মোট ভর | \\mathrm{kg}
+- L | দণ্ডের মোট দৈর্ঘ্য | \\mathrm{m}
 টিপস: প্রান্তগামী অক্ষ হলে সমান্তরাল অক্ষ উপপাদ্যে I = ML²/3 হয়।
 চিত্রSVG: <svg xmlns="http://www.w3.org/2000/svg" width="240" height="128" viewBox="0 0 240 128">...</svg>
 ---`;
@@ -24188,7 +24640,9 @@
     function parseBulkFormulas(rawText = '') {
       const blocks = String(rawText || '').replace(/\r\n/g, '\n').split(/\n\s*---+\s*\n/).map((b) => b.trim()).filter(Boolean);
       const out = [];
-      blocks.forEach((blk) => {
+      let baseTs = Date.now();
+      let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
+      blocks.forEach((blk, idx) => {
         const lines = blk.split('\n');
         let subject = 'auto', paper = 'auto', topic = '', level = 'basic', title = '', latex = '', tip = '', rawSvg = '', image = '';
         const vars = [];
@@ -24206,7 +24660,7 @@
           const mPap = line.match(/^(?:পত্র|Paper)\s*[:\-–—]\s*(.+)$/i);
           if (mPap) { inVars = false; paper = /2|২/.test(mPap[1]) ? '2' : (/1|১/.test(mPap[1]) ? '1' : 'auto'); return; }
           const mTop = line.match(/^(?:টপিক|অধ্যায়|অধ্যায়|Topic|Chapter)\s*[:\-–—]\s*(.+)$/i);
-          if (mTop) { inVars = false; topic = mTop[1].trim(); return; }
+          if (mTop) { inVars = false; topic = normalizeTopicName(mTop[1]); return; }
           const mLvl = line.match(/^(?:ক্যাটাগরি|লেভেল|ধরন|Category|Level)\s*[:\-–—]\s*(.+)$/i);
           if (mLvl) { inVars = false; level = /অ্যাডভান্স|adv|hard|★/i.test(mLvl[1]) ? 'advanced' : 'basic'; return; }
           const mTit = line.match(/^(?:শিরোনাম|নাম|বস্তু|Title|Name)\s*[:\-–—]\s*(.+)$/i);
@@ -24232,57 +24686,73 @@
           }
         });
         if (!latex) return;
+        if (rawSvg && isDummyFormulaSvg(rawSvg)) rawSvg = '';
         const autoMeta = classifyFormulaMeta(`${title} ${topic} ${latex} ${tip} ${vars.map((v) => v[1]).join(' ')}`);
-        out.push({
+        out.push(normalizeFormulaRecord({
           id: generateId('frm'),
           subject: subject === 'auto' ? autoMeta.subject : subject,
           paper: paper === 'auto' ? autoMeta.paper : paper,
-          topic: topic || autoMeta.topic,
+          topic: normalizeTopicName(topic || autoMeta.topic),
           level,
           title: title || 'নতুন সূত্র',
           latex,
           vars,
           tip,
           rawSvg,
-          image
-        });
+          image,
+          createdAt: baseTs + idx
+        }, ++maxSeq));
       });
-      return out;
+      return out.filter(Boolean);
     }
 
-    function showFormulaHoverTooltip(cardEl, f) {
+    // Hover concept tooltip shared cleanly between Formula Cards AND Book Table Rows!
+    function showFormulaHoverTooltip(anchorEl, f, isTableRow = false) {
       const tipEl = document.getElementById('formula-hover-tooltip');
       if (!tipEl || !f || (window.matchMedia && !window.matchMedia('(hover: hover)').matches)) return;
       const subj = FORMULA_SUBJECT_META[f.subject] || FORMULA_SUBJECT_META.physics;
       const varsRows = (Array.isArray(f.vars) && f.vars.length)
-        ? f.vars.map((v) => `<div class="flex items-start gap-2 text-[11px] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><div class="min-w-0 flex-1"><span class="text-slate-100">${escapeHtml(v[1] || '')}</span>${v[2] ? ` <span class="text-emerald-300 text-[10px]">(${escapeHtml(v[2])})</span>` : ''}</div></div>`).join('')
-        : `<div class="text-[11px] text-slate-300">রাশি তালিকা যোগ করতে “এডিট” বাটনে ক্লিক করো।</div>`;
-      tipEl.innerHTML = `<div class="rounded-2xl bg-[#0F1320] border border-cyan-400/55 p-3 shadow-2xl space-y-2">
-        <div class="flex items-center justify-between gap-2 border-b border-[#252A3B] pb-1.5">
-          <div class="text-xs font-extrabold text-white truncate">${escapeHtml(f.title || 'সূত্র')}</div>
-          <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-[9.5px] font-bold text-cyan-200 shrink-0">${subj.short} • ${f.paper === '2' ? '২য়' : '১ম'}</span>
+        ? f.vars.map((v) => `<div class="flex items-start gap-2 text-[0.92em] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><div class="min-w-0 flex-1"><span class="text-slate-100">${escapeHtml(v[1] || '')}</span>${v[2] ? ` <span class="text-[0.88em]">(${formatUnitLatexHtml(v[2])})</span>` : ''}</div></div>`).join('')
+        : `<div class="text-[0.9em] text-slate-300">বিস্তারিত রাশি পরিচিতি যোগ করতে “এডিট” বাটনে ক্লিক করো।</div>`;
+      const eqPreview = isTableRow
+        ? `<div class="formula-eq-box rounded-lg bg-[#090D18] border border-cyan-500/25 px-2.5 py-1.5 text-[0.95em] text-cyan-100">${renderFormulaLatexBoxHtml(f.latex)}</div>`
+        : '';
+      tipEl.innerHTML = `<div class="rounded-2xl bg-[#0F1320] border border-cyan-400/60 p-3 shadow-2xl space-y-2">
+        <div class="flex items-start justify-between gap-2 border-b border-[#252A3B] pb-1.5">
+          <div class="min-w-0">
+            <div class="text-[1em] font-extrabold text-white leading-snug">${escapeHtml(f.title || 'সূত্র')}</div>
+            <div class="text-[0.8em] text-slate-400">${escapeHtml(f.topic || 'সাধারণ')}</div>
+          </div>
+          <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-[0.78em] font-bold text-cyan-200 shrink-0">${subj.short} • ${f.paper === '2' ? '২য়' : '১ম'}</span>
         </div>
-        <div class="space-y-1.5">${varsRows}</div>
-        ${f.tip ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-lg px-2 py-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
+        ${eqPreview}
+        <div class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">${varsRows}</div>
+        ${f.tip ? `<div class="text-[0.88em] text-amber-200 bg-amber-500/12 border border-amber-400/35 rounded-lg px-2.5 py-1.5 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
       </div>`;
       renderMathAll(tipEl);
       tipEl.classList.remove('hidden');
-      const r = cardEl.getBoundingClientRect();
+      const r = anchorEl.getBoundingClientRect();
       const vw = window.innerWidth, vh = window.innerHeight;
-      const tipW = Math.min(320, vw - 24);
+      const tipW = Math.min(360, vw - 24);
       tipEl.style.width = `${tipW}px`;
       requestAnimationFrame(() => {
-        const th = tipEl.offsetHeight || 160;
-        // Prefer placing cleanly to the RIGHT or LEFT side so the card equation & SVG graph stay 100% uncovered!
-        let left = r.right + 12, top = r.top;
-        if (left + tipW > vw - 10) {
-          left = r.left - tipW - 12;
-          if (left < 10) {
-            left = Math.max(10, Math.min(vw - tipW - 10, r.left + r.width / 2 - tipW / 2));
-            top = (r.top - th - 10 > 8) ? r.top - th - 10 : Math.min(vh - th - 10, r.bottom + 10);
+        const th = tipEl.offsetHeight || 180;
+        let left, top;
+        if (isTableRow) {
+          // For wide table rows, place neatly ABOVE or BELOW the row near the right side so the equation stays unobstructed
+          left = Math.max(12, Math.min(vw - tipW - 12, r.right - tipW - 16));
+          top = (r.bottom + th + 10 < vh) ? r.bottom + 8 : Math.max(10, r.top - th - 8);
+        } else {
+          left = r.right + 12; top = r.top;
+          if (left + tipW > vw - 10) {
+            left = r.left - tipW - 12;
+            if (left < 10) {
+              left = Math.max(10, Math.min(vw - tipW - 10, r.left + r.width / 2 - tipW / 2));
+              top = (r.top - th - 10 > 8) ? r.top - th - 10 : Math.min(vh - th - 10, r.bottom + 10);
+            }
           }
+          top = Math.max(10, Math.min(vh - th - 10, top));
         }
-        top = Math.max(10, Math.min(vh - th - 10, top));
         tipEl.style.left = `${Math.round(left)}px`;
         tipEl.style.top = `${Math.round(top)}px`;
         tipEl.classList.add('show');
@@ -24294,6 +24764,36 @@
       if (!tipEl) return;
       tipEl.classList.remove('show');
       tipEl.classList.add('hidden');
+    }
+
+    // Lazy IntersectionObserver KaTeX renderer so 271–2000+ formulas boot instantaneously & scroll smoothly!
+    let formulaMathObserver = null;
+    function scheduleLazyMathRender(rootEl) {
+      if (!rootEl) return;
+      if (formulaMathObserver) { try { formulaMathObserver.disconnect(); } catch (e) {} formulaMathObserver = null; }
+      const blocks = Array.from(rootEl.querySelectorAll('.formula-topic-block'));
+      const totalMathNodes = rootEl.querySelectorAll('.math-render').length;
+      if (totalMathNodes <= 48 || blocks.length <= 2 || typeof IntersectionObserver !== 'function') {
+        renderMathAll(rootEl);
+        return;
+      }
+      // Render first 2 topic blocks synchronously so initial viewport is razor-sharp immediately
+      blocks.slice(0, 2).forEach((blk) => {
+        blk.dataset.mathDone = '1';
+        renderMathAll(blk);
+      });
+      formulaMathObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const blk = entry.target;
+          if (!blk.dataset.mathDone) {
+            blk.dataset.mathDone = '1';
+            renderMathAll(blk);
+          }
+          obs.unobserve(blk);
+        });
+      }, { rootMargin: '550px 0px' });
+      blocks.slice(2).forEach((blk) => formulaMathObserver.observe(blk));
     }
 
     function openMoveModal(itemType, itemId) {
@@ -24308,13 +24808,29 @@
       document.getElementById('move-modal-topic').value = item.topic || '';
       const dl = document.getElementById('move-modal-topics-datalist');
       if (dl) {
-        const topics = Array.from(new Set(list.map((x) => x.topic).filter(Boolean)));
+        const topics = Array.from(new Set(list.map((x) => normalizeTopicName(x.topic)).filter(Boolean)));
         dl.innerHTML = topics.map((t) => `<option value="${escapeHtml(t)}"></option>`).join('');
       }
       const lvlWrap = document.getElementById('move-modal-level-wrap');
       if (lvlWrap) lvlWrap.classList.toggle('hidden', itemType === 'graph');
       if (itemType !== 'graph') document.getElementById('move-modal-level').value = item.level === 'advanced' ? 'advanced' : 'basic';
       document.getElementById('formula-move-modal')?.classList.remove('hidden');
+    }
+
+    function openTopicNoteModal(subject, paper, topic) {
+      const key = getTopicNoteKey(subject, paper, topic);
+      state.editingTopicNoteKey = key;
+      const subj = FORMULA_SUBJECT_META[subject] || FORMULA_SUBJECT_META.physics;
+      document.getElementById('topic-note-modal-sub').textContent = `${subj.label} • ${paper === '2' ? '২য় পত্র' : '১ম পত্র'} • ${normalizeTopicName(topic)}`;
+      const txt = state.formulaTopicNotes?.[key] || '';
+      const inp = document.getElementById('topic-note-input');
+      if (inp) inp.value = txt;
+      const pv = document.getElementById('topic-note-preview');
+      if (pv) {
+        pv.textContent = txt || '—';
+        if (txt) renderMathAll(pv);
+      }
+      document.getElementById('topic-note-modal')?.classList.remove('hidden');
     }
 
     function renderFormulasView() {
@@ -24372,23 +24888,27 @@
         (state.formulaLevel === 'all' || (f.level || 'basic') === state.formulaLevel)
       );
       const topicCounts = {};
-      bySubjPaperLvl.forEach((f) => { const t = f.topic || 'সাধারণ'; topicCounts[t] = (topicCounts[t] || 0) + 1; });
+      bySubjPaperLvl.forEach((f) => { const t = normalizeTopicName(f.topic); topicCounts[t] = (topicCounts[t] || 0) + 1; });
       const topics = Object.keys(topicCounts);
       if (!isAllSheet && state.formulaTopic !== 'all' && !topicCounts[state.formulaTopic]) state.formulaTopic = 'all';
 
       const topicEl = document.getElementById('formula-topic-chips');
       if (topicEl) {
+        topicEl.classList.toggle('is-wrapped', Boolean(state.formulaTopicsExpanded));
         topicEl.innerHTML = [
           `<button type="button" data-formula-topic="all" class="formula-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.formulaTopic === 'all' ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">সব টপিক (${toBnNum(bySubjPaperLvl.length)})</button>`,
           ...topics.map((t) => `<button type="button" data-formula-topic="${escapeHtml(t)}" class="formula-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.formulaTopic === t ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">${escapeHtml(t)} (${toBnNum(topicCounts[t])})</button>`)
         ].join('');
       }
+      const expBtn = document.getElementById('formula-topic-expand-btn');
+      if (expBtn) expBtn.textContent = state.formulaTopicsExpanded ? 'এক সারি' : 'সব দেখাও';
 
       const q = String(state.formulaSearch || '').trim().toLowerCase();
       const filtered = bySubjPaperLvl.filter((f) => {
-        if (!isAllSheet && state.formulaTopic !== 'all' && (f.topic || 'সাধারণ') !== state.formulaTopic) return false;
+        if (!isAllSheet && state.formulaTopic !== 'all' && normalizeTopicName(f.topic) !== state.formulaTopic) return false;
         if (!q) return true;
-        const hay = [f.title, f.topic, f.latex, f.tip, ...(Array.isArray(f.vars) ? f.vars.flat() : [])].join(' ').toLowerCase();
+        const note = state.formulaTopicNotes?.[getTopicNoteKey(f.subject, f.paper, f.topic)] || '';
+        const hay = [f.title, f.topic, f.latex, f.tip, note, ...(Array.isArray(f.vars) ? f.vars.flat() : [])].join(' ').toLowerCase();
         return hay.includes(q);
       });
 
@@ -24402,17 +24922,52 @@
         return;
       }
 
+      // Group strictly by (subject, paper, normalized topic) and sort items CHRONOLOGICALLY inside every topic!
+      const sortMode = state.formulaSort || 'chrono';
       const groups = new Map();
       filtered.forEach((f) => {
-        const key = `${f.subject}__${f.paper}__${f.topic || 'সাধারণ'}`;
-        if (!groups.has(key)) groups.set(key, { subject: f.subject, paper: f.paper, topic: f.topic || 'সাধারণ', items: [] });
+        const normT = normalizeTopicName(f.topic);
+        const key = `${f.subject}__${f.paper}__${normT}`;
+        if (!groups.has(key)) groups.set(key, { key, subject: f.subject, paper: f.paper, topic: normT, items: [] });
         groups.get(key).items.push(f);
       });
+      groups.forEach((grp) => {
+        grp.items.sort((a, b) => compareFormulas(a, b, sortMode));
+      });
+      const subjOrder = { physics: 0, chemistry: 1, math: 2 };
+      const sortedGroups = Array.from(groups.values()).sort((ga, gb) => {
+        const sd = (subjOrder[ga.subject] ?? 9) - (subjOrder[gb.subject] ?? 9);
+        if (sd !== 0) return sd;
+        const pd = Number(ga.paper || 1) - Number(gb.paper || 1);
+        if (pd !== 0) return pd;
+        return 0;
+      });
 
-      // Book-Style Serial Table Sheet (Matches Image 2 & Image 3!)
+      const renderTopicHeaderBtns = (grp) => {
+        const hasNote = Boolean(state.formulaTopicNotes?.[grp.key]);
+        return `<div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-note-subj="${grp.subject}" data-note-paper="${grp.paper}" data-note-topic="${escapeHtml(grp.topic)}" class="topic-note-open-btn btn-fx px-2 py-0.5 rounded-lg border text-[10.5px] font-bold ${hasNote ? 'bg-violet-500/20 border-violet-400/45 text-violet-200' : 'bg-[#0D0F17] border-[#252A3B] text-slate-300 hover:text-violet-200'}">${hasNote ? 'কনসেপ্ট নোট ✓' : '+ কনসেপ্ট নোট'}</button>
+          <button type="button" data-add-in-subj="${grp.subject}" data-add-in-paper="${grp.paper}" data-add-in-topic="${escapeHtml(grp.topic)}" class="topic-add-formula-btn btn-fx px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[10.5px] font-bold text-cyan-200">+ সূত্র</button>
+          <span class="text-[11px] text-slate-400 tabular-nums">${toBnNum(grp.items.length)}টি সূত্র</span>
+        </div>`;
+      };
+
+      const renderTopicNoteBlock = (grp) => {
+        const note = state.formulaTopicNotes?.[grp.key];
+        if (!note) return '';
+        return `<details class="group rounded-xl bg-violet-500/10 border border-violet-400/30 px-3 py-2" open>
+          <summary class="cursor-pointer text-[11px] font-extrabold text-violet-200 select-none flex items-center justify-between gap-2">
+            <span>টপিক কনসেপ্ট ও কন্টেন্ট (${escapeHtml(grp.topic)})</span>
+            <span class="text-violet-300/70 group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div class="mt-1.5 pt-1.5 border-t border-violet-400/20 text-[11.5px] text-slate-100 leading-relaxed whitespace-pre-wrap math-render">${escapeHtml(note)}</div>
+        </details>`;
+      };
+
+      // Book-Style Serial Table Sheet (Hover tooltip + LaTeX Units + Image Delete + Chronological Serial!)
       if (state.formulaViewMode === 'table' || isAllSheet) {
         let serial = 0;
-        gridEl.innerHTML = Array.from(groups.values()).map((grp) => {
+        gridEl.innerHTML = sortedGroups.map((grp) => {
           const subj = FORMULA_SUBJECT_META[grp.subject] || FORMULA_SUBJECT_META.physics;
           const badgeCls = grp.subject === 'chemistry'
             ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
@@ -24423,21 +24978,27 @@
             const gUrl = getFormulaGraphDataUrl(f);
             const isAdv = f.level === 'advanced';
             const varsLines = (Array.isArray(f.vars) && f.vars.length)
-              ? f.vars.map((v) => `<div class="leading-snug">${formatVarSymHtml(v[0])} = ${escapeHtml(v[1] || '')}</div>`).join('')
+              ? f.vars.map((v) => `<div class="leading-snug formula-var-text">${formatVarSymHtml(v[0])} = ${escapeHtml(v[1] || '')}</div>`).join('')
               : '<span class="text-slate-500">—</span>';
             const unitLines = (Array.isArray(f.vars) && f.vars.length)
-              ? f.vars.map((v) => `<div class="leading-snug text-emerald-300">${escapeHtml(v[2] || '—')}</div>`).join('')
+              ? f.vars.map((v) => `<div class="leading-snug py-0.5">${formatUnitLatexHtml(v[2])}</div>`).join('')
               : '<span class="text-slate-500">—</span>';
-            return `<tr>
+            return `<tr data-formula-id="${escapeHtml(f.id)}" class="cursor-help">
               <td class="text-center font-extrabold text-cyan-300 tabular-nums w-10">${toBnNum(serial)}</td>
-              ${hasAnyVisual ? `<td class="text-center w-44"><div class="text-[11px] font-bold text-white mb-1">${escapeHtml(f.title || '')}</div>${gUrl ? `<img src="${gUrl}" alt="${escapeHtml(f.title || '')}" class="zoomable-media-img cursor-zoom-in max-h-24 w-auto max-w-[160px] mx-auto rounded-lg border border-white/10 object-contain" />` : '<span class="text-[10px] text-slate-500">—</span>'}</td>` : ''}
-              <td class="min-w-[200px]">
-                ${!hasAnyVisual ? `<div class="text-[11px] font-bold text-white mb-1 flex items-center gap-1 flex-wrap"><span>${escapeHtml(f.title || '')}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
-                <div class="formula-eq-box text-sm text-cyan-100">${renderFormulaLatexBoxHtml(f.latex)}</div>
-                ${f.tip ? `<div class="text-[10px] text-amber-200/90 mt-1">${escapeHtml(f.tip)}</div>` : ''}
+              ${hasAnyVisual ? `<td class="text-center w-44">
+                <div class="text-[0.92em] font-bold text-white mb-1">${escapeHtml(f.title || '')}</div>
+                ${gUrl ? `<div class="relative inline-block group/img">
+                  <img src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-24 w-auto max-w-[160px] mx-auto rounded-lg border border-white/10 object-contain" />
+                  <button type="button" data-formula-del-img="${escapeHtml(f.id)}" class="formula-del-img-btn absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600/95 hover:bg-rose-500 text-white text-[11px] font-bold leading-none flex items-center justify-center shadow" title="এই ছবিটি মুছে ফেলো">×</button>
+                </div>` : '<span class="text-[10px] text-slate-500">—</span>'}
+              </td>` : ''}
+              <td class="min-w-[210px]">
+                ${!hasAnyVisual ? `<div class="text-[0.92em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap"><span>${escapeHtml(f.title || '')}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
+                <div class="formula-eq-box text-cyan-100">${renderFormulaLatexBoxHtml(f.latex)}</div>
+                ${f.tip ? `<div class="text-[0.84em] text-amber-200/90 mt-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
               </td>
-              <td class="text-[11.5px] text-slate-200 min-w-[170px] space-y-0.5">${varsLines}</td>
-              <td class="text-[11px] text-center whitespace-nowrap space-y-0.5">${unitLines}</td>
+              <td class="text-slate-200 min-w-[180px] space-y-0.5">${varsLines}</td>
+              <td class="text-center whitespace-nowrap space-y-0.5">${unitLines}</td>
               <td class="w-24 text-center whitespace-nowrap">
                 <div class="flex items-center justify-center gap-1">
                   <button type="button" data-formula-star="${escapeHtml(f.id)}" class="formula-star-btn btn-fx p-1 rounded-md border ${isAdv ? 'bg-amber-500/25 border-amber-400/50 text-amber-300' : 'bg-[#0D0F17] border-[#252A3B] text-slate-500 hover:text-amber-300'}" title="অ্যাডভান্স ট্যাগ">★</button>
@@ -24448,22 +25009,24 @@
               </td>
             </tr>`;
           }).join('');
-          return `<div class="w-full max-w-full min-w-0 rounded-2xl bg-[#151823] border border-[#252A3B] overflow-hidden shadow-lg">
+          const noteHtml = renderTopicNoteBlock(grp);
+          return `<div class="formula-topic-block w-full max-w-full min-w-0 rounded-2xl bg-[#151823] border border-[#252A3B] overflow-hidden shadow-lg">
             <div class="px-3.5 py-2.5 bg-[#0D0F17]/80 border-b border-[#252A3B] flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${badgeCls}">${subj.label} • ${grp.paper === '2' ? '২য় পত্র' : '১ম পত্র'}</span>
                 <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(grp.topic)}</h3>
               </div>
-              <span class="text-[11px] text-slate-400 tabular-nums">${toBnNum(grp.items.length)}টি সূত্র</span>
+              ${renderTopicHeaderBtns(grp)}
             </div>
-            <div class="w-full max-w-full min-w-0 overflow-x-auto" style="-webkit-overflow-scrolling:touch;contain:inline-size;">
-              <table class="formula-book-table text-xs">
+            ${noteHtml ? `<div class="p-2.5 border-b border-[#252A3B]/80">${noteHtml}</div>` : ''}
+            <div class="formula-table-scroll w-full max-w-full min-w-0 overflow-x-auto" style="-webkit-overflow-scrolling:touch;contain:inline-size;">
+              <table class="formula-book-table">
                 <thead><tr>
                   <th>ক্রম</th>
                   ${hasAnyVisual ? '<th>বস্তু ও চিত্র</th>' : ''}
                   <th>সূত্র (LaTeX)</th>
                   <th>পরিচিতি</th>
-                  <th>একক</th>
+                  <th>একক (LaTeX)</th>
                   <th>অ্যাকশন</th>
                 </tr></thead>
                 <tbody>${rowsHtml}</tbody>
@@ -24471,35 +25034,40 @@
             </div>
           </div>`;
         }).join('');
-        renderMathAll(gridEl);
+        scheduleLazyMathRender(gridEl);
         return;
       }
 
-      // Card View (items-start prevents ugly empty dark stretch on sibling cards!)
-      gridEl.innerHTML = Array.from(groups.values()).map((grp) => {
+      // Card View (items-start + content-visibility + LaTeX units + 1-click image delete!)
+      gridEl.innerHTML = sortedGroups.map((grp) => {
         const subj = FORMULA_SUBJECT_META[grp.subject] || FORMULA_SUBJECT_META.physics;
         const badgeCls = grp.subject === 'chemistry'
           ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
           : (grp.subject === 'math' ? 'bg-amber-500/15 border-amber-400/35 text-amber-300' : 'bg-violet-500/15 border-violet-400/35 text-violet-300');
-        return `<div class="space-y-2.5">
-          <div class="flex items-center gap-2 flex-wrap px-1">
-            <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${badgeCls}">${subj.label} • ${grp.paper === '2' ? '২য় পত্র' : '১ম পত্র'}</span>
-            <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(grp.topic)}</h3>
-            <span class="text-[11px] text-slate-500 tabular-nums">(${toBnNum(grp.items.length)})</span>
+        return `<div class="formula-topic-block space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap px-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${badgeCls}">${subj.label} • ${grp.paper === '2' ? '২য় পত্র' : '১ম পত্র'}</span>
+              <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(grp.topic)}</h3>
+            </div>
+            ${renderTopicHeaderBtns(grp)}
           </div>
+          ${renderTopicNoteBlock(grp)}
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-            ${grp.items.map((f) => {
+            ${grp.items.map((f, idx) => {
               const gUrl = getFormulaGraphDataUrl(f);
               const isAdv = f.level === 'advanced';
               const varsHtml = (Array.isArray(f.vars) && f.vars.length)
-                ? `<div class="grid grid-cols-1 gap-1 pt-1">${f.vars.map((v) => `<div class="flex items-start gap-2 text-[11px] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><span class="text-slate-300 min-w-0 flex-1">${escapeHtml(v[1] || '')}${v[2] ? ` <span class="text-emerald-300 text-[10px]">[${escapeHtml(v[2])}]</span>` : ''}</span></div>`).join('')}</div>`
+                ? `<div class="grid grid-cols-1 gap-1 pt-1">${f.vars.map((v) => `<div class="flex items-start gap-2 formula-var-text leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><span class="text-slate-300 min-w-0 flex-1">${escapeHtml(v[1] || '')}${v[2] ? ` [${formatUnitLatexHtml(v[2])}]` : ''}</span></div>`).join('')}</div>`
                 : '<div class="text-[11px] text-slate-400">রাশি পরিচিতি এখনো যোগ করা হয়নি।</div>';
               return `<div class="formula-card rounded-2xl bg-[#151823] border ${isAdv ? 'border-amber-500/40' : 'border-[#252A3B]'} p-3.5 space-y-2" data-formula-id="${escapeHtml(f.id)}">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-bold text-white leading-snug flex items-center gap-1.5 flex-wrap">
+                    <div class="text-xs sm:text-sm font-bold text-white leading-snug flex items-center gap-1.5 flex-wrap" style="font-size:calc(0.86rem * var(--formula-scale, 1));">
+                      <span class="px-1.5 py-0.2 rounded bg-cyan-500/12 text-cyan-300 text-[10px] font-extrabold tabular-nums">${toBnNum(idx + 1)}</span>
                       <span>${escapeHtml(f.title || 'সূত্র')}</span>
                       ${isAdv ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-extrabold">★ অ্যাডভান্স</span>' : ''}
+                      ${f.isAdminShared ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[9px] font-bold">ক্লাউড</span>' : ''}
                       ${f.isAuto ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">অটো</span>' : ''}
                     </div>
                   </div>
@@ -24511,8 +25079,11 @@
                     <button type="button" data-formula-del="${escapeHtml(f.id)}" class="formula-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
                   </div>
                 </div>
-                <div class="formula-eq-box rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2 text-sm sm:text-[15px] text-cyan-100 space-y-1">${renderFormulaLatexBoxHtml(f.latex)}</div>
-                ${gUrl ? `<div class="pt-0.5"><img src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র চিত্র')}" class="zoomable-media-img cursor-zoom-in max-h-36 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" /></div>` : ''}
+                <div class="formula-eq-box rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2 text-cyan-100 space-y-1">${renderFormulaLatexBoxHtml(f.latex)}</div>
+                ${gUrl ? `<div class="pt-0.5 text-center"><div class="relative inline-block">
+                  <img src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র চিত্র')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-36 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" />
+                  <button type="button" data-formula-del-img="${escapeHtml(f.id)}" class="formula-del-img-btn absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600/95 hover:bg-rose-500 text-white text-[11px] font-bold leading-none flex items-center justify-center shadow" title="এই ছবিটি মুছে ফেলো">×</button>
+                </div></div>` : ''}
                 <details class="group rounded-xl bg-[#0D0F17]/65 border border-[#252A3B]/80 px-2.5 py-1.5">
                   <summary class="cursor-pointer text-[10.5px] font-bold text-cyan-300 select-none flex items-center justify-between gap-2">
                     <span>রাশি পরিচিতি ও শর্ত (${toBnNum((f.vars || []).length)})</span>
@@ -24528,7 +25099,7 @@
           </div>
         </div>`;
       }).join('');
-      renderMathAll(gridEl);
+      scheduleLazyMathRender(gridEl);
     }
 
     function initFormulaVaultEvents() {
@@ -24540,15 +25111,6 @@
         pv.innerHTML = renderFormulaLatexBoxHtml(raw);
         renderMathAll(pv);
       };
-      const openAddPanel = (show = true, tab = 'single') => {
-        document.getElementById('formula-add-panel')?.classList.toggle('hidden', !show);
-        if (show) switchFAddTab(tab);
-        if (!show) {
-          state.editingFormulaId = null;
-          const t = document.getElementById('formula-form-mode-title');
-          if (t) t.textContent = 'নতুন সূত্র যোগ করো';
-        }
-      };
       const switchFAddTab = (tab) => {
         document.querySelectorAll('.fadd-tab-btn').forEach((b) => {
           const act = b.dataset.faddTab === tab;
@@ -24559,6 +25121,147 @@
         document.getElementById('formula-panel-single')?.classList.toggle('hidden', tab !== 'single');
         document.getElementById('formula-panel-bulk')?.classList.toggle('hidden', tab !== 'bulk');
       };
+      const openAddPanel = (show = true, tab = 'single') => {
+        document.getElementById('formula-add-panel')?.classList.toggle('hidden', !show);
+        if (show) switchFAddTab(tab);
+        if (!show) {
+          state.editingFormulaId = null;
+          const t = document.getElementById('formula-form-mode-title');
+          if (t) t.textContent = 'নতুন সূত্র যোগ করো';
+        }
+      };
+
+      // Smooth Horizontal Drag-Scroll & Mouse Wheel Scroll for Topic Chips & Book Tables!
+      const attachSmoothHorizDrag = (el, allowVerticalWheel = false) => {
+        if (!el || el.dataset.hscrollBound) return;
+        el.dataset.hscrollBound = '1';
+        let down = false, startX = 0, startLeft = 0, moved = false;
+        el.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, input, a, img')) return;
+          down = true; moved = false; startX = e.clientX; startLeft = el.scrollLeft;
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!down) return;
+          const dx = e.clientX - startX;
+          if (Math.abs(dx) > 4) { moved = true; el.classList.add('is-dragging'); }
+          if (moved) el.scrollLeft = startLeft - dx;
+        }, { passive: true });
+        window.addEventListener('pointerup', () => {
+          if (down) { down = false; el.classList.remove('is-dragging'); }
+        }, { passive: true });
+        if (allowVerticalWheel) {
+          el.addEventListener('wheel', (e) => {
+            if (el.classList.contains('is-wrapped')) return;
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
+              e.preventDefault();
+              el.scrollLeft += e.deltaY * 1.15;
+            }
+          }, { passive: false });
+        }
+      };
+      const chipStrip = document.getElementById('formula-topic-chips');
+      attachSmoothHorizDrag(chipStrip, true);
+      document.getElementById('formula-chips-prev')?.addEventListener('click', () => {
+        if (chipStrip) chipStrip.scrollBy({ left: -240, behavior: 'smooth' });
+      });
+      document.getElementById('formula-chips-next')?.addEventListener('click', () => {
+        if (chipStrip) chipStrip.scrollBy({ left: 240, behavior: 'smooth' });
+      });
+      document.getElementById('formula-topic-expand-btn')?.addEventListener('click', () => {
+        state.formulaTopicsExpanded = !state.formulaTopicsExpanded;
+        SoundFX.click();
+        renderFormulasView();
+      });
+
+      // Drag-scroll delegated for any rendered .formula-table-scroll container
+      let tDrag = null;
+      document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, a, img, input, select')) return;
+        const sc = e.target.closest?.('.formula-table-scroll');
+        if (!sc || sc.scrollWidth <= sc.clientWidth + 2) return;
+        tDrag = { el: sc, sx: e.clientX, sl: sc.scrollLeft };
+        sc.classList.add('is-dragging');
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!tDrag) return;
+        tDrag.el.scrollLeft = tDrag.sl - (e.clientX - tDrag.sx);
+      }, { passive: true });
+      window.addEventListener('pointerup', () => {
+        if (tDrag) { tDrag.el.classList.remove('is-dragging'); tDrag = null; }
+      }, { passive: true });
+
+      // Font scale controls (Optimum default 100%, 80%–145%)
+      document.getElementById('formula-font-minus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) - 0.1); });
+      document.getElementById('formula-font-plus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) + 0.1); });
+      document.getElementById('formula-font-reset')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale(1); });
+
+      // Sort selector
+      document.getElementById('formula-sort-select')?.addEventListener('change', (e) => {
+        state.formulaSort = e.target.value || 'chrono';
+        try { localStorage.setItem(FORMULA_SORT_KEY, state.formulaSort); } catch (err) {}
+        SoundFX.click();
+        renderFormulasView();
+      });
+
+      // Cloud Publish / Sync / Reset Admin
+      document.getElementById('formula-publish-cloud-btn')?.addEventListener('click', () => { SoundFX.click(); publishSharedFormulasToCloud(); });
+      document.getElementById('formula-sync-cloud-btn')?.addEventListener('click', () => { SoundFX.click(); fetchAndMergeSharedFormulas(true); });
+      document.getElementById('formula-reset-admin-btn')?.addEventListener('click', () => { SoundFX.click(); fetchAndMergeSharedFormulas('reset'); });
+
+      // 1-click clean all dummy placeholder images across 271+ imported formulas!
+      document.getElementById('formula-clean-dummy-imgs-btn')?.addEventListener('click', () => {
+        let cleaned = 0;
+        state.formulas.forEach((f) => {
+          let hit = false;
+          if (f.graph && !isRealFormulaGraphObj(f.graph)) { f.graph = null; hit = true; }
+          if (f.rawSvg && isDummyFormulaSvg(f.rawSvg)) { f.rawSvg = ''; hit = true; }
+          if (hit) cleaned++;
+        });
+        saveFormulas();
+        renderFormulasView();
+        SoundFX.click();
+        showToast(cleaned > 0 ? `${toBnNum(cleaned)}টি ডামি/প্লেসহোল্ডার ছবি পরিষ্কার করা হয়েছে ✓` : 'কোনো ডামি ছবি পাওয়া যায়নি।', cleaned > 0 ? 'success' : 'info');
+      });
+
+      // Clear image fields in Single Formula Edit Form
+      document.getElementById('formula-in-clear-img-btn')?.addEventListener('click', () => {
+        document.getElementById('formula-in-img-url').value = '';
+        document.getElementById('formula-in-raw-svg').value = '';
+        document.getElementById('formula-in-graph-kind').value = '';
+        document.getElementById('formula-in-graph-params').value = '';
+        SoundFX.click();
+        showToast('সূত্রের ছবি/SVG মুছে দেওয়া হয়েছে (সেভ বাটন চাপো)।', 'info');
+      });
+
+      // Topic Note Modal listeners
+      document.getElementById('close-topic-note-modal')?.addEventListener('click', () => document.getElementById('topic-note-modal')?.classList.add('hidden'));
+      document.getElementById('topic-note-input')?.addEventListener('input', (e) => {
+        const pv = document.getElementById('topic-note-preview');
+        if (!pv) return;
+        const val = e.target.value || '';
+        pv.textContent = val || '—';
+        if (val) renderMathAll(pv);
+      });
+      document.getElementById('topic-note-save-btn')?.addEventListener('click', () => {
+        const key = state.editingTopicNoteKey;
+        if (!key) return;
+        const val = (document.getElementById('topic-note-input')?.value || '').trim();
+        if (val) state.formulaTopicNotes[key] = val;
+        else delete state.formulaTopicNotes[key];
+        saveTopicNotes();
+        document.getElementById('topic-note-modal')?.classList.add('hidden');
+        renderFormulasView();
+        SoundFX.click();
+        showToast(val ? 'টপিকের কনসেপ্ট নোট সেভ হয়েছে ✓' : 'নোট মুছে ফেলা হয়েছে।', 'success');
+      });
+      document.getElementById('topic-note-delete-btn')?.addEventListener('click', () => {
+        const key = state.editingTopicNoteKey;
+        if (key) { delete state.formulaTopicNotes[key]; saveTopicNotes(); }
+        document.getElementById('topic-note-modal')?.classList.add('hidden');
+        renderFormulasView();
+        SoundFX.click();
+        showToast('টপিকের নোট মুছে ফেলা হয়েছে।', 'info');
+      });
 
       document.querySelectorAll('.fadd-tab-btn').forEach((b) => b.addEventListener('click', () => switchFAddTab(b.dataset.faddTab)));
       document.getElementById('formula-toggle-add-btn')?.addEventListener('click', () => {
@@ -24583,11 +25286,11 @@
 পত্র: ২য় পত্র
 টপিক: তাপগতিবিদ্যা
 ক্যাটাগরি: অ্যাডভান্স
-শিরোনাম: রুদ্ধতাপীয় প্রক্রিয়ায় কৃতকাজ
+শিরোনাম: T-01 রুদ্ধতাপীয় প্রক্রিয়ায় কৃতকাজ
 সূত্র: $$W = -\\Delta U \\\\ W = \\frac{nR}{1-\\gamma}(T_2 - T_1) \\\\ W = \\frac{P_2V_2 - P_1V_1}{1-\\gamma}$$
 রাশি:
-- W | রুদ্ধতাপীয় প্রক্রিয়ায় কৃতকাজ | J
-- n | মোল সংখ্যা | mol
+- W | রুদ্ধতাপীয় প্রক্রিয়ায় কৃতকাজ | \\mathrm{J}
+- n | মোল সংখ্যা | \\mathrm{mol}
 - \\gamma | C_p / C_v অনুপাত | —
 টিপস: প্রসারণে কাজ ধনাত্মক ও তাপমাত্রা হ্রাস পায়।
 ---
@@ -24595,24 +25298,24 @@
 পত্র: ১ম পত্র
 টপিক: জড়তার ভ্রামক
 ক্যাটাগরি: সাধারণ
-শিরোনাম: সরু দণ্ড নমুনা (চিত্রসহ)
+শিরোনাম: T-02 সরু দণ্ড নমুনা (চিত্রসহ)
 সূত্র: $$I = \\frac{1}{12}ML^2$$
 রাশি:
-- M | দণ্ডের মোট ভর | kg
-- L | দণ্ডের মোট দৈর্ঘ্য | m
+- M | দণ্ডের মোট ভর | \\mathrm{kg}
+- L | দণ্ডের মোট দৈর্ঘ্য | \\mathrm{m}
 টিপস: প্রান্তে গেলে ML²/3 হয়।
 চিত্রSVG: ${rodSvg}`;
       });
       document.getElementById('formula-bulk-parse-btn')?.addEventListener('click', () => {
         const parsed = parseBulkFormulas(document.getElementById('formula-bulk-textarea')?.value || '');
         if (!parsed.length) { showToast('সঠিক ফরম্যাটে সূত্র পাওয়া যায়নি। "নমুনা বসাও" দেখে চেষ্টা করো।', 'error'); return; }
-        state.formulas.unshift(...parsed);
+        state.formulas.push(...parsed);
         saveFormulas();
         document.getElementById('formula-bulk-textarea').value = '';
         openAddPanel(false);
         renderFormulasView();
         SoundFX.click();
-        showToast(`${toBnNum(parsed.length)}টি সূত্র অটো ক্লাসিফাই করে সেভ হয়েছে!`, 'success');
+        showToast(`${toBnNum(parsed.length)}টি সূত্র অটো টপিক-ওয়াইজ ও ক্রমানুসারে সেভ হয়েছে!`, 'success');
       });
 
       document.getElementById('formula-in-img-file')?.addEventListener('change', async (e) => {
@@ -24636,7 +25339,7 @@
         document.getElementById('formula-in-topic').value = '';
         document.getElementById('formula-in-title').value = 'প্রক্ষেপকের আনুভূমিক পাল্লা ও সর্বোচ্চ উচ্চতা';
         document.getElementById('formula-in-latex').value = 'H = \\frac{u^2\\sin^2\\theta}{2g} \\\\ R = \\frac{u^2\\sin 2\\theta}{g} \\\\ T = \\frac{2u\\sin\\theta}{g}';
-        document.getElementById('formula-in-vars').value = 'H | সর্বোচ্চ উচ্চতা | m\nR | আনুভূমিক পাল্লা | m\nT | বিচরণকাল | s\nu | নিক্ষেপ বেগ | m/s\n\\theta | নিক্ষেপ কোণ | ডিগ্রি\ng | অভিকর্ষজ ত্বরণ (9.8) | m/s²';
+        document.getElementById('formula-in-vars').value = 'H | সর্বোচ্চ উচ্চতা | \\mathrm{m}\nR | আনুভূমিক পাল্লা | \\mathrm{m}\nT | বিচরণকাল | \\mathrm{s}\nu | নিক্ষেপ বেগ | \\mathrm{m\\cdot s^{-1}}\n\\theta | নিক্ষেপ কোণ | ^\\circ\ng | অভিকর্ষজ ত্বরণ (9.8) | \\mathrm{m\\cdot s^{-2}}';
         document.getElementById('formula-in-tip').value = 'θ = 45° হলে পাল্লা সর্বোচ্চ (R_max = u²/g); θ ও (90°−θ) কোণে পাল্লা সমান।';
         document.getElementById('formula-in-graph-kind').value = 'projectile';
         document.getElementById('formula-in-graph-params').value = '20, 45';
@@ -24659,19 +25362,29 @@
         const autoMeta = classifyFormulaMeta(`${title} ${topicInp} ${latex} ${tip} ${vars.map((v) => v[1]).join(' ')}`);
         const subject = subjSel === 'auto' ? autoMeta.subject : subjSel;
         const paper = paperSel === 'auto' ? autoMeta.paper : paperSel;
-        const topic = topicInp || autoMeta.topic;
+        const topic = normalizeTopicName(topicInp || autoMeta.topic);
         const gKind = document.getElementById('formula-in-graph-kind')?.value || '';
         const gParams = (document.getElementById('formula-in-graph-params')?.value || '').trim();
         const rawSvg = sanitizeSvgMarkup(document.getElementById('formula-in-raw-svg')?.value || '');
         const image = sanitizeImageSrc(document.getElementById('formula-in-img-url')?.value || '');
-        const obj = { id: state.editingFormulaId || generateId('frm'), subject, paper, topic, level: levelSel, title, latex, vars, tip, graph: gKind ? { kind: gKind, formula: gParams, title } : null, rawSvg, image };
+        const maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
+        const prev = state.editingFormulaId ? state.formulas.find((x) => x.id === state.editingFormulaId) : null;
+        const obj = normalizeFormulaRecord({
+          id: state.editingFormulaId || generateId('frm'),
+          subject, paper, topic, level: levelSel, title, latex, vars, tip,
+          graph: gKind && isRealFormulaGraphObj({ kind: gKind }) ? { kind: gKind, formula: gParams, title } : null,
+          rawSvg: rawSvg && !isDummyFormulaSvg(rawSvg) ? rawSvg : '',
+          image,
+          createdAt: prev?.createdAt || Date.now(),
+          order: prev?.order
+        }, prev?.seq ?? (maxSeq + 1));
         if (state.editingFormulaId) {
           const idx = state.formulas.findIndex((x) => x.id === state.editingFormulaId);
-          if (idx >= 0) state.formulas[idx] = obj; else state.formulas.unshift(obj);
+          if (idx >= 0) state.formulas[idx] = obj; else state.formulas.push(obj);
           showToast('সূত্র আপডেট হয়েছে ✓', 'success');
         } else {
-          state.formulas.unshift(obj);
-          showToast(`"${FORMULA_SUBJECT_META[subject].label} • ${paper === '2' ? '২য়' : '১ম'} পত্র • ${topic}"-এ সেভ হয়েছে ✓`, 'success');
+          state.formulas.push(obj);
+          showToast(`"${FORMULA_SUBJECT_META[subject].label} • ${paper === '2' ? '২য়' : '১ম'} পত্র • ${topic}"-এ ক্রমানুসারে সেভ হয়েছে ✓`, 'success');
         }
         saveFormulas();
         state.formulaSubject = subject; state.formulaPaper = paper; state.formulaTopic = topic;
@@ -24691,10 +25404,11 @@
       });
       document.getElementById('formula-restore-defaults-btn')?.addEventListener('click', () => {
         const have = new Set(state.formulas.map((f) => f.id));
+        let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
         let added = 0;
         DEFAULT_FORMULAS.forEach((df) => {
           if (!have.has(df.id)) {
-            state.formulas.push({ ...df, isDefault: true, level: ADVANCED_FORMULA_IDS.has(df.id) ? 'advanced' : (df.level || 'basic') });
+            state.formulas.push(normalizeFormulaRecord({ ...df, isDefault: true, level: ADVANCED_FORMULA_IDS.has(df.id) ? 'advanced' : (df.level || 'basic') }, ++maxSeq));
             added++;
           }
         });
@@ -24702,38 +25416,56 @@
         showToast(added > 0 ? `${toBnNum(added)}টি ডিফল্ট সূত্র ফিরিয়ে আনা হয়েছে!` : 'সব ডিফল্ট সূত্র ইতিমধ্যেই আছে।', 'success');
       });
       document.getElementById('formula-export-btn')?.addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state.formulas, null, 2)], { type: 'application/json' });
+        const payload = { version: 2, exportedAt: Date.now(), formulas: state.formulas, topicNotes: state.formulaTopicNotes || {} };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob); const a = document.createElement('a');
         a.href = url; a.download = 'quiz-chorcha-formulas.json'; a.click(); URL.revokeObjectURL(url);
-        showToast(`${toBnNum(state.formulas.length)}টি সূত্র ডাউনলোড হয়েছে!`, 'success');
+        showToast(`${toBnNum(state.formulas.length)}টি সূত্র ও টপিক নোট ডাউনলোড হয়েছে!`, 'success');
       });
       document.getElementById('formula-import-input')?.addEventListener('change', (e) => {
         const file = e.target.files?.[0]; if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
-            const arr = JSON.parse(String(reader.result || '[]'));
-            if (!Array.isArray(arr)) throw new Error('bad');
+            const rawObj = JSON.parse(String(reader.result || '[]'));
+            const arr = Array.isArray(rawObj) ? rawObj : (Array.isArray(rawObj?.formulas) ? rawObj.formulas : null);
+            if (!arr) throw new Error('bad');
             const keys = new Set(state.formulas.map((f) => String(f.latex || '').replace(/\s+/g, '').toLowerCase()));
-            let added = 0;
-            arr.forEach((f) => {
+            let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
+            const baseTs = Date.now();
+            let added = 0, dummyStripped = 0;
+            arr.forEach((f, idx) => {
               if (!f || !f.latex) return;
               const k = String(f.latex).replace(/\s+/g, '').toLowerCase();
               if (keys.has(k)) return;
               keys.add(k);
-              const meta = classifyFormulaMeta(`${f.title || ''} ${f.topic || ''} ${f.latex}`);
-              state.formulas.unshift({ ...f, id: f.id || generateId('frm'), subject: f.subject || meta.subject, paper: f.paper || meta.paper, topic: f.topic || meta.topic, level: f.level === 'advanced' ? 'advanced' : 'basic' });
-              added++;
+              const cleaned = { ...f };
+              if (cleaned.graph && !isRealFormulaGraphObj(cleaned.graph)) { cleaned.graph = null; dummyStripped++; }
+              if (cleaned.rawSvg && isDummyFormulaSvg(cleaned.rawSvg)) { cleaned.rawSvg = ''; dummyStripped++; }
+              const norm = normalizeFormulaRecord({ ...cleaned, id: cleaned.id || generateId('frm'), createdAt: cleaned.createdAt || (baseTs + idx) }, ++maxSeq);
+              if (norm) { state.formulas.push(norm); added++; }
             });
+            if (!Array.isArray(rawObj) && rawObj?.topicNotes && typeof rawObj.topicNotes === 'object') {
+              state.formulaTopicNotes = { ...state.formulaTopicNotes, ...rawObj.topicNotes };
+              saveTopicNotes();
+            }
             saveFormulas(); renderFormulasView();
-            showToast(`${toBnNum(added)}টি সূত্র ইমপোর্ট হয়েছে!`, 'success');
+            showToast(`${toBnNum(added)}টি সূত্র টপিক-ওয়াইজ ও ক্রমানুসারে ইমপোর্ট হয়েছে!${dummyStripped ? ` (${toBnNum(dummyStripped)}টি ডামি ছবি বাদ)` : ''}`, 'success');
           } catch (err) { showToast('অবৈধ JSON ফাইল!', 'error'); }
           e.target.value = '';
         };
         reader.readAsText(file);
       });
+
+      // Debounced search input (instant-feeling typing even with 500+ formulas)
+      let fSearchTimer = null;
       document.getElementById('formula-search-input')?.addEventListener('input', (e) => {
-        state.formulaSearch = e.target.value || ''; renderFormulasView();
+        const val = e.target.value || '';
+        clearTimeout(fSearchTimer);
+        fSearchTimer = setTimeout(() => {
+          state.formulaSearch = val;
+          renderFormulasView();
+        }, 90);
       });
 
       // Move modal actions (shared between Formulas & Graphs!)
@@ -24747,7 +25479,7 @@
         if (!item) return;
         item.subject = document.getElementById('move-modal-subject').value || item.subject;
         item.paper = document.getElementById('move-modal-paper').value || item.paper;
-        item.topic = (document.getElementById('move-modal-topic').value || '').trim() || item.topic || 'সাধারণ';
+        item.topic = normalizeTopicName((document.getElementById('move-modal-topic').value || '').trim() || item.topic || 'সাধারণ');
         if (mv.type !== 'graph') item.level = document.getElementById('move-modal-level').value === 'advanced' ? 'advanced' : 'basic';
         if (mv.type === 'graph') { saveGraphs(); renderGraphsView(); }
         else { saveFormulas(); renderFormulasView(); }
@@ -24767,6 +25499,31 @@
         if (vb) { state.formulaViewMode = vb.dataset.formulaView || 'card'; hideFormulaHoverTooltip(); SoundFX.click(); renderFormulasView(); return; }
         const tb = e.target.closest('.formula-topic-btn');
         if (tb) { state.formulaTopic = tb.dataset.formulaTopic || 'all'; SoundFX.click(); renderFormulasView(); return; }
+        const noteBtn = e.target.closest('.topic-note-open-btn');
+        if (noteBtn) { SoundFX.click(); openTopicNoteModal(noteBtn.dataset.noteSubj, noteBtn.dataset.notePaper, noteBtn.dataset.noteTopic); return; }
+        const addInBtn = e.target.closest('.topic-add-formula-btn');
+        if (addInBtn) {
+          SoundFX.click();
+          state.editingFormulaId = null;
+          document.getElementById('formula-form-mode-title').textContent = `"${addInBtn.dataset.addInTopic}" টপিকে নতুন সূত্র যোগ`;
+          document.getElementById('formula-in-subject').value = addInBtn.dataset.addInSubj || 'auto';
+          document.getElementById('formula-in-paper').value = addInBtn.dataset.addInPaper || 'auto';
+          document.getElementById('formula-in-topic').value = addInBtn.dataset.addInTopic || '';
+          openAddPanel(true, 'single');
+          document.getElementById('formula-add-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const delImgBtn = e.target.closest('.formula-del-img-btn');
+        if (delImgBtn) {
+          e.stopPropagation();
+          const f = state.formulas.find((x) => x.id === delImgBtn.dataset.formulaDelImg);
+          if (f) {
+            f.image = ''; f.rawSvg = ''; f.graph = null;
+            saveFormulas(); hideFormulaHoverTooltip(); SoundFX.click(); renderFormulasView();
+            showToast('সূত্রের ছবিটি মুছে ফেলা হয়েছে ✓', 'info');
+          }
+          return;
+        }
         const star = e.target.closest('.formula-star-btn');
         if (star) {
           const f = state.formulas.find((x) => x.id === star.dataset.formulaStar);
@@ -24791,9 +25548,9 @@
             document.getElementById('formula-in-latex').value = f.latex || '';
             document.getElementById('formula-in-tip').value = f.tip || '';
             document.getElementById('formula-in-vars').value = Array.isArray(f.vars) ? f.vars.map((v) => v.join(' | ')).join('\n') : '';
-            document.getElementById('formula-in-graph-kind').value = f.graph?.kind || '';
+            document.getElementById('formula-in-graph-kind').value = isRealFormulaGraphObj(f.graph) ? f.graph.kind : '';
             document.getElementById('formula-in-graph-params').value = f.graph?.formula || '';
-            document.getElementById('formula-in-raw-svg').value = f.rawSvg || '';
+            document.getElementById('formula-in-raw-svg').value = (f.rawSvg && !isDummyFormulaSvg(f.rawSvg)) ? f.rawSvg : '';
             document.getElementById('formula-in-img-url').value = f.image || '';
             openAddPanel(true, 'single'); updateLiveFormulaPreview();
             document.getElementById('formula-add-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -24802,26 +25559,38 @@
         }
         const db = e.target.closest('.formula-del-btn');
         if (db) {
-          state.formulas = state.formulas.filter((x) => x.id !== db.dataset.formulaDel);
+          const delId = db.dataset.formulaDel;
+          state.formulas = state.formulas.filter((x) => x.id !== delId);
+          try {
+            const delArr = JSON.parse(localStorage.getItem(ADMIN_FORMULAS_DEL_KEY) || '[]');
+            if (!delArr.includes(delId)) { delArr.push(delId); localStorage.setItem(ADMIN_FORMULAS_DEL_KEY, JSON.stringify(delArr)); }
+          } catch (err) {}
           saveFormulas(); hideFormulaHoverTooltip(); SoundFX.click(); renderFormulasView(); showToast('সূত্র মুছে ফেলা হয়েছে।', 'info');
         }
       });
 
+      // Smooth hover concept tooltip for BOTH Formula Cards AND Book-Sheet Table Rows!
       let hoveredFormulaId = '';
       document.addEventListener('pointerover', (e) => {
-        const card = e.target.closest?.('.formula-card');
-        if (!card) return;
-        const id = card.dataset.formulaId || '';
+        const anchor = e.target.closest?.('.formula-card[data-formula-id], .formula-book-table tbody tr[data-formula-id]');
+        if (!anchor) return;
+        const id = anchor.dataset.formulaId || '';
         if (id === hoveredFormulaId) return;
         const f = state.formulas.find((x) => x.id === id);
-        if (f) { hoveredFormulaId = id; showFormulaHoverTooltip(card, f); }
+        if (f) {
+          hoveredFormulaId = id;
+          showFormulaHoverTooltip(anchor, f, anchor.tagName === 'TR');
+        }
       });
       document.addEventListener('pointerout', (e) => {
-        const card = e.target.closest?.('.formula-card');
-        if (!card || (e.relatedTarget && card.contains(e.relatedTarget))) return;
-        hoveredFormulaId = ''; hideFormulaHoverTooltip();
+        const anchor = e.target.closest?.('.formula-card[data-formula-id], .formula-book-table tbody tr[data-formula-id]');
+        if (!anchor || (e.relatedTarget && anchor.contains(e.relatedTarget))) return;
+        hoveredFormulaId = '';
+        hideFormulaHoverTooltip();
       });
-      window.addEventListener('scroll', () => { hoveredFormulaId = ''; hideFormulaHoverTooltip(); }, { passive: true });
+      window.addEventListener('scroll', () => {
+        if (hoveredFormulaId) { hoveredFormulaId = ''; hideFormulaHoverTooltip(); }
+      }, { passive: true });
     }
 
     // =========================================================================
@@ -24877,6 +25646,63 @@
 
     function saveGraphs() {
       try { localStorage.setItem(GRAPHS_STORAGE_KEY, JSON.stringify(state.graphs)); } catch (e) {}
+    }
+
+    async function publishSharedGraphsToCloud() {
+      if (!firebaseReady || !db || !setDoc || !doc) { showToast('ক্লাউডে প্রকাশ করতে ইন্টারনেট প্রয়োজন।', 'error'); return; }
+      if (!isCurrentUserAdmin(currentUser)) { showToast('শুধুমাত্র অ্যাডমিন সবার জন্য গ্রাফ প্রকাশ করতে পারবেন।', 'error'); return; }
+      try {
+        const metaRef = doc(db, 'artifacts', appId, 'public', 'data', 'shared_graph_meta', 'latest');
+        let nextVer = 1, prevChunks = 0;
+        try {
+          const ps = await getDoc(metaRef);
+          if (ps.exists()) { nextVer = Number(ps.data()?.version || 0) + 1; prevChunks = Number(ps.data()?.totalChunks || 0); }
+        } catch (e) {}
+        const payloadStr = JSON.stringify(state.graphs);
+        const CHUNK_SIZE = 600000;
+        const chunks = [];
+        for (let i = 0; i < payloadStr.length; i += CHUNK_SIZE) chunks.push(payloadStr.slice(i, i + CHUNK_SIZE));
+        for (let i = 0; i < chunks.length; i++) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_graph_chunks', `chunk_${i}`), { version: nextVer, index: i, data: chunks[i], updatedAt: Date.now() });
+        }
+        for (let i = chunks.length; i < prevChunks; i++) {
+          try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_graph_chunks', `chunk_${i}`)); } catch (e) {}
+        }
+        await setDoc(metaRef, { version: nextVer, totalChunks: chunks.length, count: state.graphs.length, updatedAt: Date.now() });
+        try { localStorage.setItem(ADMIN_GRAPHS_VER_KEY, String(nextVer)); } catch (e) {}
+        showToast(`${toBnNum(state.graphs.length)}টি গ্রাফ (v${toBnNum(nextVer)}) সবার জন্য প্রকাশিত হয়েছে ✓`, 'success');
+      } catch (err) { showToast('গ্রাফ প্রকাশ ব্যর্থ হয়েছে।', 'error'); }
+    }
+
+    async function fetchAndMergeSharedGraphs(force = false) {
+      if (!firebaseReady || !db || !getDoc || !doc) { if (force) showToast('ক্লাউড সিংক করতে ইন্টারনেট প্রয়োজন।', 'error'); return 0; }
+      try {
+        const ms = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_graph_meta', 'latest'));
+        if (!ms.exists()) { if (force) showToast('এখনো কোনো অ্যাডমিন গ্রাফ প্রকাশিত হয়নি।', 'info'); return 0; }
+        const remoteVer = Number(ms.data()?.version || 0), totalChunks = Number(ms.data()?.totalChunks || 0);
+        let localVer = 0; try { localVer = Number(localStorage.getItem(ADMIN_GRAPHS_VER_KEY) || '0'); } catch (e) {}
+        if (!force && remoteVer <= localVer) return 0;
+        let fullStr = '';
+        for (let i = 0; i < totalChunks; i++) {
+          const cs = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_graph_chunks', `chunk_${i}`));
+          if (cs.exists()) fullStr += String(cs.data()?.data || '');
+        }
+        const remoteList = JSON.parse(fullStr || '[]');
+        let delSet = new Set(); try { delSet = new Set(JSON.parse(localStorage.getItem(ADMIN_GRAPHS_DEL_KEY) || '[]')); } catch (e) {}
+        const have = new Set(state.graphs.map((g) => g.id));
+        let added = 0;
+        if (Array.isArray(remoteList)) {
+          remoteList.forEach((g) => {
+            if (!g || have.has(g.id) || delSet.has(g.id)) return;
+            state.graphs.push({ ...g, isAdminShared: true });
+            have.add(g.id); added++;
+          });
+        }
+        try { localStorage.setItem(ADMIN_GRAPHS_VER_KEY, String(remoteVer)); } catch (e) {}
+        saveGraphs(); renderGraphsView();
+        if (added > 0 || force) showToast(added > 0 ? `অ্যাডমিন ক্লাউড থেকে ${toBnNum(added)}টি গ্রাফ যুক্ত হয়েছে ✓` : `গ্রাফ ভান্ডার আপ-টু-ডেট (v${toBnNum(remoteVer)}) ✓`, added > 0 ? 'success' : 'info');
+        return added;
+      } catch (e) { if (force) showToast('গ্রাফ সিংক সমস্যা হয়েছে।', 'error'); return 0; }
     }
 
     function parseBulkGraphs(rawText = '') {
@@ -24969,7 +25795,7 @@
               <button type="button" data-graph-del="${escapeHtml(g.id)}" class="graph-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
             </div>
           </div>
-          ${url ? `<img src="${url}" alt="${escapeHtml(g.title || '')}" class="zoomable-media-img cursor-zoom-in w-full max-h-56 rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" />` : '<div class="text-xs text-rose-300 p-4 bg-[#0D0F17] rounded-xl text-center">সমীকরণটি প্লট করা যায়নি — f(x) যাচাই করো।</div>'}
+          ${url ? `<img src="${url}" alt="${escapeHtml(g.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in w-full max-h-56 rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" />` : '<div class="text-xs text-rose-300 p-4 bg-[#0D0F17] rounded-xl text-center">সমীকরণটি প্লট করা যায়নি — f(x) যাচাই করো।</div>'}
           ${g.latex ? `<div class="formula-eq-box math-render rounded-lg bg-[#0D0F17] border border-[#252A3B] px-2.5 py-1.5 text-xs sm:text-sm text-cyan-100 text-center">$$${g.latex}$$</div>` : ''}
           ${g.note ? `<div class="text-[11px] text-slate-300 leading-snug bg-[#0D0F17]/60 rounded-lg px-2.5 py-1.5 border border-[#252A3B]/70">${escapeHtml(g.note)}</div>` : ''}
         </div>`;
@@ -25104,7 +25930,14 @@
         };
         r.readAsText(f);
       });
-      document.getElementById('graph-search-input')?.addEventListener('input', (e) => { state.graphSearch = e.target.value || ''; renderGraphsView(); });
+      document.getElementById('graph-publish-cloud-btn')?.addEventListener('click', () => { SoundFX.click(); publishSharedGraphsToCloud(); });
+      document.getElementById('graph-sync-cloud-btn')?.addEventListener('click', () => { SoundFX.click(); fetchAndMergeSharedGraphs(true); });
+      let gSearchTimer = null;
+      document.getElementById('graph-search-input')?.addEventListener('input', (e) => {
+        const val = e.target.value || '';
+        clearTimeout(gSearchTimer);
+        gSearchTimer = setTimeout(() => { state.graphSearch = val; renderGraphsView(); }, 90);
+      });
       document.addEventListener('click', (e) => {
         const sb = e.target.closest('.graph-subj-btn'); if (sb) { state.graphSubject = sb.dataset.graphSubj || 'all'; state.graphTopic = 'all'; SoundFX.click(); renderGraphsView(); return; }
         const pb = e.target.closest('.graph-paper-btn'); if (pb) { state.graphPaper = pb.dataset.graphPaper || 'all'; state.graphTopic = 'all'; SoundFX.click(); renderGraphsView(); return; }
@@ -25123,7 +25956,15 @@
           return;
         }
         const del = e.target.closest('.graph-del-btn');
-        if (del) { state.graphs = state.graphs.filter((x) => x.id !== del.dataset.graphDel); saveGraphs(); SoundFX.click(); renderGraphsView(); showToast('গ্রাফ মুছে ফেলা হয়েছে।', 'info'); }
+        if (del) {
+          const gid = del.dataset.graphDel;
+          state.graphs = state.graphs.filter((x) => x.id !== gid);
+          try {
+            const da = JSON.parse(localStorage.getItem(ADMIN_GRAPHS_DEL_KEY) || '[]');
+            if (!da.includes(gid)) { da.push(gid); localStorage.setItem(ADMIN_GRAPHS_DEL_KEY, JSON.stringify(da)); }
+          } catch (err) {}
+          saveGraphs(); SoundFX.click(); renderGraphsView(); showToast('গ্রাফ মুছে ফেলা হয়েছে।', 'info');
+        }
       });
     }
 
@@ -25165,7 +26006,7 @@
 
     // Clean Read-Only Diagnostics Hook for Developing Side
     window.QC3X = {
-      version: '4.1-qbank-ref-totaltime',
+      version: '4.2-formula-v3-cloud-smooth',
       getStateSummary: () => ({
         view: state.currentViewId,
         theme: state.activeThemeId,
@@ -25183,6 +26024,8 @@
         questionBankCount: state.questionBank.length,
         formulasCount: (state.formulas || []).length,
         graphsCount: (state.graphs || []).length,
+        topicNotesCount: Object.keys(state.formulaTopicNotes || {}).length,
+        formulaFontScale: state.formulaFontScale,
         matchHistoryCount: state.matchHistory.length,
         gamePrefs: { ...state.gamePrefs }
       })
