@@ -2498,7 +2498,11 @@
                 <div id="image-fields-panel" class="hidden p-3 pt-2 border-t border-[#252A3B] space-y-2.5">
                   <div class="text-[11px] text-slate-400">গ্রাফ বা ডায়াগ্রাম দেখাতে ইমেজ লিংক বসাও অথবা সরাসরি ছবি আপলোড করো (স্বয়ংক্রিয়ভাবে ছোট করে সেভ হবে)।</div>
                   <div class="flex items-center gap-2">
-                    <input id="manual-q-img" type="text" placeholder="প্রশ্নের ছবির/গ্রাফের URL বা আপলোড করো" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white" />
+                    <input id="manual-q-img" type="text" placeholder="প্রশ্নের ছবির/গ্রাফের URL বা SVG তৈরি করো" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white" />
+                    <button type="button" data-svg-target="manual-q-img" class="open-svg-studio-btn btn-fx px-2.5 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/45 text-violet-200 text-[11px] font-bold shrink-0 inline-flex items-center gap-1" title="হাই কোয়ালিটি SVG ডায়াগ্রাম / স্লাইড তৈরি করো">
+                      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                      <span>SVG</span>
+                    </button>
                     <label class="btn-fx cursor-pointer px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-[11px] font-bold shrink-0 inline-flex items-center gap-1">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                       <span>ছবি নাও</span>
@@ -2559,14 +2563,39 @@
                 </div>
               </div>
 
-              <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">সামগ্রিক ব্যাখ্যা (ঐচ্ছিক)</label>
-                <input
-                  id="manual-q-exp"
-                  type="text"
-                  placeholder="প্রশ্নের মূল সারসংক্ষেপ ব্যাখ্যা (LaTeX সাপোর্টেড)"
-                  class="w-full px-3.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs"
-                />
+              <div class="space-y-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">সামগ্রিক ব্যাখ্যা (সূত্র → ধাপ → কমন ভুল)</label>
+                  <textarea
+                    id="manual-q-exp"
+                    rows="2"
+                    placeholder="মূল সূত্র, সংক্ষিপ্ত সমাধান ও কমন ভুল সতর্কতা (LaTeX সাপোর্টেড)"
+                    class="w-full px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs resize-y"
+                  ></textarea>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input id="manual-q-exp-img" type="text" placeholder="ব্যাখ্যার SVG স্লাইড / চিত্র URL (ঐচ্ছিক)" class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[#151823] border border-[#252A3B] focus:border-violet-500 outline-none text-[11px] text-white placeholder-slate-500" />
+                  <button type="button" data-svg-target="manual-q-exp-img" class="open-svg-studio-btn btn-fx h-8 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/45 text-violet-200 text-[10.5px] font-bold shrink-0 inline-flex items-center gap-1" title="ব্যাখ্যার জন্য হাই কোয়ালিটি SVG স্লাইড তৈরি করো">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    <span>SVG স্লাইড</span>
+                  </button>
+                  <label class="btn-fx cursor-pointer h-8 px-2 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[10.5px] text-slate-300 shrink-0 inline-flex items-center justify-center" title="ব্যাখ্যার ছবি আপলোড করো">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                    <input type="file" accept="image/*" data-img-target="manual-q-exp-img" class="img-upload-input hidden" />
+                  </label>
+                </div>
+                <div>
+                  <label class="flex items-center gap-1 text-[11px] font-semibold text-amber-300/90 mb-1">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/></svg>
+                    <span>ঘোরানো প্রশ্ন / টাইপ ভ্যারিয়েশন (ঐচ্ছিক — প্রতি লাইনে ১টি)</span>
+                  </label>
+                  <textarea
+                    id="manual-q-twists"
+                    rows="2"
+                    placeholder="যেমন: ত্বরণ দিয়ে সমাকলন করে সরণ চাইতে পারে&#10;কোন সময়ে বেগ শূন্য হবে তা বের করতে বলতে পারে"
+                    class="w-full px-3 py-1.5 rounded-xl bg-[#151823] border border-amber-500/25 focus:border-amber-400 outline-none text-white placeholder-slate-500 text-xs resize-y"
+                  ></textarea>
+                </div>
               </div>
 
               <button id="add-manual-q-btn" type="button" class="btn-fx btn-sheen w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm shadow-lg shadow-violet-600/20 inline-flex items-center justify-center gap-1.5">
@@ -2587,7 +2616,7 @@
               <textarea
                 id="bulk-paste-input"
                 rows="10"
-                placeholder="উদাহরণ ফরম্যাট (রেফারেন্স ও সময়সহ — ৪ বা ৫ অপশন সাপোর্টেড):&#10;১. [বুয়েট ২৫-২৬] [60s] বেগের সমীকরণ $v = u + at$ হলে $t = 0$ সময়ে বেগ কত?&#10;ক) $u$&#10;- $t=0$ বসালে $v = u$ হয়।&#10;খ) $at$&#10;গ) $\frac{1}{2}at^2$&#10;ঘ) $0$&#10;উত্তর: ক&#10;রেফারেন্স: বুয়েট ২৫-২৬&#10;সময়: 60s&#10;ব্যাখ্যা: $t=0$ সময়ে বেগ আদিবেগ $u$-এর সমান।&#10;&#10;(ছবি যোগ করতে [img:URL] লিখতে পারো • রেফ: বা সূত্র: বা [DU 24-25] ও চলে)"
+                placeholder="ন্যূনতম ফরম্যাট (রেফারেন্স + সময় + ব্যাখ্যা + ঘোরানো টাইপ + SVG):&#10;১. [বুয়েট ২৫-২৬] [60s] বেগ $v=3t^2+2t$ হলে $t=2$ সময়ে ত্বরণ?&#10;ক) $10$&#10;খ) $12$&#10;গ) $14$&#10;ঘ) $16$&#10;উত্তর: গ&#10;ব্যাখ্যা: সূত্র $a=\frac{dv}{dt}=6t+2 \Rightarrow a(2)=14$।&#10;ঘোরানো:&#10;- ত্বরণ থেকে সমাকলন করে সরণ ($s$) চাইতে পারে&#10;- $v=0$ ধরে স্থির হওয়ার সময় চাইতে পারে&#10;চিত্রSVG: <svg viewBox=&quot;0 0 320 120&quot;>...</svg>"
                 class="w-full px-3.5 py-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs sm:text-sm font-mono leading-relaxed resize-y"
               ></textarea>
               <div class="flex flex-wrap gap-2">
@@ -5487,6 +5516,123 @@
   <!-- ========================================================= -->
   <!-- MODAL 10: STANDALONE APP / BROWSER-FREE FULLSCREEN GUIDE  -->
   <!-- ========================================================= -->
+  <!-- High-Quality SVG Slide & Vector Diagram Studio Modal -->
+  <div id="svg-studio-modal" class="fixed inset-0 z-[62] hidden bg-black/80 flex items-center justify-center p-3 sm:p-4">
+    <div class="modal-pop-in w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#151823] border border-violet-500/45 shadow-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#252A3B]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-sky-500 text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-base font-extrabold text-white">হাই কোয়ালিটি SVG স্লাইড ও চিত্র স্টুডিও</h3>
+            <p class="text-[11px] text-slate-400">ছবি না থাকলেও শার্প ভেক্টর গ্রাফ, ডায়াগ্রাম বা স্লাইড তৈরি ও সংযুক্ত করো</p>
+          </div>
+        </div>
+        <button id="close-svg-studio-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Target Selector + Mode Tabs -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="inline-flex items-center gap-1.5 text-xs">
+          <span class="font-semibold text-slate-400">সংযুক্ত হবে:</span>
+          <select id="svg-target-select" class="h-8 px-2.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-bold outline-none">
+            <option value="manual-q-img">প্রশ্নের চিত্র</option>
+            <option value="manual-q-exp-img">ব্যাখ্যার স্লাইড</option>
+            <option value="manual-opt-img-0">অপশন ক চিত্র</option>
+            <option value="manual-opt-img-1">অপশন খ চিত্র</option>
+            <option value="manual-opt-img-2">অপশন গ চিত্র</option>
+            <option value="manual-opt-img-3">অপশন ঘ চিত্র</option>
+            <option value="manual-opt-img-4">অপশন ঙ চিত্র</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-1 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+          <button type="button" data-svg-tab="preset" class="svg-studio-tab btn-fx h-7 px-2.5 rounded-lg text-[11px] font-bold bg-violet-600 text-white">টেমপ্লেট</button>
+          <button type="button" data-svg-tab="ai" class="svg-studio-tab btn-fx h-7 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">AI তৈরি</button>
+          <button type="button" data-svg-tab="code" class="svg-studio-tab btn-fx h-7 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">SVG কোড</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Preset Vector Diagrams & Slide Card -->
+      <div id="svg-panel-preset" class="space-y-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <select id="svg-preset-kind" class="h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-bold outline-none sm:col-span-2">
+            <option value="slide">কনসেপ্ট স্লাইড কার্ড (সূত্র + ৩ পয়েন্ট)</option>
+            <option value="graph">ফাংশন / গতি গ্রাফ (Plotter)</option>
+            <option value="vector">ভেক্টর ও লব্ধি ডায়াগ্রাম</option>
+            <option value="projectile">প্রক্ষেপক গতি (Projectile)</option>
+            <option value="circuit">বৈদ্যুতিক সার্কিট (Series/Parallel)</option>
+            <option value="triangle">সমকোণী ত্রিভুজ ও কোণ</option>
+          </select>
+          <select id="svg-preset-accent" class="h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+            <option value="#8B5CF6">ভায়োলেট</option>
+            <option value="#10B981">এমেরাল্ড</option>
+            <option value="#0EA5E9">স্কাই ব্লু</option>
+            <option value="#F59E0B">অ্যাম্বার</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="svg-preset-title" type="text" placeholder="শিরোনাম (যেমন: বেগ-সময় গ্রাফ / ভেক্টর লব্ধি)" class="h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs text-white placeholder-slate-500 outline-none" />
+          <input id="svg-preset-formula" type="text" placeholder="মূল সূত্র বা প্যারামিটার (যেমন: v=3t²+2t বা 10,8,60)" class="h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs text-white placeholder-slate-500 outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="svg-preset-sub" type="text" placeholder="সাবটাইটেল / অক্ষ লেবেল / রেফারেন্স (যেমন: BUET ২৫-২৬)" class="h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs text-white placeholder-slate-500 outline-none" />
+          <select id="svg-preset-variant" class="h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs text-slate-200 font-semibold outline-none">
+            <option value="linear">গ্রাফ: সরলরেখা (v=u+at) / সার্কিট: শ্রেণি</option>
+            <option value="quad">গ্রাফ: প্যারাবোলা (y=x²) / সার্কিট: সমান্তরাল</option>
+            <option value="sin">গ্রাফ: sin(x) তরঙ্গ</option>
+            <option value="cos">গ্রাফ: cos(x) তরঙ্গ</option>
+          </select>
+        </div>
+        <textarea id="svg-preset-points" rows="2" placeholder="স্লাইডের পয়েন্ট (প্রতি লাইনে ১টি, সর্বোচ্চ ৩টি):&#10;মূল সূত্র: a = dv/dt&#10;ধাপ: t = 2 বসালে a = 14 m/s²&#10;সতর্কতা: বেগ ও ত্বরণ গুলিয়ে ফেলো না" class="w-full p-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs text-white placeholder-slate-500 outline-none resize-y"></textarea>
+      </div>
+
+      <!-- Tab 2: AI SVG Generator -->
+      <div id="svg-panel-ai" class="hidden space-y-2.5">
+        <div class="flex gap-2">
+          <input id="svg-ai-prompt" type="text" placeholder="কী চিত্র/স্লাইড চাই? (যেমন: প্রক্ষেপকের গতিপথ ও সর্বোচ্চ উচ্চতার লেবেলযুক্ত ডায়াগ্রাম)" class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-violet-500 text-xs text-white placeholder-slate-500 outline-none" />
+          <button id="svg-ai-gen-btn" type="button" class="dash-btn-lift h-10 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs font-bold shrink-0">AI তৈরি</button>
+        </div>
+        <p class="text-[11px] text-slate-400">Gemini API Key থাকলে পরিষ্কার ডার্ক-থিম ভেক্টর SVG স্বয়ংক্রিয়ভাবে স্যানিটাইজ করে প্রিভিউ হবে।</p>
+      </div>
+
+      <!-- Tab 3: Raw SVG Code Paste -->
+      <div id="svg-panel-code" class="hidden space-y-2">
+        <textarea id="svg-raw-code-input" rows="5" placeholder='<svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">...</svg>' class="w-full p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-sky-500 text-[11px] font-mono text-white placeholder-slate-500 outline-none resize-y"></textarea>
+      </div>
+
+      <!-- Live Sanitized High-DPI Preview -->
+      <div class="rounded-2xl bg-[#0D0F17] border border-[#252A3B] p-3 flex flex-col items-center justify-center min-h-[180px]">
+        <img id="svg-studio-preview-img" src="" alt="SVG প্রিভিউ" class="max-h-60 w-auto max-w-full rounded-xl object-contain" />
+        <div id="svg-studio-preview-empty" class="text-xs text-slate-500">এখানে SVG স্লাইড/ডায়াগ্রামের লাইভ প্রিভিউ দেখাবে</div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+        <button id="svg-download-btn" type="button" class="dash-btn-lift h-9 px-3 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-sky-300 text-xs font-bold inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>.SVG ডাউনলোড</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="svg-copy-tag-btn" type="button" class="dash-btn-lift h-9 px-3 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/40 text-teal-200 text-xs font-bold">ট্যাগ কপি</button>
+          <button id="svg-attach-btn" type="button" class="dash-btn-lift btn-sheen h-9 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-bold shadow-md">সংযুক্ত করো</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crisp Vector/Image Lightbox Zoom Modal -->
+  <div id="img-zoom-modal" class="fixed inset-0 z-[70] hidden bg-black/90 flex items-center justify-center p-4">
+    <div class="relative w-full max-w-4xl flex flex-col items-center gap-3">
+      <div class="flex items-center justify-end gap-2 w-full">
+        <a id="img-zoom-download-link" href="#" download="quiz-chorcha-diagram.svg" class="btn-fx px-3 py-1.5 rounded-xl bg-[#1C2030] border border-[#252A3B] text-sky-300 text-xs font-bold">↓ ডাউনলোড</a>
+        <button id="close-img-zoom-modal" type="button" class="btn-fx px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 text-xs font-bold">বন্ধ ✕</button>
+      </div>
+      <img id="img-zoom-target" src="" alt="বড় চিত্র" class="max-h-[80vh] max-w-full w-auto rounded-2xl border border-white/15 shadow-2xl object-contain bg-[#0D0F17]" />
+    </div>
+  </div>
+
   <div id="pwa-guide-modal" class="fixed inset-0 z-[55] hidden bg-black/80 flex items-center justify-center p-4">
     <div class="modal-pop-in w-full max-w-md rounded-2xl bg-[#151823] border border-cyan-500/40 flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
@@ -6176,6 +6322,166 @@
         return s;
       }
       return '';
+    }
+
+    function escapeXmlText(str = '') {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeSvgMarkup(rawSvg = '') {
+      const s = String(rawSvg || '').trim();
+      const match = s.match(/<svg\b[\s\S]*?<\/svg>/i);
+      if (!match) return '';
+      let svg = match[0];
+      svg = svg.replace(/<(script|foreignObject|iframe|object|embed|link|meta|audio|video)\b[\s\S]*?<\/\1>/gi, '');
+      svg = svg.replace(/<(script|foreignObject|iframe|object|embed|link|meta)\b[^>]*\/?>/gi, '');
+      svg = svg.replace(/<style\b[\s\S]*?<\/style>/gi, (blk) => (/(@import|javascript:|expression\s*\()/i.test(blk) ? '' : blk));
+      svg = svg.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+      svg = svg.replace(/\s+(?:xlink:)?href\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:text\/html)[^"]*"|'\s*(?:javascript:|vbscript:|data:text\/html)[^']*')/gi, '');
+      if (!/\bxmlns\s*=/i.test(svg)) {
+        svg = svg.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      if (!/\bviewBox\s*=/i.test(svg)) {
+        svg = svg.replace(/^<svg\b/i, '<svg viewBox="0 0 640 360"');
+      }
+      svg = svg.replace(/^<svg\b([^>]*)>/i, (full, attrs) => {
+        const vb = attrs.match(/\bviewBox\s*=\s*["']\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)\s*["']/i);
+        const w = vb ? Math.max(1, Math.round(Number(vb[1]))) : 640;
+        const h = vb ? Math.max(1, Math.round(Number(vb[2]))) : 360;
+        let nextAttrs = attrs;
+        if (!/(?:^|\s)width\s*=/i.test(nextAttrs)) {
+          nextAttrs += ` width="${w}"`;
+        } else {
+          nextAttrs = nextAttrs.replace(/((?:^|\s)width\s*=\s*)(?:"[^"]*%"|'[^']*%')/i, `$1"${w}"`);
+        }
+        if (!/(?:^|\s)height\s*=/i.test(nextAttrs)) {
+          nextAttrs += ` height="${h}"`;
+        } else {
+          nextAttrs = nextAttrs.replace(/((?:^|\s)height\s*=\s*)(?:"[^"]*%"|'[^']*%')/i, `$1"${h}"`);
+        }
+        return `<svg${nextAttrs}>`;
+      });
+      return svg;
+    }
+
+    function svgToDataUrl(rawSvg = '') {
+      const clean = sanitizeSvgMarkup(rawSvg);
+      if (!clean) return '';
+      try {
+        let b64 = '';
+        if (typeof btoa === 'function') {
+          b64 = btoa(unescape(encodeURIComponent(clean)));
+        } else {
+          return '';
+        }
+        return `data:image/svg+xml;base64,${b64}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function buildPresetSvg({ kind = 'slide', accent = '#8B5CF6', title = '', formula = '', sub = '', variant = 'linear', points = [] } = {}) {
+      const a = /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : '#8B5CF6';
+      const T = escapeXmlText(title || (kind === 'slide' ? 'কনসেপ্ট স্লাইড' : kind === 'graph' ? 'ফাংশন গ্রাফ' : kind === 'vector' ? 'ভেক্টর ও লব্ধি' : kind === 'projectile' ? 'প্রক্ষেপক গতি' : kind === 'circuit' ? 'বৈদ্যুতিক সার্কিট' : 'সমকোণী ত্রিভুজ'));
+      const F = escapeXmlText(formula || '');
+      const S = escapeXmlText(sub || '');
+      const bg = `<defs><linearGradient id="gBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141827"/><stop offset="100%" stop-color="#0B0E17"/></linearGradient><linearGradient id="gAcc" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${a}"/><stop offset="100%" stop-color="#10B981"/></linearGradient><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="${a}"/></marker><marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#34D399"/></marker></defs><rect width="640" height="360" rx="22" fill="url(#gBg)"/><rect x="2" y="2" width="636" height="356" rx="20" fill="none" stroke="${a}" stroke-opacity="0.35" stroke-width="2"/><rect x="20" y="1" width="600" height="4" rx="2" fill="url(#gAcc)"/>`;
+      const header = `<text x="34" y="44" fill="#F8FAFC" font-size="22" font-weight="800" font-family="system-ui,sans-serif">${T}</text>${S ? `<rect x="${Math.max(410, 606 - Math.min(200, S.length * 8.5 + 24))}" y="22" width="${Math.min(200, S.length * 8.5 + 24)}" height="28" rx="14" fill="${a}" fill-opacity="0.18" stroke="${a}" stroke-opacity="0.55"/><text x="596" y="41" text-anchor="end" fill="#E2E8F0" font-size="12" font-weight="700" font-family="system-ui,sans-serif">${S}</text>` : ''}<line x1="34" y1="60" x2="606" y2="60" stroke="#334155" stroke-width="1"/>`;
+
+      if (kind === 'graph') {
+        const grid = Array.from({ length: 9 }, (_, i) => `<line x1="${90 + i * 58}" y1="84" x2="${90 + i * 58}" y2="300" stroke="#1E293B" stroke-width="1"/>`).join('')
+          + Array.from({ length: 5 }, (_, i) => `<line x1="90" y1="${84 + i * 54}" x2="554" y2="${84 + i * 54}" stroke="#1E293B" stroke-width="1"/>`).join('');
+        let pts = [];
+        for (let i = 0; i <= 80; i++) {
+          const t = i / 80;
+          const x = 90 + t * 464;
+          let y = 192;
+          if (variant === 'quad') y = 285 - Math.pow((t - 0.5) * 2, 2) * 165;
+          else if (variant === 'sin') y = 192 - Math.sin(t * Math.PI * 2) * 84;
+          else if (variant === 'cos') y = 192 - Math.cos(t * Math.PI * 2) * 84;
+          else y = 278 - t * 172;
+          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+        const fLbl = F || (variant === 'quad' ? 'y = x²' : variant === 'sin' ? 'y = sin(x)' : variant === 'cos' ? 'y = cos(x)' : 'v = u + at');
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">${bg}${header}${grid}<line x1="90" y1="300" x2="574" y2="300" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrG)"/><line x1="90" y1="300" x2="90" y2="74" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrG)"/><polyline fill="none" stroke="url(#gAcc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}"/><text x="580" y="305" fill="#CBD5E1" font-size="14" font-weight="700">x / t</text><text x="82" y="72" text-anchor="end" fill="#CBD5E1" font-size="14" font-weight="700">y / v</text><rect x="380" y="84" width="186" height="36" rx="10" fill="#0F172A" stroke="${a}" stroke-opacity="0.7"/><text x="473" y="108" text-anchor="middle" fill="#F8FAFC" font-size="15" font-weight="700">${fLbl}</text></svg>`;
+      }
+
+      if (kind === 'vector') {
+        const nums = String(formula || '').replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).match(/[\d.]+/g) || [];
+        const A = Number(nums[0]) || 10, B = Number(nums[1]) || 8, deg = Math.min(165, Math.max(15, Number(nums[2]) || 60));
+        const rad = deg * Math.PI / 180;
+        const R = Math.sqrt(A * A + B * B + 2 * A * B * Math.cos(rad));
+        const ox = 150, oy = 278, sc = 120 / Math.max(A, B, 1);
+        const ax = ox + A * sc * 1.15, ay = oy;
+        const bx = ox + B * sc * Math.cos(rad), by = oy - B * sc * Math.sin(rad);
+        const rx = ax + (bx - ox), ry = ay + (by - oy);
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">${bg}${header}<line x1="${ax}" y1="${ay}" x2="${rx}" y2="${ry}" stroke="#64748B" stroke-dasharray="6 5" stroke-width="1.8"/><line x1="${bx}" y1="${by}" x2="${rx}" y2="${ry}" stroke="#64748B" stroke-dasharray="6 5" stroke-width="1.8"/><line x1="${ox}" y1="${oy}" x2="${ax}" y2="${ay}" stroke="${a}" stroke-width="4" marker-end="url(#arr)"/><line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" stroke="#38BDF8" stroke-width="4" marker-end="url(#arr)"/><line x1="${ox}" y1="${oy}" x2="${rx}" y2="${ry}" stroke="#34D399" stroke-width="4.5" marker-end="url(#arrG)"/><circle cx="${ox}" cy="${oy}" r="5" fill="#F8FAFC"/><text x="${(ox + ax) / 2}" y="${oy + 28}" text-anchor="middle" fill="#E2E8F0" font-size="14" font-weight="700">A = ${A}</text><text x="${bx - 16}" y="${by - 10}" text-anchor="end" fill="#7DD3FC" font-size="14" font-weight="700">B = ${B}</text><rect x="415" y="96" width="188" height="96" rx="14" fill="#0F172A" stroke="#34D399" stroke-opacity="0.65"/><text x="509" y="122" text-anchor="middle" fill="#6EE7B7" font-size="13" font-weight="700">লব্ধি মান (R)</text><text x="509" y="152" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">R ≈ ${R.toFixed(2)}</text><text x="509" y="177" text-anchor="middle" fill="#FBBF24" font-size="12" font-weight="700">মধ্যবর্তী কোণ θ = ${deg}°</text></svg>`;
+      }
+
+      if (kind === 'projectile') {
+        const nums = String(formula || '').replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).match(/[\d.]+/g) || [];
+        const u = Number(nums[0]) || 20, deg = Math.min(80, Math.max(10, Number(nums[1]) || 45));
+        const rad = deg * Math.PI / 180, g = 9.8;
+        const H = (u * u * Math.sin(rad) ** 2) / (2 * g), R = (u * u * Math.sin(2 * rad)) / g;
+        let pts = [];
+        for (let i = 0; i <= 60; i++) {
+          const t = i / 60;
+          const x = 76 + t * 470, y = 288 - Math.sin(t * Math.PI) * 165;
+          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">${bg}${header}<line x1="60" y1="288" x2="576" y2="288" stroke="#94A3B8" stroke-width="2"/><line x1="311" y1="123" x2="311" y2="288" stroke="#FBBF24" stroke-dasharray="5 5" stroke-width="1.8"/><polyline fill="none" stroke="url(#gAcc)" stroke-width="4" points="${pts.join(' ')}"/><circle cx="311" cy="123" r="6" fill="#FBBF24"/><text x="311" y="106" text-anchor="middle" fill="#FDE68A" font-size="13" font-weight="700">H_max ≈ ${H.toFixed(1)} m</text><text x="311" y="314" text-anchor="middle" fill="#6EE7B7" font-size="14" font-weight="700">পাল্লা R ≈ ${R.toFixed(1)} m</text><text x="108" y="274" fill="#CBD5E1" font-size="13" font-weight="700">u=${u} m/s, θ=${deg}°</text></svg>`;
+      }
+
+      if (kind === 'circuit') {
+        const isPar = variant === 'quad';
+        const nums = String(formula || '').replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).match(/[\d.]+/g) || [];
+        const R1 = Number(nums[0]) || 4, R2 = Number(nums[1]) || 6, V = Number(nums[2]) || 12;
+        const Req = isPar ? (R1 * R2) / (R1 + R2) : (R1 + R2);
+        const I = V / Req;
+        const rBox = (x, y, lbl) => `<rect x="${x}" y="${y}" width="84" height="32" rx="6" fill="#1E293B" stroke="${a}" stroke-width="2.5"/><text x="${x + 42}" y="${y + 21}" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="700">${lbl}</text>`;
+        const body = isPar
+          ? `<path d="M120 120 H520 V270 H120 Z" fill="none" stroke="#94A3B8" stroke-width="3"/><line x1="210" y1="120" x2="210" y2="205" stroke="#94A3B8" stroke-width="2.5"/><line x1="430" y1="120" x2="430" y2="205" stroke="#94A3B8" stroke-width="2.5"/><line x1="210" y1="205" x2="430" y2="205" stroke="#94A3B8" stroke-width="2.5"/>${rBox(278, 104, 'R₁=' + R1 + 'Ω')}${rBox(278, 189, 'R₂=' + R2 + 'Ω')}`
+          : `<path d="M120 135 H520 V265 H120 Z" fill="none" stroke="#94A3B8" stroke-width="3"/>${rBox(190, 119, 'R₁=' + R1 + 'Ω')}${rBox(350, 119, 'R₂=' + R2 + 'Ω')}`;
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">${bg}${header}${body}<rect x="246" y="250" width="148" height="32" rx="16" fill="#0F172A" stroke="#34D399" stroke-width="2"/><text x="320" y="271" text-anchor="middle" fill="#6EE7B7" font-size="13" font-weight="800">${V}V • I=${I.toFixed(2)}A</text><text x="320" y="318" text-anchor="middle" fill="#E2E8F0" font-size="14" font-weight="700">${isPar ? 'সমান্তরাল (Parallel)' : 'শ্রেণি (Series)'} • Req = ${Req.toFixed(2)} Ω</text></svg>`;
+      }
+
+      if (kind === 'triangle') {
+        const nums = String(formula || '').replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).match(/[\d.]+/g) || [];
+        const b = Number(nums[0]) || 4, h = Number(nums[1]) || 3;
+        const c = Math.sqrt(b * b + h * h);
+        const deg = (Math.atan2(h, b) * 180 / Math.PI).toFixed(1);
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">${bg}${header}<polygon points="150,280 430,280 150,115" fill="${a}" fill-opacity="0.16" stroke="${a}" stroke-width="4" stroke-linejoin="round"/><polyline points="150,256 174,256 174,280" fill="none" stroke="#34D399" stroke-width="2.5"/><text x="290" y="308" text-anchor="middle" fill="#E2E8F0" font-size="15" font-weight="700">ভূমি = ${b}</text><text x="132" y="200" text-anchor="end" fill="#E2E8F0" font-size="15" font-weight="700">লম্ব = ${h}</text><text x="315" y="182" fill="#6EE7B7" font-size="15" font-weight="800">অতিভুজ ≈ ${c.toFixed(2)}</text><text x="366" y="270" text-anchor="end" fill="#FDE68A" font-size="13" font-weight="700">θ ≈ ${deg}°</text><rect x="462" y="118" width="144" height="106" rx="14" fill="#0F172A" stroke="#334155"/><text x="480" y="148" fill="#CBD5E1" font-size="13" font-weight="700">sinθ = ${(h / c).toFixed(2)}</text><text x="480" y="176" fill="#CBD5E1" font-size="13" font-weight="700">cosθ = ${(b / c).toFixed(2)}</text><text x="480" y="204" fill="#CBD5E1" font-size="13" font-weight="700">tanθ = ${(h / b).toFixed(2)}</text></svg>`;
+      }
+
+      // Default: High-Quality Concept Slide Card
+      const bullets = (Array.isArray(points) && points.length ? points : ['মূল সূত্রটি পরিষ্কারভাবে মনে রাখো', 'একক ও চিহ্ন (+ / -) যাচাই করো', 'সম্ভাব্য ঘোরানো প্রশ্নের জন্য প্র্যাকটিস করো']).slice(0, 3);
+      const bHtml = bullets.map((pt, i) => `<g transform="translate(34, ${168 + i * 54})"><rect width="572" height="44" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1"/><circle cx="24" cy="22" r="11" fill="${a}" fill-opacity="0.22"/><text x="24" y="27" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="800">${i + 1}</text><text x="48" y="27" fill="#E2E8F0" font-size="15" font-weight="600" font-family="system-ui,sans-serif">${escapeXmlText(String(pt).slice(0, 62))}</text></g>`).join('');
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">${bg}${header}<rect x="34" y="80" width="572" height="68" rx="16" fill="${a}" fill-opacity="0.14" stroke="${a}" stroke-opacity="0.65" stroke-width="1.5"/><text x="320" y="122" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="800" font-family="system-ui,sans-serif">${F || 'মূল সূত্র / কনসেপ্ট'}</text>${bHtml}</svg>`;
+    }
+
+    function renderEnrichedExpHtml(q) {
+      const expImg = sanitizeImageSrc(q?.explanationImage || '');
+      const twists = Array.isArray(q?.twists) ? q.twists.filter(Boolean) : [];
+      const imgHtml = expImg
+        ? `<div class="mt-2.5"><img src="${expImg}" alt="ব্যাখ্যার স্লাইড/চিত্র" class="zoomable-media-img cursor-zoom-in max-h-56 w-auto max-w-full rounded-xl border border-white/15 bg-[#0D0F17] p-1 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" /></div>`
+        : '';
+      const twistHtml = twists.length
+        ? `<div class="mt-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35 p-2.5 space-y-1">
+            <div class="text-[11px] font-extrabold text-amber-300 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/></svg>
+              <span>এই টাইপ থেকে আর যেভাবে প্রশ্ন ঘোরাতে পারে</span>
+            </div>
+            <ul class="space-y-1 text-[11.5px] sm:text-xs text-amber-100/95 leading-snug">
+              ${twists.map((t, i) => `<li class="flex items-start gap-1.5"><span class="text-amber-300 font-bold shrink-0">${toBnNum(i + 1)}.</span><span class="math-render">${escapeHtml(t)}</span></li>`).join('')}
+            </ul>
+          </div>`
+        : '';
+      return { imgHtml, twistHtml };
     }
 
     function generateRoomCode() {
@@ -13236,6 +13542,10 @@
         if (iEl) iEl.value = '';
       }
       document.getElementById('manual-q-exp').value = '';
+      const expImgEl = document.getElementById('manual-q-exp-img');
+      const twistsEl = document.getElementById('manual-q-twists');
+      if (expImgEl) expImgEl.value = '';
+      if (twistsEl) twistsEl.value = '';
       const refEl = document.getElementById('manual-q-ref');
       const timeEl = document.getElementById('manual-q-time');
       if (refEl) refEl.value = '';
@@ -13336,20 +13646,37 @@
             : opts.map(() => ''));
       const rawTime = Number(raw?.timeSec || raw?.suggestedSec || 0);
       const cleanTime = Number.isFinite(rawTime) && rawTime >= 5 ? Math.min(600, Math.round(rawTime)) : 0;
+      const rawTwists = Array.isArray(raw?.twists)
+        ? raw.twists
+        : (typeof raw?.twists === 'string' ? raw.twists.split(/\s*\|\|\s*|\n+/) : []);
+      const cleanTwists = rawTwists
+        .map((t) => String(t || '').replace(/^\s*[\-–—•*\d০-৯\.)]+\s*/, '').trim())
+        .filter(Boolean)
+        .slice(0, 6);
+      let cleanExpImg = sanitizeImageSrc(raw?.explanationImage || raw?.expImage || '');
+      if (!cleanExpImg && raw?.svgSlide) {
+        cleanExpImg = svgToDataUrl(raw.svgSlide);
+      }
+      let cleanQImg = sanitizeImageSrc(raw?.image || '');
+      if (!cleanQImg && raw?.svgDiagram) {
+        cleanQImg = svgToDataUrl(raw.svgDiagram);
+      }
       return {
         type: isWritten ? 'written' : 'mcq',
         standard: raw?.standard ? String(raw.standard).trim() : '',
         reference: String(raw?.reference || raw?.examRef || raw?.source || '').trim(),
         timeSec: cleanTime,
         question: String(raw?.question || '').trim(),
-        image: sanitizeImageSrc(raw?.image || ''),
+        image: cleanQImg,
         writtenAnswer: String(raw?.writtenAnswer || '').trim(),
         writtenSteps: String(raw?.writtenSteps || '').trim(),
         options: isWritten ? [] : opts,
         optionExplanations: optExps,
         optionImages: optImgs,
         correctIndex: isWritten ? 0 : Math.min(Math.max(0, opts.length - 1), Math.max(0, Number(raw?.correctIndex) || 0)),
-        explanation: raw?.explanation ? String(raw.explanation).trim() : ''
+        explanation: raw?.explanation ? String(raw.explanation).trim() : '',
+        explanationImage: cleanExpImg,
+        twists: cleanTwists
       };
     }
 
@@ -13357,6 +13684,12 @@
       const qText = document.getElementById('manual-q-text').value.trim();
       const qImg = sanitizeImageSrc(document.getElementById('manual-q-img').value);
       const expText = document.getElementById('manual-q-exp').value.trim();
+      const expImg = sanitizeImageSrc(document.getElementById('manual-q-exp-img')?.value || '');
+      const twistsList = (document.getElementById('manual-q-twists')?.value || '')
+        .split('\n')
+        .map((t) => t.replace(/^\s*[\-–—•*\d০-৯\.)]+\s*/, '').trim())
+        .filter(Boolean)
+        .slice(0, 6);
       const qStd = (document.getElementById('manual-q-standard')?.value || '').trim();
       const qRef = (document.getElementById('manual-q-ref')?.value || '').trim();
       const qTimeRaw = Number(document.getElementById('manual-q-time')?.value || 0);
@@ -13384,7 +13717,9 @@
           image: qImg,
           writtenAnswer: wAns,
           writtenSteps: wSteps,
-          explanation: expText
+          explanation: expText,
+          explanationImage: expImg,
+          twists: twistsList
         });
       } else {
         const optIndices = state.manualOptionCount >= 5 ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
@@ -13427,7 +13762,9 @@
           optionExplanations: finalOptExps,
           optionImages: finalOptImgs,
           correctIndex: mappedCorrectIdx,
-          explanation: expText
+          explanation: expText,
+          explanationImage: expImg,
+          twists: twistsList
         });
       }
 
@@ -13483,6 +13820,9 @@
       const timeRegex = /^\s*(?:সময়|সময়|বরাদ্দ\s*(?:সময়|সময়)|Time|Sec|Seconds)\s*[:\-–—]\s*([\d০-৯]+)\s*(?:s|sec|সেকেন্ড|সে\.?)?\s*$/i;
       const writtenStepsRegex = /^\s*(?:ধাপ|সমাধান|মূল্যায়ন|Steps?|Rubric)\s*[:\-–—]\s*(.+)$/i;
       const expRegex = /^\s*(?:ব্যাখ্যা|Explanation|Exp)\s*[:\-–—]\s*(.+)$/i;
+      const svgLineRegex = /^\s*(?:চিত্র\s*SVG|SVG\s*চিত্র|Svg|DiagramSVG)\s*[:\-–—]\s*(.+)$/i;
+      const expImgLineRegex = /^\s*(?:ব্যাখ্যা\s*(?:চিত্র|স্লাইড|SVG)|Exp(?:Img|SVG|Slide))\s*[:\-–—]\s*(.+)$/i;
+      const twistLineRegex = /^\s*(?:ঘোরানো(?:\s*প্রশ্ন)?|ভ্যারিয়েশন|ভ্যারিয়েশন|টাইপ(?:\s*ভ্যারিয়েশন)?|Twist(?:s)?|Variations?)\s*[:\-–—]\s*(.*)$/i;
       const qNumberedRegex = /^\s*(?:প্রশ্ন\s*[\d০-৯]+\s*[:\.\-]|Q\s*\d+[\.\:\-]|[\d০-৯]+[\.\)])\s+/i;
       const qPrefixRegex = /^\s*(?:প্রশ্ন\s*[\d০-৯]*\s*[:\.\-]|Q\s*\d*[\.\:\-]|[\d০-৯]+[\.\)])\s*/i;
       const rightTagRegex = /^\s*(?:✓\s*)?(?:Right\s*answer|সঠিক\s*উত্তর)\s*$/i;
@@ -13513,7 +13853,9 @@
             image: current.image || '',
             writtenAnswer: (current.writtenAnswer || '').trim(),
             writtenSteps: (current.writtenSteps || '').trim(),
-            explanation: current.explanation.trim()
+            explanation: current.explanation.trim(),
+            explanationImage: current.explanationImage || '',
+            twists: current.twists || []
           }));
         } else if (current.options.length >= 2) {
           questions.push(normalizeQuestionObj({
@@ -13527,7 +13869,9 @@
             optionExplanations: current.optionExplanations.slice(0, 5),
             optionImages: current.optionImages.slice(0, 5),
             correctIndex: Math.min(current.options.length - 1, Math.max(0, current.correctIndex)),
-            explanation: current.explanation.trim()
+            explanation: current.explanation.trim(),
+            explanationImage: current.explanationImage || '',
+            twists: current.twists || []
           }));
         }
         current = null;
@@ -13548,6 +13892,9 @@
             const continuesSameQ = nextNonEmpty && (
               ansRegex.test(nextNonEmpty) ||
               expRegex.test(nextNonEmpty) ||
+              svgLineRegex.test(nextNonEmpty) ||
+              expImgLineRegex.test(nextNonEmpty) ||
+              twistLineRegex.test(nextNonEmpty) ||
               refRegex.test(nextNonEmpty) ||
               timeRegex.test(nextNonEmpty) ||
               writtenStepsRegex.test(nextNonEmpty) ||
@@ -13569,20 +13916,59 @@
 
         const stdMatch = line.match(standardRegex);
         if (stdMatch && current) {
+          current.inTwists = false;
           current.standard = stdMatch[1].trim();
           continue;
         }
 
         const refMatch = line.match(refRegex);
         if (refMatch && current) {
+          current.inTwists = false;
           current.reference = refMatch[1].trim();
           continue;
         }
 
         const timeMatch = line.match(timeRegex);
         if (timeMatch && current) {
+          current.inTwists = false;
           const tVal = Number(toEnDigits(timeMatch[1]));
           if (Number.isFinite(tVal) && tVal >= 5) current.timeSec = Math.min(600, Math.round(tVal));
+          continue;
+        }
+
+        const svgLineM = line.match(svgLineRegex);
+        if (svgLineM && current) {
+          current.inTwists = false;
+          const dUrl = svgToDataUrl(svgLineM[1]);
+          if (dUrl) current.image = dUrl;
+          continue;
+        }
+
+        const expImgM = line.match(expImgLineRegex);
+        if (expImgM && current) {
+          current.inTwists = false;
+          const val = expImgM[1].trim();
+          current.explanationImage = /<svg\b/i.test(val) ? svgToDataUrl(val) : sanitizeImageSrc(val);
+          continue;
+        }
+
+        const twistM = line.match(twistLineRegex);
+        if (twistM && current) {
+          current.inTwists = true;
+          const rest = (twistM[1] || '').trim();
+          if (rest) {
+            if (!current.twists) current.twists = [];
+            rest.split(/\s*\|\|\s*/).map((t) => t.trim()).filter(Boolean).forEach((t) => current.twists.push(t));
+          }
+          continue;
+        }
+
+        if (current && current.inTwists && optSubExpRegex.test(line)) {
+          const bm = line.match(optSubExpRegex);
+          if (bm) {
+            if (!current.twists) current.twists = [];
+            current.twists.push(bm[1].trim());
+          }
           continue;
         }
 
@@ -13698,6 +14084,12 @@
               rawQ = rawQ.replace(refTagAuto[0], '').trim();
             }
           }
+          let inlineSvgUrl = '';
+          const inlineSvgM = rawQ.match(/\[svg:\s*(<svg\b[\s\S]*?<\/svg>)\s*\]/i);
+          if (inlineSvgM) {
+            inlineSvgUrl = svgToDataUrl(inlineSvgM[1]);
+            rawQ = rawQ.replace(inlineSvgM[0], '').trim();
+          }
           const { text: cleanQ, img: qImg } = extractInlineImgTag(rawQ);
           current = {
             type: isTaggedWritten ? 'written' : 'mcq',
@@ -13705,7 +14097,7 @@
             reference: taggedRef,
             timeSec: taggedTimeSec,
             question: cleanQ,
-            image: qImg,
+            image: inlineSvgUrl || qImg,
             writtenAnswer: '',
             writtenSteps: '',
             options: [],
@@ -13713,6 +14105,9 @@
             optionImages: [],
             correctIndex: 0,
             explanation: '',
+            explanationImage: '',
+            twists: [],
+            inTwists: false,
             ansSeen: false
           };
         } else {
@@ -13780,7 +14175,8 @@
                 </div>`;
             }).join('')}
           </div>`}
-          ${q.explanation ? `<div class="mt-1.5 text-[11px] text-emerald-300/80 bg-[#102922]/50 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 whitespace-pre-wrap math-render">ব্যাখ্যা: ${escapeHtml(q.explanation)}</div>` : ''}
+          ${q.explanation ? `<div class="mt-1.5 text-[11px] text-emerald-300/85 bg-[#102922]/50 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 whitespace-pre-wrap math-render">ব্যাখ্যা: ${escapeHtml(q.explanation)}</div>` : ''}
+          ${(() => { const { imgHtml, twistHtml } = renderEnrichedExpHtml(q); return imgHtml + twistHtml; })()}
         </div>`;
       }).join('');
 
@@ -15022,7 +15418,7 @@
 
         const qImgSrc = sanitizeImageSrc(question.image);
         if (qImgSrc) {
-          qImgWrap.innerHTML = `<img src="${qImgSrc}" alt="প্রশ্নের গ্রাফ/চিত্র" class="max-h-60 w-auto rounded-xl bg-white/95 p-2 border border-white/20 shadow-lg object-contain" />`;
+          qImgWrap.innerHTML = `<img src="${qImgSrc}" alt="প্রশ্নের গ্রাফ/চিত্র" class="zoomable-media-img cursor-zoom-in max-h-60 w-auto max-w-full rounded-xl bg-[#0D0F17] p-1.5 border border-white/20 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" />`;
           qImgWrap.classList.remove('hidden');
         } else {
           qImgWrap.innerHTML = '';
@@ -15384,24 +15780,26 @@
       const combinedExpText = isWrittenQ
         ? [question.writtenSteps ? `মূল্যায়ন ও সমাধান ধাপ:\n${question.writtenSteps}` : '', question.explanation || ''].filter(Boolean).join('\n\n')
         : (question.explanation || '');
-      const questionHasExp = Boolean(combinedExpText);
+      const { imgHtml: expSlideHtml, twistHtml: expTwistHtml } = renderEnrichedExpHtml(question);
+      const questionHasExp = Boolean(combinedExpText || expSlideHtml || expTwistHtml);
       const hasExp = Boolean(isRevealedForMe && questionHasExp);
 
       if (battleStage) battleStage.dataset.hasQuestionExp = questionHasExp ? '1' : '0';
 
       if (hasExp) {
-        const expSig = `${qAnimKey}_${combinedExpText}`;
+        const expSig = `${qAnimKey}_${combinedExpText}_${Boolean(question.explanationImage)}_${(question.twists || []).length}`;
+        const buildFullExpInner = () => `${combinedExpText ? `<div>${escapeHtml(combinedExpText)}</div>` : ''}${expSlideHtml}${expTwistHtml}`;
         if (expBody && expBody.dataset.expSig !== expSig) {
           expBody.dataset.expSig = expSig;
-          expBody.textContent = combinedExpText;
-          renderMath(expBody);
+          expBody.innerHTML = buildFullExpInner();
+          renderMathAll(expBody);
         }
         if (sideExpBody && sideExpBody.dataset.expSig !== expSig) {
           sideExpBody.dataset.expSig = expSig;
           sideExpBody.dataset.isWaiting = '0';
           sideExpBody.className = 'math-render p-3.5 text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px] transition-[font-size] duration-150';
-          sideExpBody.textContent = combinedExpText;
-          renderMath(sideExpBody);
+          sideExpBody.innerHTML = buildFullExpInner();
+          renderMathAll(sideExpBody);
         } else if (sideExpBody) {
           sideExpBody.classList.remove('hidden');
         }
@@ -18267,7 +18665,7 @@
               ${playerSummaryBar}
             </div>
 
-            ${q.explanation ? `<div class="text-xs sm:text-sm text-emerald-100/90 bg-[#102922]/70 p-3 rounded-xl border border-emerald-500/30 leading-relaxed whitespace-pre-wrap math-render"><strong>সামগ্রিক ব্যাখ্যা:</strong> ${escapeHtml(q.explanation)}</div>` : ''}
+            ${(q.explanation || q.explanationImage || (q.twists && q.twists.length)) ? `<div class="text-xs sm:text-sm text-emerald-100/90 bg-[#102922]/70 p-3 rounded-xl border border-emerald-500/30 leading-relaxed whitespace-pre-wrap math-render">${q.explanation ? `<div><strong>সামগ্রিক ব্যাখ্যা:</strong> ${escapeHtml(q.explanation)}</div>` : ''}${(() => { const { imgHtml, twistHtml } = renderEnrichedExpHtml(q); return imgHtml + twistHtml; })()}</div>` : ''}
           </div>`;
       }).join('');
 
@@ -18727,7 +19125,7 @@
       });
 
       // Smooth Modal Backdrop Click & Full Keyboard Shortcuts System
-      const ALL_MODAL_IDS = ['profile-modal', 'profile-pin-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'pwa-guide-modal', 'auth-modal'];
+      const ALL_MODAL_IDS = ['profile-modal', 'profile-pin-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'svg-studio-modal', 'img-zoom-modal', 'pwa-guide-modal', 'auth-modal'];
       ALL_MODAL_IDS.forEach((mid) => {
         const modalEl = document.getElementById(mid);
         if (modalEl) {
@@ -20257,33 +20655,21 @@
       // Bulk Format Sample Helper & Parser
       document.getElementById('fill-sample-format-btn').addEventListener('click', () => {
         SoundFX.click();
+        const miniSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120"><rect width="360" height="120" rx="14" fill="#111827" stroke="#8B5CF6"/><line x1="36" y1="96" x2="332" y2="96" stroke="#64748B" stroke-width="2"/><line x1="36" y1="96" x2="36" y2="18" stroke="#64748B" stroke-width="2"/><polyline fill="none" stroke="#34D399" stroke-width="3.5" points="36,92 100,82 170,64 240,42 320,22"/><text x="156" y="28" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="700">v = 3t² + 2t → a = dv/dt = 6t + 2</text></svg>`;
         document.getElementById('bulk-paste-input').value =
-`১. [বুয়েট ২৫-২৬] [60s] যদি $f(x) = x^2 + 3x + 2$ হয়, তবে $\\frac{d}{dx} f(x)$ কত?
-ক) $2x + 3$
-- ঘাতের সূত্র অনুযায়ী $\\frac{d}{dx}(x^2) = 2x$ এবং $\\frac{d}{dx}(3x) = 3$।
-খ) $x^2 + 3$
-- এটি সঠিক অন্তরক নয়।
-গ) $\\frac{x^3}{3} + \\frac{3x^2}{2}$
-- এটি সমাকলন (Integration) করা হয়েছে।
-ঘ) $2x + 2$
-- এখানে $3x$-এর অন্তরক $3$, $2$ নয়।
-উত্তর: ক
-রেফারেন্স: বুয়েট ২৫-২৬ (নমুনা ফরম্যাট)
-সময়: 60s
-ব্যাখ্যা: $\\frac{d}{dx}(x^n) = nx^{n-1}$ সূত্র ব্যবহার করে সঠিক উত্তর $2x+3$।
-
-২. [মেডিকেল ২৪-২৫] [30s] নিচের কোনটি ভেক্টর রাশি?
-ক) কাজ || কাজ স্কেলার গুণফল, তাই স্কেলার রাশি।
-খ) শক্তি || শক্তির কোনো নির্দিষ্ট দিক নেই।
-গ) সরণ || সরণের মান ও নির্দিষ্ট দিক উভয়ই আছে।
-ঘ) দ্রুতি || দ্রুতি কেবল দূরত্বের পরিবর্তনের হার।
+`১. [বুয়েট ২৫-২৬] [60s] বেগ $v = 3t^2 + 2t$ হলে $t = 2\\text{ s}$ সময়ে ত্বরণ কত?
+ক) $10\\text{ m/s}^2$
+খ) $12\\text{ m/s}^2$
+গ) $14\\text{ m/s}^2$
+- সঠিক: $a = \\frac{dv}{dt} = 6t + 2 \\Rightarrow a(2) = 14$।
+ঘ) $16\\text{ m/s}^2$
 উত্তর: গ
-
-৩. [রিটেন] [DU 24-25] একটি বস্তু স্থির অবস্থান থেকে $2\\text{ m/s}^2$ সুষম ত্বরণে $5\\text{ s}$ চললে শেষ বেগ কত হবে?
-উত্তর: 10 m/s || 10
-সময়: 90s
-ধাপ: ১) দেওয়া আছে $u = 0, a = 2\\text{ m/s}^2, t = 5\\text{ s}$। ২) সূত্র: $v = u + at = 0 + 2 \\times 5 = 10\\text{ m/s}$।
-ব্যাখ্যা: স্থির অবস্থান থেকে শুরু হওয়ায় আদিবেগ শূন্য ($u = 0$) ধরে গতির প্রথম সমীকরণ প্রয়োগ করা হয়েছে।`;
+ব্যাখ্যা: সূত্র $a = \\frac{dv}{dt} \\Rightarrow 6t+2$। $t=2$ বসালে $14\\text{ m/s}^2$। সতর্কতা: সরাসরি $v(2)=16$ নয়!
+ঘোরানো:
+- $a$ দিয়ে সমাকলন করে সরণ ($s$) চাইতে পারে
+- কোন সময়ে বেগ/ত্বরণ শূন্য হবে তা চাইতে পারে
+- $v$-$t$ গ্রাফের ঢাল দিয়ে ত্বরণ বের করতে বলতে পারে
+চিত্রSVG: ${miniSvg}`;
       });
 
       document.getElementById('parse-bulk-btn').addEventListener('click', () => {
@@ -20312,17 +20698,18 @@
           const timeTag = q.timeSec ? `[${q.timeSec}s] ` : '';
           const refLine = q.reference ? `\nরেফারেন্স: ${q.reference}` : '';
           const timeLine = q.timeSec ? `\nসময়: ${q.timeSec}s` : '';
+          const twistLine = (Array.isArray(q.twists) && q.twists.length) ? `\nঘোরানো:\n${q.twists.map((t) => `- ${t}`).join('\n')}` : '';
           if (q.type === 'written') {
             const stepsBlock = q.writtenSteps ? `\nধাপ: ${q.writtenSteps}` : '';
             const expBlock = q.explanation ? `\nব্যাখ্যা: ${q.explanation}` : '';
-            return `${toBnNum(idx + 1)}. [রিটেন] ${stdTag}${refTag}${timeTag}${q.question}\nউত্তর: ${q.writtenAnswer}${refLine}${timeLine}${stepsBlock}${expBlock}`;
+            return `${toBnNum(idx + 1)}. [রিটেন] ${stdTag}${refTag}${timeTag}${q.question}\nউত্তর: ${q.writtenAnswer}${refLine}${timeLine}${stepsBlock}${expBlock}${twistLine}`;
           }
           const opts = q.options.map((o, i) => {
             const exp = q.optionExplanations?.[i] ? `\n- ${q.optionExplanations[i]}` : '';
             return `${OPTION_LABELS[i]}) ${o}${exp}`;
           }).join('\n');
           const expBlock = q.explanation ? `\nব্যাখ্যা: ${q.explanation}` : '';
-          return `${toBnNum(idx + 1)}. ${stdTag}${refTag}${timeTag}${q.question}\n${opts}\nউত্তর: ${OPTION_LABELS[q.correctIndex] || 'ক'}${refLine}${timeLine}${expBlock}`;
+          return `${toBnNum(idx + 1)}. ${stdTag}${refTag}${timeTag}${q.question}\n${opts}\nউত্তর: ${OPTION_LABELS[q.correctIndex] || 'ক'}${refLine}${timeLine}${expBlock}${twistLine}`;
         }).join('\n\n');
         copyTextToClipboard(formatted);
         SoundFX.click();
@@ -21101,6 +21488,10 @@
             setManualCorrectIdx(q.correctIndex || 0);
           }
           document.getElementById('manual-q-exp').value = q.explanation || '';
+          const expImgEl = document.getElementById('manual-q-exp-img');
+          const twistsEl = document.getElementById('manual-q-twists');
+          if (expImgEl) expImgEl.value = q.explanationImage || '';
+          if (twistsEl) twistsEl.value = Array.isArray(q.twists) ? q.twists.join('\n') : '';
 
           if (q.image || (q.optionImages && q.optionImages.some(Boolean))) {
             document.getElementById('image-fields-panel').classList.remove('hidden');
@@ -21621,7 +22012,19 @@
             'শুধু $x$-অক্ষ বরাবর কাজ নেওয়া হয়েছে।'
           ],
           correctIndex: 2,
-          explanation: 'দুটি ভেক্টরের স্কেলার (ডট) গুণফল থেকেই কৃতকাজ পাওয়া যায়: $W = F_x s_x + F_y s_y = 23\\text{ J}$।'
+          explanation: 'মূল সূত্র: $W = \\vec{F}\\cdot\\vec{s} = F_x s_x + F_y s_y = 8+15 = 23\\text{ J}$। সতর্কতা: ক্রস গুণন ($\\times$) নয়, কাজ স্কেলার ডট গুণন।',
+          explanationImage: svgToDataUrl(buildPresetSvg({
+            kind: 'vector',
+            accent: '#8B5CF6',
+            title: 'ভেক্টর ও ডট গুণন (কাজ)',
+            formula: '4,3,37',
+            sub: 'BUET স্টাইল'
+          })),
+          twists: [
+            '$\\vec{F}$ ও $\\vec{s}$-এর মধ্যবর্তী কোণ $\\theta$ বের করতে বলতে পারে',
+            'কাজ শূন্য ($W=0$) হলে অজানা সহগ ($k$)-এর মান চাইতে পারে',
+            'ত্রিমাত্রিক ভেক্টর ($\\hat{k}$ সহ) দিয়ে ক্ষমতা $P = \\vec{F}\\cdot\\vec{v}$ চাইতে পারে'
+          ]
         },
         {
           type: 'mcq',
@@ -21637,7 +22040,11 @@
             '$3x$-এর অন্তরক $3$, $2$ নয়।'
           ],
           correctIndex: 0,
-          explanation: '$\\frac{d}{dx}(x^n)=nx^{n-1}$ সূত্র প্রয়োগ করে পাওয়া যায় $f\'(x)=2x+3$।'
+          explanation: 'মূল সূত্র: $\\frac{d}{dx}(x^n)=nx^{n-1} \\Rightarrow f\'(x)=2x+3$। সতর্কতা: ধ্রুবকের অন্তরক $0$, আর $\\frac{x^3}{3}$ হলো সমাকলন।',
+          twists: [
+            'কোন বিন্দুতে স্পর্শক $x$-অক্ষের সমান্তরাল ($f\'(x)=0$) তা চাইতে পারে',
+            'দ্বিতীয় অন্তরক $f\'\'(x)$ অথবা চরম/অবম মান নির্ণয় করতে দিতে পারে'
+          ]
         },
         {
           type: 'mcq',
@@ -21823,6 +22230,8 @@
                       <span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold ${q.type === 'written' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35' : 'bg-violet-500/20 text-violet-300 border border-violet-500/35'}">${q.type === 'written' ? 'রিটেন' : 'MCQ'}</span>
                       ${q.standard ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[9.5px] font-bold text-amber-300">${escapeHtml(q.standard)}</span>` : ''}
                       ${q.timeSec ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-[9.5px] font-bold text-sky-300 tabular-nums">${toBnNum(q.timeSec)}s</span>` : ''}
+                      ${(q.image || q.explanationImage) ? `<span class="px-1.5 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/30 text-[9.5px] font-bold text-fuchsia-300">SVG/চিত্র</span>` : ''}
+                      ${(Array.isArray(q.twists) && q.twists.length) ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/12 border border-amber-400/30 text-[9.5px] font-bold text-amber-200">+${toBnNum(q.twists.length)} টাইপ</span>` : ''}
                     </div>
                     <div class="text-xs sm:text-sm font-bold text-white leading-snug math-render whitespace-pre-wrap">${escapeHtml(q.question)}</div>
                   </div>
@@ -21942,7 +22351,8 @@
         `তুমি বাংলাদেশের শীর্ষ ভর্তি পরীক্ষার প্রশ্ন প্রণয়নকারী। "${topic}" বিষয়ের উপর ${exam} মানের ${count}টি উচ্চমানের নির্ভুল ${qType === 'written' ? 'রিটেন (লিখিত)' : qType === 'mixed' ? 'মিশ্র MCQ ও রিটেন' : '৪-অপশন MCQ'} অনুশীলন প্রশ্ন তৈরি করো।`,
         'LaTeX সূত্রের জন্য $...$ ব্যবহার করো এবং প্রতিটি MCQ অপশনের সংক্ষিপ্ত ব্যাখ্যা দাও।',
         `প্রতিটি প্রশ্নের reference ফিল্ডে ঠিক "${defaultRef}" লিখবে এবং বাস্তবসম্মত timeSec (30–90) দেবে।`,
-        'Return ONLY a JSON array with objects: {"type":"mcq"|"written","standard":"...","reference":"...","timeSec":number,"question":"...","options":["...","...","...","..."],"optionExplanations":["...","...","...","..."],"correctIndex":0-3,"writtenAnswer":"...","writtenSteps":"...","explanation":"..."}'
+        'explanation হবে সংক্ষিপ্ত কিন্তু সমৃদ্ধ (মূল সূত্র → ধাপ → কমন ভুল সতর্কতা)। twists অ্যারেতে ২–৩টি টাইপ-ভিত্তিক ঘোরানো প্রশ্নের ধরন দাও। প্রয়োজনে svgSlide ফিল্ডে পরিষ্কার ডার্ক-থিম <svg viewBox="0 0 640 360">...</svg> দিতে পারো (নতুবা খালি "")।',
+        'Return ONLY a JSON array with objects: {"type":"mcq"|"written","standard":"...","reference":"...","timeSec":number,"question":"...","options":["...","...","...","..."],"optionExplanations":["...","...","...","..."],"correctIndex":0-3,"writtenAnswer":"...","writtenSteps":"...","explanation":"...","twists":["...","..."],"svgSlide":""}'
       ].join('\n');
       const arr = await callGeminiForQBank(prompt, btn, origHtml);
       if (!arr) return;
@@ -21963,7 +22373,8 @@
       const prompt = [
         'নিচের কাঁচা ভর্তি পরীক্ষার প্রশ্নগুলো পরিষ্কার করে বৈধ JSON অ্যারে হিসেবে দাও। মূল প্রশ্ন ও অপশন হুবহু ঠিক রাখো, সমীকরণে $...$ LaTeX দাও, সঠিক উত্তর ও প্রতিটি অপশনের সংক্ষিপ্ত বাংলা ব্যাখ্যা যুক্ত করো।',
         defaultRef ? `যদি প্রশ্নে কোনো পরীক্ষা/বছরের রেফারেন্স না থাকে, তবে reference ফিল্ডে "${defaultRef}" দাও।` : '',
-        'Return ONLY a JSON array with objects: {"type":"mcq"|"written","standard":"...","reference":"...","timeSec":number,"question":"...","options":["..."],"optionExplanations":["..."],"correctIndex":0,"writtenAnswer":"...","writtenSteps":"...","explanation":"..."}',
+        'explanation সমৃদ্ধ করো (মূল সূত্র → ধাপ → কমন ভুল) এবং twists অ্যারেতে ২–৩টি ঘোরানো প্রশ্ন-টাইপ যোগ করো।',
+        'Return ONLY a JSON array with objects: {"type":"mcq"|"written","standard":"...","reference":"...","timeSec":number,"question":"...","options":["..."],"optionExplanations":["..."],"correctIndex":0,"writtenAnswer":"...","writtenSteps":"...","explanation":"...","twists":["..."],"svgSlide":""}',
         '',
         rawText
       ].filter(Boolean).join('\n');
@@ -22004,15 +22415,19 @@
         SoundFX.click();
         document.getElementById('qbank-paste-default-ref').value = 'বুয়েট ২৫-২৬';
         document.getElementById('qbank-paste-default-time').value = '60';
+        const miniSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120"><rect width="360" height="120" rx="14" fill="#111827" stroke="#8B5CF6"/><line x1="36" y1="96" x2="332" y2="96" stroke="#64748B" stroke-width="2"/><line x1="36" y1="96" x2="36" y2="18" stroke="#64748B" stroke-width="2"/><polyline fill="none" stroke="#34D399" stroke-width="3.5" points="36,92 100,82 170,64 240,42 320,22"/><text x="190" y="34" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="700">a = dv/dt = 6t + 2</text></svg>`;
         document.getElementById('qbank-paste-textarea').value =
-`১. [বুয়েট ২৫-২৬] [60s] কোনো বস্তুর বেগ $v = 3t^2 + 2t$ হলে $t = 2\\text{ s}$ সময়ে ত্বরণ কত?
+`১. [বুয়েট ২৫-২৬] [60s] বেগ $v = 3t^2 + 2t$ হলে $t = 2\\text{ s}$ সময়ে ত্বরণ কত?
 ক) $10\\text{ m/s}^2$
 খ) $12\\text{ m/s}^2$
 গ) $14\\text{ m/s}^2$
 ঘ) $16\\text{ m/s}^2$
 উত্তর: গ
-রেফারেন্স: বুয়েট ২৫-২৬ (নমুনা)
-ব্যাখ্যা: $a = \\frac{dv}{dt} = 6t + 2$; $t=2$ বসালে $a = 14\\text{ m/s}^2$।`;
+ব্যাখ্যা: সূত্র $a=\\frac{dv}{dt}=6t+2 \\Rightarrow a(2)=14$। সতর্কতা: $v(2)=16$ নয়।
+ঘোরানো:
+- সমাকলন করে সরণ ($s$) চাইতে পারে
+- $v=0$ ধরে স্থির হওয়ার সময় চাইতে পারে
+চিত্রSVG: ${miniSvg}`;
       });
 
       document.getElementById('qbank-parse-offline-btn')?.addEventListener('click', () => {
@@ -22173,6 +22588,176 @@
       });
     }
 
+    function initSvgStudioEvents() {
+      let activeSvgTab = 'preset';
+      let currentSvgMarkup = '';
+
+      const renderPreview = () => {
+        if (activeSvgTab === 'preset') {
+          currentSvgMarkup = buildPresetSvg({
+            kind: document.getElementById('svg-preset-kind')?.value || 'slide',
+            accent: document.getElementById('svg-preset-accent')?.value || '#8B5CF6',
+            title: document.getElementById('svg-preset-title')?.value || '',
+            formula: document.getElementById('svg-preset-formula')?.value || '',
+            sub: document.getElementById('svg-preset-sub')?.value || '',
+            variant: document.getElementById('svg-preset-variant')?.value || 'linear',
+            points: (document.getElementById('svg-preset-points')?.value || '').split('\n').map((s) => s.trim()).filter(Boolean)
+          });
+        } else if (activeSvgTab === 'code') {
+          currentSvgMarkup = sanitizeSvgMarkup(document.getElementById('svg-raw-code-input')?.value || '');
+        }
+        const imgEl = document.getElementById('svg-studio-preview-img');
+        const empEl = document.getElementById('svg-studio-preview-empty');
+        const dUrl = currentSvgMarkup ? svgToDataUrl(currentSvgMarkup) : '';
+        if (imgEl) {
+          imgEl.src = dUrl;
+          imgEl.classList.toggle('hidden', !dUrl);
+        }
+        if (empEl) empEl.classList.toggle('hidden', Boolean(dUrl));
+      };
+
+      const openStudio = (targetId = 'manual-q-img') => {
+        const sel = document.getElementById('svg-target-select');
+        if (sel && targetId) sel.value = targetId;
+        document.getElementById('svg-studio-modal')?.classList.remove('hidden');
+        renderPreview();
+      };
+
+      document.addEventListener('click', (e) => {
+        const opener = e.target.closest('.open-svg-studio-btn');
+        if (opener) {
+          SoundFX.click();
+          openStudio(opener.dataset.svgTarget || 'manual-q-img');
+          return;
+        }
+        const zoomImg = e.target.closest('.zoomable-media-img');
+        if (zoomImg && zoomImg.src) {
+          const zTarget = document.getElementById('img-zoom-target');
+          const zDl = document.getElementById('img-zoom-download-link');
+          if (zTarget) zTarget.src = zoomImg.src;
+          if (zDl) {
+            zDl.href = zoomImg.src;
+            zDl.download = zoomImg.src.startsWith('data:image/svg+xml') ? 'quiz-chorcha-slide.svg' : 'quiz-chorcha-image.png';
+          }
+          document.getElementById('img-zoom-modal')?.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('close-svg-studio-modal')?.addEventListener('click', () => {
+        document.getElementById('svg-studio-modal')?.classList.add('hidden');
+      });
+      document.getElementById('svg-studio-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'svg-studio-modal') e.target.classList.add('hidden');
+      });
+      document.getElementById('close-img-zoom-modal')?.addEventListener('click', () => {
+        document.getElementById('img-zoom-modal')?.classList.add('hidden');
+      });
+      document.getElementById('img-zoom-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'img-zoom-modal') e.target.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.svg-studio-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          activeSvgTab = btn.dataset.svgTab || 'preset';
+          document.querySelectorAll('.svg-studio-tab').forEach((b) => {
+            const act = b.dataset.svgTab === activeSvgTab;
+            b.className = act
+              ? 'svg-studio-tab btn-fx h-7 px-2.5 rounded-lg text-[11px] font-bold bg-violet-600 text-white'
+              : 'svg-studio-tab btn-fx h-7 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white';
+          });
+          document.getElementById('svg-panel-preset')?.classList.toggle('hidden', activeSvgTab !== 'preset');
+          document.getElementById('svg-panel-ai')?.classList.toggle('hidden', activeSvgTab !== 'ai');
+          document.getElementById('svg-panel-code')?.classList.toggle('hidden', activeSvgTab !== 'code');
+          renderPreview();
+        });
+      });
+
+      ['svg-preset-kind', 'svg-preset-accent', 'svg-preset-title', 'svg-preset-formula', 'svg-preset-sub', 'svg-preset-variant', 'svg-preset-points', 'svg-raw-code-input'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', renderPreview);
+          el.addEventListener('change', renderPreview);
+        }
+      });
+
+      document.getElementById('svg-ai-gen-btn')?.addEventListener('click', async () => {
+        const promptText = (document.getElementById('svg-ai-prompt')?.value || '').trim();
+        if (!promptText) { showToast('কী চিত্র/স্লাইড তৈরি করতে চান লিখুন!', 'error'); return; }
+        const apiKey = getSavedGeminiApiKey();
+        if (!apiKey) {
+          showToast('AI SVG তৈরির জন্য প্রশ্ন ব্যাংক বা গেম কন্ট্রোল থেকে Gemini API Key সেভ করুন!', 'error');
+          return;
+        }
+        const btn = document.getElementById('svg-ai-gen-btn');
+        btn.disabled = true; btn.textContent = 'তৈরি হচ্ছে...';
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Create a clean, crisp, high-contrast academic dark-theme SVG diagram or slide card (viewBox="0 0 640 360", background #0F172A, accents #8B5CF6/#10B981/#38BDF8, NO scripts/foreignObject/external URLs, clear Bengali/English labels) illustrating: ${promptText}. Return ONLY the raw <svg>...</svg> markup.` }] }],
+              generationConfig: { temperature: 0.25 }
+            })
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const json = await resp.json();
+          const rawOut = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const clean = sanitizeSvgMarkup(rawOut);
+          if (!clean) throw new Error('বৈধ SVG পাওয়া যায়নি');
+          currentSvgMarkup = clean;
+          const codeInp = document.getElementById('svg-raw-code-input');
+          if (codeInp) codeInp.value = clean;
+          renderPreview();
+          const imgEl = document.getElementById('svg-studio-preview-img');
+          const empEl = document.getElementById('svg-studio-preview-empty');
+          if (imgEl) { imgEl.src = svgToDataUrl(clean); imgEl.classList.remove('hidden'); }
+          if (empEl) empEl.classList.add('hidden');
+          showToast('AI SVG স্লাইড তৈরি হয়েছে ✓', 'success');
+        } catch (err) {
+          showToast(`AI SVG ত্রুটি: ${err?.message || 'ব্যর্থ'}`, 'error');
+        } finally {
+          btn.disabled = false; btn.textContent = 'AI তৈরি';
+        }
+      });
+
+      document.getElementById('svg-attach-btn')?.addEventListener('click', () => {
+        const dUrl = svgToDataUrl(currentSvgMarkup);
+        if (!dUrl) { showToast('প্রথমে বৈধ SVG তৈরি বা পেস্ট করুন!', 'error'); return; }
+        const targetId = document.getElementById('svg-target-select')?.value || 'manual-q-img';
+        const targetInp = document.getElementById(targetId);
+        if (targetInp) {
+          targetInp.value = dUrl;
+          if (targetId === 'manual-q-img' || targetId.startsWith('manual-opt-img-')) {
+            document.getElementById('image-fields-panel')?.classList.remove('hidden');
+            document.getElementById('image-fields-chevron')?.classList.add('rotate-180');
+          }
+          document.getElementById('svg-studio-modal')?.classList.add('hidden');
+          SoundFX.click();
+          showToast('হাই কোয়ালিটি SVG স্লাইড/চিত্র সংযুক্ত হয়েছে ✓', 'success');
+        }
+      });
+
+      document.getElementById('svg-copy-tag-btn')?.addEventListener('click', () => {
+        const clean = sanitizeSvgMarkup(currentSvgMarkup);
+        if (!clean) { showToast('প্রথমে SVG তৈরি করুন!', 'error'); return; }
+        const oneLine = clean.replace(/\s+/g, ' ').trim();
+        const isExp = document.getElementById('svg-target-select')?.value === 'manual-q-exp-img';
+        copyTextToClipboard(`${isExp ? 'ব্যাখ্যাSVG' : 'চিত্রSVG'}: ${oneLine}`);
+        showToast('ফরম্যাট SVG ট্যাগ কপি হয়েছে!', 'success');
+      });
+
+      document.getElementById('svg-download-btn')?.addEventListener('click', () => {
+        const clean = sanitizeSvgMarkup(currentSvgMarkup);
+        if (!clean) return;
+        const blob = new Blob([clean], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'quiz-chorcha-slide.svg'; a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
     // Boot Application
     applyTheme(state.activeThemeId || 'dark');
     setSidebarCollapsed(state.sidebarCollapsed);
@@ -22191,6 +22776,7 @@
     renderAdminStudentsView();
     initEventListeners();
     initQBankEvents();
+    initSvgStudioEvents();
     initFirebase();
 
     // Clean Read-Only Diagnostics Hook for Developing Side
@@ -22218,4 +22804,3 @@
   </script>
 </body>
 </html>
-
