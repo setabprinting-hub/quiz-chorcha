@@ -301,56 +301,100 @@
       animation: bigEmojiFloat 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Customizable Option Typography: Large & Clear Before Reveal -> Smart Compact When Answer + Explanation Appear */
+    /* Customizable Option Typography: Centered & Bold Before Click -> Shrinks Upward to Reveal Explanation Below (0px Box Shift!) */
     #battle-options-container .option-main-label {
-      font-size: var(--opt-q-px, 20px);
+      font-size: var(--opt-q-px, 22px);
       line-height: 1.38;
-      transition: font-size 0.18s var(--m3-standard), color 0.16s ease;
+      transition: font-size 0.22s var(--m3-emph-decel), color 0.16s ease;
     }
     #battle-options-container[data-opt-revealed="1"][data-opt-shrink="1"] .option-main-label {
-      font-size: var(--opt-r-px, 16px);
+      font-size: var(--opt-r-px, 15px);
       line-height: 1.34;
     }
     #battle-options-container .option-exp-text {
       font-size: var(--opt-exp-px, 12.5px);
       line-height: 1.44;
     }
-    #battle-options-container .option-feedback-slot {
+    @keyframes optionRowRevealShift {
+      0% { transform: translate3d(0, 12px, 0); opacity: 0.85; }
+      100% { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+    #battle-options-container .battle-option-btn.is-opt-idle {
+      justify-content: center;
+    }
+    #battle-options-container .battle-option-btn.is-opt-idle .option-main-row {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+    }
+    #battle-options-container .battle-option-btn.is-opt-idle .option-feedback-slot {
+      flex: 0 0 0px;
+      max-height: 0px;
+      opacity: 0;
+      margin-top: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #battle-options-container .battle-option-btn.is-opt-revealed {
+      justify-content: flex-start;
+    }
+    #battle-options-container .battle-option-btn.is-opt-revealed .option-main-row {
+      flex: 0 0 auto;
+    }
+    #battle-options-container .battle-option-btn.is-opt-revealed.option-row-animate .option-main-row {
+      animation: optionRowRevealShift 0.24s var(--m3-emph-decel) both;
+    }
+    #battle-options-container .battle-option-btn.is-opt-revealed .option-feedback-slot {
+      flex: 1 1 0%;
+      min-height: 0;
+      max-height: 280px;
+      opacity: 1;
+      margin-top: 0.25rem;
       overflow-y: auto;
       scrollbar-width: thin;
+      transition: opacity 0.2s ease, max-height 0.22s var(--m3-emph-decel);
     }
     @media (max-width: 639px) {
       #battle-options-container .option-main-label {
-        font-size: var(--opt-q-mob-px, 17px);
+        font-size: var(--opt-q-mob-px, 18px);
       }
       #battle-options-container[data-opt-revealed="1"][data-opt-shrink="1"] .option-main-label {
-        font-size: var(--opt-r-mob-px, 14.5px);
+        font-size: var(--opt-r-mob-px, 14px);
       }
     }
     #battle-options-container[data-opt-style="compact"] .battle-option-btn {
-      min-height: 82px;
-      padding: 0.6rem 0.95rem;
+      min-height: 96px;
+      padding: 0.65rem 1rem;
       border-radius: 0.75rem;
     }
     #battle-options-container[data-opt-style="card"] .battle-option-btn {
-      min-height: 108px;
+      min-height: 124px;
     }
     #battle-options-container[data-opt-style="spacious"] .battle-option-btn {
-      min-height: 128px;
+      min-height: 148px;
       padding: 1rem 1.4rem;
       border-radius: 1.1rem;
     }
 
-    /* Hover-Draggable & Resizable Circular Timer Dial + Magnetic HUD Return Highlight */
+    /* Multi-Look Circular Timer Dial + Extended Touch/Hover Bridge (Grip NEVER Vanishes on Touch!) */
     #edge-circular-timer {
       touch-action: none;
       user-select: none;
       cursor: grab;
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
     }
-    #edge-circular-timer:hover {
-      border-color: rgba(16, 185, 129, 0.5);
-      box-shadow: 0 0 18px -4px rgba(16, 185, 129, 0.35);
+    #edge-circular-timer::before {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border-radius: 22px;
+      pointer-events: auto;
+      z-index: 0;
+    }
+    #edge-circular-timer:hover,
+    #edge-circular-timer.dial-controls-pinned {
+      border-color: rgba(16, 185, 129, 0.55);
+      box-shadow: 0 0 20px -4px rgba(16, 185, 129, 0.36);
     }
     #edge-circular-timer.timer-dial-dragging {
       cursor: grabbing !important;
@@ -363,13 +407,45 @@
       outline-offset: 2px;
       box-shadow: 0 0 28px -4px rgba(16, 185, 129, 0.45) !important;
     }
-    #edge-circular-timer .dial-drag-hint {
+    #edge-circular-timer .dial-top-controls {
       opacity: 0;
-      transition: opacity 0.15s ease;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
     }
-    #edge-circular-timer:hover .dial-drag-hint,
-    #edge-circular-timer.timer-dial-dragging .dial-drag-hint {
+    #edge-circular-timer:hover .dial-top-controls,
+    #edge-circular-timer.timer-dial-dragging .dial-top-controls,
+    #edge-circular-timer.dial-controls-pinned .dial-top-controls {
       opacity: 1;
+      pointer-events: auto;
+    }
+    /* Circular Dial Decorative SVG Presets */
+    #edge-circular-timer .dial-decor { display: none; }
+    #edge-circular-timer.dial-look-ticks .dial-decor-ticks { display: block; }
+    #edge-circular-timer.dial-look-ticks {
+      background: radial-gradient(circle at center, rgba(17, 24, 39, 0.95) 0%, rgba(10, 14, 24, 0.98) 100%);
+      border-color: rgba(148, 163, 184, 0.24);
+    }
+    #edge-circular-timer.dial-look-neon {
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.12) 0%, rgba(13, 15, 23, 0.96) 72%);
+      border-color: rgba(52, 211, 153, 0.45);
+      box-shadow: 0 0 24px -4px rgba(16, 185, 129, 0.48), inset 0 0 14px rgba(34, 211, 238, 0.16);
+    }
+    #edge-circular-timer.dial-look-glass .dial-decor-glass { display: block; }
+    #edge-circular-timer.dial-look-glass {
+      background: radial-gradient(135% 135% at 28% 20%, rgba(255, 255, 255, 0.14) 0%, rgba(30, 41, 59, 0.62) 52%, rgba(15, 23, 42, 0.9) 100%);
+      border-color: rgba(255, 255, 255, 0.26);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), 0 10px 26px -10px rgba(0, 0, 0, 0.6);
+    }
+    #edge-circular-timer.dial-look-orbit .dial-decor-orbit { display: block; }
+    #edge-circular-timer.dial-look-orbit #edge-circular-track {
+      stroke-width: 2.8;
+    }
+    #edge-circular-timer.dial-look-orbit #edge-circular-ring {
+      stroke-width: 3.4;
+    }
+    #edge-circular-timer.dial-look-dual .dial-decor-dual { display: block; }
+    #edge-circular-timer.dial-look-dual {
+      box-shadow: inset 0 0 0 2px rgba(148, 163, 184, 0.12), 0 8px 22px -8px rgba(0, 0, 0, 0.65);
     }
 
     /* Unique Profile Avatar Frame Styles (Zero jitter, GPU-friendly) */
@@ -463,6 +539,7 @@
     html.free-resize-active #battle-explanation-wrap:hover > .resize-corner-grip,
     html.free-resize-active #side-explanation-card:hover > .resize-corner-grip,
     html.free-resize-active #edge-circular-timer:hover > .resize-corner-grip,
+    html.free-resize-active #edge-circular-timer.dial-controls-pinned > .resize-corner-grip,
     html.free-resize-active #battle-question-card:hover > .widget-drag-handle,
     html.free-resize-active #battle-options-shell:hover > .widget-drag-handle,
     html.free-resize-active #battle-explanation-wrap:hover > .widget-drag-handle,
@@ -471,7 +548,7 @@
     html.free-resize-active #edge-hud-box:hover > .widget-drag-handle,
     .panel-resizing-active > .resize-corner-grip,
     .widget-dragging-active > .widget-drag-handle {
-      opacity: 0.96;
+      opacity: 0.98;
       pointer-events: auto;
     }
     #battle-explanation-wrap > .widget-drag-handle,
@@ -509,13 +586,45 @@
       transform: translateY(-50%);
       cursor: ew-resize;
     }
+    /* Dial corner resize grip is ALWAYS touchable (pointer-events: auto + 38px invisible tap halo) so it NEVER vanishes when touched! */
     .resize-corner-grip[data-resize-target="dial"] {
       bottom: -3px;
       right: -3px;
-      width: 17px;
-      height: 17px;
-      border-radius: 999px;
+      width: 21px;
+      height: 21px;
+      border-radius: 9999px;
       cursor: nwse-resize;
+      z-index: 32;
+      pointer-events: auto !important;
+      opacity: 0.85;
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(52, 211, 153, 0.72);
+      color: #A7F3D0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .resize-corner-grip[data-resize-target="dial"]::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 9999px;
+    }
+    html.dial-grip-hover .resize-corner-grip[data-resize-target="dial"] {
+      opacity: 0.26;
+      background: rgba(21, 24, 35, 0.88);
+      border-color: rgba(167, 139, 250, 0.5);
+      color: #C4B5FD;
+    }
+    html.dial-grip-hover #edge-circular-timer:hover > .resize-corner-grip[data-resize-target="dial"],
+    html.dial-grip-hover #edge-circular-timer.dial-controls-pinned > .resize-corner-grip[data-resize-target="dial"],
+    html.dial-grip-hover #edge-circular-timer.panel-resizing-active > .resize-corner-grip[data-resize-target="dial"] {
+      opacity: 0.98;
+      background: rgba(16, 185, 129, 0.28);
+      border-color: rgba(52, 211, 153, 0.8);
+      color: #FFFFFF;
+    }
+    html.dial-grip-off .resize-corner-grip[data-resize-target="dial"] {
+      display: none !important;
+      pointer-events: none !important;
     }
     .panel-resizing-active,
     .widget-dragging-active {
@@ -1433,19 +1542,43 @@
     <div id="edge-hud-box" class="relative hidden w-full rounded-2xl bg-[#151823] border border-[#252A3B] p-3 shadow-xl space-y-2.5">
       <button type="button" data-move-target="rail" class="widget-drag-handle" title="ধরে সাইড প্যানেল যেকোনো জায়গায় সরাও">⋮⋮ সরাও</button>
       <div id="edge-hud-top-row" class="flex items-center justify-between gap-3">
-        <!-- Enlarged Hover-Draggable & Resizable Circular Green Countdown Dial -->
-        <div id="edge-circular-timer" class="hidden relative w-[76px] h-[76px] shrink-0 flex items-center justify-center rounded-full bg-[#0D0F17]/85 shadow-inner border border-white/10" title="হোভার করে ধরে যেকোনো জায়গায় সরাতে পারো">
-          <svg class="w-full h-full -rotate-90 drop-shadow-[0_0_10px_rgba(16,185,129,0.28)] pointer-events-none" viewBox="0 0 80 80">
-            <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="5.2" />
+        <!-- Enlarged Touch-Safe Draggable, Resizable & Multi-Look Circular Countdown Dial -->
+        <div id="edge-circular-timer" class="dial-look-classic dial-accent-auto hidden relative w-[76px] h-[76px] shrink-0 flex items-center justify-center rounded-full bg-[#0D0F17]/90 shadow-inner border border-white/10" title="টেনে সরাও • ট্যাপ বা ⚙ দিয়ে ডায়াল সাজাও">
+          <svg id="edge-circular-svg" class="relative z-10 w-full h-full -rotate-90 drop-shadow-[0_0_10px_rgba(16,185,129,0.28)] pointer-events-none" viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="dial-grad-neon" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34D399"/>
+                <stop offset="50%" stop-color="#22D3EE"/>
+                <stop offset="100%" stop-color="#A855F7"/>
+              </linearGradient>
+              <linearGradient id="dial-grad-violet" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#C084FC"/>
+                <stop offset="100%" stop-color="#38BDF8"/>
+              </linearGradient>
+              <linearGradient id="dial-grad-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FDE047"/>
+                <stop offset="100%" stop-color="#F97316"/>
+              </linearGradient>
+            </defs>
+            <circle id="edge-circular-ticks" cx="40" cy="40" r="30.5" fill="none" stroke="rgba(148,163,184,0.34)" stroke-width="2.6" stroke-dasharray="1.6 14.37" class="dial-decor dial-decor-ticks" />
+            <circle id="edge-circular-seg-ring" cx="40" cy="40" r="27" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="2.2" stroke-dasharray="5.2 3.28" class="dial-decor dial-decor-dual" />
+            <circle id="edge-circular-bezel" cx="40" cy="40" r="37" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.9" class="dial-decor dial-decor-glass" />
+            <circle id="edge-circular-track" cx="40" cy="40" r="34" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="5.2" />
             <circle id="edge-circular-ring" cx="40" cy="40" r="34" fill="none" stroke="#10B981" stroke-width="5.6" stroke-linecap="round" stroke-dasharray="213.63" stroke-dashoffset="0" />
+            <g id="edge-circular-orbit-wrap" class="dial-decor dial-decor-orbit" style="transform-origin: 40px 40px;">
+              <circle id="edge-circular-orbit-dot" cx="74" cy="40" r="4.1" fill="#34D399" stroke="#0D0F17" stroke-width="1.4" />
+            </g>
           </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+          <div class="relative z-10 absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
             <span id="edge-circular-sec" class="text-lg font-black text-emerald-400 tabular-nums leading-none">৪৫s</span>
             <span id="edge-circular-label" class="text-[9px] font-bold text-slate-400 tracking-wide mt-0.5">বাকি</span>
           </div>
-          <span class="dial-drag-hint absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#151823] border border-emerald-500/45 text-[8px] font-bold text-emerald-300 whitespace-nowrap pointer-events-none shadow">⋮⋮ সরাও</span>
+          <div class="dial-top-controls absolute -top-2.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1">
+            <span class="dial-drag-hint px-1.5 py-0.5 rounded-full bg-[#151823] border border-emerald-500/45 text-[8px] font-bold text-emerald-300 whitespace-nowrap pointer-events-none shadow">⋮⋮ সরাও</span>
+            <button id="dial-quick-customize-btn" type="button" class="dial-customize-chip w-4 h-4 rounded-full bg-[#151823] hover:bg-violet-600 border border-violet-400/60 text-[9px] text-violet-200 hover:text-white flex items-center justify-center shadow" title="ডায়ালের ডিজাইন ও রিসাইজ কাস্টমাইজ করো">⚙</button>
+          </div>
           <button type="button" data-resize-target="dial" class="resize-corner-grip" title="টেনে ডায়াল ছোট-বড় করো" aria-label="ডায়াল রিসাইজ">
-            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <svg class="w-2.5 h-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
           </button>
         </div>
 
@@ -3960,10 +4093,10 @@
 
             <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
               <div>
-                <div class="text-xs font-bold text-slate-200">উত্তর দেখানোর পর মূল অপশন লেখা ছোট করো</div>
-                <div class="text-[10.5px] text-slate-400">বন্ধ রাখলে মূল অপশন ফন্ট স্থির থাকবে (অপশন কার্ড কখনোই নড়বে না)</div>
+                <div class="text-xs font-bold text-slate-200">শুরুতে অপশন বড় → ক্লিকে ছোট + নিচে স্পেস</div>
+                <div class="text-[10.5px] text-slate-400">চালু থাকলে শুরুতে বড় লেখা মাঝে থাকবে, ক্লিকে ছোট হয়ে নিচে উত্তর ও ব্যাখ্যার স্পেস তৈরি হবে</div>
               </div>
-              <button type="button" data-pref-key="optionShrinkOnReveal" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">বন্ধ</button>
+              <button type="button" data-pref-key="optionShrinkOnReveal" class="game-pref-toggle-btn btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">চালু</button>
             </div>
 
             <div class="flex items-center justify-between gap-3 pt-2 border-t border-[#252A3B]/80">
@@ -4309,11 +4442,42 @@
               </div>
             </div>
 
-            <!-- 6. Circular Timer Dial Size & Free Position (Also Hover-Draggable!) -->
-            <div class="space-y-2 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
+            <!-- 6. Circular Timer Dial Look, Color Theme, Grip Mode, Size & Position -->
+            <div class="space-y-2.5 sm:col-span-2 pt-2 border-t border-[#252A3B]/70">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="font-bold text-slate-200">ডায়াল টাইমার সাইজ ও অবস্থান (হোভার করে টেনে সরাতে পারো)</span>
+                <span class="font-bold text-slate-200">ডায়াল টাইমার ডিজাইন ও কাস্টমাইজ</span>
                 <span id="studio-dial-size-readout" class="text-[10px] font-bold text-emerald-300">৭৬px • ডকে</span>
+              </div>
+              <div class="space-y-1">
+                <div class="text-[10.5px] font-semibold text-slate-400">ডায়াল লুকিং (৬টি প্রিমিয়াম স্টাইল)</div>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-1">
+                  <button type="button" data-layout-opt="timerDialLook" data-layout-val="classic" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">◉ ক্লাসিক</button>
+                  <button type="button" data-layout-opt="timerDialLook" data-layout-val="ticks" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">⏱ ক্রোনো</button>
+                  <button type="button" data-layout-opt="timerDialLook" data-layout-val="neon" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">✦ নিওন</button>
+                  <button type="button" data-layout-opt="timerDialLook" data-layout-val="glass" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">◈ গ্লাস</button>
+                  <button type="button" data-layout-opt="timerDialLook" data-layout-val="orbit" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">◎ অরবিট</button>
+                  <button type="button" data-layout-opt="timerDialLook" data-layout-val="dual" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">◌ ডুয়াল</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="space-y-1">
+                  <div class="text-[10.5px] font-semibold text-slate-400">রিং কালার থিম</div>
+                  <div class="grid grid-cols-5 gap-1">
+                    <button type="button" data-layout-opt="timerDialAccent" data-layout-val="auto" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">অটো</button>
+                    <button type="button" data-layout-opt="timerDialAccent" data-layout-val="emerald" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">সবুজ</button>
+                    <button type="button" data-layout-opt="timerDialAccent" data-layout-val="violet" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">বেগুনি</button>
+                    <button type="button" data-layout-opt="timerDialAccent" data-layout-val="gold" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">সোনালি</button>
+                    <button type="button" data-layout-opt="timerDialAccent" data-layout-val="cyan" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">সায়ান</button>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <div class="text-[10.5px] font-semibold text-slate-400">ডায়াল রিসাইজ হ্যান্ডেল</div>
+                  <div class="grid grid-cols-3 gap-1">
+                    <button type="button" data-layout-opt="dialResizeGripMode" data-layout-val="always" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">সবসময়</button>
+                    <button type="button" data-layout-opt="dialResizeGripMode" data-layout-val="hover" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">হোভার/ট্যাপ</button>
+                    <button type="button" data-layout-opt="dialResizeGripMode" data-layout-val="off" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">লুকাও</button>
+                  </div>
+                </div>
               </div>
               <div class="flex items-center gap-2.5">
                 <span class="text-[10.5px] text-slate-400 shrink-0">ছোট ↔ বড়:</span>
@@ -4551,6 +4715,52 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Quick Floating Circular Dial Customizer Popover (Opens via ⚙ or Right-Click on Dial) -->
+  <div id="dial-quick-customizer" class="hidden fixed z-[72] w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-[#151823] border border-emerald-500/45 shadow-2xl p-3.5 space-y-3 modal-pop-in text-xs">
+    <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#252A3B]">
+      <span class="font-extrabold text-emerald-300 inline-flex items-center gap-1.5">⏱ ডায়াল টাইমার কাস্টমাইজ</span>
+      <button id="close-dial-quick-customizer" type="button" class="btn-fx w-6 h-6 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center">✕</button>
+    </div>
+    <div class="space-y-1">
+      <div class="flex items-center justify-between text-[10.5px] font-bold text-slate-300">
+        <span>ডিজাইন / লুকিং</span>
+        <span id="dial-quick-size-readout" class="text-emerald-300">৭৬px</span>
+      </div>
+      <div class="grid grid-cols-3 gap-1">
+        <button type="button" data-layout-opt="timerDialLook" data-layout-val="classic" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">◉ ক্লাসিক</button>
+        <button type="button" data-layout-opt="timerDialLook" data-layout-val="ticks" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">⏱ ক্রোনো</button>
+        <button type="button" data-layout-opt="timerDialLook" data-layout-val="neon" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">✦ নিওন</button>
+        <button type="button" data-layout-opt="timerDialLook" data-layout-val="glass" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">◈ গ্লাস</button>
+        <button type="button" data-layout-opt="timerDialLook" data-layout-val="orbit" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">◎ অরবিট</button>
+        <button type="button" data-layout-opt="timerDialLook" data-layout-val="dual" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">◌ ডুয়াল</button>
+      </div>
+    </div>
+    <div class="space-y-1">
+      <div class="text-[10.5px] font-bold text-slate-400">রিং কালার থিম</div>
+      <div class="grid grid-cols-5 gap-1">
+        <button type="button" data-layout-opt="timerDialAccent" data-layout-val="auto" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">অটো</button>
+        <button type="button" data-layout-opt="timerDialAccent" data-layout-val="emerald" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">সবুজ</button>
+        <button type="button" data-layout-opt="timerDialAccent" data-layout-val="violet" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">বেগুনি</button>
+        <button type="button" data-layout-opt="timerDialAccent" data-layout-val="gold" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">সোনালি</button>
+        <button type="button" data-layout-opt="timerDialAccent" data-layout-val="cyan" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">সায়ান</button>
+      </div>
+    </div>
+    <div class="space-y-1">
+      <div class="text-[10.5px] font-bold text-slate-400">রিসাইজ বাটন</div>
+      <div class="grid grid-cols-3 gap-1">
+        <button type="button" data-layout-opt="dialResizeGripMode" data-layout-val="always" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">সবসময়</button>
+        <button type="button" data-layout-opt="dialResizeGripMode" data-layout-val="hover" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">হোভার/ট্যাপ</button>
+        <button type="button" data-layout-opt="dialResizeGripMode" data-layout-val="off" class="layout-seg-btn btn-fx py-1 px-1 rounded-lg text-[10px] font-bold">লুকাও</button>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 pt-1">
+      <button id="dial-quick-size-minus" type="button" class="btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-200 font-extrabold hover:border-emerald-400">-</button>
+      <input id="dial-quick-size-slider" type="range" min="54" max="116" step="2" value="76" class="flex-1 accent-emerald-500 cursor-pointer" />
+      <button id="dial-quick-size-plus" type="button" class="btn-fx w-7 h-7 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-200 font-extrabold hover:border-emerald-400">+</button>
+    </div>
+    <button id="dial-quick-dock-btn" type="button" class="btn-fx w-full py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/45 text-emerald-200 font-bold">HUD-তে ফেরাও</button>
   </div>
 
   <!-- ========================================================= -->
@@ -4838,13 +5048,16 @@
       explanationFontSize: 'auto',
       explanationFontPx: 18,
       optionFontSize: 'auto',
-      optionFontPx: 21,
+      optionFontPx: 22,
       optionBoxStyle: 'card',
-      optionShrinkOnReveal: false,
+      optionShrinkOnReveal: true,
       optionPollStyle: 'line',
       timerDialSize: 76,
       timerDialCorner: 'dock',
       timerDialCustomPos: null,
+      timerDialLook: 'classic',
+      timerDialAccent: 'auto',
+      dialResizeGripMode: 'always',
       showProgressMeta: true,
       spacebarAction: 'ptt',
       mKeyAction: 'smart',
@@ -7682,6 +7895,12 @@
                 if (Number.isFinite(n) && n >= 54 && n <= 116) prefs[k] = Math.round(n);
               } else if (k === 'timerDialCorner') {
                 if (['dock', 'top-left', 'top-right', 'bottom-left', 'bottom-right', 'custom'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'timerDialLook') {
+                if (['classic', 'ticks', 'neon', 'glass', 'orbit', 'dual'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'timerDialAccent') {
+                if (['auto', 'emerald', 'violet', 'gold', 'cyan'].includes(parsed[k])) prefs[k] = parsed[k];
+              } else if (k === 'dialResizeGripMode') {
+                if (['always', 'hover', 'off'].includes(parsed[k])) prefs[k] = parsed[k];
               } else if (k === 'timerDialCustomPos') {
                 if (parsed[k] && typeof parsed[k] === 'object' && Number.isFinite(Number(parsed[k].x)) && Number.isFinite(Number(parsed[k].y))) {
                   prefs[k] = { x: Math.round(Number(parsed[k].x)), y: Math.round(Number(parsed[k].y)) };
@@ -7750,9 +7969,12 @@
               Object.assign(prefs, defLayoutPatch, { pcLayoutPreset: 'cockpit-bento-left' });
             }
             if (!parsed._optLockV1) {
-              prefs.optionShrinkOnReveal = false;
               prefs.optionPollStyle = 'line';
               prefs.wrongShakeEnabled = false;
+            }
+            if (!parsed._optLockV2) {
+              prefs.optionShrinkOnReveal = true;
+              prefs.dialResizeGripMode = 'always';
             }
           }
         }
@@ -8995,7 +9217,7 @@
     function saveGamePrefs() {
       try {
         // Persist user prefs while always keeping commentary default-OFF across fresh loads
-        const persisted = { ...state.gamePrefs, commentaryEnabled: false, _fsV2: true, _layoutV3: true, _optLockV1: true };
+        const persisted = { ...state.gamePrefs, commentaryEnabled: false, _fsV2: true, _layoutV3: true, _optLockV1: true, _optLockV2: true };
         localStorage.setItem('qc3x_game_prefs', JSON.stringify(persisted));
         localStorage.setItem('qc3x_battle_dock_collapsed', state.gamePrefs.autoHidePanel ? '1' : '0');
       } catch (e) {}
@@ -9089,6 +9311,10 @@
       document.documentElement.classList.toggle('hide-voice-waves', !p.voiceWaveEnabled);
       document.documentElement.classList.toggle('free-resize-active', p.freeResizeHandles !== false);
       document.documentElement.classList.toggle('hide-resize-handles', p.freeResizeHandles === false);
+      const gripMode = p.dialResizeGripMode || 'always';
+      document.documentElement.classList.toggle('dial-grip-always', gripMode === 'always');
+      document.documentElement.classList.toggle('dial-grip-hover', gripMode === 'hover');
+      document.documentElement.classList.toggle('dial-grip-off', gripMode === 'off');
       document.documentElement.classList.toggle('m3-calm-motion', p.materialMotion === 'calm');
       document.documentElement.classList.toggle('m3-expressive-motion', p.materialMotion !== 'calm');
       const sideResizeBtn = document.getElementById('side-resize-vis-btn');
@@ -9306,6 +9532,13 @@
       const hintEl = dialEl.querySelector('.dial-drag-hint');
       if (hintEl) hintEl.textContent = '⋮⋮ সরাও';
 
+      const look = ['classic', 'ticks', 'neon', 'glass', 'orbit', 'dual'].includes(p.timerDialLook) ? p.timerDialLook : 'classic';
+      const accent = ['auto', 'emerald', 'violet', 'gold', 'cyan'].includes(p.timerDialAccent) ? p.timerDialAccent : 'auto';
+      dialEl.classList.remove('dial-look-classic', 'dial-look-ticks', 'dial-look-neon', 'dial-look-glass', 'dial-look-orbit', 'dial-look-dual');
+      dialEl.classList.add(`dial-look-${look}`);
+      dialEl.classList.remove('dial-accent-auto', 'dial-accent-emerald', 'dial-accent-violet', 'dial-accent-gold', 'dial-accent-cyan');
+      dialEl.classList.add(`dial-accent-${accent}`);
+
       const sizePx = Math.min(116, Math.max(54, Number(p.timerDialSize) || 76));
       dialEl.style.width = `${sizePx}px`;
       dialEl.style.height = `${sizePx}px`;
@@ -9359,15 +9592,18 @@
         if (!wantDialVisible) dialEl.classList.add('hidden');
       }
 
+      const cornerNames = { dock: 'HUD-তে', 'top-left': 'উপর-বাম', 'top-right': 'উপর-ডান', 'bottom-left': 'নিচ-বাম', 'bottom-right': 'নিচ-ডান', custom: 'কাস্টম পজিশন' };
       const readout = document.getElementById('studio-dial-size-readout');
       if (readout) {
-        const cornerNames = { dock: 'HUD-তে', 'top-left': 'উপর-বাম', 'top-right': 'উপর-ডান', 'bottom-left': 'নিচ-বাম', 'bottom-right': 'নিচ-ডান', custom: 'কাস্টম পজিশন' };
         readout.textContent = `${toBnNum(sizePx)}px • ${cornerNames[corner] || 'HUD-তে'}`;
       }
       const slider = document.getElementById('studio-dial-size-slider');
-      if (slider && slider.value !== String(sizePx)) {
-        slider.value = String(sizePx);
-      }
+      if (slider && slider.value !== String(sizePx)) slider.value = String(sizePx);
+
+      const qReadout = document.getElementById('dial-quick-size-readout');
+      if (qReadout) qReadout.textContent = `${toBnNum(sizePx)}px • ${cornerNames[corner] || 'HUD-তে'}`;
+      const qSlider = document.getElementById('dial-quick-size-slider');
+      if (qSlider && qSlider.value !== String(sizePx)) qSlider.value = String(sizePx);
     }
 
     function renderPortalPreview() {
@@ -9600,14 +9836,14 @@
     function applyOptionTypography() {
       const p = state.gamePrefs;
       const mode = p.optionFontSize || 'auto';
-      const customPx = Math.min(30, Math.max(15, Number(p.optionFontPx) || 21));
-      const shrinkOn = Boolean(p.optionShrinkOnReveal);
-      const presetMap = { auto: 21, lg: 19, xl: 22, '2xl': 25, custom: customPx };
-      const qPx = presetMap[mode] || 21;
-      const rPx = shrinkOn ? Math.max(14, Math.min(18, Math.round(qPx * 0.76))) : qPx;
-      const qMobPx = Math.max(15, Math.round(qPx * 0.84));
-      const rMobPx = shrinkOn ? Math.max(13.5, Math.min(16, Math.round(rPx * 0.9))) : qMobPx;
-      const expPx = Math.max(12.5, Math.min(15.5, Math.round((rPx - 2) * 10) / 10));
+      const customPx = Math.min(30, Math.max(15, Number(p.optionFontPx) || 22));
+      const shrinkOn = p.optionShrinkOnReveal !== false;
+      const presetMap = { auto: 22, lg: 20, xl: 23, '2xl': 26, custom: customPx };
+      const qPx = presetMap[mode] || 22;
+      const rPx = shrinkOn ? Math.max(14, Math.min(16.5, Math.round(qPx * 0.68))) : qPx;
+      const qMobPx = Math.max(16, Math.round(qPx * 0.84));
+      const rMobPx = shrinkOn ? Math.max(13, Math.min(15, Math.round(rPx * 0.92))) : qMobPx;
+      const expPx = Math.max(12, Math.min(14.5, Math.round((rPx - 2.2) * 10) / 10));
 
       const optContainer = document.getElementById('battle-options-container');
       if (optContainer) {
@@ -12449,43 +12685,51 @@
           const boxStyle = state.gamePrefs.optionBoxStyle || 'card';
           const pollStyle = state.gamePrefs.optionPollStyle || 'line';
           const optMinPref = Number(state.gamePrefs.optionsMinHeightPx) || 0;
+          const shrinkOn = state.gamePrefs.optionShrinkOnReveal !== false;
           const qFontPx = (() => {
             const m = state.gamePrefs.optionFontSize || 'auto';
-            const customP = Math.min(30, Math.max(15, Number(state.gamePrefs.optionFontPx) || 21));
-            return ({ auto: 21, lg: 19, xl: 22, '2xl': 25, custom: customP }[m]) || 21;
+            const customP = Math.min(30, Math.max(15, Number(state.gamePrefs.optionFontPx) || 22));
+            return ({ auto: 22, lg: 20, xl: 23, '2xl': 26, custom: customP }[m]) || 22;
           })();
+          const rFontPx = shrinkOn ? Math.max(14, Math.min(16.5, Math.round(qFontPx * 0.68))) : qFontPx;
           const computeLockedOptionHeight = () => {
             const vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 1280;
-            const styleFloorMap = { compact: 88, card: 112, spacious: 132 };
-            const padMap = { compact: 18, card: 24, spacious: 32 };
-            const styleFloor = styleFloorMap[boxStyle] || 112;
-            const basePad = padMap[boxStyle] || 24;
-            const charsPerOptLine = (gridMode === 'grid' && vw >= 1024) ? 28 : (vw < 640 ? 24 : 52);
-            const charsPerExpLine = (gridMode === 'grid' && vw >= 1024) ? 34 : (vw < 640 ? 28 : 66);
-            const optFontUsed = vw < 640 ? Math.max(15, Math.round(qFontPx * 0.84)) : qFontPx;
+            const styleFloorMap = { compact: 96, card: 124, spacious: 148 };
+            const padMap = { compact: 20, card: 26, spacious: 34 };
+            const styleFloor = styleFloorMap[boxStyle] || 124;
+            const basePad = padMap[boxStyle] || 26;
+            const charsPerPreOptLine = (gridMode === 'grid' && vw >= 1024) ? 24 : (vw < 640 ? 22 : 48);
+            const charsPerPostOptLine = (gridMode === 'grid' && vw >= 1024) ? 31 : (vw < 640 ? 26 : 58);
+            const charsPerExpLine = (gridMode === 'grid' && vw >= 1024) ? 36 : (vw < 640 ? 30 : 68);
+            const preFontUsed = vw < 640 ? Math.max(16, Math.round(qFontPx * 0.84)) : qFontPx;
+            const postFontUsed = vw < 640 ? Math.max(13, Math.round(rFontPx * 0.92)) : rFontPx;
             const anyOptHasImg = (question.options || []).some((_, idx) => Boolean(sanitizeImageSrc(question.optionImages?.[idx] || '')));
 
             let maxCardH = styleFloor;
             (question.options || []).forEach((optText, idx) => {
               const txt = String(optText || '');
               const txtBreaks = (txt.match(/\n/g) || []).length;
-              const optLines = Math.max(1, Math.ceil(txt.length / charsPerOptLine) + txtBreaks);
-              const optH = optLines * Math.round(optFontUsed * 1.42);
+              const preLines = Math.max(1, Math.ceil(txt.length / charsPerPreOptLine) + txtBreaks);
+              const preOptH = preLines * Math.round(preFontUsed * 1.4);
+              const postLines = Math.max(1, Math.ceil(txt.length / charsPerPostOptLine) + txtBreaks);
+              const postOptH = postLines * Math.round(postFontUsed * 1.36);
+
               const expTxt = String(question.optionExplanations?.[idx] || '');
               const expBreaks = (expTxt.match(/\n/g) || []).length;
               const expLines = expTxt ? Math.min(4, Math.max(1, Math.ceil(expTxt.length / charsPerExpLine) + expBreaks)) : 0;
-              const expH = expLines > 0 ? (expLines * 18 + 8) : 0;
+              const expH = expLines > 0 ? (expLines * 18 + 10) : 0;
               const imgH = (anyOptHasImg && (gridMode === 'grid' || sanitizeImageSrc(question.optionImages?.[idx] || ''))) ? 136 : 0;
-              const rowContentH = Math.max(36, optH) + imgH;
-              const statusReserveH = 24;
-              const cardTotal = basePad + rowContentH + statusReserveH + expH;
+
+              const preRevealTotal = basePad + Math.max(40, preOptH) + imgH;
+              const postRevealTotal = basePad + Math.max(34, postOptH) + imgH + 24 + expH;
+              const cardTotal = Math.max(preRevealTotal, postRevealTotal);
               if (cardTotal > maxCardH) maxCardH = cardTotal;
             });
 
             if (optMinPref >= 88) {
               return Math.min(340, Math.round(optMinPref));
             }
-            const autoMaxCap = anyOptHasImg ? 340 : 260;
+            const autoMaxCap = anyOptHasImg ? 340 : 264;
             return Math.min(autoMaxCap, Math.ceil(maxCardH / 4) * 4);
           };
 
@@ -12549,9 +12793,9 @@
             if (isRevealedForMe) {
               let statusLine = '';
               if (isCorrectOpt) {
-                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1.5"><span>✓</span><span>সঠিক উত্তর${isMyPick ? ' • +১ পয়েন্ট' : ''}</span></div>`;
+                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1"><span>✓</span><span>সঠিক উত্তর${isMyPick ? ' • +১ পয়েন্ট' : ''}</span></div>`;
               } else if (isMyPick) {
-                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1.5"><span>✕</span><span>ভুল উত্তর! সঠিক নয় • -০.২৫ পয়েন্ট</span></div>`;
+                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1"><span>✕</span><span>ভুল উত্তর! সঠিক নয় • -০.২৫ পয়েন্ট</span></div>`;
               }
 
               const expLine = perOptionExp
@@ -12564,6 +12808,7 @@
             }
 
             const staggerClass = isNewQuestionTransition ? 'option-stagger' : '';
+            const rowAnimClass = (isRevealedForMe && shouldPopNow) ? 'option-row-animate' : '';
             const spanOdd5thCls = (gridMode === 'grid' && question.options.length % 2 === 1 && optIdx === question.options.length - 1) ? 'lg:col-span-2' : '';
 
             return `
@@ -12571,17 +12816,17 @@
                 data-opt-idx="${optIdx}"
                 style="--opt-i: ${optIdx}; height: ${lockedOptH}px; min-height: ${lockedOptH}px;"
                 ${isRevealedForMe ? 'disabled' : ''}
-                class="battle-option-btn btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full text-left px-4 sm:px-5 lg:px-6 pt-3 pb-3 sm:pt-3.5 sm:pb-3.5 rounded-xl border-2 overflow-hidden flex flex-col justify-start ${cardClass}"
+                class="battle-option-btn ${isRevealedForMe ? 'is-opt-revealed' : 'is-opt-idle'} ${rowAnimClass} btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full text-left px-4 sm:px-5 lg:px-6 py-3 sm:py-3.5 rounded-xl border-2 overflow-hidden flex flex-col ${cardClass}"
               >
                 ${pollVisualHtml}
-                <div class="relative z-10 w-full flex items-center justify-between gap-2.5 shrink-0">
+                <div class="option-main-row relative z-10 w-full flex items-center justify-between gap-2.5">
                   <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
                     <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0D0F17]/75 border border-white/10 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
                       ${OPTION_LABELS[optIdx]}
                     </span>
                     <div class="min-w-0 flex-1">
                       <div class="math-render option-math-text option-main-label font-semibold leading-snug whitespace-pre-wrap">${escapeHtml(opt)}</div>
-                      ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" class="mt-2 max-h-32 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
+                      ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" class="mt-2 max-h-28 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
                     </div>
                   </div>
                   <div class="min-w-[82px] sm:min-w-[106px] flex items-center justify-end gap-1.5 shrink-0">
@@ -12589,7 +12834,7 @@
                     ${voterBadges}
                   </div>
                 </div>
-                <div class="relative z-10 w-full flex-1 min-h-0 option-feedback-slot">
+                <div class="relative z-10 w-full option-feedback-slot">
                   ${feedbackBlockHtml}
                 </div>
               </button>`;
@@ -12833,6 +13078,8 @@
       const circRing = document.getElementById('edge-circular-ring');
       const circSec = document.getElementById('edge-circular-sec');
       const circLabel = document.getElementById('edge-circular-label');
+      const circOrbitWrap = document.getElementById('edge-circular-orbit-wrap');
+      const circOrbitDot = document.getElementById('edge-circular-orbit-dot');
 
       if (bar) {
         bar.style.transition = 'none';
@@ -12842,12 +13089,18 @@
       if (circRing) {
         circRing.style.strokeDashoffset = String((213.63 * (1 - ratio)).toFixed(2));
       }
+      if (circOrbitWrap) {
+        circOrbitWrap.style.transform = `rotate(${(ratio * 360).toFixed(1)}deg)`;
+      }
 
       const tier = isPaused
         ? 'paused'
         : (remaining <= 3 ? 'final3' : (remaining <= 5 ? 'warn5' : 'normal'));
-      if (questionTimerLastUrgentTier !== tier) {
-        questionTimerLastUrgentTier = tier;
+      const lookNow = state.gamePrefs.timerDialLook || 'classic';
+      const accentNow = state.gamePrefs.timerDialAccent || 'auto';
+      const dialThemeKey = `${tier}_${lookNow}_${accentNow}`;
+      if (questionTimerLastUrgentTier !== dialThemeKey) {
+        questionTimerLastUrgentTier = dialThemeKey;
         if (bar) {
           bar.className = tier === 'paused'
             ? 'h-full w-full bg-gradient-to-r from-slate-500 to-slate-400 rounded-full opacity-75'
@@ -12865,12 +13118,18 @@
           fsNumEl.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-slate-300');
           fsNumEl.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
         }
-        if (circRing) {
-          circRing.setAttribute('stroke', tier === 'paused' ? '#94A3B8' : tier === 'final3' ? '#F43F5E' : tier === 'warn5' ? '#F59E0B' : '#10B981');
+        const accentColors = { emerald: ['#10B981', 'text-emerald-400', '#34D399'], violet: ['url(#dial-grad-violet)', 'text-violet-300', '#C084FC'], gold: ['url(#dial-grad-gold)', 'text-amber-300', '#FDE047'], cyan: ['#22D3EE', 'text-cyan-300', '#22D3EE'] };
+        let ringStroke = tier === 'paused' ? '#94A3B8' : tier === 'final3' ? '#F43F5E' : tier === 'warn5' ? '#F59E0B' : (lookNow === 'neon' ? 'url(#dial-grad-neon)' : '#10B981');
+        let secColorCls = tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400';
+        let dotColor = tier === 'paused' ? '#94A3B8' : tier === 'final3' ? '#FB7185' : tier === 'warn5' ? '#FBBF24' : '#34D399';
+        if (accentNow !== 'auto' && tier !== 'paused' && tier !== 'final3' && accentColors[accentNow]) {
+          [ringStroke, secColorCls, dotColor] = accentColors[accentNow];
         }
+        if (circRing) circRing.setAttribute('stroke', ringStroke);
+        if (circOrbitDot) circOrbitDot.setAttribute('fill', dotColor);
         if (circSec) {
-          circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'soft-pulse');
-          circSec.classList.add(tier === 'paused' ? 'text-slate-300' : tier === 'final3' ? 'text-rose-400' : tier === 'warn5' ? 'text-amber-400' : 'text-emerald-400');
+          circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'text-cyan-300', 'text-amber-300', 'soft-pulse');
+          circSec.classList.add(secColorCls);
           if (tier === 'final3') circSec.classList.add('soft-pulse');
         }
         if (circLabel) {
@@ -13181,6 +13440,8 @@
       const circRing = document.getElementById('edge-circular-ring');
       const circSec = document.getElementById('edge-circular-sec');
       const circLabel = document.getElementById('edge-circular-label');
+      const circOrbitWrap = document.getElementById('edge-circular-orbit-wrap');
+      const circOrbitDot = document.getElementById('edge-circular-orbit-dot');
       const edgeNextSec = document.getElementById('edge-next-sec');
       const edgeGuestSec = document.getElementById('edge-guest-sec');
       const edgeNextRing = document.getElementById('edge-next-ring');
@@ -13219,8 +13480,11 @@
       }
 
       const reviewTier = !autoPlayEnabled ? 'manual' : (state.autoNextPaused ? 'paused' : (leftSec <= 3 ? 'final3' : 'review'));
-      if (autoNextLastReviewTier !== reviewTier) {
-        autoNextLastReviewTier = reviewTier;
+      const revLookNow = state.gamePrefs.timerDialLook || 'classic';
+      const revAccentNow = state.gamePrefs.timerDialAccent || 'auto';
+      const revThemeKey = `${reviewTier}_${revLookNow}_${revAccentNow}`;
+      if (autoNextLastReviewTier !== revThemeKey) {
+        autoNextLastReviewTier = revThemeKey;
         if (topTimerBar) {
           topTimerBar.style.transition = 'none';
           topTimerBar.style.transformOrigin = 'left center';
@@ -13234,12 +13498,18 @@
           topTimerNum.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300');
           topTimerNum.classList.add(reviewTier === 'manual' ? 'text-amber-400' : reviewTier === 'paused' ? 'text-slate-300' : reviewTier === 'final3' ? 'text-amber-400' : 'text-violet-300');
         }
-        if (circRing) {
-          circRing.setAttribute('stroke', reviewTier === 'manual' ? '#F59E0B' : reviewTier === 'paused' ? '#94A3B8' : reviewTier === 'final3' ? '#F59E0B' : '#A855F7');
+        const accentMapRev = { emerald: ['#10B981', 'text-emerald-400', '#34D399'], violet: ['url(#dial-grad-violet)', 'text-violet-300', '#C084FC'], gold: ['url(#dial-grad-gold)', 'text-amber-300', '#FDE047'], cyan: ['#22D3EE', 'text-cyan-300', '#22D3EE'] };
+        let revStroke = reviewTier === 'manual' ? '#F59E0B' : reviewTier === 'paused' ? '#94A3B8' : reviewTier === 'final3' ? '#F59E0B' : (revLookNow === 'neon' ? 'url(#dial-grad-neon)' : '#A855F7');
+        let revSecCls = reviewTier === 'manual' ? 'text-amber-400' : reviewTier === 'paused' ? 'text-slate-300' : reviewTier === 'final3' ? 'text-amber-400' : 'text-violet-300';
+        let revDotColor = reviewTier === 'manual' ? '#FBBF24' : reviewTier === 'paused' ? '#94A3B8' : reviewTier === 'final3' ? '#FBBF24' : '#C084FC';
+        if (revAccentNow !== 'auto' && reviewTier !== 'paused' && reviewTier !== 'manual' && accentMapRev[revAccentNow]) {
+          [revStroke, revSecCls, revDotColor] = accentMapRev[revAccentNow];
         }
+        if (circRing) circRing.setAttribute('stroke', revStroke);
+        if (circOrbitDot) circOrbitDot.setAttribute('fill', revDotColor);
         if (circSec) {
-          circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'soft-pulse');
-          circSec.classList.add(reviewTier === 'manual' ? 'text-amber-400' : reviewTier === 'paused' ? 'text-slate-300' : reviewTier === 'final3' ? 'text-amber-400' : 'text-violet-300');
+          circSec.classList.remove('text-emerald-400', 'text-amber-400', 'text-rose-400', 'text-violet-300', 'text-slate-300', 'text-cyan-300', 'text-amber-300', 'soft-pulse');
+          circSec.classList.add(revSecCls);
         }
         if (circLabel) {
           circLabel.classList.remove('text-slate-400', 'text-amber-300', 'text-rose-300', 'text-violet-300');
@@ -13251,6 +13521,7 @@
       if (topTimerBar) topTimerBar.style.transform = `scaleX(${autoPlayEnabled ? remainRatio : 1})`;
       if (topTimerNum && topTimerNum.textContent !== shortSec) topTimerNum.textContent = shortSec;
       if (circRing) circRing.style.strokeDashoffset = String((213.63 * ratio).toFixed(2));
+      if (circOrbitWrap) circOrbitWrap.style.transform = `rotate(${((autoPlayEnabled ? remainRatio : 1) * 360).toFixed(1)}deg)`;
       if (circSec && circSec.textContent !== shortSec) circSec.textContent = shortSec;
 
       return { dynDurationMs };
@@ -15928,13 +16199,33 @@
         state.gamePrefs.timerDialSize = px;
         saveGamePrefs();
       });
-      document.getElementById('studio-dial-reset-btn')?.addEventListener('click', () => {
+      document.getElementById('dial-quick-size-slider')?.addEventListener('input', (e) => {
+        const px = Math.min(116, Math.max(54, Number(e.target.value) || 76));
+        state.gamePrefs.timerDialSize = px;
+        saveGamePrefs();
+      });
+      document.getElementById('dial-quick-size-minus')?.addEventListener('click', () => {
+        state.gamePrefs.timerDialSize = Math.max(54, (Number(state.gamePrefs.timerDialSize) || 76) - 6);
+        SoundFX.click();
+        saveGamePrefs();
+      });
+      document.getElementById('dial-quick-size-plus')?.addEventListener('click', () => {
+        state.gamePrefs.timerDialSize = Math.min(116, (Number(state.gamePrefs.timerDialSize) || 76) + 6);
+        SoundFX.click();
+        saveGamePrefs();
+      });
+      const resetDialToDock = () => {
         state.gamePrefs.timerDialCorner = 'dock';
         state.gamePrefs.timerDialCustomPos = null;
         state.gamePrefs.timerDialSize = 76;
         SoundFX.click();
         saveGamePrefs();
         showToast('ডায়াল টাইমার HUD-তে ফেরানো হয়েছে!', 'info');
+      };
+      document.getElementById('studio-dial-reset-btn')?.addEventListener('click', resetDialToDock);
+      document.getElementById('dial-quick-dock-btn')?.addEventListener('click', () => {
+        resetDialToDock();
+        document.getElementById('dial-quick-customizer')?.classList.add('hidden');
       });
       document.getElementById('studio-stage-w-slider')?.addEventListener('input', (e) => {
         const px = Math.min(1280, Math.max(540, Number(e.target.value) || 896));
@@ -15991,9 +16282,10 @@
           grip.addEventListener('pointerdown', (e) => {
             if (e.button !== undefined && e.button !== 0) return;
             if (state.gamePrefs.freeResizeHandles === false) return;
+            const targetType = grip.dataset.resizeTarget;
+            if (targetType === 'dial' && state.gamePrefs.dialResizeGripMode === 'off') return;
             e.preventDefault();
             e.stopPropagation();
-            const targetType = grip.dataset.resizeTarget;
             const hostEl = grip.parentElement;
             const rect = hostEl ? hostEl.getBoundingClientRect() : { width: 320, height: 110 };
             let initVal = 0;
@@ -16173,26 +16465,80 @@
         SoundFX.click();
         showToast(getSavedGeminiApiKey() ? 'AI খাতা চেকিং কী নিরাপদে ব্রাউজারে সেভ হয়েছে ✓' : 'AI কী মুছে ফেলা হয়েছে।', 'success');
       });
-      // Hover-Draggable Circular Timer Dial with Magnetic Drop-Zone Snap Back to HUD
+      // Touch-Safe Draggable Circular Timer Dial, Tap-to-Pin Controls & Quick Dial Customizer
       (() => {
         const dial = document.getElementById('edge-circular-timer');
+        const customizer = document.getElementById('dial-quick-customizer');
         if (!dial) return;
         let dragState = null;
+        let pinTimer = null;
+
+        const pinDialControls = () => {
+          dial.classList.add('dial-controls-pinned');
+          if (pinTimer) clearTimeout(pinTimer);
+          pinTimer = setTimeout(() => {
+            dial.classList.remove('dial-controls-pinned');
+            pinTimer = null;
+          }, 6500);
+        };
+
+        const openDialQuickCustomizer = (evtX = null, evtY = null) => {
+          if (!customizer) return;
+          renderLayoutStudioUI();
+          customizer.classList.remove('hidden');
+          const vw = window.innerWidth || 1280;
+          const vh = window.innerHeight || 800;
+          const dr = dial.getBoundingClientRect();
+          const baseX = evtX !== null ? evtX : (dr.width > 0 ? dr.right + 12 : vw - 310);
+          const baseY = evtY !== null ? evtY : (dr.height > 0 ? dr.top : 80);
+          const left = Math.min(vw - 300, Math.max(12, Math.round(baseX > vw - 310 ? Math.max(12, (dr.left || vw - 300) - 296) : baseX)));
+          const top = Math.min(vh - 360, Math.max(12, Math.round(baseY)));
+          customizer.style.left = `${left}px`;
+          customizer.style.top = `${top}px`;
+          pinDialControls();
+        };
+
+        document.getElementById('dial-quick-customize-btn')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          SoundFX.click();
+          if (customizer && !customizer.classList.contains('hidden')) {
+            customizer.classList.add('hidden');
+          } else {
+            openDialQuickCustomizer();
+          }
+        });
+        document.getElementById('close-dial-quick-customizer')?.addEventListener('click', () => {
+          customizer?.classList.add('hidden');
+        });
+        document.addEventListener('click', (e) => {
+          if (customizer && !customizer.classList.contains('hidden') && !e.target.closest('#dial-quick-customizer, #dial-quick-customize-btn')) {
+            customizer.classList.add('hidden');
+          }
+        });
+        dial.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          SoundFX.click();
+          openDialQuickCustomizer(e.clientX, e.clientY);
+        });
         dial.addEventListener('dblclick', (e) => {
-          if (e.target?.closest('[data-resize-target="dial"]')) return;
+          if (e.target?.closest('[data-resize-target="dial"], #dial-quick-customize-btn')) return;
           if ((state.gamePrefs.timerDialCorner || 'dock') !== 'dock') {
             state.gamePrefs.timerDialCorner = 'dock';
             state.gamePrefs.timerDialCustomPos = null;
             SoundFX.lock();
             saveGamePrefs();
             showToast('ডায়াল টাইমার HUD-তে ফিরেছে!', 'info');
+          } else {
+            openDialQuickCustomizer();
           }
         });
         dial.addEventListener('pointerdown', (e) => {
           if (e.button !== undefined && e.button !== 0) return;
-          if (e.target?.closest('[data-resize-target="dial"]')) return;
+          if (e.target?.closest('[data-resize-target="dial"], #dial-quick-customize-btn')) return;
           const r = dial.getBoundingClientRect();
-            dragState = {
+          dragState = {
             pointerId: e.pointerId,
             startX: e.clientX,
             startY: e.clientY,
@@ -16280,13 +16626,18 @@
           }
           const hintEl = dial.querySelector('.dial-drag-hint');
           if (hintEl) hintEl.textContent = '⋮⋮ সরাও';
-          if (wasMoved && snappedToDock) {
+          if (!wasMoved) {
+            // Simple tap/click on dial pins its resize grip & customize gear cleanly on touch devices
+            pinDialControls();
+            return;
+          }
+          if (snappedToDock) {
             state.gamePrefs.timerDialCorner = 'dock';
             state.gamePrefs.timerDialCustomPos = null;
             SoundFX.lock();
             saveGamePrefs();
             showToast('ডায়াল টাইমার HUD-তে বসেছে!', 'info');
-          } else if (wasMoved && Number.isFinite(fx) && Number.isFinite(fy)) {
+          } else if (Number.isFinite(fx) && Number.isFinite(fy)) {
             state.gamePrefs.timerDialCorner = 'custom';
             state.gamePrefs.timerDialCustomPos = { x: fx, y: fy };
             saveGamePrefs();
@@ -17839,17 +18190,25 @@
           const val = layoutSegBtn.dataset.layoutVal;
           if (opt && val && opt in state.gamePrefs) {
             state.gamePrefs[opt] = val;
-            if (!['uiNumberStyle', 'optionFontSize', 'optionBoxStyle', 'optionPollStyle', 'explanationFontSize', 'spacebarAction', 'mKeyAction', 'prevQuestionAutoTimer', 'prevBtnRightClickAction', 'timerDialCorner'].includes(opt)) {
+            if (!['uiNumberStyle', 'optionFontSize', 'optionBoxStyle', 'optionPollStyle', 'explanationFontSize', 'spacebarAction', 'mKeyAction', 'prevQuestionAutoTimer', 'prevBtnRightClickAction', 'timerDialCorner', 'timerDialLook', 'timerDialAccent', 'dialResizeGripMode'].includes(opt)) {
               state.gamePrefs.pcLayoutPreset = 'custom';
             }
             if (opt === 'timerDialCorner' && val !== 'custom') {
               state.gamePrefs.timerDialCustomPos = null;
+            }
+            if (opt === 'timerDialLook' || opt === 'timerDialAccent') {
+              questionTimerLastUrgentTier = '';
+              autoNextLastReviewTier = '';
             }
             SoundFX.click();
             if (['optionGridMode', 'optionBoxStyle', 'optionPollStyle'].includes(opt)) {
               state.lastOptionsRenderKey = '';
             }
             saveGamePrefs();
+            if ((opt === 'timerDialLook' || opt === 'timerDialAccent') && state.roomData && state.currentViewId === 'battle') {
+              if (state.roomData.phase === 'revealed') renderAutoNextVisualFrame(state.roomData, state.autoNextElapsed || 0);
+              else applyQuestionTimerVisualFrame(state.roomData, state.questionTimerElapsed || 0, state.questionTimerPaused);
+            }
             if (['optionGridMode', 'optionBoxStyle', 'optionPollStyle'].includes(opt) && state.roomData && state.currentViewId === 'battle') {
               handleRoomUpdate(state.roomData);
             }
