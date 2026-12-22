@@ -3824,6 +3824,7 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <span id="formula-cloud-status-pill" class="px-2 py-0.5 rounded-full bg-sky-500/12 border border-sky-400/30 text-[10px] font-bold text-sky-200">লোকাল মোড</span>
             <button id="formula-purge-cloud-local-btn" type="button" class="admin-only-ctrl btn-fx px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/40 text-[10.5px] font-bold text-amber-200" title="শুধু ক্লাউড-সিংক করা ছবিহীন পুরোনো সূত্র (যেমন ২৭১টি) বাদ দাও — তোমার ছবিসহ ও লোকাল সূত্র ১০০% অক্ষত থাকবে!">পুরোনো ক্লাউড বাদ (ছবিসহ রাখো)</button>
+            <button id="formula-dedupe-btn" type="button" class="admin-only-ctrl btn-fx px-2.5 py-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/30 border border-teal-400/40 text-[10.5px] font-bold text-teal-200" title="ডুপ্লিকেট সূত্রগুলোর মধ্যে সবচেয়ে সমৃদ্ধ ও সুন্দর সূত্রটি রেখে বাকিগুলো সরাও">ডুপ্লিকেট সরাও</button>
             <button id="formula-clean-dummy-imgs-btn" type="button" class="admin-only-ctrl btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-rose-500/15 border border-[#252A3B] text-[10.5px] font-bold text-rose-300" title="অপ্রয়োজনীয় ডামি / প্লেসহোল্ডার ছবি এক ক্লিকে সরাও">ডামি চিত্র সরাও</button>
             <button id="formula-reset-admin-btn" type="button" class="hidden btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/15 border border-[#252A3B] text-[10.5px] font-bold text-sky-300" title="অ্যাডমিনের প্রকাশিত ফাইনাল ভার্সন দিয়ে রিসেট করো">অ্যাডমিন ফাইনাল রিসেট</button>
             <button id="formula-restore-defaults-btn" type="button" class="admin-only-ctrl btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10.5px] font-bold text-amber-300">ডিফল্ট ফিরিয়ে আনো</button>
@@ -4172,6 +4173,11 @@
             <div id="formula-topic-chips" class="formula-chip-strip flex-1 min-w-0 flex items-center gap-1.5 flex-nowrap overflow-x-auto pb-0.5"></div>
             <button id="formula-chips-next" type="button" class="btn-fx w-7 h-7 rounded-full bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white hover:border-cyan-400/60 flex items-center justify-center shrink-0 text-sm font-bold" title="ডানে স্ক্রোল">›</button>
             <button id="formula-topic-expand-btn" type="button" class="btn-fx h-7 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-violet-300 hover:text-white whitespace-nowrap shrink-0" title="সব টপিক একসাথে ছড়িয়ে দেখো">সব দেখাও</button>
+          </div>
+          <!-- Row 2: Clickable Sub-Topic Navigation Bar (e.g. নিউটনীয় বলবিদ্যা -> ঘর্ষণ | রাস্তার ব্যাংকিং | জড়তার ভ্রামক | রকেট...) -->
+          <div id="formula-subtopic-bar" class="hidden pt-2 border-t border-[#252A3B]/70 flex items-center gap-1.5 min-w-0">
+            <span class="text-[10.5px] font-extrabold text-emerald-300 whitespace-nowrap shrink-0">সাব-টপিক:</span>
+            <div id="formula-subtopic-chips" class="formula-chip-strip flex-1 min-w-0 flex items-center gap-1.5 flex-wrap pb-0.5"></div>
           </div>
           <!-- Always-Visible 1-Click Column Hide/Show Pill Bar (Visible in Book Sheet & All Sheet!) -->
           <div id="formula-quick-cols-bar" class="admin-only-ctrl hidden pt-2 border-t border-[#252A3B]/80 flex items-center justify-between gap-2 flex-wrap">
@@ -10767,6 +10773,7 @@
       formulaSubject: 'all',
       formulaPaper: 'all',
       formulaTopic: 'all',
+      formulaSubtopic: 'all',
       formulaLevel: 'all',
       formulaViewMode: 'card',
       formulaSort: 'chrono',
@@ -25297,7 +25304,218 @@
     }
 
     function normalizeTopicName(raw = '') {
-      return String(raw || '').normalize('NFC').replace(/\s+/g, ' ').trim() || 'সাধারণ';
+      let s = String(raw || '').normalize('NFC');
+      // Unify composed/decomposed Bengali nukta letters (য় vs য়, ড় vs ড়, ঢ় vs ঢ়)
+      s = s.replace(/\u09DF/g, '\u09AF\u09BC')
+           .replace(/\u09DC/g, '\u09A1\u09BC')
+           .replace(/\u09DD/g, '\u09A2\u09BC')
+           .replace(/[\u200B\uFEFF]/g, '')
+           .replace(/\s+/g, ' ')
+           .trim();
+      if (!s) return 'সাধারণ';
+      // Canonicalize frequent Bengali textbook spelling variants so duplicates NEVER split into 2 tabs!
+      if (/নিউটন[িী][য়য]়?(?:ান|য়|য|ের)?\s*বলবিদ্যা|নিউটনীয়\s*বলবিদ্যা|নিউটনিয়ান\s*বলবিদ্যা/i.test(s)) return 'নিউটনীয় বলবিদ্যা';
+      if (/^ভৌত\s*জগত(?:\s*ও\s*পরিমাপ)?$/i.test(s)) return 'ভৌত জগৎ ও পরিমাপ';
+      if (/^গতিবিদ্যা\s*ও\s*প্রক্ষেপক$/i.test(s)) return 'গতিবিদ্যা';
+      if (/^জ(?:ড়|ড়)তার\s*ভ্রামক$/i.test(s)) return 'নিউটনীয় বলবিদ্যা';
+      if (/^ইলেকট্রনিকস$/i.test(s) || /সেমিকন্ডাক্টর\s*ও\s*ইলেকট্রনিকস$/i.test(s)) return 'সেমিকন্ডাক্টর ও ইলেকট্রনিক্স';
+      if (/^ত(?:ড়|ড়)ি[ৎত]\s*চুম্বক/i.test(s)) return 'তাড়িতচৌম্বক আবেশ';
+      if (/^আদর্শ\s*গ্যাস/i.test(s)) return 'আদর্শ গ্যাস ও গতিতত্ত্ব';
+      if (/^কাজ[,\s]+শক্তি/i.test(s)) return 'কাজ, শক্তি ও ক্ষমতা';
+      if (/^পর(?:া|্যা)বৃত্ত\s*গতি$/i.test(s)) return 'পর্যাবৃত্ত গতি';
+      if (/^পদার্থের\s*গাঠনিক/i.test(s)) return 'পদার্থের গাঠনিক ধর্ম';
+      return s;
+    }
+
+    // Automatic Bengali/English Sub-Topic Classifier (e.g. নিউটনীয় বলবিদ্যা -> ঘর্ষণ | রাস্তার ব্যাংকিং | জড়তার ভ্রামক | রকেট...)
+    const SUBTOPIC_RULES = {
+      'নিউটনীয় বলবিদ্যা': [
+        { name: 'ঘর্ষণ ও নততল', re: /ঘর্ষণ|friction|স্থিতি\s*ঘর্ষণ|গতীয়\s*ঘর্ষণ|নততল|inclined|ঘর্ষণ\s*গুণাঙ্ক|μ_s|μ_k|\bmu_?[sk]\b/i },
+        { name: 'রাস্তার ব্যাংকিং ও বৃত্তীয় গতি', re: /ব্যাংকিং|bank|সাইকেল\s*আরোহী|বৃত্তাকার\s*মোড়|বাঁকের|আনত\s*কোণ|কেন্দ্রমুখী\s*বল|কেন্দ্রবিমুখী|centripetal|centrifugal/i },
+        { name: 'রকেট ও পরিবর্তনশীল ভর', re: /রকেট|rocket|পরিবর্তনশীল\s*ভর|dm\/dt|জ্বালানি|ঘাতের\s*বল|ভাসমান|বেলুন/i },
+        { name: 'লিফট, পুলি ও টান', re: /লিফট|lift|elevator|পুলি|pulley|টান\s*বল|আপেক্ষিক\s*ওজন/i },
+        { name: 'ভরবেগ সংরক্ষণ ও সংঘর্ষ', re: /সংঘর্ষ|collision|স্থিতিস্থাপক|অস্থিতিস্থাপক|ভরবেগ\s*সংরক্ষণ|পশ্চাৎ\s*বেগ|বন্দুক|বিস্ফোরণ|impulse|ঘাত\s*বল|রৈখিক\s*ভরবেগ/i },
+        { name: 'কৌণিক ভরবেগ ও ঘূর্ণন', re: /কৌণিক\s*ভরবেগ|angular\s*momentum|ঘূর্ণন\s*গতিশক্তি|I\s*\\omega|mvr\s*\\sin/i },
+        { name: 'জড়তার ভ্রামক ও টর্ক', re: /জ(?:ড়|ড়)তা|ভ্রামক|টর্ক|torque|inertia|দণ্ড|চাকতি|রিং|সিলিন্ডার|গোলক|চাকা|স্পোক|লম্ব\s*অক্ষ|সমান্তরাল\s*অক্ষ|চক্রগতি|radius\s*of\s*gyration/i },
+        { name: 'নিউটনের সূত্র ও বল', re: /নিউটন|newton|F_?\{?net|\bF\s*=\s*ma|ক্রিয়া|প্রতিক্রিয়া/i }
+      ],
+      'ভেক্টর': [
+        { name: 'ভেক্টর ক্যালকুলাস (গ্রেড/ডাইভ/কার্ল)', re: /গ্রেডিয়েন্ট|ডাইভারজেন্স|কার্ল|grad|div|curl|\bnabla|অঘূর্ণনশীল|সলেনয়ডাল|সংরক্ষণশীল/i },
+        { name: 'ডট ও ক্রস গুণন', re: /ডট|ক্রস|স্কেলার\s*গুণ|ভেক্টর\s*গুণ|লম্ব\s*শর্ত|সমান্তরাল\s*শর্ত|ক্ষেত্রফল|dot|cross|\\cdot|\\times/i },
+        { name: 'নদী-নৌকা, বৃষ্টি ও উপাংশ', re: /নদী|নৌকা|স্রোত|বৃষ্টি|ছাতা|উপাংশ|লম্বাংশ|river|rain|boat|component/i },
+        { name: 'সামান্তরিক ও লব্ধি', re: /সামান্তরিক|লব্ধি|কর্ণ|বিয়োগ|parallelogram|resultant|R_?\{?max/i },
+        { name: 'একক ও অবস্থান ভেক্টর', re: /একক\s*ভেক্টর|অবস্থান\s*ভেক্টর|সরণ\s*ভেক্টর|\\hat\{|unit\s*vector|দিক\s*কোসাইন/i }
+      ],
+      'গতিবিদ্যা': [
+        { name: 'প্রক্ষেপক ও প্রাস', re: /প্রক্ষেপক|প্রাস|প্রক্ষেপণ|পাল্লা|উড্ডয়ন|বিচরণকাল|সর্বোচ্চ\s*উচ্চতা|projectile|range/i },
+        { name: 'পড়ন্ত ও নিক্ষিপ্ত বস্তু', re: /প(?:ড়|ড়)ন্ত|নিক্ষিপ্ত|উল্লম্ব|অভিকর্ষের\s*প্রভাবে|free\s*fall|g\s*=/i },
+        { name: 'বৃত্তীয় ও কৌণিক গতি', re: /কৌণিক|\\omega|\\alpha|স্পর্শকীয়|কেন্দ্রমুখী|ঘূর্ণন|circular|চাকা/i },
+        { name: 'ক্যালকুলাসভিত্তিক গতি', re: /ds\/dt|dv\/dt|d\^2|অন্তরীকরণ|সমাকলন|\\int|তাত্ক্ষণিক|তাৎক্ষণিক/i },
+        { name: 'সমত্বরণ ও গতির সমীকরণ', re: /সমত্বরণ|গতির|সরণ|গড়\s*বেগ|গড়\s*দ্রুতি|তম\s*সেকেন্ড|v\s*=\s*u\s*\+|s_\{?n/i }
+      ],
+      'ভৌত জগৎ ও পরিমাপ': [
+        { name: 'পরিমাপক যন্ত্র ও স্ক্রুগজ', re: /স্ক্রু|ভার্নিয়ার|স্লাইড\s*ক্যালিপার্স|স্ফেরোমিটার|লঘিষ্ঠ\s*গণন|LC|screw|vernier|spherometer/i },
+        { name: 'ত্রুটি বিশ্লেষণ ও বিচ্যুতি', re: /ত্রুটি|error|বিচ্যুতি|গড়|প্রমাণ|S\.D|শতকরা|আনুপাতিক|সীমা/i },
+        { name: 'SI একক ও মাত্রা', re: /মাত্রা|SI|মৌলিক|লব্ধ|সম্পূরক|dimension|একক|আলোকবর্ষ/i }
+      ],
+      'কাজ, শক্তি ও ক্ষমতা': [
+        { name: 'স্প্রিং ও পরিবর্তনশীল বল', re: /স্প্রিং|spring|kx|হুক/i },
+        { name: 'গতিশক্তি ও বিভবশক্তি', re: /গতিশক্তি|বিভব|যান্ত্রিক\s*শক্তি|সংরক্ষণ|E_k|E_p|p\^2\/\(2m\)/i },
+        { name: 'ক্ষমতা ও কর্মদক্ষতা', re: /ক্ষমতা|power|দক্ষতা|efficiency|\\eta|কুয়া|পাম্প/i },
+        { name: 'কাজ ও বল', re: /কাজ|work|W\s*=\s*F/i }
+      ],
+      'মহাকর্ষ ও অভিকর্ষ': [
+        { name: 'মুক্তিবেগ ও উপগ্রহ', re: /মুক্তিবেগ|উপগ্রহ|কৃত্রিম|escape|satellite|কক্ষপথ|ভুস্থির|ভূস্থির/i },
+        { name: 'অভিকর্ষজ ত্বরণ (g-এর পরিবর্তন)', re: /উচ্চতা|গভীরতা|অক্ষাংশ|g'|মেরু|বিষুব/i },
+        { name: 'কেপলারের সূত্র', re: /কেপলার|kepler|পর্যায়কাল|T\^2/i },
+        { name: 'মহাকর্ষীয় বল ও বিভব', re: /মহাকর্ষ|বিভব|প্রাবল্য|GMm|grav/i }
+      ],
+      'তাপগতিবিদ্যা': [
+        { name: 'কার্নো ইঞ্জিন ও দক্ষতা', re: /কার্নো|ইঞ্জিন|দক্ষতা|রেফ্রিজারেটর|carnot|COP|\\eta/i },
+        { name: 'এনট্রপি', re: /এনট্রপি|entropy|dS|\\Delta S/i },
+        { name: 'তাপমাত্রা ও স্কেল', re: /সেলসিয়াস|ফারেনহাইট|কেলভিন|স্কেল|celsius|fahrenheit|kelvin/i },
+        { name: '১ম সূত্র ও তাপগতীয় প্রক্রিয়া', re: /সমোষ্ণ|রুদ্ধতাপ|সমচাপ|সমআয়তন|সম-আয়তন|isotherm|adiabat|dQ|C_p|C_v|γ|\bgamma\b/i }
+      ],
+      'স্থির তড়িৎ': [
+        { name: 'ধারক ও সঞ্চিত শক্তি', re: /ধারক|capacit|C\s*=\s*Q|শক্তি\s*ঘনত্ব|প্যারালাল/i },
+        { name: 'তড়িৎ বিভব ও প্রাবল্য', re: /বিভব|প্রাবল্য|দ্বিমেরু|গাউস|ফ্লাক্স|potential|dipole|gauss/i },
+        { name: 'কুলম্বের সূত্র ও বল', re: /কুলম্ব|coulomb|F\s*=|আধান/i }
+      ],
+      'চল তড়িৎ': [
+        { name: 'কার্শফ ও হুইটস্টোন ব্রিজ', re: /কার্শফ|হুইটস্টোন|মিটার\s*ব্রিজ|পটেনশিওমিটার|kirchhoff|wheatstone/i },
+        { name: 'রোধ, শ্রেণি ও সমান্তরাল', re: /রোধ|তুল্য|শ্রেণি|সমান্তরাল|আপেক্ষিক\s*রোধ|তাপমাত্রা\s*গুণাঙ্ক|resis/i },
+        { name: 'বিদ্যুৎ ক্ষমতা, তাপ ও কোষ', re: /ক্ষমতা|জুলের|তড়িচ্চালক|অভ্যন্তরীণ\s*রোধ|শান্ট|শ্রেণি\s*সমবায়|shunt|emf|cell/i }
+      ]
+    };
+
+    function detectFormulaSubtopic(f, canonicalTopic = '') {
+      if (f?.subtopic && String(f.subtopic).trim()) return String(f.subtopic).trim();
+      const ch = canonicalTopic || getChapterMetaForTopic(f?.subject, f?.paper, f?.topic).canonical;
+      const rules = SUBTOPIC_RULES[ch];
+      if (!rules) return 'মূল সূত্র ও অন্যান্য';
+      // Priority pass 1: Title match first (so a passing mention in tips NEVER misclassifies a formula!)
+      const titleHay = `${f?.title || ''}`;
+      for (let i = 0; i < rules.length; i++) {
+        if (rules[i].re.test(titleHay)) return rules[i].name;
+      }
+      // Priority pass 2: Equation + Vars + Tip fallback
+      const fullHay = `${f?.latex || ''} ${(Array.isArray(f?.vars) ? f.vars.map((v) => v[1] || '').join(' ') : '')} ${f?.tip || ''}`;
+      for (let i = 0; i < rules.length; i++) {
+        if (rules[i].re.test(fullHay)) return rules[i].name;
+      }
+      return 'মূল সূত্র ও অন্যান্য';
+    }
+
+    // Objective Formula Enrichment Scorer (Higher = Richer, Prettier, Better-Documented!)
+    function scoreFormulaEnrichment(f) {
+      if (!f) return 0;
+      let score = 0;
+      // 1) Genuine images / SVGs / Diagrams carry huge study value
+      if (f.image) score += 140;
+      else if (f.rawSvg && !isDummyFormulaSvg(f.rawSvg)) score += 125;
+      else if (isRealFormulaGraphObj(f.graph)) score += 95;
+      // 2) Variable definitions & LaTeX units
+      const vars = Array.isArray(f.vars) ? f.vars : [];
+      vars.forEach((v) => {
+        if (!v) return;
+        if (v[0]) score += 4;
+        if (v[1] && String(v[1]).trim().length >= 3) score += 8;
+        if (v[2] && String(v[2]).trim() && v[2] !== '—' && v[2] !== '-') {
+          score += /\\mathrm|\\text|\\cdot|\^/.test(String(v[2])) ? 7 : 4;
+        }
+      });
+      // 3) Equation richness & LaTeX formatting beauty
+      const lx = String(f.latex || '').trim();
+      score += Math.min(84, lx.length * 0.35);
+      const richTokens = (lx.match(/\\(?:frac|sqrt|int|sum|vec|hat|bar|begin|lim|ln|log|sin|cos|tan|partial|nabla|pm|approx|Delta|theta|omega|alpha)|\\\\/g) || []).length;
+      score += Math.min(50, richTokens * 7);
+      // Penalty for unbalanced braces or broken truncated titles
+      const openB = (lx.match(/\{/g) || []).length;
+      const closeB = (lx.match(/\}/g) || []).length;
+      if (openB !== closeB) score -= 25;
+      const ttl = String(f.title || '');
+      if (/\$[^$]*$/.test(ttl) || /\\h$/.test(ttl)) score -= 35;
+      if (f.rawSvg && isDummyFormulaSvg(f.rawSvg)) score -= 20;
+      // 4) Helpful tip / note
+      const tip = String(f.tip || '').trim();
+      if (tip.length >= 10) score += Math.min(35, 8 + tip.length * 0.14);
+      // 5) Curated / advanced bonus
+      if (!f.isAuto) score += 10;
+      if (f.level === 'advanced') score += 6;
+      return Math.round(score);
+    }
+
+    function normalizeEqSignatureForDedupe(raw = '') {
+      let s = String(raw || '').toLowerCase()
+        .replace(/^\$\$|\$\$$|^\$|\$$/g, '')
+        .replace(/\\(?:left|right|displaystyle|limits|quad|qquad|,|;|!|mathrm|text|textbf|mathbf)/g, '')
+        .replace(/\s+/g, '')
+        .replace(/\{([a-z0-9])\}/g, '$1')
+        .replace(/[।.,;:'"()\[\]]/g, '');
+      return s;
+    }
+
+    function findDuplicateFormulaGroups(list = state.formulas) {
+      const byKey = new Map();
+      (Array.isArray(list) ? list : []).forEach((f) => {
+        if (!f || !f.latex) return;
+        const ch = getChapterMetaForTopic(f.subject, f.paper, f.topic);
+        const eqSig = normalizeEqSignatureForDedupe(f.latex);
+        if (!eqSig || eqSig.length < 4) return;
+        const key = `${f.subject}__${f.paper}__${ch.canonical}__${eqSig}`;
+        if (!byKey.has(key)) byKey.set(key, []);
+        byKey.get(key).push(f);
+      });
+      const groups = [];
+      byKey.forEach((items, key) => {
+        if (items.length < 2) return;
+        const ranked = items.slice().sort((a, b) => scoreFormulaEnrichment(b) - scoreFormulaEnrichment(a));
+        groups.push({ key, winner: ranked[0], losers: ranked.slice(1), winnerScore: scoreFormulaEnrichment(ranked[0]) });
+      });
+      return groups;
+    }
+
+    function updateDedupeBadgeUI() {
+      const btn = document.getElementById('formula-dedupe-btn');
+      if (!btn) return;
+      const groups = findDuplicateFormulaGroups(state.formulas);
+      const extraCount = groups.reduce((acc, g) => acc + g.losers.length, 0);
+      btn.textContent = extraCount > 0 ? `ডুপ্লিকেট সরাও (${toBnNum(extraCount)})` : 'ডুপ্লিকেট চেক ✓';
+      btn.classList.toggle('border-amber-400/50', extraCount > 0);
+      btn.classList.toggle('text-amber-200', extraCount > 0);
+    }
+
+    function removeDuplicateFormulasKeepRichest() {
+      const groups = findDuplicateFormulaGroups(state.formulas);
+      if (!groups.length) {
+        showToast('কোনো ডুপ্লিকেট সূত্র পাওয়া যায়নি ✓', 'info');
+        return 0;
+      }
+      const removeIds = new Set();
+      groups.forEach(({ winner, losers }) => {
+        // Smart enrichment merge: copy ANY missing image/SVG/tip/vars/subtopic from weaker duplicates into the winner!
+        losers.forEach((l) => {
+          if (!winner.image && l.image) winner.image = l.image;
+          if ((!winner.rawSvg || isDummyFormulaSvg(winner.rawSvg)) && l.rawSvg && !isDummyFormulaSvg(l.rawSvg)) winner.rawSvg = l.rawSvg;
+          if (!isRealFormulaGraphObj(winner.graph) && isRealFormulaGraphObj(l.graph)) winner.graph = l.graph;
+          if ((!winner.tip || winner.tip.length < 8) && l.tip && l.tip.length >= 8) winner.tip = l.tip;
+          if ((!Array.isArray(winner.vars) || !winner.vars.length) && Array.isArray(l.vars) && l.vars.length) winner.vars = l.vars;
+          if (!winner.subtopic && l.subtopic) winner.subtopic = l.subtopic;
+          if (l.level === 'advanced') winner.level = 'advanced';
+          removeIds.add(l.id);
+        });
+      });
+      state.formulas = state.formulas.filter((f) => f && !removeIds.has(f.id));
+      try {
+        const delSet = new Set(JSON.parse(localStorage.getItem(ADMIN_FORMULAS_DEL_KEY) || '[]'));
+        removeIds.forEach((id) => delSet.add(id));
+        localStorage.setItem(ADMIN_FORMULAS_DEL_KEY, JSON.stringify(Array.from(delSet).slice(-1200)));
+      } catch (e) {}
+      saveFormulas();
+      renderFormulasView();
+      SoundFX.correct();
+      showToast(`${toBnNum(removeIds.size)}টি কম সমৃদ্ধ ডুপ্লিকেট সরানো হয়েছে! সবচেয়ে সুন্দর ও সমৃদ্ধ ${toBnNum(groups.length)}টি সূত্র রাখা হয়েছে ✓`, 'success');
+      return removeIds.size;
     }
 
     function getTopicNoteKey(subject, paper, topic) {
@@ -26309,10 +26527,10 @@
       const out = [];
       let baseTs = Date.now();
       let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
-      const isFieldStart = (s) => /^(?:ক্রম|ক্রমিক|Order|Serial|বিষয়|বিষয়|Subject|পত্র|Paper|টপিক|অধ্যায়|অধ্যায়|Topic|Chapter|ক্যাটাগরি|লেভেল|ধরন|Category|Level|শিরোনাম|নাম|বস্তু|Title|Name|সূত্র|সমীকরণ|Formula|Eq|Equation|রাশি|পরিচিতি|Variables?|Vars?|টিপস|শর্ত|নোট|Tip|Note|চিত্র\s*SVG|SVG|DiagramSVG|ছবি|Image|Img)\s*[:\-–—]/i.test(s);
+      const isFieldStart = (s) => /^(?:ক্রম|ক্রমিক|Order|Serial|বিষয়|বিষয়|Subject|পত্র|Paper|সাব[-\s]?টপিক|Subtopic|টপিক|অধ্যায়|অধ্যায়|Topic|Chapter|ক্যাটাগরি|লেভেল|ধরন|Category|Level|শিরোনাম|নাম|বস্তু|Title|Name|সূত্র|সমীকরণ|Formula|Eq|Equation|রাশি|পরিচিতি|Variables?|Vars?|টিপস|শর্ত|নোট|Tip|Note|চিত্র\s*SVG|SVG|DiagramSVG|ছবি|Image|Img)\s*[:\-–—]/i.test(s);
       blocks.forEach((blk, idx) => {
         const lines = blk.split('\n');
-        let order = 0, subject = 'auto', paper = 'auto', topic = '', level = 'basic', title = '', latex = '', tip = '', rawSvg = '', image = '';
+        let order = 0, subject = 'auto', paper = 'auto', topic = '', subtopic = '', level = 'basic', title = '', latex = '', tip = '', rawSvg = '', image = '';
         const vars = [];
         let inVars = false, inSvg = false, inEq = false, svgBuf = '', eqLines = [];
         const flushEq = () => {
@@ -26342,6 +26560,8 @@
           if (mSubj) { inVars = false; const v = mSubj[1].toLowerCase(); subject = /রসায়ন|রসায়ন|chem/.test(v) ? 'chemistry' : (/গণিত|math/.test(v) ? 'math' : (/পদার্থ|phys/.test(v) ? 'physics' : 'auto')); return; }
           const mPap = line.match(/^(?:পত্র|Paper)\s*[:\-–—]\s*(.+)$/i);
           if (mPap) { inVars = false; paper = /2|২/.test(mPap[1]) ? '2' : (/1|১/.test(mPap[1]) ? '1' : 'auto'); return; }
+          const mSub = line.match(/^(?:সাব[-\s]?টপিক|Subtopic)\s*[:\-–—]\s*(.+)$/i);
+          if (mSub) { inVars = false; subtopic = mSub[1].trim(); return; }
           const mTop = line.match(/^(?:টপিক|অধ্যায়|অধ্যায়|Topic|Chapter)\s*[:\-–—]\s*(.+)$/i);
           if (mTop) { inVars = false; topic = normalizeTopicName(mTop[1]); return; }
           const mLvl = line.match(/^(?:ক্যাটাগরি|লেভেল|ধরন|Category|Level)\s*[:\-–—]\s*(.+)$/i);
@@ -26397,6 +26617,7 @@
           image,
           createdAt: baseTs + idx
         };
+        if (subtopic) rec.subtopic = subtopic;
         if (order > 0) rec.order = order;
         out.push(normalizeFormulaRecord(rec, ++maxSeq));
       });
@@ -26679,24 +26900,32 @@
         (state.formulaLevel === 'all' || (f.level || 'basic') === state.formulaLevel)
       );
 
-      // Build Topic Counts & SORT TOPIC CHIPS STRICTLY BY OFFICIAL NCTB SYLLABUS CHAPTER ORDER!
+      updateDedupeBadgeUI();
+      // Build CANONICAL Chapter Topic Counts (ZERO duplicate pills for নিউটনিয়ান vs নিউটনীয় or য+় vs য়!)
       const subjOrder = { physics: 0, chemistry: 1, math: 2 };
       const topicInfoMap = new Map();
+      const getCanonTopic = (f) => {
+        const ch = getChapterMetaForTopic(f.subject, f.paper, normalizeTopicName(f.topic));
+        return ch.num < 99 ? ch.canonical : normalizeTopicName(f.topic);
+      };
       bySubjPaperLvl.forEach((f) => {
-        const t = normalizeTopicName(f.topic);
-        const ch = getChapterMetaForTopic(f.subject, f.paper, t);
-        if (!topicInfoMap.has(t)) {
-          topicInfoMap.set(t, { topic: t, count: 0, subjRank: subjOrder[f.subject] ?? 9, paperNum: Number(f.paper || 1), chNum: ch.num });
+        const ch = getChapterMetaForTopic(f.subject, f.paper, normalizeTopicName(f.topic));
+        const canonT = ch.num < 99 ? ch.canonical : normalizeTopicName(f.topic);
+        if (!topicInfoMap.has(canonT)) {
+          topicInfoMap.set(canonT, { topic: canonT, count: 0, subjRank: subjOrder[f.subject] ?? 9, paperNum: Number(f.paper || 1), chNum: ch.num });
         } else {
-          const ex = topicInfoMap.get(t);
+          const ex = topicInfoMap.get(canonT);
           if (ch.num < ex.chNum) ex.chNum = ch.num;
         }
-        topicInfoMap.get(t).count++;
+        topicInfoMap.get(canonT).count++;
       });
       const sortedTopicInfos = Array.from(topicInfoMap.values()).sort((a, b) =>
         (a.subjRank - b.subjRank) || (a.paperNum - b.paperNum) || (a.chNum - b.chNum) || a.topic.localeCompare(b.topic, 'bn')
       );
-      if (!isAllSheet && state.formulaTopic !== 'all' && !topicInfoMap.has(state.formulaTopic)) state.formulaTopic = 'all';
+      if (!isAllSheet && state.formulaTopic !== 'all' && !topicInfoMap.has(state.formulaTopic)) {
+        state.formulaTopic = 'all';
+        state.formulaSubtopic = 'all';
+      }
 
       const topicEl = document.getElementById('formula-topic-chips');
       if (topicEl) {
@@ -26712,12 +26941,43 @@
       const expBtn = document.getElementById('formula-topic-expand-btn');
       if (expBtn) expBtn.textContent = state.formulaTopicsExpanded ? 'এক সারি' : 'সব দেখাও';
 
+      // Row 2: Sub-Topic Bar (e.g. নিউটনীয় বলবিদ্যা -> ঘর্ষণ ও নততল | রাস্তার ব্যাংকিং | জড়তার ভ্রামক | রকেট...)
+      const subBarEl = document.getElementById('formula-subtopic-bar');
+      const subChipsEl = document.getElementById('formula-subtopic-chips');
+      const inSelectedTopic = (!isAllSheet && state.formulaTopic !== 'all')
+        ? bySubjPaperLvl.filter((f) => getCanonTopic(f) === state.formulaTopic)
+        : [];
+      const subCounts = new Map();
+      inSelectedTopic.forEach((f) => {
+        const st = detectFormulaSubtopic(f, state.formulaTopic);
+        subCounts.set(st, (subCounts.get(st) || 0) + 1);
+      });
+      if (state.formulaSubtopic !== 'all' && !subCounts.has(state.formulaSubtopic)) state.formulaSubtopic = 'all';
+      if (subBarEl && subChipsEl) {
+        const showSubBar = !isAllSheet && state.formulaTopic !== 'all' && subCounts.size >= 2;
+        subBarEl.classList.toggle('hidden', !showSubBar);
+        if (showSubBar) {
+          const orderedSubs = Array.from(subCounts.entries()).sort((a, b) => {
+            if (a[0] === 'মূল সূত্র ও অন্যান্য') return 1;
+            if (b[0] === 'মূল সূত্র ও অন্যান্য') return -1;
+            return b[1] - a[1];
+          });
+          subChipsEl.innerHTML = [
+            `<button type="button" data-formula-subtopic="all" class="formula-subtopic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${state.formulaSubtopic === 'all' ? 'bg-emerald-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-emerald-200'}">সব (${toBnNum(inSelectedTopic.length)})</button>`,
+            ...orderedSubs.map(([stName, stCnt]) => `<button type="button" data-formula-subtopic="${escapeHtml(stName)}" class="formula-subtopic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${state.formulaSubtopic === stName ? 'bg-emerald-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-emerald-200'}">${escapeHtml(stName)} (${toBnNum(stCnt)})</button>`)
+          ].join('');
+        }
+      }
+
       const q = String(state.formulaSearch || '').trim().toLowerCase();
       const filtered = bySubjPaperLvl.filter((f) => {
-        if (!isAllSheet && state.formulaTopic !== 'all' && normalizeTopicName(f.topic) !== state.formulaTopic) return false;
+        const ct = getCanonTopic(f);
+        if (!isAllSheet && state.formulaTopic !== 'all' && ct !== state.formulaTopic) return false;
+        if (!isAllSheet && state.formulaTopic !== 'all' && state.formulaSubtopic !== 'all' && detectFormulaSubtopic(f, ct) !== state.formulaSubtopic) return false;
         if (!q) return true;
-        const note = state.formulaTopicNotes?.[getTopicNoteKey(f.subject, f.paper, f.topic)] || '';
-        const hay = [f.title, f.topic, f.latex, f.tip, note, ...(Array.isArray(f.vars) ? f.vars.flat() : [])].join(' ').toLowerCase();
+        const note = state.formulaTopicNotes?.[getTopicNoteKey(f.subject, f.paper, ct)] || '';
+        const stName = detectFormulaSubtopic(f, ct);
+        const hay = [f.title, f.topic, ct, stName, f.latex, f.tip, note, ...(Array.isArray(f.vars) ? f.vars.flat() : [])].join(' ').toLowerCase();
         return hay.includes(q);
       });
 
@@ -26736,10 +26996,10 @@
       const sortMode = state.formulaSort || 'chrono';
       const groups = new Map();
       filtered.forEach((f) => {
-        const normT = normalizeTopicName(f.topic);
+        const chMeta = getChapterMetaForTopic(f.subject, f.paper, normalizeTopicName(f.topic));
+        const normT = chMeta.num < 99 ? chMeta.canonical : normalizeTopicName(f.topic);
         const key = `${f.subject}__${f.paper}__${normT}`;
         if (!groups.has(key)) {
-          const chMeta = getChapterMetaForTopic(f.subject, f.paper, normT);
           groups.set(key, { key, subject: f.subject, paper: f.paper, topic: normT, chNum: chMeta.num, items: [] });
         }
         groups.get(key).items.push(f);
@@ -27622,6 +27882,22 @@
       document.getElementById('formula-reset-admin-btn')?.addEventListener('click', () => { SoundFX.click(); fetchAndMergeSharedFormulas('reset'); });
 
       // 1-click clean all dummy placeholder images across 271+ imported formulas!
+      document.getElementById('formula-dedupe-btn')?.addEventListener('click', () => {
+        const groups = findDuplicateFormulaGroups(state.formulas);
+        if (!groups.length) {
+          showToast('কোনো ডুপ্লিকেট সূত্র পাওয়া যায়নি ✓', 'info');
+          return;
+        }
+        const totalLose = groups.reduce((acc, g) => acc + g.losers.length, 0);
+        const preview = groups.slice(0, 3).map((g) => `• "${(g.winner.title || '').slice(0, 36)}" (স্কোর ${toBnNum(g.winnerScore)}) রাখা হবে, বাদ যাবে ${toBnNum(g.losers.length)}টি`).join('\n');
+        showConfirmDialog(
+          `${toBnNum(totalLose)}টি ডুপ্লিকেট সূত্র সরাবেন?`,
+          `প্রতিটি গ্রুপে সবচেয়ে সমৃদ্ধ ও সুন্দর সূত্রটি রেখে (এবং কম সমৃদ্ধগুলোর ছবি/টিপস মার্জ করে) বাকি ${toBnNum(totalLose)}টি ডুপ্লিকেট সরানো হবে।\n\n${preview}${groups.length > 3 ? `\n...আরও ${toBnNum(groups.length - 3)}টি গ্রুপ` : ''}`,
+          () => { removeDuplicateFormulasKeepRichest(); },
+          'হ্যাঁ, সমৃদ্ধটা রাখো'
+        );
+      });
+
       document.getElementById('formula-clean-dummy-imgs-btn')?.addEventListener('click', () => {
         let cleaned = 0;
         state.formulas.forEach((f) => {
@@ -27973,13 +28249,15 @@
         const sb = e.target.closest('.formula-subj-btn');
         if (sb) { state.formulaSubject = sb.dataset.formulaSubj || 'all'; state.formulaTopic = 'all'; SoundFX.click(); renderFormulasView(); return; }
         const pb = e.target.closest('.formula-paper-btn');
-        if (pb) { state.formulaPaper = pb.dataset.formulaPaper || 'all'; state.formulaTopic = 'all'; SoundFX.click(); renderFormulasView(); return; }
+        if (pb) { state.formulaPaper = pb.dataset.formulaPaper || 'all'; state.formulaTopic = 'all'; state.formulaSubtopic = 'all'; SoundFX.click(); renderFormulasView(); return; }
         const lb = e.target.closest('.formula-level-btn');
         if (lb) { state.formulaLevel = lb.dataset.formulaLevel || 'all'; SoundFX.click(); renderFormulasView(); return; }
         const vb = e.target.closest('.formula-view-btn');
         if (vb) { state.formulaViewMode = vb.dataset.formulaView || 'card'; hideFormulaHoverTooltip(); SoundFX.click(); renderFormulasView(); return; }
         const tb = e.target.closest('.formula-topic-btn');
-        if (tb) { state.formulaTopic = tb.dataset.formulaTopic || 'all'; SoundFX.click(); renderFormulasView(); return; }
+        if (tb) { state.formulaTopic = tb.dataset.formulaTopic || 'all'; state.formulaSubtopic = 'all'; SoundFX.click(); renderFormulasView(); return; }
+        const stb = e.target.closest('.formula-subtopic-btn');
+        if (stb) { state.formulaSubtopic = stb.dataset.formulaSubtopic || 'all'; SoundFX.click(); renderFormulasView(); return; }
         const noteBtn = e.target.closest('.topic-note-open-btn');
         if (noteBtn) { SoundFX.click(); openTopicNoteModal(noteBtn.dataset.noteSubj, noteBtn.dataset.notePaper, noteBtn.dataset.noteTopic); return; }
         const addInBtn = e.target.closest('.topic-add-formula-btn');
