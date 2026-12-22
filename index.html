@@ -204,6 +204,47 @@
     .math-render .katex * {
       font-synthesis: weight style !important;
     }
+    /* Formula Vault Hover Tooltip & Smooth Card Styling */
+    #formula-hover-tooltip {
+      position: fixed;
+      z-index: 65;
+      pointer-events: none;
+      max-width: 340px;
+      width: calc(100vw - 24px);
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.98);
+      transition: opacity 0.16s var(--m3-emph-decel), transform 0.16s var(--m3-emph-decel);
+      will-change: opacity, transform;
+    }
+    #formula-hover-tooltip.show {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .formula-card {
+      font-family: var(--ui-font-family);
+      transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.18s var(--m3-standard);
+    }
+    .formula-card:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 12px 28px -12px rgba(14, 165, 233, 0.22);
+    }
+    .formula-eq-box {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .formula-eq-box::-webkit-scrollbar {
+      display: none;
+    }
+    .formula-eq-box .katex-display {
+      margin: 0.2em 0;
+      text-align: center;
+    }
+    html.light-mode #formula-hover-tooltip > div {
+      background-color: #FFFFFF !important;
+      border-color: #0284C7 !important;
+      color: #0F172A !important;
+      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.22) !important;
+    }
     #app-main {
       overflow-x: clip;
     }
@@ -1823,6 +1864,9 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
+  <!-- Smooth Floating Hover Tooltip for Formula Vault Variable Explanations -->
+  <div id="formula-hover-tooltip" class="hidden" aria-hidden="true"></div>
+
   <!-- Managed WebRTC Audio Sink Pool (Unclipped so iOS/Android WebViews allow audio playback cleanly) -->
   <div id="voice-audio-sink" class="fixed bottom-0 right-0 pointer-events-none" aria-hidden="true"></div>
   <button id="voice-unlock-pill" type="button" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[75] px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-2xl border border-emerald-300/60 inline-flex items-center gap-2 btn-fx">
@@ -2141,6 +2185,16 @@
               <span>প্রশ্ন ব্যাংক (AI)</span>
             </div>
             <span id="sidebar-qbank-count" class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[11px] font-bold">০</span>
+          </button>
+
+          <button data-nav="formulas" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="nav-icon w-7 h-7 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 4H6l7 8-7 8h12"/></svg>
+              </span>
+              <span>সূত্র ভান্ডার</span>
+            </div>
+            <span id="sidebar-formulas-count" class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-bold">০</span>
           </button>
 
           <button data-nav="profiles" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
@@ -2694,6 +2748,16 @@
                     class="w-full px-3 py-1.5 rounded-xl bg-[#151823] border border-amber-500/25 focus:border-amber-400 outline-none text-white placeholder-slate-500 text-xs resize-y"
                   ></textarea>
                 </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-sky-300/90 mb-1">প্রয়োজনীয় কনসেপ্ট (কমা বা লাইন দিয়ে)</label>
+                    <input id="manual-q-concepts" type="text" placeholder="যেমন: অন্তরীকরণ, v-t গ্রাফ, চেইন রুল" class="w-full h-9 px-3 rounded-xl bg-[#151823] border border-sky-500/25 focus:border-sky-400 outline-none text-white placeholder-slate-500 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-violet-300/90 mb-1">বিকল্প সমাধান / শর্টকাট (প্রতি লাইনে ১টি)</label>
+                    <textarea id="manual-q-alt-methods" rows="2" placeholder="পদ্ধতি ২ (শর্টকাট/মাত্রা বিশ্লেষণ): ..." class="w-full px-3 py-1.5 rounded-xl bg-[#151823] border border-violet-500/25 focus:border-violet-400 outline-none text-white placeholder-slate-500 text-xs resize-y"></textarea>
+                  </div>
+                </div>
               </div>
 
               <button id="add-manual-q-btn" type="button" class="btn-fx btn-sheen w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm shadow-lg shadow-violet-600/20 inline-flex items-center justify-center gap-1.5">
@@ -2705,16 +2769,17 @@
             <!-- TAB 2: EXACT BULK FORMAT PASTE (PER-OPTION EXPLANATIONS, LATEX & NOTEBOOKLM SUPPORT) -->
             <div id="builder-panel-bulk" class="hidden space-y-3 mb-4 p-4 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
               <div class="flex items-center justify-between flex-wrap gap-2">
-                <label class="text-xs font-bold text-violet-300">একসাথে অনেক প্রশ্ন পেস্ট করো (LaTeX, অপশনভিত্তিক ব্যাখ্যা ও NotebookLM সাপোর্টেড)</label>
-                <button id="fill-sample-format-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#1C2030] hover:bg-violet-500/25 border border-[#252A3B] text-[11px] font-semibold text-violet-300 inline-flex items-center gap-1">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                  <span>নমুনা ফরম্যাট বসাও</span>
-                </button>
+                <label class="text-xs font-bold text-violet-300">একসাথে প্রশ্ন পেস্ট করো (কনসেপ্টচুয়াল / ডেটাভিত্তিক / ইঞ্জিনিয়ারিং নমুনা)</label>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button id="fill-sample-conceptual-btn" type="button" class="btn-fx px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-[10.5px] font-bold text-emerald-200">কনসেপ্টচুয়াল নমুনা</button>
+                  <button id="fill-sample-data-btn" type="button" class="btn-fx px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[10.5px] font-bold text-sky-200">ডেটাভিত্তিক নমুনা</button>
+                  <button id="fill-sample-format-btn" type="button" class="btn-fx px-2 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[10.5px] font-bold text-violet-200">ইঞ্জিনিয়ারিং নমুনা</button>
+                </div>
               </div>
               <textarea
                 id="bulk-paste-input"
                 rows="10"
-                placeholder="ন্যূনতম ফরম্যাট (রেফারেন্স + সময় + ব্যাখ্যা + ঘোরানো টাইপ + SVG):&#10;১. [বুয়েট ২৫-২৬] [60s] বেগ $v=3t^2+2t$ হলে $t=2$ সময়ে ত্বরণ?&#10;ক) $10$&#10;খ) $12$&#10;গ) $14$&#10;ঘ) $16$&#10;উত্তর: গ&#10;ব্যাখ্যা: সূত্র $a=\frac{dv}{dt}=6t+2 \Rightarrow a(2)=14$।&#10;ঘোরানো:&#10;- ত্বরণ থেকে সমাকলন করে সরণ ($s$) চাইতে পারে&#10;- $v=0$ ধরে স্থির হওয়ার সময় চাইতে পারে&#10;চিত্রSVG: <svg viewBox=&quot;0 0 320 120&quot;>...</svg>"
+                placeholder="উপরের ৩টি বাটন থেকে নমুনা বেছে নাও:&#10;• কনসেপ্টচুয়াল: প্রতিটি অপশনের আলাদা বিস্তারিত ব্যাখ্যা&#10;• ডেটাভিত্তিক: সংক্ষিপ্ত ও ক্লিন অপশন (অপশন ব্যাখ্যা ছাড়া)&#10;• ইঞ্জিনিয়ারিং: মূল সূত্র + কনসেপ্ট + বিকল্প সমাধান + ঘোরানো টাইপ + SVG"
                 class="w-full px-3.5 py-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs sm:text-sm font-mono leading-relaxed resize-y"
               ></textarea>
               <div class="flex flex-wrap gap-2">
@@ -3040,10 +3105,14 @@
 
             <!-- Tab B: Paste Raw Past-Year Questions (AI Clean OR Instant Offline Parse) -->
             <div id="qbank-panel-paste" class="hidden space-y-2.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <input id="qbank-paste-default-ref" type="text" placeholder="ডিফল্ট রেফারেন্স (যেমন: বুয়েট ২৫-২৬)" class="flex-1 min-w-[160px] h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-teal-500 outline-none text-xs text-white placeholder-slate-500" />
-                <input id="qbank-paste-default-time" type="number" min="5" max="600" placeholder="ডিফল্ট সময় (সে.)" class="w-32 h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-amber-500 outline-none text-xs text-white placeholder-slate-500 tabular-nums" />
-                <button id="qbank-fill-sample-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#1C2030] hover:bg-violet-500/25 border border-[#252A3B] text-[11px] font-bold text-violet-300">নমুনা বসাও</button>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <input id="qbank-paste-default-ref" type="text" placeholder="ডিফল্ট রেফারেন্স (যেমন: বুয়েট ২৫-২৬)" class="flex-1 min-w-[140px] h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-teal-500 outline-none text-xs text-white placeholder-slate-500" />
+                <input id="qbank-paste-default-time" type="number" min="5" max="600" placeholder="ডিফল্ট সেকেন্ড" class="w-28 h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-amber-500 outline-none text-xs text-white placeholder-slate-500 tabular-nums" />
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="qbank-fill-conceptual-btn" type="button" class="dash-btn-lift h-7 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-[10.5px] font-bold text-emerald-200">কনসেপ্টচুয়াল</button>
+                <button id="qbank-fill-data-btn" type="button" class="dash-btn-lift h-7 px-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[10.5px] font-bold text-sky-200">ডেটাভিত্তিক</button>
+                <button id="qbank-fill-sample-btn" type="button" class="dash-btn-lift h-7 px-2 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[10.5px] font-bold text-violet-200">ইঞ্জিনিয়ারিং (বিকল্প)</button>
               </div>
               <textarea id="qbank-paste-textarea" rows="5" placeholder="বিগত বছরের প্রশ্ন এখানে পেস্ট করো...&#10;১. [বুয়েট ২৫-২৬] [60s] প্রশ্ন লিখো...&#10;ক) ... খ) ... গ) ... ঘ) ...&#10;উত্তর: ক&#10;রেফারেন্স: বুয়েট ২৫-২৬&#10;ব্যাখ্যা: ..." class="w-full p-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-teal-500 outline-none text-xs text-white placeholder-slate-500 font-mono leading-relaxed resize-y"></textarea>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -3160,6 +3229,152 @@
 
         <!-- Stored Questions List -->
         <div id="qbank-questions-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3C: SUBJECT-WISE FORMULA VAULT (সূত্র ভান্ডার)         -->
+      <!-- ========================================================= -->
+      <section id="view-formulas" class="view-section hidden flex-1 px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 max-w-6xl mx-auto w-full space-y-4">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div class="min-w-0">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-cyan-600/25 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 4H6l7 8-7 8h12"/></svg>
+              </span>
+              <span>সূত্র ভান্ডার (বাংলাদেশ অ্যাডমিশন)</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">পদার্থবিজ্ঞান, রসায়ন ও গণিত • ১ম ও ২য় পত্র • টপিক-ওয়াইজ জটিল LaTeX সূত্র, SVG গ্রাফ ও রাশি পরিচিতি (হোভার/ট্যাপ করো)</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+            <button id="formula-toggle-add-btn" type="button" class="dash-btn-lift btn-sheen h-9 px-3 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-cyan-600/25">
+              <span>+ নতুন সূত্র</span>
+            </button>
+            <button id="formula-scan-questions-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold" title="ড্রাফট ও প্রশ্নব্যাংকের ব্যাখ্যা থেকে সূত্র অটো সংগ্রহ করো">অটো সংগ্রহ</button>
+            <button id="formula-export-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold">JSON</button>
+            <label class="dash-btn-lift cursor-pointer h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold inline-flex items-center">
+              <span>ইমপোর্ট</span>
+              <input id="formula-import-input" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Auto-Collect Preference Bar -->
+        <div class="rounded-2xl bg-[#151823] border border-[#252A3B] px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap text-xs">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
+            <input id="formula-auto-collect-chk" type="checkbox" checked class="accent-cyan-500 rounded" />
+            <span>নতুন প্রশ্ন বা ব্যাখ্যা সেভ করলেই সূত্র অটোমেটিক টপিক-ওয়াইজ জমা হবে</span>
+          </label>
+          <button id="formula-restore-defaults-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10.5px] font-bold text-amber-300">ডিফল্ট সূত্র ফিরিয়ে আনো</button>
+        </div>
+
+        <!-- Collapsible Add New Formula Panel -->
+        <div id="formula-add-panel" class="hidden rounded-2xl glass-card border border-cyan-500/35 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 id="formula-form-mode-title" class="text-sm sm:text-base font-extrabold text-cyan-300">নতুন সূত্র যোগ করো (অটো ক্লাসিফাই সাপোর্টেড)</h3>
+            <div class="flex items-center gap-1.5">
+              <button id="formula-sample-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[11px] font-bold text-violet-200">নমুনা ফরম্যাট বসাও</button>
+              <button id="formula-cancel-edit-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] font-bold text-slate-300">বন্ধ</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">বিষয়</label>
+              <select id="formula-in-subject" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="auto">অটো শনাক্ত (AI/কীওয়ার্ড)</option>
+                <option value="physics">পদার্থবিজ্ঞান (Physics)</option>
+                <option value="chemistry">রসায়ন (Chemistry)</option>
+                <option value="math">গণিত (Mathematics)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">পত্র</label>
+              <select id="formula-in-paper" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="auto">অটো</option>
+                <option value="1">১ম পত্র</option>
+                <option value="2">২য় পত্র</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">টপিক / অধ্যায় (খালি রাখলে অটো)</label>
+              <input id="formula-in-topic" type="text" placeholder="যেমন: প্রক্ষেপক / গতিবিদ্যা" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">সূত্রের শিরোনাম *</label>
+              <input id="formula-in-title" type="text" placeholder="যেমন: প্রক্ষেপকের আনুভূমিক পাল্লা" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">শর্ত / কমন ভুল / টিপস (ঐচ্ছিক)</label>
+              <input id="formula-in-tip" type="text" placeholder="যেমন: সর্বোচ্চ পাল্লা θ = 45° হলে হয়; একই উচ্চতায় নামলে প্রযোজ্য" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-cyan-300 mb-1">LaTeX সূত্র * (ডলার চিহ্ন ছাড়া বা $...$ সহ)</label>
+              <textarea id="formula-in-latex" rows="2" placeholder="R = \frac{u^2 \sin 2\theta}{g}" class="w-full p-2.5 rounded-xl bg-[#0D0F17] border border-cyan-500/35 focus:border-cyan-400 outline-none text-xs text-white font-mono resize-y"></textarea>
+            </div>
+            <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-2.5 flex flex-col justify-center min-h-[68px]">
+              <div class="text-[10px] text-slate-500 font-semibold mb-1">লাইভ প্রিভিউ:</div>
+              <div id="formula-live-preview" class="text-sm text-cyan-100 text-center overflow-x-auto math-render formula-eq-box">—</div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-emerald-300 mb-1">প্রতিটি রাশির বিস্তারিত ব্যাখ্যা (প্রতি লাইনে: প্রতীক | অর্থ | একক)</label>
+            <textarea id="formula-in-vars" rows="3" placeholder="R | আনুভূমিক পাল্লা (মোট অনুভূমিক দূরত্ব) | m&#10;u | আদি নিক্ষেপ বেগ | m/s&#10;\theta | আনুভূমিকের সাথে নিক্ষেপ কোণ | ডিগ্রি বা রেডিয়ান&#10;g | অভিকর্ষজ ত্বরণ (9.8) | m/s²" class="w-full p-2.5 rounded-xl bg-[#0D0F17] border border-emerald-500/25 focus:border-emerald-400 outline-none text-xs text-white placeholder-slate-500 font-mono resize-y"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-fuchsia-300 mb-1">ঐচ্ছিক SVG গ্রাফ টেমপ্লেট</label>
+              <select id="formula-in-graph-kind" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="">গ্রাফ নেই</option>
+                <option value="projectile">প্রক্ষেপক প্যারাবোলা</option>
+                <option value="vector">ভেক্টর ও লব্ধি</option>
+                <option value="graph-linear">সরলরেখা গ্রাফ</option>
+                <option value="graph-quad">পরাবৃত্ত গ্রাফ (y=x²)</option>
+                <option value="graph-sin">সাইন তরঙ্গ (SHM)</option>
+                <option value="graph-cos">কোসাইন গ্রাফ</option>
+                <option value="circuit-series">শ্রেণি সার্কিট</option>
+                <option value="circuit-parallel">সমান্তরাল সার্কিট</option>
+                <option value="triangle">সমকোণী ত্রিভুজ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">গ্রাফ মান (ঐচ্ছিক, যেমন: 20, 45)</label>
+              <input id="formula-in-graph-params" type="text" placeholder="যেমন: 20, 45" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white placeholder-slate-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">অথবা কাস্টম SVG কোড</label>
+              <input id="formula-in-raw-svg" type="text" placeholder="<svg viewBox=&quot;0 0 640 360&quot;>...</svg>" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white font-mono placeholder-slate-500" />
+            </div>
+          </div>
+
+          <button id="formula-save-btn" type="button" class="dash-btn-lift btn-sheen w-full h-10 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-cyan-600/20">সূত্র ভান্ডারে সেভ করো</button>
+        </div>
+
+        <!-- Subject Selector Cards -->
+        <div id="formula-subject-tabs" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+        <!-- Paper Filter + Search -->
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-3.5 space-y-2.5">
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+            <div id="formula-paper-tabs" class="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="formula-search-input" type="text" placeholder="সূত্র, টপিক বা রাশি খুঁজো (যেমন: প্রক্ষেপক, pH, কণিক, R, θ)..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+            </div>
+            <span id="formula-count-pill" class="px-2.5 py-1.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি সূত্র</span>
+          </div>
+          <div id="formula-topic-chips" class="flex items-center gap-1.5 flex-nowrap overflow-x-auto pb-0.5 formula-eq-box"></div>
+        </div>
+
+        <!-- Topic-Grouped Formula Cards -->
+        <div id="formula-list-grid" class="space-y-4"></div>
       </section>
 
       <!-- ========================================================= -->
@@ -6622,21 +6837,40 @@
     function renderEnrichedExpHtml(q) {
       const expImg = sanitizeImageSrc(q?.explanationImage || '');
       const twists = Array.isArray(q?.twists) ? q.twists.filter(Boolean) : [];
+      const concepts = Array.isArray(q?.concepts) ? q.concepts.filter(Boolean) : [];
+      const altMethods = Array.isArray(q?.altMethods) ? q.altMethods.filter(Boolean) : [];
+      const conceptsHtml = concepts.length
+        ? `<div class="mt-2.5 whitespace-normal flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10.5px] font-extrabold text-sky-300">প্রয়োজনীয় কনসেপ্ট:</span>
+            ${concepts.map((c) => `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[10.5px] font-semibold text-sky-200 math-render">${escapeHtml(c)}</span>`).join('')}
+          </div>`
+        : '';
+      const altHtml = altMethods.length
+        ? `<div class="mt-2.5 whitespace-normal rounded-xl bg-violet-500/10 border border-violet-400/35 p-2.5 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-violet-300 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+              <span>বিকল্প সমাধান ও শর্টকাট পদ্ধতি</span>
+            </div>
+            <ul class="space-y-1.5 text-[11.5px] sm:text-xs text-violet-100/95 leading-snug">
+              ${altMethods.map((m, i) => `<li class="flex items-start gap-1.5"><span class="px-1.5 py-0.5 rounded bg-violet-500/25 text-violet-200 text-[10px] font-extrabold shrink-0">পদ্ধতি ${toBnNum(i + 2)}</span><span class="math-render min-w-0 flex-1">${escapeHtml(m)}</span></li>`).join('')}
+            </ul>
+          </div>`
+        : '';
       const imgHtml = expImg
-        ? `<div class="mt-2.5"><img src="${expImg}" alt="ব্যাখ্যার স্লাইড/চিত্র" class="zoomable-media-img cursor-zoom-in max-h-56 w-auto max-w-full rounded-xl border border-white/15 bg-[#0D0F17] p-1 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" /></div>`
+        ? `<div class="mt-2.5 whitespace-normal"><img src="${expImg}" alt="ব্যাখ্যার স্লাইড/চিত্র" class="zoomable-media-img cursor-zoom-in max-h-56 w-auto max-w-full rounded-xl border border-white/15 bg-[#0D0F17] p-1 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" /></div>`
         : '';
       const twistHtml = twists.length
-        ? `<div class="mt-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35 p-2.5 space-y-1">
+        ? `<div class="mt-2.5 whitespace-normal rounded-xl bg-amber-500/10 border border-amber-400/35 p-2.5 space-y-1.5">
             <div class="text-[11px] font-extrabold text-amber-300 flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/></svg>
               <span>এই টাইপ থেকে আর যেভাবে প্রশ্ন ঘোরাতে পারে</span>
             </div>
             <ul class="space-y-1 text-[11.5px] sm:text-xs text-amber-100/95 leading-snug">
-              ${twists.map((t, i) => `<li class="flex items-start gap-1.5"><span class="text-amber-300 font-bold shrink-0">${toBnNum(i + 1)}.</span><span class="math-render">${escapeHtml(t)}</span></li>`).join('')}
+              ${twists.map((t, i) => `<li class="flex items-start gap-1.5"><span class="text-amber-300 font-bold shrink-0">${toBnNum(i + 1)}.</span><span class="math-render min-w-0 flex-1">${escapeHtml(t)}</span></li>`).join('')}
             </ul>
           </div>`
         : '';
-      return { imgHtml, twistHtml };
+      return { imgHtml, conceptsHtml, altHtml, twistHtml, allHtml: conceptsHtml + altHtml + imgHtml + twistHtml };
     }
 
     function generateRoomCode() {
@@ -9478,6 +9712,13 @@
       qbankFilterType: 'all',
       qbankSearch: '',
       qbankSelectedIds: new Set(),
+      formulas: [],
+      formulaSubject: 'all',
+      formulaPaper: 'all',
+      formulaTopic: 'all',
+      formulaSearch: '',
+      editingFormulaId: null,
+      autoCollectFormulas: true,
       qbankTimeMode: 'total',
 
       builderTab: 'manual',
@@ -13710,8 +13951,12 @@
       document.getElementById('manual-q-exp').value = '';
       const expImgEl = document.getElementById('manual-q-exp-img');
       const twistsEl = document.getElementById('manual-q-twists');
+      const conceptsEl = document.getElementById('manual-q-concepts');
+      const altEl = document.getElementById('manual-q-alt-methods');
       if (expImgEl) expImgEl.value = '';
       if (twistsEl) twistsEl.value = '';
+      if (conceptsEl) conceptsEl.value = '';
+      if (altEl) altEl.value = '';
       const refEl = document.getElementById('manual-q-ref');
       const timeEl = document.getElementById('manual-q-time');
       if (refEl) refEl.value = '';
@@ -13819,6 +14064,20 @@
         .map((t) => String(t || '').replace(/^\s*[\-–—•*\d০-৯\.)]+\s*/, '').trim())
         .filter(Boolean)
         .slice(0, 6);
+      const rawConcepts = Array.isArray(raw?.concepts)
+        ? raw.concepts
+        : (typeof raw?.concepts === 'string' ? raw.concepts.split(/\s*(?:,|\|\||\n)+\s*/) : []);
+      const cleanConcepts = rawConcepts
+        .map((c) => String(c || '').replace(/^\s*[\-–—•*]+\s*/, '').trim())
+        .filter(Boolean)
+        .slice(0, 8);
+      const rawAlt = Array.isArray(raw?.altMethods)
+        ? raw.altMethods
+        : (typeof raw?.altMethods === 'string' ? raw.altMethods.split(/\s*\|\|\s*|\n+/) : []);
+      const cleanAlt = rawAlt
+        .map((m) => String(m || '').replace(/^\s*[\-–—•*]+\s*/, '').trim())
+        .filter(Boolean)
+        .slice(0, 6);
       let cleanExpImg = sanitizeImageSrc(raw?.explanationImage || raw?.expImage || '');
       if (!cleanExpImg && raw?.svgSlide) {
         cleanExpImg = svgToDataUrl(raw.svgSlide);
@@ -13842,7 +14101,9 @@
         correctIndex: isWritten ? 0 : Math.min(Math.max(0, opts.length - 1), Math.max(0, Number(raw?.correctIndex) || 0)),
         explanation: raw?.explanation ? String(raw.explanation).trim() : '',
         explanationImage: cleanExpImg,
-        twists: cleanTwists
+        twists: cleanTwists,
+        concepts: cleanConcepts,
+        altMethods: cleanAlt
       };
     }
 
@@ -13854,6 +14115,16 @@
       const twistsList = (document.getElementById('manual-q-twists')?.value || '')
         .split('\n')
         .map((t) => t.replace(/^\s*[\-–—•*\d০-৯\.)]+\s*/, '').trim())
+        .filter(Boolean)
+        .slice(0, 6);
+      const conceptsList = (document.getElementById('manual-q-concepts')?.value || '')
+        .split(/\s*(?:,|\n|\|\|)+\s*/)
+        .map((c) => c.trim())
+        .filter(Boolean)
+        .slice(0, 8);
+      const altMethodsList = (document.getElementById('manual-q-alt-methods')?.value || '')
+        .split('\n')
+        .map((m) => m.replace(/^\s*[\-–—•*]+\s*/, '').trim())
         .filter(Boolean)
         .slice(0, 6);
       const qStd = (document.getElementById('manual-q-standard')?.value || '').trim();
@@ -13885,7 +14156,9 @@
           writtenSteps: wSteps,
           explanation: expText,
           explanationImage: expImg,
-          twists: twistsList
+          twists: twistsList,
+          concepts: conceptsList,
+          altMethods: altMethodsList
         });
       } else {
         const optIndices = state.manualOptionCount >= 5 ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
@@ -13930,9 +14203,13 @@
           correctIndex: mappedCorrectIdx,
           explanation: expText,
           explanationImage: expImg,
-          twists: twistsList
+          twists: twistsList,
+          concepts: conceptsList,
+          altMethods: altMethodsList
         });
       }
+
+      if (typeof maybeAutoCollectFormulas === 'function') maybeAutoCollectFormulas([questionObj]);
 
       if (state.editingQuestionIdx !== null) {
         state.draftQuestions[state.editingQuestionIdx] = questionObj;
@@ -13989,6 +14266,8 @@
       const svgLineRegex = /^\s*(?:চিত্র\s*SVG|SVG\s*চিত্র|Svg|DiagramSVG)\s*[:\-–—]\s*(.+)$/i;
       const expImgLineRegex = /^\s*(?:ব্যাখ্যা\s*(?:চিত্র|স্লাইড|SVG)|Exp(?:Img|SVG|Slide))\s*[:\-–—]\s*(.+)$/i;
       const twistLineRegex = /^\s*(?:ঘোরানো(?:\s*প্রশ্ন)?|ভ্যারিয়েশন|ভ্যারিয়েশন|টাইপ(?:\s*ভ্যারিয়েশন)?|Twist(?:s)?|Variations?)\s*[:\-–—]\s*(.*)$/i;
+      const conceptLineRegex = /^\s*(?:প্রয়োজনীয়\s*কনসেপ্ট|প্রয়োজনীয়\s*কনসেপ্ট|কনসেপ্ট(?:সমূহ)?|Concept(?:s)?)\s*[:\-–—]\s*(.+)$/i;
+      const altLineRegex = /^\s*(?:বিকল্প(?:\s*(?:পদ্ধতি|সমাধান|উত্তর))?|পদ্ধতি|শর্টকাট\s*পদ্ধতি|Alt(?:ernative)?(?:\s*Methods?)?|Methods?)\s*[:\-–—]\s*(.*)$/i;
       const qNumberedRegex = /^\s*(?:প্রশ্ন\s*[\d০-৯]+\s*[:\.\-]|Q\s*\d+[\.\:\-]|[\d০-৯]+[\.\)])\s+/i;
       const qPrefixRegex = /^\s*(?:প্রশ্ন\s*[\d০-৯]*\s*[:\.\-]|Q\s*\d*[\.\:\-]|[\d০-৯]+[\.\)])\s*/i;
       const rightTagRegex = /^\s*(?:✓\s*)?(?:Right\s*answer|সঠিক\s*উত্তর)\s*$/i;
@@ -14021,7 +14300,9 @@
             writtenSteps: (current.writtenSteps || '').trim(),
             explanation: current.explanation.trim(),
             explanationImage: current.explanationImage || '',
-            twists: current.twists || []
+            twists: current.twists || [],
+            concepts: current.concepts || [],
+            altMethods: current.altMethods || []
           }));
         } else if (current.options.length >= 2) {
           questions.push(normalizeQuestionObj({
@@ -14037,7 +14318,9 @@
             correctIndex: Math.min(current.options.length - 1, Math.max(0, current.correctIndex)),
             explanation: current.explanation.trim(),
             explanationImage: current.explanationImage || '',
-            twists: current.twists || []
+            twists: current.twists || [],
+            concepts: current.concepts || [],
+            altMethods: current.altMethods || []
           }));
         }
         current = null;
@@ -14061,6 +14344,8 @@
               svgLineRegex.test(nextNonEmpty) ||
               expImgLineRegex.test(nextNonEmpty) ||
               twistLineRegex.test(nextNonEmpty) ||
+              conceptLineRegex.test(nextNonEmpty) ||
+              altLineRegex.test(nextNonEmpty) ||
               refRegex.test(nextNonEmpty) ||
               timeRegex.test(nextNonEmpty) ||
               writtenStepsRegex.test(nextNonEmpty) ||
@@ -14083,6 +14368,7 @@
         const stdMatch = line.match(standardRegex);
         if (stdMatch && current) {
           current.inTwists = false;
+          current.inAlt = false;
           current.standard = stdMatch[1].trim();
           continue;
         }
@@ -14090,6 +14376,7 @@
         const refMatch = line.match(refRegex);
         if (refMatch && current) {
           current.inTwists = false;
+          current.inAlt = false;
           current.reference = refMatch[1].trim();
           continue;
         }
@@ -14097,6 +14384,7 @@
         const timeMatch = line.match(timeRegex);
         if (timeMatch && current) {
           current.inTwists = false;
+          current.inAlt = false;
           const tVal = Number(toEnDigits(timeMatch[1]));
           if (Number.isFinite(tVal) && tVal >= 5) current.timeSec = Math.min(600, Math.round(tVal));
           continue;
@@ -14105,6 +14393,7 @@
         const svgLineM = line.match(svgLineRegex);
         if (svgLineM && current) {
           current.inTwists = false;
+          current.inAlt = false;
           const dUrl = svgToDataUrl(svgLineM[1]);
           if (dUrl) current.image = dUrl;
           continue;
@@ -14113,13 +14402,45 @@
         const expImgM = line.match(expImgLineRegex);
         if (expImgM && current) {
           current.inTwists = false;
+          current.inAlt = false;
           const val = expImgM[1].trim();
           current.explanationImage = /<svg\b/i.test(val) ? svgToDataUrl(val) : sanitizeImageSrc(val);
           continue;
         }
 
+        const conceptM = line.match(conceptLineRegex);
+        if (conceptM && current) {
+          current.inTwists = false;
+          current.inAlt = false;
+          if (!current.concepts) current.concepts = [];
+          conceptM[1].split(/\s*(?:,|\|\|)+\s*/).map((c) => c.trim()).filter(Boolean).forEach((c) => current.concepts.push(c));
+          continue;
+        }
+
+        const altM = line.match(altLineRegex);
+        if (altM && current) {
+          current.inTwists = false;
+          current.inAlt = true;
+          const rest = (altM[1] || '').trim();
+          if (rest) {
+            if (!current.altMethods) current.altMethods = [];
+            rest.split(/\s*\|\|\s*/).map((m) => m.trim()).filter(Boolean).forEach((m) => current.altMethods.push(m));
+          }
+          continue;
+        }
+
+        if (current && current.inAlt && optSubExpRegex.test(line)) {
+          const bm = line.match(optSubExpRegex);
+          if (bm) {
+            if (!current.altMethods) current.altMethods = [];
+            current.altMethods.push(bm[1].trim());
+          }
+          continue;
+        }
+
         const twistM = line.match(twistLineRegex);
         if (twistM && current) {
+          current.inAlt = false;
           current.inTwists = true;
           const rest = (twistM[1] || '').trim();
           if (rest) {
@@ -14273,7 +14594,10 @@
             explanation: '',
             explanationImage: '',
             twists: [],
+            concepts: [],
+            altMethods: [],
             inTwists: false,
+            inAlt: false,
             ansSeen: false
           };
         } else {
@@ -14342,7 +14666,7 @@
             }).join('')}
           </div>`}
           ${q.explanation ? `<div class="mt-1.5 text-[11px] text-emerald-300/85 bg-[#102922]/50 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 whitespace-pre-wrap math-render">ব্যাখ্যা: ${escapeHtml(q.explanation)}</div>` : ''}
-          ${(() => { const { imgHtml, twistHtml } = renderEnrichedExpHtml(q); return imgHtml + twistHtml; })()}
+          ${(() => { const r = renderEnrichedExpHtml(q); return r.allHtml; })()}
         </div>`;
       }).join('');
 
@@ -15535,7 +15859,11 @@
         const effSec = getEffectiveQuestionTimeSec(room, qIdx);
         const isTotalExam = Number(room?.settings?.totalExamTimeSec) > 0;
         const myAnsNow = myAnswer;
-        qTimeNoteEl.innerHTML = `${uiSvg('clock', 'w-3 h-3 shrink-0')}<span>${isTotalExam ? `প্রস্তাবিত: ${toBnNum(effSec)}s` : `বরাদ্দ: ${toBnNum(effSec)}s`}${myAnsNow ? ` • উত্তর: <strong class="text-emerald-300">${toBnNum(myAnsNow.timeTaken)}s</strong>` : ''}</span>`;
+        if (myAnsNow || isRevealedForMe) {
+          qTimeNoteEl.innerHTML = `${uiSvg('clock', 'w-3 h-3 shrink-0')}<span>${isTotalExam ? `প্রস্তাবিত ছিল: ${toBnNum(effSec)}s` : `বরাদ্দ ছিল: ${toBnNum(effSec)}s`}${myAnsNow ? ` • উত্তর: <strong class="text-emerald-300">${toBnNum(myAnsNow.timeTaken)}s</strong>` : ''}</span>`;
+        } else {
+          qTimeNoteEl.innerHTML = `${uiSvg('clock', 'w-3 h-3 shrink-0 text-amber-300')}<span class="text-amber-200/95 font-semibold">এই সময়ের মধ্যেই উত্তর দাও</span>`;
+        }
       }
 
       // Smooth Next-Question Entrance Transition
@@ -15946,15 +16274,15 @@
       const combinedExpText = isWrittenQ
         ? [question.writtenSteps ? `মূল্যায়ন ও সমাধান ধাপ:\n${question.writtenSteps}` : '', question.explanation || ''].filter(Boolean).join('\n\n')
         : (question.explanation || '');
-      const { imgHtml: expSlideHtml, twistHtml: expTwistHtml } = renderEnrichedExpHtml(question);
-      const questionHasExp = Boolean(combinedExpText || expSlideHtml || expTwistHtml);
+      const { imgHtml: expSlideHtml, conceptsHtml: expConceptsHtml, altHtml: expAltHtml, twistHtml: expTwistHtml, allHtml: expAllExtraHtml } = renderEnrichedExpHtml(question);
+      const questionHasExp = Boolean(combinedExpText || expAllExtraHtml);
       const hasExp = Boolean(isRevealedForMe && questionHasExp);
 
       if (battleStage) battleStage.dataset.hasQuestionExp = questionHasExp ? '1' : '0';
 
       if (hasExp) {
-        const expSig = `${qAnimKey}_${combinedExpText}_${Boolean(question.explanationImage)}_${(question.twists || []).length}`;
-        const buildFullExpInner = () => `${combinedExpText ? `<div>${escapeHtml(combinedExpText)}</div>` : ''}${expSlideHtml}${expTwistHtml}`;
+        const expSig = `${qAnimKey}_${combinedExpText}_${Boolean(question.explanationImage)}_${(question.twists || []).length}_${(question.concepts || []).length}_${(question.altMethods || []).length}`;
+        const buildFullExpInner = () => `${combinedExpText ? `<div>${escapeHtml(combinedExpText)}</div>` : ''}${expConceptsHtml}${expAltHtml}${expSlideHtml}${expTwistHtml}`;
         if (expBody && expBody.dataset.expSig !== expSig) {
           expBody.dataset.expSig = expSig;
           delete expBody.dataset.mathSig;
@@ -16356,7 +16684,7 @@
 
       const qIdx = room.currentQuestionIndex;
       const question = room.questions[qIdx];
-      const maxSec = room.settings.timePerQuestion || DEFAULT_QUESTION_TIME;
+      const maxSec = getEffectiveQuestionTimeSec(room, qIdx);
       const players = getOrderedPlayers(room);
 
       players.filter((p) => p.isBot).forEach((bot, idx) => {
@@ -18833,7 +19161,7 @@
               ${playerSummaryBar}
             </div>
 
-            ${(q.explanation || q.explanationImage || (q.twists && q.twists.length)) ? `<div class="text-xs sm:text-sm text-emerald-100/90 bg-[#102922]/70 p-3 rounded-xl border border-emerald-500/30 leading-relaxed whitespace-pre-wrap math-render">${q.explanation ? `<div><strong>সামগ্রিক ব্যাখ্যা:</strong> ${escapeHtml(q.explanation)}</div>` : ''}${(() => { const { imgHtml, twistHtml } = renderEnrichedExpHtml(q); return imgHtml + twistHtml; })()}</div>` : ''}
+            ${(q.explanation || q.explanationImage || (q.twists && q.twists.length) || (q.concepts && q.concepts.length) || (q.altMethods && q.altMethods.length)) ? `<div class="text-xs sm:text-sm text-emerald-100/90 bg-[#102922]/70 p-3 rounded-xl border border-emerald-500/30 leading-relaxed whitespace-pre-wrap math-render">${q.explanation ? `<div><strong>সামগ্রিক ব্যাখ্যা:</strong> ${escapeHtml(q.explanation)}</div>` : ''}${(() => { const r = renderEnrichedExpHtml(q); return r.allHtml; })()}</div>` : ''}
           </div>`;
       }).join('');
 
@@ -19154,6 +19482,9 @@
       }
       if (viewId === 'qbank' && typeof renderQBankView === 'function') {
         renderQBankView();
+      }
+      if (viewId === 'formulas' && typeof renderFormulasView === 'function') {
+        renderFormulasView();
       }
       if (typeof syncFullscreenUI === 'function') syncFullscreenUI();
       syncBattleDockVisibility(false);
@@ -20825,24 +21156,67 @@
       document.getElementById('add-manual-q-btn').addEventListener('click', saveManualQuestion);
       document.getElementById('cancel-edit-q-btn').addEventListener('click', clearManualQuestionForm);
 
-      // Bulk Format Sample Helper & Parser
-      document.getElementById('fill-sample-format-btn').addEventListener('click', () => {
-        SoundFX.click();
-        const miniSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120"><rect width="360" height="120" rx="14" fill="#111827" stroke="#8B5CF6"/><line x1="36" y1="96" x2="332" y2="96" stroke="#64748B" stroke-width="2"/><line x1="36" y1="96" x2="36" y2="18" stroke="#64748B" stroke-width="2"/><polyline fill="none" stroke="#34D399" stroke-width="3.5" points="36,92 100,82 170,64 240,42 320,22"/><text x="156" y="28" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="700">v = 3t² + 2t → a = dv/dt = 6t + 2</text></svg>`;
-        document.getElementById('bulk-paste-input').value =
-`১. [বুয়েট ২৫-২৬] [60s] বেগ $v = 3t^2 + 2t$ হলে $t = 2\\text{ s}$ সময়ে ত্বরণ কত?
-ক) $10\\text{ m/s}^2$
-খ) $12\\text{ m/s}^2$
-গ) $14\\text{ m/s}^2$
-- সঠিক: $a = \\frac{dv}{dt} = 6t + 2 \\Rightarrow a(2) = 14$।
-ঘ) $16\\text{ m/s}^2$
+      // Bulk Format Sample Helpers (Conceptual, Data-based & Engineering Multi-Method)
+      const SAMPLE_CONCEPTUAL_TEXT = `১. [MAT ২৪-২৫] [40s] মানবদেহের কোনটি উভধর্মী অক্সাইড হিসেবে আচরণ করে (রসায়ন কনসেপ্ট)?
+ক) $Na_2O$
+- ক্ষারীয় ধাতুর অক্সাইড; পানিতে $NaOH$ তৈরি করে, অ্যাসিডের সাথে বিক্রিয়া করে কিন্তু ক্ষারের সাথে নয়।
+খ) $SO_3$
+- অধাতব অম্লধর্মী অক্সাইড; পানিতে $H_2SO_4$ তৈরি করে।
+গ) $Al_2O_3$
+- সঠিক: $Al_2O_3$ অ্যাসিড ($HCl$) ও ক্ষার ($NaOH$) উভয়ের সাথেই বিক্রিয়া করে লবণ ও পানি দেয়।
+ঘ) $CO$
+- প্রশম অক্সাইড; অ্যাসিড বা ক্ষার কোনোটির সাথেই সাধারণ অবস্থায় বিক্রিয়া করে না।
 উত্তর: গ
-ব্যাখ্যা: সূত্র $a = \\frac{dv}{dt} \\Rightarrow 6t+2$। $t=2$ বসালে $14\\text{ m/s}^2$। সতর্কতা: সরাসরি $v(2)=16$ নয়!
+কনসেপ্ট: অক্সাইডের অম্ল-ক্ষার প্রকৃতি, উভধর্মী অক্সাইড তালিকা ($Al_2O_3, ZnO, PbO, SnO$)
+ব্যাখ্যা: মূল নিয়ম: ধাতব অক্সাইড সাধারণত ক্ষারীয়, অধাতব অক্সাইড অম্লধর্মী। তবে $Al_2O_3, ZnO, PbO, SnO, BeO$ উভধর্মী।
 ঘোরানো:
-- $a$ দিয়ে সমাকলন করে সরণ ($s$) চাইতে পারে
+- নিচের কোনটি প্রশম অক্সাইড ($CO, NO, N_2O$) তা চাইতে পারে
+- কোনটি অ্যাসিড ও ক্ষার উভয়ের সাথেই বিক্রিয়া করে না — এভাবে ঘুরিয়ে দিতে পারে`;
+
+      const SAMPLE_DATA_TEXT = `১. [MAT ২৫-২৬] [25s] স্বাভাবিক অবস্থায় সুস্থ প্রাপ্তবয়স্ক মানুষের ফুসফুসের টাইডাল ভলিউম (Tidal Volume) কত?
+ক) 500 mL
+খ) 1500 mL
+গ) 4500 mL
+ঘ) 6000 mL
+উত্তর: ক
+ব্যাখ্যা: ডেটাভিত্তিক তথ্য: TV = 500 mL, RV = 1500 mL, VC = 4500 mL, TLC = 6000 mL। সতর্কতা: IRV (3000 mL) ও ERV (1100 mL) এর সাথে গুলিয়ে ফেলা যাবে না।`;
+
+      const buildEngineeringSampleText = () => {
+        const miniSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120"><rect width="360" height="120" rx="14" fill="#111827" stroke="#8B5CF6"/><line x1="36" y1="96" x2="332" y2="96" stroke="#64748B" stroke-width="2"/><line x1="36" y1="96" x2="36" y2="18" stroke="#64748B" stroke-width="2"/><polyline fill="none" stroke="#34D399" stroke-width="3.5" points="36,92 100,82 170,64 240,42 320,22"/><text x="156" y="28" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="700">v = 3t² + 2t → a = dv/dt = 6t + 2</text></svg>`;
+        return `১. [বুয়েট ২৫-২৬] [60s] একটি কণার বেগ $v = 3t^2 + 2t\\text{ m/s}$ হলে $t = 2\\text{ s}$ সময়ে ত্বরণ কত?
+ক) $10\\text{ m/s}^2$
+- ভুল: কেবল $6t-2$ করলে আসে।
+খ) $12\\text{ m/s}^2$
+- ভুল: $2t$-এর অন্তরক $2$ যোগ না করলে আসে।
+গ) $14\\text{ m/s}^2$
+- সঠিক: $a = \\frac{dv}{dt} = 6t + 2 \\Rightarrow a(2) = 14\\text{ m/s}^2$।
+ঘ) $16\\text{ m/s}^2$
+- ফাঁদ: এটি $v(2)=16$, ত্বরণ নয়!
+উত্তর: গ
+কনসেপ্ট: অন্তরীকরণ, তাৎক্ষণিক ত্বরণ, মাত্রা বিশ্লেষণ, v-t গ্রাফের ঢাল
+ব্যাখ্যা: মূল সূত্র $a = \\frac{dv}{dt} = \\frac{d}{dt}(3t^2+2t) = 6t+2$। $t=2$ বসালে $a(2)=14\\text{ m/s}^2$। সতর্কতা: সরাসরি বেগের সমীকরণে $t=2$ বসালে $16$ আসে, যা বড় ফাঁদ!
+বিকল্প:
+- গড় ত্বরণ শর্টকাট (সীমা যাচাই): $t=1.99$ ও $t=2.01$-এ $\\frac{\\Delta v}{\\Delta t} \\approx \\frac{16.1403-15.8603}{0.02} = 14\\text{ m/s}^2$
+- মাত্রা ও গ্রাফ: $v$-$t$ গ্রাফের $t=2$ বিন্দুতে স্পর্শকের ঢাল ($\\tan\\theta$) = $14$
+- অপশন বাদ (Elimination): $v(t)$ বৃদ্ধি পাচ্ছে ও $t=0$-তে $a(0)=2$, তাই $t=2$-তে মান অবশ্যই $12$-এর বেশি ও $v(2)=16$-এর চেয়ে কম হতে পারে (ক, খ, ঘ দ্রুত যাচাই)
+ঘোরানো:
+- $a$ দিয়ে সমাকলন করে $t=0$ থেকে $2\\text{ s}$-এ সরণ ($s = \\int v\\,dt$) চাইতে পারে
 - কোন সময়ে বেগ/ত্বরণ শূন্য হবে তা চাইতে পারে
 - $v$-$t$ গ্রাফের ঢাল দিয়ে ত্বরণ বের করতে বলতে পারে
 চিত্রSVG: ${miniSvg}`;
+      };
+
+      document.getElementById('fill-sample-conceptual-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('bulk-paste-input').value = SAMPLE_CONCEPTUAL_TEXT;
+      });
+      document.getElementById('fill-sample-data-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('bulk-paste-input').value = SAMPLE_DATA_TEXT;
+      });
+      document.getElementById('fill-sample-format-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('bulk-paste-input').value = buildEngineeringSampleText();
       });
 
       document.getElementById('parse-bulk-btn').addEventListener('click', () => {
@@ -20853,6 +21227,7 @@
           return;
         }
         state.draftQuestions.push(...parsed);
+        if (typeof maybeAutoCollectFormulas === 'function') maybeAutoCollectFormulas(parsed);
         document.getElementById('bulk-paste-input').value = '';
         SoundFX.click();
         renderDraftQuestions();
@@ -20871,18 +21246,20 @@
           const timeTag = q.timeSec ? `[${q.timeSec}s] ` : '';
           const refLine = q.reference ? `\nরেফারেন্স: ${q.reference}` : '';
           const timeLine = q.timeSec ? `\nসময়: ${q.timeSec}s` : '';
+          const conceptLine = (Array.isArray(q.concepts) && q.concepts.length) ? `\nকনসেপ্ট: ${q.concepts.join(', ')}` : '';
+          const altLine = (Array.isArray(q.altMethods) && q.altMethods.length) ? `\nবিকল্প:\n${q.altMethods.map((m) => `- ${m}`).join('\n')}` : '';
           const twistLine = (Array.isArray(q.twists) && q.twists.length) ? `\nঘোরানো:\n${q.twists.map((t) => `- ${t}`).join('\n')}` : '';
           if (q.type === 'written') {
             const stepsBlock = q.writtenSteps ? `\nধাপ: ${q.writtenSteps}` : '';
             const expBlock = q.explanation ? `\nব্যাখ্যা: ${q.explanation}` : '';
-            return `${toBnNum(idx + 1)}. [রিটেন] ${stdTag}${refTag}${timeTag}${q.question}\nউত্তর: ${q.writtenAnswer}${refLine}${timeLine}${stepsBlock}${expBlock}${twistLine}`;
+            return `${toBnNum(idx + 1)}. [রিটেন] ${stdTag}${refTag}${timeTag}${q.question}\nউত্তর: ${q.writtenAnswer}${refLine}${timeLine}${conceptLine}${stepsBlock}${expBlock}${altLine}${twistLine}`;
           }
           const opts = q.options.map((o, i) => {
             const exp = q.optionExplanations?.[i] ? `\n- ${q.optionExplanations[i]}` : '';
             return `${OPTION_LABELS[i]}) ${o}${exp}`;
           }).join('\n');
           const expBlock = q.explanation ? `\nব্যাখ্যা: ${q.explanation}` : '';
-          return `${toBnNum(idx + 1)}. ${stdTag}${refTag}${timeTag}${q.question}\n${opts}\nউত্তর: ${OPTION_LABELS[q.correctIndex] || 'ক'}${refLine}${timeLine}${expBlock}${twistLine}`;
+          return `${toBnNum(idx + 1)}. ${stdTag}${refTag}${timeTag}${q.question}\n${opts}\nউত্তর: ${OPTION_LABELS[q.correctIndex] || 'ক'}${refLine}${timeLine}${conceptLine}${expBlock}${altLine}${twistLine}`;
         }).join('\n\n');
         copyTextToClipboard(formatted);
         SoundFX.click();
@@ -21663,8 +22040,12 @@
           document.getElementById('manual-q-exp').value = q.explanation || '';
           const expImgEl = document.getElementById('manual-q-exp-img');
           const twistsEl = document.getElementById('manual-q-twists');
+          const conceptsEl = document.getElementById('manual-q-concepts');
+          const altEl = document.getElementById('manual-q-alt-methods');
           if (expImgEl) expImgEl.value = q.explanationImage || '';
           if (twistsEl) twistsEl.value = Array.isArray(q.twists) ? q.twists.join('\n') : '';
+          if (conceptsEl) conceptsEl.value = Array.isArray(q.concepts) ? q.concepts.join(', ') : '';
+          if (altEl) altEl.value = Array.isArray(q.altMethods) ? q.altMethods.join('\n') : '';
 
           if (q.image || (q.optionImages && q.optionImages.some(Boolean))) {
             document.getElementById('image-fields-panel').classList.remove('hidden');
@@ -22306,7 +22687,10 @@
         state.questionBank.unshift({ ...norm, id: generateId('qb'), addedAt: Date.now() });
         added++;
       });
-      if (added > 0) saveQuestionBank();
+      if (added > 0) {
+        saveQuestionBank();
+        if (typeof maybeAutoCollectFormulas === 'function') maybeAutoCollectFormulas(items);
+      }
       renderQBankView();
       return { added, skipped };
     }
@@ -22404,6 +22788,7 @@
                       ${q.standard ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[9.5px] font-bold text-amber-300">${escapeHtml(q.standard)}</span>` : ''}
                       ${q.timeSec ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-[9.5px] font-bold text-sky-300 tabular-nums">${toBnNum(q.timeSec)}s</span>` : ''}
                       ${(q.image || q.explanationImage) ? `<span class="px-1.5 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/30 text-[9.5px] font-bold text-fuchsia-300">SVG/চিত্র</span>` : ''}
+                      ${(Array.isArray(q.altMethods) && q.altMethods.length) ? `<span class="px-1.5 py-0.5 rounded bg-violet-500/15 border border-violet-400/30 text-[9.5px] font-bold text-violet-200">+${toBnNum(q.altMethods.length)} বিকল্প</span>` : ''}
                       ${(Array.isArray(q.twists) && q.twists.length) ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/12 border border-amber-400/30 text-[9.5px] font-bold text-amber-200">+${toBnNum(q.twists.length)} টাইপ</span>` : ''}
                     </div>
                     <div class="text-xs sm:text-sm font-bold text-white leading-snug math-render whitespace-pre-wrap">${escapeHtml(q.question)}</div>
@@ -22524,8 +22909,8 @@
         `তুমি বাংলাদেশের শীর্ষ ভর্তি পরীক্ষার প্রশ্ন প্রণয়নকারী। "${topic}" বিষয়ের উপর ${exam} মানের ${count}টি উচ্চমানের নির্ভুল ${qType === 'written' ? 'রিটেন (লিখিত)' : qType === 'mixed' ? 'মিশ্র MCQ ও রিটেন' : '৪-অপশন MCQ'} অনুশীলন প্রশ্ন তৈরি করো।`,
         'LaTeX সূত্রের জন্য $...$ ব্যবহার করো এবং প্রতিটি MCQ অপশনের সংক্ষিপ্ত ব্যাখ্যা দাও।',
         `প্রতিটি প্রশ্নের reference ফিল্ডে ঠিক "${defaultRef}" লিখবে এবং বাস্তবসম্মত timeSec (30–90) দেবে।`,
-        'explanation হবে সংক্ষিপ্ত কিন্তু সমৃদ্ধ (মূল সূত্র → ধাপ → কমন ভুল সতর্কতা)। twists অ্যারেতে ২–৩টি টাইপ-ভিত্তিক ঘোরানো প্রশ্নের ধরন দাও। প্রয়োজনে svgSlide ফিল্ডে পরিষ্কার ডার্ক-থিম <svg viewBox="0 0 640 360">...</svg> দিতে পারো (নতুবা খালি "")।',
-        'Return ONLY a JSON array with objects: {"type":"mcq"|"written","standard":"...","reference":"...","timeSec":number,"question":"...","options":["...","...","...","..."],"optionExplanations":["...","...","...","..."],"correctIndex":0-3,"writtenAnswer":"...","writtenSteps":"...","explanation":"...","twists":["...","..."],"svgSlide":""}'
+        'explanation হবে সংক্ষিপ্ত কিন্তু সমৃদ্ধ (মূল সূত্র → ধাপ → কমন ভুল সতর্কতা)। ইঞ্জিনিয়ারিং প্রশ্নে concepts অ্যারেতে প্রয়োজনীয় কনসেপ্ট, altMethods অ্যারেতে বিকল্প সমাধান/শর্টকাট/মাত্রা বিশ্লেষণ, এবং twists অ্যারেতে ২–৩টি টাইপ-ভিত্তিক ঘোরানো প্রশ্নের ধরন দাও। প্রয়োজনে svgSlide ফিল্ডে পরিষ্কার ডার্ক-থিম <svg viewBox="0 0 640 360">...</svg> দিতে পারো (নতুবা খালি "")।',
+        'Return ONLY a JSON array with objects: {"type":"mcq"|"written","standard":"...","reference":"...","timeSec":number,"question":"...","options":["...","...","...","..."],"optionExplanations":["...","...","...","..."],"correctIndex":0-3,"writtenAnswer":"...","writtenSteps":"...","explanation":"...","concepts":["..."],"altMethods":["..."],"twists":["...","..."],"svgSlide":""}'
       ].join('\n');
       const arr = await callGeminiForQBank(prompt, btn, origHtml);
       if (!arr) return;
@@ -22546,8 +22931,8 @@
       const prompt = [
         'নিচের কাঁচা ভর্তি পরীক্ষার প্রশ্নগুলো পরিষ্কার করে বৈধ JSON অ্যারে হিসেবে দাও। মূল প্রশ্ন ও অপশন হুবহু ঠিক রাখো, সমীকরণে $...$ LaTeX দাও, সঠিক উত্তর ও প্রতিটি অপশনের সংক্ষিপ্ত বাংলা ব্যাখ্যা যুক্ত করো।',
         defaultRef ? `যদি প্রশ্নে কোনো পরীক্ষা/বছরের রেফারেন্স না থাকে, তবে reference ফিল্ডে "${defaultRef}" দাও।` : '',
-        'explanation সমৃদ্ধ করো (মূল সূত্র → ধাপ → কমন ভুল) এবং twists অ্যারেতে ২–৩টি ঘোরানো প্রশ্ন-টাইপ যোগ করো।',
-        'Return ONLY a JSON array with objects: {"type":"mcq"|"written","standard":"...","reference":"...","timeSec":number,"question":"...","options":["..."],"optionExplanations":["..."],"correctIndex":0,"writtenAnswer":"...","writtenSteps":"...","explanation":"...","twists":["..."],"svgSlide":""}',
+        'explanation সমৃদ্ধ করো (মূল সূত্র → ধাপ → কমন ভুল)। ডেটাভিত্তিক প্রশ্নে অপশন ব্যাখ্যা খালি রাখা যাবে; কনসেপ্টচুয়াল প্রশ্নে প্রতিটি অপশনের ব্যাখ্যা দাও। ইঞ্জিনিয়ারিং প্রশ্নে concepts, altMethods (বিকল্প পদ্ধতি) এবং twists (ঘোরানো টাইপ) যোগ করো।',
+        'Return ONLY a JSON array with objects: {"type":"mcq"|"written","standard":"...","reference":"...","timeSec":number,"question":"...","options":["..."],"optionExplanations":["..."],"correctIndex":0,"writtenAnswer":"...","writtenSteps":"...","explanation":"...","concepts":["..."],"altMethods":["..."],"twists":["..."],"svgSlide":""}',
         '',
         rawText
       ].filter(Boolean).join('\n');
@@ -22584,19 +22969,59 @@
       document.getElementById('qbank-ai-gen-btn')?.addEventListener('click', generateQBankWithAI);
       document.getElementById('qbank-ai-clean-paste-btn')?.addEventListener('click', cleanAndSavePasteWithAI);
 
+      document.getElementById('qbank-fill-conceptual-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('qbank-paste-default-ref').value = 'MAT ২৪-২৫';
+        document.getElementById('qbank-paste-default-time').value = '40';
+        document.getElementById('qbank-paste-textarea').value =
+`১. [MAT ২৪-২৫] [40s] নিচের কোনটি উভধর্মী অক্সাইড?
+ক) $Na_2O$
+- ক্ষারীয় ধাতব অক্সাইড; ক্ষারের সাথে বিক্রিয়া করে না।
+খ) $SO_3$
+- অধাতব অম্লধর্মী অক্সাইড; পানিতে $H_2SO_4$ দেয়।
+গ) $Al_2O_3$
+- সঠিক: অ্যাসিড ও ক্ষার উভয়ের সাথেই লবণ ও পানি তৈরি করে।
+ঘ) $CO$
+- প্রশম অক্সাইড।
+উত্তর: গ
+কনসেপ্ট: অক্সাইডের প্রকৃতি, উভধর্মী অক্সাইড
+ব্যাখ্যা: $Al_2O_3, ZnO, PbO, SnO, BeO$ উভধর্মী অক্সাইড।
+ঘোরানো:
+- প্রশম অক্সাইড ($CO, NO, N_2O$) চিহ্নিত করতে বলতে পারে`;
+      });
+
+      document.getElementById('qbank-fill-data-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('qbank-paste-default-ref').value = 'MAT ২৫-২৬';
+        document.getElementById('qbank-paste-default-time').value = '25';
+        document.getElementById('qbank-paste-textarea').value =
+`১. [MAT ২৫-২৬] [25s] সুস্থ প্রাপ্তবয়স্ক মানুষের ফুসফুসের টাইডাল ভলিউম কত?
+ক) 500 mL
+খ) 1500 mL
+গ) 4500 mL
+ঘ) 6000 mL
+উত্তর: ক
+ব্যাখ্যা: ডেটা: TV = 500 mL, RV = 1500 mL, VC = 4500 mL, TLC = 6000 mL।`;
+      });
+
       document.getElementById('qbank-fill-sample-btn')?.addEventListener('click', () => {
         SoundFX.click();
         document.getElementById('qbank-paste-default-ref').value = 'বুয়েট ২৫-২৬';
         document.getElementById('qbank-paste-default-time').value = '60';
-        const miniSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120"><rect width="360" height="120" rx="14" fill="#111827" stroke="#8B5CF6"/><line x1="36" y1="96" x2="332" y2="96" stroke="#64748B" stroke-width="2"/><line x1="36" y1="96" x2="36" y2="18" stroke="#64748B" stroke-width="2"/><polyline fill="none" stroke="#34D399" stroke-width="3.5" points="36,92 100,82 170,64 240,42 320,22"/><text x="190" y="34" text-anchor="middle" fill="#F8FAFC" font-size="13" font-weight="700">a = dv/dt = 6t + 2</text></svg>`;
+        const miniSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120"><rect width="360" height="120" rx="14" fill="#111827" stroke="#8B5CF6"/><line x1="36" y1="96" x2="332" y2="96" stroke="#64748B" stroke-width="2"/><line x1="36" y1="96" x2="36" y2="18" stroke="#64748B" stroke-width="2"/><polyline fill="none" stroke="#34D399" stroke-width="3.5" points="36,92 100,82 170,64 240,42 320,22"/><text x="156" y="28" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="700">v = 3t² + 2t → a = dv/dt = 6t + 2</text></svg>`;
         document.getElementById('qbank-paste-textarea').value =
 `১. [বুয়েট ২৫-২৬] [60s] বেগ $v = 3t^2 + 2t$ হলে $t = 2\\text{ s}$ সময়ে ত্বরণ কত?
 ক) $10\\text{ m/s}^2$
 খ) $12\\text{ m/s}^2$
 গ) $14\\text{ m/s}^2$
+- সঠিক: $a=\\frac{dv}{dt}=6t+2 \\Rightarrow a(2)=14$।
 ঘ) $16\\text{ m/s}^2$
 উত্তর: গ
+কনসেপ্ট: অন্তরীকরণ, তাৎক্ষণিক ত্বরণ, v-t গ্রাফের ঢাল
 ব্যাখ্যা: সূত্র $a=\\frac{dv}{dt}=6t+2 \\Rightarrow a(2)=14$। সতর্কতা: $v(2)=16$ নয়।
+বিকল্প:
+- ক্ষুদ্র ব্যবধান শর্টকাট: $t=1.99, 2.01$-এ $\\frac{\\Delta v}{\\Delta t} \\approx 14\\text{ m/s}^2$
+- গ্রাফ পদ্ধতি: $v$-$t$ রেখার $t=2$-এ স্পর্শকের ঢাল = $14$
 ঘোরানো:
 - সমাকলন করে সরণ ($s$) চাইতে পারে
 - $v=0$ ধরে স্থির হওয়ার সময় চাইতে পারে
@@ -23027,6 +23452,649 @@
       });
     }
 
+    // =========================================================================
+    // 14. SUBJECT-WISE FORMULA VAULT (PHYSICS / CHEMISTRY / MATH • 1ST & 2ND)
+    // =========================================================================
+    const FORMULAS_STORAGE_KEY = 'qc3x_formulas_v1';
+    const FORMULAS_AUTOCOLLECT_KEY = 'qc3x_formulas_autocollect_v1';
+
+    const FORMULA_SUBJECT_META = {
+      all: { id: 'all', label: 'সব বিষয়', short: 'সব', color: 'cyan' },
+      physics: { id: 'physics', label: 'পদার্থবিজ্ঞান', short: 'Physics', color: 'violet' },
+      chemistry: { id: 'chemistry', label: 'রসায়ন', short: 'Chemistry', color: 'emerald' },
+      math: { id: 'math', label: 'গণিত', short: 'Math', color: 'amber' }
+    };
+
+    const DEFAULT_FORMULAS = [
+      // ==================== PHYSICS 1ST PAPER (14) ====================
+      { id: 'f_p1_vec_res', subject: 'physics', paper: '1', topic: 'ভেক্টর', title: 'সামান্তরিক সূত্র (ভেক্টরের লব্ধি ও দিক)', latex: 'R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\alpha}, \\quad \\tan\\theta = \\frac{Q\\sin\\alpha}{P + Q\\cos\\alpha}', vars: [['R', 'লব্ধি ভেক্টরের মান', 'ভেক্টরের একক'], ['P, Q', 'দুটি ভেক্টরের মান', 'ভেক্টরের একক'], ['\\alpha', 'P ও Q-এর মধ্যবর্তী কোণ', 'ডিগ্রি/রেডিয়ান'], ['\\theta', 'P-এর সাথে লব্ধির কোণ', 'ডিগ্রি/রেডিয়ান']], tip: 'α = 0° হলে R সর্বোচ্চ (P+Q), α = 180° হলে সর্বনিম্ন |P-Q|।', graph: { kind: 'vector', formula: '10,8,60', title: 'ভেক্টর ও লব্ধি', sub: 'পদার্থ ১ম' } },
+      { id: 'f_p1_vec_dot', subject: 'physics', paper: '1', topic: 'ভেক্টর', title: 'স্কেলার (ডট) ও ভেক্টর (ক্রস) গুণন', latex: '\\vec{A}\\cdot\\vec{B} = AB\\cos\\theta = A_xB_x + A_yB_y + A_zB_z, \\quad |\\vec{A}\\times\\vec{B}| = AB\\sin\\theta', vars: [['\\vec{A},\\vec{B}', 'দুটি ত্রিমাত্রিক ভেক্টর', '—'], ['\\theta', 'দুটি ভেক্টরের মধ্যবর্তী কোণ', 'ডিগ্রি/রেডিয়ান'], ['A_x,B_x', 'x-অক্ষ বরাবর উপাংশ', 'ভেক্টরের একক']], tip: 'লম্ব শর্ত: A·B = 0; সমান্তরাল শর্ত: A×B = 0 বা অনুপাত সমান। কাজ ও ক্ষমতা ডট গুণন।' },
+      { id: 'f_p1_vec_grad', subject: 'physics', paper: '1', topic: 'ভেক্টর', title: 'গ্রেডিয়েন্ট, ডাইভারজেন্স ও কার্ল', latex: '\\vec{\\nabla}\\phi = \\hat{i}\\frac{\\partial\\phi}{\\partial x}+\\hat{j}\\frac{\\partial\\phi}{\\partial y}+\\hat{k}\\frac{\\partial\\phi}{\\partial z}, \\quad \\vec{\\nabla}\\cdot\\vec{F}, \\quad \\vec{\\nabla}\\times\\vec{F}', vars: [['\\phi', 'স্কেলার ক্ষেত্র', 'ক্ষেত্রের একক'], ['\\vec{F}', 'ভেক্টর ক্ষেত্র', 'ক্ষেত্রের একক'], ['\\vec{\\nabla}', 'ভেক্টর ডিফারেনশিয়াল অপারেটর (ডেল)', 'm⁻¹']], tip: 'সলেনয়ডাল: ∇·F = 0; অঘূর্ণনশীল/সংরক্ষণশীল: ∇×F = 0।' },
+      { id: 'f_p1_kin_eq', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা', title: 'সমত্বরণে গতির মূল সমীকরণসমূহ', latex: 'v = u + at, \\quad s = ut + \\frac{1}{2}at^2, \\quad v^2 = u^2 + 2as, \\quad s_n = u + \\frac{a}{2}(2n-1)', vars: [['u, v', 'আদি ও শেষ বেগ', 'm/s'], ['a', 'ধ্রুব ত্বরণ', 'm/s²'], ['t', 'অতিক্রান্ত সময়', 's'], ['s_n', 'n-তম সেকেন্ডে অতিক্রান্ত দূরত্ব', 'm']], tip: 'বেগ সময়-নির্ভর হলে v = ds/dt এবং a = dv/dt = v dv/ds ব্যবহার করো।' },
+      { id: 'f_p1_proj', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা ও প্রক্ষেপক', title: 'প্রক্ষেপকের উচ্চতা, পাল্লা ও বিচরণকাল', latex: 'H = \\frac{u^2\\sin^2\\theta}{2g}, \\quad R = \\frac{u^2\\sin 2\\theta}{g}, \\quad T = \\frac{2u\\sin\\theta}{g}, \\quad R = 4H\\cot\\theta', vars: [['H', 'সর্বোচ্চ উচ্চতা', 'm'], ['R', 'আনুভূমিক পাল্লা', 'm'], ['T', 'মোট বিচরণকাল', 's'], ['u', 'নিক্ষেপ বেগ', 'm/s'], ['\\theta', 'নিক্ষেপ কোণ', 'ডিগ্রি/রেডিয়ান'], ['g', 'অভিকর্ষজ ত্বরণ (9.8)', 'm/s²']], tip: 'θ ও (90°−θ) কোণে পাল্লা সমান! θ = 45° হলে R সর্বোচ্চ (u²/g)।', graph: { kind: 'projectile', formula: '20,45', title: 'প্রক্ষেপক গতি', sub: 'পদার্থ ১ম' } },
+      { id: 'f_p1_proj_path', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা ও প্রক্ষেপক', title: 'প্রক্ষেপকের গতিপথের সমীকরণ (পরাবৃত্ত)', latex: 'y = x\\tan\\theta - \\frac{gx^2}{2u^2\\cos^2\\theta} = x\\tan\\theta\\left(1 - \\frac{x}{R}\\right)', vars: [['x, y', 'যেকোনো মুহূর্তে আনুভূমিক ও উল্লম্ব অবস্থান', 'm'], ['R', 'আনুভূমিক পাল্লা', 'm'], ['u, \\theta', 'নিক্ষেপ বেগ ও কোণ', 'm/s, °']], tip: 'অসমতল বা নির্দিষ্ট উচ্চতায় দেয়াল পার হওয়ার BUET প্রশ্নে এই সমীকরণটি সবচেয়ে কার্যকর!' },
+      { id: 'f_p1_newt_bank', subject: 'physics', paper: '1', topic: 'নিউটনীয় বলবিদ্যা', title: 'কেন্দ্রমুখী বল ও রাস্তার ব্যাংকিং কোণ', latex: 'F_c = \\frac{mv^2}{r} = m\\omega^2 r, \\quad \\tan\\theta = \\frac{v^2}{rg}', vars: [['F_c', 'কেন্দ্রমুখী বল', 'N'], ['m', 'বস্তুর ভর', 'kg'], ['v, \\omega', 'রৈখিক ও কৌণিক বেগ', 'm/s, rad/s'], ['r', 'বাঁকের ব্যাসার্ধ', 'm'], ['\\theta', 'ব্যাংকিং কোণ', 'ডিগ্রি']], tip: 'ঘর্ষণযুক্ত অনুভূমিক রাস্তায় সর্বোচ্চ নিরাপদ বেগ v_max = √(μrg)।' },
+      { id: 'f_p1_newt_rot', subject: 'physics', paper: '1', topic: 'নিউটনীয় বলবিদ্যা', title: 'টর্ক, কৌণিক ভরবেগ ও জড়তার ভ্রামক', latex: '\\vec{\\tau} = \\vec{r}\\times\\vec{F} = I\\alpha, \\quad \\vec{L} = \\vec{r}\\times\\vec{p} = I\\omega, \\quad I = I_G + Md^2', vars: [['\\tau', 'টর্ক', 'N·m'], ['I', 'জড়তার ভ্রামক', 'kg·m²'], ['\\alpha', 'কৌণিক ত্বরণ', 'rad/s²'], ['L', 'কৌণিক ভরবেগ', 'kg·m²/s'], ['d', 'সমান্তরাল অক্ষদ্বয়ের দূরত্ব', 'm']], tip: 'লম্ব অক্ষ উপপাদ্য (সমতলীয় পাত): I_z = I_x + I_y।' },
+      { id: 'f_p1_wep', subject: 'physics', paper: '1', topic: 'কাজ, শক্তি ও ক্ষমতা', title: 'কাজ-শক্তি উপপাদ্য, স্প্রিং বিভব ও ক্ষমতা', latex: 'W = \\int \\vec{F}\\cdot d\\vec{r} = \\frac{1}{2}mv^2 - \\frac{1}{2}mu^2, \\quad U_s = \\frac{1}{2}kx^2, \\quad P = \\vec{F}\\cdot\\vec{v}', vars: [['W', 'কৃতকাজ', 'J'], ['U_s', 'স্প্রিং-এর সঞ্চিত বিভব শক্তি', 'J'], ['k', 'স্প্রিং ধ্রুবক', 'N/m'], ['x', 'সাম্যাবস্থা থেকে সংকোচন/প্রসারণ', 'm'], ['P', 'তাৎক্ষণিক ক্ষমতা', 'W']], tip: 'গতিশক্তি E_k = p²/(2m); ভরবেগ দ্বিগুণ হলে গতিশক্তি ৪ গুণ হয়।' },
+      { id: 'f_p1_grav', subject: 'physics', paper: '1', topic: 'মহাকর্ষ ও অভিকর্ষ', title: 'অভিকর্ষজ ত্বরণ ও মুক্তিবেগ', latex: 'g = \\frac{GM}{R^2}, \\quad g_h \\approx g\\left(1 - \\frac{2h}{R}\\right), \\quad v_e = \\sqrt{\\frac{2GM}{R}} = \\sqrt{2gR}', vars: [['G', 'মহাকর্ষ ধ্রুবক (6.67×10⁻¹¹)', 'N·m²/kg²'], ['M, R', 'গ্রহের ভর ও ব্যাসার্ধ', 'kg, m'], ['h', 'পৃষ্ঠ থেকে উচ্চতা (h ≪ R)', 'm'], ['v_e', 'মুক্তিবেগ (পৃথিবীতে ≈ 11.2 km/s)', 'm/s']], tip: 'কৃত্রিম উপগ্রহের কক্ষপথ বেগ v_o = √(gR), তাই v_e = √2 · v_o। গভীরতায় g\' = g(1−d/R)।' },
+      { id: 'f_p1_elas', subject: 'physics', paper: '1', topic: 'পদার্থের গাঠনিক ধর্ম', title: 'ইয়াং-এর গুণাঙ্ক ও একক আয়তনের শক্তি', latex: 'Y = \\frac{FL}{Al}, \\quad u = \\frac{1}{2}\\times \\text{পীড়ন} \\times \\text{বিকৃতি} = \\frac{1}{2}Y\\varepsilon^2', vars: [['Y', 'ইয়াং-এর গুণাঙ্ক', 'N/m² (Pa)'], ['F, A', 'প্রযুক্ত বল ও প্রস্থচ্ছেদের ক্ষেত্রফল', 'N, m²'], ['L, l', 'আদি দৈর্ঘ্য ও দৈর্ঘ্য বৃদ্ধি', 'm'], ['u', 'একক আয়তনে সঞ্চিত স্থিতিস্থাপক শক্তি', 'J/m³']], tip: 'পয়সনের অনুপাত σ = −(পার্শ্ব বিকৃতি)/(দৈর্ঘ্য বিকৃতি); তাত্ত্বিক সীমা −1 < σ < 0.5।' },
+      { id: 'f_p1_shm', subject: 'physics', paper: '1', topic: 'পর্যাবৃত্ত গতি', title: 'সরল ছন্দিত স্পন্দন ও সরল দোলক', latex: 'a = -\\omega^2 x, \\quad v = \\omega\\sqrt{A^2 - x^2}, \\quad T = 2\\pi\\sqrt{\\frac{L}{g}} = 2\\pi\\sqrt{\\frac{m}{k}}', vars: [['\\omega', 'কৌণিক কম্পাঙ্ক (2πf)', 'rad/s'], ['A', 'বিস্তার', 'm'], ['x', 'সাম্যাবস্থা থেকে সরণ', 'm'], ['L', 'কার্যকর দৈর্ঘ্য', 'm'], ['T', 'পর্যায়কাল', 's']], tip: 'সেকেন্ড দোলকের T = 2s, দৈর্ঘ্য ≈ 0.993 m। বিভব শক্তি = গতিশক্তি হয় x = ±A/√2 অবস্থানে।', graph: { kind: 'graph', variant: 'sin', formula: 'x = A sin(ωt)', title: 'সরল ছন্দিত স্পন্দন', sub: 'পদার্থ ১ম' } },
+      { id: 'f_p1_wave', subject: 'physics', paper: '1', topic: 'তরঙ্গ', title: 'অগ্রগামী তরঙ্গ, বীট ও ডপলার প্রভাব', latex: 'y = A\\sin\\left(\\frac{2\\pi}{\\lambda}(vt \\mp x)\\right), \\quad f_b = |f_1 - f_2|, \\quad f\' = f\\frac{v \\pm v_o}{v \\mp v_s}', vars: [['\\lambda', 'তরঙ্গদৈর্ঘ্য', 'm'], ['v', 'শব্দ/তরঙ্গ বেগ', 'm/s'], ['f_b', 'বীট কম্পাঙ্ক', 'Hz'], ['v_o, v_s', 'শ্রোতা ও উৎসের বেগ', 'm/s']], tip: 'ডপলারে শ্রোতা-উৎস কাছাকাছি এলে f\' বাড়ে (লবে +, হরে −)। স্থির তরঙ্গে পাশাপাশি নিস্পন্দ বিন্দুর দূরত্ব λ/2।' },
+      { id: 'f_p1_gas_rms', subject: 'physics', paper: '1', topic: 'আদর্শ গ্যাস ও গতিতত্ত্ব', title: 'গ্যাসের চাপ, RMS বেগ ও গতিশক্তি', latex: 'c_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}} = \\sqrt{\\frac{3P}{\\rho}}, \\quad E_k = \\frac{f}{2}nRT', vars: [['c_{\\text{rms}}', 'বর্গমূল গড় বর্গবেগ', 'm/s'], ['R', 'মোলার গ্যাস ধ্রুবক (8.314)', 'J/(mol·K)'], ['T', 'পরম তাপমাত্রা', 'K'], ['M', 'মোলার ভর (kg এককে!)', 'kg/mol'], ['f', 'স্বাধীনতার মাত্রা (একপরমাণুক ৩, দ্বিপরমাণুক ৫)', '—']], tip: 'ফাঁদ: M অবশ্যই kg/mol এককে বসাবে (যেমন O₂ = 32×10⁻³ kg/mol), g/mol নয়!' },
+
+      // ==================== PHYSICS 2ND PAPER (12) ====================
+      { id: 'f_p2_thermo1', subject: 'physics', paper: '2', topic: 'তাপগতিবিদ্যা', title: 'তাপগতিবিদ্যার ১ম সূত্র ও রুদ্ধতাপীয় প্রক্রিয়া', latex: 'dQ = dU + dW, \\quad PV^{\\gamma} = \\text{ধ্রুবক}, \\quad TV^{\\gamma-1} = \\text{ধ্রুবক}, \\quad W_{\\text{সমোষ্ণ}} = nRT\\ln\\frac{V_2}{V_1}', vars: [['dQ', 'সরবরাহকৃত তাপ', 'J'], ['dU', 'অভ্যন্তরীণ শক্তির পরিবর্তন (nC_v dT)', 'J'], ['dW', 'কৃতকাজ (PdV)', 'J'], ['\\gamma', 'C_p / C_v অনুপাত', '—']], tip: 'রুদ্ধতাপীয় রেখার ঢাল সমোষ্ণ রেখার ঢালের γ গুণ বেশি খাড়া! C_p − C_v = R।' },
+      { id: 'f_p2_carnot', subject: 'physics', paper: '2', topic: 'তাপগতিবিদ্যা', title: 'কার্নো ইঞ্জিনের দক্ষতা ও এন্ট্রপি', latex: '\\eta = 1 - \\frac{Q_2}{Q_1} = 1 - \\frac{T_2}{T_1}, \\quad \\Delta S = \\int \\frac{dQ}{T} = mL/T', vars: [['\\eta', 'কর্মদক্ষতা (শতকরায় ×100%)', '—'], ['T_1, T_2', 'উৎস ও গ্রাহকের তাপমাত্রা (কেলভিনে)', 'K'], ['\\Delta S', 'এন্ট্রপির পরিবর্তন', 'J/K']], tip: '°C থেকে অবশ্যই K = °C + 273 করতে হবে। সমোষ্ণ প্রক্রিয়ায় ΔS = nR ln(V₂/V₁)।' },
+      { id: 'f_p2_elec_coul', subject: 'physics', paper: '2', topic: 'স্থির তড়িৎ', title: 'কুলম্বের সূত্র, প্রাবল্য ও তড়িৎ বিভব', latex: 'F = \\frac{1}{4\\pi\\varepsilon_0}\\frac{q_1 q_2}{r^2}, \\quad E = -\\frac{dV}{dr}, \\quad V = \\frac{1}{4\\pi\\varepsilon_0}\\frac{q}{r}', vars: [['F', 'তড়িৎ বল', 'N'], ['\\varepsilon_0', 'শূন্যস্থানের ভেদনযোগ্যতা (8.85×10⁻¹²)', 'C²/(N·m²)'], ['E', 'তড়িৎ প্রাবল্য', 'N/C (V/m)'], ['V', 'তড়িৎ বিভব', 'V']], tip: '1/(4πε₀) = 9×10⁹ N·m²/C²। ফাঁপা গোলকের ভেতরে E = 0 কিন্তু V ধ্রুব (পৃষ্ঠের সমান)!' },
+      { id: 'f_p2_cap', subject: 'physics', paper: '2', topic: 'স্থির তড়িৎ', title: 'ধারকের ধারকত্ব ও সঞ্চিত শক্তি', latex: 'C = \\frac{\\kappa\\varepsilon_0 A}{d}, \\quad U = \\frac{1}{2}CV^2 = \\frac{Q^2}{2C} = \\frac{1}{2}QV', vars: [['C', 'ধারকত্ব', 'F'], ['\\kappa', 'ডাইইলেকট্রিক ধ্রুবক', '—'], ['A, d', 'পাতের ক্ষেত্রফল ও মধ্যবর্তী দূরত্ব', 'm², m'], ['U', 'সঞ্চিত শক্তি', 'J']], tip: 'সমান্তরাল সমবায়ে C_p = C₁+C₂, শ্রেণি সমবায়ে 1/C_s = 1/C₁+1/C₂ (রোধের ঠিক উল্টো!)।' },
+      { id: 'f_p2_curr', subject: 'physics', paper: '2', topic: 'চল তড়িৎ', title: 'ওহমের সূত্র, অভ্যন্তরীণ রোধ ও ক্ষমতা', latex: 'I = \\frac{E}{R + r}, \\quad V = E - Ir, \\quad P = VI = I^2R = \\frac{V^2}{R}, \\quad R_p = \\frac{R_1R_2}{R_1+R_2}', vars: [['E', 'কোষের তড়িৎচালক শক্তি', 'V'], ['r', 'অভ্যন্তরীণ রোধ', 'Ω'], ['I', 'তড়িৎ প্রবাহ', 'A'], ['P', 'তড়িৎ ক্ষমতা', 'W']], tip: 'সর্বোচ্চ ক্ষমতা স্থানান্তরের শর্ত: বহিঃস্থ রোধ R = r। হুইটস্টোন ব্রিজ সাম্যে P/Q = R/S।', graph: { kind: 'circuit', variant: 'quad', formula: '4,6,12', title: 'সমান্তরাল সার্কিট', sub: 'পদার্থ ২য়' } },
+      { id: 'f_p2_curr_shunt', subject: 'physics', paper: '2', topic: 'চল তড়িৎ', title: 'শান্ট ও গ্যালভানোমিটার রূপান্তর', latex: 'S = \\frac{G}{n - 1} \\quad (\\text{অ্যামিটার}), \\quad R = G(n - 1) \\quad (\\text{ভোল্টমিটার})', vars: [['S', 'সমান্তরালে যুক্ত শান্ট রোধ', 'Ω'], ['G', 'গ্যালভানোমিটারের রোধ', 'Ω'], ['R', 'শ্রেণিতে যুক্ত উচ্চ রোধ', 'Ω'], ['n', 'পাল্লা বৃদ্ধির গুণক (I/I_g বা V/V_g)', '—']], tip: 'অ্যামিটারে কম রোধ সমান্তরালে, ভোল্টমিটারে বেশি রোধ শ্রেণিতে যুক্ত করা হয়।' },
+      { id: 'f_p2_mag', subject: 'physics', paper: '2', topic: 'চৌম্বক ক্রিয়া', title: 'বায়ো-সাভার্ট ও লরেন্টজ বল', latex: 'B_{\\text{তার}} = \\frac{\\mu_0 I}{2\\pi r}, \\quad B_{\\text{কেন্দ্র}} = \\frac{\\mu_0 NI}{2R}, \\quad \\vec{F} = q(\\vec{E} + \\vec{v}\\times\\vec{B})', vars: [['B', 'চৌম্বক ক্ষেত্র', 'T (Tesla)'], ['\\mu_0', '4π×10⁻⁷', 'T·m/A'], ['q, v', 'আধান ও বেগ', 'C, m/s']], tip: 'সমচৌম্বক ক্ষেত্রে লম্বভাবে প্রবেশকারী কণার বৃত্তাকার ব্যাসার্ধ r = mv/(qB)।' },
+      { id: 'f_p2_em', subject: 'physics', paper: '2', topic: 'তাড়িতচৌম্বক আবেশ', title: 'ফ্যারাডের আবেশ ও ট্রান্সফরমার', latex: '\\varepsilon = -N\\frac{d\\Phi_B}{dt} = -L\\frac{dI}{dt}, \\quad \\frac{V_s}{V_p} = \\frac{N_s}{N_p} = \\frac{I_p}{I_s}', vars: [['\\varepsilon', 'আবিষ্ট তড়িৎচালক শক্তি', 'V'], ['\\Phi_B', 'চৌম্বক ফ্লাক্স (BA cosθ)', 'Wb'], ['L', 'স্বকীয় আবেশ গুণাঙ্ক', 'H'], ['N_s, N_p', 'গৌণ ও মুখ্য কুণ্ডলীর পাকসংখ্যা', '—']], tip: 'LCR সার্কিটে অনুনাদের (Resonance) শর্ত: X_L = X_C ⇒ f₀ = 1/(2π√(LC))।' },
+      { id: 'f_p2_opt_lens', subject: 'physics', paper: '2', topic: 'জ্যামিতিক আলোকবিজ্ঞান', title: 'লেন্স মেকারের সমীকরণ ও প্রিজম', latex: '\\frac{1}{f} = (\\mu - 1)\\left(\\frac{1}{R_1} - \\frac{1}{R_2}\\right), \\quad \\mu = \\frac{\\sin\\frac{A + \\delta_m}{2}}{\\sin\\frac{A}{2}}', vars: [['f', 'ফোকাস দূরত্ব (P = 1/f মিটারে)', 'm'], ['\\mu', 'আপেক্ষিক প্রতিসরণাঙ্ক', '—'], ['A, \\delta_m', 'প্রিজম কোণ ও ন্যূনতম বিচ্যুতি কোণ', 'ডিগ্রি']], tip: 'পানিতে লেন্স ডোবালে f বাড়ে (বায়ুর প্রায় ৪ গুণ হয় কাঁচের লেন্সের জন্য)।' },
+      { id: 'f_p2_opt_ydse', subject: 'physics', paper: '2', topic: 'ভৌত আলোকবিজ্ঞান', title: 'ইয়ং-এর দ্বি-চিড় ব্যতিচার ও অপবর্তন', latex: '\\Delta y = \\frac{\\lambda D}{d}, \\quad d\\sin\\theta = n\\lambda \\text{ (উজ্জ্বল)}, \\quad a\\sin\\theta = n\\lambda \\text{ (অপবর্তন অন্ধকার)}', vars: [['\\Delta y', 'পরপর দুটি উজ্জ্বল/অন্ধকার ডোরার দূরত্ব', 'm'], ['D', 'চিড় থেকে পর্দার দূরত্ব', 'm'], ['d', 'চিড়দ্বয়ের মধ্যবর্তী দূরত্ব', 'm'], ['a', 'একক চিড়ের প্রস্থ', 'm']], tip: 'ডোরার প্রস্থ = Δy/2 (কখনো কখনো বইয়ে বেধকে Δy বলা হয় — প্রশ্নটি ভালোভাবে পড়বে!)।' },
+      { id: 'f_p2_mod_photo', subject: 'physics', paper: '2', topic: 'আধুনিক পদার্থবিজ্ঞান', title: 'আইনস্টাইনের আলোকতড়িৎ ও ডি-ব্রগলি', latex: 'hf = \\phi_0 + K_{\\max} = hf_0 + eV_0, \\quad \\lambda = \\frac{h}{p} = \\frac{h}{\\sqrt{2mK}}', vars: [['h', 'প্ল্যাঙ্ক ধ্রুবক (6.626×10⁻³⁴)', 'J·s'], ['\\phi_0', 'কার্য অপেক্ষক (hf₀)', 'J বা eV'], ['V_0', 'নিবৃত্তি বিভব', 'V'], ['\\lambda', 'ডি-ব্রগলি তরঙ্গদৈর্ঘ্য', 'm']], tip: '1 eV = 1.6×10⁻¹⁹ J। শর্টকাট: E(eV) ≈ 1240 / λ(nm)।' },
+      { id: 'f_p2_nuc', subject: 'physics', paper: '2', topic: 'নিউক্লিয়ার ও সেমিকন্ডাক্টর', title: 'তেজস্ক্রিয় ক্ষয়, অর্ধায়ু ও ট্রানজিস্টর লাভ', latex: 'N = N_0 e^{-\\lambda t}, \\quad T_{1/2} = \\frac{\\ln 2}{\\lambda} = \\frac{0.693}{\\lambda}, \\quad \\beta = \\frac{\\alpha}{1-\\alpha}', vars: [['N, N_0', 'অবশিষ্ট ও আদি পরমাণুর সংখ্যা', '—'], ['T_{1/2}', 'অর্ধায়ু', 's/yr'], ['\\alpha, \\beta', 'ট্রানজিস্টরের প্রবাহ বিবর্ধন গুণক (I_c/I_e, I_c/I_b)', '—']], tip: 'n অর্ধায়ু পরে অবশিষ্ট ভগ্নাংশ N/N₀ = (1/2)ⁿ। গড় আয়ু τ = 1/λ = 1.44 T₁/₂।' },
+
+      // ==================== CHEMISTRY 1ST PAPER (10) ====================
+      { id: 'f_c1_bohr', subject: 'chemistry', paper: '1', topic: 'গুণগত রসায়ন', title: 'বোর কক্ষপথের ব্যাসার্ধ ও শক্তি', latex: 'r_n = 0.529\\,\\frac{n^2}{Z}\\,\\text{\\AA}, \\quad E_n = -13.6\\,\\frac{Z^2}{n^2}\\,\\text{eV}, \\quad v_n = 2.18\\times 10^6\\,\\frac{Z}{n}\\,\\text{m/s}', vars: [['n', 'প্রধান কোয়ান্টাম সংখ্যা (1,2,3...)', '—'], ['Z', 'পারমাণবিক সংখ্যা', '—'], ['r_n, E_n', 'n-তম কক্ষের ব্যাসার্ধ ও শক্তি', 'Å, eV']], tip: '১ম বোর কক্ষের শক্তি −13.6 eV, ২য় −3.4 eV, ৩য় −1.51 eV। কৌণিক ভরবেগ mvr = nh/(2π)।' },
+      { id: 'f_c1_ryd', subject: 'chemistry', paper: '1', topic: 'গুণগত রসায়ন', title: 'রিডবার্গ সমীকরণ (হাইড্রোজেন বর্ণালি)', latex: '\\bar{\\nu} = \\frac{1}{\\lambda} = R_H Z^2 \\left(\\frac{1}{n_1^2} - \\frac{1}{n_2^2}\\right)', vars: [['\\bar{\\nu}', 'তরঙ্গ সংখ্যা', 'm⁻¹ বা cm⁻¹'], ['R_H', 'রিডবার্গ ধ্রুবক (1.097×10⁷ m⁻¹)', 'm⁻¹'], ['n_1, n_2', 'নিম্ন ও উচ্চ শক্তিস্তর (n₂ > n₁)', '—']], tip: 'লাইম্যান (n₁=1, UV), বামার (n₁=2, দৃশ্যমান), প্যাশ্চেন (n₁=3, IR)।' },
+      { id: 'f_c1_qn', subject: 'chemistry', paper: '1', topic: 'গুণগত রসায়ন', title: 'কোয়ান্টাম সংখ্যা ও অরবিটাল নিয়ম', latex: '0 \\le l \\le n-1, \\quad -l \\le m \\le +l, \\quad s = \\pm\\frac{1}{2}, \\quad \\text{সর্বোচ্চ } e^- = 2n^2', vars: [['n', 'প্রধান (আকার ও শক্তি)', '—'], ['l', 'সহকারী (আকৃতি: s=0,p=1,d=2,f=3)', '—'], ['m', 'চৌম্বক (ত্রিমাত্রিক দিক)', '—'], ['s', 'স্পিন কোয়ান্টাম সংখ্যা', '—']], tip: 'আউফবাউ (n+l) নিয়ম: যার (n+l) কম সেটি আগে পূর্ণ হয়; সমান হলে কম n আগে।' },
+      { id: 'f_c1_ksp', subject: 'chemistry', paper: '1', topic: 'গুণগত রসায়ন', title: 'দ্রাব্যতা গুণফল (K_sp) — A_x B_y লবণ', latex: 'K_{sp} = x^x y^y S^{x+y} \\quad (\\text{উদাহরণ: } AB_2 \\Rightarrow 4S^3,\\; A_2B_3 \\Rightarrow 108S^5)', vars: [['K_{sp}', 'দ্রাব্যতা গুণফল (নির্দিষ্ট তাপমাত্রায় ধ্রুব)', '(mol/L)^(x+y)'], ['S', 'মোলার দ্রাব্যতা', 'mol/L'], ['x, y', 'ক্যাটায়ন ও অ্যানায়নের সংখ্যা', '—']], tip: 'আয়নিক গুণফল K_ip > K_sp হলে অধঃক্ষেপ পড়বে। সমআয়ন প্রভাবে দ্রাব্যতা কমে!' },
+      { id: 'f_c1_hyb', subject: 'chemistry', paper: '1', topic: 'পর্যায়বৃত্ত ধর্ম ও বন্ধন', title: 'সংকরায়ন (স্টেরিক সংখ্যা) শর্টকাট', latex: 'X = \\frac{1}{2}\\left(V + M - C + A\\right) \\quad (X=2:sp,\\;3:sp^2,\\;4:sp^3,\\;5:sp^3d,\\;6:sp^3d^2)', vars: [['V', 'কেন্দ্রীয় পরমাণুর যোজ্যতা ইলেকট্রন', '—'], ['M', 'একযোজী পার্শ্ব পরমাণু (H, F, Cl, Br, I)', '—'], ['C, A', 'ক্যাটায়নের (+)/অ্যানায়নের (−) চার্জ', '—']], tip: 'লোন পেয়ার LP = X − বন্ধন সংখ্যা। H₂O-তে 2 LP থাকায় কোণ 104.5°, NH₃-তে 1 LP (107°)।' },
+      { id: 'f_c1_kp_kc', subject: 'chemistry', paper: '1', topic: 'রাসায়নিক পরিবর্তন', title: 'K_p ও K_c এর সম্পর্ক', latex: 'K_p = K_c (RT)^{\\Delta n}, \\quad \\Delta n = n_{\\text{উৎপাদ (g)}} - n_{\\text{বিক্রিয়ক (g)}}', vars: [['K_p, K_c', 'আংশিক চাপ ও মোলার ঘনমাত্রার সাম্যধ্রুবক', 'atm^Δn, M^Δn'], ['R', '0.0821', 'L·atm/(mol·K)'], ['\\Delta n', 'গ্যাসীয় মোল সংখ্যার পরিবর্তন', '—']], tip: 'সতর্কতা: Δn গণনায় কঠিন (s) ও বিশুদ্ধ তরল (l) কখনো ধরা যাবে না — শুধু গ্যাসীয় (g)!' },
+      { id: 'f_c1_ph', subject: 'chemistry', paper: '1', topic: 'রাসায়নিক পরিবর্তন', title: 'pH, pOH ও পানির আয়নিক গুণফল', latex: '\\text{pH} = -\\log_{10}[H^+], \\quad \\text{pH} + \\text{pOH} = 14 \\; (25^\\circ\\text{C}), \\quad K_w = [H^+][OH^-] = 10^{-14}', vars: [['[H^+]', 'হাইড্রোজেন আয়নের মোলার ঘনমাত্রা', 'mol/L'], ['K_w', 'পানির আয়নিক গুণফল', 'mol²/L²']], tip: 'ফাঁদ: 10⁻⁸ M HCl এর pH 8 নয়! পানির [H⁺] = 10⁻⁷ যোগ করায় pH ≈ 6.96।' },
+      { id: 'f_c1_buf', subject: 'chemistry', paper: '1', topic: 'রাসায়নিক পরিবর্তন', title: 'হেন্ডারসন-হ্যাসেলবাল্ক (বাফার দ্রবণ)', latex: '\\text{pH} = \\text{p}K_a + \\log\\frac{[\\text{লবণ}]}{[\\text{অ্যাসিড}]}, \\quad \\text{pOH} = \\text{p}K_b + \\log\\frac{[\\text{লবণ}]}{[\\text{ক্ষার}]}', vars: [['\\text{p}K_a', '-log₁₀(K_a)', '—'], ['[\\text{লবণ}]/[\\text{অ্যাসিড}]', 'অনুবন্ধী ক্ষার ও দুর্বল অ্যাসিডের অনুপাত', '—']], tip: 'সর্বোচ্চ বাফার ক্রিয়া ঘটে যখন [লবণ] = [অ্যাসিড], তখন pH = pK_a!' },
+      { id: 'f_c1_arrh', subject: 'chemistry', paper: '1', topic: 'রাসায়নিক পরিবর্তন', title: 'অ্যারহেনিয়াস ও ভ্যান্ট হফ সমীকরণ', latex: '\\ln\\frac{k_2}{k_1} = \\frac{E_a}{R}\\left(\\frac{1}{T_1} - \\frac{1}{T_2}\\right), \\quad \\ln\\frac{K_2}{K_1} = \\frac{\\Delta H}{R}\\left(\\frac{1}{T_1} - \\frac{1}{T_2}\\right)', vars: [['k_1, k_2', 'বিক্রিয়ার হার ধ্রুবক', 'একক ক্রমভিত্তিক'], ['E_a', 'সক্রিয়ণ শক্তি (J/mol এককে)', 'J/mol'], ['\\Delta H', 'বিক্রিয়া তাপ পরিবর্তন', 'J/mol'], ['R', '8.314', 'J/(mol·K)']], tip: 'উপসর্গ সতর্কতা: E_a kJ/mol দেওয়া থাকলে অবশ্যই ×1000 করে J/mol করবে!' },
+      { id: 'f_c1_ost', subject: 'chemistry', paper: '1', topic: 'রাসায়নিক পরিবর্তন', title: 'অসওয়াল্ডের লঘুকরণ সূত্র', latex: 'K_a = \\alpha^2 C \\implies \\alpha = \\sqrt{\\frac{K_a}{C}}, \\quad [H^+] = \\alpha C = \\sqrt{K_a C}', vars: [['\\alpha', 'বিয়োজন মাত্রা (α ≪ 1)', '—'], ['C', 'মোলার ঘনমাত্রা', 'mol/L'], ['K_a', 'অম্ল বিয়োজন ধ্রুবক', 'mol/L']], tip: 'তাপমাত্রা বাড়ালে দুর্বল তড়িৎ বিশ্লেষ্যের বিয়োজন ও K_a সাধারণত পরিবর্তিত হয়।' },
+
+      // ==================== CHEMISTRY 2ND PAPER (10) ====================
+      { id: 'f_c2_ideal', subject: 'chemistry', paper: '2', topic: 'পরিবেশ রসায়ন', title: 'আদর্শ ও সমন্বিত গ্যাস সমীকরণ', latex: 'PV = nRT = \\frac{w}{M}RT, \\quad \\frac{P_1 V_1}{T_1} = \\frac{P_2 V_2}{T_2}, \\quad d = \\frac{PM}{RT}', vars: [['P, V', 'চাপ ও আয়তন', 'atm, L'], ['n', 'মোল সংখ্যা (w/M)', 'mol'], ['R', '0.0821 L·atm/(mol·K) বা 8.314 J/(mol·K)', '—'], ['d', 'গ্যাসের ঘনত্ব', 'g/L']], tip: 'STP (0°C, 1 atm): 1 mol = 22.4 L। SATP (25°C, 100 kPa): 1 mol = 24.789 L।' },
+      { id: 'f_c2_vdw', subject: 'chemistry', paper: '2', topic: 'পরিবেশ রসায়ন', title: 'ভ্যান ডার ওয়ালস (বাস্তব গ্যাস সমীকরণ)', latex: '\\left(P + \\frac{n^2 a}{V^2}\\right)(V - nb) = nRT', vars: [['a', 'আন্তঃআণবিক আকর্ষণ সংশোধন ধ্রুবক', 'atm·L²/mol²'], ['b', 'বর্জিত আয়তন (4 × অণুর প্রকৃত আয়তন)', 'L/mol']], tip: 'যার \'a\' যত বেশি, সেই গ্যাসকে তত সহজে তরলীকরণ করা যায় (যেমন NH₃ > CO₂ > H₂)।' },
+      { id: 'f_c2_graham', subject: 'chemistry', paper: '2', topic: 'পরিবেশ রসায়ন', title: 'গ্রাহামের গ্যাস ব্যাপন সূত্র', latex: '\\frac{r_1}{r_2} = \\frac{V_1/t_1}{V_2/t_2} = \\sqrt{\\frac{d_2}{d_1}} = \\sqrt{\\frac{M_2}{M_1}}', vars: [['r_1, r_2', 'ব্যাপনের হার', 'L/s'], ['d_1, d_2', 'গ্যাসের ঘনত্ব', 'g/L'], ['M_1, M_2', 'আণবিক ভর', 'g/mol']], tip: 'সমান আয়তনের জন্য t₁/t₂ = √(M₁/M₂)। একই তাপমাত্রা ও চাপে প্রযোজ্য।' },
+      { id: 'f_c2_dalt', subject: 'chemistry', paper: '2', topic: 'পরিবেশ রসায়ন', title: 'ডাল্টনের আংশিক চাপ ও RMS বেগ', latex: 'P_i = x_i P_{\\text{মোট}}, \\quad c_{\\text{rms}} : \\bar{c} : c_{mp} = \\sqrt{3} : \\sqrt{8/\\pi} : \\sqrt{2} \\approx 1.224 : 1.128 : 1', vars: [['P_i', 'i-তম গ্যাসের আংশিক চাপ', 'atm/kPa'], ['x_i', 'মোল ভগ্নাংশ (n_i / n_মোট)', '—'], ['c_{rms}', 'বর্গমূল গড় বর্গবেগ', 'm/s']], tip: 'বড় থেকে ছোট বেগ ক্রম: RMS > গড় (Average) > সম্ভাব্যতম (Most Probable)।' },
+      { id: 'f_c2_huckel', subject: 'chemistry', paper: '2', topic: 'জৈব রসায়ন', title: 'হাকেল নিয়ম (অ্যারোমেটিসিটি)', latex: '\\pi\\text{-ইলেকট্রন সংখ্যা} = 4n + 2 \\quad (n = 0, 1, 2, 3,\\dots \\Rightarrow 2, 6, 10, 14)', vars: [['n', 'পূর্ণসংখ্যা (0, 1, 2, ...)', '—'], ['\\pi\\,e^-', 'সঞ্চরণশীল π ও লোন পেয়ার ইলেকট্রন', '—']], tip: 'শর্ত: চাক্রিক + সমতলীয় + সম্পূর্ণ কনজুগেটেড + (4n+2) π ইলেকট্রন। 4n হলে অ্যান্টি-অ্যারোমেটিক!' },
+      { id: 'f_c2_sn', subject: 'chemistry', paper: '2', topic: 'জৈব রসায়ন', title: 'SN1 ও SN2 এবং মারকনিকভ সক্রিয়তা ক্রম', latex: 'S_N1:\\; 3^\\circ > 2^\\circ > 1^\\circ > CH_3X, \\qquad S_N2:\\; CH_3X > 1^\\circ > 2^\\circ > 3^\\circ', vars: [['S_N1', 'এক-আণবিক (কার্বোক্যাটায়ন + রেসিমিক মিশ্রণ)', 'হার = k[RX]'], ['S_N2', 'দ্বি-আণবিক (এক ধাপে ওয়ালডেন ইনভার্শন)', 'হার = k[RX][Nu⁻]']], tip: 'মারকনিকভ: যেখানে H বেশি সেখানে H যুক্ত হয়। পারঅক্সাইডের উপস্থিতিতে বিপরীত (অ্যান্টি-মারকনিকভ, শুধু HBr)!' },
+      { id: 'f_c2_molar', subject: 'chemistry', paper: '2', topic: 'পরিমাণগত রসায়ন', title: 'মোলারিটি, লঘুকরণ ও টাইট্রেশন', latex: 'S = \\frac{1000\\,w}{M\\,V_{\\text{mL}}}, \\quad V_1 S_1 = V_2 S_2, \\quad \\frac{V_a S_a}{n_a} = \\frac{V_b S_b}{n_b}', vars: [['S', 'মোলার ঘনমাত্রা', 'mol/L (M)'], ['w', 'দ্রবের ভর', 'g'], ['n_a, n_b', 'সমতাকৃত সমীকরণে অ্যাসিড ও ক্ষারের মোল সহগ', '—']], tip: 'শতকরা (w/v) থেকে মোলারিটি শর্টকাট: S = (% × 10) / M। ppm = mg/L = S × M × 1000।' },
+      { id: 'f_c2_bl', subject: 'chemistry', paper: '2', topic: 'পরিমাণগত রসায়ন', title: 'বিয়ার-ল্যাম্বার্ট সূত্র', latex: 'A = \\log\\frac{I_0}{I} = \\varepsilon c l', vars: [['A', 'শোষণ মাত্রা (Absorbance)', 'এককবিহীন'], ['\\varepsilon', 'মোলার শোষণ গুণাঙ্ক', 'L/(mol·cm)'], ['c, l', 'ঘনমাত্রা ও দ্রবণের পথদৈর্ঘ্য', 'mol/L, cm']], tip: 'স্বচ্ছতা T = I/I₀ ⇒ A = −log T = 2 − log(%T)।' },
+      { id: 'f_c2_far', subject: 'chemistry', paper: '2', topic: 'তড়িৎ রসায়ন', title: 'ফ্যারাডের ১ম সূত্র (তড়িৎ বিশ্লেষণ)', latex: 'W = ZIt = \\frac{M\\,I\\,t}{e\\,F}, \\quad F = 96485 \\approx 96500\\,\\text{C/mol}', vars: [['W', 'সঞ্চিত বা দ্রবীভূত পদার্থের ভর', 'g'], ['Z', 'তড়িৎ-রাসায়নিক তুল্যাঙ্ক (M/eF)', 'g/C'], ['e', 'স্থানান্তরিত ইলেকট্রন মোল সংখ্যা (Cu²⁺=2, Al³⁺=3)', '—'], ['I, t', 'প্রবাহ ও সময় (সেকেন্ডে)', 'A, s']], tip: 'মনে রাখো: 1 মোল ইলেকট্রন = 1 F ≈ 96500 C। সময় মিনিটে থাকলে ×60 করতে ভুলবে না!' },
+      { id: 'f_c2_nernst', subject: 'chemistry', paper: '2', topic: 'তড়িৎ রসায়ন', title: 'নার্নস্ট সমীকরণ (কোষ বিভব)', latex: 'E_{\\text{cell}} = E^\\circ_{\\text{cell}} - \\frac{RT}{nF}\\ln Q = E^\\circ_{\\text{cell}} - \\frac{0.0591}{n}\\log_{10} Q \\;(25^\\circ\\text{C})', vars: [['E^\\circ_{\\text{cell}}', 'প্রমাণ কোষ বিভব (E°_cathode − E°_anode)', 'V'], ['n', 'মোট স্থানান্তরিত ইলেকট্রন সংখ্যা', '—'], ['Q', 'বিক্রিয়া অনুপাত ([উৎপাদ]/[বিক্রিয়ক])', '—']], tip: 'গিবস মুক্তশক্তি ΔG° = −nFE°। ΔG° < 0 এবং E° > 0 হলে বিক্রিয়া স্বতঃস্ফূর্ত!' },
+
+      // ==================== MATH 1ST PAPER (12) ====================
+      { id: 'f_m1_mat', subject: 'math', paper: '1', topic: 'ম্যাট্রিক্স ও নির্ণায়ক', title: '২×২ বিপরীত ম্যাট্রিক্স ও ব্যতিক্রমী শর্ত', latex: 'A^{-1} = \\frac{1}{|A|}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}, \\quad |A| = ad - bc \\neq 0', vars: [['A^{-1}', 'বিপরীত ম্যাট্রিক্স', '—'], ['|A|', 'নির্ণায়ক মান', '—'], ['\\text{adj}(A)', 'অনুবন্ধী ম্যাট্রিক্স (মুখ্য কর্ণ অদলবদল, গৌণ চিহ্ন বদল)', '—']], tip: '|A| = 0 হলে ব্যতিক্রমী (Singular) ম্যাট্রিক্স — বিপরীত অস্তিত্বহীন! |kA| = kⁿ|A|।' },
+      { id: 'f_m1_line', subject: 'math', paper: '1', topic: 'সরলরেখা', title: 'লম্ব দূরত্ব ও দুটি সরলরেখার মধ্যবর্তী কোণ', latex: 'd = \\frac{|ax_1 + by_1 + c|}{\\sqrt{a^2 + b^2}}, \\quad \\tan\\theta = \\left|\\frac{m_1 - m_2}{1 + m_1 m_2}\\right|', vars: [['d', '(x₁,y₁) থেকে ax+by+c=0 রেখার লম্ব দূরত্ব', 'একক'], ['m_1, m_2', 'রেখা দুটির ঢাল', '—'], ['\\theta', 'অন্তর্ভুক্ত সূক্ষ্মকোণ', 'ডিগ্রি']], tip: 'সমান্তরাল দুটি রেখার মধ্যবর্তী দূরত্ব = |c₁−c₂|/√(a²+b²) (x ও y সহগ সমান করে)।', graph: { kind: 'graph', variant: 'linear', formula: 'y = mx + c', title: 'সরলরেখার গ্রাফ', sub: 'গণিত ১ম' } },
+      { id: 'f_m1_circ', subject: 'math', paper: '1', topic: 'বৃত্ত', title: 'বৃত্তের সাধারণ সমীকরণ ও স্পর্শক শর্ত', latex: 'x^2+y^2+2gx+2fy+c=0, \\quad r = \\sqrt{g^2+f^2-c}, \\quad c_{\\text{line}} = \\pm r\\sqrt{1+m^2}', vars: [['(-g,-f)', 'বৃত্তের কেন্দ্র', 'স্থানাঙ্ক'], ['r', 'বৃত্তের ব্যাসার্ধ', 'একক'], ['m', 'y=mx+c স্পর্শকের ঢাল', '—']], tip: 'x-অক্ষকে স্পর্শ করলে g² = c; y-অক্ষকে স্পর্শ করলে f² = c; মূলবিন্দুগামী হলে c = 0।' },
+      { id: 'f_m1_pc', subject: 'math', paper: '1', topic: 'বিন্যাস ও সমাবেশ', title: 'বিন্যাস, সমাবেশ ও পুনরাবৃত্তি সূত্র', latex: '{}^{n}P_r = \\frac{n!}{(n-r)!}, \\quad {}^{n}C_r = \\frac{n!}{r!(n-r)!}, \\quad {}^{n}C_r + {}^{n}C_{r-1} = {}^{n+1}C_r', vars: [['n', 'মোট বস্তুর সংখ্যা', '—'], ['r', 'বাছাই/সাজানোর সংখ্যা', '—']], tip: 'বৃত্তাকার বিন্যাস = (n−1)!; মালার/চাবির রিং হলে (n−1)!/2। ^nC_x = ^nC_y হলে x=y বা x+y=n।' },
+      { id: 'f_m1_trig_comp', subject: 'math', paper: '1', topic: 'ত্রিকোণমিতি', title: 'যৌগিক ও গুণিতক কোণের মূল সূত্র', latex: '\\sin 2A = 2\\sin A\\cos A = \\frac{2\\tan A}{1+\\tan^2 A}, \\quad \\cos 2A = \\cos^2 A - \\sin^2 A = \\frac{1-\\tan^2 A}{1+\\tan^2 A}', vars: [['A', 'যেকোনো কোণ', 'ডিগ্রি/রেডিয়ান']], tip: 'BUET ফেভারিট: 1+cos 2A = 2cos²A এবং 1−cos 2A = 2sin²A; sin 3A = 3sinA−4sin³A।' },
+      { id: 'f_m1_trig_tri', subject: 'math', paper: '1', topic: 'ত্রিকোণমিতি', title: 'ত্রিভুজের সাইন ও কোসাইন সূত্র', latex: '\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R, \\quad \\cos A = \\frac{b^2+c^2-a^2}{2bc}', vars: [['a, b, c', 'কোণ A, B, C-এর বিপরীত বাহুর দৈর্ঘ্য', 'একক'], ['R', 'পরিবৃত্তের ব্যাসার্ধ', 'একক']], tip: 'ক্ষেত্রফল Δ = ½bc sinA = √[s(s−a)(s−b)(s−c)] এবং অন্তঃব্যাসার্ধ r = Δ/s।', graph: { kind: 'triangle', formula: '4,3', title: 'সমকোণী ত্রিভুজ', sub: 'গণিত ১ম' } },
+      { id: 'f_m1_lim', subject: 'math', paper: '1', topic: 'অন্তরীকরণ', title: 'স্ট্যান্ডার্ড লিমিট ও লা-হসপিটাল নিয়ম', latex: '\\lim_{x\\to 0}\\frac{\\sin x}{x} = 1, \\quad \\lim_{x\\to 0}\\frac{e^x-1}{x} = 1, \\quad \\lim_{x\\to 0}(1+x)^{1/x} = e', vars: [['x', 'চলক (কোণ অবশ্যই রেডিয়ানে!)', 'rad'], ['e', 'অয়লার ধ্রুবক (≈ 2.718)', '—']], tip: '0/0 বা ∞/∞ আকারে L\'Hôpital: লব ও হরকে আলাদাভাবে অন্তরীকরণ করো!' },
+      { id: 'f_m1_diff_rule', subject: 'math', paper: '1', topic: 'অন্তরীকরণ', title: 'গুণফল, ভাগফল ও চেইন রুল', latex: '(uv)\' = uv\' + vu\', \\quad \\left(\\frac{u}{v}\\right)\' = \\frac{vu\' - uv\'}{v^2}, \\quad \\frac{dy}{dx} = \\frac{dy}{du}\\cdot\\frac{du}{dx}', vars: [['u, v', 'x-এর দুটি অন্তরীকরণযোগ্য ফাংশন', '—']], tip: 'লগারিদমিক অন্তরীকরণ: y = f(x)^g(x) হলে dy/dx = y [g\' ln f + g f\'/f]।' },
+      { id: 'f_m1_diff_ext', subject: 'math', paper: '1', topic: 'অন্তরীকরণ', title: 'চরম ও অবম মান (Maxima / Minima)', latex: 'f\'(x) = 0, \\quad f\'\'(x) < 0 \\Rightarrow \\text{গুরুমান}, \\quad f\'\'(x) > 0 \\Rightarrow \\text{লঘুমান}', vars: [['f\'(x)', 'প্রথম অন্তরক (স্পর্শকের ঢাল)', '—'], ['f\'\'(x)', 'দ্বিতীয় অন্তরক (বক্রতা)', '—']], tip: 'a sinθ + b cosθ এর সর্বোচ্চ মান √(a²+b²) এবং সর্বনিম্ন মান −√(a²+b²)।' },
+      { id: 'f_m1_int_std', subject: 'math', paper: '1', topic: 'সমাকলন', title: 'বাই-পার্টস ও মূল সমাকলন রূপ', latex: '\\int u\\,dv = uv - \\int v\\,du, \\quad \\int e^x\\left[f(x)+f\'(x)\\right]dx = e^x f(x) + C', vars: [['u', 'LIATE ক্রম অনুসারে ১ম ফাংশন (Log, Inv, Alg, Trig, Exp)', '—'], ['dv', '২য় ফাংশন (সহজে সমাকলনযোগ্য)', '—']], tip: 'বিখ্যাত শর্টকাট: ∫ [f\'(x)/f(x)] dx = ln|f(x)| + C।' },
+      { id: 'f_m1_int_def', subject: 'math', paper: '1', topic: 'সমাকলন', title: 'নির্দিষ্ট সমাকলন ও ক্ষেত্রফল', latex: 'A = \\int_a^b |f(x) - g(x)|\\,dx, \\quad \\int_0^{\\pi/2}\\sin^n x\\,dx = \\text{ওয়ালিস সূত্র}', vars: [['A', 'দুটি বক্ররেখা দ্বারা আবদ্ধ ক্ষেত্রফল', 'বর্গ একক'], ['a, b', 'ছেদবিন্দুর ভুজ (সীমা)', 'একক']], tip: 'কিং প্রপার্টি: ∫₀ᵃ f(x)dx = ∫₀ᵃ f(a−x)dx — কঠিন ত্রিকোণমিতিক সমাকলনে জাদুর মতো কাজ করে!' },
+      { id: 'f_m1_func', subject: 'math', paper: '1', topic: 'ফাংশন ও লেখচিত্র', title: 'পরাবৃত্তীয় ক্ষেত্রফল শর্টকাট', latex: 'y^2 = 4ax \\text{ ও } y = mx \\implies A = \\frac{8a^2}{3m^3}', vars: [['A', 'আবদ্ধ ক্ষেত্রফল', 'বর্গ একক'], ['a', 'উপকেন্দ্রিক দূরত্ব', 'একক'], ['m', 'সরলরেখার ঢাল', '—']], tip: 'দুটি পরাবৃত্ত y² = 4ax ও x² = 4by এর আবদ্ধ ক্ষেত্রফল = (16ab)/3!', graph: { kind: 'graph', variant: 'quad', formula: 'y = x²', title: 'পরাবৃত্ত গ্রাফ', sub: 'গণিত ১ম' } },
+
+      // ==================== MATH 2ND PAPER (11) ====================
+      { id: 'f_m2_cplx', subject: 'math', paper: '2', topic: 'জটিল সংখ্যা', title: 'মডুলাস, আর্গুমেন্ট ও ডি-ময়ভার উপপাদ্য', latex: 'z = r(\\cos\\theta + i\\sin\\theta) = re^{i\\theta}, \\quad z^n = r^n(\\cos n\\theta + i\\sin n\\theta)', vars: [['r', 'মডুলাস = √(x²+y²)', '—'], ['\\theta', 'মুখ্য আর্গুমেন্ট (−π < θ ≤ π)', 'rad'], ['i', '√−1 (i⁴=1, 1+ω+ω²=0)', '—']], tip: 'চতুর্ভাগ দেখে θ ঠিক করো: ২য় (+π−α), ৩য় (−π+α), ৪র্থ (−α)।' },
+      { id: 'f_m2_poly', subject: 'math', paper: '2', topic: 'বহুপদী ও সমীকরণ', title: 'দ্বিঘাত সমীকরণের মূল-সহগ ও নিশ্চায়ক', latex: 'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}, \\quad \\alpha + \\beta = -\\frac{b}{a}, \\quad \\alpha\\beta = \\frac{c}{a}', vars: [['\\alpha, \\beta', 'দ্বিঘাত সমীকরণ ax²+bx+c=0 এর মূলদ্বয়', '—'], ['D = b^2-4ac', 'নিশ্চায়ক (D=0 সমান, D>0 বাস্তব, D<0 জটিল)', '—']], tip: 'সমান কিন্তু বিপরীত চিহ্নের মূল: b = 0; একটি অপরটির উল্টা: a = c।' },
+      { id: 'f_m2_conic_par', subject: 'math', paper: '2', topic: 'কণিক', title: 'পরাবৃত্ত (Parabola, e = 1)', latex: 'y^2 = 4ax, \\quad \\text{উপকেন্দ্র } (a,0), \\quad \\text{নিয়ামক } x = -a, \\quad \\text{লম্ব } = |4a|', vars: [['a', 'শীর্ষ থেকে উপকেন্দ্রের দূরত্ব', 'একক'], ['e', 'উৎকেন্দ্রিকতা (= 1)', '—']], tip: 'স্পর্শক শর্ত: y = mx + a/m। প্যারামেট্রিক বিন্দু (at², 2at)।' },
+      { id: 'f_m2_conic_ell', subject: 'math', paper: '2', topic: 'কণিক', title: 'উপবৃত্ত ও অধিবৃত্তের উৎকেন্দ্রিকতা', latex: '\\frac{x^2}{a^2} \\pm \\frac{y^2}{b^2} = 1, \\quad e_{\\text{উপবৃত্ত}} = \\sqrt{1 - \\frac{b^2}{a^2}}, \\quad e_{\\text{অধিবৃত্ত}} = \\sqrt{1 + \\frac{b^2}{a^2}}', vars: [['a, b', 'অর্ধ-বৃহদাক্ষ ও অর্ধ-ক্ষুদ্রাক্ষ', 'একক'], ['e', 'উৎকেন্দ্রিকতা (উপবৃত্ত: 0<e<1, অধিবৃত্ত: e>1)', '—']], tip: 'উপকেন্দ্রিক লম্ব = 2b²/a। উপবৃত্তে যেকোনো বিন্দু থেকে উপকেন্দ্রদ্বয়ের দূরত্বের যোগফল = 2a!' },
+      { id: 'f_m2_inv_trig', subject: 'math', paper: '2', topic: 'বিপরীত ত্রিকোণমিতি', title: 'বিপরীত ট্যানজেন্ট যোগ ও বিয়োগ সূত্র', latex: '\\tan^{-1}x + \\tan^{-1}y = \\tan^{-1}\\frac{x+y}{1-xy} \\;(xy < 1), \\quad \\sin^{-1}x + \\cos^{-1}x = \\frac{\\pi}{2}', vars: [['x, y', 'বাস্তব সংখ্যা', '—']], tip: 'ফাঁদ: x > 0, y > 0 এবং xy > 1 হলে সূত্রের ডানপাশে অবশ্যই +π যোগ করতে হবে!' },
+      { id: 'f_m2_stat_lami', subject: 'math', paper: '2', topic: 'স্থিতিবিদ্যা', title: 'লামির উপপাদ্য ও সাম্যাবস্থা', latex: '\\frac{P}{\\sin\\alpha} = \\frac{Q}{\\sin\\beta} = \\frac{R}{\\sin\\gamma} \\quad (\\alpha + \\beta + \\gamma = 360^\\circ)', vars: [['P, Q, R', 'একবিন্দুতে ক্রিয়াশীল সাম্যবস্থায় থাকা ৩টি বল', 'N'], ['\\alpha, \\beta, \\gamma', 'প্রতিটি বলের বিপরীত কোণ', 'ডিগ্রি']], tip: 'কোনো দুটি বল সমান হলে লব্ধি তাদের মধ্যবর্তী কোণকে সমদ্বিখণ্ডিত করে।' },
+      { id: 'f_m2_stat_par', subject: 'math', paper: '2', topic: 'স্থিতিবিদ্যা', title: 'সদৃশ সমান্তরাল বলের লব্ধি', latex: 'R = P + Q, \\quad P \\cdot AC = Q \\cdot BC, \\quad \\text{বিসদৃশ হলে } R = |P - Q|', vars: [['P, Q', 'দুটি সমান্তরাল বল', 'N'], ['AC, BC', 'লব্ধি বিন্দু C থেকে P ও Q-এর দূরত্ব', 'm']], tip: 'বিসদৃশ হলে লব্ধি বড় বলের বাইরে সেই পাশে থাকে।' },
+      { id: 'f_m2_dyn', subject: 'math', paper: '2', topic: 'সমতলে বস্তুকণার গতি', title: 'আপেক্ষিক বেগ ও নদী পারাপার', latex: 't_{\\min} = \\frac{d}{v}, \\quad \\cos\\alpha = -\\frac{u}{v} \\;(\\text{সোজা পাড়}), \\quad t = \\frac{d}{\\sqrt{v^2-u^2}}', vars: [['d', 'নদীর প্রস্থ', 'm'], ['v', 'স্থির পানিতে নৌকা/সাঁতারুর বেগ', 'm/s'], ['u', 'স্রোতের বেগ (u < v)', 'm/s'], ['\\alpha', 'স্রোতের সাথে রওনার কোণ', 'ডিগ্রি']], tip: 'ন্যূনতম সময়ে পার হতে α = 90°; সোজা বিপরীত পাড়ে যেতে v > u আবশ্যক!' },
+      { id: 'f_m2_prob', subject: 'math', paper: '2', topic: 'সম্ভাবনা', title: 'সংযোগ, শর্তাধীন সম্ভাবনা ও বায়েস', latex: 'P(A\\cup B) = P(A)+P(B)-P(A\\cap B), \\quad P(A|B) = \\frac{P(A\\cap B)}{P(B)}', vars: [['P(A|B)', 'B ঘটার সাপেক্ষে A ঘটার শর্তাধীন সম্ভাবনা', '0–1']], tip: 'স্বাধীন ঘটনা: P(A∩B) = P(A)·P(B); বর্জনশীল ঘটনা: P(A∩B) = 0।' },
+      { id: 'f_m2_stat_sd', subject: 'math', paper: '2', topic: 'বিস্তার পরিমাপ', title: 'ভেদাঙ্ক, পরিমিত ব্যবধান ও বিভেদাঙ্ক', latex: '\\sigma^2 = \\frac{\\sum x_i^2}{n} - \\bar{x}^2, \\quad \\text{CV} = \\frac{\\sigma}{\\bar{x}}\\times 100\\%', vars: [['\\sigma', 'পরিমিত ব্যবধান (Standard Deviation)', 'ডেটার একক'], ['\\sigma^2', 'ভেদাঙ্ক (Variance)', 'একক²'], ['\\text{CV}', 'বিভেদাঙ্ক (তুলনার জন্য)', '%']], tip: 'প্রথম n স্বাভাবিক সংখ্যার ভেদাঙ্ক = (n²−1)/12।' },
+      { id: 'f_m2_bin', subject: 'math', paper: '2', topic: 'দ্বিপদী বিস্তৃতি', title: 'দ্বিপদী সাধারণ পদ ও মধ্যপদ', latex: 'T_{r+1} = {}^nC_r\\,a^{n-r}\\,b^r, \\quad (1+x)^n = 1 + nx + \\frac{n(n-1)}{2!}x^2 + \\dots', vars: [['T_{r+1}', '(r+1)-তম সাধারণ পদ', '—'], ['n', 'সূচক', '—']], tip: 'বর্জিত (ধ্রুব) পদ পেতে x-এর ঘাত = 0 বসিয়ে r বের করো। (1+x)ⁿ-এর সহগগুলোর যোগফল = 2ⁿ।' }
+    ];
+
+    function classifyFormulaMeta(rawText = '') {
+      const s = String(rawText || '').toLowerCase();
+      // Physics 2nd
+      if (/\\varepsilon_0|কুলম্ব|coulomb|ধারক|capacit|তড়িৎ\s*প্রাবল্য|বিভব/.test(s)) return { subject: 'physics', paper: '2', topic: 'স্থির তড়িৎ' };
+      if (/ওহম|ohm|শান্ট|shunt|রোধ|কার্শফ|হুইটস্টোন|i\^2\s*r|v\^2\/r/.test(s)) return { subject: 'physics', paper: '2', topic: 'চল তড়িৎ' };
+      if (/কার্নো|carnot|এন্ট্রপি|entropy|তাপগতি|রুদ্ধতাপ|সমোষ্ণ|dq\s*=\s*du|pv\^\\gamma/.test(s)) return { subject: 'physics', paper: '2', topic: 'তাপগতিবিদ্যা' };
+      if (/বায়ো|লরেন্টজ|lorentz|\\mu_0|চৌম্বক|magnetic/.test(s)) return { subject: 'physics', paper: '2', topic: 'চৌম্বক ক্রিয়া' };
+      if (/ফ্যারাডে|আবেশ|ট্রান্সফরমার|induct|resonance/.test(s) && !/96500|zit/.test(s)) return { subject: 'physics', paper: '2', topic: 'তাড়িতচৌম্বক আবেশ' };
+      if (/লেন্স|প্রিজম|ব্যতিচার|অপবর্তন|ydse|ডোরা|\\lambda\s*d/.test(s)) return { subject: 'physics', paper: '2', topic: 'আলোকবিজ্ঞান' };
+      if (/আলোকতড়িৎ|ডি-ব্রগলি|ফোটন|প্ল্যাঙ্ক|eV_0|work\s*function/.test(s)) return { subject: 'physics', paper: '2', topic: 'আধুনিক পদার্থবিজ্ঞান' };
+      if (/তেজস্ক্রিয়|অর্ধায়ু|half-life|ট্রানজিস্টর|n_0\s*e/.test(s)) return { subject: 'physics', paper: '2', topic: 'নিউক্লিয়ার ও সেমিকন্ডাক্টর' };
+      // Physics 1st
+      if (/ভেক্টর|vector|\\vec\{|লব্ধি|ডট\s*গুণন|ক্রস\s*গুণন|গ্রেডিয়েন্ট|কার্ল|ডাইভারজেন্স/.test(s)) return { subject: 'physics', paper: '1', topic: 'ভেক্টর' };
+      if (/প্রক্ষেপক|projectile|পাল্লা|বিচরণকাল|sin\s*2\\theta/.test(s)) return { subject: 'physics', paper: '1', topic: 'গতিবিদ্যা ও প্রক্ষেপক' };
+      if (/ত্বরণ|বেগ|গতিবিদ্যা|dv\/dt|ds\/dt|s\s*=\s*ut|v\^2\s*=\s*u\^2/.test(s)) return { subject: 'physics', paper: '1', topic: 'গতিবিদ্যা' };
+      if (/ব্যাংকিং|কেন্দ্রমুখী|টর্ক|জড়তার\s*ভ্রামক|কৌণিক\s*ভরবেগ/.test(s)) return { subject: 'physics', paper: '1', topic: 'নিউটনীয় বলবিদ্যা' };
+      if (/স্প্রিং|কাজ|ক্ষমতা|গতিশক্তি|বিভব\s*শক্তি|p\^2\/\(2m\)/.test(s)) return { subject: 'physics', paper: '1', topic: 'কাজ, শক্তি ও ক্ষমতা' };
+      if (/মহাকর্ষ|অভিকর্ষ|মুক্তিবেগ|gm\/r/.test(s)) return { subject: 'physics', paper: '1', topic: 'মহাকর্ষ ও অভিকর্ষ' };
+      if (/ইয়াং|পীড়ন|বিকৃতি|পয়সন|স্থিতিস্থাপক/.test(s)) return { subject: 'physics', paper: '1', topic: 'পদার্থের গাঠনিক ধর্ম' };
+      if (/দোলক|স্পন্দন|shm|পর্যায়কাল|2\\pi\\sqrt/.test(s)) return { subject: 'physics', paper: '1', topic: 'পর্যাবৃত্ত গতি' };
+      if (/তরঙ্গ|বীট|ডপলার|doppler|তরঙ্গদৈর্ঘ্য/.test(s)) return { subject: 'physics', paper: '1', topic: 'তরঙ্গ' };
+      // Chemistry
+      if (/বোর|রিডবার্গ|কোয়ান্টাম|k_\{?sp|দ্রাব্যতা|অরবিটাল|সংকরায়ন/.test(s)) return { subject: 'chemistry', paper: '1', topic: 'গুণগত রসায়ন' };
+      if (/k_p|k_c|ph|poh|বাফার|অ্যাসিড|ক্ষার|অ্যারহেনিয়াস|অসওয়াল্ড|অক্সাইড/.test(s)) return { subject: 'chemistry', paper: '1', topic: 'রাসায়নিক পরিবর্তন' };
+      if (/ভ্যান\s*ডার|গ্রাহাম|ব্যাপন|ডাল্টন|আদর্শ\s*গ্যাস|pv\s*=\s*nrt|rms|c_\{\\text\{rms\}\}/.test(s)) return { subject: 'chemistry', paper: '2', topic: 'পরিবেশ রসায়ন' };
+      if (/হাকেল|sn1|sn2|মারকনিকভ|জৈব|কার্বোক্যাটায়ন|বেনজিন/.test(s)) return { subject: 'chemistry', paper: '2', topic: 'জৈব রসায়ন' };
+      if (/টাইট্রেশন|মোলারিটি|বিয়ার|ল্যাম্বার্ট|ppm|v_1\s*s_1/.test(s)) return { subject: 'chemistry', paper: '2', topic: 'পরিমাণগত রসায়ন' };
+      if (/নার্নস্ট|nernst|96500|96485|zit|তড়িৎ\s*বিশ্লেষণ|কোষ\s*বিভব/.test(s)) return { subject: 'chemistry', paper: '2', topic: 'তড়িৎ রসায়ন' };
+      // Math
+      if (/ম্যাট্রিক্স|নির্ণায়ক|adj\(a\)|a\^\{-1\}/.test(s)) return { subject: 'math', paper: '1', topic: 'ম্যাট্রিক্স ও নির্ণায়ক' };
+      if (/সরলরেখা|ঢাল|লম্ব\s*দূরত্ব|y\s*=\s*mx/.test(s)) return { subject: 'math', paper: '1', topic: 'সরলরেখা' };
+      if (/বৃত্ত|ব্যাসার্ধ|2gx|2fy/.test(s)) return { subject: 'math', paper: '1', topic: 'বৃত্ত' };
+      if (/বিন্যাস|সমাবেশ|\^np_r|\^nc_r/.test(s)) return { subject: 'math', paper: '1', topic: 'বিন্যাস ও সমাবেশ' };
+      if (/\\tan\^\{-1\}|\\sin\^\{-1\}|\\cos\^\{-1\}|বিপরীত\s*ত্রিকোণ/.test(s)) return { subject: 'math', paper: '2', topic: 'বিপরীত ত্রিকোণমিতি' };
+      if (/sin|cos|tan|ত্রিকোণমিতি/.test(s)) return { subject: 'math', paper: '1', topic: 'ত্রিকোণমিতি' };
+      if (/\\int|সমাকলন|integrat|ওয়ালিস/.test(s)) return { subject: 'math', paper: '1', topic: 'সমাকলন' };
+      if (/\\lim|অন্তরীকরণ|derivative|f'\(|গুরুমান|লঘুমান/.test(s)) return { subject: 'math', paper: '1', topic: 'অন্তরীকরণ' };
+      if (/জটিল|মডুলাস|আর্গুমেন্ট|ময়ভার|omega|ω/.test(s)) return { subject: 'math', paper: '2', topic: 'জটিল সংখ্যা' };
+      if (/বহুপদী|দ্বিঘাত|নিশ্চায়ক|মূলদ্বয়/.test(s)) return { subject: 'math', paper: '2', topic: 'বহুপদী ও সমীকরণ' };
+      if (/পরাবৃত্ত|উপবৃত্ত|অধিবৃত্ত|কণিক|উৎকেন্দ্রিকতা|e\s*=/.test(s)) return { subject: 'math', paper: '2', topic: 'কণিক' };
+      if (/লামি|স্থিতিবিদ্যা|সমান্তরাল\s*বল/.test(s)) return { subject: 'math', paper: '2', topic: 'স্থিতিবিদ্যা' };
+      if (/নদী|আপেক্ষিক\s*বেগ|নৌকা/.test(s)) return { subject: 'math', paper: '2', topic: 'সমতলে বস্তুকণার গতি' };
+      if (/সম্ভাবনা|বায়েস|p\(a/.test(s)) return { subject: 'math', paper: '2', topic: 'সম্ভাবনা' };
+      if (/ভেদাঙ্ক|পরিমিত|বিভেদাঙ্ক|cv\s*=/.test(s)) return { subject: 'math', paper: '2', topic: 'বিস্তার পরিমাপ' };
+      if (/দ্বিপদী|\^nc_r/.test(s)) return { subject: 'math', paper: '2', topic: 'দ্বিপদী বিস্তৃতি' };
+      return { subject: 'physics', paper: '1', topic: 'সাধারণ ও সংগ্রহীত' };
+    }
+
+    function loadFormulas() {
+      try {
+        state.autoCollectFormulas = localStorage.getItem(FORMULAS_AUTOCOLLECT_KEY) !== '0';
+        const raw = localStorage.getItem(FORMULAS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            state.formulas = parsed.filter((f) => f && f.latex);
+            return;
+          }
+        }
+      } catch (e) {}
+      state.formulas = DEFAULT_FORMULAS.map((f) => ({ ...f, isDefault: true }));
+      saveFormulas();
+    }
+
+    function saveFormulas() {
+      try {
+        localStorage.setItem(FORMULAS_STORAGE_KEY, JSON.stringify(state.formulas));
+      } catch (e) {}
+    }
+
+    function getFormulaGraphDataUrl(f) {
+      if (f?.rawSvg) return svgToDataUrl(f.rawSvg);
+      if (!f?.graph || !f.graph.kind) return '';
+      const g = f.graph;
+      const gKind = g.kind.startsWith('graph-') ? 'graph' : (g.kind.startsWith('circuit-') ? 'circuit' : g.kind);
+      const gVariant = g.variant || (g.kind.startsWith('graph-') ? g.kind.slice(6) : (g.kind === 'circuit-parallel' ? 'quad' : 'linear'));
+      return svgToDataUrl(buildPresetSvg({
+        kind: gKind,
+        variant: gVariant,
+        formula: g.formula || '',
+        title: g.title || f.title || '',
+        sub: g.sub || `${FORMULA_SUBJECT_META[f.subject]?.short || ''} ${f.paper === '2' ? '২য়' : '১ম'}`,
+        accent: f.subject === 'chemistry' ? '#10B981' : (f.subject === 'math' ? '#F59E0B' : '#8B5CF6')
+      }));
+    }
+
+    function extractFormulasFromQuestions(questionsArr = []) {
+      const existing = new Set(state.formulas.map((f) => String(f.latex || '').replace(/\s+/g, '').toLowerCase()));
+      let added = 0;
+      questionsArr.forEach((q) => {
+        if (!q) return;
+        const blob = [q.explanation || '', ...(Array.isArray(q.altMethods) ? q.altMethods : []), q.writtenSteps || ''].join('\n');
+        const matches = blob.match(/\$\$([^$]+)\$\$|\$([^$]+)\$/g) || [];
+        matches.forEach((tok) => {
+          const clean = tok.replace(/^\$\$|\$\$$|^\$|\$$/g, '').trim();
+          if (clean.length < 6 || clean.length > 140 || !clean.includes('=')) return;
+          // Skip specific numeric plug-ins / evaluations like "a(2)=14 m/s^2" or "16.1403-15.8603"
+          if (/\\approx|\d+\.\d{2,}|\b[a-zA-Z]\s*\(\s*\d+\s*\)\s*=|=\s*-?\d+(?:\.\d+)?\s*(?:\\text|\\,|m\/s|J|N|V|A|Ω|Hz|mL|L|g|mol|K|°C)?\s*$/i.test(clean)) return;
+          if (!/[\\^_]|\\frac|\\sqrt|\\sin|\\cos|\\tan|\\vec|\\int|\\log|\\ln|\\sum/.test(clean)) return;
+          if (!/[a-zA-Z]/.test(clean.replace(/\\text\{[^}]*\}/g, ''))) return;
+          const normKey = clean.replace(/\s+/g, '').toLowerCase();
+          if (existing.has(normKey)) return;
+          existing.add(normKey);
+          const meta = classifyFormulaMeta(`${q.question || ''} ${q.explanation || ''} ${clean}`);
+          state.formulas.unshift({
+            id: generateId('frm'),
+            subject: meta.subject,
+            paper: meta.paper,
+            topic: meta.topic,
+            title: (q.concepts && q.concepts[0]) ? String(q.concepts[0]) : (String(q.question || '').slice(0, 42) || 'সংগ্রহীত সূত্র'),
+            latex: clean,
+            vars: [],
+            tip: q.reference ? `প্রশ্ন সূত্র: ${q.reference}` : 'প্রশ্ন/ব্যাখ্যা থেকে স্বয়ংক্রিয়ভাবে সংগৃহীত',
+            isAuto: true
+          });
+          added++;
+        });
+      });
+      if (added > 0) {
+        saveFormulas();
+        renderFormulasView();
+      }
+      return added;
+    }
+
+    function maybeAutoCollectFormulas(questionsArr = []) {
+      if (!state.autoCollectFormulas) return 0;
+      return extractFormulasFromQuestions(questionsArr);
+    }
+
+    function showFormulaHoverTooltip(cardEl, f) {
+      const tipEl = document.getElementById('formula-hover-tooltip');
+      if (!tipEl || !f || (window.matchMedia && !window.matchMedia('(hover: hover)').matches)) return;
+      const subj = FORMULA_SUBJECT_META[f.subject] || FORMULA_SUBJECT_META.physics;
+      const varsRows = (Array.isArray(f.vars) && f.vars.length)
+        ? f.vars.map((v) => `<div class="flex items-start gap-2 text-[11px] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-mono font-bold shrink-0">${escapeHtml(v[0] || '')}</span><div class="min-w-0 flex-1"><span class="text-slate-100">${escapeHtml(v[1] || '')}</span>${v[2] ? ` <span class="text-emerald-300 text-[10px]">(${escapeHtml(v[2])})</span>` : ''}</div></div>`).join('')
+        : `<div class="text-[11px] text-slate-300">এই সূত্রের রাশি তালিকা যোগ করতে “এডিট” বাটনে ক্লিক করো।</div>`;
+      tipEl.innerHTML = `<div class="rounded-2xl bg-[#0F1320] border border-cyan-400/55 p-3 shadow-2xl space-y-2">
+        <div class="flex items-center justify-between gap-2 border-b border-[#252A3B] pb-1.5">
+          <div class="text-xs font-extrabold text-white truncate">${escapeHtml(f.title || 'সূত্র')}</div>
+          <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-[9.5px] font-bold text-cyan-200 shrink-0">${subj.short} • ${f.paper === '2' ? '২য়' : '১ম'}</span>
+        </div>
+        <div class="space-y-1.5">${varsRows}</div>
+        ${f.tip ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-lg px-2 py-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
+      </div>`;
+      tipEl.classList.remove('hidden');
+      const r = cardEl.getBoundingClientRect();
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const tipW = Math.min(340, vw - 24);
+      let left = r.left + r.width / 2 - tipW / 2;
+      if (left < 12) left = 12;
+      if (left + tipW > vw - 12) left = vw - tipW - 12;
+      let top = r.top - 10;
+      tipEl.style.left = `${Math.round(left)}px`;
+      tipEl.style.top = '12px';
+      tipEl.style.width = `${tipW}px`;
+      requestAnimationFrame(() => {
+        const th = tipEl.offsetHeight || 160;
+        if (r.top - th - 10 > 8) top = r.top - th - 10;
+        else if (r.bottom + th + 10 < vh - 8) top = r.bottom + 10;
+        else top = Math.max(8, vh - th - 12);
+        tipEl.style.top = `${Math.round(top)}px`;
+        tipEl.classList.add('show');
+      });
+    }
+
+    function hideFormulaHoverTooltip() {
+      const tipEl = document.getElementById('formula-hover-tooltip');
+      if (!tipEl) return;
+      tipEl.classList.remove('show');
+      tipEl.classList.add('hidden');
+    }
+
+    function renderFormulasView() {
+      const all = Array.isArray(state.formulas) ? state.formulas : [];
+      const sbBadge = document.getElementById('sidebar-formulas-count');
+      if (sbBadge) sbBadge.textContent = toBnNum(all.length);
+      const chk = document.getElementById('formula-auto-collect-chk');
+      if (chk) chk.checked = Boolean(state.autoCollectFormulas);
+
+      // Subject cards
+      const subjTabsEl = document.getElementById('formula-subject-tabs');
+      if (subjTabsEl) {
+        const counts = { all: all.length, physics: 0, chemistry: 0, math: 0 };
+        all.forEach((f) => { if (counts[f.subject] !== undefined) counts[f.subject]++; });
+        subjTabsEl.innerHTML = ['all', 'physics', 'chemistry', 'math'].map((k) => {
+          const m = FORMULA_SUBJECT_META[k];
+          const active = state.formulaSubject === k;
+          return `<button type="button" data-formula-subj="${k}" class="formula-subj-btn dash-btn-lift rounded-2xl p-3 border text-left transition-colors ${active ? 'bg-cyan-500/18 border-cyan-400 text-white shadow-md shadow-cyan-950/40' : 'bg-[#151823] border-[#252A3B] text-slate-300 hover:border-cyan-500/45'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold truncate">${m.label}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-cyan-500/30 text-cyan-100' : 'bg-[#0D0F17] text-slate-400'}">${toBnNum(counts[k])}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${k === 'all' ? 'পদার্থ • রসায়ন • গণিত' : `${m.short} • ১ম ও ২য় পত্র`}</div>
+          </button>`;
+        }).join('');
+      }
+
+      // Paper tabs
+      const paperTabsEl = document.getElementById('formula-paper-tabs');
+      if (paperTabsEl) {
+        paperTabsEl.innerHTML = [['all', 'সব পত্র'], ['1', '১ম পত্র'], ['2', '২য় পত্র']].map(([val, lbl]) => {
+          const active = state.formulaPaper === val;
+          return `<button type="button" data-formula-paper="${val}" class="formula-paper-btn btn-fx h-7 px-2.5 rounded-lg text-[11px] font-bold whitespace-nowrap ${active ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white'}">${lbl}</button>`;
+        }).join('');
+      }
+
+      // Filter by subject + paper to build topic chips
+      const bySubjPaper = all.filter((f) =>
+        (state.formulaSubject === 'all' || f.subject === state.formulaSubject) &&
+        (state.formulaPaper === 'all' || f.paper === state.formulaPaper)
+      );
+      const topicCounts = {};
+      bySubjPaper.forEach((f) => { const t = f.topic || 'সাধারণ'; topicCounts[t] = (topicCounts[t] || 0) + 1; });
+      const topics = Object.keys(topicCounts);
+      if (state.formulaTopic !== 'all' && !topicCounts[state.formulaTopic]) state.formulaTopic = 'all';
+
+      const topicEl = document.getElementById('formula-topic-chips');
+      if (topicEl) {
+        topicEl.innerHTML = [
+          `<button type="button" data-formula-topic="all" class="formula-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.formulaTopic === 'all' ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">সব টপিক (${toBnNum(bySubjPaper.length)})</button>`,
+          ...topics.map((t) => `<button type="button" data-formula-topic="${escapeHtml(t)}" class="formula-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.formulaTopic === t ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">${escapeHtml(t)} (${toBnNum(topicCounts[t])})</button>`)
+        ].join('');
+      }
+
+      // Apply topic + search
+      const q = String(state.formulaSearch || '').trim().toLowerCase();
+      const filtered = bySubjPaper.filter((f) => {
+        if (state.formulaTopic !== 'all' && (f.topic || 'সাধারণ') !== state.formulaTopic) return false;
+        if (!q) return true;
+        const hay = [f.title, f.topic, f.latex, f.tip, ...(Array.isArray(f.vars) ? f.vars.flat() : [])].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+
+      const countPill = document.getElementById('formula-count-pill');
+      if (countPill) countPill.textContent = `${toBnNum(filtered.length)}টি সূত্র`;
+
+      const gridEl = document.getElementById('formula-list-grid');
+      if (!gridEl) return;
+      if (!filtered.length) {
+        gridEl.innerHTML = `<div class="rounded-2xl bg-[#151823] border border-dashed border-[#252A3B] p-8 text-center text-xs sm:text-sm text-slate-400">এই ফিল্টারে কোনো সূত্র পাওয়া যায়নি। উপরে “+ নতুন সূত্র” অথবা “অটো সংগ্রহ” ব্যবহার করো।</div>`;
+        return;
+      }
+
+      // Group topic-wise preserving order
+      const groups = new Map();
+      filtered.forEach((f) => {
+        const key = `${f.subject}__${f.paper}__${f.topic || 'সাধারণ'}`;
+        if (!groups.has(key)) groups.set(key, { subject: f.subject, paper: f.paper, topic: f.topic || 'সাধারণ', items: [] });
+        groups.get(key).items.push(f);
+      });
+
+      gridEl.innerHTML = Array.from(groups.values()).map((grp) => {
+        const subj = FORMULA_SUBJECT_META[grp.subject] || FORMULA_SUBJECT_META.physics;
+        const badgeCls = grp.subject === 'chemistry'
+          ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
+          : (grp.subject === 'math' ? 'bg-amber-500/15 border-amber-400/35 text-amber-300' : 'bg-violet-500/15 border-violet-400/35 text-violet-300');
+        return `<div class="space-y-2.5">
+          <div class="flex items-center gap-2 flex-wrap px-1">
+            <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${badgeCls}">${subj.label} • ${grp.paper === '2' ? '২য় পত্র' : '১ম পত্র'}</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(grp.topic)}</h3>
+            <span class="text-[11px] text-slate-500 tabular-nums">(${toBnNum(grp.items.length)})</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${grp.items.map((f) => {
+              const gUrl = getFormulaGraphDataUrl(f);
+              const varsHtml = (Array.isArray(f.vars) && f.vars.length)
+                ? `<div class="grid grid-cols-1 gap-1 pt-1">${f.vars.map((v) => `<div class="flex items-start gap-2 text-[11px] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 font-mono font-bold shrink-0">${escapeHtml(v[0] || '')}</span><span class="text-slate-300 min-w-0 flex-1">${escapeHtml(v[1] || '')}${v[2] ? ` <span class="text-emerald-300 text-[10px]">[${escapeHtml(v[2])}]</span>` : ''}</span></div>`).join('')}</div>`
+                : '<div class="text-[11px] text-slate-400">রাশি পরিচিতি এখনো যোগ করা হয়নি।</div>';
+              return `<div class="formula-card rounded-2xl bg-[#151823] border border-[#252A3B] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5" data-formula-id="${escapeHtml(f.id)}">
+                <div class="space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-bold text-white leading-snug">${escapeHtml(f.title || 'সূত্র')}</div>
+                      ${f.isAuto ? '<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">অটো সংগৃহীত</span>' : ''}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" data-formula-copy="${escapeHtml(f.id)}" class="formula-copy-btn btn-fx px-2 py-1 rounded-lg bg-[#0D0F17] hover:bg-cyan-500/20 border border-[#252A3B] text-[10px] font-bold text-cyan-300" title="LaTeX কপি করো">কপি</button>
+                      <button type="button" data-formula-edit="${escapeHtml(f.id)}" class="formula-edit-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300" title="এডিট">${uiSvg('pencil', 'w-3 h-3')}</button>
+                      <button type="button" data-formula-del="${escapeHtml(f.id)}" class="formula-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
+                    </div>
+                  </div>
+                  <div class="formula-eq-box math-render rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2.5 text-sm sm:text-base text-cyan-100 overflow-x-auto">$$${f.latex}$$</div>
+                  ${gUrl ? `<div class="pt-0.5"><img src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র গ্রাফ')}" class="zoomable-media-img cursor-zoom-in max-h-40 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" /></div>` : ''}
+                  <details class="group rounded-xl bg-[#0D0F17]/65 border border-[#252A3B]/80 px-2.5 py-1.5">
+                    <summary class="cursor-pointer text-[10.5px] font-bold text-cyan-300 select-none flex items-center justify-between gap-2">
+                      <span>রাশি পরিচিতি ও শর্ত (${toBnNum((f.vars || []).length)})</span>
+                      <span class="text-slate-500 group-open:rotate-180 transition-transform">▾</span>
+                    </summary>
+                    <div class="mt-2 pt-2 border-t border-[#252A3B]/70 space-y-2">
+                      ${varsHtml}
+                      ${f.tip ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
+                    </div>
+                  </details>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('');
+      renderMathAll(gridEl);
+    }
+
+    function initFormulaVaultEvents() {
+      const updateLiveFormulaPreview = () => {
+        const pv = document.getElementById('formula-live-preview');
+        if (!pv) return;
+        const raw = (document.getElementById('formula-in-latex')?.value || '').trim().replace(/^\$\$|\$\$$|^\$|\$$/g, '');
+        if (!raw) { pv.textContent = '—'; delete pv.dataset.mathSig; return; }
+        delete pv.dataset.mathSig;
+        pv.textContent = `$$${raw}$$`;
+        renderMath(pv);
+      };
+      const openAddPanel = (show = true) => {
+        document.getElementById('formula-add-panel')?.classList.toggle('hidden', !show);
+        if (!show) {
+          state.editingFormulaId = null;
+          const t = document.getElementById('formula-form-mode-title');
+          if (t) t.textContent = 'নতুন সূত্র যোগ করো (অটো ক্লাসিফাই সাপোর্টেড)';
+        }
+      };
+
+      document.getElementById('formula-toggle-add-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        const panel = document.getElementById('formula-add-panel');
+        openAddPanel(panel?.classList.contains('hidden'));
+      });
+      document.getElementById('formula-cancel-edit-btn')?.addEventListener('click', () => openAddPanel(false));
+      document.getElementById('formula-in-latex')?.addEventListener('input', updateLiveFormulaPreview);
+
+      document.getElementById('formula-sample-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('formula-in-subject').value = 'auto';
+        document.getElementById('formula-in-paper').value = 'auto';
+        document.getElementById('formula-in-topic').value = '';
+        document.getElementById('formula-in-title').value = 'প্রক্ষেপকের আনুভূমিক পাল্লা ও সর্বোচ্চ উচ্চতা';
+        document.getElementById('formula-in-latex').value = 'R = \\frac{u^2 \\sin 2\\theta}{g}, \\quad H = \\frac{u^2 \\sin^2\\theta}{2g}';
+        document.getElementById('formula-in-vars').value = [
+          'R | আনুভূমিক পাল্লা (মোট আনুভূমিক দূরত্ব) | m',
+          'H | সর্বোচ্চ উচ্চতা | m',
+          'u | আদি নিক্ষেপ বেগ | m/s',
+          '\\theta | আনুভূমিকের সাথে নিক্ষেপ কোণ | ডিগ্রি বা রেডিয়ান',
+          'g | অভিকর্ষজ ত্বরণ (9.8) | m/s²'
+        ].join('\n');
+        document.getElementById('formula-in-tip').value = 'θ = 45° হলে পাল্লা সর্বোচ্চ (R_max = u²/g); θ ও (90°−θ) কোণে পাল্লা সমান।';
+        document.getElementById('formula-in-graph-kind').value = 'projectile';
+        document.getElementById('formula-in-graph-params').value = '20, 45';
+        updateLiveFormulaPreview();
+      });
+
+      document.getElementById('formula-save-btn')?.addEventListener('click', () => {
+        const title = (document.getElementById('formula-in-title')?.value || '').trim();
+        const latex = (document.getElementById('formula-in-latex')?.value || '').trim().replace(/^\$\$|\$\$$|^\$|\$$/g, '');
+        if (!title || !latex) {
+          showToast('সূত্রের শিরোনাম ও LaTeX সূত্র আবশ্যক!', 'error');
+          return;
+        }
+        const tip = (document.getElementById('formula-in-tip')?.value || '').trim();
+        const vars = (document.getElementById('formula-in-vars')?.value || '')
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((l) => {
+            const parts = l.split('|').map((x) => x.trim());
+            return [parts[0] || '', parts[1] || '', parts[2] || ''];
+          });
+        const subjSel = document.getElementById('formula-in-subject')?.value || 'auto';
+        const paperSel = document.getElementById('formula-in-paper')?.value || 'auto';
+        const topicInp = (document.getElementById('formula-in-topic')?.value || '').trim();
+        const autoMeta = classifyFormulaMeta(`${title} ${topicInp} ${latex} ${tip} ${vars.map((v) => v[1]).join(' ')}`);
+        const subject = subjSel === 'auto' ? autoMeta.subject : subjSel;
+        const paper = paperSel === 'auto' ? autoMeta.paper : paperSel;
+        const topic = topicInp || autoMeta.topic;
+        const gKind = document.getElementById('formula-in-graph-kind')?.value || '';
+        const gParams = (document.getElementById('formula-in-graph-params')?.value || '').trim();
+        const rawSvg = sanitizeSvgMarkup(document.getElementById('formula-in-raw-svg')?.value || '');
+
+        const obj = {
+          id: state.editingFormulaId || generateId('frm'),
+          subject,
+          paper,
+          topic,
+          title,
+          latex,
+          vars,
+          tip,
+          graph: gKind ? { kind: gKind, formula: gParams, title } : null,
+          rawSvg
+        };
+        if (state.editingFormulaId) {
+          const idx = state.formulas.findIndex((x) => x.id === state.editingFormulaId);
+          if (idx >= 0) state.formulas[idx] = obj;
+          else state.formulas.unshift(obj);
+          showToast('সূত্র আপডেট হয়েছে ✓', 'success');
+        } else {
+          state.formulas.unshift(obj);
+          showToast(`সূত্র অটো-সাজিয়ে "${FORMULA_SUBJECT_META[subject].label} • ${paper === '2' ? '২য়' : '১ম'} পত্র • ${topic}"-এ রাখা হয়েছে ✓`, 'success');
+        }
+        saveFormulas();
+        state.formulaSubject = subject;
+        state.formulaPaper = paper;
+        state.formulaTopic = topic;
+        ['formula-in-title', 'formula-in-latex', 'formula-in-vars', 'formula-in-tip', 'formula-in-topic', 'formula-in-graph-params', 'formula-in-raw-svg'].forEach((id) => {
+          const el = document.getElementById(id); if (el) el.value = '';
+        });
+        document.getElementById('formula-in-graph-kind').value = '';
+        updateLiveFormulaPreview();
+        openAddPanel(false);
+        renderFormulasView();
+        SoundFX.click();
+      });
+
+      document.getElementById('formula-auto-collect-chk')?.addEventListener('change', (e) => {
+        state.autoCollectFormulas = Boolean(e.target.checked);
+        try { localStorage.setItem(FORMULAS_AUTOCOLLECT_KEY, state.autoCollectFormulas ? '1' : '0'); } catch (err) {}
+      });
+      document.getElementById('formula-scan-questions-btn')?.addEventListener('click', () => {
+        const added = extractFormulasFromQuestions([...state.draftQuestions, ...state.questionBank]);
+        SoundFX.click();
+        showToast(added > 0 ? `${toBnNum(added)}টি নতুন সূত্র অটো-সংগ্রহ ও শ্রেণিবিন্যাস হয়েছে!` : 'কোনো নতুন সূত্র পাওয়া যায়নি (সবগুলো আগে থেকেই আছে)।', added > 0 ? 'success' : 'info');
+      });
+      document.getElementById('formula-restore-defaults-btn')?.addEventListener('click', () => {
+        const have = new Set(state.formulas.map((f) => f.id));
+        let added = 0;
+        DEFAULT_FORMULAS.forEach((df) => {
+          if (!have.has(df.id)) { state.formulas.push({ ...df, isDefault: true }); added++; }
+        });
+        saveFormulas();
+        renderFormulasView();
+        showToast(added > 0 ? `${toBnNum(added)}টি ডিফল্ট সূত্র ফিরিয়ে আনা হয়েছে!` : 'সব ডিফল্ট সূত্র ইতিমধ্যেই আছে।', 'success');
+      });
+      document.getElementById('formula-export-btn')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.formulas, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'quiz-chorcha-formulas.json'; a.click();
+        URL.revokeObjectURL(url);
+        showToast(`${toBnNum(state.formulas.length)}টি সূত্র JSON হিসেবে ডাউনলোড হয়েছে!`, 'success');
+      });
+      document.getElementById('formula-import-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const arr = JSON.parse(String(reader.result || '[]'));
+            if (!Array.isArray(arr)) throw new Error('bad');
+            const keys = new Set(state.formulas.map((f) => String(f.latex || '').replace(/\s+/g, '').toLowerCase()));
+            let added = 0;
+            arr.forEach((f) => {
+              if (!f || !f.latex) return;
+              const k = String(f.latex).replace(/\s+/g, '').toLowerCase();
+              if (keys.has(k)) return;
+              keys.add(k);
+              const meta = classifyFormulaMeta(`${f.title || ''} ${f.topic || ''} ${f.latex}`);
+              state.formulas.unshift({ ...f, id: f.id || generateId('frm'), subject: f.subject || meta.subject, paper: f.paper || meta.paper, topic: f.topic || meta.topic });
+              added++;
+            });
+            saveFormulas(); renderFormulasView();
+            showToast(`${toBnNum(added)}টি সূত্র ইমপোর্ট হয়েছে!`, 'success');
+          } catch (err) {
+            showToast('অবৈধ JSON ফাইল!', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('formula-search-input')?.addEventListener('input', (e) => {
+        state.formulaSearch = e.target.value || '';
+        renderFormulasView();
+      });
+
+      document.addEventListener('click', (e) => {
+        const sb = e.target.closest('.formula-subj-btn');
+        if (sb) {
+          state.formulaSubject = sb.dataset.formulaSubj || 'all';
+          state.formulaTopic = 'all';
+          SoundFX.click(); renderFormulasView(); return;
+        }
+        const pb = e.target.closest('.formula-paper-btn');
+        if (pb) {
+          state.formulaPaper = pb.dataset.formulaPaper || 'all';
+          state.formulaTopic = 'all';
+          SoundFX.click(); renderFormulasView(); return;
+        }
+        const tb = e.target.closest('.formula-topic-btn');
+        if (tb) {
+          state.formulaTopic = tb.dataset.formulaTopic || 'all';
+          SoundFX.click(); renderFormulasView(); return;
+        }
+        const cb = e.target.closest('.formula-copy-btn');
+        if (cb) {
+          const f = state.formulas.find((x) => x.id === cb.dataset.formulaCopy);
+          if (f) { copyTextToClipboard(f.latex); SoundFX.click(); showToast('LaTeX সূত্র কপি হয়েছে ✓', 'success'); }
+          return;
+        }
+        const eb = e.target.closest('.formula-edit-btn');
+        if (eb) {
+          const f = state.formulas.find((x) => x.id === eb.dataset.formulaEdit);
+          if (f) {
+            state.editingFormulaId = f.id;
+            document.getElementById('formula-form-mode-title').textContent = `সূত্র এডিট: ${f.title}`;
+            document.getElementById('formula-in-subject').value = f.subject || 'auto';
+            document.getElementById('formula-in-paper').value = f.paper || 'auto';
+            document.getElementById('formula-in-topic').value = f.topic || '';
+            document.getElementById('formula-in-title').value = f.title || '';
+            document.getElementById('formula-in-latex').value = f.latex || '';
+            document.getElementById('formula-in-tip').value = f.tip || '';
+            document.getElementById('formula-in-vars').value = Array.isArray(f.vars) ? f.vars.map((v) => v.join(' | ')).join('\n') : '';
+            document.getElementById('formula-in-graph-kind').value = f.graph?.kind || '';
+            document.getElementById('formula-in-graph-params').value = f.graph?.formula || '';
+            document.getElementById('formula-in-raw-svg').value = f.rawSvg || '';
+            openAddPanel(true);
+            updateLiveFormulaPreview();
+            document.getElementById('formula-add-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return;
+        }
+        const db = e.target.closest('.formula-del-btn');
+        if (db) {
+          const id = db.dataset.formulaDel;
+          state.formulas = state.formulas.filter((x) => x.id !== id);
+          saveFormulas(); hideFormulaHoverTooltip(); SoundFX.click(); renderFormulasView();
+          showToast('সূত্র মুছে ফেলা হয়েছে।', 'info');
+        }
+      });
+
+      // Delegated Smooth Hover Tooltip on Formula Cards
+      let hoveredFormulaId = '';
+      document.addEventListener('pointerover', (e) => {
+        const card = e.target.closest?.('.formula-card');
+        if (!card) return;
+        const id = card.dataset.formulaId || '';
+        if (id === hoveredFormulaId) return;
+        const f = state.formulas.find((x) => x.id === id);
+        if (f) { hoveredFormulaId = id; showFormulaHoverTooltip(card, f); }
+      });
+      document.addEventListener('pointerout', (e) => {
+        const card = e.target.closest?.('.formula-card');
+        if (!card) return;
+        if (e.relatedTarget && card.contains(e.relatedTarget)) return;
+        hoveredFormulaId = '';
+        hideFormulaHoverTooltip();
+      });
+      window.addEventListener('scroll', () => { hoveredFormulaId = ''; hideFormulaHoverTooltip(); }, { passive: true });
+    }
+
     // Boot Application (fault-isolated steps so no single corrupt record can freeze the UI)
     function safeBootStep(label, fn) {
       try {
@@ -23043,6 +24111,8 @@
     safeBootStep('savedQuizzes', () => renderSavedQuizzesUI());
     safeBootStep('loadQBank', () => loadQuestionBank());
     safeBootStep('renderQBank', () => renderQBankView());
+    safeBootStep('loadFormulas', () => loadFormulas());
+    safeBootStep('renderFormulas', () => renderFormulasView());
     safeBootStep('profiles', () => renderProfilesUI());
     safeBootStep('customChats', () => renderCustomChatsUI());
     safeBootStep('customEmojis', () => renderCustomEmojisUI());
@@ -23055,6 +24125,7 @@
     safeBootStep('svgEvents', () => initSvgStudioEvents());
     safeBootStep('fontEvents', () => initFontCustomizerEvents());
     safeBootStep('fontApply', () => applyFontPrefs());
+    safeBootStep('formulaEvents', () => initFormulaVaultEvents());
     safeBootStep('firebase', () => initFirebase());
 
     // Clean Read-Only Diagnostics Hook for Developing Side
@@ -23075,6 +24146,7 @@
         draftCount: state.draftQuestions.length,
         savedQuizzesCount: state.savedQuizzes.length,
         questionBankCount: state.questionBank.length,
+        formulasCount: (state.formulas || []).length,
         matchHistoryCount: state.matchHistory.length,
         gamePrefs: { ...state.gamePrefs }
       })
