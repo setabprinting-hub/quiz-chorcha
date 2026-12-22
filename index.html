@@ -215,6 +215,80 @@
       --fcol-actions: 108px;
       --fcol-pad-y: 7px;
       --fcol-pad-x: 8px;
+      --fcol-eq-scale: 1;
+      --fcol-img-h: 96px;
+      --fcol-align: center;
+    }
+    #view-formulas,
+    #view-formulas input,
+    #view-formulas select,
+    #view-formulas button,
+    #view-formulas h2,
+    #view-formulas h3,
+    #view-formulas p,
+    #view-formulas span,
+    #view-formulas td,
+    #view-formulas th {
+      font-family: var(--formula-font-family);
+    }
+    /* Keep KaTeX math letters crisp in KaTeX math fonts, while Bengali text inside 	ext{} uses chosen Bengali font! */
+    #view-formulas .katex,
+    #view-formulas .katex .mathnormal,
+    #view-formulas .katex .mathit,
+    #view-formulas .katex .mathrm,
+    #formula-hover-tooltip .katex {
+      font-family: KaTeX_Main, "Times New Roman", serif;
+    }
+    #view-formulas .katex .mtext,
+    #formula-hover-tooltip .katex .mtext {
+      font-family: var(--formula-font-family) !important;
+    }
+    html[data-ffont="tiro"] #view-formulas,
+    html[data-ffont="tiro"] .formula-book-table,
+    html[data-ffont="tiro"] .formula-card,
+    html[data-ffont="tiro"] #formula-hover-tooltip {
+      font-synthesis: none;
+    }
+    /* Dedicated Formula Fullscreen / Focus Reading Mode (Desktop, Tablet & Mobile!) */
+    html.formula-fullscreen-mode #sidebar,
+    html.formula-fullscreen-mode #mobile-top-header,
+    html.formula-fullscreen-mode #desktop-expand-sidebar-btn,
+    html.formula-fullscreen-mode #fullscreen-home-pill,
+    html.formula-fullscreen-mode #formula-hero-header,
+    html.formula-fullscreen-mode #formula-status-bar,
+    html.formula-fullscreen-mode #formula-subject-tabs {
+      display: none !important;
+    }
+    html.formula-fullscreen-mode #app-main {
+      margin-left: 0 !important;
+      width: 100% !important;
+    }
+    html.formula-fullscreen-mode #view-formulas {
+      max-width: 100% !important;
+      padding: 10px 14px 36px !important;
+    }
+    #formula-fs-bar {
+      display: none;
+    }
+    html.formula-fullscreen-mode #formula-fs-bar {
+      display: flex !important;
+    }
+    .formula-book-table[data-zebra="1"] tbody tr:nth-child(even) {
+      background: rgba(148, 163, 184, 0.045);
+    }
+    .formula-book-table td.fcol-latex-cell,
+    .formula-book-table td.fcol-vars-cell {
+      text-align: var(--fcol-align, left);
+    }
+    .formula-img-sized {
+      max-height: var(--fcol-img-h, 96px) !important;
+    }
+    .formula-prose-eq {
+      line-height: 1.75;
+      white-space: normal !important;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      text-align: center;
     }
     /* Formula Vault Hover Tooltip & Ultra-Smooth Card/Table Styling */
     #formula-hover-tooltip {
@@ -337,6 +411,18 @@
       padding: var(--fcol-pad-y, 7px) var(--fcol-pad-x, 8px);
       vertical-align: middle;
       word-break: break-word;
+      overflow-wrap: anywhere;
+      overflow: hidden;
+      max-width: 0;
+    }
+    .formula-book-table .formula-eq-box {
+      font-size: calc(0.92rem * var(--formula-scale, 1) * var(--fcol-eq-scale, 1));
+      max-width: 100%;
+    }
+    .formula-book-table .formula-eq-line {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: break-word;
     }
     .formula-book-table[data-border="subtle"] th,
     .formula-book-table[data-border="subtle"] td {
@@ -3407,7 +3493,19 @@
       <!-- VIEW 3C: SUBJECT-WISE FORMULA VAULT (CARDS + BOOK TABLE)  -->
       <!-- ========================================================= -->
       <section id="view-formulas" class="view-section hidden flex-1 min-w-0 max-w-full px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 mx-auto w-full space-y-3.5" style="max-width:72rem;">
-        <div class="flex items-start justify-between gap-3 flex-wrap">
+        <!-- Slim Floating Formula Fullscreen Reading Bar (Only visible in Formula Fullscreen Mode) -->
+        <div id="formula-fs-bar" class="sticky top-0 z-30 items-center justify-between gap-2 flex-wrap rounded-2xl bg-[#11141E]/95 border border-cyan-500/35 px-3 py-2 shadow-xl">
+          <div class="flex items-center gap-2">
+            <button id="formula-fs-exit-btn" type="button" class="btn-fx h-8 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-xs font-bold">‹ ফুলস্ক্রিন বন্ধ</button>
+            <span class="text-xs font-extrabold text-cyan-300 hidden sm:inline">ফোকাস সূত্র রিডিং মোড</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="formula-fs-studio-btn" type="button" class="btn-fx h-8 px-2.5 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[11px] font-bold">কলাম ও ভিউ</button>
+            <button id="formula-fs-minus" type="button" class="btn-fx h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-200 text-xs font-bold">A−</button>
+            <button id="formula-fs-plus" type="button" class="btn-fx h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-200 text-xs font-bold">A+</button>
+          </div>
+        </div>
+        <div id="formula-hero-header" class="flex items-start justify-between gap-3 flex-wrap">
           <div class="min-w-0">
             <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2.5">
               <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-cyan-600/25 shrink-0">
@@ -3426,7 +3524,11 @@
               <span>রিফ্রেশ</span>
             </button>
             <button id="formula-packs-toggle-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-indigo-500/18 hover:bg-indigo-500/30 border border-indigo-400/45 text-indigo-200 text-[11px] font-bold" title="সংযুক্ত JSON ফাইলগুলোর তালিকা, রিমুভ ও কোন অধ্যায় বাকি আছে তা দেখো">প্যাকসমূহ (<span id="formula-packs-count">০</span>)</button>
-            <button id="formula-col-studio-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-fuchsia-500/18 hover:bg-fuchsia-500/30 border border-fuchsia-400/45 text-fuchsia-200 text-[11px] font-bold" title="কলাম হাইড/শো, রিসাইজ, ফন্ট পরিবর্তন ও হোভার পপআউট কাস্টমাইজ করো">কলাম ও ভিউ</button>
+            <button id="formula-col-studio-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-fuchsia-500/18 hover:bg-fuchsia-500/30 border border-fuchsia-400/45 text-fuchsia-200 text-[11px] font-bold" title="কলাম হাইড/শো, রিসাইজ, ফন্ট, পৃষ্ঠা-নং, নোটিফিকেশন ও হোভার কাস্টমাইজ করো">কলাম ও ভিউ</button>
+            <button id="formula-fullscreen-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-cyan-500/18 hover:bg-cyan-500/30 border border-cyan-400/45 text-cyan-200 text-[11px] font-bold inline-flex items-center gap-1" title="সব ডিভাইসে ডিস্ট্র্যাকশন-ফ্রি ফুলস্ক্রিনে সূত্র পড়ো">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              <span>ফুলস্ক্রিন</span>
+            </button>
             <button id="formula-copy-ai-prompt-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-bold" title="AI-কে দিয়ে সূত্র বানানোর নমুনা ফরম্যাট কপি করো">AI প্রম্পট কপি</button>
             <button id="formula-scan-questions-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold" title="ড্রাফট ও প্রশ্নব্যাংকের ব্যাখ্যা থেকে সূত্র অটো সংগ্রহ করো">অটো সংগ্রহ</button>
             <button id="formula-sync-cloud-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-bold" title="অ্যাডমিনের প্রকাশিত সর্বশেষ সূত্রগুলো সিংক করো (তোমার এডিট মুছবে না)">ক্লাউড সিংক</button>
@@ -3440,7 +3542,7 @@
         </div>
 
         <!-- Auto-Collect + Live Cloud Status + Dummy Image Cleaner Bar -->
-        <div class="rounded-2xl bg-[#151823] border border-[#252A3B] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap text-xs">
+        <div id="formula-status-bar" class="rounded-2xl bg-[#151823] border border-[#252A3B] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap text-xs">
           <div class="flex items-center gap-2.5 flex-wrap">
             <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
               <input id="formula-auto-collect-chk" type="checkbox" checked class="accent-cyan-500 rounded" />
@@ -3460,12 +3562,16 @@
           </div>
         </div>
 
-        <!-- Collapsible Column Studio: Hide/Show Columns, Width Resize Sliders, Density, Font, Hover Popout Mode! -->
+        <!-- Collapsible 3-Tab Fine-Grained Formula Customization Studio -->
         <div id="formula-col-studio-panel" class="hidden rounded-2xl glass-card border border-fuchsia-500/40 p-3.5 sm:p-4 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <h3 class="text-sm font-extrabold text-fuchsia-200">বই-শিট কলাম, ফন্ট ও হোভার কাস্টমাইজেশন</h3>
-              <p class="text-[11px] text-slate-400">যেকোনো কলাম হাইড/শো করো, হেডারের ডান প্রান্ত টেনে বা স্লাইডারে প্রস্থ বদলাও, এবং হোভার পপআউট চালু/বন্ধ রাখো।</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm font-extrabold text-fuchsia-200">সূক্ষ্ম কাস্টমাইজেশন স্টুডিও</h3>
+              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+                <button type="button" data-fstudio-tab="cols" class="fstudio-tab-btn btn-fx h-7 px-2.5 rounded-lg text-[10.5px] font-bold bg-fuchsia-600 text-white">কলাম ও মাপ</button>
+                <button type="button" data-fstudio-tab="text" class="fstudio-tab-btn btn-fx h-7 px-2.5 rounded-lg text-[10.5px] font-bold text-slate-400 hover:text-white">ফন্ট ও লেখা</button>
+                <button type="button" data-fstudio-tab="app" class="fstudio-tab-btn btn-fx h-7 px-2.5 rounded-lg text-[10.5px] font-bold text-slate-400 hover:text-white">ভিউ ও অ্যাপ</button>
+              </div>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="formula-col-reset-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[11px] font-bold text-amber-300">ডিফল্ট মাপ</button>
@@ -3473,28 +3579,90 @@
             </div>
           </div>
 
-          <!-- Column Visibility Checkboxes -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
-            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="serial" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>ক্রম</span></label>
-            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="visual" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>বস্তু ও চিত্র</span></label>
-            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="latex" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>সূত্র (LaTeX)</span></label>
-            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="vars" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>পরিচিতি</span></label>
-            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="unit" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>একক (LaTeX)</span></label>
-            <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="actions" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>অ্যাকশন</span></label>
+          <!-- STUDIO TAB 1: Columns, Resize Sliders, Density, Borders, Alignment, Zebra, Image Height -->
+          <div id="fstudio-pane-cols" class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="serial" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>ক্রম</span></label>
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="visual" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>বস্তু ও চিত্র</span></label>
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="latex" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>সূত্র (LaTeX)</span></label>
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="vars" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>পরিচিতি</span></label>
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="unit" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>একক (LaTeX)</span></label>
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="actions" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>অ্যাকশন</span></label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-[10.5px] bg-[#0D0F17]/75 border border-[#252A3B] rounded-xl p-3">
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>ক্রম</span><span id="fcol-w-serial-lbl" class="text-cyan-300 tabular-nums">44px</span></div><input data-fcol-width="serial" type="range" min="34" max="88" step="2" value="44" class="fcol-width-slider w-full accent-cyan-500" /></label>
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>বস্তু/চিত্র</span><span id="fcol-w-visual-lbl" class="text-cyan-300 tabular-nums">152px</span></div><input data-fcol-width="visual" type="range" min="96" max="280" step="4" value="152" class="fcol-width-slider w-full accent-cyan-500" /></label>
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>সূত্র</span><span id="fcol-w-latex-lbl" class="text-cyan-300 tabular-nums">310px</span></div><input data-fcol-width="latex" type="range" min="180" max="620" step="10" value="310" class="fcol-width-slider w-full accent-cyan-500" /></label>
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>পরিচিতি</span><span id="fcol-w-vars-lbl" class="text-cyan-300 tabular-nums">220px</span></div><input data-fcol-width="vars" type="range" min="120" max="380" step="8" value="220" class="fcol-width-slider w-full accent-cyan-500" /></label>
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>একক</span><span id="fcol-w-unit-lbl" class="text-cyan-300 tabular-nums">108px</span></div><input data-fcol-width="unit" type="range" min="72" max="200" step="4" value="108" class="fcol-width-slider w-full accent-cyan-500" /></label>
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>অ্যাকশন</span><span id="fcol-w-actions-lbl" class="text-cyan-300 tabular-nums">108px</span></div><input data-fcol-width="actions" type="range" min="76" max="170" step="4" value="108" class="fcol-width-slider w-full accent-cyan-500" /></label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[10.5px] font-semibold text-emerald-300 mb-1">টেবিল ঘনত্ব</label>
+                <select id="formula-table-density-select" class="w-full h-9 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="compact">সঙ্কুচিত</option>
+                  <option value="normal" selected>সাধারণ</option>
+                  <option value="spacious">প্রশস্ত</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-sky-300 mb-1">বর্ডার স্টাইল</label>
+                <select id="formula-table-border-select" class="w-full h-9 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="subtle">হালকা</option>
+                  <option value="normal" selected>স্পষ্ট</option>
+                  <option value="book">বই স্টাইল</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-violet-300 mb-1">লেখার অবস্থান (অ্যালাইন)</label>
+                <select id="formula-cell-align-select" class="w-full h-9 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="left">বামে</option>
+                  <option value="center" selected>মাঝে</option>
+                </select>
+              </div>
+              <label class="h-9 mt-auto flex items-center gap-2 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold text-xs">
+                <input id="formula-zebra-chk" type="checkbox" class="accent-cyan-500 rounded" />
+                <span>জোড়-বিজোড় সারি রঙ</span>
+              </label>
+            </div>
           </div>
 
-          <!-- Column Width Sliders (Easy Touch/Mobile Resizing + Desktop Header Drag!) -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-[10.5px] bg-[#0D0F17]/75 border border-[#252A3B] rounded-xl p-3">
-            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>ক্রম</span><span id="fcol-w-serial-lbl" class="text-cyan-300 tabular-nums">44px</span></div><input data-fcol-width="serial" type="range" min="34" max="88" step="2" value="44" class="fcol-width-slider w-full accent-cyan-500" /></label>
-            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>বস্তু/চিত্র</span><span id="fcol-w-visual-lbl" class="text-cyan-300 tabular-nums">152px</span></div><input data-fcol-width="visual" type="range" min="96" max="280" step="4" value="152" class="fcol-width-slider w-full accent-cyan-500" /></label>
-            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>সূত্র</span><span id="fcol-w-latex-lbl" class="text-cyan-300 tabular-nums">310px</span></div><input data-fcol-width="latex" type="range" min="180" max="620" step="10" value="310" class="fcol-width-slider w-full accent-cyan-500" /></label>
-            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>পরিচিতি</span><span id="fcol-w-vars-lbl" class="text-cyan-300 tabular-nums">220px</span></div><input data-fcol-width="vars" type="range" min="120" max="380" step="8" value="220" class="fcol-width-slider w-full accent-cyan-500" /></label>
-            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>একক</span><span id="fcol-w-unit-lbl" class="text-cyan-300 tabular-nums">108px</span></div><input data-fcol-width="unit" type="range" min="72" max="200" step="4" value="108" class="fcol-width-slider w-full accent-cyan-500" /></label>
-            <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>অ্যাকশন</span><span id="fcol-w-actions-lbl" class="text-cyan-300 tabular-nums">108px</span></div><input data-fcol-width="actions" type="range" min="76" max="170" step="4" value="108" class="fcol-width-slider w-full accent-cyan-500" /></label>
+          <!-- STUDIO TAB 2: Font Family, Equation Scale, Image Height, Page Refs Strip, T-tags, Tips, Units Mode -->
+          <div id="fstudio-pane-text" class="hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[10.5px] font-semibold text-cyan-300 mb-1">সূত্রের বাংলা ফন্ট</label>
+                <select id="formula-font-family-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="default">ডিফল্ট (অ্যাপ ফন্ট)</option>
+                  <option value="tiro">Tiro Bangla (বই স্টাইল)</option>
+                  <option value="hind">Hind Siliguri (শার্প)</option>
+                  <option value="noto">Noto Sans Bengali (ক্লিন)</option>
+                  <option value="notoserif">Noto Serif Bengali (সেরিফ)</option>
+                  <option value="anek">Anek Bangla (জ্যামিতিক)</option>
+                  <option value="baloo">Baloo Da 2 (রাউন্ডেড)</option>
+                  <option value="mina">Mina (মিনিমাল)</option>
+                </select>
+              </div>
+              <label class="space-y-1 bg-[#0D0F17]/75 border border-[#252A3B] rounded-xl px-3 py-1.5">
+                <div class="flex justify-between text-[10.5px] text-slate-300 font-semibold"><span>সমীকরণের স্কেল</span><span id="formula-eq-scale-lbl" class="text-cyan-300 tabular-nums">১০০%</span></div>
+                <input id="formula-eq-scale-slider" type="range" min="0.75" max="1.35" step="0.05" value="1" class="w-full accent-cyan-500" />
+              </label>
+              <label class="space-y-1 bg-[#0D0F17]/75 border border-[#252A3B] rounded-xl px-3 py-1.5">
+                <div class="flex justify-between text-[10.5px] text-slate-300 font-semibold"><span>ছবির সর্বোচ্চ উচ্চতা</span><span id="formula-img-h-lbl" class="text-cyan-300 tabular-nums">96px</span></div>
+                <input id="formula-img-h-slider" type="range" min="60" max="200" step="8" value="96" class="w-full accent-violet-500" />
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+              <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input id="formula-show-tips-chk" type="checkbox" checked class="accent-amber-500 rounded" /><span>সূত্রের টিপস/নোট দেখাও</span></label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input id="formula-show-pagerefs-chk" type="checkbox" class="accent-rose-500 rounded" /><span>পৃষ্ঠা নম্বর দেখাও</span></label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input id="formula-show-ttags-chk" type="checkbox" class="accent-sky-500 rounded" /><span>(T-01) ট্যাগ দেখাও</span></label>
+              <button id="formula-strip-pagerefs-btn" type="button" class="btn-fx px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-[11px]">পৃষ্ঠা লেখা স্থায়ীভাবে সরাও</button>
+            </div>
           </div>
 
-          <!-- Hover Popout Mode (Default OFF!) + Font Family + Table Style + Tip Visibility -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <!-- STUDIO TAB 3: Hover Popout, Top-Right Notifications (Default OFF), Topic Notes, Fullscreen -->
+          <div id="fstudio-pane-app" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
             <div>
               <label class="block text-[10.5px] font-semibold text-amber-300 mb-1">হোভার পপআউট মোড</label>
               <select id="formula-hover-mode-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
@@ -3505,37 +3673,25 @@
               </select>
             </div>
             <div>
-              <label class="block text-[10.5px] font-semibold text-cyan-300 mb-1">সূত্রের ফন্ট</label>
-              <select id="formula-font-family-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
-                <option value="default">ডিফল্ট (অ্যাপ ফন্ট)</option>
-                <option value="tiro">Tiro Bangla (বই স্টাইল)</option>
-                <option value="hind">Hind Siliguri (শার্প)</option>
-                <option value="noto">Noto Sans Bengali (ক্লিন)</option>
-                <option value="notoserif">Noto Serif Bengali (সেরিফ)</option>
-                <option value="anek">Anek Bangla (জ্যামিতিক)</option>
-                <option value="baloo">Baloo Da 2 (রাউন্ডেড)</option>
-                <option value="mina">Mina (মিনিমাল)</option>
+              <label class="block text-[10.5px] font-semibold text-sky-300 mb-1">হোভার পপআউট গতি</label>
+              <select id="formula-hover-delay-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="80">দ্রুত (80ms)</option>
+                <option value="220" selected>স্বাভাবিক (220ms)</option>
+                <option value="450">ধীরে (450ms)</option>
               </select>
             </div>
             <div>
-              <label class="block text-[10.5px] font-semibold text-emerald-300 mb-1">টেবিল ঘনত্ব ও বর্ডার</label>
-              <div class="flex gap-1.5">
-                <select id="formula-table-density-select" class="flex-1 h-9 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
-                  <option value="compact">সঙ্কুচিত</option>
-                  <option value="normal" selected>সাধারণ</option>
-                  <option value="spacious">প্রশস্ত</option>
-                </select>
-                <select id="formula-table-border-select" class="flex-1 h-9 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
-                  <option value="subtle">হালকা</option>
-                  <option value="normal" selected>স্পষ্ট</option>
-                  <option value="book">বই স্টাইল</option>
-                </select>
-              </div>
+              <label class="block text-[10.5px] font-semibold text-rose-300 mb-1">উপরের ডানদিকের নোটিফিকেশন</label>
+              <select id="global-toast-mode-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="off" selected>বন্ধ রাখো (ডিফল্ট)</option>
+                <option value="errors">শুধু জরুরি / এরর</option>
+                <option value="all">সব নোটিফিকেশন</option>
+              </select>
             </div>
             <div class="flex items-end">
               <label class="w-full h-9 flex items-center gap-2 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold text-xs">
-                <input id="formula-show-tips-chk" type="checkbox" checked class="accent-amber-500 rounded" />
-                <span>সূত্রের টিপস/নোট দেখাও</span>
+                <input id="formula-auto-open-notes-chk" type="checkbox" checked class="accent-violet-500 rounded" />
+                <span>টপিক নোট স্বয়ংক্রিয় খোলা</span>
               </label>
             </div>
           </div>
@@ -3728,6 +3884,16 @@
                 <button id="formula-font-reset" type="button" class="btn-fx h-7 px-1.5 rounded-lg text-[10px] font-bold text-cyan-300 tabular-nums">১০০%</button>
                 <button id="formula-font-plus" type="button" class="btn-fx h-7 px-2 rounded-lg text-[10.5px] font-extrabold text-slate-300 hover:text-white">A+</button>
               </div>
+              <select id="formula-font-quick-select" class="h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-cyan-200 outline-none cursor-pointer" title="সূত্রের বাংলা ফন্ট বদলাও">
+                <option value="default">ফন্ট: অ্যাপ</option>
+                <option value="tiro">Tiro Bangla</option>
+                <option value="hind">Hind Siliguri</option>
+                <option value="noto">Noto Sans</option>
+                <option value="notoserif">Noto Serif</option>
+                <option value="anek">Anek Bangla</option>
+                <option value="baloo">Baloo Da 2</option>
+                <option value="mina">Mina</option>
+              </select>
               <button id="formula-hover-quick-btn" type="button" class="btn-fx h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-400 hover:text-white whitespace-nowrap" title="হোভার পপআউট চালু/বন্ধ (বাই ডিফল্ট বন্ধ)">হোভার: বন্ধ</button>
               <span id="formula-count-pill" class="px-2.5 py-1.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি</span>
             </div>
@@ -7574,7 +7740,28 @@
       });
     }
 
+    function getGlobalToastMode() {
+      try {
+        const m = localStorage.getItem('qc3x_toast_mode_v1');
+        if (m === 'all' || m === 'errors' || m === 'off') return m;
+      } catch (e) {}
+      return 'off'; // Default OFF for calm, zero-distraction UX
+    }
+    function setGlobalToastMode(mode) {
+      const m = (mode === 'all' || mode === 'errors') ? mode : 'off';
+      try { localStorage.setItem('qc3x_toast_mode_v1', m); } catch (e) {}
+      if (typeof state !== 'undefined') state.toastMode = m;
+      if (m === 'off') {
+        const c = document.getElementById('toast-container');
+        if (c) c.innerHTML = '';
+      }
+      const sel = document.getElementById('global-toast-mode-select');
+      if (sel && sel.value !== m) sel.value = m;
+    }
     function showToast(msg, type = 'info') {
+      const tMode = (typeof state !== 'undefined' && state.toastMode) ? state.toastMode : getGlobalToastMode();
+      if (tMode === 'off') return;
+      if (tMode === 'errors' && type !== 'error') return;
       if (
         typeof state !== 'undefined' &&
         state.currentViewId === 'battle' &&
@@ -10303,6 +10490,16 @@
       formulaFontId: 'default',
       formulaHoverMode: 'off',
       formulaShowTips: true,
+      formulaShowPageRefs: false,
+      formulaShowTTags: false,
+      formulaEqScale: 1,
+      formulaImgHeight: 96,
+      formulaCellAlign: 'center',
+      formulaZebra: false,
+      formulaHoverDelay: 220,
+      formulaAutoOpenNotes: true,
+      formulaFullscreen: false,
+      toastMode: 'off',
       formulaTableDensity: 'normal',
       formulaTableBorder: 'normal',
       formulaCols: {
@@ -24140,6 +24337,10 @@
       root.style.setProperty('--q-font-weight-q', preset.wq);
       root.style.setProperty('--q-font-weight-opt', preset.wo);
       root.style.setProperty('--q-font-synthesis', preset.synth);
+      if (!state.formulaFontId || state.formulaFontId === 'default') {
+        root.style.setProperty('--formula-font-family', preset.family);
+        root.dataset.ffont = preset.id;
+      }
 
       const grid = document.getElementById('font-presets-grid');
       if (grid) {
@@ -24605,10 +24806,72 @@
       return parts.filter(Boolean);
     }
 
+    // Strip textbook page references like "পৃষ্ঠা ০২ ও ০৫–০৭:", "পৃষ্ঠা ৭৮ (Fig-01):", "(পৃষ্ঠা ১২)", "Page 12:"
+    function stripPageRefs(raw = '') {
+      return String(raw || '')
+        .replace(/^\s*(?:পৃষ্ঠা|পৃ\.?|Page|Pg\.?)\s*[০-৯0-9]+(?:\s*(?:[-–—,&ও]|to)\s*[০-৯0-9]+)*(?:\s*\([^)]*\))?\s*[:\-–—.]?\s*/gi, '')
+        .replace(/\(\s*(?:পৃষ্ঠা|পৃ\.?|Page|Pg\.?)\s*[০-৯0-9]+[^)]*\)/gi, '')
+        .replace(/\s*(?:পৃষ্ঠা|পৃ\.?)\s*[০-৯0-9]+(?:\s*(?:[-–—,&ও])\s*[০-৯0-9]+)*\s*[:\-–—]\s*/gi, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+
+    function formatFormulaTipDisplay(tip = '') {
+      const raw = String(tip || '').trim();
+      if (!raw) return '';
+      return state.formulaShowPageRefs ? raw : stripPageRefs(raw);
+    }
+
+    function formatFormulaTitleDisplay(title = '') {
+      const raw = String(title || '').trim();
+      if (!raw) return 'সূত্র';
+      if (state.formulaShowTTags) return raw;
+      return raw
+        .replace(/\s*\(\s*(?:T|Type|টাইপ)[-\s.]*[০-৯0-9]+(?:\s*(?:Fig|Figure|চিত্র)[-\s.]*[০-৯0-9]+)?\s*\)\s*/gi, ' ')
+        .replace(/^\s*(?:T|Type|টাইপ)[-\s.]*[০-৯0-9]+\s*[-–—:.]?\s*/gi, '')
+        .trim() || raw;
+    }
+
+    // Wrap Bangla prose + inline math cleanly (fixes Row-2 collision!) while keeping pure equations crisp & centered!
     function renderFormulaLatexBoxHtml(rawLatex = '') {
-      const lines = splitFormulaEquations(rawLatex);
+      const raw = String(rawLatex || '').trim().replace(/^\$\$|\$\$$|^\$|\$$/g, '');
+      if (!raw) return '—';
+      const hasBengaliProse = /[\u0980-\u09FF]/.test(raw.replace(/\\text\{[^}]*\}/g, ''));
+      const lines = splitFormulaEquations(raw);
       if (!lines.length) return '—';
-      return lines.map((eq) => `<div class="formula-eq-line math-render">$$${eq}$$</div>`).join('');
+      return lines.map((eq) => {
+        if (hasBengaliProse && /[\u0980-\u09FF]/.test(eq) && !/\\begin\{/.test(eq)) {
+          // Convert inline math chunks like [L], [MLT^{-1}] or already-$...$ cleanly into wrappable prose + KaTeX badges!
+          let clean = eq.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\,/g, ' ').replace(/\\quad|\\qquad/g, '  ');
+          const segs = clean.split(/,\s*/).map((part) => {
+            const p = part.trim();
+            if (!p) return '';
+            // Highlight bracketed dimensions [L], [MLT^-1] nicely
+            const formatted = escapeHtml(p).replace(/(\[[A-Za-z0-9θθαβγ\s\^\-\{\}]+\])/g, '<span class="px-1 py-0.2 rounded bg-cyan-500/15 text-cyan-200 font-semibold">$1</span>');
+            return `<span class="inline-block mr-1.5 mb-0.5">${formatted}</span>`;
+          }).filter(Boolean);
+          return `<div class="formula-prose-eq text-[0.95em] text-cyan-100">${segs.join('<span class="text-slate-500 mr-1">,</span>')}</div>`;
+        }
+        return `<div class="formula-eq-line math-render">$$${eq}$$</div>`;
+      }).join('');
+    }
+
+    // Shrink ONLY overflowing pure-LaTeX equations so NO equation ever bleeds into the neighboring column!
+    function fitFormulaEquationsToCells(rootEl) {
+      if (!rootEl) return;
+      requestAnimationFrame(() => {
+        rootEl.querySelectorAll('.formula-book-table .formula-eq-line').forEach((ln) => {
+          const kx = ln.querySelector('.katex-display > .katex, .katex');
+          if (!kx) return;
+          kx.style.fontSize = '';
+          const avail = ln.clientWidth - 4;
+          const need = kx.scrollWidth;
+          if (avail > 60 && need > avail + 2) {
+            const ratio = Math.max(0.62, Math.min(0.98, (avail / need) * 0.96));
+            kx.style.fontSize = `${ratio.toFixed(3)}em`;
+          }
+        });
+      });
     }
 
     // Format variable symbol safely with KaTeX so \theta, \varepsilon_0, \vec{A} render cleanly
@@ -24841,6 +25104,14 @@
             if (typeof p.showTips === 'boolean') state.formulaShowTips = p.showTips;
             if (['compact', 'normal', 'spacious'].includes(p.density)) state.formulaTableDensity = p.density;
             if (['subtle', 'normal', 'book'].includes(p.border)) state.formulaTableBorder = p.border;
+            if (typeof p.showPageRefs === 'boolean') state.formulaShowPageRefs = p.showPageRefs;
+            if (typeof p.showTTags === 'boolean') state.formulaShowTTags = p.showTTags;
+            if (Number.isFinite(Number(p.eqScale))) state.formulaEqScale = Math.max(0.75, Math.min(1.35, Number(p.eqScale)));
+            if (Number.isFinite(Number(p.imgHeight))) state.formulaImgHeight = Math.max(60, Math.min(200, Number(p.imgHeight)));
+            if (['left', 'center'].includes(p.cellAlign)) state.formulaCellAlign = p.cellAlign;
+            if (typeof p.zebra === 'boolean') state.formulaZebra = p.zebra;
+            if ([80, 220, 450].includes(Number(p.hoverDelay))) state.formulaHoverDelay = Number(p.hoverDelay);
+            if (typeof p.autoOpenNotes === 'boolean') state.formulaAutoOpenNotes = p.autoOpenNotes;
             if (p.cols && typeof p.cols === 'object') {
               Object.keys(DEFAULT_FORMULA_COLS).forEach((k) => {
                 const c = p.cols[k];
@@ -24853,6 +25124,7 @@
           }
         }
       } catch (e) {}
+      state.toastMode = getGlobalToastMode();
     }
 
     function saveFormulaPrefs() {
@@ -24863,6 +25135,14 @@
           showTips: state.formulaShowTips,
           density: state.formulaTableDensity,
           border: state.formulaTableBorder,
+          showPageRefs: state.formulaShowPageRefs,
+          showTTags: state.formulaShowTTags,
+          eqScale: state.formulaEqScale,
+          imgHeight: state.formulaImgHeight,
+          cellAlign: state.formulaCellAlign,
+          zebra: state.formulaZebra,
+          hoverDelay: state.formulaHoverDelay,
+          autoOpenNotes: state.formulaAutoOpenNotes,
           cols: state.formulaCols
         }));
       } catch (e) {}
@@ -24870,7 +25150,16 @@
 
     function applyFormulaPrefs() {
       const root = document.documentElement.style;
-      root.setProperty('--formula-font-family', FORMULA_FONT_STACKS[state.formulaFontId] || FORMULA_FONT_STACKS.default);
+      const activeAppPreset = FONT_PRESETS.find((f) => f.id === state.gamePrefs?.questionFontId) || FONT_PRESETS[0];
+      const chosenFontId = (state.formulaFontId && state.formulaFontId !== 'default') ? state.formulaFontId : activeAppPreset.id;
+      const chosenStack = (state.formulaFontId && state.formulaFontId !== 'default')
+        ? (FORMULA_FONT_STACKS[state.formulaFontId] || FORMULA_FONT_STACKS.default)
+        : activeAppPreset.family;
+      document.documentElement.dataset.ffont = chosenFontId;
+      root.setProperty('--formula-font-family', chosenStack);
+      root.setProperty('--fcol-eq-scale', String(state.formulaEqScale || 1));
+      root.setProperty('--fcol-img-h', `${state.formulaImgHeight || 96}px`);
+      root.setProperty('--fcol-align', state.formulaCellAlign || 'center');
       const densMap = { compact: ['4px', '6px'], normal: ['7px', '8px'], spacious: ['11px', '12px'] };
       const [py, px] = densMap[state.formulaTableDensity] || densMap.normal;
       root.setProperty('--fcol-pad-y', py);
@@ -24889,6 +25178,30 @@
       if (hmSel) hmSel.value = state.formulaHoverMode || 'off';
       const ffSel = document.getElementById('formula-font-family-select');
       if (ffSel) ffSel.value = state.formulaFontId || 'default';
+      const ffQSel = document.getElementById('formula-font-quick-select');
+      if (ffQSel) ffQSel.value = state.formulaFontId || 'default';
+      const eqSl = document.getElementById('formula-eq-scale-slider');
+      if (eqSl) eqSl.value = String(state.formulaEqScale || 1);
+      const eqLbl = document.getElementById('formula-eq-scale-lbl');
+      if (eqLbl) eqLbl.textContent = `${toBnNum(Math.round((state.formulaEqScale || 1) * 100))}%`;
+      const imSl = document.getElementById('formula-img-h-slider');
+      if (imSl) imSl.value = String(state.formulaImgHeight || 96);
+      const imLbl = document.getElementById('formula-img-h-lbl');
+      if (imLbl) imLbl.textContent = `${state.formulaImgHeight || 96}px`;
+      const alSel = document.getElementById('formula-cell-align-select');
+      if (alSel) alSel.value = state.formulaCellAlign || 'center';
+      const zChk = document.getElementById('formula-zebra-chk');
+      if (zChk) zChk.checked = Boolean(state.formulaZebra);
+      const prChk = document.getElementById('formula-show-pagerefs-chk');
+      if (prChk) prChk.checked = Boolean(state.formulaShowPageRefs);
+      const ttChk = document.getElementById('formula-show-ttags-chk');
+      if (ttChk) ttChk.checked = Boolean(state.formulaShowTTags);
+      const hdSel = document.getElementById('formula-hover-delay-select');
+      if (hdSel) hdSel.value = String(state.formulaHoverDelay || 220);
+      const aoChk = document.getElementById('formula-auto-open-notes-chk');
+      if (aoChk) aoChk.checked = state.formulaAutoOpenNotes !== false;
+      const tmSel = document.getElementById('global-toast-mode-select');
+      if (tmSel) tmSel.value = state.toastMode || getGlobalToastMode();
       const dnSel = document.getElementById('formula-table-density-select');
       if (dnSel) dnSel.value = state.formulaTableDensity || 'normal';
       const bdSel = document.getElementById('formula-table-border-select');
@@ -25370,7 +25683,7 @@
         </div>
         ${eqPreview}
         <div class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">${varsRows}</div>
-        ${f.tip ? `<div class="text-[0.88em] text-amber-200 bg-amber-500/12 border border-amber-400/35 rounded-lg px-2.5 py-1.5 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
+        ${formatFormulaTipDisplay(f.tip) ? `<div class="text-[0.88em] text-amber-200 bg-amber-500/12 border border-amber-400/35 rounded-lg px-2.5 py-1.5 leading-snug">${escapeHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
       </div>`;
       renderMathAll(tipEl);
       tipEl.classList.remove('hidden');
@@ -25418,12 +25731,14 @@
       const totalMathNodes = rootEl.querySelectorAll('.math-render').length;
       if (totalMathNodes <= 48 || blocks.length <= 2 || typeof IntersectionObserver !== 'function') {
         renderMathAll(rootEl);
+        fitFormulaEquationsToCells(rootEl);
         return;
       }
       // Render first 2 topic blocks synchronously so initial viewport is razor-sharp immediately
       blocks.slice(0, 2).forEach((blk) => {
         blk.dataset.mathDone = '1';
         renderMathAll(blk);
+        fitFormulaEquationsToCells(blk);
       });
       formulaMathObserver = new IntersectionObserver((entries, obs) => {
         entries.forEach((entry) => {
@@ -25432,6 +25747,7 @@
           if (!blk.dataset.mathDone) {
             blk.dataset.mathDone = '1';
             renderMathAll(blk);
+            fitFormulaEquationsToCells(blk);
           }
           obs.unobserve(blk);
         });
@@ -25710,7 +26026,7 @@
       const renderTopicNoteBlock = (grp) => {
         const note = state.formulaTopicNotes?.[grp.key];
         if (!note) return '';
-        return `<details class="group rounded-xl bg-violet-500/10 border border-violet-400/30 px-3 py-2" open>
+        return `<details class="group rounded-xl bg-violet-500/10 border border-violet-400/30 px-3 py-2"${state.formulaAutoOpenNotes !== false ? ' open' : ''}>
           <summary class="cursor-pointer text-[11px] font-extrabold text-violet-200 select-none flex items-center justify-between gap-2">
             <span>টপিক কনসেপ্ট ও কন্টেন্ট (${escapeHtml(grp.topic)})</span>
             <span class="text-violet-300/70 group-open:rotate-180 transition-transform">▾</span>
@@ -25767,15 +26083,15 @@
             return `<tr data-formula-id="${escapeHtml(f.id)}">
               ${showSerial ? `<td class="text-center font-extrabold text-cyan-300 tabular-nums">${toBnNum(serial)}</td>` : ''}
               ${hasAnyVisual ? `<td class="text-center">
-                <div class="text-[0.9em] font-bold text-white${gUrl ? ' mb-1' : ''} leading-snug">${escapeHtml(f.title || '')}${!gUrl && isAdv ? ' <span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>
-                ${gUrl ? `<img src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-24 w-auto max-w-full mx-auto rounded-lg border border-white/10 object-contain" />` : ''}
+                <div class="text-[0.9em] font-bold text-white${gUrl ? ' mb-1' : ''} leading-snug">${escapeHtml(formatFormulaTitleDisplay(f.title))}${!gUrl && isAdv ? ' <span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>
+                ${gUrl ? `<img src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img formula-img-sized cursor-zoom-in max-h-24 w-auto max-w-full mx-auto rounded-lg border border-white/10 object-contain" />` : ''}
               </td>` : ''}
-              ${showLatex ? `<td>
-                ${!hasAnyVisual ? `<div class="text-[0.9em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap leading-snug"><span>${escapeHtml(f.title || '')}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
+              ${showLatex ? `<td class="fcol-latex-cell">
+                ${!hasAnyVisual ? `<div class="text-[0.9em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap leading-snug"><span>${escapeHtml(formatFormulaTitleDisplay(f.title))}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
                 <div class="formula-eq-box text-cyan-100">${renderFormulaLatexBoxHtml(f.latex)}</div>
-                ${showTips && f.tip ? `<div class="text-[0.83em] text-amber-200/90 mt-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
+                ${showTips && formatFormulaTipDisplay(f.tip) ? `<div class="text-[0.83em] text-amber-200/90 mt-1 leading-snug">${escapeHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
               </td>` : ''}
-              ${showVars ? `<td class="text-slate-200 space-y-0.5">${varsLines}</td>` : ''}
+              ${showVars ? `<td class="fcol-vars-cell text-slate-200 space-y-0.5">${varsLines}</td>` : ''}
               ${showUnit ? `<td class="text-center space-y-0.5">${unitLines}</td>` : ''}
               ${showActions ? `<td class="text-center whitespace-nowrap">
                 <div class="flex items-center justify-center gap-1 flex-wrap">
@@ -25799,7 +26115,7 @@
             </div>
             ${noteHtml ? `<div class="p-2.5 border-b border-[#252A3B]/80">${noteHtml}</div>` : ''}
             <div class="formula-table-scroll w-full max-w-full min-w-0">
-              <table class="formula-book-table" data-border="${tblBorder}">
+              <table class="formula-book-table" data-border="${tblBorder}" data-zebra="${state.formulaZebra ? '1' : '0'}">
                 ${colgroup}${thead}<tbody>${rowsHtml}</tbody>
               </table>
             </div>
@@ -25839,7 +26155,7 @@
                   <div class="min-w-0">
                     <div class="text-xs sm:text-sm font-bold text-white leading-snug flex items-center gap-1.5 flex-wrap" style="font-size:calc(0.86rem * var(--formula-scale, 1));">
                       <span class="px-1.5 py-0.2 rounded bg-cyan-500/12 text-cyan-300 text-[10px] font-extrabold tabular-nums">${toBnNum(idx + 1)}</span>
-                      <span>${escapeHtml(f.title || 'সূত্র')}</span>
+                      <span>${escapeHtml(formatFormulaTitleDisplay(f.title))}</span>
                       ${isAdv ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-extrabold">★ অ্যাডভান্স</span>' : ''}
                       ${f.isAdminShared ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[9px] font-bold">ক্লাউড</span>' : ''}
                       ${f.isAuto ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">অটো</span>' : ''}
@@ -25862,7 +26178,7 @@
                   </summary>
                   <div class="mt-2 pt-2 border-t border-[#252A3B]/70 space-y-2">
                     ${varsHtml}
-                    ${state.formulaShowTips !== false && f.tip ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
+                    ${state.formulaShowTips !== false && formatFormulaTipDisplay(f.tip) ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${escapeHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
                   </div>
                 </details>
               </div>`;
@@ -26011,10 +26327,122 @@
         if (next === 'off') hideFormulaHoverTooltip();
         saveFormulaPrefs(); applyFormulaPrefs(); SoundFX.click();
       });
-      document.getElementById('formula-font-family-select')?.addEventListener('change', (e) => {
-        state.formulaFontId = e.target.value || 'default';
-        saveFormulaPrefs(); applyFormulaPrefs(); SoundFX.click();
-        showToast('সূত্রের ফন্ট পরিবর্তন হয়েছে ✓', 'success');
+      // Studio 3-tab switcher
+      document.querySelectorAll('.fstudio-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.fstudioTab;
+          document.querySelectorAll('.fstudio-tab-btn').forEach((b) => {
+            const act = b.dataset.fstudioTab === tab;
+            b.className = act
+              ? 'fstudio-tab-btn btn-fx h-7 px-2.5 rounded-lg text-[10.5px] font-bold bg-fuchsia-600 text-white'
+              : 'fstudio-tab-btn btn-fx h-7 px-2.5 rounded-lg text-[10.5px] font-bold text-slate-400 hover:text-white';
+          });
+          ['cols', 'text', 'app'].forEach((k) => {
+            document.getElementById(`fstudio-pane-${k}`)?.classList.toggle('hidden', k !== tab);
+          });
+        });
+      });
+
+      const handleFormulaFontChange = (fid) => {
+        state.formulaFontId = fid || 'default';
+        saveFormulaPrefs();
+        applyFormulaPrefs();
+        // Force refit wide equations for the new font metrics!
+        fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+        SoundFX.click();
+      };
+      document.getElementById('formula-font-family-select')?.addEventListener('change', (e) => handleFormulaFontChange(e.target.value));
+      document.getElementById('formula-font-quick-select')?.addEventListener('change', (e) => handleFormulaFontChange(e.target.value));
+
+      // Equation scale, Image height, Alignment, Zebra, Page Refs, T-tags, Hover delay, Auto-open notes, Toast Mode!
+      document.getElementById('formula-eq-scale-slider')?.addEventListener('input', (e) => {
+        state.formulaEqScale = Number(e.target.value) || 1;
+        document.documentElement.style.setProperty('--fcol-eq-scale', String(state.formulaEqScale));
+        const lbl = document.getElementById('formula-eq-scale-lbl');
+        if (lbl) lbl.textContent = `${toBnNum(Math.round(state.formulaEqScale * 100))}%`;
+        fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+      });
+      document.getElementById('formula-eq-scale-slider')?.addEventListener('change', () => saveFormulaPrefs());
+      document.getElementById('formula-img-h-slider')?.addEventListener('input', (e) => {
+        state.formulaImgHeight = Number(e.target.value) || 96;
+        document.documentElement.style.setProperty('--fcol-img-h', `${state.formulaImgHeight}px`);
+        const lbl = document.getElementById('formula-img-h-lbl');
+        if (lbl) lbl.textContent = `${state.formulaImgHeight}px`;
+      });
+      document.getElementById('formula-img-h-slider')?.addEventListener('change', () => saveFormulaPrefs());
+      document.getElementById('formula-cell-align-select')?.addEventListener('change', (e) => {
+        state.formulaCellAlign = e.target.value === 'left' ? 'left' : 'center';
+        saveFormulaPrefs(); applyFormulaPrefs();
+      });
+      document.getElementById('formula-zebra-chk')?.addEventListener('change', (e) => {
+        state.formulaZebra = Boolean(e.target.checked);
+        saveFormulaPrefs(); renderFormulasView();
+      });
+      document.getElementById('formula-show-pagerefs-chk')?.addEventListener('change', (e) => {
+        state.formulaShowPageRefs = Boolean(e.target.checked);
+        saveFormulaPrefs(); renderFormulasView();
+      });
+      document.getElementById('formula-show-ttags-chk')?.addEventListener('change', (e) => {
+        state.formulaShowTTags = Boolean(e.target.checked);
+        saveFormulaPrefs(); renderFormulasView();
+      });
+      document.getElementById('formula-hover-delay-select')?.addEventListener('change', (e) => {
+        state.formulaHoverDelay = Number(e.target.value) || 220;
+        saveFormulaPrefs();
+      });
+      document.getElementById('formula-auto-open-notes-chk')?.addEventListener('change', (e) => {
+        state.formulaAutoOpenNotes = Boolean(e.target.checked);
+        saveFormulaPrefs(); renderFormulasView();
+      });
+      document.getElementById('global-toast-mode-select')?.addEventListener('change', (e) => {
+        setGlobalToastMode(e.target.value);
+        SoundFX.click();
+      });
+      document.getElementById('formula-strip-pagerefs-btn')?.addEventListener('click', () => {
+        let count = 0;
+        state.formulas.forEach((f) => {
+          if (f.tip) {
+            const cleaned = stripPageRefs(f.tip);
+            if (cleaned !== f.tip) { f.tip = cleaned; count++; }
+          }
+        });
+        saveFormulas();
+        renderFormulasView();
+        SoundFX.click();
+        const b = document.getElementById('formula-strip-pagerefs-btn');
+        if (b) {
+          const orig = b.textContent;
+          b.textContent = count > 0 ? `পরিষ্কার ✓ (${toBnNum(count)}টি)` : 'পৃষ্ঠা লেখা নেই ✓';
+          setTimeout(() => { b.textContent = orig; }, 2200);
+        }
+      });
+
+      // Dedicated Formula Fullscreen / Focus Reading Mode (All Devices!)
+      const toggleFormulaFullscreen = (forceState = null) => {
+        const next = forceState === null ? !document.documentElement.classList.contains('formula-fullscreen-mode') : Boolean(forceState);
+        state.formulaFullscreen = next;
+        document.documentElement.classList.toggle('formula-fullscreen-mode', next);
+        try {
+          if (next && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else if (!next && document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (e) {}
+        fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+      };
+      document.getElementById('formula-fullscreen-btn')?.addEventListener('click', () => { SoundFX.click(); toggleFormulaFullscreen(true); });
+      document.getElementById('formula-fs-exit-btn')?.addEventListener('click', () => { SoundFX.click(); toggleFormulaFullscreen(false); });
+      document.getElementById('formula-fs-studio-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('formula-col-studio-panel')?.classList.toggle('hidden');
+      });
+      document.getElementById('formula-fs-minus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) - 0.1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); });
+      document.getElementById('formula-fs-plus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) + 0.1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.documentElement.classList.contains('formula-fullscreen-mode')) {
+          toggleFormulaFullscreen(false);
+        }
       });
       document.getElementById('formula-table-density-select')?.addEventListener('change', (e) => {
         state.formulaTableDensity = e.target.value || 'normal';
@@ -26552,12 +26980,19 @@
         const f = state.formulas.find((x) => x.id === id);
         if (f) {
           hoveredFormulaId = id;
-          showFormulaHoverTooltip(anchor, f, isRow);
+          clearTimeout(window.__fHoverTimer);
+          const delay = Number(state.formulaHoverDelay || 220);
+          window.__fHoverTimer = setTimeout(() => {
+            if (hoveredFormulaId === id && state.formulaHoverMode !== 'off') {
+              showFormulaHoverTooltip(anchor, f, isRow);
+            }
+          }, delay);
         }
       });
       document.addEventListener('pointerout', (e) => {
         const anchor = e.target.closest?.('.formula-card[data-formula-id], .formula-book-table tbody tr[data-formula-id]');
         if (!anchor || (e.relatedTarget && anchor.contains(e.relatedTarget))) return;
+        clearTimeout(window.__fHoverTimer);
         hoveredFormulaId = '';
         hideFormulaHoverTooltip();
       });
@@ -26979,7 +27414,16 @@
 
     // Clean Read-Only Diagnostics Hook for Developing Side
     window.QC3X = {
-      version: '4.4-colstudio-hoveroff-singlesession',
+      version: '4.5-row2fix-fontfix-fs-toastoff',
+      access: (globalThis.QC3X_ACCESS = {
+        plan: 'free_beta', // Future: 'free' | 'pro' | 'institution'
+        tiers: {
+          free: { maxCustomPacks: 3, cloudSync: true, offlineQuiz: true, aiPrompts: true },
+          pro: { maxCustomPacks: 999, cloudSync: true, offlineQuiz: true, aiPrompts: true, liveRoomsUnlimited: true, customThemes: true },
+          institution: { maxCustomPacks: 9999, adminStudentDb: true, bulkBrandExport: true, multiTeacherRoles: true }
+        },
+        can: () => true // All features unlocked during open beta; plug billing check here later
+      }),
       getStateSummary: () => ({
         view: state.currentViewId,
         theme: state.activeThemeId,
@@ -27001,6 +27445,8 @@
         formulaFontScale: state.formulaFontScale,
         formulaHoverMode: state.formulaHoverMode,
         formulaFontId: state.formulaFontId,
+        formulaShowPageRefs: state.formulaShowPageRefs,
+        toastMode: state.toastMode,
         matchHistoryCount: state.matchHistory.length,
         gamePrefs: { ...state.gamePrefs }
       })
