@@ -161,6 +161,8 @@
       inset: 0;
       pointer-events: none;
       z-index: 0;
+      transform: translateZ(0);
+      contain: strict;
       background:
         radial-gradient(circle at 12% 14%, rgba(139, 92, 246, 0.11), transparent 36%),
         radial-gradient(circle at 86% 20%, rgba(16, 185, 129, 0.09), transparent 34%),
@@ -177,6 +179,7 @@
     .shield-glow {
       filter: drop-shadow(0 0 28px rgba(168, 85, 247, 0.55));
       animation: shieldFloat 4.2s ease-in-out infinite;
+      will-change: transform;
     }
 
     @keyframes shieldFloat {
@@ -2872,10 +2875,10 @@
             </div>
 
             <!-- Inline Quick Gemini API Key Bar (Collapsible/always tidy when missing) -->
-            <div id="qbank-ai-key-row" class="flex items-center gap-1.5 p-2 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
-              <input id="qbank-gemini-key-input" type="password" placeholder="Gemini API Key (AIza...) — AI তৈরি/ক্লিন করতে লাগবে" class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[#151823] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white placeholder-slate-500" />
+            <form id="qbank-ai-key-row" onsubmit="return false;" autocomplete="off" class="flex items-center gap-1.5 p-2 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+              <input id="qbank-gemini-key-input" type="password" autocomplete="new-password" placeholder="Gemini API Key (AIza...) — AI তৈরি/ক্লিন করতে লাগবে" class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[#151823] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white placeholder-slate-500" />
               <button id="qbank-save-gemini-key-btn" type="button" class="dash-btn-lift h-8 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold shrink-0">কী সেভ</button>
-            </div>
+            </form>
 
             <!-- Mode Tabs -->
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
@@ -4112,10 +4115,10 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">গোপন পিন লক (অন্য ডিভাইসে আনলক 🔒)</label>
-              <div class="flex items-center gap-1.5">
-                <input id="new-profile-pin" type="password" inputmode="numeric" maxlength="10" placeholder="যেমন: 4321 (সুরক্ষার জন্য)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-amber-500 outline-none text-white text-xs" />
+              <form onsubmit="return false;" autocomplete="off" class="flex items-center gap-1.5">
+                <input id="new-profile-pin" type="password" inputmode="numeric" maxlength="10" autocomplete="new-password" placeholder="যেমন: 4321 (সুরক্ষার জন্য)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-amber-500 outline-none text-white text-xs" />
                 <button id="toggle-pin-visibility-btn" type="button" class="btn-fx px-2.5 py-2 rounded-xl bg-[#151823] border border-[#252A3B] text-[11px] text-slate-300 hover:text-white shrink-0" title="পিন দেখো/লুকাও">👁️</button>
-              </div>
+              </form>
             </div>
           </div>
 
@@ -4195,10 +4198,10 @@
 
         <div id="pin-modal-unlock-box" class="space-y-2 pt-2 border-t border-[#252A3B]">
           <label id="pin-modal-input-label" class="block text-[11px] font-semibold text-amber-300">তোমার নিজের প্রোফাইল হলে গোপন পিন দাও:</label>
-          <div class="flex items-center gap-2">
-            <input id="pin-modal-input" type="password" inputmode="numeric" maxlength="10" placeholder="গোপন পিন..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-amber-500 outline-none text-sm text-white" />
+          <form onsubmit="return false;" autocomplete="off" class="flex items-center gap-2">
+            <input id="pin-modal-input" type="password" inputmode="numeric" maxlength="10" autocomplete="current-password" placeholder="গোপন পিন..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-amber-500 outline-none text-sm text-white" />
             <button id="pin-modal-submit-btn" type="button" class="btn-fx px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shrink-0">আনলক</button>
-          </div>
+          </form>
           <div id="pin-modal-error" class="hidden text-[11px] font-semibold text-rose-400"></div>
         </div>
       </div>
@@ -4977,10 +4980,10 @@
             </div>
             <span id="gemini-key-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">কী সেট নেই</span>
           </div>
-          <div class="flex items-center gap-2">
-            <input id="gemini-api-key-input" type="password" placeholder="ঐচ্ছিক Gemini API Key বসাও (AIza...)" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#151823] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white" />
+          <form onsubmit="return false;" autocomplete="off" class="flex items-center gap-2">
+            <input id="gemini-api-key-input" type="password" autocomplete="new-password" placeholder="ঐচ্ছিক Gemini API Key বসাও (AIza...)" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#151823] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white" />
             <button id="save-gemini-key-btn" type="button" class="btn-fx px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0">সেভ</button>
-          </div>
+          </form>
         </div>
 
         <!-- Quick Cleanup Actions inside Game Controls -->
@@ -6277,6 +6280,13 @@
         return s;
       }
       return s.replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+    }
+
+    function toEnDigits(str) {
+      return String(str ?? '').replace(/[০-৯]/g, (d) => {
+        const idx = BN_DIGITS.indexOf(d);
+        return idx >= 0 ? String(idx) : d;
+      });
     }
 
     function roundScore(val) {
@@ -18898,7 +18908,7 @@
           const sideClasses = isLeft ? `left-2.5 ${leftOffset} right-auto items-start` : 'right-2.5 left-auto items-end';
           const topBoundClass = isFullCockpitRail
             ? ((isPC && p.topHudMode !== 'full') ? 'md:top-3 bottom-3' : 'md:top-[3.6rem] bottom-3')
-            : 'bottom-4 max-h-[calc(100vh-4.5rem)]';
+            : 'bottom-4 max-h-[calc(100dvh-4.5rem)]';
           const widthClass = isFullCockpitRail ? 'md:w-[288px] lg:w-[308px] xl:w-[328px]' : 'w-auto';
           const railGripEl = document.getElementById('edge-rail-resize-grip');
           if (railGripEl) {
@@ -18978,8 +18988,8 @@
       document.querySelectorAll('.nav-item').forEach((btn) => {
         const active = btn.dataset.nav === viewId;
         btn.className = active
-          ? 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]'
-          : 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
+          ? 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]'
+          : 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
       });
       if (viewId === 'battle') {
         state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
@@ -19764,10 +19774,15 @@
         saveGamePrefs();
         showToast('সামগ্রিক ব্যাখ্যা অপশনের নিচে সরানো হয়েছে!', 'info');
       });
+      let _resizeRafId = 0;
       window.addEventListener('resize', () => {
-        if (window.innerWidth >= 1024) closeMobileSidebar();
-        syncDesktopMenuBtnVisibility();
-        if (state.currentViewId === 'battle') syncBattleDockVisibility(false);
+        if (_resizeRafId) return;
+        _resizeRafId = requestAnimationFrame(() => {
+          _resizeRafId = 0;
+          if (window.innerWidth >= 1024) closeMobileSidebar();
+          syncDesktopMenuBtnVisibility();
+          if (state.currentViewId === 'battle') syncBattleDockVisibility(false);
+        });
       }, { passive: true });
       document.addEventListener('fullscreenchange', () => {
         syncFullscreenUI();
@@ -22709,10 +22724,6 @@
           const codeInp = document.getElementById('svg-raw-code-input');
           if (codeInp) codeInp.value = clean;
           renderPreview();
-          const imgEl = document.getElementById('svg-studio-preview-img');
-          const empEl = document.getElementById('svg-studio-preview-empty');
-          if (imgEl) { imgEl.src = svgToDataUrl(clean); imgEl.classList.remove('hidden'); }
-          if (empEl) empEl.classList.add('hidden');
           showToast('AI SVG স্লাইড তৈরি হয়েছে ✓', 'success');
         } catch (err) {
           showToast(`AI SVG ত্রুটি: ${err?.message || 'ব্যর্থ'}`, 'error');
@@ -22758,26 +22769,33 @@
       });
     }
 
-    // Boot Application
-    applyTheme(state.activeThemeId || 'dark');
-    setSidebarCollapsed(state.sidebarCollapsed);
-    syncFullscreenUI();
-    renderGamePrefsUI();
-    renderDraftQuestions();
-    renderSavedQuizzesUI();
-    loadQuestionBank();
-    renderQBankView();
-    renderProfilesUI();
-    renderCustomChatsUI();
-    renderCustomEmojisUI();
-    renderCommentaryModalUI();
-    renderHistoryView();
-    syncAuthUserToUI();
-    renderAdminStudentsView();
-    initEventListeners();
-    initQBankEvents();
-    initSvgStudioEvents();
-    initFirebase();
+    // Boot Application (fault-isolated steps so no single corrupt record can freeze the UI)
+    function safeBootStep(label, fn) {
+      try {
+        fn();
+      } catch (err) {
+        console.error(`[QC3X boot:${label}]`, err);
+      }
+    }
+    safeBootStep('theme', () => applyTheme(state.activeThemeId || 'dark'));
+    safeBootStep('sidebar', () => setSidebarCollapsed(state.sidebarCollapsed));
+    safeBootStep('fullscreen', () => syncFullscreenUI());
+    safeBootStep('gamePrefs', () => renderGamePrefsUI());
+    safeBootStep('drafts', () => renderDraftQuestions());
+    safeBootStep('savedQuizzes', () => renderSavedQuizzesUI());
+    safeBootStep('loadQBank', () => loadQuestionBank());
+    safeBootStep('renderQBank', () => renderQBankView());
+    safeBootStep('profiles', () => renderProfilesUI());
+    safeBootStep('customChats', () => renderCustomChatsUI());
+    safeBootStep('customEmojis', () => renderCustomEmojisUI());
+    safeBootStep('commentary', () => renderCommentaryModalUI());
+    safeBootStep('history', () => renderHistoryView());
+    safeBootStep('authUI', () => syncAuthUserToUI());
+    safeBootStep('adminStudents', () => renderAdminStudentsView());
+    safeBootStep('events', () => initEventListeners());
+    safeBootStep('qbankEvents', () => initQBankEvents());
+    safeBootStep('svgEvents', () => initSvgStudioEvents());
+    safeBootStep('firebase', () => initFirebase());
 
     // Clean Read-Only Diagnostics Hook for Developing Side
     window.QC3X = {
