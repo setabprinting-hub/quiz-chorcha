@@ -6609,6 +6609,8 @@
     let linkWithPopup = globalThis.__qcFirebaseMock?.linkWithPopup || null;
     let linkWithPhoneNumber = globalThis.__qcFirebaseMock?.linkWithPhoneNumber || null;
     let signOut = globalThis.__qcFirebaseMock?.signOut || null;
+    let setPersistence = globalThis.__qcFirebaseMock?.setPersistence || null;
+    let browserLocalPersistence = globalThis.__qcFirebaseMock?.browserLocalPersistence || null;
     let getFirestore = globalThis.__qcFirebaseMock?.getFirestore || null;
     let doc = globalThis.__qcFirebaseMock?.doc || null;
     let setDoc = globalThis.__qcFirebaseMock?.setDoc || null;
@@ -7893,6 +7895,14 @@
       if (!prof || !prof.id) return false;
       if (prof.ownerDeviceId === DEVICE_OWNER_ID) return false;
       if (typeof state !== 'undefined' && state.ownedProfileIds?.has(prof.id)) return false;
+      if (typeof currentUser !== 'undefined' && currentUser && !currentUser.isAnonymous) {
+        const uid = String(currentUser.uid || '').trim();
+        const email = String(currentUser.email || '').trim().toLowerCase();
+        const phone = String(currentUser.phoneNumber || '').trim();
+        if (uid && prof.authUid && prof.authUid === uid) return false;
+        if (email && prof.authEmail && String(prof.authEmail).trim().toLowerCase() === email) return false;
+        if (phone && prof.authPhone && prof.authPhone === phone) return false;
+      }
       return Boolean(prof.ownerDeviceId || prof.pinHash);
     }
 
@@ -10768,6 +10778,8 @@
           linkWithPopup = authMod.linkWithPopup;
           linkWithPhoneNumber = authMod.linkWithPhoneNumber;
           signOut = authMod.signOut;
+          setPersistence = authMod.setPersistence;
+          browserLocalPersistence = authMod.browserLocalPersistence;
           getFirestore = fsMod.getFirestore;
           doc = fsMod.doc;
           setDoc = fsMod.setDoc;
@@ -10789,14 +10801,57 @@
         db = getFirestore(app);
         auth = getAuth(app);
 
+        // Ensure auth session persists across page refreshes & redirects
+        if (typeof setPersistence === 'function' && browserLocalPersistence) {
+          try { await setPersistence(auth, browserLocalPersistence); } catch (e) {}
+        }
+
+        // Attach listener FIRST so persisted Google/OTP user updates UI immediately
+        if (typeof onAuthStateChanged === 'function' && !authStateListenerAttached) {
+          authStateListenerAttached = true;
+          onAuthStateChanged(auth, (u) => {
+            currentUser = u;
+            syncAuthUserToUI();
+            if (isVerifiedAuthUser(u)) {
+              bindAuthAccountToProfile(u);
+              renderProfilesUI();
+            }
+            renderAdminStudentsView();
+          });
+        }
+
+        // Wait for Firebase Auth to restore any existing Google/OTP session before deciding on anonymous fallback
+        if (typeof auth.authStateReady === 'function') {
+          try { await auth.authStateReady(); } catch (e) {}
+        }
+
+        // Check redirect sign-in result (NEVER swallow errors silently!)
+        let redirectPending = false;
+        try { redirectPending = sessionStorage.getItem('qc3x_google_redirect_pending') === '1'; } catch (e) {}
         if (typeof getRedirectResult === 'function') {
           try {
             const redirRes = await getRedirectResult(auth);
             if (redirRes?.user) {
+              try { sessionStorage.removeItem('qc3x_google_redirect_pending'); } catch (e) {}
               currentUser = redirRes.user;
-              bindAuthAccountToProfile(redirRes.user);
+              await bindAuthAccountToProfile(redirRes.user);
+              renderProfilesUI();
+              syncAuthUserToUI();
+              showToast(`${redirRes.user.email || redirRes.user.displayName || 'Google'} দিয়ে লগইন সম্পন্ন ✓`, 'success');
+            } else if (redirectPending) {
+              try { sessionStorage.removeItem('qc3x_google_redirect_pending'); } catch (e) {}
+              if (!isVerifiedAuthUser(auth.currentUser)) {
+                openAuthModal();
+                showAuthFeedback('ব্রাউজার রিডাইরেক্ট সেশনটি ধরে রাখতে পারেনি (থার্ড-পার্টি কুকি/স্টোরেজ ব্লক)। অনুগ্রহ করে উপরের সাদা "Continue with Google (Gmail)" বাটনে ক্লিক করে পপআপে লগইন করুন।', true);
+              }
             }
-          } catch (redirErr) {}
+          } catch (redirErr) {
+            try { sessionStorage.removeItem('qc3x_google_redirect_pending'); } catch (e) {}
+            const rmsg = mapFirebaseAuthErrorMessage(redirErr);
+            openAuthModal();
+            showAuthFeedback(rmsg, true);
+            showToast(rmsg, 'error');
+          }
         }
 
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -10807,18 +10862,6 @@
         } else {
           const cred = await signInAnonymously(auth);
           currentUser = cred.user;
-        }
-
-        if (typeof onAuthStateChanged === 'function' && !authStateListenerAttached) {
-          authStateListenerAttached = true;
-          onAuthStateChanged(auth, (u) => {
-            currentUser = u;
-            syncAuthUserToUI();
-            if (isVerifiedAuthUser(u)) {
-              bindAuthAccountToProfile(u);
-            }
-            renderAdminStudentsView();
-          });
         }
 
         firebaseReady = true;
@@ -11293,57 +11336,56 @@
         showToast(msg, 'error');
         return null;
       }
+      const gBtn = document.getElementById('google-signin-btn');
+      const rBtn = document.getElementById('google-signin-redirect-btn');
+      const prevGHtml = gBtn ? gBtn.innerHTML : '';
+      if (gBtn) { gBtn.disabled = true; }
+      if (rBtn) { rBtn.disabled = true; }
       try {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
-        if (forceRedirect && typeof signInWithRedirect === 'function') {
+
+        if (forceRedirect) {
+          if (typeof signInWithRedirect !== 'function') {
+            throw { code: 'auth/operation-not-supported-in-this-environment' };
+          }
+          try { sessionStorage.setItem('qc3x_google_redirect_pending', '1'); } catch (e) {}
           showToast('রিডাইরেক্ট মোডে Google লগইন খুলছে...', 'info');
           await signInWithRedirect(auth, provider);
           return null;
         }
-        let cred = null;
-        if (auth.currentUser?.isAnonymous && typeof linkWithPopup === 'function') {
-          try {
-            cred = await linkWithPopup(auth.currentUser, provider);
-          } catch (linkErr) {
-            const lc = String(linkErr?.code || '');
-            if (lc.includes('credential-already-in-use') || lc.includes('email-already-in-use') || lc.includes('provider-already-linked')) {
-              cred = await signInWithPopup(auth, provider);
-            } else if ((lc.includes('popup-blocked') || lc.includes('operation-not-supported-in-this-environment')) && typeof signInWithRedirect === 'function') {
-              showToast('পপআপ ব্লক হয়েছে — রিডাইরেক্ট মোডে খুলছে...', 'info');
-              await signInWithRedirect(auth, provider);
-              return null;
-            } else {
-              throw linkErr;
-            }
-          }
-        } else {
-          try {
-            cred = await signInWithPopup(auth, provider);
-          } catch (popErr) {
-            const pc = String(popErr?.code || '');
-            if ((pc.includes('popup-blocked') || pc.includes('operation-not-supported-in-this-environment')) && typeof signInWithRedirect === 'function') {
-              showToast('পপআপ ব্লক হয়েছে — রিডাইরেক্ট মোডে খুলছে...', 'info');
-              await signInWithRedirect(auth, provider);
-              return null;
-            }
-            throw popErr;
-          }
-        }
+
+        // CRITICAL FIX: Call signInWithPopup DIRECTLY as the first async call inside the click handler!
+        // Never await linkWithPopup() first (which throws credential-already-in-use and kills the browser's user gesture, causing auth/popup-blocked!).
+        if (gBtn) gBtn.textContent = 'Google লগইন পপআপ খোলা হচ্ছে...';
+        const cred = await signInWithPopup(auth, provider);
         if (cred?.user) {
           currentUser = cred.user;
           await bindAuthAccountToProfile(cred.user);
+          renderProfilesUI();
           syncAuthUserToUI();
           renderAdminStudentsView();
           SoundFX.correct();
           showAuthFeedback(`${cred.user.email || cred.user.displayName || 'Google'} সফলভাবে যুক্ত হয়েছে!`, false);
           showToast('Gmail দিয়ে সফলভাবে সাইন-ইন সম্পন্ন হয়েছে! ✓', 'success');
+          setTimeout(() => { document.getElementById('auth-modal')?.classList.add('hidden'); }, 650);
           return cred.user;
         }
       } catch (err) {
-        const msg = mapFirebaseAuthErrorMessage(err);
-        showAuthFeedback(msg, true);
-        showToast(msg, 'error');
+        const code = String(err?.code || '');
+        if (code.includes('popup-blocked')) {
+          const msg = 'আপনার ব্রাউজার Google লগইন পপআপ ব্লক করেছে। ব্রাউজারের ঠিকানা বারের (Address Bar) ডানপাশ থেকে পপআপ অনুমতি দিন অথবা নিচের "রিডাইরেক্ট দিয়ে লগইন করো" বাটন চাপুন। (Facebook/Messenger ইন-অ্যাপ ব্রাউজার হলে Chrome/Safari-তে খুলুন।)';
+          showAuthFeedback(msg, true);
+          showToast('পপআপ ব্লক হয়েছে — ঠিকানা বারে Allow দিন বা Chrome-এ খুলুন।', 'error');
+          if (rBtn) rBtn.classList.add('border-sky-400', 'bg-sky-500/20', 'text-white');
+        } else {
+          const msg = mapFirebaseAuthErrorMessage(err);
+          showAuthFeedback(msg, true);
+          showToast(msg, 'error');
+        }
+      } finally {
+        if (gBtn) { gBtn.disabled = false; gBtn.innerHTML = prevGHtml; }
+        if (rBtn) { rBtn.disabled = false; }
       }
       return null;
     }
@@ -11385,21 +11427,7 @@
       }
       try {
         const verifier = ensurePhoneRecaptchaVerifier();
-        let conf = null;
-        if (auth.currentUser?.isAnonymous && typeof linkWithPhoneNumber === 'function') {
-          try {
-            conf = await linkWithPhoneNumber(auth.currentUser, e164, verifier);
-          } catch (linkErr) {
-            const lc = String(linkErr?.code || '');
-            if (lc.includes('credential-already-in-use') || lc.includes('provider-already-linked')) {
-              conf = await signInWithPhoneNumber(auth, e164, verifier);
-            } else {
-              throw linkErr;
-            }
-          }
-        } else {
-          conf = await signInWithPhoneNumber(auth, e164, verifier);
-        }
+        const conf = await signInWithPhoneNumber(auth, e164, verifier);
         state.phoneConfirmationResult = conf;
         document.getElementById('otp-verify-step')?.classList.remove('hidden');
         document.getElementById('otp-code-input')?.focus();
