@@ -222,6 +222,7 @@
     }
     .formula-card {
       font-family: var(--ui-font-family);
+      contain: layout style;
       transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.18s var(--m3-standard);
     }
     .formula-card:hover {
@@ -229,15 +230,77 @@
       box-shadow: 0 12px 28px -12px rgba(14, 165, 233, 0.22);
     }
     .formula-eq-box {
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
     }
     .formula-eq-box::-webkit-scrollbar {
-      display: none;
+      height: 4px;
     }
+    .formula-eq-box::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.32);
+      border-radius: 999px;
+    }
+    /* Keep every single equation intact on its own centered line — NEVER break after "=" or "+" */
     .formula-eq-box .katex-display {
-      margin: 0.2em 0;
+      margin: 0.18em 0;
       text-align: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 2px 4px;
+    }
+    .formula-eq-box .katex-display > .katex {
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .formula-eq-box .katex {
+      white-space: nowrap;
+      font-size: 0.96em;
+    }
+    .formula-eq-line {
+      overflow-x: auto;
+      text-align: center;
+      padding: 1px 2px;
+      scrollbar-width: none;
+    }
+    .formula-eq-line::-webkit-scrollbar { display: none; }
+    .formula-book-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--ui-font-family);
+    }
+    .formula-book-table th,
+    .formula-book-table td {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+    .formula-book-table th {
+      background: rgba(15, 23, 42, 0.85);
+      color: #67E8F9;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .formula-book-table tbody tr:hover {
+      background: rgba(56, 189, 248, 0.045);
+    }
+    html.light-mode .formula-book-table th {
+      background: #E0F2FE !important;
+      color: #0369A1 !important;
+      border-color: #94A3B8 !important;
+    }
+    html.light-mode .formula-book-table td {
+      border-color: #CBD5E1 !important;
+    }
+    .graph-card {
+      font-family: var(--ui-font-family);
+      contain: layout style;
+      transition: border-color 0.18s ease, box-shadow 0.2s ease;
+    }
+    .graph-card:hover {
+      border-color: rgba(192, 132, 252, 0.55);
+      box-shadow: 0 12px 28px -12px rgba(139, 92, 246, 0.24);
     }
     html.light-mode #formula-hover-tooltip > div {
       background-color: #FFFFFF !important;
@@ -2102,7 +2165,7 @@
   <div id="sidebar-overlay" class="fixed inset-0 bg-black/55 z-40 hidden lg:hidden"></div>
 
   <!-- Main App Shell -->
-  <div class="relative flex min-h-screen">
+  <div class="relative flex min-h-screen w-full max-w-full overflow-x-clip">
 
     <!-- PC Minimal Corner Icon to Restore Minimized Sidebar (Docked cleanly in non-battle margin; Battle uses inline/HUD icon) -->
     <button id="desktop-expand-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action fixed top-5 left-3.5 z-40 dash-btn-lift w-10 h-10 rounded-2xl bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 hover:border-violet-400/75 shadow-lg shadow-violet-950/40 text-violet-300 hover:text-white items-center justify-center" title="সাইড মেনু খুলুন [J]" aria-label="সাইড মেনু খুলুন">
@@ -2195,6 +2258,16 @@
               <span>সূত্র ভান্ডার</span>
             </div>
             <span id="sidebar-formulas-count" class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-bold">০</span>
+          </button>
+
+          <button data-nav="graphs" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-3">
+              <span class="nav-icon w-7 h-7 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16c2-5 4-9 7-9 2 0 3 4 5 7"/></svg>
+              </span>
+              <span>গ্রাফ ভান্ডার</span>
+            </div>
+            <span id="sidebar-graphs-count" class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 text-[11px] font-bold">০</span>
           </button>
 
           <button data-nav="profiles" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
@@ -3234,7 +3307,10 @@
       <!-- ========================================================= -->
       <!-- VIEW 3C: SUBJECT-WISE FORMULA VAULT (সূত্র ভান্ডার)         -->
       <!-- ========================================================= -->
-      <section id="view-formulas" class="view-section hidden flex-1 px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 max-w-6xl mx-auto w-full space-y-4">
+      <!-- ========================================================= -->
+      <!-- VIEW 3C: SUBJECT-WISE FORMULA VAULT (CARDS + BOOK TABLE)  -->
+      <!-- ========================================================= -->
+      <section id="view-formulas" class="view-section hidden flex-1 min-w-0 max-w-full px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 mx-auto w-full space-y-3.5" style="max-width:72rem;">
         <div class="flex items-start justify-between gap-3 flex-wrap">
           <div class="min-w-0">
             <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2.5">
@@ -3243,12 +3319,13 @@
               </span>
               <span>সূত্র ভান্ডার (বাংলাদেশ অ্যাডমিশন)</span>
             </h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">পদার্থবিজ্ঞান, রসায়ন ও গণিত • ১ম ও ২য় পত্র • টপিক-ওয়াইজ জটিল LaTeX সূত্র, SVG গ্রাফ ও রাশি পরিচিতি (হোভার/ট্যাপ করো)</p>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">১ম ও ২য় পত্র আলাদা • জটিল LaTeX সমীকরণ • কার্ড ও বইয়ের মতো টেবিল শিট (ক্রম | চিত্র | সূত্র | পরিচিতি | একক) • অ্যাডভান্স ফিল্টার</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap shrink-0">
             <button id="formula-toggle-add-btn" type="button" class="dash-btn-lift btn-sheen h-9 px-3 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-cyan-600/25">
               <span>+ নতুন সূত্র</span>
             </button>
+            <button id="formula-copy-ai-prompt-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-bold" title="AI-কে দিয়ে সূত্র বানানোর নমুনা ফরম্যাট কপি করো">AI প্রম্পট কপি</button>
             <button id="formula-scan-questions-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold" title="ড্রাফট ও প্রশ্নব্যাংকের ব্যাখ্যা থেকে সূত্র অটো সংগ্রহ করো">অটো সংগ্রহ</button>
             <button id="formula-export-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold">JSON</button>
             <label class="dash-btn-lift cursor-pointer h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold inline-flex items-center">
@@ -3259,123 +3336,346 @@
         </div>
 
         <!-- Auto-Collect Preference Bar -->
-        <div class="rounded-2xl bg-[#151823] border border-[#252A3B] px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap text-xs">
+        <div class="rounded-2xl bg-[#151823] border border-[#252A3B] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap text-xs">
           <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
             <input id="formula-auto-collect-chk" type="checkbox" checked class="accent-cyan-500 rounded" />
-            <span>নতুন প্রশ্ন বা ব্যাখ্যা সেভ করলেই সূত্র অটোমেটিক টপিক-ওয়াইজ জমা হবে</span>
+            <span>নতুন প্রশ্ন বা ব্যাখ্যা সেভ করলেই সিম্বলিক LaTeX সূত্র অটো টপিক-ওয়াইজ জমা হবে</span>
           </label>
           <button id="formula-restore-defaults-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10.5px] font-bold text-amber-300">ডিফল্ট সূত্র ফিরিয়ে আনো</button>
         </div>
 
-        <!-- Collapsible Add New Formula Panel -->
+        <!-- Collapsible Add New Formula Panel (Manual Form + AI Bulk Text Paste) -->
         <div id="formula-add-panel" class="hidden rounded-2xl glass-card border border-cyan-500/35 p-4 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <h3 id="formula-form-mode-title" class="text-sm sm:text-base font-extrabold text-cyan-300">নতুন সূত্র যোগ করো (অটো ক্লাসিফাই সাপোর্টেড)</h3>
-            <div class="flex items-center gap-1.5">
-              <button id="formula-sample-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[11px] font-bold text-violet-200">নমুনা ফরম্যাট বসাও</button>
-              <button id="formula-cancel-edit-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] font-bold text-slate-300">বন্ধ</button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="formula-form-mode-title" class="text-sm sm:text-base font-extrabold text-cyan-300">নতুন সূত্র যোগ করো</h3>
+              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B]">
+                <button type="button" data-fadd-tab="single" class="fadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold bg-cyan-600 text-white">একক সূত্র</button>
+                <button type="button" data-fadd-tab="bulk" class="fadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white">AI টেক্সট পেস্ট</button>
+              </div>
             </div>
+            <button id="formula-cancel-edit-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] font-bold text-slate-300">বন্ধ</button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">বিষয়</label>
-              <select id="formula-in-subject" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
-                <option value="auto">অটো শনাক্ত (AI/কীওয়ার্ড)</option>
-                <option value="physics">পদার্থবিজ্ঞান (Physics)</option>
-                <option value="chemistry">রসায়ন (Chemistry)</option>
-                <option value="math">গণিত (Mathematics)</option>
-              </select>
+          <!-- TAB A: Single Formula Form -->
+          <div id="formula-panel-single" class="space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] text-slate-400">জটিল একাধিক সমীকরণের জন্য <code>\\</code> দিয়ে নতুন লাইন দাও যাতে কখনো ভেঙে না যায়</span>
+              <button id="formula-sample-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[10.5px] font-bold text-violet-200">নমুনা বসাও</button>
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">পত্র</label>
-              <select id="formula-in-paper" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
-                <option value="auto">অটো</option>
-                <option value="1">১ম পত্র</option>
-                <option value="2">২য় পত্র</option>
-              </select>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">বিষয়</label>
+                <select id="formula-in-subject" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="auto">অটো শনাক্ত</option>
+                  <option value="physics">পদার্থবিজ্ঞান</option>
+                  <option value="chemistry">রসায়ন</option>
+                  <option value="math">গণিত</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">পত্র</label>
+                <select id="formula-in-paper" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="auto">অটো</option>
+                  <option value="1">১ম পত্র</option>
+                  <option value="2">২য় পত্র</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-300 mb-1">ক্যাটাগরি</label>
+                <select id="formula-in-level" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-amber-500/30 text-amber-200 text-xs font-semibold outline-none">
+                  <option value="basic">সাধারণ সূত্র</option>
+                  <option value="advanced">★ অ্যাডভান্স সূত্র</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">টপিক / অধ্যায়</label>
+                <input id="formula-in-topic" type="text" placeholder="খালি রাখলে অটো" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+              </div>
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">টপিক / অধ্যায় (খালি রাখলে অটো)</label>
-              <input id="formula-in-topic" type="text" placeholder="যেমন: প্রক্ষেপক / গতিবিদ্যা" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">সূত্রের শিরোনাম / বস্তু *</label>
+                <input id="formula-in-title" type="text" placeholder="যেমন: সরু দণ্ডের জড়তার ভ্রামক (মধ্যবিন্দুগামী অক্ষ)" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">শর্ত / কমন ভুল / টিপস</label>
+                <input id="formula-in-tip" type="text" placeholder="যেমন: θ = 45° হলে পাল্লা সর্বোচ্চ" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+              </div>
             </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-cyan-300 mb-1">LaTeX সূত্র * (প্রতি লাইন আলাদা রাখতে <code>\\</code> দাও)</label>
+                <textarea id="formula-in-latex" rows="2" placeholder="I = \frac{1}{12}ML^2" class="w-full p-2.5 rounded-xl bg-[#0D0F17] border border-cyan-500/35 focus:border-cyan-400 outline-none text-xs text-white font-mono resize-y"></textarea>
+              </div>
+              <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-2.5 flex flex-col justify-center min-h-[68px]">
+                <div class="text-[10px] text-slate-500 font-semibold mb-1">লাইভ প্রিভিউ:</div>
+                <div id="formula-live-preview" class="text-sm text-cyan-100 text-center overflow-x-auto math-render formula-eq-box">—</div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-emerald-300 mb-1">রাশি পরিচিতি ও একক (প্রতি লাইনে: LaTeX প্রতীক | অর্থ | একক)</label>
+              <textarea id="formula-in-vars" rows="3" placeholder="M | দণ্ডের মোট ভর | kg&#10;L | দণ্ডের মোট দৈর্ঘ্য | m&#10;\theta | নিক্ষেপ কোণ | ডিগ্রি/রেডিয়ান" class="w-full p-2.5 rounded-xl bg-[#0D0F17] border border-emerald-500/25 focus:border-emerald-400 outline-none text-xs text-white placeholder-slate-500 font-mono resize-y"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-fuchsia-300 mb-1">SVG চিত্র / গ্রাফ টেমপ্লেট</label>
+                <select id="formula-in-graph-kind" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="">চিত্র/গ্রাফ নেই</option>
+                  <option value="moi-rod-center">সরু দণ্ড (মধ্যবিন্দু অক্ষ)</option>
+                  <option value="moi-rod-end">সরু দণ্ড (এক প্রান্ত অক্ষ)</option>
+                  <option value="moi-ring">বৃত্তাকার রিং</option>
+                  <option value="moi-disk">বৃত্তাকার চাকতি</option>
+                  <option value="moi-cylinder">নিরেট সিলিন্ডার</option>
+                  <option value="moi-sphere-solid">নিরেট গোলক</option>
+                  <option value="moi-sphere-hollow">ফাঁপা গোলক</option>
+                  <option value="projectile">প্রক্ষেপক প্যারাবোলা</option>
+                  <option value="vector">ভেক্টর ও লব্ধি</option>
+                  <option value="graph-linear">সরলরেখা গ্রাফ</option>
+                  <option value="graph-quad">পরাবৃত্ত গ্রাফ (y=x²)</option>
+                  <option value="graph-sin">সাইন তরঙ্গ (SHM)</option>
+                  <option value="graph-cos">কোসাইন গ্রাফ</option>
+                  <option value="circuit-series">শ্রেণি সার্কিট</option>
+                  <option value="circuit-parallel">সমান্তরাল সার্কিট</option>
+                  <option value="triangle">সমকোণী ত্রিভুজ</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">গ্রাফ মান (ঐচ্ছিক)</label>
+                <input id="formula-in-graph-params" type="text" placeholder="যেমন: 20, 45" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white placeholder-slate-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">কাস্টম SVG কোড</label>
+                <input id="formula-in-raw-svg" type="text" placeholder="<svg viewBox=&quot;0 0 240 130&quot;>...</svg>" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white font-mono placeholder-slate-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-sky-300 mb-1">অথবা ছবি আপলোড / লিংক</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="formula-in-img-url" type="text" placeholder="https://..." class="flex-1 min-w-0 h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white placeholder-slate-500" />
+                  <label class="btn-fx cursor-pointer h-9 px-2.5 rounded-xl bg-[#1C2030] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 inline-flex items-center shrink-0" title="ছবি ফাইল আপলোড করো">
+                    <span>ফাইল</span>
+                    <input id="formula-in-img-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <button id="formula-save-btn" type="button" class="dash-btn-lift btn-sheen w-full h-10 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-cyan-600/20">সূত্র ভান্ডারে সেভ করো</button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">সূত্রের শিরোনাম *</label>
-              <input id="formula-in-title" type="text" placeholder="যেমন: প্রক্ষেপকের আনুভূমিক পাল্লা" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+          <!-- TAB B: Simple Copy-Ready AI Bulk Text Paste (Supports Image 2 & 3 Style with SVG!) -->
+          <div id="formula-panel-bulk" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-[11px] text-slate-300">AI-কে প্রম্পট কপি করে দাও → প্রাপ্ত জটিল LaTeX + SVG ফরম্যাট এখানে পেস্ট করে এক ক্লিকে সব সূত্র সেভ করো!</div>
+              <div class="flex items-center gap-1.5">
+                <button id="formula-bulk-copy-prompt-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[10.5px] font-bold text-violet-200">AI প্রম্পট কপি</button>
+                <button id="formula-bulk-sample-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-[10.5px] font-bold text-emerald-200">নমুনা বসাও (চিত্রসহ)</button>
+              </div>
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">শর্ত / কমন ভুল / টিপস (ঐচ্ছিক)</label>
-              <input id="formula-in-tip" type="text" placeholder="যেমন: সর্বোচ্চ পাল্লা θ = 45° হলে হয়; একই উচ্চতায় নামলে প্রযোজ্য" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
-            </div>
+            <textarea id="formula-bulk-textarea" rows="8" placeholder="বিষয়: পদার্থবিজ্ঞান&#10;পত্র: ১ম পত্র&#10;টপিক: জড়তার ভ্রামক&#10;ক্যাটাগরি: অ্যাডভান্স&#10;শিরোনাম: সরু দণ্ড (মধ্যবিন্দুগামী অক্ষ)&#10;সূত্র: $$I = \frac{1}{12}ML^2$$&#10;রাশি:&#10;- M | দণ্ডের মোট ভর | kg&#10;- L | দণ্ডের মোট দৈর্ঘ্য | m&#10;টিপস: অক্ষ প্রান্তে গেলে সমান্তরাল অক্ষ উপপাদ্যে ML²/3 হয়।&#10;চিত্রSVG: <svg viewBox=&quot;0 0 220 110&quot;>...</svg>&#10;---" class="w-full p-3 rounded-xl bg-[#0D0F17] border border-cyan-500/30 outline-none text-xs text-white font-mono leading-relaxed resize-y"></textarea>
+            <button id="formula-bulk-parse-btn" type="button" class="dash-btn-lift btn-sheen w-full h-10 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white text-xs sm:text-sm font-bold shadow-lg">টেক্সট থেকে সূত্রগুলো অটো সেভ করো</button>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-cyan-300 mb-1">LaTeX সূত্র * (ডলার চিহ্ন ছাড়া বা $...$ সহ)</label>
-              <textarea id="formula-in-latex" rows="2" placeholder="R = \frac{u^2 \sin 2\theta}{g}" class="w-full p-2.5 rounded-xl bg-[#0D0F17] border border-cyan-500/35 focus:border-cyan-400 outline-none text-xs text-white font-mono resize-y"></textarea>
-            </div>
-            <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-2.5 flex flex-col justify-center min-h-[68px]">
-              <div class="text-[10px] text-slate-500 font-semibold mb-1">লাইভ প্রিভিউ:</div>
-              <div id="formula-live-preview" class="text-sm text-cyan-100 text-center overflow-x-auto math-render formula-eq-box">—</div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold text-emerald-300 mb-1">প্রতিটি রাশির বিস্তারিত ব্যাখ্যা (প্রতি লাইনে: প্রতীক | অর্থ | একক)</label>
-            <textarea id="formula-in-vars" rows="3" placeholder="R | আনুভূমিক পাল্লা (মোট অনুভূমিক দূরত্ব) | m&#10;u | আদি নিক্ষেপ বেগ | m/s&#10;\theta | আনুভূমিকের সাথে নিক্ষেপ কোণ | ডিগ্রি বা রেডিয়ান&#10;g | অভিকর্ষজ ত্বরণ (9.8) | m/s²" class="w-full p-2.5 rounded-xl bg-[#0D0F17] border border-emerald-500/25 focus:border-emerald-400 outline-none text-xs text-white placeholder-slate-500 font-mono resize-y"></textarea>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-fuchsia-300 mb-1">ঐচ্ছিক SVG গ্রাফ টেমপ্লেট</label>
-              <select id="formula-in-graph-kind" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
-                <option value="">গ্রাফ নেই</option>
-                <option value="projectile">প্রক্ষেপক প্যারাবোলা</option>
-                <option value="vector">ভেক্টর ও লব্ধি</option>
-                <option value="graph-linear">সরলরেখা গ্রাফ</option>
-                <option value="graph-quad">পরাবৃত্ত গ্রাফ (y=x²)</option>
-                <option value="graph-sin">সাইন তরঙ্গ (SHM)</option>
-                <option value="graph-cos">কোসাইন গ্রাফ</option>
-                <option value="circuit-series">শ্রেণি সার্কিট</option>
-                <option value="circuit-parallel">সমান্তরাল সার্কিট</option>
-                <option value="triangle">সমকোণী ত্রিভুজ</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">গ্রাফ মান (ঐচ্ছিক, যেমন: 20, 45)</label>
-              <input id="formula-in-graph-params" type="text" placeholder="যেমন: 20, 45" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white placeholder-slate-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">অথবা কাস্টম SVG কোড</label>
-              <input id="formula-in-raw-svg" type="text" placeholder="<svg viewBox=&quot;0 0 640 360&quot;>...</svg>" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white font-mono placeholder-slate-500" />
-            </div>
-          </div>
-
-          <button id="formula-save-btn" type="button" class="dash-btn-lift btn-sheen w-full h-10 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-cyan-600/20">সূত্র ভান্ডারে সেভ করো</button>
         </div>
 
         <!-- Subject Selector Cards -->
         <div id="formula-subject-tabs" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
 
-        <!-- Paper Filter + Search -->
-        <div class="rounded-2xl glass-card border border-[#252A3B] p-3.5 space-y-2.5">
-          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-            <div id="formula-paper-tabs" class="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+        <!-- Compact Top Search + Separate Paper Tabs + Category (Basic/Advanced) + View Switch (Card / Table / All Sheet) -->
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-3 sm:p-3.5 space-y-2.5">
+          <div class="flex flex-col lg:flex-row gap-2 items-stretch lg:items-center">
             <div class="relative flex-1 min-w-0">
               <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="formula-search-input" type="text" placeholder="সূত্র, টপিক বা রাশি খুঁজো (যেমন: প্রক্ষেপক, pH, কণিক, R, θ)..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+              <input id="formula-search-input" type="text" placeholder="টপিক, অধ্যায়, সূত্র বা রাশি লিখে খুঁজো (যেমন: জড়তার ভ্রামক, তাপগতিবিদ্যা, pH, কণিক)..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
             </div>
-            <span id="formula-count-pill" class="px-2.5 py-1.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি সূত্র</span>
+            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+              <div id="formula-paper-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
+              <div id="formula-level-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
+              <div id="formula-view-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
+              <span id="formula-count-pill" class="px-2.5 py-1.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি</span>
+            </div>
           </div>
           <div id="formula-topic-chips" class="flex items-center gap-1.5 flex-nowrap overflow-x-auto pb-0.5 formula-eq-box"></div>
         </div>
 
-        <!-- Topic-Grouped Formula Cards -->
-        <div id="formula-list-grid" class="space-y-4"></div>
+        <!-- Topic-Grouped Formula Cards OR Crisp Book-Style Serial Table Sheet -->
+        <div id="formula-list-grid" class="space-y-4 min-w-0 max-w-full"></div>
       </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3D: DEDICATED GRAPH VAULT (গ্রাফ ভান্ডার)            -->
+      <!-- ========================================================= -->
+      <section id="view-graphs" class="view-section hidden flex-1 min-w-0 max-w-full px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 mx-auto w-full space-y-3.5" style="max-width:72rem;">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div class="min-w-0">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-fuchsia-600/25 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16c2-5 4-9 7-9 2 0 3 4 5 7"/></svg>
+              </span>
+              <span>গ্রাফ ভান্ডার (SVG ও সমীকরণ গ্রাফ)</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">পদার্থবিজ্ঞান, রসায়ন ও গণিত • ১ম ও ২য় পত্র • সকল গুরুত্বপূর্ণ ভর্তি গ্রাফ + নতুন গ্রাফ ও AI ফরম্যাট পেস্ট</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+            <button id="graph-toggle-add-btn" type="button" class="dash-btn-lift btn-sheen h-9 px-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-fuchsia-600/25">
+              <span>+ নতুন গ্রাফ</span>
+            </button>
+            <button id="graph-copy-ai-prompt-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-bold">AI প্রম্পট কপি</button>
+            <button id="graph-export-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold">JSON</button>
+            <label class="dash-btn-lift cursor-pointer h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold inline-flex items-center">
+              <span>ইমপোর্ট</span>
+              <input id="graph-import-input" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Collapsible Add New Graph Panel -->
+        <div id="graph-add-panel" class="hidden rounded-2xl glass-card border border-fuchsia-500/35 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="graph-form-mode-title" class="text-sm sm:text-base font-extrabold text-fuchsia-300">নতুন গ্রাফ যোগ করো</h3>
+              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B]">
+                <button type="button" data-gadd-tab="single" class="gadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold bg-fuchsia-600 text-white">একক / প্লটার</button>
+                <button type="button" data-gadd-tab="bulk" class="gadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white">AI টেক্সট পেস্ট</button>
+              </div>
+            </div>
+            <button id="graph-cancel-edit-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] font-bold text-slate-300">বন্ধ</button>
+          </div>
+
+          <div id="graph-panel-single" class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">বিষয়</label>
+                <select id="graph-in-subject" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="physics">পদার্থবিজ্ঞান</option>
+                  <option value="chemistry">রসায়ন</option>
+                  <option value="math">গণিত</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">পত্র</label>
+                <select id="graph-in-paper" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                  <option value="1">১ম পত্র</option>
+                  <option value="2">২য় পত্র</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">টপিক</label>
+                <input id="graph-in-topic" type="text" placeholder="যেমন: গতিবিদ্যা" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white placeholder-slate-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">শিরোনাম *</label>
+                <input id="graph-in-title" type="text" placeholder="যেমন: y = e⁻ˣ সূচকীয় ক্ষয়" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white placeholder-slate-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <div class="space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-fuchsia-300 mb-1">LaTeX সমীকরণ (দেখানোর জন্য)</label>
+                    <input id="graph-in-latex" type="text" placeholder="y = e^{-x}" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-fuchsia-500/30 outline-none text-xs text-white font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-cyan-300 mb-1">অটো প্লট এক্সপ্রেশন f(x)</label>
+                    <input id="graph-in-expr" type="text" placeholder="exp(-x), sin(x), x*x" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-cyan-500/30 outline-none text-xs text-white font-mono" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="graph-in-axes" type="text" placeholder="অক্ষ: x, y (যেমন: t, v)" class="h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white" />
+                  <input id="graph-in-range" type="text" placeholder="সীমা xmin,xmax: -4,4" class="h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white font-mono" />
+                </div>
+                <input id="graph-in-note" type="text" placeholder="গ্রাফের মূল ব্যাখ্যা / ঢাল / ক্ষেত্রফল / শর্ত..." class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white" />
+                <div class="flex items-center gap-1.5">
+                  <input id="graph-in-raw-svg" type="text" placeholder="অথবা কাস্টম <svg>...</svg> কোড" class="flex-1 min-w-0 h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white font-mono" />
+                  <label class="btn-fx cursor-pointer h-9 px-2.5 rounded-xl bg-[#1C2030] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 inline-flex items-center shrink-0">
+                    <span>ছবি</span>
+                    <input id="graph-in-img-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-2.5 flex flex-col items-center justify-center min-h-[150px]">
+                <img id="graph-live-preview-img" alt="গ্রাফ প্রিভিউ" class="max-h-44 w-auto max-w-full rounded-lg object-contain hidden" />
+                <div id="graph-live-preview-empty" class="text-[11px] text-slate-500">সমীকরণ f(x) অথবা &lt;svg&gt; দিলে এখানে লাইভ প্রিভিউ আসবে</div>
+              </div>
+            </div>
+            <button id="graph-save-btn" type="button" class="dash-btn-lift btn-sheen w-full h-10 rounded-xl bg-gradient-to-r from-fuchsia-600 to-emerald-600 hover:from-fuchsia-500 hover:to-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg">গ্রাফ ভান্ডারে সেভ করো</button>
+          </div>
+
+          <div id="graph-panel-bulk" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] text-slate-300">AI-কে প্রম্পট কপি করে দাও → প্রাপ্ত গ্রাফের তথ্য (f(x) বা SVG) এখানে পেস্ট করো!</span>
+              <div class="flex items-center gap-1.5">
+                <button id="graph-bulk-copy-prompt-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[10.5px] font-bold text-violet-200">AI প্রম্পট কপি</button>
+                <button id="graph-bulk-sample-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-[10.5px] font-bold text-emerald-200">নমুনা বসাও</button>
+              </div>
+            </div>
+            <textarea id="graph-bulk-textarea" rows="7" placeholder="বিষয়: পদার্থবিজ্ঞান&#10;পত্র: ২য় পত্র&#10;টপিক: আধুনিক পদার্থবিজ্ঞান&#10;শিরোনাম: গতিশক্তি বনাম কম্পাঙ্ক&#10;সমীকরণ: $$K_{\max} = hf - \phi_0$$&#10;প্লট: max(0, x-2)&#10;অক্ষ: f, Kmax&#10;সীমা: 0, 8&#10;ব্যাখ্যা: ঢাল = প্ল্যাঙ্ক ধ্রুবক h; x-ছেদক = সূচন কম্পাঙ্ক f₀।&#10;---" class="w-full p-3 rounded-xl bg-[#0D0F17] border border-fuchsia-500/30 outline-none text-xs text-white font-mono leading-relaxed resize-y"></textarea>
+            <button id="graph-bulk-parse-btn" type="button" class="dash-btn-lift btn-sheen w-full h-10 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white text-xs sm:text-sm font-bold shadow-lg">টেক্সট থেকে গ্রাফগুলো সেভ করো</button>
+          </div>
+        </div>
+
+        <div id="graph-subject-tabs" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-3 sm:p-3.5 space-y-2.5">
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="graph-search-input" type="text" placeholder="গ্রাফ, টপিক বা সমীকরণ খুঁজো (যেমন: v-t, রুদ্ধতাপীয়, টাইট্রেশন, sin)..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-fuchsia-500 outline-none text-xs text-white placeholder-slate-500" />
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div id="graph-paper-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
+              <span id="graph-count-pill" class="px-2.5 py-1.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-fuchsia-300 tabular-nums shrink-0">০টি</span>
+            </div>
+          </div>
+          <div id="graph-topic-chips" class="flex items-center gap-1.5 flex-nowrap overflow-x-auto pb-0.5 formula-eq-box"></div>
+        </div>
+
+        <div id="graph-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start"></div>
+      </section>
+
+      <!-- Compact Move Formula / Graph Modal (Fix Mistakenly Categorized Items!) -->
+      <div id="formula-move-modal" class="fixed inset-0 z-[65] hidden bg-black/75 flex items-center justify-center p-4">
+        <div class="modal-pop-in w-full max-w-sm rounded-2xl bg-[#151823] border border-cyan-500/40 p-4 space-y-3 shadow-2xl">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="move-modal-title" class="text-sm font-extrabold text-white">অন্য টপিকে / পত্রে সরাও</h3>
+            <button id="close-formula-move-modal" type="button" class="btn-fx w-7 h-7 rounded-full bg-[#1C2030] text-slate-400 hover:text-white flex items-center justify-center">✕</button>
+          </div>
+          <div id="move-modal-item-name" class="text-xs text-cyan-300 font-semibold truncate"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">বিষয়</label>
+              <select id="move-modal-subject" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="physics">পদার্থবিজ্ঞান</option>
+                <option value="chemistry">রসায়ন</option>
+                <option value="math">গণিত</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">পত্র</label>
+              <select id="move-modal-paper" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none">
+                <option value="1">১ম পত্র</option>
+                <option value="2">২য় পত্র</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">নতুন টপিক / অধ্যায় (বিদ্যমান বা নতুন লিখো)</label>
+            <input id="move-modal-topic" list="move-modal-topics-datalist" type="text" placeholder="টপিক নাম লিখো..." class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white" />
+            <datalist id="move-modal-topics-datalist"></datalist>
+          </div>
+          <div id="move-modal-level-wrap">
+            <label class="block text-[10.5px] font-semibold text-amber-300 mb-1">ক্যাটাগরি</label>
+            <select id="move-modal-level" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-amber-500/30 text-amber-200 text-xs font-semibold outline-none">
+              <option value="basic">সাধারণ সূত্র</option>
+              <option value="advanced">★ অ্যাডভান্স সূত্র</option>
+            </select>
+          </div>
+          <button id="move-modal-save-btn" type="button" class="dash-btn-lift w-full h-9 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">সঠিক জায়গায় সরাও ✓</button>
+        </div>
+      </div>
 
       <!-- ========================================================= -->
       <!-- VIEW 4: PLAYER PROFILES & LEADERBOARD                     -->
@@ -9716,9 +10016,18 @@
       formulaSubject: 'all',
       formulaPaper: 'all',
       formulaTopic: 'all',
+      formulaLevel: 'all',
+      formulaViewMode: 'card',
       formulaSearch: '',
       editingFormulaId: null,
       autoCollectFormulas: true,
+      graphs: [],
+      graphSubject: 'all',
+      graphPaper: 'all',
+      graphTopic: 'all',
+      graphSearch: '',
+      editingGraphId: null,
+      movingItem: null,
       qbankTimeMode: 'total',
 
       builderTab: 'manual',
@@ -15376,10 +15685,11 @@
 
     function startOfflineQuiz(title, questions, settings = {}, includeAiBots = true) {
       if (!state.activeProfile) {
-        if (state.savedProfiles.length > 0) {
-          const unlocked = state.savedProfiles.find((p) => !isProfileLockedForMe(p)) || state.savedProfiles[0];
+        const unlocked = state.savedProfiles.find((p) => !isProfileLockedForMe(p));
+        if (unlocked) {
           selectActiveProfile(unlocked);
-        } else {
+        }
+        if (!state.activeProfile) {
           const guestProf = {
             id: generateId('p'),
             name: 'প্লেয়ার ১',
@@ -15396,6 +15706,7 @@
           state.savedProfiles.push(guestProf);
           saveOfflineProfilesToStorage();
           selectActiveProfile(guestProf);
+          if (!state.activeProfile) state.activeProfile = guestProf;
         }
       }
       if (!questions || !questions.length) {
@@ -19486,6 +19797,9 @@
       if (viewId === 'formulas' && typeof renderFormulasView === 'function') {
         renderFormulasView();
       }
+      if (viewId === 'graphs' && typeof renderGraphsView === 'function') {
+        renderGraphsView();
+      }
       if (typeof syncFullscreenUI === 'function') syncFullscreenUI();
       syncBattleDockVisibility(false);
       if (!state.roomCode && typeof VoiceEngine !== 'undefined') {
@@ -19624,7 +19938,7 @@
       });
 
       // Smooth Modal Backdrop Click & Full Keyboard Shortcuts System
-      const ALL_MODAL_IDS = ['profile-modal', 'profile-pin-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'svg-studio-modal', 'img-zoom-modal', 'pwa-guide-modal', 'auth-modal'];
+      const ALL_MODAL_IDS = ['profile-modal', 'profile-pin-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'svg-studio-modal', 'img-zoom-modal', 'pwa-guide-modal', 'auth-modal', 'formula-move-modal'];
       ALL_MODAL_IDS.forEach((mid) => {
         const modalEl = document.getElementById(mid);
         if (modalEl) {
@@ -23457,6 +23771,16 @@
     // =========================================================================
     const FORMULAS_STORAGE_KEY = 'qc3x_formulas_v1';
     const FORMULAS_AUTOCOLLECT_KEY = 'qc3x_formulas_autocollect_v1';
+    const GRAPHS_STORAGE_KEY = 'qc3x_graphs_v1';
+    const ADVANCED_FORMULA_IDS = new Set([
+      'f_p1_vec_grad', 'f_p1_proj_path', 'f_p1_newt_rot', 'f_p1_grav', 'f_p1_elas', 'f_p1_wave',
+      'f_p1_moi_5', 'f_p1_moi_6', 'f_p1_moi_7',
+      'f_p2_thermo1', 'f_p2_carnot', 'f_p2_mag', 'f_p2_em', 'f_p2_opt_lens', 'f_p2_opt_ydse', 'f_p2_mod_photo', 'f_p2_nuc',
+      'f_c1_ryd', 'f_c1_ksp', 'f_c1_buf', 'f_c1_arrh',
+      'f_c2_vdw', 'f_c2_bl', 'f_c2_nernst',
+      'f_m1_func', 'f_m1_int_std', 'f_m1_int_def',
+      'f_m2_cplx', 'f_m2_conic_ell', 'f_m2_inv_trig', 'f_m2_dyn', 'f_m2_prob', 'f_m2_bin'
+    ]);
 
     const FORMULA_SUBJECT_META = {
       all: { id: 'all', label: 'সব বিষয়', short: 'সব', color: 'cyan' },
@@ -23481,6 +23805,15 @@
       { id: 'f_p1_shm', subject: 'physics', paper: '1', topic: 'পর্যাবৃত্ত গতি', title: 'সরল ছন্দিত স্পন্দন ও সরল দোলক', latex: 'a = -\\omega^2 x, \\quad v = \\omega\\sqrt{A^2 - x^2}, \\quad T = 2\\pi\\sqrt{\\frac{L}{g}} = 2\\pi\\sqrt{\\frac{m}{k}}', vars: [['\\omega', 'কৌণিক কম্পাঙ্ক (2πf)', 'rad/s'], ['A', 'বিস্তার', 'm'], ['x', 'সাম্যাবস্থা থেকে সরণ', 'm'], ['L', 'কার্যকর দৈর্ঘ্য', 'm'], ['T', 'পর্যায়কাল', 's']], tip: 'সেকেন্ড দোলকের T = 2s, দৈর্ঘ্য ≈ 0.993 m। বিভব শক্তি = গতিশক্তি হয় x = ±A/√2 অবস্থানে।', graph: { kind: 'graph', variant: 'sin', formula: 'x = A sin(ωt)', title: 'সরল ছন্দিত স্পন্দন', sub: 'পদার্থ ১ম' } },
       { id: 'f_p1_wave', subject: 'physics', paper: '1', topic: 'তরঙ্গ', title: 'অগ্রগামী তরঙ্গ, বীট ও ডপলার প্রভাব', latex: 'y = A\\sin\\left(\\frac{2\\pi}{\\lambda}(vt \\mp x)\\right), \\quad f_b = |f_1 - f_2|, \\quad f\' = f\\frac{v \\pm v_o}{v \\mp v_s}', vars: [['\\lambda', 'তরঙ্গদৈর্ঘ্য', 'm'], ['v', 'শব্দ/তরঙ্গ বেগ', 'm/s'], ['f_b', 'বীট কম্পাঙ্ক', 'Hz'], ['v_o, v_s', 'শ্রোতা ও উৎসের বেগ', 'm/s']], tip: 'ডপলারে শ্রোতা-উৎস কাছাকাছি এলে f\' বাড়ে (লবে +, হরে −)। স্থির তরঙ্গে পাশাপাশি নিস্পন্দ বিন্দুর দূরত্ব λ/2।' },
       { id: 'f_p1_gas_rms', subject: 'physics', paper: '1', topic: 'আদর্শ গ্যাস ও গতিতত্ত্ব', title: 'গ্যাসের চাপ, RMS বেগ ও গতিশক্তি', latex: 'c_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}} = \\sqrt{\\frac{3P}{\\rho}}, \\quad E_k = \\frac{f}{2}nRT', vars: [['c_{\\text{rms}}', 'বর্গমূল গড় বর্গবেগ', 'm/s'], ['R', 'মোলার গ্যাস ধ্রুবক (8.314)', 'J/(mol·K)'], ['T', 'পরম তাপমাত্রা', 'K'], ['M', 'মোলার ভর (kg এককে!)', 'kg/mol'], ['f', 'স্বাধীনতার মাত্রা (একপরমাণুক ৩, দ্বিপরমাণুক ৫)', '—']], tip: 'ফাঁদ: M অবশ্যই kg/mol এককে বসাবে (যেমন O₂ = 32×10⁻³ kg/mol), g/mol নয়!' },
+
+      // ==================== MOMENT OF INERTIA (7 • IMAGE-3 STYLE WITH CUSTOM SVGs!) ====================
+      { id: 'f_p1_moi_1', subject: 'physics', paper: '1', topic: 'জড়তার ভ্রামক', level: 'basic', title: 'সরু দণ্ড (মধ্যবিন্দুগামী লম্ব অক্ষ)', latex: 'I = \\frac{1}{12}ML^2', vars: [['M', 'দণ্ডের মোট ভর', 'kg'], ['L', 'দণ্ডের মোট দৈর্ঘ্য', 'm']], tip: 'ভরের কেন্দ্র দিয়ে অক্ষ যাওয়ায় জড়তার ভ্রামক প্রান্তের চেয়ে কম (৪ গুণ কম)।', graph: { kind: 'moi-rod-center' } },
+      { id: 'f_p1_moi_2', subject: 'physics', paper: '1', topic: 'জড়তার ভ্রামক', level: 'basic', title: 'সরু দণ্ড (এক প্রান্তগামী লম্ব অক্ষ)', latex: 'I = \\frac{1}{3}ML^2', vars: [['M', 'দণ্ডের মোট ভর', 'kg'], ['L', 'দণ্ডের মোট দৈর্ঘ্য', 'm']], tip: 'সমান্তরাল অক্ষ উপপাদ্য: I = ML²/12 + M(L/2)² = ML²/3।', graph: { kind: 'moi-rod-end' } },
+      { id: 'f_p1_moi_3', subject: 'physics', paper: '1', topic: 'জড়তার ভ্রামক', level: 'basic', title: 'বৃত্তাকার রিং (কেন্দ্রগামী লম্ব অক্ষ)', latex: 'I = MR^2', vars: [['M', 'রিং-এর মোট ভর', 'kg'], ['R', 'রিং-এর ব্যাসার্ধ', 'm']], tip: 'ব্যাসের সাপেক্ষে হলে লম্ব অক্ষ উপপাদ্যে I_d = MR²/2।', graph: { kind: 'moi-ring' } },
+      { id: 'f_p1_moi_4', subject: 'physics', paper: '1', topic: 'জড়তার ভ্রামক', level: 'basic', title: 'বৃত্তাকার চাকতি (কেন্দ্রগামী লম্ব অক্ষ)', latex: 'I = \\frac{1}{2}MR^2', vars: [['M', 'চাকতির মোট ভর', 'kg'], ['R', 'চাকতির ব্যাসার্ধ', 'm']], tip: 'ব্যাসের সাপেক্ষে হলে I_d = MR²/4; স্পর্শকের সাপেক্ষে 5MR²/4।', graph: { kind: 'moi-disk' } },
+      { id: 'f_p1_moi_5', subject: 'physics', paper: '1', topic: 'জড়তার ভ্রামক', level: 'advanced', title: 'নিরেট সিলিন্ডার (নিজ অক্ষ)', latex: 'I = \\frac{1}{2}MR^2', vars: [['M', 'সিলিন্ডারের মোট ভর', 'kg'], ['R', 'সিলিন্ডারের ব্যাসার্ধ', 'm']], tip: 'দৈর্ঘ্য L-এর ওপর নির্ভর করে না! মধ্যবিন্দুগামী লম্ব অক্ষে MR²/4 + ML²/12।', graph: { kind: 'moi-cylinder' } },
+      { id: 'f_p1_moi_6', subject: 'physics', paper: '1', topic: 'জড়তার ভ্রামক', level: 'advanced', title: 'নিরেট গোলক (ব্যাসের সাপেক্ষে)', latex: 'I = \\frac{2}{5}MR^2', vars: [['M', 'গোলকের মোট ভর', 'kg'], ['R', 'গোলকের ব্যাসার্ধ', 'm']], tip: 'স্পর্শকের সাপেক্ষে সমান্তরাল অক্ষ উপপাদ্যে I = 7MR²/5।', graph: { kind: 'moi-sphere-solid' } },
+      { id: 'f_p1_moi_7', subject: 'physics', paper: '1', topic: 'জড়তার ভ্রামক', level: 'advanced', title: 'ফাঁপা গোলক (ব্যাসের সাপেক্ষে)', latex: 'I = \\frac{2}{3}MR^2', vars: [['M', 'গোলকের মোট ভর', 'kg'], ['R', 'গোলকের ব্যাসার্ধ', 'm']], tip: 'একই ভর ও ব্যাসার্ধে ফাঁপা গোলকের I নিরেট গোলকের চেয়ে বেশি (তাই গড়াতে দেরি হয়!)।', graph: { kind: 'moi-sphere-hollow' } },
 
       // ==================== PHYSICS 2ND PAPER (12) ====================
       { id: 'f_p2_thermo1', subject: 'physics', paper: '2', topic: 'তাপগতিবিদ্যা', title: 'তাপগতিবিদ্যার ১ম সূত্র ও রুদ্ধতাপীয় প্রক্রিয়া', latex: 'dQ = dU + dW, \\quad PV^{\\gamma} = \\text{ধ্রুবক}, \\quad TV^{\\gamma-1} = \\text{ধ্রুবক}, \\quad W_{\\text{সমোষ্ণ}} = nRT\\ln\\frac{V_2}{V_1}', vars: [['dQ', 'সরবরাহকৃত তাপ', 'J'], ['dU', 'অভ্যন্তরীণ শক্তির পরিবর্তন (nC_v dT)', 'J'], ['dW', 'কৃতকাজ (PdV)', 'J'], ['\\gamma', 'C_p / C_v অনুপাত', '—']], tip: 'রুদ্ধতাপীয় রেখার ঢাল সমোষ্ণ রেখার ঢালের γ গুণ বেশি খাড়া! C_p − C_v = R।' },
@@ -23596,32 +23929,141 @@
       return { subject: 'physics', paper: '1', topic: 'সাধারণ ও সংগ্রহীত' };
     }
 
-    function loadFormulas() {
-      try {
-        state.autoCollectFormulas = localStorage.getItem(FORMULAS_AUTOCOLLECT_KEY) !== '0';
-        const raw = localStorage.getItem(FORMULAS_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) {
-            state.formulas = parsed.filter((f) => f && f.latex);
-            return;
-          }
-        }
-      } catch (e) {}
-      state.formulas = DEFAULT_FORMULAS.map((f) => ({ ...f, isDefault: true }));
-      saveFormulas();
+    // Crisp 2D Publication-Grade Moment of Inertia SVG Diagrams (Image-3 Book Style)
+    function buildMoiSvg(kind) {
+      const wrap = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="128" viewBox="0 0 240 128"><defs><linearGradient id="mRod" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#94A3B8"/><stop offset="50%" stop-color="#E2E8F0"/><stop offset="100%" stop-color="#64748B"/></linearGradient><radialGradient id="mSph" cx="35%" cy="32%" r="68%"><stop offset="0%" stop-color="#F1F5F9"/><stop offset="55%" stop-color="#94A3B8"/><stop offset="100%" stop-color="#334155"/></radialGradient><marker id="mArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#38BDF8"/></marker></defs><rect width="240" height="128" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>${inner}</svg>`;
+      if (kind === 'moi-rod-center') return wrap(`<rect x="34" y="59" width="172" height="10" rx="5" fill="url(#mRod)" stroke="#475569" stroke-width="1"/><line x1="120" y1="16" x2="120" y2="96" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3" marker-start="url(#mArr)"/><line x1="34" y1="98" x2="206" y2="98" stroke="#94A3B8" stroke-width="1.4" marker-start="url(#mArr)" marker-end="url(#mArr)"/><line x1="34" y1="74" x2="34" y2="104" stroke="#64748B" stroke-width="1"/><line x1="206" y1="74" x2="206" y2="104" stroke="#64748B" stroke-width="1"/><text x="120" y="114" text-anchor="middle" fill="#E2E8F0" font-size="13" font-style="italic" font-weight="700">L</text><text x="128" y="25" fill="#7DD3FC" font-size="10" font-weight="700">অক্ষ</text>`);
+      if (kind === 'moi-rod-end') return wrap(`<rect x="52" y="59" width="158" height="10" rx="5" fill="url(#mRod)" stroke="#475569" stroke-width="1"/><line x1="52" y1="16" x2="52" y2="96" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3" marker-start="url(#mArr)"/><line x1="52" y1="98" x2="210" y2="98" stroke="#94A3B8" stroke-width="1.4" marker-start="url(#mArr)" marker-end="url(#mArr)"/><line x1="210" y1="74" x2="210" y2="104" stroke="#64748B" stroke-width="1"/><text x="131" y="114" text-anchor="middle" fill="#E2E8F0" font-size="13" font-style="italic" font-weight="700">L</text><text x="60" y="25" fill="#7DD3FC" font-size="10" font-weight="700">প্রান্ত অক্ষ</text>`);
+      if (kind === 'moi-ring') return wrap(`<ellipse cx="120" cy="70" rx="64" ry="22" fill="none" stroke="#CBD5E1" stroke-width="9"/><ellipse cx="120" cy="70" rx="64" ry="22" fill="none" stroke="#475569" stroke-width="1.4"/><line x1="120" y1="16" x2="120" y2="112" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3" marker-start="url(#mArr)"/><line x1="120" y1="70" x2="180" y2="70" stroke="#34D399" stroke-width="2" marker-end="url(#mArr)"/><circle cx="120" cy="70" r="3" fill="#F8FAFC"/><text x="150" y="64" text-anchor="middle" fill="#6EE7B7" font-size="12" font-style="italic" font-weight="700">R</text>`);
+      if (kind === 'moi-disk') return wrap(`<ellipse cx="120" cy="76" rx="64" ry="21" fill="#64748B" stroke="#475569" stroke-width="1"/><ellipse cx="120" cy="69" rx="64" ry="21" fill="#CBD5E1" stroke="#475569" stroke-width="1.4"/><line x1="120" y1="16" x2="120" y2="112" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3" marker-start="url(#mArr)"/><line x1="120" y1="69" x2="182" y2="69" stroke="#059669" stroke-width="2.2" marker-end="url(#mArr)"/><circle cx="120" cy="69" r="3" fill="#0F172A"/><text x="150" y="62" text-anchor="middle" fill="#064E3B" font-size="12" font-style="italic" font-weight="800">R</text>`);
+      if (kind === 'moi-cylinder') return wrap(`<rect x="54" y="34" width="128" height="58" fill="url(#mRod)"/><ellipse cx="54" cy="63" rx="14" ry="29" fill="#94A3B8" stroke="#475569" stroke-width="1.4"/><ellipse cx="182" cy="63" rx="14" ry="29" fill="#CBD5E1" stroke="#475569" stroke-width="1.4"/><line x1="20" y1="63" x2="222" y2="63" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#mArr)"/><line x1="182" y1="63" x2="182" y2="35" stroke="#059669" stroke-width="2" marker-end="url(#mArr)"/><text x="193" y="51" fill="#6EE7B7" font-size="12" font-style="italic" font-weight="700">R</text><line x1="54" y1="104" x2="182" y2="104" stroke="#94A3B8" stroke-width="1.4" marker-start="url(#mArr)" marker-end="url(#mArr)"/><text x="118" y="119" text-anchor="middle" fill="#E2E8F0" font-size="12" font-style="italic" font-weight="700">L</text>`);
+      if (kind === 'moi-sphere-solid') return wrap(`<circle cx="120" cy="66" r="42" fill="url(#mSph)" stroke="#64748B" stroke-width="1.4"/><ellipse cx="120" cy="66" rx="42" ry="12" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="4 3"/><line x1="120" y1="10" x2="120" y2="118" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3" marker-start="url(#mArr)"/><line x1="120" y1="66" x2="160" y2="66" stroke="#10B981" stroke-width="2.2" marker-end="url(#mArr)"/><circle cx="120" cy="66" r="3" fill="#0F172A"/><text x="141" y="59" text-anchor="middle" fill="#064E3B" font-size="12" font-style="italic" font-weight="800">R</text>`);
+      if (kind === 'moi-sphere-hollow') return wrap(`<circle cx="120" cy="66" r="42" fill="url(#mSph)" stroke="#64748B" stroke-width="1.4"/><ellipse cx="120" cy="66" rx="34" ry="34" fill="#1E293B" fill-opacity="0.72" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 3"/><ellipse cx="120" cy="66" rx="42" ry="12" fill="none" stroke="#CBD5E1" stroke-width="1.1" stroke-dasharray="4 3"/><line x1="120" y1="10" x2="120" y2="118" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3" marker-start="url(#mArr)"/><line x1="120" y1="66" x2="159" y2="66" stroke="#34D399" stroke-width="2.2" marker-end="url(#mArr)"/><circle cx="120" cy="66" r="3" fill="#F8FAFC"/><text x="141" y="59" text-anchor="middle" fill="#6EE7B7" font-size="12" font-style="italic" font-weight="800">R</text>`);
+      return '';
     }
 
-    function saveFormulas() {
+    // Safe Mathematical Function Plotter (Whitelist-only: zero arbitrary JS execution)
+    function evalSafeMathExpr(rawExpr, xVal) {
+      const expr = String(rawExpr || '').trim().replace(/\^/g, '**').replace(/π/g, 'pi');
+      if (!expr || !/^[0-9a-zA-Z_+\-*/().,\s]+$/.test(expr)) return NaN;
+      const tokens = expr.match(/[a-zA-Z_]+/g) || [];
+      const allowed = new Set(['x', 'sin', 'cos', 'tan', 'exp', 'log', 'ln', 'sqrt', 'abs', 'pow', 'max', 'min', 'pi', 'e']);
+      for (const t of tokens) { if (!allowed.has(t)) return NaN; }
       try {
-        localStorage.setItem(FORMULAS_STORAGE_KEY, JSON.stringify(state.formulas));
-      } catch (e) {}
+        const fn = new Function('x', 'sin', 'cos', 'tan', 'exp', 'log', 'ln', 'sqrt', 'abs', 'pow', 'max', 'min', 'pi', 'e', `"use strict"; return (${expr});`);
+        const y = fn(xVal, Math.sin, Math.cos, Math.tan, Math.exp, Math.log10, Math.log, Math.sqrt, Math.abs, Math.pow, Math.max, Math.min, Math.PI, Math.E);
+        return Number.isFinite(y) ? y : NaN;
+      } catch (e) { return NaN; }
+    }
+
+    function buildFunctionPlotSvg({ expr = 'sin(x)', xMin = -6.28, xMax = 6.28, title = '', xLabel = 'x', yLabel = 'y', accent = '#C084FC', sub = '', multi = null } = {}) {
+      const a = /^#[0-9a-fA-F]{6}$/.test(accent) ? accent : '#C084FC';
+      const curves = Array.isArray(multi) && multi.length ? multi : [{ expr, color: a, label: '' }];
+      const xs = [];
+      const allYs = [];
+      const N = 160;
+      const minX = Number.isFinite(xMin) ? xMin : -5;
+      const maxX = Number.isFinite(xMax) && xMax > minX ? xMax : minX + 10;
+      const plotted = curves.map((c) => {
+        const pts = [];
+        for (let i = 0; i <= N; i++) {
+          const x = minX + (i / N) * (maxX - minX);
+          const y = evalSafeMathExpr(c.expr, x);
+          if (Number.isFinite(y) && Math.abs(y) < 1e4) { pts.push([x, y]); allYs.push(y); }
+          else pts.push(null);
+        }
+        return { ...c, pts };
+      });
+      if (!allYs.length) return '';
+      let minY = Math.min(...allYs), maxY = Math.max(...allYs);
+      if (Math.abs(maxY - minY) < 1e-4) { minY -= 1; maxY += 1; }
+      const pad = (maxY - minY) * 0.14;
+      minY -= pad; maxY += pad;
+      if (minY > 0 && minY < (maxY - minY) * 0.6) minY = 0;
+      if (maxY < 0 && -maxY < (maxY - minY) * 0.6) maxY = 0;
+      const L = 74, R = 594, T = 74, B = 282, W = R - L, H = B - T;
+      const mapX = (x) => L + ((x - minX) / (maxX - minX)) * W;
+      const mapY = (y) => B - ((y - minY) / (maxY - minY)) * H;
+      const zeroX = (minX <= 0 && maxX >= 0) ? mapX(0) : L;
+      const zeroY = (minY <= 0 && maxY >= 0) ? mapY(0) : B;
+      const grid = Array.from({ length: 7 }, (_, i) => `<line x1="${(L + i * W / 6).toFixed(1)}" y1="${T}" x2="${(L + i * W / 6).toFixed(1)}" y2="${B}" stroke="#1E293B" stroke-width="1"/>`).join('')
+        + Array.from({ length: 5 }, (_, i) => `<line x1="${L}" y1="${(T + i * H / 4).toFixed(1)}" x2="${R}" y2="${(T + i * H / 4).toFixed(1)}" stroke="#1E293B" stroke-width="1"/>`).join('');
+      const pathHtml = plotted.map((c) => {
+        let d = '', pen = false;
+        c.pts.forEach((pt, i) => {
+          if (!pt) { pen = false; return; }
+          const px = mapX(pt[0]), py = mapY(pt[1]);
+          if (i > 0 && c.pts[i - 1] && Math.abs(mapY(c.pts[i - 1][1]) - py) > H * 0.72) pen = false;
+          d += `${pen ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)} `;
+          pen = true;
+        });
+        return `<path d="${d}" fill="none" stroke="${c.color || a}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }).join('');
+      const legendHtml = curves.some((c) => c.label)
+        ? curves.filter((c) => c.label).map((c, i) => `<g transform="translate(${R - 8}, ${T + 16 + i * 21})"><rect x="-176" y="-10" width="174" height="19" rx="5" fill="#0B0E17" fill-opacity="0.72"/><line x1="-168" y1="-1" x2="-144" y2="-1" stroke="${c.color || a}" stroke-width="3"/><text x="-138" y="3" fill="#E2E8F0" font-size="11" font-weight="700">${escapeXmlText(c.label)}</text></g>`).join('')
+        : '';
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><defs><linearGradient id="gpBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141827"/><stop offset="100%" stop-color="#0B0E17"/></linearGradient><marker id="gpArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#94A3B8"/></marker></defs><rect width="640" height="360" rx="22" fill="url(#gpBg)"/><rect x="2" y="2" width="636" height="356" rx="20" fill="none" stroke="${a}" stroke-opacity="0.35" stroke-width="2"/><rect x="20" y="1" width="600" height="4" rx="2" fill="${a}"/><text x="34" y="44" fill="#F8FAFC" font-size="20" font-weight="800" font-family="system-ui,sans-serif">${escapeXmlText(title || 'গ্রাফ')}</text>${sub ? `<text x="604" y="42" text-anchor="end" fill="#CBD5E1" font-size="12" font-weight="700">${escapeXmlText(sub)}</text>` : ''}<line x1="34" y1="58" x2="606" y2="58" stroke="#334155" stroke-width="1"/>${grid}<line x1="${L}" y1="${zeroY.toFixed(1)}" x2="${R + 12}" y2="${zeroY.toFixed(1)}" stroke="#94A3B8" stroke-width="2" marker-end="url(#gpArr)"/><line x1="${zeroX.toFixed(1)}" y1="${B}" x2="${zeroX.toFixed(1)}" y2="${T - 12}" stroke="#94A3B8" stroke-width="2" marker-end="url(#gpArr)"/>${pathHtml}${legendHtml}<text x="${((L + R) / 2).toFixed(1)}" y="338" text-anchor="middle" fill="#E2E8F0" font-size="13.5" font-weight="700">${escapeXmlText(xLabel)}</text><text x="${Math.max(24, zeroX - 10).toFixed(1)}" y="${T - 13}" text-anchor="end" fill="#E2E8F0" font-size="12.5" font-weight="700">${escapeXmlText(yLabel)}</text><text x="${L}" y="308" fill="#94A3B8" font-size="11">${minX}</text><text x="${R}" y="308" text-anchor="end" fill="#94A3B8" font-size="11">${maxX}</text></svg>`;
+    }
+
+    // Split multi-equation LaTeX strings at top-level commas / \\ so equations NEVER break after "=" or "+"
+    function splitFormulaEquations(rawLatex = '') {
+      const s = String(rawLatex || '').trim().replace(/^\$\$|\$\$$|^\$|\$$/g, '');
+      if (!s) return [];
+      if (/\\begin\{(aligned|align|cases|matrix|pmatrix|bmatrix|vmatrix|array)\}/.test(s)) return [s];
+      const parts = [];
+      let buf = '', depth = 0, pDepth = 0;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === '{') depth++;
+        else if (ch === '}') depth = Math.max(0, depth - 1);
+        else if (ch === '(') pDepth++;
+        else if (ch === ')') pDepth = Math.max(0, pDepth - 1);
+        if (depth === 0 && pDepth === 0 && ch === '\\' && s[i + 1] === '\\' && !/[,;:!]/.test(s[i + 2] || '')) {
+          if (buf.trim()) parts.push(buf.trim());
+          buf = ''; i++; continue;
+        }
+        if (depth === 0 && pDepth === 0 && ch === ',' && s[i - 1] !== '\\') {
+          // Only split when followed by optional space/\quad/\qquad and another equation side (never split inside \, or mid-clause)
+          const rest = s.slice(i + 1).replace(/^(\s|\\quad|\\qquad|\\;|\\,)+/, '');
+          let nextSeg = rest;
+          for (let j = 0; j < rest.length; j++) { if (rest[j] === ',' && rest[j - 1] !== '\\') { nextSeg = rest.slice(0, j); break; } }
+          if (/^[\\a-zA-Z0-9|\^({]/.test(nextSeg) && nextSeg.includes('=') && buf.includes('=')) {
+            parts.push(buf.trim().replace(/(\s|\\quad|\\qquad|\\;|\\,)+$/, ''));
+            buf = '';
+            const skip = s.slice(i + 1).match(/^(\s|\\quad|\\qquad|\\;|\\,)+/);
+            if (skip) i += skip[0].length;
+            continue;
+          }
+        }
+        buf += ch;
+      }
+      if (buf.trim()) parts.push(buf.trim());
+      return parts.filter(Boolean);
+    }
+
+    function renderFormulaLatexBoxHtml(rawLatex = '') {
+      const lines = splitFormulaEquations(rawLatex);
+      if (!lines.length) return '—';
+      return lines.map((eq) => `<div class="formula-eq-line math-render">$$${eq}$$</div>`).join('');
+    }
+
+    // Format variable symbol safely with KaTeX so \theta, \varepsilon_0, \vec{A} render cleanly (NO raw "\theta"!)
+    function formatVarSymHtml(sym = '') {
+      const t = String(sym || '').trim();
+      if (!t) return '—';
+      const cleaned = t.replace(/^\$|\$$/g, '');
+      if (/[\\_^]/.test(cleaned)) {
+        return `<span class="math-render">$${escapeHtml(cleaned)}$</span>`;
+      }
+      return escapeHtml(cleaned);
     }
 
     function getFormulaGraphDataUrl(f) {
+      if (f?.image) return sanitizeImageSrc(f.image);
       if (f?.rawSvg) return svgToDataUrl(f.rawSvg);
       if (!f?.graph || !f.graph.kind) return '';
       const g = f.graph;
+      if (g.kind.startsWith('moi-')) return svgToDataUrl(buildMoiSvg(g.kind));
       const gKind = g.kind.startsWith('graph-') ? 'graph' : (g.kind.startsWith('circuit-') ? 'circuit' : g.kind);
       const gVariant = g.variant || (g.kind.startsWith('graph-') ? g.kind.slice(6) : (g.kind === 'circuit-parallel' ? 'quad' : 'linear'));
       return svgToDataUrl(buildPresetSvg({
@@ -23634,6 +24076,43 @@
       }));
     }
 
+    function loadFormulas() {
+      const enrich = (f) => ({
+        ...f,
+        level: f.level === 'advanced' ? 'advanced' : (ADVANCED_FORMULA_IDS.has(f.id) ? 'advanced' : 'basic')
+      });
+      try {
+        state.autoCollectFormulas = localStorage.getItem(FORMULAS_AUTOCOLLECT_KEY) !== '0';
+        const raw = localStorage.getItem(FORMULAS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            const loaded = parsed.filter((f) => f && f.latex).map(enrich);
+            // Auto-merge newly added built-in defaults (like the 7 Moment of Inertia SVG formulas!) without touching user entries
+            const haveIds = new Set(loaded.map((x) => x.id));
+            let merged = false;
+            DEFAULT_FORMULAS.forEach((df) => {
+              if (!haveIds.has(df.id)) {
+                loaded.push(enrich({ ...df, isDefault: true }));
+                merged = true;
+              }
+            });
+            state.formulas = loaded;
+            if (merged) saveFormulas();
+            return;
+          }
+        }
+      } catch (e) {}
+      state.formulas = DEFAULT_FORMULAS.map((f) => enrich({ ...f, isDefault: true }));
+      saveFormulas();
+    }
+
+    function saveFormulas() {
+      try {
+        localStorage.setItem(FORMULAS_STORAGE_KEY, JSON.stringify(state.formulas));
+      } catch (e) {}
+    }
+
     function extractFormulasFromQuestions(questionsArr = []) {
       const existing = new Set(state.formulas.map((f) => String(f.latex || '').replace(/\s+/g, '').toLowerCase()));
       let added = 0;
@@ -23644,7 +24123,6 @@
         matches.forEach((tok) => {
           const clean = tok.replace(/^\$\$|\$\$$|^\$|\$$/g, '').trim();
           if (clean.length < 6 || clean.length > 140 || !clean.includes('=')) return;
-          // Skip specific numeric plug-ins / evaluations like "a(2)=14 m/s^2" or "16.1403-15.8603"
           if (/\\approx|\d+\.\d{2,}|\b[a-zA-Z]\s*\(\s*\d+\s*\)\s*=|=\s*-?\d+(?:\.\d+)?\s*(?:\\text|\\,|m\/s|J|N|V|A|Ω|Hz|mL|L|g|mol|K|°C)?\s*$/i.test(clean)) return;
           if (!/[\\^_]|\\frac|\\sqrt|\\sin|\\cos|\\tan|\\vec|\\int|\\log|\\ln|\\sum/.test(clean)) return;
           if (!/[a-zA-Z]/.test(clean.replace(/\\text\{[^}]*\}/g, ''))) return;
@@ -23657,6 +24135,7 @@
             subject: meta.subject,
             paper: meta.paper,
             topic: meta.topic,
+            level: 'basic',
             title: (q.concepts && q.concepts[0]) ? String(q.concepts[0]) : (String(q.question || '').slice(0, 42) || 'সংগ্রহীত সূত্র'),
             latex: clean,
             vars: [],
@@ -23678,13 +24157,106 @@
       return extractFormulasFromQuestions(questionsArr);
     }
 
+    const FORMULA_AI_PROMPT_TEMPLATE = `বাংলাদেশ HSC ও অ্যাডমিশন (BUET/CKRUET/DU/MAT) মানের সূত্রগুলো নিচের ঠিক এই ফরম্যাটে জটিল LaTeX সমীকরণ ও SVG চিত্রসহ (প্রয়োজনে) দাও। প্রতি দুটি সূত্রের মাঝে "---" দাও।
+
+বিষয়: পদার্থবিজ্ঞান
+পত্র: ১ম পত্র
+টপিক: জড়তার ভ্রামক
+ক্যাটাগরি: অ্যাডভান্স
+শিরোনাম: সরু দণ্ড (মধ্যবিন্দুগামী লম্ব অক্ষ)
+সূত্র: $$I = \\frac{1}{12}ML^2$$
+রাশি:
+- M | দণ্ডের মোট ভর | kg
+- L | দণ্ডের মোট দৈর্ঘ্য | m
+টিপস: প্রান্তগামী অক্ষ হলে সমান্তরাল অক্ষ উপপাদ্যে I = ML²/3 হয়।
+চিত্রSVG: <svg xmlns="http://www.w3.org/2000/svg" width="240" height="128" viewBox="0 0 240 128">...</svg>
+---`;
+
+    const GRAPH_AI_PROMPT_TEMPLATE = `বাংলাদেশ HSC ও অ্যাডমিশনের গুরুত্বপূর্ণ গ্রাফগুলো নিচের ফরম্যাটে দাও (প্রতি দুটি গ্রাফের মাঝে "---" দাও)। হয় "প্লট:" দিয়ে f(x) লিখো (যেমন sin(x), x*x, exp(-x), 1/x, max(0,x-2)), অথবা সরাসরি ডার্ক-থিম "চিত্রSVG:" দাও।
+
+বিষয়: পদার্থবিজ্ঞান
+পত্র: ২য় পত্র
+টপিক: আধুনিক পদার্থবিজ্ঞান
+শিরোনাম: গতিশক্তি বনাম কম্পাঙ্ক (আলোকতড়িৎ)
+সমীকরণ: K_{\\max} = hf - \\phi_0
+প্লট: max(0, x-2)
+অক্ষ: f, Kmax
+সীমা: 0, 8
+ব্যাখ্যা: সরলরেখার ঢাল = প্ল্যাঙ্ক ধ্রুবক h; x-ছেদক = সূচন কম্পাঙ্ক f₀; y-ছেদক = -φ₀।
+---`;
+
+    function parseBulkFormulas(rawText = '') {
+      const blocks = String(rawText || '').replace(/\r\n/g, '\n').split(/\n\s*---+\s*\n/).map((b) => b.trim()).filter(Boolean);
+      const out = [];
+      blocks.forEach((blk) => {
+        const lines = blk.split('\n');
+        let subject = 'auto', paper = 'auto', topic = '', level = 'basic', title = '', latex = '', tip = '', rawSvg = '', image = '';
+        const vars = [];
+        let inVars = false, inSvg = false, svgBuf = '';
+        lines.forEach((rawLine) => {
+          const line = rawLine.trim();
+          if (!line) return;
+          if (inSvg) {
+            svgBuf += ' ' + line;
+            if (/<\/svg>/i.test(line)) { rawSvg = sanitizeSvgMarkup(svgBuf); inSvg = false; svgBuf = ''; }
+            return;
+          }
+          const mSubj = line.match(/^(?:বিষয়|বিষয়|Subject)\s*[:\-–—]\s*(.+)$/i);
+          if (mSubj) { inVars = false; const v = mSubj[1].toLowerCase(); subject = /রসায়ন|রসায়ন|chem/.test(v) ? 'chemistry' : (/গণিত|math/.test(v) ? 'math' : (/পদার্থ|phys/.test(v) ? 'physics' : 'auto')); return; }
+          const mPap = line.match(/^(?:পত্র|Paper)\s*[:\-–—]\s*(.+)$/i);
+          if (mPap) { inVars = false; paper = /2|২/.test(mPap[1]) ? '2' : (/1|১/.test(mPap[1]) ? '1' : 'auto'); return; }
+          const mTop = line.match(/^(?:টপিক|অধ্যায়|অধ্যায়|Topic|Chapter)\s*[:\-–—]\s*(.+)$/i);
+          if (mTop) { inVars = false; topic = mTop[1].trim(); return; }
+          const mLvl = line.match(/^(?:ক্যাটাগরি|লেভেল|ধরন|Category|Level)\s*[:\-–—]\s*(.+)$/i);
+          if (mLvl) { inVars = false; level = /অ্যাডভান্স|adv|hard|★/i.test(mLvl[1]) ? 'advanced' : 'basic'; return; }
+          const mTit = line.match(/^(?:শিরোনাম|নাম|বস্তু|Title|Name)\s*[:\-–—]\s*(.+)$/i);
+          if (mTit) { inVars = false; title = mTit[1].trim(); return; }
+          const mEq = line.match(/^(?:সূত্র|সমীকরণ|Formula|Eq|Equation)\s*[:\-–—]\s*(.+)$/i);
+          if (mEq) { inVars = false; latex = mEq[1].trim().replace(/^\$\$|\$\$$|^\$|\$$/g, ''); return; }
+          const mTip = line.match(/^(?:টিপস|শর্ত|নোট|Tip|Note)\s*[:\-–—]\s*(.+)$/i);
+          if (mTip) { inVars = false; tip = mTip[1].trim(); return; }
+          const mSvg = line.match(/^(?:চিত্র\s*SVG|SVG|DiagramSVG)\s*[:\-–—]\s*(.+)$/i);
+          if (mSvg) {
+            inVars = false;
+            const part = mSvg[1].trim();
+            if (/<svg/i.test(part) && !/<\/svg>/i.test(part)) { inSvg = true; svgBuf = part; }
+            else rawSvg = sanitizeSvgMarkup(part);
+            return;
+          }
+          const mImg = line.match(/^(?:ছবি|Image|Img)\s*[:\-–—]\s*(.+)$/i);
+          if (mImg) { inVars = false; image = sanitizeImageSrc(mImg[1].trim()); return; }
+          if (/^(?:রাশি|পরিচিতি|Variables?|Vars?)\s*[:\-–—]?$/i.test(line)) { inVars = true; return; }
+          if (inVars || /^\-\s*.+\|/.test(line)) {
+            const parts = line.replace(/^\s*[\-–—•*]\s*/, '').split('|').map((x) => x.trim());
+            if (parts[0]) vars.push([parts[0], parts[1] || '', parts[2] || '']);
+          }
+        });
+        if (!latex) return;
+        const autoMeta = classifyFormulaMeta(`${title} ${topic} ${latex} ${tip} ${vars.map((v) => v[1]).join(' ')}`);
+        out.push({
+          id: generateId('frm'),
+          subject: subject === 'auto' ? autoMeta.subject : subject,
+          paper: paper === 'auto' ? autoMeta.paper : paper,
+          topic: topic || autoMeta.topic,
+          level,
+          title: title || 'নতুন সূত্র',
+          latex,
+          vars,
+          tip,
+          rawSvg,
+          image
+        });
+      });
+      return out;
+    }
+
     function showFormulaHoverTooltip(cardEl, f) {
       const tipEl = document.getElementById('formula-hover-tooltip');
       if (!tipEl || !f || (window.matchMedia && !window.matchMedia('(hover: hover)').matches)) return;
       const subj = FORMULA_SUBJECT_META[f.subject] || FORMULA_SUBJECT_META.physics;
       const varsRows = (Array.isArray(f.vars) && f.vars.length)
-        ? f.vars.map((v) => `<div class="flex items-start gap-2 text-[11px] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-mono font-bold shrink-0">${escapeHtml(v[0] || '')}</span><div class="min-w-0 flex-1"><span class="text-slate-100">${escapeHtml(v[1] || '')}</span>${v[2] ? ` <span class="text-emerald-300 text-[10px]">(${escapeHtml(v[2])})</span>` : ''}</div></div>`).join('')
-        : `<div class="text-[11px] text-slate-300">এই সূত্রের রাশি তালিকা যোগ করতে “এডিট” বাটনে ক্লিক করো।</div>`;
+        ? f.vars.map((v) => `<div class="flex items-start gap-2 text-[11px] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><div class="min-w-0 flex-1"><span class="text-slate-100">${escapeHtml(v[1] || '')}</span>${v[2] ? ` <span class="text-emerald-300 text-[10px]">(${escapeHtml(v[2])})</span>` : ''}</div></div>`).join('')
+        : `<div class="text-[11px] text-slate-300">রাশি তালিকা যোগ করতে “এডিট” বাটনে ক্লিক করো।</div>`;
       tipEl.innerHTML = `<div class="rounded-2xl bg-[#0F1320] border border-cyan-400/55 p-3 shadow-2xl space-y-2">
         <div class="flex items-center justify-between gap-2 border-b border-[#252A3B] pb-1.5">
           <div class="text-xs font-extrabold text-white truncate">${escapeHtml(f.title || 'সূত্র')}</div>
@@ -23693,22 +24265,25 @@
         <div class="space-y-1.5">${varsRows}</div>
         ${f.tip ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-lg px-2 py-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
       </div>`;
+      renderMathAll(tipEl);
       tipEl.classList.remove('hidden');
       const r = cardEl.getBoundingClientRect();
       const vw = window.innerWidth, vh = window.innerHeight;
-      const tipW = Math.min(340, vw - 24);
-      let left = r.left + r.width / 2 - tipW / 2;
-      if (left < 12) left = 12;
-      if (left + tipW > vw - 12) left = vw - tipW - 12;
-      let top = r.top - 10;
-      tipEl.style.left = `${Math.round(left)}px`;
-      tipEl.style.top = '12px';
+      const tipW = Math.min(320, vw - 24);
       tipEl.style.width = `${tipW}px`;
       requestAnimationFrame(() => {
         const th = tipEl.offsetHeight || 160;
-        if (r.top - th - 10 > 8) top = r.top - th - 10;
-        else if (r.bottom + th + 10 < vh - 8) top = r.bottom + 10;
-        else top = Math.max(8, vh - th - 12);
+        // Prefer placing cleanly to the RIGHT or LEFT side so the card equation & SVG graph stay 100% uncovered!
+        let left = r.right + 12, top = r.top;
+        if (left + tipW > vw - 10) {
+          left = r.left - tipW - 12;
+          if (left < 10) {
+            left = Math.max(10, Math.min(vw - tipW - 10, r.left + r.width / 2 - tipW / 2));
+            top = (r.top - th - 10 > 8) ? r.top - th - 10 : Math.min(vh - th - 10, r.bottom + 10);
+          }
+        }
+        top = Math.max(10, Math.min(vh - th - 10, top));
+        tipEl.style.left = `${Math.round(left)}px`;
         tipEl.style.top = `${Math.round(top)}px`;
         tipEl.classList.add('show');
       });
@@ -23721,6 +24296,27 @@
       tipEl.classList.add('hidden');
     }
 
+    function openMoveModal(itemType, itemId) {
+      const list = itemType === 'graph' ? state.graphs : state.formulas;
+      const item = list.find((x) => x.id === itemId);
+      if (!item) return;
+      state.movingItem = { type: itemType, id: itemId };
+      document.getElementById('move-modal-title').textContent = itemType === 'graph' ? 'গ্রাফ অন্য টপিকে / পত্রে সরাও' : 'সূত্র অন্য টপিকে / পত্রে সরাও';
+      document.getElementById('move-modal-item-name').textContent = item.title || '';
+      document.getElementById('move-modal-subject').value = item.subject || 'physics';
+      document.getElementById('move-modal-paper').value = item.paper || '1';
+      document.getElementById('move-modal-topic').value = item.topic || '';
+      const dl = document.getElementById('move-modal-topics-datalist');
+      if (dl) {
+        const topics = Array.from(new Set(list.map((x) => x.topic).filter(Boolean)));
+        dl.innerHTML = topics.map((t) => `<option value="${escapeHtml(t)}"></option>`).join('');
+      }
+      const lvlWrap = document.getElementById('move-modal-level-wrap');
+      if (lvlWrap) lvlWrap.classList.toggle('hidden', itemType === 'graph');
+      if (itemType !== 'graph') document.getElementById('move-modal-level').value = item.level === 'advanced' ? 'advanced' : 'basic';
+      document.getElementById('formula-move-modal')?.classList.remove('hidden');
+    }
+
     function renderFormulasView() {
       const all = Array.isArray(state.formulas) ? state.formulas : [];
       const sbBadge = document.getElementById('sidebar-formulas-count');
@@ -23728,7 +24324,6 @@
       const chk = document.getElementById('formula-auto-collect-chk');
       if (chk) chk.checked = Boolean(state.autoCollectFormulas);
 
-      // Subject cards
       const subjTabsEl = document.getElementById('formula-subject-tabs');
       if (subjTabsEl) {
         const counts = { all: all.length, physics: 0, chemistry: 0, math: 0 };
@@ -23746,53 +24341,67 @@
         }).join('');
       }
 
-      // Paper tabs
       const paperTabsEl = document.getElementById('formula-paper-tabs');
       if (paperTabsEl) {
-        paperTabsEl.innerHTML = [['all', 'সব পত্র'], ['1', '১ম পত্র'], ['2', '২য় পত্র']].map(([val, lbl]) => {
+        paperTabsEl.innerHTML = [['all', 'সব'], ['1', '১ম পত্র'], ['2', '২য় পত্র']].map(([val, lbl]) => {
           const active = state.formulaPaper === val;
-          return `<button type="button" data-formula-paper="${val}" class="formula-paper-btn btn-fx h-7 px-2.5 rounded-lg text-[11px] font-bold whitespace-nowrap ${active ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white'}">${lbl}</button>`;
+          return `<button type="button" data-formula-paper="${val}" class="formula-paper-btn btn-fx h-7 px-2 rounded-lg text-[10.5px] font-bold whitespace-nowrap ${active ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white'}">${lbl}</button>`;
         }).join('');
       }
 
-      // Filter by subject + paper to build topic chips
-      const bySubjPaper = all.filter((f) =>
-        (state.formulaSubject === 'all' || f.subject === state.formulaSubject) &&
-        (state.formulaPaper === 'all' || f.paper === state.formulaPaper)
+      const levelTabsEl = document.getElementById('formula-level-tabs');
+      if (levelTabsEl) {
+        levelTabsEl.innerHTML = [['all', 'সব'], ['basic', 'সাধারণ'], ['advanced', '★ অ্যাডভান্স']].map(([val, lbl]) => {
+          const active = state.formulaLevel === val;
+          return `<button type="button" data-formula-level="${val}" class="formula-level-btn btn-fx h-7 px-2 rounded-lg text-[10.5px] font-bold whitespace-nowrap ${active ? (val === 'advanced' ? 'bg-amber-500 text-slate-950' : 'bg-violet-600 text-white') : (val === 'advanced' ? 'text-amber-300 hover:text-amber-200' : 'text-slate-400 hover:text-white')}">${lbl}</button>`;
+        }).join('');
+      }
+
+      const viewTabsEl = document.getElementById('formula-view-tabs');
+      if (viewTabsEl) {
+        viewTabsEl.innerHTML = [['card', 'কার্ড'], ['table', 'বই শিট'], ['all-sheet', 'সব একসাথে']].map(([val, lbl]) => {
+          const active = state.formulaViewMode === val;
+          return `<button type="button" data-formula-view="${val}" class="formula-view-btn btn-fx h-7 px-2 rounded-lg text-[10.5px] font-bold whitespace-nowrap ${active ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'}">${lbl}</button>`;
+        }).join('');
+      }
+
+      const isAllSheet = state.formulaViewMode === 'all-sheet';
+      const bySubjPaperLvl = all.filter((f) =>
+        (isAllSheet || state.formulaSubject === 'all' || f.subject === state.formulaSubject) &&
+        (isAllSheet || state.formulaPaper === 'all' || f.paper === state.formulaPaper) &&
+        (state.formulaLevel === 'all' || (f.level || 'basic') === state.formulaLevel)
       );
       const topicCounts = {};
-      bySubjPaper.forEach((f) => { const t = f.topic || 'সাধারণ'; topicCounts[t] = (topicCounts[t] || 0) + 1; });
+      bySubjPaperLvl.forEach((f) => { const t = f.topic || 'সাধারণ'; topicCounts[t] = (topicCounts[t] || 0) + 1; });
       const topics = Object.keys(topicCounts);
-      if (state.formulaTopic !== 'all' && !topicCounts[state.formulaTopic]) state.formulaTopic = 'all';
+      if (!isAllSheet && state.formulaTopic !== 'all' && !topicCounts[state.formulaTopic]) state.formulaTopic = 'all';
 
       const topicEl = document.getElementById('formula-topic-chips');
       if (topicEl) {
         topicEl.innerHTML = [
-          `<button type="button" data-formula-topic="all" class="formula-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.formulaTopic === 'all' ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">সব টপিক (${toBnNum(bySubjPaper.length)})</button>`,
+          `<button type="button" data-formula-topic="all" class="formula-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.formulaTopic === 'all' ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">সব টপিক (${toBnNum(bySubjPaperLvl.length)})</button>`,
           ...topics.map((t) => `<button type="button" data-formula-topic="${escapeHtml(t)}" class="formula-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.formulaTopic === t ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">${escapeHtml(t)} (${toBnNum(topicCounts[t])})</button>`)
         ].join('');
       }
 
-      // Apply topic + search
       const q = String(state.formulaSearch || '').trim().toLowerCase();
-      const filtered = bySubjPaper.filter((f) => {
-        if (state.formulaTopic !== 'all' && (f.topic || 'সাধারণ') !== state.formulaTopic) return false;
+      const filtered = bySubjPaperLvl.filter((f) => {
+        if (!isAllSheet && state.formulaTopic !== 'all' && (f.topic || 'সাধারণ') !== state.formulaTopic) return false;
         if (!q) return true;
         const hay = [f.title, f.topic, f.latex, f.tip, ...(Array.isArray(f.vars) ? f.vars.flat() : [])].join(' ').toLowerCase();
         return hay.includes(q);
       });
 
       const countPill = document.getElementById('formula-count-pill');
-      if (countPill) countPill.textContent = `${toBnNum(filtered.length)}টি সূত্র`;
+      if (countPill) countPill.textContent = `${toBnNum(filtered.length)}টি`;
 
       const gridEl = document.getElementById('formula-list-grid');
       if (!gridEl) return;
       if (!filtered.length) {
-        gridEl.innerHTML = `<div class="rounded-2xl bg-[#151823] border border-dashed border-[#252A3B] p-8 text-center text-xs sm:text-sm text-slate-400">এই ফিল্টারে কোনো সূত্র পাওয়া যায়নি। উপরে “+ নতুন সূত্র” অথবা “অটো সংগ্রহ” ব্যবহার করো।</div>`;
+        gridEl.innerHTML = `<div class="rounded-2xl bg-[#151823] border border-dashed border-[#252A3B] p-8 text-center text-xs sm:text-sm text-slate-400">এই ফিল্টারে কোনো সূত্র পাওয়া যায়নি। উপরে “+ নতুন সূত্র” অথবা ফিল্টার পরিবর্তন করো।</div>`;
         return;
       }
 
-      // Group topic-wise preserving order
       const groups = new Map();
       filtered.forEach((f) => {
         const key = `${f.subject}__${f.paper}__${f.topic || 'সাধারণ'}`;
@@ -23800,6 +24409,73 @@
         groups.get(key).items.push(f);
       });
 
+      // Book-Style Serial Table Sheet (Matches Image 2 & Image 3!)
+      if (state.formulaViewMode === 'table' || isAllSheet) {
+        let serial = 0;
+        gridEl.innerHTML = Array.from(groups.values()).map((grp) => {
+          const subj = FORMULA_SUBJECT_META[grp.subject] || FORMULA_SUBJECT_META.physics;
+          const badgeCls = grp.subject === 'chemistry'
+            ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
+            : (grp.subject === 'math' ? 'bg-amber-500/15 border-amber-400/35 text-amber-300' : 'bg-violet-500/15 border-violet-400/35 text-violet-300');
+          const hasAnyVisual = grp.items.some((f) => Boolean(getFormulaGraphDataUrl(f)));
+          const rowsHtml = grp.items.map((f) => {
+            serial++;
+            const gUrl = getFormulaGraphDataUrl(f);
+            const isAdv = f.level === 'advanced';
+            const varsLines = (Array.isArray(f.vars) && f.vars.length)
+              ? f.vars.map((v) => `<div class="leading-snug">${formatVarSymHtml(v[0])} = ${escapeHtml(v[1] || '')}</div>`).join('')
+              : '<span class="text-slate-500">—</span>';
+            const unitLines = (Array.isArray(f.vars) && f.vars.length)
+              ? f.vars.map((v) => `<div class="leading-snug text-emerald-300">${escapeHtml(v[2] || '—')}</div>`).join('')
+              : '<span class="text-slate-500">—</span>';
+            return `<tr>
+              <td class="text-center font-extrabold text-cyan-300 tabular-nums w-10">${toBnNum(serial)}</td>
+              ${hasAnyVisual ? `<td class="text-center w-44"><div class="text-[11px] font-bold text-white mb-1">${escapeHtml(f.title || '')}</div>${gUrl ? `<img src="${gUrl}" alt="${escapeHtml(f.title || '')}" class="zoomable-media-img cursor-zoom-in max-h-24 w-auto max-w-[160px] mx-auto rounded-lg border border-white/10 object-contain" />` : '<span class="text-[10px] text-slate-500">—</span>'}</td>` : ''}
+              <td class="min-w-[200px]">
+                ${!hasAnyVisual ? `<div class="text-[11px] font-bold text-white mb-1 flex items-center gap-1 flex-wrap"><span>${escapeHtml(f.title || '')}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
+                <div class="formula-eq-box text-sm text-cyan-100">${renderFormulaLatexBoxHtml(f.latex)}</div>
+                ${f.tip ? `<div class="text-[10px] text-amber-200/90 mt-1">${escapeHtml(f.tip)}</div>` : ''}
+              </td>
+              <td class="text-[11.5px] text-slate-200 min-w-[170px] space-y-0.5">${varsLines}</td>
+              <td class="text-[11px] text-center whitespace-nowrap space-y-0.5">${unitLines}</td>
+              <td class="w-24 text-center whitespace-nowrap">
+                <div class="flex items-center justify-center gap-1">
+                  <button type="button" data-formula-star="${escapeHtml(f.id)}" class="formula-star-btn btn-fx p-1 rounded-md border ${isAdv ? 'bg-amber-500/25 border-amber-400/50 text-amber-300' : 'bg-[#0D0F17] border-[#252A3B] text-slate-500 hover:text-amber-300'}" title="অ্যাডভান্স ট্যাগ">★</button>
+                  <button type="button" data-formula-move="${escapeHtml(f.id)}" class="formula-move-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
+                  <button type="button" data-formula-edit="${escapeHtml(f.id)}" class="formula-edit-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-violet-300" title="এডিট">${uiSvg('pencil', 'w-3 h-3')}</button>
+                  <button type="button" data-formula-del="${escapeHtml(f.id)}" class="formula-del-btn btn-fx p-1 rounded-md bg-[#0D0F17] border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('');
+          return `<div class="w-full max-w-full min-w-0 rounded-2xl bg-[#151823] border border-[#252A3B] overflow-hidden shadow-lg">
+            <div class="px-3.5 py-2.5 bg-[#0D0F17]/80 border-b border-[#252A3B] flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${badgeCls}">${subj.label} • ${grp.paper === '2' ? '২য় পত্র' : '১ম পত্র'}</span>
+                <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(grp.topic)}</h3>
+              </div>
+              <span class="text-[11px] text-slate-400 tabular-nums">${toBnNum(grp.items.length)}টি সূত্র</span>
+            </div>
+            <div class="w-full max-w-full min-w-0 overflow-x-auto" style="-webkit-overflow-scrolling:touch;contain:inline-size;">
+              <table class="formula-book-table text-xs">
+                <thead><tr>
+                  <th>ক্রম</th>
+                  ${hasAnyVisual ? '<th>বস্তু ও চিত্র</th>' : ''}
+                  <th>সূত্র (LaTeX)</th>
+                  <th>পরিচিতি</th>
+                  <th>একক</th>
+                  <th>অ্যাকশন</th>
+                </tr></thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>`;
+        }).join('');
+        renderMathAll(gridEl);
+        return;
+      }
+
+      // Card View (items-start prevents ugly empty dark stretch on sibling cards!)
       gridEl.innerHTML = Array.from(groups.values()).map((grp) => {
         const subj = FORMULA_SUBJECT_META[grp.subject] || FORMULA_SUBJECT_META.physics;
         const badgeCls = grp.subject === 'chemistry'
@@ -23811,38 +24487,42 @@
             <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(grp.topic)}</h3>
             <span class="text-[11px] text-slate-500 tabular-nums">(${toBnNum(grp.items.length)})</span>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             ${grp.items.map((f) => {
               const gUrl = getFormulaGraphDataUrl(f);
+              const isAdv = f.level === 'advanced';
               const varsHtml = (Array.isArray(f.vars) && f.vars.length)
-                ? `<div class="grid grid-cols-1 gap-1 pt-1">${f.vars.map((v) => `<div class="flex items-start gap-2 text-[11px] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 font-mono font-bold shrink-0">${escapeHtml(v[0] || '')}</span><span class="text-slate-300 min-w-0 flex-1">${escapeHtml(v[1] || '')}${v[2] ? ` <span class="text-emerald-300 text-[10px]">[${escapeHtml(v[2])}]</span>` : ''}</span></div>`).join('')}</div>`
+                ? `<div class="grid grid-cols-1 gap-1 pt-1">${f.vars.map((v) => `<div class="flex items-start gap-2 text-[11px] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><span class="text-slate-300 min-w-0 flex-1">${escapeHtml(v[1] || '')}${v[2] ? ` <span class="text-emerald-300 text-[10px]">[${escapeHtml(v[2])}]</span>` : ''}</span></div>`).join('')}</div>`
                 : '<div class="text-[11px] text-slate-400">রাশি পরিচিতি এখনো যোগ করা হয়নি।</div>';
-              return `<div class="formula-card rounded-2xl bg-[#151823] border border-[#252A3B] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5" data-formula-id="${escapeHtml(f.id)}">
-                <div class="space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="text-xs sm:text-sm font-bold text-white leading-snug">${escapeHtml(f.title || 'সূত্র')}</div>
-                      ${f.isAuto ? '<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">অটো সংগৃহীত</span>' : ''}
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                      <button type="button" data-formula-copy="${escapeHtml(f.id)}" class="formula-copy-btn btn-fx px-2 py-1 rounded-lg bg-[#0D0F17] hover:bg-cyan-500/20 border border-[#252A3B] text-[10px] font-bold text-cyan-300" title="LaTeX কপি করো">কপি</button>
-                      <button type="button" data-formula-edit="${escapeHtml(f.id)}" class="formula-edit-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300" title="এডিট">${uiSvg('pencil', 'w-3 h-3')}</button>
-                      <button type="button" data-formula-del="${escapeHtml(f.id)}" class="formula-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
+              return `<div class="formula-card rounded-2xl bg-[#151823] border ${isAdv ? 'border-amber-500/40' : 'border-[#252A3B]'} p-3.5 space-y-2" data-formula-id="${escapeHtml(f.id)}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-bold text-white leading-snug flex items-center gap-1.5 flex-wrap">
+                      <span>${escapeHtml(f.title || 'সূত্র')}</span>
+                      ${isAdv ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-extrabold">★ অ্যাডভান্স</span>' : ''}
+                      ${f.isAuto ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">অটো</span>' : ''}
                     </div>
                   </div>
-                  <div class="formula-eq-box math-render rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2.5 text-sm sm:text-base text-cyan-100 overflow-x-auto">$$${f.latex}$$</div>
-                  ${gUrl ? `<div class="pt-0.5"><img src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র গ্রাফ')}" class="zoomable-media-img cursor-zoom-in max-h-40 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" /></div>` : ''}
-                  <details class="group rounded-xl bg-[#0D0F17]/65 border border-[#252A3B]/80 px-2.5 py-1.5">
-                    <summary class="cursor-pointer text-[10.5px] font-bold text-cyan-300 select-none flex items-center justify-between gap-2">
-                      <span>রাশি পরিচিতি ও শর্ত (${toBnNum((f.vars || []).length)})</span>
-                      <span class="text-slate-500 group-open:rotate-180 transition-transform">▾</span>
-                    </summary>
-                    <div class="mt-2 pt-2 border-t border-[#252A3B]/70 space-y-2">
-                      ${varsHtml}
-                      ${f.tip ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
-                    </div>
-                  </details>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" data-formula-star="${escapeHtml(f.id)}" class="formula-star-btn btn-fx p-1 rounded-lg border text-xs ${isAdv ? 'bg-amber-500/25 border-amber-400/50 text-amber-300' : 'bg-[#0D0F17] border-[#252A3B] text-slate-500 hover:text-amber-300'}" title="অ্যাডভান্স সূত্র হিসেবে ট্যাগ/আনট্যাগ করো">★</button>
+                    <button type="button" data-formula-move="${escapeHtml(f.id)}" class="formula-move-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-[10px] font-bold text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
+                    <button type="button" data-formula-copy="${escapeHtml(f.id)}" class="formula-copy-btn btn-fx px-2 py-1 rounded-lg bg-[#0D0F17] hover:bg-cyan-500/20 border border-[#252A3B] text-[10px] font-bold text-cyan-300" title="LaTeX কপি করো">কপি</button>
+                    <button type="button" data-formula-edit="${escapeHtml(f.id)}" class="formula-edit-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300" title="এডিট">${uiSvg('pencil', 'w-3 h-3')}</button>
+                    <button type="button" data-formula-del="${escapeHtml(f.id)}" class="formula-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
+                  </div>
                 </div>
+                <div class="formula-eq-box rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2 text-sm sm:text-[15px] text-cyan-100 space-y-1">${renderFormulaLatexBoxHtml(f.latex)}</div>
+                ${gUrl ? `<div class="pt-0.5"><img src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র চিত্র')}" class="zoomable-media-img cursor-zoom-in max-h-36 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" /></div>` : ''}
+                <details class="group rounded-xl bg-[#0D0F17]/65 border border-[#252A3B]/80 px-2.5 py-1.5">
+                  <summary class="cursor-pointer text-[10.5px] font-bold text-cyan-300 select-none flex items-center justify-between gap-2">
+                    <span>রাশি পরিচিতি ও শর্ত (${toBnNum((f.vars || []).length)})</span>
+                    <span class="text-slate-500 group-open:rotate-180 transition-transform">▾</span>
+                  </summary>
+                  <div class="mt-2 pt-2 border-t border-[#252A3B]/70 space-y-2">
+                    ${varsHtml}
+                    ${f.tip ? `<div class="text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
+                  </div>
+                </details>
               </div>`;
             }).join('')}
           </div>
@@ -23855,43 +24535,108 @@
       const updateLiveFormulaPreview = () => {
         const pv = document.getElementById('formula-live-preview');
         if (!pv) return;
-        const raw = (document.getElementById('formula-in-latex')?.value || '').trim().replace(/^\$\$|\$\$$|^\$|\$$/g, '');
-        if (!raw) { pv.textContent = '—'; delete pv.dataset.mathSig; return; }
-        delete pv.dataset.mathSig;
-        pv.textContent = `$$${raw}$$`;
-        renderMath(pv);
+        const raw = (document.getElementById('formula-in-latex')?.value || '').trim();
+        if (!raw) { pv.innerHTML = '—'; return; }
+        pv.innerHTML = renderFormulaLatexBoxHtml(raw);
+        renderMathAll(pv);
       };
-      const openAddPanel = (show = true) => {
+      const openAddPanel = (show = true, tab = 'single') => {
         document.getElementById('formula-add-panel')?.classList.toggle('hidden', !show);
+        if (show) switchFAddTab(tab);
         if (!show) {
           state.editingFormulaId = null;
           const t = document.getElementById('formula-form-mode-title');
-          if (t) t.textContent = 'নতুন সূত্র যোগ করো (অটো ক্লাসিফাই সাপোর্টেড)';
+          if (t) t.textContent = 'নতুন সূত্র যোগ করো';
         }
       };
+      const switchFAddTab = (tab) => {
+        document.querySelectorAll('.fadd-tab-btn').forEach((b) => {
+          const act = b.dataset.faddTab === tab;
+          b.className = act
+            ? 'fadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold bg-cyan-600 text-white'
+            : 'fadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white';
+        });
+        document.getElementById('formula-panel-single')?.classList.toggle('hidden', tab !== 'single');
+        document.getElementById('formula-panel-bulk')?.classList.toggle('hidden', tab !== 'bulk');
+      };
 
+      document.querySelectorAll('.fadd-tab-btn').forEach((b) => b.addEventListener('click', () => switchFAddTab(b.dataset.faddTab)));
       document.getElementById('formula-toggle-add-btn')?.addEventListener('click', () => {
         SoundFX.click();
-        const panel = document.getElementById('formula-add-panel');
-        openAddPanel(panel?.classList.contains('hidden'));
+        openAddPanel(document.getElementById('formula-add-panel')?.classList.contains('hidden'), 'single');
       });
       document.getElementById('formula-cancel-edit-btn')?.addEventListener('click', () => openAddPanel(false));
       document.getElementById('formula-in-latex')?.addEventListener('input', updateLiveFormulaPreview);
+      document.getElementById('formula-copy-ai-prompt-btn')?.addEventListener('click', () => {
+        copyTextToClipboard(FORMULA_AI_PROMPT_TEMPLATE); SoundFX.click();
+        showToast('সূত্রের AI নমুনা প্রম্পট কপি হয়েছে! AI-কে দিয়ে ফরম্যাট বানিয়ে পেস্ট করো।', 'success');
+      });
+      document.getElementById('formula-bulk-copy-prompt-btn')?.addEventListener('click', () => {
+        copyTextToClipboard(FORMULA_AI_PROMPT_TEMPLATE); SoundFX.click();
+        showToast('AI প্রম্পট কপি হয়েছে!', 'success');
+      });
+      document.getElementById('formula-bulk-sample-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        const rodSvg = buildMoiSvg('moi-rod-center').replace(/\s+/g, ' ').trim();
+        document.getElementById('formula-bulk-textarea').value =
+`বিষয়: পদার্থবিজ্ঞান
+পত্র: ২য় পত্র
+টপিক: তাপগতিবিদ্যা
+ক্যাটাগরি: অ্যাডভান্স
+শিরোনাম: রুদ্ধতাপীয় প্রক্রিয়ায় কৃতকাজ
+সূত্র: $$W = -\\Delta U \\\\ W = \\frac{nR}{1-\\gamma}(T_2 - T_1) \\\\ W = \\frac{P_2V_2 - P_1V_1}{1-\\gamma}$$
+রাশি:
+- W | রুদ্ধতাপীয় প্রক্রিয়ায় কৃতকাজ | J
+- n | মোল সংখ্যা | mol
+- \\gamma | C_p / C_v অনুপাত | —
+টিপস: প্রসারণে কাজ ধনাত্মক ও তাপমাত্রা হ্রাস পায়।
+---
+বিষয়: পদার্থবিজ্ঞান
+পত্র: ১ম পত্র
+টপিক: জড়তার ভ্রামক
+ক্যাটাগরি: সাধারণ
+শিরোনাম: সরু দণ্ড নমুনা (চিত্রসহ)
+সূত্র: $$I = \\frac{1}{12}ML^2$$
+রাশি:
+- M | দণ্ডের মোট ভর | kg
+- L | দণ্ডের মোট দৈর্ঘ্য | m
+টিপস: প্রান্তে গেলে ML²/3 হয়।
+চিত্রSVG: ${rodSvg}`;
+      });
+      document.getElementById('formula-bulk-parse-btn')?.addEventListener('click', () => {
+        const parsed = parseBulkFormulas(document.getElementById('formula-bulk-textarea')?.value || '');
+        if (!parsed.length) { showToast('সঠিক ফরম্যাটে সূত্র পাওয়া যায়নি। "নমুনা বসাও" দেখে চেষ্টা করো।', 'error'); return; }
+        state.formulas.unshift(...parsed);
+        saveFormulas();
+        document.getElementById('formula-bulk-textarea').value = '';
+        openAddPanel(false);
+        renderFormulasView();
+        SoundFX.click();
+        showToast(`${toBnNum(parsed.length)}টি সূত্র অটো ক্লাসিফাই করে সেভ হয়েছে!`, 'success');
+      });
+
+      document.getElementById('formula-in-img-file')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const dataUrl = await compressImageFileToDataUrl(file, 480, 0.78);
+          document.getElementById('formula-in-img-url').value = dataUrl;
+          showToast('সূত্রের ছবি যুক্ত হয়েছে ✓', 'success');
+        } catch (err) {
+          showToast('ছবি লোড ব্যর্থ হয়েছে।', 'error');
+        }
+        e.target.value = '';
+      });
 
       document.getElementById('formula-sample-btn')?.addEventListener('click', () => {
         SoundFX.click();
         document.getElementById('formula-in-subject').value = 'auto';
         document.getElementById('formula-in-paper').value = 'auto';
+        document.getElementById('formula-in-level').value = 'advanced';
         document.getElementById('formula-in-topic').value = '';
         document.getElementById('formula-in-title').value = 'প্রক্ষেপকের আনুভূমিক পাল্লা ও সর্বোচ্চ উচ্চতা';
-        document.getElementById('formula-in-latex').value = 'R = \\frac{u^2 \\sin 2\\theta}{g}, \\quad H = \\frac{u^2 \\sin^2\\theta}{2g}';
-        document.getElementById('formula-in-vars').value = [
-          'R | আনুভূমিক পাল্লা (মোট আনুভূমিক দূরত্ব) | m',
-          'H | সর্বোচ্চ উচ্চতা | m',
-          'u | আদি নিক্ষেপ বেগ | m/s',
-          '\\theta | আনুভূমিকের সাথে নিক্ষেপ কোণ | ডিগ্রি বা রেডিয়ান',
-          'g | অভিকর্ষজ ত্বরণ (9.8) | m/s²'
-        ].join('\n');
+        document.getElementById('formula-in-latex').value = 'H = \\frac{u^2\\sin^2\\theta}{2g} \\\\ R = \\frac{u^2\\sin 2\\theta}{g} \\\\ T = \\frac{2u\\sin\\theta}{g}';
+        document.getElementById('formula-in-vars').value = 'H | সর্বোচ্চ উচ্চতা | m\nR | আনুভূমিক পাল্লা | m\nT | বিচরণকাল | s\nu | নিক্ষেপ বেগ | m/s\n\\theta | নিক্ষেপ কোণ | ডিগ্রি\ng | অভিকর্ষজ ত্বরণ (9.8) | m/s²';
         document.getElementById('formula-in-tip').value = 'θ = 45° হলে পাল্লা সর্বোচ্চ (R_max = u²/g); θ ও (90°−θ) কোণে পাল্লা সমান।';
         document.getElementById('formula-in-graph-kind').value = 'projectile';
         document.getElementById('formula-in-graph-params').value = '20, 45';
@@ -23901,21 +24646,15 @@
       document.getElementById('formula-save-btn')?.addEventListener('click', () => {
         const title = (document.getElementById('formula-in-title')?.value || '').trim();
         const latex = (document.getElementById('formula-in-latex')?.value || '').trim().replace(/^\$\$|\$\$$|^\$|\$$/g, '');
-        if (!title || !latex) {
-          showToast('সূত্রের শিরোনাম ও LaTeX সূত্র আবশ্যক!', 'error');
-          return;
-        }
+        if (!title || !latex) { showToast('সূত্রের শিরোনাম ও LaTeX সূত্র আবশ্যক!', 'error'); return; }
         const tip = (document.getElementById('formula-in-tip')?.value || '').trim();
-        const vars = (document.getElementById('formula-in-vars')?.value || '')
-          .split('\n')
-          .map((l) => l.trim())
-          .filter(Boolean)
-          .map((l) => {
-            const parts = l.split('|').map((x) => x.trim());
-            return [parts[0] || '', parts[1] || '', parts[2] || ''];
-          });
+        const vars = (document.getElementById('formula-in-vars')?.value || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+          const parts = l.split('|').map((x) => x.trim());
+          return [parts[0] || '', parts[1] || '', parts[2] || ''];
+        });
         const subjSel = document.getElementById('formula-in-subject')?.value || 'auto';
         const paperSel = document.getElementById('formula-in-paper')?.value || 'auto';
+        const levelSel = document.getElementById('formula-in-level')?.value === 'advanced' ? 'advanced' : 'basic';
         const topicInp = (document.getElementById('formula-in-topic')?.value || '').trim();
         const autoMeta = classifyFormulaMeta(`${title} ${topicInp} ${latex} ${tip} ${vars.map((v) => v[1]).join(' ')}`);
         const subject = subjSel === 'auto' ? autoMeta.subject : subjSel;
@@ -23924,40 +24663,21 @@
         const gKind = document.getElementById('formula-in-graph-kind')?.value || '';
         const gParams = (document.getElementById('formula-in-graph-params')?.value || '').trim();
         const rawSvg = sanitizeSvgMarkup(document.getElementById('formula-in-raw-svg')?.value || '');
-
-        const obj = {
-          id: state.editingFormulaId || generateId('frm'),
-          subject,
-          paper,
-          topic,
-          title,
-          latex,
-          vars,
-          tip,
-          graph: gKind ? { kind: gKind, formula: gParams, title } : null,
-          rawSvg
-        };
+        const image = sanitizeImageSrc(document.getElementById('formula-in-img-url')?.value || '');
+        const obj = { id: state.editingFormulaId || generateId('frm'), subject, paper, topic, level: levelSel, title, latex, vars, tip, graph: gKind ? { kind: gKind, formula: gParams, title } : null, rawSvg, image };
         if (state.editingFormulaId) {
           const idx = state.formulas.findIndex((x) => x.id === state.editingFormulaId);
-          if (idx >= 0) state.formulas[idx] = obj;
-          else state.formulas.unshift(obj);
+          if (idx >= 0) state.formulas[idx] = obj; else state.formulas.unshift(obj);
           showToast('সূত্র আপডেট হয়েছে ✓', 'success');
         } else {
           state.formulas.unshift(obj);
-          showToast(`সূত্র অটো-সাজিয়ে "${FORMULA_SUBJECT_META[subject].label} • ${paper === '2' ? '২য়' : '১ম'} পত্র • ${topic}"-এ রাখা হয়েছে ✓`, 'success');
+          showToast(`"${FORMULA_SUBJECT_META[subject].label} • ${paper === '2' ? '২য়' : '১ম'} পত্র • ${topic}"-এ সেভ হয়েছে ✓`, 'success');
         }
         saveFormulas();
-        state.formulaSubject = subject;
-        state.formulaPaper = paper;
-        state.formulaTopic = topic;
-        ['formula-in-title', 'formula-in-latex', 'formula-in-vars', 'formula-in-tip', 'formula-in-topic', 'formula-in-graph-params', 'formula-in-raw-svg'].forEach((id) => {
-          const el = document.getElementById(id); if (el) el.value = '';
-        });
+        state.formulaSubject = subject; state.formulaPaper = paper; state.formulaTopic = topic;
+        ['formula-in-title', 'formula-in-latex', 'formula-in-vars', 'formula-in-tip', 'formula-in-topic', 'formula-in-graph-params', 'formula-in-raw-svg', 'formula-in-img-url'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
         document.getElementById('formula-in-graph-kind').value = '';
-        updateLiveFormulaPreview();
-        openAddPanel(false);
-        renderFormulasView();
-        SoundFX.click();
+        updateLiveFormulaPreview(); openAddPanel(false); renderFormulasView(); SoundFX.click();
       });
 
       document.getElementById('formula-auto-collect-chk')?.addEventListener('change', (e) => {
@@ -23967,29 +24687,28 @@
       document.getElementById('formula-scan-questions-btn')?.addEventListener('click', () => {
         const added = extractFormulasFromQuestions([...state.draftQuestions, ...state.questionBank]);
         SoundFX.click();
-        showToast(added > 0 ? `${toBnNum(added)}টি নতুন সূত্র অটো-সংগ্রহ ও শ্রেণিবিন্যাস হয়েছে!` : 'কোনো নতুন সূত্র পাওয়া যায়নি (সবগুলো আগে থেকেই আছে)।', added > 0 ? 'success' : 'info');
+        showToast(added > 0 ? `${toBnNum(added)}টি নতুন সিম্বলিক সূত্র সংগ্রহ হয়েছে!` : 'কোনো নতুন সিম্বলিক সূত্র পাওয়া যায়নি।', added > 0 ? 'success' : 'info');
       });
       document.getElementById('formula-restore-defaults-btn')?.addEventListener('click', () => {
         const have = new Set(state.formulas.map((f) => f.id));
         let added = 0;
         DEFAULT_FORMULAS.forEach((df) => {
-          if (!have.has(df.id)) { state.formulas.push({ ...df, isDefault: true }); added++; }
+          if (!have.has(df.id)) {
+            state.formulas.push({ ...df, isDefault: true, level: ADVANCED_FORMULA_IDS.has(df.id) ? 'advanced' : (df.level || 'basic') });
+            added++;
+          }
         });
-        saveFormulas();
-        renderFormulasView();
+        saveFormulas(); renderFormulasView();
         showToast(added > 0 ? `${toBnNum(added)}টি ডিফল্ট সূত্র ফিরিয়ে আনা হয়েছে!` : 'সব ডিফল্ট সূত্র ইতিমধ্যেই আছে।', 'success');
       });
       document.getElementById('formula-export-btn')?.addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state.formulas, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = 'quiz-chorcha-formulas.json'; a.click();
-        URL.revokeObjectURL(url);
-        showToast(`${toBnNum(state.formulas.length)}টি সূত্র JSON হিসেবে ডাউনলোড হয়েছে!`, 'success');
+        const url = URL.createObjectURL(blob); const a = document.createElement('a');
+        a.href = url; a.download = 'quiz-chorcha-formulas.json'; a.click(); URL.revokeObjectURL(url);
+        showToast(`${toBnNum(state.formulas.length)}টি সূত্র ডাউনলোড হয়েছে!`, 'success');
       });
       document.getElementById('formula-import-input')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
+        const file = e.target.files?.[0]; if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
@@ -24003,47 +24722,61 @@
               if (keys.has(k)) return;
               keys.add(k);
               const meta = classifyFormulaMeta(`${f.title || ''} ${f.topic || ''} ${f.latex}`);
-              state.formulas.unshift({ ...f, id: f.id || generateId('frm'), subject: f.subject || meta.subject, paper: f.paper || meta.paper, topic: f.topic || meta.topic });
+              state.formulas.unshift({ ...f, id: f.id || generateId('frm'), subject: f.subject || meta.subject, paper: f.paper || meta.paper, topic: f.topic || meta.topic, level: f.level === 'advanced' ? 'advanced' : 'basic' });
               added++;
             });
             saveFormulas(); renderFormulasView();
             showToast(`${toBnNum(added)}টি সূত্র ইমপোর্ট হয়েছে!`, 'success');
-          } catch (err) {
-            showToast('অবৈধ JSON ফাইল!', 'error');
-          }
+          } catch (err) { showToast('অবৈধ JSON ফাইল!', 'error'); }
           e.target.value = '';
         };
         reader.readAsText(file);
       });
       document.getElementById('formula-search-input')?.addEventListener('input', (e) => {
-        state.formulaSearch = e.target.value || '';
-        renderFormulasView();
+        state.formulaSearch = e.target.value || ''; renderFormulasView();
+      });
+
+      // Move modal actions (shared between Formulas & Graphs!)
+      document.getElementById('close-formula-move-modal')?.addEventListener('click', () => document.getElementById('formula-move-modal')?.classList.add('hidden'));
+      document.getElementById('formula-move-modal')?.addEventListener('click', (e) => { if (e.target.id === 'formula-move-modal') e.target.classList.add('hidden'); });
+      document.getElementById('move-modal-save-btn')?.addEventListener('click', () => {
+        const mv = state.movingItem;
+        if (!mv) return;
+        const list = mv.type === 'graph' ? state.graphs : state.formulas;
+        const item = list.find((x) => x.id === mv.id);
+        if (!item) return;
+        item.subject = document.getElementById('move-modal-subject').value || item.subject;
+        item.paper = document.getElementById('move-modal-paper').value || item.paper;
+        item.topic = (document.getElementById('move-modal-topic').value || '').trim() || item.topic || 'সাধারণ';
+        if (mv.type !== 'graph') item.level = document.getElementById('move-modal-level').value === 'advanced' ? 'advanced' : 'basic';
+        if (mv.type === 'graph') { saveGraphs(); renderGraphsView(); }
+        else { saveFormulas(); renderFormulasView(); }
+        document.getElementById('formula-move-modal')?.classList.add('hidden');
+        SoundFX.click();
+        showToast(`সফলভাবে "${FORMULA_SUBJECT_META[item.subject].label} • ${item.paper === '2' ? '২য়' : '১ম'} পত্র • ${item.topic}"-এ সরানো হয়েছে ✓`, 'success');
       });
 
       document.addEventListener('click', (e) => {
         const sb = e.target.closest('.formula-subj-btn');
-        if (sb) {
-          state.formulaSubject = sb.dataset.formulaSubj || 'all';
-          state.formulaTopic = 'all';
-          SoundFX.click(); renderFormulasView(); return;
-        }
+        if (sb) { state.formulaSubject = sb.dataset.formulaSubj || 'all'; state.formulaTopic = 'all'; SoundFX.click(); renderFormulasView(); return; }
         const pb = e.target.closest('.formula-paper-btn');
-        if (pb) {
-          state.formulaPaper = pb.dataset.formulaPaper || 'all';
-          state.formulaTopic = 'all';
-          SoundFX.click(); renderFormulasView(); return;
-        }
+        if (pb) { state.formulaPaper = pb.dataset.formulaPaper || 'all'; state.formulaTopic = 'all'; SoundFX.click(); renderFormulasView(); return; }
+        const lb = e.target.closest('.formula-level-btn');
+        if (lb) { state.formulaLevel = lb.dataset.formulaLevel || 'all'; SoundFX.click(); renderFormulasView(); return; }
+        const vb = e.target.closest('.formula-view-btn');
+        if (vb) { state.formulaViewMode = vb.dataset.formulaView || 'card'; hideFormulaHoverTooltip(); SoundFX.click(); renderFormulasView(); return; }
         const tb = e.target.closest('.formula-topic-btn');
-        if (tb) {
-          state.formulaTopic = tb.dataset.formulaTopic || 'all';
-          SoundFX.click(); renderFormulasView(); return;
-        }
-        const cb = e.target.closest('.formula-copy-btn');
-        if (cb) {
-          const f = state.formulas.find((x) => x.id === cb.dataset.formulaCopy);
-          if (f) { copyTextToClipboard(f.latex); SoundFX.click(); showToast('LaTeX সূত্র কপি হয়েছে ✓', 'success'); }
+        if (tb) { state.formulaTopic = tb.dataset.formulaTopic || 'all'; SoundFX.click(); renderFormulasView(); return; }
+        const star = e.target.closest('.formula-star-btn');
+        if (star) {
+          const f = state.formulas.find((x) => x.id === star.dataset.formulaStar);
+          if (f) { f.level = f.level === 'advanced' ? 'basic' : 'advanced'; saveFormulas(); SoundFX.click(); renderFormulasView(); showToast(f.level === 'advanced' ? '★ অ্যাডভান্স সূত্র হিসেবে ট্যাগ করা হয়েছে!' : 'সাধারণ সূত্রে ফিরিয়ে নেওয়া হয়েছে।', 'info'); }
           return;
         }
+        const mvBtn = e.target.closest('.formula-move-btn');
+        if (mvBtn) { SoundFX.click(); openMoveModal('formula', mvBtn.dataset.formulaMove); return; }
+        const cb = e.target.closest('.formula-copy-btn');
+        if (cb) { const f = state.formulas.find((x) => x.id === cb.dataset.formulaCopy); if (f) { copyTextToClipboard(f.latex); SoundFX.click(); showToast('LaTeX সূত্র কপি হয়েছে ✓', 'success'); } return; }
         const eb = e.target.closest('.formula-edit-btn');
         if (eb) {
           const f = state.formulas.find((x) => x.id === eb.dataset.formulaEdit);
@@ -24052,6 +24785,7 @@
             document.getElementById('formula-form-mode-title').textContent = `সূত্র এডিট: ${f.title}`;
             document.getElementById('formula-in-subject').value = f.subject || 'auto';
             document.getElementById('formula-in-paper').value = f.paper || 'auto';
+            document.getElementById('formula-in-level').value = f.level === 'advanced' ? 'advanced' : 'basic';
             document.getElementById('formula-in-topic').value = f.topic || '';
             document.getElementById('formula-in-title').value = f.title || '';
             document.getElementById('formula-in-latex').value = f.latex || '';
@@ -24060,22 +24794,19 @@
             document.getElementById('formula-in-graph-kind').value = f.graph?.kind || '';
             document.getElementById('formula-in-graph-params').value = f.graph?.formula || '';
             document.getElementById('formula-in-raw-svg').value = f.rawSvg || '';
-            openAddPanel(true);
-            updateLiveFormulaPreview();
+            document.getElementById('formula-in-img-url').value = f.image || '';
+            openAddPanel(true, 'single'); updateLiveFormulaPreview();
             document.getElementById('formula-add-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
           return;
         }
         const db = e.target.closest('.formula-del-btn');
         if (db) {
-          const id = db.dataset.formulaDel;
-          state.formulas = state.formulas.filter((x) => x.id !== id);
-          saveFormulas(); hideFormulaHoverTooltip(); SoundFX.click(); renderFormulasView();
-          showToast('সূত্র মুছে ফেলা হয়েছে।', 'info');
+          state.formulas = state.formulas.filter((x) => x.id !== db.dataset.formulaDel);
+          saveFormulas(); hideFormulaHoverTooltip(); SoundFX.click(); renderFormulasView(); showToast('সূত্র মুছে ফেলা হয়েছে।', 'info');
         }
       });
 
-      // Delegated Smooth Hover Tooltip on Formula Cards
       let hoveredFormulaId = '';
       document.addEventListener('pointerover', (e) => {
         const card = e.target.closest?.('.formula-card');
@@ -24087,12 +24818,313 @@
       });
       document.addEventListener('pointerout', (e) => {
         const card = e.target.closest?.('.formula-card');
-        if (!card) return;
-        if (e.relatedTarget && card.contains(e.relatedTarget)) return;
-        hoveredFormulaId = '';
-        hideFormulaHoverTooltip();
+        if (!card || (e.relatedTarget && card.contains(e.relatedTarget))) return;
+        hoveredFormulaId = ''; hideFormulaHoverTooltip();
       });
       window.addEventListener('scroll', () => { hoveredFormulaId = ''; hideFormulaHoverTooltip(); }, { passive: true });
+    }
+
+    // =========================================================================
+    // 15. DEDICATED GRAPH VAULT (PHYSICS / CHEMISTRY / MATH • 1ST & 2ND PAPER)
+    // =========================================================================
+    const DEFAULT_GRAPHS = [
+      // Physics 1st Paper
+      { id: 'g_p1_vt', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা', title: 'সমত্বরণে বেগ বনাম সময় (v–t)', latex: 'v = u + at', expr: '2 + 1.5*x', xMin: 0, xMax: 6, xLabel: 't (s)', yLabel: 'v (m/s)', note: 'ঢাল = ত্বরণ (a); রেখার নিচের ক্ষেত্রফল = মোট সরণ (s)।' },
+      { id: 'g_p1_st', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা', title: 'সমত্বরণে সরণ বনাম সময় (s–t)', latex: 's = \\frac{1}{2}at^2', expr: '0.5*x*x', xMin: 0, xMax: 6, xLabel: 't (s)', yLabel: 's (m)', note: 'পরাবৃত্তাকার রেখা; স্পর্শকের ঢাল = তাৎক্ষণিক বেগ v = ds/dt।' },
+      { id: 'g_p1_proj', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা ও প্রক্ষেপক', title: 'প্রক্ষেপকের গতিপথ (y–x পরাবৃত্ত)', latex: 'y = x\\tan\\theta\\left(1 - \\frac{x}{R}\\right)', preset: { kind: 'projectile', formula: '20,45' }, note: 'সর্বোচ্চ উচ্চতায় v_y = 0 কিন্তু v_x = u cosθ ও ত্বরণ g নিচের দিকে!' },
+      { id: 'g_p1_vec', subject: 'physics', paper: '1', topic: 'ভেক্টর', title: 'ভেক্টর লব্ধি (সামান্তরিক সূত্র)', latex: 'R = \\sqrt{P^2 + Q^2 + 2PQ\\cos\\alpha}', preset: { kind: 'vector', formula: '10,8,60' }, note: 'দুটি ভেক্টরের মধ্যবর্তী কোণ α বাড়লে লব্ধি R কমে।' },
+      { id: 'g_p1_shm', subject: 'physics', paper: '1', topic: 'পর্যাবৃত্ত গতি', title: 'সরল ছন্দিত স্পন্দন (x–t সাইন তরঙ্গ)', latex: 'x = A\\sin(\\omega t)', expr: 'sin(x)', xMin: 0, xMax: 6.28, xLabel: 'ωt', yLabel: 'x/A', note: 'সাম্যাবস্থানে (x=0) বেগ সর্বোচ্চ ও ত্বরণ 0; প্রান্তে ত্বরণ সর্বোচ্চ।' },
+      // Physics 2nd Paper
+      { id: 'g_p2_pv', subject: 'physics', paper: '2', topic: 'তাপগতিবিদ্যা', title: 'সমোষ্ণ বনাম রুদ্ধতাপীয় (P–V লেখচিত্র)', latex: 'PV = \\text{ধ্রুবক} \\quad \\text{vs} \\quad PV^{\\gamma} = \\text{ধ্রুবক}', multi: [{ expr: '10/x', color: '#38BDF8', label: 'সমোষ্ণ (1/V)' }, { expr: '10/(x^1.4)', color: '#F472B6', label: 'রুদ্ধতাপীয় (γ=1.4)' }], xMin: 1, xMax: 6, xLabel: 'V', yLabel: 'P', note: 'রুদ্ধতাপীয় রেখার ঢাল সমোষ্ণ রেখার ঢালের γ গুণ বেশি খাড়া!' },
+      { id: 'g_p2_diode', subject: 'physics', paper: '2', topic: 'সেমিকন্ডাক্টর', title: 'ওহমীয় পরিবাহী বনাম ডায়োড (I–V)', latex: 'I \\propto V \\quad \\text{vs} \\quad I = I_s(e^{V/\\eta V_T}-1)', multi: [{ expr: '0.5*x', color: '#34D399', label: 'ওহমীয়' }, { expr: '(exp(2*max(0, x-0.7))-1)*0.4', color: '#F59E0B', label: 'ডায়োড' }], xMin: 0, xMax: 2.5, xLabel: 'V (ভোল্ট)', yLabel: 'I (A)', note: 'Si ডায়োডের নী-ভোল্টেজ ≈ 0.7 V, Ge ডায়োডের ≈ 0.3 V।' },
+      { id: 'g_p2_decay', subject: 'physics', paper: '2', topic: 'নিউক্লিয়ার ও সেমিকন্ডাক্টর', title: 'তেজস্ক্রিয় ক্ষয় সূচকীয় রেখা (N–t)', latex: 'N = N_0 e^{-\\lambda t}', expr: 'exp(-0.7*x)', xMin: 0, xMax: 5, xLabel: 't / T₁/₂', yLabel: 'N / N₀', note: 'প্রতি অর্ধায়ুতে অবশিষ্ট পরমাণু ঠিক অর্ধেক হয়ে যায় (1 → ½ → ¼ → ⅛)।' },
+      { id: 'g_p2_photo', subject: 'physics', paper: '2', topic: 'আধুনিক পদার্থবিজ্ঞান', title: 'আলোকতড়িৎ (K_max বনাম কম্পাঙ্ক f)', latex: 'K_{\\max} = hf - \\phi_0', expr: 'max(0, x-2)', xMin: 0, xMax: 7, xLabel: 'f', yLabel: 'K_max', note: 'ঢাল = প্ল্যাঙ্ক ধ্রুবক h (সব ধাতুর জন্য সমান); x-ছেদক = সূচন কম্পাঙ্ক f₀।' },
+      // Chemistry
+      { id: 'g_c1_order1', subject: 'chemistry', paper: '1', topic: 'রাসায়নিক পরিবর্তন', title: '১ম ক্রম বিক্রিয়া (ln[A] বনাম t)', latex: '\\ln[A] = \\ln[A]_0 - kt', expr: '4 - 0.6*x', xMin: 0, xMax: 6, xLabel: 't', yLabel: 'ln[A]', note: 'ঢাল = −k (ঋণাত্মক সরলরেখা); y-ছেদক = ln[A]₀।' },
+      { id: 'g_c2_boyle', subject: 'chemistry', paper: '2', topic: 'পরিবেশ রসায়ন', title: 'বয়েলের সূত্র (P বনাম 1/V সরলরেখা)', latex: 'P = k\\left(\\frac{1}{V}\\right)', expr: '2*x', xMin: 0, xMax: 5, xLabel: '1/V', yLabel: 'P', note: 'মূলবিন্দুগামী সরলরেখা; উচ্চ তাপমাত্রায় ঢাল বেশি হয় (T₂ > T₁)।' },
+      { id: 'g_c2_titration', subject: 'chemistry', paper: '2', topic: 'পরিমাণগত রসায়ন', title: 'তীব্র অ্যাসিড–ক্ষার টাইট্রেশন (pH কার্ভ)', latex: '\\text{pH} = -\\log[H^+]', expr: '7 + 5*(x-5)/sqrt(0.35+(x-5)*(x-5))', xMin: 0, xMax: 10, xLabel: 'ক্ষারের আয়তন (mL)', yLabel: 'pH', note: 'তুল্যতা বিন্দুতে (pH = 7) হঠাৎ খাড়া উল্লম্ব বৃদ্ধি ঘটে; ফেনলফথ্যালিন/মিথাইল অরেঞ্জ উভয়ই চলে।' },
+      // Math
+      { id: 'g_m1_line', subject: 'math', paper: '1', topic: 'সরলরেখা', title: 'সরলরেখার ঢাল–ছেদক রূপ', latex: 'y = mx + c', expr: '1.2*x + 1', xMin: -4, xMax: 4, xLabel: 'x', yLabel: 'y', note: 'm = tanθ হলো ঢাল, c হলো y-অক্ষের ছেদক দৈর্ঘ্য।' },
+      { id: 'g_m1_quad', subject: 'math', paper: '1', topic: 'কণিক ও পরাবৃত্ত', title: 'পরাবৃত্ত y = x² (সমমিত বক্ররেখা)', latex: 'y = x^2', expr: 'x*x', xMin: -3.5, xMax: 3.5, xLabel: 'x', yLabel: 'y', note: 'শীর্ষবিন্দু (0,0); y-অক্ষের সাপেক্ষে প্রতিসম (জোড় ফাংশন)।' },
+      { id: 'g_m1_trig', subject: 'math', paper: '1', topic: 'ত্রিকোণমিতি', title: 'y = sin(x) বনাম y = cos(x)', latex: 'y = \\sin x, \\quad y = \\cos x', multi: [{ expr: 'sin(x)', color: '#38BDF8', label: 'sin(x)' }, { expr: 'cos(x)', color: '#34D399', label: 'cos(x)' }], xMin: -6.28, xMax: 6.28, xLabel: 'x (rad)', yLabel: 'y', note: 'পর্যায় 2π, বিস্তার [−1, +1]; cos(x) = sin(x + π/2)।' },
+      { id: 'g_m2_exp_inv', subject: 'math', paper: '2', topic: 'ফাংশন ও লেখচিত্র', title: 'সূচকীয় y = eˣ ও y = e⁻ˣ', latex: 'y = e^x, \\quad y = e^{-x}', multi: [{ expr: 'exp(x)', color: '#F59E0B', label: 'eˣ' }, { expr: 'exp(-x)', color: '#C084FC', label: 'e⁻ˣ' }], xMin: -2.2, xMax: 2.2, xLabel: 'x', yLabel: 'y', note: 'উভয়ই (0, 1) বিন্দুগামী এবং কখনো x-অক্ষকে স্পর্শ করে না (y > 0)।' }
+    ];
+
+    function getGraphDataUrl(g) {
+      if (g?.image) return sanitizeImageSrc(g.image);
+      if (g?.rawSvg) return svgToDataUrl(g.rawSvg);
+      const accent = g.subject === 'chemistry' ? '#10B981' : (g.subject === 'math' ? '#F59E0B' : '#A855F7');
+      if (g?.preset?.kind) {
+        return svgToDataUrl(buildPresetSvg({ kind: g.preset.kind, variant: g.preset.variant || 'linear', formula: g.preset.formula || '', title: g.title || '', sub: `${FORMULA_SUBJECT_META[g.subject]?.short || ''} ${g.paper === '2' ? '২য়' : '১ম'}`, accent }));
+      }
+      return svgToDataUrl(buildFunctionPlotSvg({ expr: g.expr, multi: g.multi, xMin: Number(g.xMin ?? -5), xMax: Number(g.xMax ?? 5), title: g.title || '', xLabel: g.xLabel || 'x', yLabel: g.yLabel || 'y', accent, sub: `${FORMULA_SUBJECT_META[g.subject]?.short || ''} ${g.paper === '2' ? '২য়' : '১ম'}` }));
+    }
+
+    function loadGraphs() {
+      try {
+        const raw = localStorage.getItem(GRAPHS_STORAGE_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.length) {
+            state.graphs = arr;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.graphs = DEFAULT_GRAPHS.map((g) => ({ ...g, isDefault: true }));
+      saveGraphs();
+    }
+
+    function saveGraphs() {
+      try { localStorage.setItem(GRAPHS_STORAGE_KEY, JSON.stringify(state.graphs)); } catch (e) {}
+    }
+
+    function parseBulkGraphs(rawText = '') {
+      const blocks = String(rawText || '').replace(/\r\n/g, '\n').split(/\n\s*---+\s*\n/).map((b) => b.trim()).filter(Boolean);
+      const out = [];
+      blocks.forEach((blk) => {
+        let subject = 'physics', paper = '1', topic = 'সাধারণ', title = '', latex = '', expr = '', xLabel = 'x', yLabel = 'y', xMin = -5, xMax = 5, note = '', rawSvg = '';
+        let inSvg = false, svgBuf = '';
+        blk.split('\n').forEach((rl) => {
+          const l = rl.trim(); if (!l) return;
+          if (inSvg) {
+            svgBuf += ' ' + l;
+            if (/<\/svg>/i.test(l)) { rawSvg = sanitizeSvgMarkup(svgBuf); inSvg = false; svgBuf = ''; }
+            return;
+          }
+          let m;
+          if ((m = l.match(/^(?:বিষয়|বিষয়|Subject)\s*[:\-–—]\s*(.+)$/i))) { const v = m[1].toLowerCase(); subject = /রসায়ন|রসায়ন|chem/.test(v) ? 'chemistry' : (/গণিত|math/.test(v) ? 'math' : 'physics'); }
+          else if ((m = l.match(/^(?:পত্র|Paper)\s*[:\-–—]\s*(.+)$/i))) paper = /2|২/.test(m[1]) ? '2' : '1';
+          else if ((m = l.match(/^(?:টপিক|অধ্যায়|অধ্যায়|Topic)\s*[:\-–—]\s*(.+)$/i))) topic = m[1].trim();
+          else if ((m = l.match(/^(?:শিরোনাম|নাম|Title)\s*[:\-–—]\s*(.+)$/i))) title = m[1].trim();
+          else if ((m = l.match(/^(?:সমীকরণ|সূত্র|Equation|Eq)\s*[:\-–—]\s*(.+)$/i))) latex = m[1].trim().replace(/^\$\$|\$\$$|^\$|\$$/g, '');
+          else if ((m = l.match(/^(?:প্লট|Plot|Expr)\s*[:\-–—]\s*(.+)$/i))) expr = m[1].trim();
+          else if ((m = l.match(/^(?:অক্ষ|Axes)\s*[:\-–—]\s*(.+)$/i))) { const ps = m[1].split(',').map((x) => x.trim()); xLabel = ps[0] || 'x'; yLabel = ps[1] || 'y'; }
+          else if ((m = l.match(/^(?:সীমা|Range)\s*[:\-–—]\s*(.+)$/i))) { const ps = m[1].split(',').map((x) => Number(x.trim())); if (Number.isFinite(ps[0])) xMin = ps[0]; if (Number.isFinite(ps[1])) xMax = ps[1]; }
+          else if ((m = l.match(/^(?:ব্যাখ্যা|টিপস|Note|Tip)\s*[:\-–—]\s*(.+)$/i))) note = m[1].trim();
+          else if ((m = l.match(/^(?:চিত্র\s*SVG|SVG)\s*[:\-–—]\s*(.+)$/i))) {
+            const part = m[1].trim();
+            if (/<svg/i.test(part) && !/<\/svg>/i.test(part)) { inSvg = true; svgBuf = part; }
+            else rawSvg = sanitizeSvgMarkup(part);
+          }
+        });
+        if (!title && !expr && !rawSvg) return;
+        out.push({ id: generateId('grp'), subject, paper, topic, title: title || 'নতুন গ্রাফ', latex, expr: expr || 'x', xMin, xMax, xLabel, yLabel, note, rawSvg });
+      });
+      return out;
+    }
+
+    function renderGraphsView() {
+      const all = Array.isArray(state.graphs) ? state.graphs : [];
+      const sbBadge = document.getElementById('sidebar-graphs-count');
+      if (sbBadge) sbBadge.textContent = toBnNum(all.length);
+
+      const subjTabs = document.getElementById('graph-subject-tabs');
+      if (subjTabs) {
+        const counts = { all: all.length, physics: 0, chemistry: 0, math: 0 };
+        all.forEach((g) => { if (counts[g.subject] !== undefined) counts[g.subject]++; });
+        subjTabs.innerHTML = ['all', 'physics', 'chemistry', 'math'].map((k) => {
+          const m = FORMULA_SUBJECT_META[k];
+          const active = state.graphSubject === k;
+          return `<button type="button" data-graph-subj="${k}" class="graph-subj-btn dash-btn-lift rounded-2xl p-3 border text-left transition-colors ${active ? 'bg-fuchsia-500/18 border-fuchsia-400 text-white' : 'bg-[#151823] border-[#252A3B] text-slate-300 hover:border-fuchsia-500/45'}">
+            <div class="flex items-center justify-between gap-2"><span class="text-xs sm:text-sm font-extrabold truncate">${m.label}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-fuchsia-500/30 text-fuchsia-100' : 'bg-[#0D0F17] text-slate-400'}">${toBnNum(counts[k])}</span></div>
+            <div class="text-[10px] text-slate-400 mt-0.5">${k === 'all' ? 'সকল বিষয়ের গ্রাফ' : `${m.short} • ১ম ও ২য় পত্র`}</div>
+          </button>`;
+        }).join('');
+      }
+      const paperTabs = document.getElementById('graph-paper-tabs');
+      if (paperTabs) {
+        paperTabs.innerHTML = [['all', 'সব'], ['1', '১ম পত্র'], ['2', '২য় পত্র']].map(([v, l]) => `<button type="button" data-graph-paper="${v}" class="graph-paper-btn btn-fx h-7 px-2 rounded-lg text-[10.5px] font-bold whitespace-nowrap ${state.graphPaper === v ? 'bg-fuchsia-600 text-white' : 'text-slate-400 hover:text-white'}">${l}</button>`).join('');
+      }
+      const bySubjPap = all.filter((g) => (state.graphSubject === 'all' || g.subject === state.graphSubject) && (state.graphPaper === 'all' || g.paper === state.graphPaper));
+      const tCounts = {}; bySubjPap.forEach((g) => { const t = g.topic || 'সাধারণ'; tCounts[t] = (tCounts[t] || 0) + 1; });
+      if (state.graphTopic !== 'all' && !tCounts[state.graphTopic]) state.graphTopic = 'all';
+      const topicEl = document.getElementById('graph-topic-chips');
+      if (topicEl) {
+        topicEl.innerHTML = [
+          `<button type="button" data-graph-topic="all" class="graph-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.graphTopic === 'all' ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300'}">সব টপিক (${toBnNum(bySubjPap.length)})</button>`,
+          ...Object.keys(tCounts).map((t) => `<button type="button" data-graph-topic="${escapeHtml(t)}" class="graph-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.graphTopic === t ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300'}">${escapeHtml(t)} (${toBnNum(tCounts[t])})</button>`)
+        ].join('');
+      }
+      const q = String(state.graphSearch || '').trim().toLowerCase();
+      const filtered = bySubjPap.filter((g) => (state.graphTopic === 'all' || (g.topic || 'সাধারণ') === state.graphTopic) && (!q || [g.title, g.topic, g.latex, g.note].join(' ').toLowerCase().includes(q)));
+      const cp = document.getElementById('graph-count-pill'); if (cp) cp.textContent = `${toBnNum(filtered.length)}টি`;
+      const grid = document.getElementById('graph-list-grid'); if (!grid) return;
+      if (!filtered.length) { grid.innerHTML = `<div class="col-span-full rounded-2xl bg-[#151823] border border-dashed border-[#252A3B] p-8 text-center text-xs text-slate-400">কোনো গ্রাফ পাওয়া যায়নি। উপরে “+ নতুন গ্রাফ” থেকে যোগ করো।</div>`; return; }
+      grid.innerHTML = filtered.map((g) => {
+        const subj = FORMULA_SUBJECT_META[g.subject] || FORMULA_SUBJECT_META.physics;
+        const url = getGraphDataUrl(g);
+        return `<div class="graph-card rounded-2xl bg-[#151823] border border-[#252A3B] p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                <span class="px-1.5 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/35 text-[9.5px] font-extrabold text-fuchsia-200">${subj.short} • ${g.paper === '2' ? '২য়' : '১ম'}</span>
+                <span class="px-1.5 py-0.5 rounded bg-[#0D0F17] border border-[#252A3B] text-[9.5px] font-semibold text-slate-300">${escapeHtml(g.topic || 'সাধারণ')}</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-white leading-snug">${escapeHtml(g.title || 'গ্রাফ')}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-graph-move="${escapeHtml(g.id)}" class="graph-move-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
+              <button type="button" data-graph-dl="${escapeHtml(g.id)}" class="graph-dl-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-emerald-300" title="SVG ডাউনলোড">SVG</button>
+              <button type="button" data-graph-del="${escapeHtml(g.id)}" class="graph-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
+            </div>
+          </div>
+          ${url ? `<img src="${url}" alt="${escapeHtml(g.title || '')}" class="zoomable-media-img cursor-zoom-in w-full max-h-56 rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" />` : '<div class="text-xs text-rose-300 p-4 bg-[#0D0F17] rounded-xl text-center">সমীকরণটি প্লট করা যায়নি — f(x) যাচাই করো।</div>'}
+          ${g.latex ? `<div class="formula-eq-box math-render rounded-lg bg-[#0D0F17] border border-[#252A3B] px-2.5 py-1.5 text-xs sm:text-sm text-cyan-100 text-center">$$${g.latex}$$</div>` : ''}
+          ${g.note ? `<div class="text-[11px] text-slate-300 leading-snug bg-[#0D0F17]/60 rounded-lg px-2.5 py-1.5 border border-[#252A3B]/70">${escapeHtml(g.note)}</div>` : ''}
+        </div>`;
+      }).join('');
+      renderMathAll(grid);
+    }
+
+    function initGraphVaultEvents() {
+      let uploadedGraphImg = '';
+      const updatePreview = () => {
+        const img = document.getElementById('graph-live-preview-img');
+        const emp = document.getElementById('graph-live-preview-empty');
+        const rawSvg = sanitizeSvgMarkup(document.getElementById('graph-in-raw-svg')?.value || '');
+        const expr = (document.getElementById('graph-in-expr')?.value || '').trim();
+        const axes = (document.getElementById('graph-in-axes')?.value || 'x, y').split(',').map((x) => x.trim());
+        const rng = (document.getElementById('graph-in-range')?.value || '-5, 5').split(',').map((x) => Number(x.trim()));
+        const title = (document.getElementById('graph-in-title')?.value || 'লাইভ গ্রাফ প্রিভিউ').trim();
+        const subj = document.getElementById('graph-in-subject')?.value || 'physics';
+        let dUrl = '';
+        if (uploadedGraphImg) dUrl = uploadedGraphImg;
+        else if (rawSvg) dUrl = svgToDataUrl(rawSvg);
+        else if (expr) {
+          const svg = buildFunctionPlotSvg({ expr, xMin: Number.isFinite(rng[0]) ? rng[0] : -5, xMax: Number.isFinite(rng[1]) ? rng[1] : 5, xLabel: axes[0] || 'x', yLabel: axes[1] || 'y', title, accent: subj === 'chemistry' ? '#10B981' : (subj === 'math' ? '#F59E0B' : '#A855F7') });
+          dUrl = svg ? svgToDataUrl(svg) : '';
+        }
+        if (img) { img.src = dUrl; img.classList.toggle('hidden', !dUrl); }
+        if (emp) emp.classList.toggle('hidden', Boolean(dUrl));
+      };
+      const switchGTab = (tab) => {
+        document.querySelectorAll('.gadd-tab-btn').forEach((b) => {
+          const act = b.dataset.gaddTab === tab;
+          b.className = act ? 'gadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold bg-fuchsia-600 text-white' : 'gadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white';
+        });
+        document.getElementById('graph-panel-single')?.classList.toggle('hidden', tab !== 'single');
+        document.getElementById('graph-panel-bulk')?.classList.toggle('hidden', tab !== 'bulk');
+      };
+      document.querySelectorAll('.gadd-tab-btn').forEach((b) => b.addEventListener('click', () => switchGTab(b.dataset.gaddTab)));
+      document.getElementById('graph-toggle-add-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        const pan = document.getElementById('graph-add-panel');
+        pan?.classList.toggle('hidden');
+        if (!pan?.classList.contains('hidden')) updatePreview();
+      });
+      document.getElementById('graph-cancel-edit-btn')?.addEventListener('click', () => document.getElementById('graph-add-panel')?.classList.add('hidden'));
+      ['graph-in-expr', 'graph-in-axes', 'graph-in-range', 'graph-in-title', 'graph-in-subject', 'graph-in-raw-svg'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', updatePreview);
+      });
+      document.getElementById('graph-in-img-file')?.addEventListener('change', async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try { uploadedGraphImg = await compressImageFileToDataUrl(f, 520, 0.8); updatePreview(); showToast('গ্রাফের ছবি যুক্ত হয়েছে ✓', 'success'); }
+        catch (err) { showToast('ছবি লোড ব্যর্থ হয়েছে।', 'error'); }
+        e.target.value = '';
+      });
+      document.getElementById('graph-save-btn')?.addEventListener('click', () => {
+        const title = (document.getElementById('graph-in-title')?.value || '').trim();
+        const expr = (document.getElementById('graph-in-expr')?.value || '').trim();
+        const rawSvg = sanitizeSvgMarkup(document.getElementById('graph-in-raw-svg')?.value || '');
+        if (!title || (!expr && !rawSvg && !uploadedGraphImg)) { showToast('শিরোনাম এবং সমীকরণ f(x) / SVG / ছবি দিন!', 'error'); return; }
+        const axes = (document.getElementById('graph-in-axes')?.value || 'x, y').split(',').map((x) => x.trim());
+        const rng = (document.getElementById('graph-in-range')?.value || '-5, 5').split(',').map((x) => Number(x.trim()));
+        const gObj = {
+          id: generateId('grp'),
+          subject: document.getElementById('graph-in-subject')?.value || 'physics',
+          paper: document.getElementById('graph-in-paper')?.value || '1',
+          topic: (document.getElementById('graph-in-topic')?.value || '').trim() || 'সাধারণ',
+          title,
+          latex: (document.getElementById('graph-in-latex')?.value || '').trim().replace(/^\$\$|\$\$$|^\$|\$$/g, ''),
+          expr,
+          xMin: Number.isFinite(rng[0]) ? rng[0] : -5,
+          xMax: Number.isFinite(rng[1]) ? rng[1] : 5,
+          xLabel: axes[0] || 'x',
+          yLabel: axes[1] || 'y',
+          note: (document.getElementById('graph-in-note')?.value || '').trim(),
+          rawSvg,
+          image: uploadedGraphImg
+        };
+        state.graphs.unshift(gObj); saveGraphs(); uploadedGraphImg = '';
+        ['graph-in-title', 'graph-in-latex', 'graph-in-expr', 'graph-in-axes', 'graph-in-range', 'graph-in-note', 'graph-in-raw-svg', 'graph-in-topic'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+        document.getElementById('graph-add-panel')?.classList.add('hidden');
+        state.graphSubject = gObj.subject; state.graphPaper = gObj.paper; state.graphTopic = 'all';
+        renderGraphsView(); SoundFX.click(); showToast('নতুন গ্রাফ সেভ হয়েছে ✓', 'success');
+      });
+      document.getElementById('graph-copy-ai-prompt-btn')?.addEventListener('click', () => { copyTextToClipboard(GRAPH_AI_PROMPT_TEMPLATE); SoundFX.click(); showToast('গ্রাফের AI প্রম্পট কপি হয়েছে!', 'success'); });
+      document.getElementById('graph-bulk-copy-prompt-btn')?.addEventListener('click', () => { copyTextToClipboard(GRAPH_AI_PROMPT_TEMPLATE); SoundFX.click(); showToast('গ্রাফ AI প্রম্পট কপি হয়েছে!', 'success'); });
+      document.getElementById('graph-bulk-sample-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('graph-bulk-textarea').value =
+`বিষয়: গণিত
+পত্র: ১ম পত্র
+টপিক: ফাংশন ও লেখচিত্র
+শিরোনাম: y = 1/x (সমকোণী পরাবৃত্ত)
+সমীকরণ: y = \\frac{1}{x}
+প্লট: 1/x
+অক্ষ: x, y
+সীমা: -5, 5
+ব্যাখ্যা: x=0 বিন্দুতে অসংজ্ঞায়িত; ১ম ও ৩য় চতুর্ভাগে অবস্থিত।
+---
+বিষয়: পদার্থবিজ্ঞান
+পত্র: ১ম পত্র
+টপিক: গতিবিদ্যা
+শিরোনাম: মুক্তভাবে পড়ন্ত বস্তুর v–t গ্রাফ
+সমীকরণ: v = gt
+প্লট: 9.8*x
+অক্ষ: t (s), v (m/s)
+সীমা: 0, 5
+ব্যাখ্যা: ঢাল = g (9.8 m/s²); ক্ষেত্রফল = অতিক্রান্ত উচ্চতা h।`;
+      });
+      document.getElementById('graph-bulk-parse-btn')?.addEventListener('click', () => {
+        const parsed = parseBulkGraphs(document.getElementById('graph-bulk-textarea')?.value || '');
+        if (!parsed.length) { showToast('বৈধ গ্রাফ ফরম্যাট পাওয়া যায়নি।', 'error'); return; }
+        state.graphs.unshift(...parsed); saveGraphs();
+        document.getElementById('graph-bulk-textarea').value = '';
+        document.getElementById('graph-add-panel')?.classList.add('hidden');
+        renderGraphsView(); SoundFX.click(); showToast(`${toBnNum(parsed.length)}টি গ্রাফ সেভ হয়েছে ✓`, 'success');
+      });
+      document.getElementById('graph-export-btn')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.graphs, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'quiz-chorcha-graphs.json'; a.click(); URL.revokeObjectURL(url);
+        showToast(`${toBnNum(state.graphs.length)}টি গ্রাফ ডাউনলোড হয়েছে!`, 'success');
+      });
+      document.getElementById('graph-import-input')?.addEventListener('change', (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const arr = JSON.parse(String(r.result || '[]'));
+            if (!Array.isArray(arr)) throw new Error('bad');
+            arr.forEach((g) => { if (g && (g.expr || g.rawSvg || g.preset || g.image)) state.graphs.unshift({ ...g, id: g.id || generateId('grp') }); });
+            saveGraphs(); renderGraphsView(); showToast('গ্রাফ ইমপোর্ট সম্পন্ন ✓', 'success');
+          } catch (err) { showToast('অবৈধ JSON ফাইল!', 'error'); }
+          e.target.value = '';
+        };
+        r.readAsText(f);
+      });
+      document.getElementById('graph-search-input')?.addEventListener('input', (e) => { state.graphSearch = e.target.value || ''; renderGraphsView(); });
+      document.addEventListener('click', (e) => {
+        const sb = e.target.closest('.graph-subj-btn'); if (sb) { state.graphSubject = sb.dataset.graphSubj || 'all'; state.graphTopic = 'all'; SoundFX.click(); renderGraphsView(); return; }
+        const pb = e.target.closest('.graph-paper-btn'); if (pb) { state.graphPaper = pb.dataset.graphPaper || 'all'; state.graphTopic = 'all'; SoundFX.click(); renderGraphsView(); return; }
+        const tb = e.target.closest('.graph-topic-btn'); if (tb) { state.graphTopic = tb.dataset.graphTopic || 'all'; SoundFX.click(); renderGraphsView(); return; }
+        const mb = e.target.closest('.graph-move-btn'); if (mb) { SoundFX.click(); openMoveModal('graph', mb.dataset.graphMove); return; }
+        const dl = e.target.closest('.graph-dl-btn');
+        if (dl) {
+          const g = state.graphs.find((x) => x.id === dl.dataset.graphDl);
+          if (g) {
+            const url = getGraphDataUrl(g);
+            if (url) {
+              const ext = url.startsWith('data:image/png') ? 'png' : (url.startsWith('data:image/jpeg') ? 'jpg' : (url.startsWith('data:image/webp') ? 'webp' : 'svg'));
+              const a = document.createElement('a'); a.href = url; a.download = `${(g.title || 'graph').replace(/[^\w\-]+/g, '_')}.${ext}`; a.click();
+            }
+          }
+          return;
+        }
+        const del = e.target.closest('.graph-del-btn');
+        if (del) { state.graphs = state.graphs.filter((x) => x.id !== del.dataset.graphDel); saveGraphs(); SoundFX.click(); renderGraphsView(); showToast('গ্রাফ মুছে ফেলা হয়েছে।', 'info'); }
+      });
     }
 
     // Boot Application (fault-isolated steps so no single corrupt record can freeze the UI)
@@ -24113,6 +25145,8 @@
     safeBootStep('renderQBank', () => renderQBankView());
     safeBootStep('loadFormulas', () => loadFormulas());
     safeBootStep('renderFormulas', () => renderFormulasView());
+    safeBootStep('loadGraphs', () => loadGraphs());
+    safeBootStep('renderGraphs', () => renderGraphsView());
     safeBootStep('profiles', () => renderProfilesUI());
     safeBootStep('customChats', () => renderCustomChatsUI());
     safeBootStep('customEmojis', () => renderCustomEmojisUI());
@@ -24126,6 +25160,7 @@
     safeBootStep('fontEvents', () => initFontCustomizerEvents());
     safeBootStep('fontApply', () => applyFontPrefs());
     safeBootStep('formulaEvents', () => initFormulaVaultEvents());
+    safeBootStep('graphEvents', () => initGraphVaultEvents());
     safeBootStep('firebase', () => initFirebase());
 
     // Clean Read-Only Diagnostics Hook for Developing Side
@@ -24147,6 +25182,7 @@
         savedQuizzesCount: state.savedQuizzes.length,
         questionBankCount: state.questionBank.length,
         formulasCount: (state.formulas || []).length,
+        graphsCount: (state.graphs || []).length,
         matchHistoryCount: state.matchHistory.length,
         gamePrefs: { ...state.gamePrefs }
       })
