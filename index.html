@@ -225,9 +225,8 @@
       transform: translate3d(0, 0, 0) scale(1);
     }
     .formula-topic-block {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 340px;
-      contain: layout style;
+      contain: style;
+      overflow-x: clip;
     }
     .formula-card {
       font-family: var(--ui-font-family);
@@ -240,43 +239,43 @@
     }
     .formula-eq-box {
       font-size: calc(0.92rem * var(--formula-scale, 1));
+      overflow-x: auto;
+      overflow-y: visible;
       scrollbar-width: thin;
-      scrollbar-color: rgba(56, 189, 248, 0.48) rgba(15, 23, 42, 0.45);
+      scrollbar-color: rgba(56, 189, 248, 0.42) transparent;
     }
     .formula-eq-box::-webkit-scrollbar {
-      height: 7px;
+      height: 5px;
     }
     .formula-eq-box::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.45);
-      border-radius: 999px;
+      background: transparent;
     }
     .formula-eq-box::-webkit-scrollbar-thumb {
-      background: rgba(56, 189, 248, 0.48);
+      background: rgba(56, 189, 248, 0.42);
       border-radius: 999px;
     }
-    .formula-eq-box::-webkit-scrollbar-thumb:hover {
-      background: rgba(56, 189, 248, 0.72);
-    }
+    /* Single smooth horizontal scroller for Book Table — NEVER trap vertical wheel/trackpad scrolling! */
     .formula-table-scroll {
+      overflow-x: auto;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
       scrollbar-width: thin;
-      scrollbar-color: rgba(56, 189, 248, 0.52) rgba(15, 23, 42, 0.55);
-      cursor: grab;
-      overscroll-behavior-x: contain;
-    }
-    .formula-table-scroll.is-dragging {
-      cursor: grabbing;
-      user-select: none;
+      scrollbar-color: rgba(56, 189, 248, 0.55) rgba(15, 23, 42, 0.45);
     }
     .formula-table-scroll::-webkit-scrollbar {
       height: 8px;
     }
     .formula-table-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.45);
       border-radius: 999px;
     }
     .formula-table-scroll::-webkit-scrollbar-thumb {
-      background: rgba(56, 189, 248, 0.52);
+      background: rgba(56, 189, 248, 0.55);
       border-radius: 999px;
+    }
+    .formula-table-scroll .formula-eq-box {
+      overflow: visible;
     }
     .formula-chip-strip {
       scrollbar-width: none;
@@ -286,13 +285,16 @@
     .formula-chip-strip::-webkit-scrollbar { display: none; }
     .formula-chip-strip.is-dragging { cursor: grabbing; user-select: none; }
     .formula-chip-strip.is-wrapped { flex-wrap: wrap !important; overflow-x: visible !important; }
-    /* Keep every single equation intact on its own centered line — NEVER break after "=" or "+" */
-    .formula-eq-box .katex-display {
+    /* Keep every single equation intact on its own centered line — NEVER nest overflow-y:hidden (fixes scroll trapping!) */
+    .formula-eq-box .katex-display,
+    .formula-eq-box.math-render .katex-display,
+    .formula-table-scroll .katex-display,
+    .formula-table-scroll .formula-eq-box,
+    .formula-table-scroll .formula-eq-line {
       margin: 0.16em 0;
       text-align: center;
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 2px 4px;
+      overflow: visible !important;
+      padding: 2px 3px;
     }
     .formula-eq-box .katex-display > .katex {
       white-space: nowrap;
@@ -303,12 +305,10 @@
       font-size: 0.96em;
     }
     .formula-eq-line {
-      overflow-x: auto;
       text-align: center;
       padding: 1px 2px;
-      scrollbar-width: none;
+      overflow: visible;
     }
-    .formula-eq-line::-webkit-scrollbar { display: none; }
     .formula-unit-latex .katex {
       font-size: 0.92em;
       white-space: nowrap;
@@ -322,7 +322,7 @@
     .formula-book-table th,
     .formula-book-table td {
       border: 1px solid rgba(148, 163, 184, 0.22);
-      padding: 8px 10px;
+      padding: 7px 9px;
       vertical-align: middle;
     }
     .formula-book-table th {
@@ -349,9 +349,7 @@
     }
     .graph-card {
       font-family: var(--ui-font-family);
-      content-visibility: auto;
-      contain-intrinsic-size: auto 380px;
-      contain: layout style;
+      contain: style;
       transition: border-color 0.16s ease, box-shadow 0.18s ease;
     }
     .graph-card:hover {
@@ -3384,29 +3382,65 @@
             <button id="formula-toggle-add-btn" type="button" class="dash-btn-lift btn-sheen h-9 px-3 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-cyan-600/25">
               <span>+ নতুন সূত্র</span>
             </button>
+            <button id="formula-refresh-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-teal-500/18 hover:bg-teal-500/30 border border-teal-400/45 text-teal-200 text-[11px] font-bold inline-flex items-center gap-1" title="সিলেবাস ক্রমানুসারে পুনরায় সাজাও, KaTeX রিফ্রেশ করো ও ক্লাউড আপডেট চেক করো">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span>রিফ্রেশ</span>
+            </button>
+            <button id="formula-packs-toggle-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-indigo-500/18 hover:bg-indigo-500/30 border border-indigo-400/45 text-indigo-200 text-[11px] font-bold" title="সংযুক্ত JSON ফাইলগুলোর তালিকা, রিমুভ ও কোন অধ্যায় বাকি আছে তা দেখো">প্যাকসমূহ (<span id="formula-packs-count">০</span>)</button>
             <button id="formula-copy-ai-prompt-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-bold" title="AI-কে দিয়ে সূত্র বানানোর নমুনা ফরম্যাট কপি করো">AI প্রম্পট কপি</button>
             <button id="formula-scan-questions-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold" title="ড্রাফট ও প্রশ্নব্যাংকের ব্যাখ্যা থেকে সূত্র অটো সংগ্রহ করো">অটো সংগ্রহ</button>
             <button id="formula-sync-cloud-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-bold" title="অ্যাডমিনের প্রকাশিত সর্বশেষ সূত্রগুলো সিংক করো (তোমার এডিট মুছবে না)">ক্লাউড সিংক</button>
-            <button id="formula-publish-cloud-btn" type="button" class="hidden dash-btn-lift h-9 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold" title="সকল গ্রাহকের কাছে এই JSON সূত্র ও টপিক নোট প্রকাশ করো (শুধু অ্যাডমিন)">সবার জন্য প্রকাশ</button>
+            <button id="formula-publish-cloud-btn" type="button" class="hidden dash-btn-lift h-9 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold" title="সকল গ্রাহকের কাছে এই JSON সূত্র, প্যাক ও টপিক নোট প্রকাশ করো (শুধু অ্যাডমিন)">সবার জন্য প্রকাশ</button>
             <button id="formula-export-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold">JSON</button>
             <label class="dash-btn-lift cursor-pointer h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold inline-flex items-center">
               <span>ইমপোর্ট</span>
-              <input id="formula-import-input" type="file" accept=".json,application/json" class="hidden" />
+              <input id="formula-import-input" type="file" accept=".json,application/json" multiple class="hidden" />
             </label>
           </div>
         </div>
 
-        <!-- Auto-Collect + Cloud Admin Status + Dummy Image Cleaner Bar -->
+        <!-- Auto-Collect + Live Cloud Status + Dummy Image Cleaner Bar -->
         <div class="rounded-2xl bg-[#151823] border border-[#252A3B] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap text-xs">
-          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
-            <input id="formula-auto-collect-chk" type="checkbox" checked class="accent-cyan-500 rounded" />
-            <span>নতুন সূত্র আপলোডে অটো টপিক-ওয়াইজ ও ক্রমানুসারে সাজবে</span>
-          </label>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
+              <input id="formula-auto-collect-chk" type="checkbox" checked class="accent-cyan-500 rounded" />
+              <span>সিলেবাস ক্রম (অধ্যায় ০১→১২) ও অটো-সংগ্রহ</span>
+            </label>
+            <span id="formula-active-pack-badge" class="hidden px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-[10.5px] font-bold text-indigo-200 inline-flex items-center gap-1.5">
+              <span id="formula-active-pack-label"></span>
+              <button id="formula-clear-pack-filter-btn" type="button" class="text-rose-300 hover:text-white font-extrabold" title="প্যাক ফিল্টার সরাও">×</button>
+            </span>
+          </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span id="formula-cloud-status-pill" class="hidden px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[10px] font-bold text-sky-200"></span>
+            <span id="formula-cloud-status-pill" class="px-2 py-0.5 rounded-full bg-sky-500/12 border border-sky-400/30 text-[10px] font-bold text-sky-200">লোকাল মোড</span>
             <button id="formula-clean-dummy-imgs-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-rose-500/15 border border-[#252A3B] text-[10.5px] font-bold text-rose-300" title="অপ্রয়োজনীয় ডামি / প্লেসহোল্ডার ছবি এক ক্লিকে সরাও">ডামি চিত্র সরাও</button>
             <button id="formula-reset-admin-btn" type="button" class="hidden btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/15 border border-[#252A3B] text-[10.5px] font-bold text-sky-300" title="অ্যাডমিনের মূল ভার্সন দিয়ে রিসেট করো">অ্যাডমিন রিসেট</button>
             <button id="formula-restore-defaults-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10.5px] font-bold text-amber-300">ডিফল্ট সূত্র ফিরিয়ে আনো</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Attached JSON Packs & Syllabus Coverage Manager -->
+        <div id="formula-packs-panel" class="hidden rounded-2xl glass-card border border-indigo-500/40 p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="text-sm font-extrabold text-indigo-200">সংযুক্ত JSON ফাইল ও সিলেবাস কভারেজ ম্যানেজার</h3>
+              <p class="text-[11px] text-slate-400">কোন ফাইল অ্যাড করা হয়েছে, কয়টি ডুপ্লিকেট বাদ গেছে, কোনটি রিমুভ করা যাবে এবং কোন অধ্যায় এখনো বাকি আছে — সব এখানে দেখুন।</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="btn-fx cursor-pointer h-8 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold inline-flex items-center">
+                <span>+ আরও JSON যোগ</span>
+                <input id="formula-pack-quick-import" type="file" accept=".json,application/json" multiple class="hidden" />
+              </label>
+              <button id="formula-packs-close-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] font-bold text-slate-300">বন্ধ</button>
+            </div>
+          </div>
+          <div id="formula-packs-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          <div class="rounded-xl bg-[#0D0F17]/80 border border-[#252A3B] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-[11.5px] font-extrabold text-cyan-300">সিলেবাসের ক্রম অনুযায়ী অধ্যায় স্ট্যাটাস (কোনটা আছে ✓ / কোনটা বাকি)</div>
+              <span id="formula-syllabus-coverage-summary" class="text-[10.5px] font-bold text-emerald-300 tabular-nums">—</span>
+            </div>
+            <div id="formula-syllabus-grid" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
@@ -10145,6 +10179,9 @@
       formulaFontScale: 1,
       formulaTopicsExpanded: false,
       formulaTopicNotes: {},
+      formulaPacks: [],
+      formulaActivePackId: '',
+      formulaCloudMeta: null,
       editingTopicNoteKey: '',
       formulaSearch: '',
       editingFormulaId: null,
@@ -10880,6 +10917,7 @@
         subscribeToAdminConfigAndStudents();
         checkUrlRoomParam();
         if (typeof checkUrlFriendParam === 'function') checkUrlFriendParam();
+        if (typeof subscribeToSharedFormulasMeta === 'function') subscribeToSharedFormulasMeta();
         if (typeof fetchAndMergeSharedFormulas === 'function') fetchAndMergeSharedFormulas(false);
         if (typeof fetchAndMergeSharedGraphs === 'function') fetchAndMergeSharedGraphs(false);
         if (typeof VoiceEngine !== 'undefined' && typeof VoiceEngine.syncCloudSignalsAfterFirebaseReady === 'function') {
@@ -23942,6 +23980,86 @@
     const FORMULA_TOPIC_NOTES_KEY = 'qc3x_formula_topic_notes_v1';
     const FORMULA_FONT_SCALE_KEY = 'qc3x_formula_scale_v1';
     const FORMULA_SORT_KEY = 'qc3x_formula_sort_v1';
+    const FORMULA_PACKS_KEY = 'qc3x_formula_packs_v1';
+
+    // Official NCTB / Bangladesh HSC Syllabus Chronological Chapter Order (All 6 Papers!)
+    const SYLLABUS_CHAPTERS = {
+      'physics_1': [
+        { num: 1, title: 'ভৌত জগৎ ও পরিমাপ', re: /ভৌত\s*জগৎ|পরিমাপ|ত্রুটি|মাত্রা|physical\s*world|measure/i },
+        { num: 2, title: 'ভেক্টর', re: /ভেক্টর|vector|ডট\s*গুণ|ক্রস\s*গুণ|নদী|নৌকা|বৃষ্টি|গ্রেডিয়েন্ট|ডাইভারজেন্স|কার্ল/i },
+        { num: 3, title: 'গতিবিদ্যা', re: /গতিবিদ্যা|প্রক্ষেপক|প্রাস|প্রক্ষেপণ|kinematic|projectile|সরণ|বেগ|ত্বরণ/i },
+        { num: 4, title: 'নিউটনীয় বলবিদ্যা', re: /নিউটন|বলবিদ্যা|জড়তা|ভ্রামক|টর্ক|কৌণিক\s*ভরবেগ|ব্যাংকিং|সংঘর্ষ|রকেট|newton|inertia|moment|friction|ঘর্ষণ/i },
+        { num: 5, title: 'কাজ, শক্তি ও ক্ষমতা', re: /কাজ|শক্তি|ক্ষমতা|স্প্রিং|work|energy|power|দক্ষতা/i },
+        { num: 6, title: 'মহাকর্ষ ও অভিকর্ষ', re: /মহাকর্ষ|অভিকর্ষ|মুক্তিবেগ|উপগ্রহ|কেপলার|grav|escape|satellite/i },
+        { num: 7, title: 'পদার্থের গাঠনিক ধর্ম', re: /গাঠনিক|স্থিতিস্থাপক|ইয়ং|পয়সন|সান্দ্রতা|পৃষ্ঠটান|elastic|young|hooke|পীড়ন/i },
+        { num: 8, title: 'পর্যাবৃত্ত গতি', re: /পর্যাবৃত্ত|দোলক|স্পন্দন|সরল\s*ছন্দিত|shm|pendulum|periodic/i },
+        { num: 9, title: 'তরঙ্গ', re: /তরঙ্গ|শব্দ|ডপলার|বিট|দশা|তীব্রতা|wave|sound|doppler|beat/i },
+        { num: 10, title: 'আদর্শ গ্যাস ও গতিতত্ত্ব', re: /আদর্শ\s*গ্যাস|গতিতত্ত্ব|বয়েল|চার্লস|শিশিরাঙ্ক|আর্দ্রতা|gas|rms|বর্গমূল|গড়\s*মুক্ত/i }
+      ],
+      'physics_2': [
+        { num: 1, title: 'তাপগতিবিদ্যা', re: /তাপগতি|কার্নো|এনট্রপি|সমোষ্ণ|রুদ্ধতাপ|thermo|carnot|entropy|চাপ|আয়তন/i },
+        { num: 2, title: 'স্থির তড়িৎ', re: /স্থির\s*তড়িৎ|কুলম্ব|ধারক|বিভব|গাউস|electrostatic|coulomb|capacit/i },
+        { num: 3, title: 'চল তড়িৎ', re: /চল\s*তড়িৎ|ওহম|রোধ|কার্শফ|হুইটস্টোন|বিদ্যুৎ|বর্তনী|current|ohm|kirchhoff|circuit|পাওয়ার/i },
+        { num: 4, title: 'চৌম্বক ক্রিয়া ও চুম্বকত্ব', re: /চৌম্বক\s*ক্রিয়া|চুম্বক|লরেন্টজ|বায়ো|সাভার্ট|অ্যাম্পিয়ার|magnet|lorentz|biot/i },
+        { num: 5, title: 'তাড়িতচৌম্বক আবেশ', re: /আবেশ|ফ্যারাডে|লেঞ্জ|পরিবর্তী\s*প্রবাহ|ট্রান্সফরমার|ইন্ডাক্ট|faraday|lenz|ac|induct|transformer/i },
+        { num: 6, title: 'জ্যামিতিক আলোকবিজ্ঞান', re: /জ্যামিতিক\s*আলোক|লেন্স|দর্পণ|প্রিজম|প্রতিসরণ|প্রতিফলন|lens|mirror|prism|snell/i },
+        { num: 7, title: 'ভৌত আলোকবিজ্ঞান', re: /ভৌত\s*আলোক|ব্যতিচার|অপবর্তন|সমবর্তন|ইয়ং|চিড়|diffract|interfer|ydse|polariz/i },
+        { num: 8, title: 'আধুনিক পদার্থবিজ্ঞান', re: /আধুনিক|আপেক্ষিকতা|আলোকতড়িৎ|কম্পটন|ডি\s*ব্রগলি|ফোটন|relativ|photo|compton|broglie/i },
+        { num: 9, title: 'পরমাণুর মডেল ও নিউক্লিয়ার', re: /পরমাণু|নিউক্লি|তেজস্ক্রিয়|অর্ধায়ু|বোর|ফিশন|ফিউশন|half\s*life|decay|nuclear|atom/i },
+        { num: 10, title: 'সেমিকন্ডাক্টর ও ইলেকট্রনিক্স', re: /সেমিকন্ডাক্টর|ডায়োড|ট্রানজিস্টর|গেট|বুলিয়ান|semiconductor|diode|transistor|gate/i },
+        { num: 11, title: 'জ্যোতির্বিজ্ঞান', re: /জ্যোতি|মহাবিশ্ব|হাবল|কৃষ্ণগহ্বর|নক্ষত্র|astro|hubble|black\s*hole/i }
+      ],
+      'chemistry_1': [
+        { num: 1, title: 'ল্যাবরেটরির নিরাপদ ব্যবহার', re: /ল্যাবরেটরি|নিরাপদ|প্রাথমিক\s*চিকিৎসা|lab/i },
+        { num: 2, title: 'গুণগত রসায়ন', re: /গুণগত|বোর|রিডবার্গ|কোয়ান্টাম|দ্রাব্যতা|ksp|শিখা|আয়ন|qualitative|bohr|rydberg/i },
+        { num: 3, title: 'পর্যায়বৃত্ত ধর্ম ও বন্ধন', re: /পর্যায়বৃত্ত|বন্ধন|সংকরায়ন|আয়নীকরণ|তড়িৎ\s*ঋণাত্মক|periodic|bond|hybrid/i },
+        { num: 4, title: 'রাসায়নিক পরিবর্তন', re: /রাসায়নিক\s*পরিবর্তন|ph|বাফার|kp|kc|অ্যারেনিয়াস|বিক্রিয়া\s*হার|সাম্য|buffer|arrhenius|kinetic|এনথালপি|হেস/i },
+        { num: 5, title: 'কর্মমুখী রসায়ন', re: /কর্মমুখী|ভিনেগার|প্রিজারভেটিভ|খাদ্য|vinegar/i }
+      ],
+      'chemistry_2': [
+        { num: 1, title: 'পরিবেশ রসায়ন', re: /পরিবেশ|বয়েল|চার্লস|ভ্যান\s*ডার\s*ওয়ালস|ডাল্টন|গ্রাহাম|ব্যাপন|bod|cod|acid\s*rain|env|vdw/i },
+        { num: 2, title: 'জৈব রসায়ন', re: /জৈব|অ্যালকেন|অ্যালকিন|অ্যালকাইন|বেনজিন|সমাণু|কার্যকরী\s*মূলক|organic|alk|benzene/i },
+        { num: 3, title: 'পরিমাণগত রসায়ন', re: /পরিমাণগত|টাইট্রেশন|মোলারিটি|নরমালিটি|বিয়ার|ল্যাম্বার্ট|জারণ|বিজারণ|titrat|molar|beer|redox/i },
+        { num: 4, title: 'তড়িৎ রসায়ন', re: /তড়িৎ\s*রসায়ন|নার্নস্ট|ফ্যারাডে|তড়িৎদ্বার|কোষ|ব্যাটারি|nernst|electrochem|cell/i },
+        { num: 5, title: 'অর্থনৈতিক রসায়ন', re: /অর্থনৈতিক|সিমেন্ট|কাচ|সিরামিক|ইউরিয়া|পলিমার|economic|cement|glass/i }
+      ],
+      'math_1': [
+        { num: 1, title: 'ম্যাট্রিক্স ও নির্ণায়ক', re: /ম্যাট্রিক্স|নির্ণায়ক|matrix|determinant|ক্রেমার/i },
+        { num: 2, title: 'ভেক্টর', re: /ভেক্টর|vector|ডট|ক্রস/i },
+        { num: 3, title: 'সরলরেখা', re: /সরলরেখা|ঢাল|দূরত্ব|ছেদক|straight\s*line|slope/i },
+        { num: 4, title: 'বৃত্ত', re: /বৃত্ত|স্পর্শক|জ্যা|circle|tangent/i },
+        { num: 5, title: 'বিন্যাস ও সমাবেশ', re: /বিন্যাস|সমাবেশ|permut|combinat|ncr|npr/i },
+        { num: 6, title: 'ত্রিকোণমিতিক অনুপাত', re: /ত্রিকোণমিতিক\s*অনুপাত|বৃত্তকলা|চাপ|radian/i },
+        { num: 7, title: 'সংযুক্ত কোণ ও ত্রিকোণমিতি', re: /ত্রিকোণমিতি|সংযুক্ত|যৌগিক|গুণিতক|trig|sin|cos/i },
+        { num: 8, title: 'ফাংশন ও লেখচিত্র', re: /ফাংশন|ডোমেন|রেঞ্জ|বিপরীত\s*ফাংশন|লেখচিত্র|function|domain|range/i },
+        { num: 9, title: 'অন্তরীকরণ', re: /অন্তরীকরণ|লিমিট|ডিফারেন্স|diff|limit|ডেরিভেটিভ|l'hopital|লা\s*হসপিটাল/i },
+        { num: 10, title: 'যোগজীকরণ ও সমাকলন', re: /যোগজ|সমাকলন|ক্ষেত্রফল|integrat|ওয়ালিস|wallis/i }
+      ],
+      'math_2': [
+        { num: 1, title: 'বাস্তব সংখ্যা ও অসমতা', re: /বাস্তব\s*সংখ্যা|অসমতা|পরমমান|real|inequal/i },
+        { num: 2, title: 'যোগাশ্রয়ী প্রোগ্রাম', re: /যোগাশ্রয়ী|linear\s*program/i },
+        { num: 3, title: 'জটিল সংখ্যা', re: /জটিল|মডুলাস|আর্গুমেন্ট|এককের\s*ঘনমূল|complex|omega/i },
+        { num: 4, title: 'বহুপদী ও বহুপদী সমীকরণ', re: /বহুপদী|দ্বিঘাত|মূল|নিশ্চায়ক|poly|quad|root/i },
+        { num: 5, title: 'দ্বিপদী বিস্তৃতি', re: /দ্বিপদী|মধ্যপদ|binomial/i },
+        { num: 6, title: 'কণিক', re: /কণিক|পরাবৃত্ত|উপবৃত্ত|অধিবৃত্ত|উৎকেন্দ্রিক|conic|parabola|ellipse|hyperbola/i },
+        { num: 7, title: 'বিপরীত ত্রিকোণমিতি', re: /বিপরীত\s*ত্রিকোণ|ত্রিকোণমিতিক\s*সমীকরণ|inverse\s*trig|arcsin|arctan/i },
+        { num: 8, title: 'স্থিতিবিদ্যা', re: /স্থিতিবিদ্যা|লামি|বলজোট|লব্ধি|statics|lami/i },
+        { num: 9, title: 'সমতলে বস্তুকণার গতি', re: /সমতলে|গতিবিদ্যা|প্রক্ষেপক|আপেক্ষিক\s*বেগ|dynamics/i },
+        { num: 10, title: 'বিস্তার পরিমাপ ও সম্ভাবনা', re: /সম্ভাবনা|বিস্তার|পরিমিত|বিভেদাঙ্ক|prob|variance|std/i }
+      ]
+    };
+
+    function getChapterMetaForTopic(subject, paper, topic) {
+      const key = `${subject || 'physics'}_${paper === '2' ? '2' : '1'}`;
+      const list = SYLLABUS_CHAPTERS[key] || [];
+      const t = normalizeTopicName(topic);
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].title === t || list[i].re.test(t)) {
+          return { num: list[i].num, canonical: list[i].title };
+        }
+      }
+      return { num: 99, canonical: t };
+    }
     const ADMIN_FORMULAS_VER_KEY = 'qc3x_admin_formulas_ver_v1';
     const ADMIN_FORMULAS_DEL_KEY = 'qc3x_admin_formulas_del_v1';
     const ADMIN_GRAPHS_VER_KEY = 'qc3x_admin_graphs_ver_v1';
@@ -24392,8 +24510,61 @@
       try { localStorage.setItem(FORMULA_TOPIC_NOTES_KEY, JSON.stringify(state.formulaTopicNotes || {})); } catch (e) {}
     }
 
+    function loadFormulaPacks() {
+      try {
+        const raw = localStorage.getItem(FORMULA_PACKS_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) { state.formulaPacks = arr; return; }
+        }
+      } catch (e) {}
+      state.formulaPacks = [];
+    }
+
+    function saveFormulaPacks() {
+      try { localStorage.setItem(FORMULA_PACKS_KEY, JSON.stringify(state.formulaPacks || [])); } catch (e) {}
+    }
+
+    function ensureInitialPacksIndexed() {
+      if (!Array.isArray(state.formulaPacks)) state.formulaPacks = [];
+      const defIds = state.formulas.filter((f) => f.isDefault).map((f) => f.id);
+      const customIds = state.formulas.filter((f) => !f.isDefault && !f.isAdminShared && !f.packId).map((f) => f.id);
+      const adminIds = state.formulas.filter((f) => f.isAdminShared && !f.packId).map((f) => f.id);
+      const havePackIds = new Set(state.formulaPacks.map((p) => p.id));
+      let changed = false;
+      if (defIds.length && !havePackIds.has('pack_default')) {
+        state.formulaPacks.push({
+          id: 'pack_default', fileName: 'ডিফল্ট বাংলাদেশ অ্যাডমিশন প্যাক', source: 'default',
+          addedAt: 1700000000000, addedCount: defIds.length, skippedDupes: 0, dummyCleaned: 0,
+          chapters: Array.from(new Set(state.formulas.filter((f) => f.isDefault).map((f) => normalizeTopicName(f.topic)))),
+          formulaIds: defIds
+        });
+        changed = true;
+      }
+      if (adminIds.length && !havePackIds.has('pack_admin_cloud')) {
+        state.formulaPacks.push({
+          id: 'pack_admin_cloud', fileName: 'অ্যাডমিন ক্লাউড প্যাক', source: 'admin',
+          addedAt: Date.now(), addedCount: adminIds.length, skippedDupes: 0, dummyCleaned: 0,
+          chapters: Array.from(new Set(state.formulas.filter((f) => f.isAdminShared).map((f) => normalizeTopicName(f.topic)))),
+          formulaIds: adminIds
+        });
+        changed = true;
+      }
+      if (customIds.length && !havePackIds.has('pack_legacy_local')) {
+        state.formulaPacks.push({
+          id: 'pack_legacy_local', fileName: 'পূর্বে যুক্ত করা সূত্রসমূহ', source: 'local',
+          addedAt: Date.now(), addedCount: customIds.length, skippedDupes: 0, dummyCleaned: 0,
+          chapters: Array.from(new Set(state.formulas.filter((f) => !f.isDefault && !f.isAdminShared && !f.packId).map((f) => normalizeTopicName(f.topic)))),
+          formulaIds: customIds
+        });
+        changed = true;
+      }
+      if (changed) saveFormulaPacks();
+    }
+
     function loadFormulas() {
       loadTopicNotes();
+      loadFormulaPacks();
       try {
         const sc = Number(localStorage.getItem(FORMULA_FONT_SCALE_KEY) || '1');
         if (Number.isFinite(sc) && sc >= 0.8 && sc <= 1.45) applyFormulaFontScale(sc);
@@ -24421,6 +24592,7 @@
             });
             state.formulas = loaded;
             if (merged) saveFormulas();
+            ensureInitialPacksIndexed();
             updateFormulaCloudStatusUI();
             return;
           }
@@ -24428,6 +24600,7 @@
       } catch (e) {}
       state.formulas = DEFAULT_FORMULAS.map((f, i) => normalizeFormulaRecord({ ...f, isDefault: true }, i + 1)).filter(Boolean);
       saveFormulas();
+      ensureInitialPacksIndexed();
       updateFormulaCloudStatusUI();
     }
 
@@ -24440,17 +24613,58 @@
     function updateFormulaCloudStatusUI() {
       const pill = document.getElementById('formula-cloud-status-pill');
       const resetBtn = document.getElementById('formula-reset-admin-btn');
-      let ver = 0;
-      try { ver = Number(localStorage.getItem(ADMIN_FORMULAS_VER_KEY) || '0'); } catch (e) {}
+      let localVer = 0;
+      try { localVer = Number(localStorage.getItem(ADMIN_FORMULAS_VER_KEY) || '0'); } catch (e) {}
+      const cm = state.formulaCloudMeta;
       if (pill) {
-        if (ver > 0) {
-          pill.classList.remove('hidden');
-          pill.textContent = `অ্যাডমিন ক্লাউড v${toBnNum(ver)}`;
+        if (cm && Number(cm.version) > 0) {
+          const remoteVer = Number(cm.version);
+          const behind = remoteVer > localVer;
+          pill.className = behind
+            ? 'px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-bold text-amber-200'
+            : 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-bold text-emerald-200';
+          pill.textContent = behind
+            ? `নতুন ক্লাউড আপডেট v${toBnNum(remoteVer)} (${toBnNum(cm.count || 0)}টি)`
+            : `ক্লাউড সিংকড v${toBnNum(remoteVer)} (${toBnNum(cm.count || 0)}টি)`;
+        } else if (localVer > 0) {
+          pill.className = 'px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[10px] font-bold text-sky-200';
+          pill.textContent = `অ্যাডমিন ক্লাউড v${toBnNum(localVer)}`;
+        } else if (firebaseReady) {
+          pill.className = 'px-2 py-0.5 rounded-full bg-slate-500/15 border border-slate-500/35 text-[10px] font-bold text-slate-300';
+          pill.textContent = isCurrentUserAdmin(currentUser) ? 'ক্লাউডে এখনো প্রকাশিত হয়নি' : 'লাইভ • লোকাল সূত্র';
         } else {
-          pill.classList.add('hidden');
+          pill.className = 'px-2 py-0.5 rounded-full bg-slate-500/15 border border-slate-500/35 text-[10px] font-bold text-slate-300';
+          pill.textContent = 'লোকাল মোড';
         }
       }
-      if (resetBtn) resetBtn.classList.toggle('hidden', ver <= 0);
+      if (resetBtn) resetBtn.classList.toggle('hidden', localVer <= 0 && !(cm && Number(cm.version) > 0));
+    }
+
+    // Real-time Firestore listener so the instant Admin publishes, every online user auto-syncs!
+    let sharedFormulaMetaUnsub = null;
+    function subscribeToSharedFormulasMeta() {
+      if (!firebaseReady || !db || !onSnapshot || !doc || sharedFormulaMetaUnsub) return;
+      try {
+        sharedFormulaMetaUnsub = onSnapshot(
+          doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_meta', 'latest'),
+          (snap) => {
+            if (!snap.exists()) {
+              state.formulaCloudMeta = null;
+              updateFormulaCloudStatusUI();
+              return;
+            }
+            const meta = snap.data() || {};
+            state.formulaCloudMeta = meta;
+            let localVer = 0;
+            try { localVer = Number(localStorage.getItem(ADMIN_FORMULAS_VER_KEY) || '0'); } catch (e) {}
+            updateFormulaCloudStatusUI();
+            if (Number(meta.version || 0) > localVer) {
+              fetchAndMergeSharedFormulas(false);
+            }
+          },
+          () => {}
+        );
+      } catch (e) {}
     }
 
     // Chunked Firestore Shared Formula Publisher (Admin ONLY writes; ALL users read & keep editable personal copy!)
@@ -24460,9 +24674,11 @@
         return;
       }
       if (!isCurrentUserAdmin(currentUser)) {
-        showToast('শুধুমাত্র ভেরিফায়েড অ্যাডমিন সবার জন্য সূত্র প্রকাশ করতে পারবেন।', 'error');
+        showToast('শুধুমাত্র ভেরিফায়েড অ্যাডমিন সবার জন্য সূত্র প্রকাশ করতে পারবেন। (Google/OTP দিয়ে লগইন করুন)', 'error');
         return;
       }
+      const btn = document.getElementById('formula-publish-cloud-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'প্রকাশ হচ্ছে...'; }
       try {
         const metaRef = doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_meta', 'latest');
         let nextVer = 1;
@@ -24477,9 +24693,10 @@
         } catch (e) {}
         const payloadStr = JSON.stringify({
           formulas: state.formulas,
-          topicNotes: state.formulaTopicNotes || {}
+          topicNotes: state.formulaTopicNotes || {},
+          packs: (state.formulaPacks || []).map((pk) => ({ ...pk }))
         });
-        const CHUNK_SIZE = 600000;
+        const CHUNK_SIZE = 580000;
         const chunks = [];
         for (let i = 0; i < payloadStr.length; i += CHUNK_SIZE) {
           chunks.push(payloadStr.slice(i, i + CHUNK_SIZE));
@@ -24495,20 +24712,31 @@
         for (let i = chunks.length; i < prevChunks; i++) {
           try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_chunks', `chunk_${i}`)); } catch (e) {}
         }
-        await setDoc(metaRef, {
+        const metaObj = {
           version: nextVer,
           totalChunks: chunks.length,
           count: state.formulas.length,
           topicNotesCount: Object.keys(state.formulaTopicNotes || {}).length,
+        packsCount: (state.formulaPacks || []).length,
+          packsCount: (state.formulaPacks || []).length,
           updatedAt: Date.now(),
           updatedBy: currentUser?.email || currentUser?.displayName || currentUser?.uid || 'admin'
-        });
+        };
+        await setDoc(metaRef, metaObj);
+        state.formulaCloudMeta = metaObj;
         try { localStorage.setItem(ADMIN_FORMULAS_VER_KEY, String(nextVer)); } catch (e) {}
         updateFormulaCloudStatusUI();
         SoundFX.correct();
         showToast(`${toBnNum(state.formulas.length)}টি সূত্র (v${toBnNum(nextVer)}) সকল গ্রাহকের জন্য প্রকাশিত হয়েছে ✓`, 'success');
       } catch (err) {
-        showToast(`প্রকাশ ব্যর্থ হয়েছে: ${err?.message || 'অনুমতি যাচাই করুন'}`, 'error');
+        const msg = String(err?.code || err?.message || '');
+        if (msg.includes('permission')) {
+          showToast('Firestore অনুমতি নেই! Firebase Console → Rules-এ আপডেট করা firestore.rules Publish করুন।', 'error');
+        } else {
+          showToast(`প্রকাশ ব্যর্থ হয়েছে: ${err?.message || 'অনুমতি যাচাই করুন'}`, 'error');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'সবার জন্য প্রকাশ'; }
       }
     }
 
@@ -24521,14 +24749,19 @@
         const metaSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_formula_meta', 'latest'));
         if (!metaSnap.exists()) {
           if (forceOverwrite) showToast('এখনো কোনো অ্যাডমিন সূত্র ক্লাউডে প্রকাশ করা হয়নি।', 'info');
+          updateFormulaCloudStatusUI();
           return 0;
         }
         const meta = metaSnap.data() || {};
+        state.formulaCloudMeta = meta;
         const remoteVer = Number(meta.version || 0);
         const totalChunks = Number(meta.totalChunks || 0);
         let localVer = 0;
         try { localVer = Number(localStorage.getItem(ADMIN_FORMULAS_VER_KEY) || '0'); } catch (e) {}
-        if (!forceOverwrite && remoteVer <= localVer) return 0;
+        if (!forceOverwrite && remoteVer <= localVer) {
+          updateFormulaCloudStatusUI();
+          return 0;
+        }
 
         let fullStr = '';
         for (let i = 0; i < totalChunks; i++) {
@@ -24539,11 +24772,18 @@
         const parsed = JSON.parse(fullStr);
         const remoteList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.formulas) ? parsed.formulas : []);
         const remoteNotes = (!Array.isArray(parsed) && parsed?.topicNotes && typeof parsed.topicNotes === 'object') ? parsed.topicNotes : {};
+        const remotePacks = (!Array.isArray(parsed) && Array.isArray(parsed?.packs)) ? parsed.packs : [];
 
         let added = 0;
         if (forceOverwrite === 'reset') {
           state.formulas = remoteList.map((f, i) => normalizeFormulaRecord({ ...f, isAdminShared: true }, i + 1)).filter(Boolean);
           state.formulaTopicNotes = { ...remoteNotes };
+          state.formulaPacks = remotePacks.length ? remotePacks.map((pk) => ({ ...pk })) : [{
+            id: 'pack_admin_cloud', fileName: `অ্যাডমিন ক্লাউড প্যাক (v${toBnNum(remoteVer)})`, source: 'admin',
+            addedAt: meta.updatedAt || Date.now(), addedCount: state.formulas.length, skippedDupes: 0, dummyCleaned: 0,
+            chapters: Array.from(new Set(state.formulas.map((f) => normalizeTopicName(f.topic)))),
+            formulaIds: state.formulas.map((f) => f.id)
+          }];
           try { localStorage.removeItem(ADMIN_FORMULAS_DEL_KEY); } catch (e) {}
           added = state.formulas.length;
         } else {
@@ -24552,19 +24792,36 @@
           const haveIds = new Set(state.formulas.map((f) => f.id));
           const haveLatex = new Set(state.formulas.map((f) => String(f.latex || '').replace(/\s+/g, '').toLowerCase()));
           let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
+          const newlyAddedIds = [];
+          const newlyAddedTopics = new Set();
           remoteList.forEach((rf) => {
             if (!rf || !rf.latex) return;
             const normL = String(rf.latex).replace(/\s+/g, '').toLowerCase();
             if (haveIds.has(rf.id) || delSet.has(rf.id) || haveLatex.has(normL)) return;
-            const item = normalizeFormulaRecord({ ...rf, isAdminShared: true }, ++maxSeq);
+            const item = normalizeFormulaRecord({ ...rf, isAdminShared: true, packId: rf.packId || 'pack_admin_cloud' }, ++maxSeq);
             if (item) {
               state.formulas.push(item);
               haveIds.add(item.id);
               haveLatex.add(normL);
+              newlyAddedIds.push(item.id);
+              newlyAddedTopics.add(item.topic);
               added++;
             }
           });
-          // Merge missing topic notes without clobbering user's personal edits
+          if (newlyAddedIds.length) {
+            state.formulaPacks.push({
+              id: `pack_admin_v${remoteVer}_${Date.now()}`,
+              fileName: `অ্যাডমিন ক্লাউড আপডেট (v${toBnNum(remoteVer)})`,
+              source: 'admin',
+              addedAt: meta.updatedAt || Date.now(),
+              addedCount: newlyAddedIds.length,
+              skippedDupes: Math.max(0, remoteList.length - newlyAddedIds.length),
+              dummyCleaned: 0,
+              chapters: Array.from(newlyAddedTopics),
+              formulaIds: newlyAddedIds
+            });
+            saveFormulaPacks();
+          }
           Object.keys(remoteNotes).forEach((k) => {
             if (!state.formulaTopicNotes[k] && remoteNotes[k]) state.formulaTopicNotes[k] = remoteNotes[k];
           });
@@ -24572,8 +24829,9 @@
         try { localStorage.setItem(ADMIN_FORMULAS_VER_KEY, String(remoteVer)); } catch (e) {}
         saveFormulas();
         saveTopicNotes();
+        saveFormulaPacks();
         updateFormulaCloudStatusUI();
-        renderFormulasView();
+        renderFormulasView(true);
         if (added > 0 || forceOverwrite) {
           showToast(
             forceOverwrite === 'reset'
@@ -24861,12 +25119,98 @@
       document.getElementById('topic-note-modal')?.classList.remove('hidden');
     }
 
-    function renderFormulasView() {
+    function renderFormulaPacksPanel() {
+      const packs = Array.isArray(state.formulaPacks) ? state.formulaPacks : [];
+      const cntBadge = document.getElementById('formula-packs-count');
+      if (cntBadge) cntBadge.textContent = toBnNum(packs.length);
+
+      const actBadge = document.getElementById('formula-active-pack-badge');
+      const actLbl = document.getElementById('formula-active-pack-label');
+      if (actBadge && actLbl) {
+        const activePk = packs.find((x) => x.id === state.formulaActivePackId);
+        actBadge.classList.toggle('hidden', !activePk);
+        if (activePk) actLbl.textContent = `প্যাক: ${activePk.fileName}`;
+      }
+
+      const listEl = document.getElementById('formula-packs-list');
+      if (listEl) {
+        const liveIdSet = new Set((state.formulas || []).map((f) => f.id));
+        if (!packs.length) {
+          listEl.innerHTML = `<div class="col-span-full text-xs text-slate-400 p-3 rounded-xl bg-[#0D0F17] border border-dashed border-[#252A3B] text-center">এখনো কোনো JSON প্যাক যুক্ত করা হয়নি।</div>`;
+        } else {
+          listEl.innerHTML = packs.map((pk) => {
+            const liveCount = (Array.isArray(pk.formulaIds) ? pk.formulaIds : []).filter((id) => liveIdSet.has(id)).length;
+            const isDef = pk.source === 'default';
+            const isAdm = pk.source === 'admin';
+            const dt = pk.addedAt ? new Date(pk.addedAt).toLocaleString('bn-BD', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+            const srcBadge = isAdm
+              ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 text-[9.5px] font-bold">ক্লাউড</span>'
+              : (isDef ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[9.5px] font-bold">ডিফল্ট</span>' : '<span class="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-200 text-[9.5px] font-bold">JSON</span>');
+            const activeCls = state.formulaActivePackId === pk.id ? 'border-indigo-400 bg-indigo-500/12' : 'border-[#252A3B] bg-[#0D0F17]/80';
+            const chPreview = (Array.isArray(pk.chapters) ? pk.chapters : []).slice(0, 5).map((c) => escapeHtml(c)).join(', ');
+            const chMore = (pk.chapters || []).length > 5 ? ` +${toBnNum(pk.chapters.length - 5)}` : '';
+            return `<div class="rounded-xl border ${activeCls} p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-white flex items-center gap-1.5 flex-wrap">
+                    ${srcBadge}
+                    <span class="truncate">${escapeHtml(pk.fileName || 'JSON প্যাক')}</span>
+                  </div>
+                  <div class="text-[10.5px] text-slate-400 mt-0.5 tabular-nums">
+                    বর্তমান: <strong class="text-cyan-300">${toBnNum(liveCount)}</strong>টি • যুক্ত: ${toBnNum(pk.addedCount || 0)}টি${pk.skippedDupes ? ` • ডুপ্লিকেট বাদ: ${toBnNum(pk.skippedDupes)}` : ''}${pk.dummyCleaned ? ` • ডামি ছবি বাদ: ${toBnNum(pk.dummyCleaned)}` : ''}${dt ? ` • ${dt}` : ''}
+                  </div>
+                </div>
+              </div>
+              ${chPreview ? `<div class="text-[10px] text-slate-300 leading-snug"><span class="text-slate-500">টপিক:</span> ${chPreview}${chMore}</div>` : ''}
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-pack-filter="${escapeHtml(pk.id)}" class="pack-filter-btn btn-fx px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-[10.5px] font-bold text-indigo-200">${state.formulaActivePackId === pk.id ? 'সব দেখাও' : 'এই প্যাক দেখো'}</button>
+                <button type="button" data-pack-export="${escapeHtml(pk.id)}" class="pack-export-btn btn-fx px-2 py-1 rounded-lg bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-[10.5px] font-bold text-slate-200">ডাউনলোড</button>
+                <button type="button" data-pack-remove="${escapeHtml(pk.id)}" class="pack-remove-btn btn-fx px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/35 text-[10.5px] font-bold text-rose-300">রিমুভ</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      // Official NCTB Syllabus Coverage Tracker (shows which chapters HAVE formulas vs which are STILL MISSING!)
+      const sylGrid = document.getElementById('formula-syllabus-grid');
+      const sylSum = document.getElementById('formula-syllabus-coverage-summary');
+      if (sylGrid) {
+        const keys = (state.formulaSubject === 'all')
+          ? ['physics_1', 'physics_2', 'chemistry_1', 'chemistry_2', 'math_1', 'math_2']
+          : (state.formulaPaper === 'all' ? [`${state.formulaSubject}_1`, `${state.formulaSubject}_2`] : [`${state.formulaSubject}_${state.formulaPaper}`]);
+        let done = 0, total = 0;
+        const pills = [];
+        keys.forEach((sk) => {
+          const [subj, pap] = sk.split('_');
+          const chs = SYLLABUS_CHAPTERS[sk] || [];
+          const shortLbl = `${FORMULA_SUBJECT_META[subj]?.short || ''} ${pap === '2' ? '২য়' : '১ম'}`;
+          chs.forEach((ch) => {
+            total++;
+            const cnt = (state.formulas || []).filter((f) =>
+              f.subject === subj && String(f.paper) === pap && getChapterMetaForTopic(f.subject, f.paper, f.topic).num === ch.num
+            ).length;
+            if (cnt > 0) done++;
+            pills.push(
+              cnt > 0
+                ? `<button type="button" data-syl-subj="${subj}" data-syl-paper="${pap}" data-syl-num="${ch.num}" class="syl-jump-btn px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-[10.5px] font-semibold text-emerald-200 hover:bg-emerald-500/25">${shortLbl} • অ-${toBnNum(ch.num)} ${escapeHtml(ch.title)} ✓ (${toBnNum(cnt)})</button>`
+                : `<span class="px-2 py-1 rounded-lg bg-[#151823] border border-dashed border-amber-500/35 text-[10.5px] text-amber-300/85">${shortLbl} • অ-${toBnNum(ch.num)} ${escapeHtml(ch.title)} (বাকি)</span>`
+            );
+          });
+        });
+        sylGrid.innerHTML = pills.join('');
+        if (sylSum) sylSum.textContent = `${toBnNum(done)} / ${toBnNum(total)} অধ্যায় যুক্ত (${toBnNum(Math.max(0, total - done))}টি বাকি)`;
+      }
+    }
+
+    function renderFormulasView(forceFreshMath = false) {
       const all = Array.isArray(state.formulas) ? state.formulas : [];
       const sbBadge = document.getElementById('sidebar-formulas-count');
       if (sbBadge) sbBadge.textContent = toBnNum(all.length);
       const chk = document.getElementById('formula-auto-collect-chk');
       if (chk) chk.checked = Boolean(state.autoCollectFormulas);
+
+      renderFormulaPacksPanel();
 
       const subjTabsEl = document.getElementById('formula-subject-tabs');
       if (subjTabsEl) {
@@ -24909,23 +25253,45 @@
         }).join('');
       }
 
+      const activePackObj = state.formulaActivePackId ? (state.formulaPacks || []).find((p) => p.id === state.formulaActivePackId) : null;
+      const activePackSet = activePackObj ? new Set(activePackObj.formulaIds || []) : null;
+
       const isAllSheet = state.formulaViewMode === 'all-sheet';
       const bySubjPaperLvl = all.filter((f) =>
+        (!activePackSet || activePackSet.has(f.id)) &&
         (isAllSheet || state.formulaSubject === 'all' || f.subject === state.formulaSubject) &&
         (isAllSheet || state.formulaPaper === 'all' || f.paper === state.formulaPaper) &&
         (state.formulaLevel === 'all' || (f.level || 'basic') === state.formulaLevel)
       );
-      const topicCounts = {};
-      bySubjPaperLvl.forEach((f) => { const t = normalizeTopicName(f.topic); topicCounts[t] = (topicCounts[t] || 0) + 1; });
-      const topics = Object.keys(topicCounts);
-      if (!isAllSheet && state.formulaTopic !== 'all' && !topicCounts[state.formulaTopic]) state.formulaTopic = 'all';
+
+      // Build Topic Counts & SORT TOPIC CHIPS STRICTLY BY OFFICIAL NCTB SYLLABUS CHAPTER ORDER!
+      const subjOrder = { physics: 0, chemistry: 1, math: 2 };
+      const topicInfoMap = new Map();
+      bySubjPaperLvl.forEach((f) => {
+        const t = normalizeTopicName(f.topic);
+        const ch = getChapterMetaForTopic(f.subject, f.paper, t);
+        if (!topicInfoMap.has(t)) {
+          topicInfoMap.set(t, { topic: t, count: 0, subjRank: subjOrder[f.subject] ?? 9, paperNum: Number(f.paper || 1), chNum: ch.num });
+        } else {
+          const ex = topicInfoMap.get(t);
+          if (ch.num < ex.chNum) ex.chNum = ch.num;
+        }
+        topicInfoMap.get(t).count++;
+      });
+      const sortedTopicInfos = Array.from(topicInfoMap.values()).sort((a, b) =>
+        (a.subjRank - b.subjRank) || (a.paperNum - b.paperNum) || (a.chNum - b.chNum) || a.topic.localeCompare(b.topic, 'bn')
+      );
+      if (!isAllSheet && state.formulaTopic !== 'all' && !topicInfoMap.has(state.formulaTopic)) state.formulaTopic = 'all';
 
       const topicEl = document.getElementById('formula-topic-chips');
       if (topicEl) {
         topicEl.classList.toggle('is-wrapped', Boolean(state.formulaTopicsExpanded));
         topicEl.innerHTML = [
           `<button type="button" data-formula-topic="all" class="formula-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.formulaTopic === 'all' ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">সব টপিক (${toBnNum(bySubjPaperLvl.length)})</button>`,
-          ...topics.map((t) => `<button type="button" data-formula-topic="${escapeHtml(t)}" class="formula-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.formulaTopic === t ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">${escapeHtml(t)} (${toBnNum(topicCounts[t])})</button>`)
+          ...sortedTopicInfos.map((ti) => {
+            const chTag = ti.chNum < 99 ? `<span class="opacity-70 mr-1">${toBnNum(ti.chNum).padStart(2, '০')}.</span>` : '';
+            return `<button type="button" data-formula-topic="${escapeHtml(ti.topic)}" class="formula-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.formulaTopic === ti.topic ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white'}">${chTag}${escapeHtml(ti.topic)} (${toBnNum(ti.count)})</button>`;
+          })
         ].join('');
       }
       const expBtn = document.getElementById('formula-topic-expand-btn');
@@ -24950,25 +25316,29 @@
         return;
       }
 
-      // Group strictly by (subject, paper, normalized topic) and sort items CHRONOLOGICALLY inside every topic!
+      // Group strictly by (subject, paper, normalized topic) & sort GROUPS by OFFICIAL NCTB SYLLABUS CHAPTER ORDER (Vector BEFORE Newton!)
       const sortMode = state.formulaSort || 'chrono';
       const groups = new Map();
       filtered.forEach((f) => {
         const normT = normalizeTopicName(f.topic);
         const key = `${f.subject}__${f.paper}__${normT}`;
-        if (!groups.has(key)) groups.set(key, { key, subject: f.subject, paper: f.paper, topic: normT, items: [] });
+        if (!groups.has(key)) {
+          const chMeta = getChapterMetaForTopic(f.subject, f.paper, normT);
+          groups.set(key, { key, subject: f.subject, paper: f.paper, topic: normT, chNum: chMeta.num, items: [] });
+        }
         groups.get(key).items.push(f);
       });
       groups.forEach((grp) => {
         grp.items.sort((a, b) => compareFormulas(a, b, sortMode));
       });
-      const subjOrder = { physics: 0, chemistry: 1, math: 2 };
       const sortedGroups = Array.from(groups.values()).sort((ga, gb) => {
         const sd = (subjOrder[ga.subject] ?? 9) - (subjOrder[gb.subject] ?? 9);
         if (sd !== 0) return sd;
         const pd = Number(ga.paper || 1) - Number(gb.paper || 1);
         if (pd !== 0) return pd;
-        return 0;
+        const cd = (ga.chNum ?? 99) - (gb.chNum ?? 99);
+        if (cd !== 0) return cd;
+        return ga.topic.localeCompare(gb.topic, 'bn');
       });
 
       const renderTopicHeaderBtns = (grp) => {
@@ -24992,7 +25362,7 @@
         </details>`;
       };
 
-      // Book-Style Serial Table Sheet (Hover tooltip + LaTeX Units + Image Delete + Chronological Serial!)
+      // Book-Style Serial Table Sheet (Smooth native scrolling, ZERO red X badge on images, NCTB Chapter Order!)
       if (state.formulaViewMode === 'table' || isAllSheet) {
         let serial = 0;
         gridEl.innerHTML = sortedGroups.map((grp) => {
@@ -25000,6 +25370,7 @@
           const badgeCls = grp.subject === 'chemistry'
             ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
             : (grp.subject === 'math' ? 'bg-amber-500/15 border-amber-400/35 text-amber-300' : 'bg-violet-500/15 border-violet-400/35 text-violet-300');
+          const chBadge = grp.chNum < 99 ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-extrabold text-cyan-200">অধ্যায় ${toBnNum(grp.chNum).padStart(2, '০')}</span>` : '';
           const hasAnyVisual = grp.items.some((f) => Boolean(getFormulaGraphDataUrl(f)));
           const rowsHtml = grp.items.map((f) => {
             serial++;
@@ -25013,19 +25384,16 @@
               : '<span class="text-slate-500">—</span>';
             return `<tr data-formula-id="${escapeHtml(f.id)}" class="cursor-help">
               <td class="text-center font-extrabold text-cyan-300 tabular-nums w-10">${toBnNum(serial)}</td>
-              ${hasAnyVisual ? `<td class="text-center w-44">
-                <div class="text-[0.92em] font-bold text-white mb-1">${escapeHtml(f.title || '')}</div>
-                ${gUrl ? `<div class="relative inline-block group/img">
-                  <img src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-24 w-auto max-w-[160px] mx-auto rounded-lg border border-white/10 object-contain" />
-                  <button type="button" data-formula-del-img="${escapeHtml(f.id)}" class="formula-del-img-btn absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600/95 hover:bg-rose-500 text-white text-[11px] font-bold leading-none flex items-center justify-center shadow" title="এই ছবিটি মুছে ফেলো">×</button>
-                </div>` : '<span class="text-[10px] text-slate-500">—</span>'}
+              ${hasAnyVisual ? `<td class="text-center w-40">
+                <div class="text-[0.9em] font-bold text-white mb-1">${escapeHtml(f.title || '')}</div>
+                ${gUrl ? `<img src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-24 w-auto max-w-[152px] mx-auto rounded-lg border border-white/10 object-contain" />` : '<span class="text-[10px] text-slate-500">—</span>'}
               </td>` : ''}
-              <td class="min-w-[210px]">
-                ${!hasAnyVisual ? `<div class="text-[0.92em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap"><span>${escapeHtml(f.title || '')}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
+              <td class="min-w-[190px]">
+                ${!hasAnyVisual ? `<div class="text-[0.9em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap"><span>${escapeHtml(f.title || '')}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
                 <div class="formula-eq-box text-cyan-100">${renderFormulaLatexBoxHtml(f.latex)}</div>
-                ${f.tip ? `<div class="text-[0.84em] text-amber-200/90 mt-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
+                ${f.tip ? `<div class="text-[0.83em] text-amber-200/90 mt-1 leading-snug">${escapeHtml(f.tip)}</div>` : ''}
               </td>
-              <td class="text-slate-200 min-w-[180px] space-y-0.5">${varsLines}</td>
+              <td class="text-slate-200 min-w-[160px] space-y-0.5">${varsLines}</td>
               <td class="text-center whitespace-nowrap space-y-0.5">${unitLines}</td>
               <td class="w-24 text-center whitespace-nowrap">
                 <div class="flex items-center justify-center gap-1">
@@ -25042,12 +25410,13 @@
             <div class="px-3.5 py-2.5 bg-[#0D0F17]/80 border-b border-[#252A3B] flex items-center justify-between gap-2 flex-wrap">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${badgeCls}">${subj.label} • ${grp.paper === '2' ? '২য় পত্র' : '১ম পত্র'}</span>
+                ${chBadge}
                 <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(grp.topic)}</h3>
               </div>
               ${renderTopicHeaderBtns(grp)}
             </div>
             ${noteHtml ? `<div class="p-2.5 border-b border-[#252A3B]/80">${noteHtml}</div>` : ''}
-            <div class="formula-table-scroll w-full max-w-full min-w-0 overflow-x-auto" style="-webkit-overflow-scrolling:touch;contain:inline-size;">
+            <div class="formula-table-scroll w-full max-w-full min-w-0">
               <table class="formula-book-table">
                 <thead><tr>
                   <th>ক্রম</th>
@@ -25062,20 +25431,23 @@
             </div>
           </div>`;
         }).join('');
+        if (forceFreshMath) gridEl.querySelectorAll('.math-render').forEach((m) => delete m.dataset.mathSig);
         scheduleLazyMathRender(gridEl);
         return;
       }
 
-      // Card View (items-start + content-visibility + LaTeX units + 1-click image delete!)
+      // Card View (items-start + pure clean images with ZERO odd red X corner badge + NCTB Chapter Order!)
       gridEl.innerHTML = sortedGroups.map((grp) => {
         const subj = FORMULA_SUBJECT_META[grp.subject] || FORMULA_SUBJECT_META.physics;
         const badgeCls = grp.subject === 'chemistry'
           ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
           : (grp.subject === 'math' ? 'bg-amber-500/15 border-amber-400/35 text-amber-300' : 'bg-violet-500/15 border-violet-400/35 text-violet-300');
+        const chBadge = grp.chNum < 99 ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-extrabold text-cyan-200">অধ্যায় ${toBnNum(grp.chNum).padStart(2, '০')}</span>` : '';
         return `<div class="formula-topic-block space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-wrap px-1">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${badgeCls}">${subj.label} • ${grp.paper === '2' ? '২য় পত্র' : '১ম পত্র'}</span>
+              ${chBadge}
               <h3 class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(grp.topic)}</h3>
             </div>
             ${renderTopicHeaderBtns(grp)}
@@ -25108,10 +25480,7 @@
                   </div>
                 </div>
                 <div class="formula-eq-box rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2 text-cyan-100 space-y-1">${renderFormulaLatexBoxHtml(f.latex)}</div>
-                ${gUrl ? `<div class="pt-0.5 text-center"><div class="relative inline-block">
-                  <img src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র চিত্র')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-36 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" />
-                  <button type="button" data-formula-del-img="${escapeHtml(f.id)}" class="formula-del-img-btn absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600/95 hover:bg-rose-500 text-white text-[11px] font-bold leading-none flex items-center justify-center shadow" title="এই ছবিটি মুছে ফেলো">×</button>
-                </div></div>` : ''}
+                ${gUrl ? `<div class="pt-0.5 text-center"><img src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র চিত্র')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-36 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো (ছবি সরাতে এডিট চাপো)" /></div>` : ''}
                 <details class="group rounded-xl bg-[#0D0F17]/65 border border-[#252A3B]/80 px-2.5 py-1.5">
                   <summary class="cursor-pointer text-[10.5px] font-bold text-cyan-300 select-none flex items-center justify-between gap-2">
                     <span>রাশি পরিচিতি ও শর্ত (${toBnNum((f.vars || []).length)})</span>
@@ -25127,6 +25496,7 @@
           </div>
         </div>`;
       }).join('');
+      if (forceFreshMath) gridEl.querySelectorAll('.math-render').forEach((m) => delete m.dataset.mathSig);
       scheduleLazyMathRender(gridEl);
     }
 
@@ -25201,22 +25571,31 @@
         renderFormulasView();
       });
 
-      // Drag-scroll delegated for any rendered .formula-table-scroll container
-      let tDrag = null;
-      document.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button, a, img, input, select')) return;
-        const sc = e.target.closest?.('.formula-table-scroll');
-        if (!sc || sc.scrollWidth <= sc.clientWidth + 2) return;
-        tDrag = { el: sc, sx: e.clientX, sl: sc.scrollLeft };
-        sc.classList.add('is-dragging');
+      // Refresh button + JSON Packs panel toggle + Clear pack filter
+      document.getElementById('formula-refresh-btn')?.addEventListener('click', async () => {
+        SoundFX.click();
+        loadFormulas();
+        renderFormulasView(true);
+        if (firebaseReady) {
+          const added = await fetchAndMergeSharedFormulas(true);
+          if (!added) renderFormulasView(true);
+        } else {
+          showToast(`${toBnNum(state.formulas.length)}টি সূত্র সিলেবাস ক্রমানুসারে রিফ্রেশ হয়েছে ✓`, 'success');
+        }
       });
-      window.addEventListener('pointermove', (e) => {
-        if (!tDrag) return;
-        tDrag.el.scrollLeft = tDrag.sl - (e.clientX - tDrag.sx);
-      }, { passive: true });
-      window.addEventListener('pointerup', () => {
-        if (tDrag) { tDrag.el.classList.remove('is-dragging'); tDrag = null; }
-      }, { passive: true });
+      document.getElementById('formula-packs-toggle-btn')?.addEventListener('click', () => {
+        SoundFX.click();
+        renderFormulaPacksPanel();
+        document.getElementById('formula-packs-panel')?.classList.toggle('hidden');
+      });
+      document.getElementById('formula-packs-close-btn')?.addEventListener('click', () => {
+        document.getElementById('formula-packs-panel')?.classList.add('hidden');
+      });
+      document.getElementById('formula-clear-pack-filter-btn')?.addEventListener('click', () => {
+        state.formulaActivePackId = '';
+        SoundFX.click();
+        renderFormulasView();
+      });
 
       // Font scale controls (Optimum default 100%, 80%–145%)
       document.getElementById('formula-font-minus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) - 0.1); });
@@ -25444,45 +25823,74 @@
         showToast(added > 0 ? `${toBnNum(added)}টি ডিফল্ট সূত্র ফিরিয়ে আনা হয়েছে!` : 'সব ডিফল্ট সূত্র ইতিমধ্যেই আছে।', 'success');
       });
       document.getElementById('formula-export-btn')?.addEventListener('click', () => {
-        const payload = { version: 2, exportedAt: Date.now(), formulas: state.formulas, topicNotes: state.formulaTopicNotes || {} };
+        const payload = { version: 3, exportedAt: Date.now(), formulas: state.formulas, topicNotes: state.formulaTopicNotes || {}, packs: state.formulaPacks || [] };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob); const a = document.createElement('a');
         a.href = url; a.download = 'quiz-chorcha-formulas.json'; a.click(); URL.revokeObjectURL(url);
         showToast(`${toBnNum(state.formulas.length)}টি সূত্র ও টপিক নোট ডাউনলোড হয়েছে!`, 'success');
       });
-      document.getElementById('formula-import-input')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0]; if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
+      const handleFormulaJsonFiles = async (fileList) => {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        const keys = new Set(state.formulas.map((f) => String(f.latex || '').replace(/\s+/g, '').toLowerCase()));
+        let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
+        let totalAdded = 0, totalDupes = 0, totalDummy = 0;
+        for (const file of files) {
           try {
-            const rawObj = JSON.parse(String(reader.result || '[]'));
+            const text = await file.text();
+            const rawObj = JSON.parse(String(text || '[]'));
             const arr = Array.isArray(rawObj) ? rawObj : (Array.isArray(rawObj?.formulas) ? rawObj.formulas : null);
-            if (!arr) throw new Error('bad');
-            const keys = new Set(state.formulas.map((f) => String(f.latex || '').replace(/\s+/g, '').toLowerCase()));
-            let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
+            if (!arr) continue;
+            const packId = generateId('pack');
+            const addedIds = [];
+            const chapters = new Set();
+            let added = 0, skippedDupes = 0, dummyStripped = 0;
             const baseTs = Date.now();
-            let added = 0, dummyStripped = 0;
             arr.forEach((f, idx) => {
               if (!f || !f.latex) return;
               const k = String(f.latex).replace(/\s+/g, '').toLowerCase();
-              if (keys.has(k)) return;
+              if (keys.has(k)) { skippedDupes++; return; }
               keys.add(k);
               const cleaned = { ...f };
               if (cleaned.graph && !isRealFormulaGraphObj(cleaned.graph)) { cleaned.graph = null; dummyStripped++; }
               if (cleaned.rawSvg && isDummyFormulaSvg(cleaned.rawSvg)) { cleaned.rawSvg = ''; dummyStripped++; }
-              const norm = normalizeFormulaRecord({ ...cleaned, id: cleaned.id || generateId('frm'), createdAt: cleaned.createdAt || (baseTs + idx) }, ++maxSeq);
-              if (norm) { state.formulas.push(norm); added++; }
+              const norm = normalizeFormulaRecord({ ...cleaned, id: cleaned.id || generateId('frm'), packId, createdAt: cleaned.createdAt || (baseTs + idx) }, ++maxSeq);
+              if (norm) {
+                state.formulas.push(norm);
+                addedIds.push(norm.id);
+                chapters.add(norm.topic);
+                added++;
+              }
             });
             if (!Array.isArray(rawObj) && rawObj?.topicNotes && typeof rawObj.topicNotes === 'object') {
               state.formulaTopicNotes = { ...state.formulaTopicNotes, ...rawObj.topicNotes };
               saveTopicNotes();
             }
-            saveFormulas(); renderFormulasView();
-            showToast(`${toBnNum(added)}টি সূত্র টপিক-ওয়াইজ ও ক্রমানুসারে ইমপোর্ট হয়েছে!${dummyStripped ? ` (${toBnNum(dummyStripped)}টি ডামি ছবি বাদ)` : ''}`, 'success');
-          } catch (err) { showToast('অবৈধ JSON ফাইল!', 'error'); }
-          e.target.value = '';
-        };
-        reader.readAsText(file);
+            if (added > 0 || skippedDupes > 0) {
+              state.formulaPacks.unshift({
+                id: packId, fileName: file.name || 'formula-pack.json', source: 'local',
+                addedAt: Date.now(), addedCount: added, skippedDupes, dummyCleaned: dummyStripped,
+                chapters: Array.from(chapters), formulaIds: addedIds
+              });
+            }
+            totalAdded += added; totalDupes += skippedDupes; totalDummy += dummyStripped;
+          } catch (err) {
+            showToast(`"${file.name}" অবৈধ JSON ফাইল!`, 'error');
+          }
+        }
+        saveFormulas();
+        saveFormulaPacks();
+        renderFormulasView(true);
+        SoundFX.click();
+        showToast(`${toBnNum(files.length)}টি ফাইল থেকে ${toBnNum(totalAdded)}টি সূত্র সিলেবাস ক্রমে যুক্ত হয়েছে!${totalDupes ? ` (${toBnNum(totalDupes)}টি ডুপ্লিকেট বাদ)` : ''}${totalDummy ? ` • ${toBnNum(totalDummy)}টি ডামি ছবি বাদ` : ''}`, totalAdded > 0 ? 'success' : 'info');
+      };
+      document.getElementById('formula-import-input')?.addEventListener('change', (e) => {
+        handleFormulaJsonFiles(e.target.files);
+        e.target.value = '';
+      });
+      document.getElementById('formula-pack-quick-import')?.addEventListener('change', (e) => {
+        handleFormulaJsonFiles(e.target.files);
+        e.target.value = '';
       });
 
       // Debounced search input (instant-feeling typing even with 500+ formulas)
@@ -25551,6 +25959,51 @@
             showToast('সূত্রের ছবিটি মুছে ফেলা হয়েছে ✓', 'info');
           }
           return;
+        }
+        const pkFilt = e.target.closest('.pack-filter-btn');
+        if (pkFilt) {
+          const pid = pkFilt.dataset.packFilter;
+          state.formulaActivePackId = (state.formulaActivePackId === pid) ? '' : pid;
+          state.formulaSubject = 'all'; state.formulaPaper = 'all'; state.formulaTopic = 'all';
+          SoundFX.click(); renderFormulasView(true); return;
+        }
+        const pkExp = e.target.closest('.pack-export-btn');
+        if (pkExp) {
+          const pk = (state.formulaPacks || []).find((x) => x.id === pkExp.dataset.packExport);
+          if (pk) {
+            const ids = new Set(pk.formulaIds || []);
+            const items = state.formulas.filter((f) => ids.has(f.id));
+            const blob = new Blob([JSON.stringify({ fileName: pk.fileName, exportedAt: Date.now(), formulas: items }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob); const a = document.createElement('a');
+            a.href = url; a.download = (pk.fileName || 'pack').replace(/[^\w\-\.]+/g, '_') + (pk.fileName?.endsWith('.json') ? '' : '.json'); a.click(); URL.revokeObjectURL(url);
+            showToast(`"${pk.fileName}" ডাউনলোড হয়েছে (${toBnNum(items.length)}টি সূত্র)।`, 'success');
+          }
+          return;
+        }
+        const pkRem = e.target.closest('.pack-remove-btn');
+        if (pkRem) {
+          const pid = pkRem.dataset.packRemove;
+          const pk = (state.formulaPacks || []).find((x) => x.id === pid);
+          if (pk) {
+            const ids = new Set(pk.formulaIds || []);
+            const before = state.formulas.length;
+            state.formulas = state.formulas.filter((f) => !ids.has(f.id));
+            state.formulaPacks = state.formulaPacks.filter((x) => x.id !== pid);
+            if (state.formulaActivePackId === pid) state.formulaActivePackId = '';
+            saveFormulas(); saveFormulaPacks(); SoundFX.click(); renderFormulasView(true);
+            showToast(`"${pk.fileName}" প্যাক ও ${toBnNum(before - state.formulas.length)}টি সূত্র রিমুভ হয়েছে।`, 'info');
+          }
+          return;
+        }
+        const sylBtn = e.target.closest('.syl-jump-btn');
+        if (sylBtn) {
+          state.formulaSubject = sylBtn.dataset.sylSubj;
+          state.formulaPaper = sylBtn.dataset.sylPaper;
+          const targetNum = Number(sylBtn.dataset.sylNum);
+          const match = state.formulas.find((f) => f.subject === state.formulaSubject && String(f.paper) === state.formulaPaper && getChapterMetaForTopic(f.subject, f.paper, f.topic).num === targetNum);
+          state.formulaTopic = match ? normalizeTopicName(match.topic) : 'all';
+          document.getElementById('formula-packs-panel')?.classList.add('hidden');
+          SoundFX.click(); renderFormulasView(true); return;
         }
         const star = e.target.closest('.formula-star-btn');
         if (star) {
@@ -25797,7 +26250,7 @@
       if (topicEl) {
         topicEl.innerHTML = [
           `<button type="button" data-graph-topic="all" class="graph-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.graphTopic === 'all' ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300'}">সব টপিক (${toBnNum(bySubjPap.length)})</button>`,
-          ...Object.keys(tCounts).map((t) => `<button type="button" data-graph-topic="${escapeHtml(t)}" class="graph-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.graphTopic === t ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300'}">${escapeHtml(t)} (${toBnNum(tCounts[t])})</button>`)
+          ...Object.keys(tCounts).sort((a, b) => getChapterMetaForTopic(state.graphSubject === 'all' ? 'physics' : state.graphSubject, state.graphPaper === '2' ? '2' : '1', a).num - getChapterMetaForTopic(state.graphSubject === 'all' ? 'physics' : state.graphSubject, state.graphPaper === '2' ? '2' : '1', b).num).map((t) => `<button type="button" data-graph-topic="${escapeHtml(t)}" class="graph-topic-btn btn-fx shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-bold ${state.graphTopic === t ? 'bg-violet-600 text-white' : 'bg-[#0D0F17] border border-[#252A3B] text-slate-300'}">${escapeHtml(t)} (${toBnNum(tCounts[t])})</button>`)
         ].join('');
       }
       const q = String(state.graphSearch || '').trim().toLowerCase();
@@ -26034,7 +26487,7 @@
 
     // Clean Read-Only Diagnostics Hook for Developing Side
     window.QC3X = {
-      version: '4.2-formula-v3-cloud-smooth',
+      version: '4.3-syllabus-packs-smoothscroll',
       getStateSummary: () => ({
         view: state.currentViewId,
         theme: state.activeThemeId,
