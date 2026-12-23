@@ -114,11 +114,30 @@
       --m3-emph-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
       --m3-standard: cubic-bezier(0.2, 0, 0, 1);
       --ui-font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      --en-font-family: 'Inter', system-ui, -apple-system, sans-serif;
       --q-font-family: 'Tiro Bangla', 'Noto Serif Bengali', 'Inter', Georgia, serif;
       --q-font-lh: 1.66;
       --q-font-weight-q: 400;
       --q-font-weight-opt: 400;
       --q-font-synthesis: none;
+    }
+    html[data-enfont="latex"] {
+      --en-font-family: KaTeX_Main, 'Times New Roman', Georgia, serif;
+    }
+    html[data-enfont="latex"] body,
+    html[data-enfont="latex"] .tabular-nums {
+      font-family: var(--en-font-family), 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    }
+    .sidebar-cat-lbl {
+      padding: 0.45rem 0.75rem 0.2rem;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #64748B;
+      user-select: none;
+    }
+    html.light-mode .sidebar-cat-lbl {
+      color: #64748B;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html {
@@ -799,9 +818,19 @@
     /* Crisp Textbook Ink for ALL LaTeX Equations, Vector Arrows, Tips & Diagrams in Light Mode! */
     html.light-mode .formula-eq-box,
     html.light-mode .formula-eq-box .katex,
+    html.light-mode .formula-eq-box .katex *,
     html.light-mode .formula-eq-line,
-    html.light-mode .formula-prose-eq {
+    html.light-mode .formula-eq-line .katex,
+    html.light-mode .formula-eq-line .katex *,
+    html.light-mode .formula-prose-eq,
+    html.light-mode #view-formulas .formula-eq-box,
+    html.light-mode #view-graphs .formula-eq-box {
       color: #0F172A !important;
+      fill: #0F172A !important;
+    }
+    html.light-mode #view-formulas .formula-eq-box .katex svg path,
+    html.light-mode #view-graphs .formula-eq-box .katex svg path {
+      fill: #0F172A !important;
     }
     html.light-mode .formula-tip-text {
       color: #92400E !important;
@@ -2811,7 +2840,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button id="desktop-collapse-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden lg:inline-flex btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]" title="সাইডবার কোণায় লুকাও [J]">
+            <button id="desktop-collapse-sidebar-btn" type="button" class="hidden lg:inline-flex btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]" title="সাইডবার লুকাও (J)" aria-label="সাইডবার লুকাও">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
             </button>
             <button id="close-sidebar-btn" type="button" class="lg:hidden btn-fx p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#1C2030]" aria-label="মেনু বন্ধ করুন">
@@ -2820,134 +2849,143 @@
           </div>
         </div>
 
-        <!-- Navigation Items -->
-        <nav class="p-3 space-y-1.5">
-          <button data-nav="home" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]">
-            <div class="flex items-center gap-3">
-              <span class="nav-icon w-7 h-7 rounded-xl bg-violet-500/20 text-violet-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
+        <!-- Categorized Minimal Navigation -->
+        <nav class="p-2.5 space-y-0.5">
+          <div class="sidebar-cat-lbl">ব্যাটেল ও কুইজ</div>
+          <button data-nav="home" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold bg-[#1C2030] text-white border border-[#252A3B]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon w-6 h-6 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
               </span>
-              <span>ব্যাটেল ও প্রশ্ন তৈরি</span>
+              <span class="truncate">ব্যাটেল ও প্রশ্ন তৈরি</span>
             </div>
           </button>
 
-          <button data-nav="rooms" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="nav-icon w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <button data-nav="rooms" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
               </span>
-              <span>চলমান রুম</span>
+              <span class="truncate">চলমান রুম</span>
             </div>
-            <span id="sidebar-open-rooms-count" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">০</span>
+            <span id="sidebar-open-rooms-count" class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-bold tabular-nums">০</span>
           </button>
 
-          <button data-nav="saved-quizzes" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="nav-icon w-7 h-7 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <button data-nav="saved-quizzes" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon w-6 h-6 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
               </span>
-              <span>সেভ করা কুইজ</span>
+              <span class="truncate">সেভ করা কুইজ</span>
             </div>
-            <span id="sidebar-saved-quizzes-count" class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 text-[11px] font-bold">০</span>
+            <span id="sidebar-saved-quizzes-count" class="px-1.5 py-0.5 rounded-full bg-sky-500/15 text-sky-400 text-[10px] font-bold tabular-nums">০</span>
           </button>
 
-          <button data-nav="qbank" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="nav-icon w-7 h-7 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+          <button data-nav="qbank" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon w-6 h-6 rounded-lg bg-teal-500/15 text-teal-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
               </span>
-              <span>প্রশ্ন ব্যাংক (AI)</span>
+              <span class="truncate">প্রশ্ন ব্যাংক (AI)</span>
             </div>
-            <span id="sidebar-qbank-count" class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[11px] font-bold">০</span>
+            <span id="sidebar-qbank-count" class="px-1.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 text-[10px] font-bold tabular-nums">০</span>
           </button>
 
-          <button data-nav="formulas" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="nav-icon w-7 h-7 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 4H6l7 8-7 8h12"/></svg>
+          <div class="my-1.5 border-t border-[#252A3B]/60"></div>
+          <div class="sidebar-cat-lbl">স্টাডি ভল্ট</div>
+
+          <button data-nav="formulas" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon w-6 h-6 rounded-lg bg-cyan-500/15 text-cyan-300 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 4H6l7 8-7 8h12"/></svg>
               </span>
-              <span>সূত্র ভান্ডার</span>
+              <span class="truncate">সূত্র ভান্ডার</span>
             </div>
-            <span id="sidebar-formulas-count" class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-bold">০</span>
+            <span id="sidebar-formulas-count" class="px-1.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 text-[10px] font-bold tabular-nums">০</span>
           </button>
 
-          <button data-nav="graphs" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="nav-icon w-7 h-7 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16c2-5 4-9 7-9 2 0 3 4 5 7"/></svg>
+          <button data-nav="graphs" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon w-6 h-6 rounded-lg bg-fuchsia-500/15 text-fuchsia-300 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16c2-5 4-9 7-9 2 0 3 4 5 7"/></svg>
               </span>
-              <span>গ্রাফ ভান্ডার</span>
+              <span class="truncate">গ্রাফ ভান্ডার</span>
             </div>
-            <span id="sidebar-graphs-count" class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 text-[11px] font-bold">০</span>
+            <span id="sidebar-graphs-count" class="px-1.5 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-300 text-[10px] font-bold tabular-nums">০</span>
           </button>
 
-          <button data-nav="profiles" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="nav-icon w-7 h-7 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <div class="my-1.5 border-t border-[#252A3B]/60"></div>
+          <div class="sidebar-cat-lbl">প্রোফাইল ও হিস্ট্রি</div>
+
+          <button data-nav="profiles" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               </span>
-              <span>প্লেয়ার প্রোফাইল</span>
+              <span class="truncate">প্লেয়ার প্রোফাইল</span>
             </div>
-            <span id="sidebar-profiles-count" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[11px] font-bold">০</span>
+            <span id="sidebar-profiles-count" class="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 text-[10px] font-bold tabular-nums">০</span>
           </button>
 
-          <button data-nav="history" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="nav-icon w-7 h-7 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          <button data-nav="history" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
               </span>
-              <span>ম্যাচ ও ভুলের হিস্ট্রি</span>
+              <span class="truncate">ম্যাচ ও ভুলের হিস্ট্রি</span>
             </div>
-            <span id="sidebar-history-count" class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[11px] font-bold">০</span>
+            <span id="sidebar-history-count" class="px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 text-[10px] font-bold tabular-nums">০</span>
           </button>
 
-          <button id="sidebar-custom-chat-btn" class="btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-fuchsia-500/20 text-fuchsia-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <div class="my-1.5 border-t border-[#252A3B]/60"></div>
+          <div class="sidebar-cat-lbl">কন্ট্রোল ও সিস্টেম</div>
+
+          <button id="sidebar-custom-chat-btn" class="btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-fuchsia-500/15 text-fuchsia-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
               </span>
-              <span>কাস্টম কুইক চ্যাট</span>
+              <span class="truncate">কুইক চ্যাট</span>
             </div>
-            <span id="sidebar-custom-chat-count" class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 text-[11px] font-bold">০</span>
+            <span id="sidebar-custom-chat-count" class="px-1.5 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-300 text-[10px] font-bold tabular-nums">০</span>
           </button>
 
-          <button id="sidebar-commentary-btn" class="open-commentary-btn btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          <button id="sidebar-commentary-btn" class="open-commentary-btn btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-pink-500/15 text-pink-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
               </span>
-              <span>কমেন্টারি কাস্টমাইজ</span>
+              <span class="truncate">কমেন্টারি</span>
             </div>
-            <span id="sidebar-commentary-status-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">চালু</span>
+            <span id="sidebar-commentary-status-badge" class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[9.5px] font-bold">চালু</span>
           </button>
 
-          <button id="sidebar-game-toggles-btn" class="open-game-toggles-btn btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <button id="sidebar-game-toggles-btn" class="open-game-toggles-btn btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-teal-500/15 text-teal-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
               </span>
-              <span>গেম কন্ট্রোল (ON/OFF)</span>
+              <span class="truncate">গেম কন্ট্রোল</span>
             </div>
           </button>
 
-          <button data-nav="admin" class="nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="nav-icon w-7 h-7 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12l2 2 4-4"/></svg>
+          <button data-nav="admin" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon w-6 h-6 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12l2 2 4-4"/></svg>
               </span>
-              <span>স্টুডেন্ট ডেটাবেস</span>
+              <span class="truncate">স্টুডেন্ট ডেটাবেস</span>
             </div>
-            <span id="sidebar-admin-count" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">০</span>
+            <span id="sidebar-admin-count" class="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[9.5px] font-bold tabular-nums">০</span>
           </button>
 
-          <button id="sidebar-pwa-install-btn" type="button" class="open-pwa-install-trigger btn-fx w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-cyan-300 hover:text-white hover:bg-[#181C2A] border border-transparent">
-            <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+          <button id="sidebar-pwa-install-btn" type="button" class="open-pwa-install-trigger btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-cyan-300 hover:text-white hover:bg-[#181C2A] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
               </span>
-              <span>অ্যাপ ও প্লে স্টোর</span>
+              <span class="truncate">অ্যাপ ও প্লে স্টোর</span>
             </div>
-            <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">অ্যাপ</span>
           </button>
         </nav>
 
@@ -4297,40 +4335,44 @@
         <!-- Subject Selector Cards -->
         <div id="formula-subject-tabs" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
 
-        <!-- Compact Top Search + Separate Paper Tabs + Category (Basic/Advanced) + View Switch (Card / Table / All Sheet) -->
-        <div id="formula-filter-card" class="rounded-2xl glass-card border border-[#252A3B] p-3 sm:p-3.5 space-y-2.5">
-          <div class="flex flex-col lg:flex-row gap-2 items-stretch lg:items-center">
+        <!-- Clean Two-Row Responsive Filter Bar (ZERO overlap on phone, tablet, portrait/landscape, or desktop!) -->
+        <div id="formula-filter-card" class="rounded-2xl glass-card border border-[#252A3B] p-3 sm:p-3.5 space-y-2.5 overflow-x-clip">
+          <div class="flex items-center gap-2 min-w-0">
             <div class="relative flex-1 min-w-0">
               <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="formula-search-input" type="text" placeholder="টপিক, অধ্যায়, সূত্র বা রাশি লিখে খুঁজো (যেমন: জড়তার ভ্রামক, তাপগতিবিদ্যা, pH, কণিক)..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+              <input id="formula-search-input" type="text" placeholder="টপিক, অধ্যায়, সূত্র বা রাশি লিখে খুঁজো..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
             </div>
-            <div class="flex items-center gap-1.5 flex-wrap min-w-0 max-w-full lg:shrink-0">
-              <div id="formula-paper-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
-              <div id="formula-level-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
-              <div id="formula-view-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
-              <select id="formula-sort-select" class="h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 outline-none cursor-pointer" title="সাজানোর ক্রম">
-                <option value="chrono">ক্রমানুসারে (১→ন)</option>
-                <option value="newest">নতুন আগে</option>
-                <option value="title">T-নম্বর / নাম</option>
-              </select>
-              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]" title="ফন্ট সাইজ ছোট/বড় করো">
-                <button id="formula-font-minus" type="button" class="btn-fx h-7 px-2 rounded-lg text-[10.5px] font-extrabold text-slate-300 hover:text-white">A−</button>
-                <button id="formula-font-reset" type="button" class="btn-fx h-7 px-1.5 rounded-lg text-[10px] font-bold text-cyan-300 tabular-nums">১০০%</button>
-                <button id="formula-font-plus" type="button" class="btn-fx h-7 px-2 rounded-lg text-[10.5px] font-extrabold text-slate-300 hover:text-white">A+</button>
-              </div>
-              <select id="formula-font-quick-select" class="h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-cyan-200 outline-none cursor-pointer" title="সূত্রের বাংলা ফন্ট বদলাও">
-                <option value="default">ফন্ট: অ্যাপ</option>
-                <option value="tiro">Tiro Bangla</option>
-                <option value="hind">Hind Siliguri</option>
-                <option value="noto">Noto Sans</option>
-                <option value="notoserif">Noto Serif</option>
-                <option value="anek">Anek Bangla</option>
-                <option value="baloo">Baloo Da 2</option>
-                <option value="mina">Mina</option>
-              </select>
-              <button id="formula-hover-quick-btn" type="button" class="btn-fx h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-400 hover:text-white whitespace-nowrap" title="হোভার পপআউট চালু/বন্ধ (বাই ডিফল্ট বন্ধ)">হোভার: বন্ধ</button>
-              <span id="formula-count-pill" class="px-2.5 py-1.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি</span>
+            <span id="formula-count-pill" class="px-2.5 h-9 inline-flex items-center rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap min-w-0 w-full">
+            <div id="formula-paper-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+            <div id="formula-level-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+            <div id="formula-view-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+            <select id="formula-sort-select" class="h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 outline-none cursor-pointer shrink-0" title="সাজানোর ক্রম">
+              <option value="chrono">ক্রমানুসারে (১→ন)</option>
+              <option value="newest">নতুন আগে</option>
+              <option value="title">T-নম্বর / নাম</option>
+            </select>
+            <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0" title="ফন্ট সাইজ ছোট/বড় করো">
+              <button id="formula-font-minus" type="button" class="btn-fx h-7 px-2 rounded-lg text-[10.5px] font-extrabold text-slate-300 hover:text-white">A−</button>
+              <button id="formula-font-reset" type="button" class="btn-fx h-7 px-1.5 rounded-lg text-[10px] font-bold text-cyan-300 tabular-nums">১০০%</button>
+              <button id="formula-font-plus" type="button" class="btn-fx h-7 px-2 rounded-lg text-[10.5px] font-extrabold text-slate-300 hover:text-white">A+</button>
             </div>
+            <select id="formula-font-quick-select" class="h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-cyan-200 outline-none cursor-pointer shrink-0" title="সূত্রের বাংলা ফন্ট বদলাও">
+              <option value="default">বাংলা: অ্যাপ</option>
+              <option value="tiro">Tiro Bangla</option>
+              <option value="hind">Hind Siliguri</option>
+              <option value="noto">Noto Sans</option>
+              <option value="notoserif">Noto Serif</option>
+              <option value="anek">Anek Bangla</option>
+              <option value="baloo">Baloo Da 2</option>
+              <option value="mina">Mina</option>
+            </select>
+            <select id="formula-enfont-quick-select" class="enfont-select h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-violet-200 outline-none cursor-pointer shrink-0" title="ইংরেজি ও সংখ্যার ফন্ট বদলাও">
+              <option value="inter">ইংরেজি: স্ট্যান্ডার্ড</option>
+              <option value="latex">ইংরেজি: LaTeX সেরিফ</option>
+            </select>
+            <button id="formula-hover-quick-btn" type="button" class="btn-fx h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-400 hover:text-white whitespace-nowrap shrink-0" title="হোভার পপআউট চালু/বন্ধ (বাই ডিফল্ট বন্ধ)">হোভার: বন্ধ</button>
           </div>
           <div class="flex items-center gap-1.5 min-w-0">
             <button id="formula-chips-prev" type="button" class="btn-fx w-7 h-7 rounded-full bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white hover:border-cyan-400/60 flex items-center justify-center shrink-0 text-sm font-bold" title="বামে স্ক্রোল">‹</button>
@@ -4541,36 +4583,37 @@
       <!-- ========================================================= -->
       <!-- VIEW 4: PLAYER PROFILES & LEADERBOARD                     -->
       <!-- ========================================================= -->
-      <section id="view-profiles" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-5">
-        <div class="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h2 class="text-2xl font-bold text-white">প্লেয়ার প্রোফাইল, পিন লক ও বন্ধু তালিকা</h2>
-            <p class="text-sm text-slate-400 mt-1">প্রতিটি প্রোফাইল নিজস্ব ডিভাইস ও পিনে সুরক্ষিত থাকবে; বন্ধুদের যোগ করো ইনভাইট লিংক বা কোড শেয়ার করে।</p>
+      <section id="view-profiles" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-4">
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">প্রোফাইল ও অ্যাকাউন্ট</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">এক ক্লিকে অ্যাকাউন্ট সিংক, পিন-লক ও বন্ধু তালিকা পরিচালনা করো।</p>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" class="copy-my-friend-link-btn hidden btn-fx px-3.5 py-2.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/45 text-sky-200 text-xs sm:text-sm font-bold">
-              🔗 আমার বন্ধু লিংক কপি
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button type="button" class="open-auth-modal-trigger btn-fx h-9 px-3 rounded-xl bg-[#0D0F17] hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 text-xs font-bold">Google / OTP</button>
+            <button type="button" class="copy-my-friend-link-btn hidden btn-fx h-9 px-3 rounded-xl bg-sky-600/15 hover:bg-sky-600/30 border border-sky-400/40 text-sky-200 text-xs font-bold">
+              লিংক কপি
             </button>
-            <button id="profiles-page-add-btn" class="btn-fx btn-sheen px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">
-              + নতুন প্রোফাইল সেভ করো
+            <button id="profiles-page-add-btn" class="btn-fx btn-sheen h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold">
+              + নতুন প্রোফাইল
             </button>
           </div>
         </div>
 
-        <!-- Add Friend + Profile Filter Bar -->
-        <div class="rounded-2xl glass-card border border-[#252A3B] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Minimal Add Friend + Profile Filter Bar -->
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-center gap-2 flex-1 min-w-0">
-            <input id="profiles-add-friend-input" type="text" placeholder="বন্ধুর শেয়ার করা লিংক অথবা কোড (QC-XXXXXX) বসাও..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-sky-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500" />
-            <button id="profiles-add-friend-btn" type="button" class="btn-fx px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0">+ বন্ধু যোগ করো</button>
+            <input id="profiles-add-friend-input" type="text" placeholder="বন্ধুর কোড (QC-XXXXXX) বা লিংক..." class="flex-1 min-w-0 h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white placeholder-slate-500" />
+            <button id="profiles-add-friend-btn" type="button" class="btn-fx h-9 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0">+ যোগ</button>
           </div>
-          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0">
-            <button type="button" data-profile-filter="all" class="profile-filter-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white">সবাই</button>
-            <button type="button" data-profile-filter="mine" class="profile-filter-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">আমার</button>
-            <button type="button" data-profile-filter="friends" class="profile-filter-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">বন্ধুরা</button>
+          <div class="grid grid-cols-3 gap-1 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0">
+            <button type="button" data-profile-filter="all" class="profile-filter-btn btn-fx h-8 px-2.5 rounded-lg text-[11px] font-bold bg-violet-600 text-white">সবাই</button>
+            <button type="button" data-profile-filter="mine" class="profile-filter-btn btn-fx h-8 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">আমার</button>
+            <button type="button" data-profile-filter="friends" class="profile-filter-btn btn-fx h-8 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">বন্ধুরা</button>
           </div>
         </div>
 
-        <div id="profiles-leaderboard-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="profiles-leaderboard-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </section>
 
       <!-- ========================================================= -->
@@ -5933,13 +5976,19 @@
           </div>
         </div>
 
-        <!-- 1B. Font Customization Studio (Default: Tiro Bangla for Crisp Questions) -->
+        <!-- 1B. Font Customization Studio (Bangla + English/Numbers independently!) -->
         <div class="rounded-xl bg-[#0D0F17]/75 border border-violet-500/25 p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="text-xs font-bold text-violet-300">ফন্ট ও লেখা স্টাইল:</div>
-            <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#151823] border border-[#252A3B]">
-              <button type="button" data-font-scope-val="questions" class="qfont-scope-btn btn-fx px-2 py-1 rounded-md text-[10px] font-bold">শুধু প্রশ্ন</button>
-              <button type="button" data-font-scope-val="all" class="qfont-scope-btn btn-fx px-2 py-1 rounded-md text-[10px] font-bold">পুরো অ্যাপ</button>
+            <div class="text-xs font-bold text-violet-300">বাংলা ও ইংরেজি ফন্ট স্টাইল:</div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <select class="enfont-select h-7 px-2 rounded-lg bg-[#151823] border border-[#252A3B] text-[10px] font-bold text-slate-200 outline-none cursor-pointer" title="ইংরেজি ও সংখ্যার ফন্ট">
+                <option value="inter">ইংরেজি/সংখ্যা: স্ট্যান্ডার্ড</option>
+                <option value="latex">ইংরেজি/সংখ্যা: LaTeX সেরিফ</option>
+              </select>
+              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#151823] border border-[#252A3B]">
+                <button type="button" data-font-scope-val="questions" class="qfont-scope-btn btn-fx px-2 py-1 rounded-md text-[10px] font-bold">শুধু প্রশ্ন</button>
+                <button type="button" data-font-scope-val="all" class="qfont-scope-btn btn-fx px-2 py-1 rounded-md text-[10px] font-bold">পুরো অ্যাপ</button>
+              </div>
             </div>
           </div>
           <div id="font-live-preview" class="rounded-lg bg-[#151823] border border-[#252A3B] px-3 py-2 text-sm text-white leading-relaxed">
@@ -11124,43 +11173,43 @@
         id: 'pink',
         label: 'পিংক',
         isLight: true,
-        bg: '#FDF2F8',
-        header: 'rgba(255, 247, 251, 0.96)',
-        surface: '#FFF9FC',
-        surface2: '#FCE7F3',
-        surfaceInner: '#FCE7F3',
-        border: '#F9A8D4',
-        accent: '#DB2777',
-        glow1: 'rgba(236, 72, 153, 0.14)',
-        glow2: 'rgba(168, 85, 247, 0.08)'
+        bg: '#FAF3F6',
+        header: 'rgba(255, 250, 252, 0.96)',
+        surface: '#FFFFFF',
+        surface2: '#F6E6EE',
+        surfaceInner: '#F9EEF3',
+        border: '#E9C5D5',
+        accent: '#BE185D',
+        glow1: 'rgba(219, 39, 119, 0.05)',
+        glow2: 'rgba(139, 92, 246, 0.03)'
       },
       green: {
         id: 'green',
         label: 'হালকা সবুজ',
         isLight: true,
-        bg: '#ECFDF5',
-        header: 'rgba(247, 254, 249, 0.96)',
-        surface: '#F7FEF9',
-        surface2: '#DCFCE7',
-        surfaceInner: '#DCFCE7',
-        border: '#86EFAC',
-        accent: '#059669',
-        glow1: 'rgba(16, 185, 129, 0.14)',
-        glow2: 'rgba(52, 211, 153, 0.1)'
+        bg: '#F2F9F6',
+        header: 'rgba(250, 254, 252, 0.96)',
+        surface: '#FFFFFF',
+        surface2: '#E1F3EB',
+        surfaceInner: '#ECF7F2',
+        border: '#B8E0CE',
+        accent: '#047857',
+        glow1: 'rgba(5, 150, 105, 0.05)',
+        glow2: 'rgba(14, 165, 233, 0.03)'
       },
       sky: {
         id: 'sky',
         label: 'স্কাই ব্লু',
         isLight: true,
-        bg: '#EFF8FF',
-        header: 'rgba(248, 252, 255, 0.96)',
-        surface: '#F8FCFF',
-        surface2: '#E0F2FE',
-        surfaceInner: '#E0F2FE',
-        border: '#7DD3FC',
-        accent: '#0284C7',
-        glow1: 'rgba(14, 165, 233, 0.14)',
-        glow2: 'rgba(56, 189, 248, 0.1)'
+        bg: '#F2F7FB',
+        header: 'rgba(250, 253, 255, 0.96)',
+        surface: '#FFFFFF',
+        surface2: '#E2EFF8',
+        surfaceInner: '#EDF5FB',
+        border: '#B9D7EC',
+        accent: '#0369A1',
+        glow1: 'rgba(2, 132, 199, 0.05)',
+        glow2: 'rgba(99, 102, 241, 0.03)'
       }
     };
 
@@ -20892,8 +20941,8 @@
       document.querySelectorAll('.nav-item').forEach((btn) => {
         const active = btn.dataset.nav === viewId;
         btn.className = active
-          ? 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold bg-[#1C2030] text-white border border-[#252A3B]'
-          : 'nav-item btn-fx w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
+          ? 'nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold bg-[#1C2030] text-white border border-[#252A3B]'
+          : 'nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
       });
       if (viewId === 'battle') {
         state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
@@ -24877,8 +24926,23 @@
           state.gamePrefs.questionFontId = sel.value;
           SoundFX.click();
           saveGamePrefs();
+          return;
+        }
+        const enSel = e.target.closest('.enfont-select');
+        if (enSel) {
+          const val = enSel.value === 'latex' ? 'latex' : 'inter';
+          document.documentElement.dataset.enfont = val;
+          try { localStorage.setItem('qc3x_en_font_v1', val); } catch (err) {}
+          document.querySelectorAll('.enfont-select').forEach((s) => { if (s.value !== val) s.value = val; });
+          SoundFX.click();
         }
       });
+      // Restore saved English / Number font preference on load
+      try {
+        const savedEn = localStorage.getItem('qc3x_en_font_v1') === 'latex' ? 'latex' : 'inter';
+        document.documentElement.dataset.enfont = savedEn;
+        document.querySelectorAll('.enfont-select').forEach((s) => { s.value = savedEn; });
+      } catch (e) {}
     }
 
     // =========================================================================
@@ -25508,10 +25572,17 @@
                 }
                 break;
               }
-              const rawIsland = (prefix + s.slice(i, lastGoodEnd)).trim();
+              let rawIsland = (prefix + s.slice(i, lastGoodEnd)).trim();
+              // Never swallow an unmatched trailing '(' right before Bengali prose like "H_2SiF_6 (কাচ ক্ষয়)"
+              let islandTrail = '';
+              while (rawIsland.endsWith('(') && ((rawIsland.match(/\(/g) || []).length > (rawIsland.match(/\)/g) || []).length)) {
+                islandTrail = '(' + islandTrail;
+                rawIsland = rawIsland.slice(0, -1).trimEnd();
+              }
               if (rawIsland && rawIsland !== '\\') {
-                // Trim unbalanced trailing ')' if prefix didn't open it and inside wasn't \text{(...}
-                out += stash(asciiMathToTex(rawIsland));
+                out += stash(asciiMathToTex(rawIsland)) + (islandTrail ? ' ' + islandTrail : '');
+              } else if (islandTrail) {
+                out += islandTrail;
               }
               i = lastGoodEnd;
               continue;
@@ -25581,7 +25652,7 @@
         .trim() || raw;
     }
 
-    // Wrap Bangla prose + inline math cleanly (fixes Row-2 collision!) while keeping pure equations crisp & centered!
+    // Wrap Bangla prose + inline math/chemical formulas cleanly via KaTeX (ZERO raw _, \;, \frac, \text leaks!)
     function renderFormulaLatexBoxHtml(rawLatex = '') {
       const raw = String(rawLatex || '').trim().replace(/^\$\$|\$\$$|^\$|\$$/g, '');
       if (!raw) return '—';
@@ -25590,16 +25661,8 @@
       if (!lines.length) return '—';
       return lines.map((eq) => {
         if (hasBengaliProse && /[\u0980-\u09FF]/.test(eq) && !/\\begin\{/.test(eq)) {
-          // Convert inline math chunks like [L], [MLT^{-1}] or already-$...$ cleanly into wrappable prose + KaTeX badges!
-          let clean = eq.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\,/g, ' ').replace(/\\quad|\\qquad/g, '  ');
-          const segs = clean.split(/,\s*/).map((part) => {
-            const p = part.trim();
-            if (!p) return '';
-            // Highlight bracketed dimensions [L], [MLT^-1] nicely
-            const formatted = escapeHtml(p).replace(/(\[[A-Za-z0-9θθαβγ\s\^\-\{\}]+\])/g, '<span class="px-1 py-0.2 rounded bg-cyan-500/15 text-cyan-200 font-semibold">$1</span>');
-            return `<span class="inline-block mr-1.5 mb-0.5">${formatted}</span>`;
-          }).filter(Boolean);
-          return `<div class="formula-prose-eq text-[0.95em] text-cyan-100">${segs.join('<span class="text-slate-500 mr-1">,</span>')}</div>`;
+          const clean = eq.replace(/\\quad|\\qquad/g, '  ').replace(/\\[,;:!]/g, ' ');
+          return `<div class="formula-prose-eq text-[0.95em] text-cyan-100 leading-relaxed">${renderCleanRichTextHtml(clean)}</div>`;
         }
         return `<div class="formula-eq-line math-render">$$${eq}$$</div>`;
       }).join('');
