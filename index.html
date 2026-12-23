@@ -25350,34 +25350,45 @@
         .replace(/⇒/g, '\\Rightarrow ')
         .replace(/°/g, '^\\circ')
         .replace(/√\(([^)]+)\)/g, '\\sqrt{$1}')
-        .replace(/√([A-Za-z0-9\\]+)/g, '\\sqrt{$1}')
+        .replace(/√([-−]?[A-Za-z0-9\\]+)/g, (_, v) => `\\sqrt{${v.replace(/−/g, '-')}}`)
         .replace(/(^|[^\\])\b(sin|cos|tan|cot|sec|csc|log|ln)\b/g, '$1\\$2 ')
-        .replace(/_\{([A-Za-z0-9,\s]+)\}/g, (_, sub) => `_{${sub.replace(/\b(max|min|net|rms|eff|total|avg|app|eq|in|out|crit|max1)\b/g, '\\mathrm{$1}')}}`)
-        .replace(/_(max|min|net|rms|eff|total|avg|app|eq|crit)\b/g, '_{\\mathrm{$1}}')
+        .replace(/_\{([A-Za-z0-9,\s]+)\}/g, (_, sub) => `_{${sub.replace(/\b(max|min|net|rms|eff|total|avg|app|eq|in|out|crit|cathode|anode|cell|ext|int|std|max1)\b/g, '\\mathrm{$1}')}}`)
+        .replace(/_([\u0980-\u09FF]+)/g, '_{\\text{$1}}')
+        .replace(/_([A-Za-z]{2,})\b/g, '_{\\mathrm{$1}}')
         .replace(/\s{2,}/g, ' ')
         .trim();
-      // Normalize unbalanced braces cleanly so KaTeX never leaks raw { or }
-      const opens = (s.match(/\{/g) || []).length;
-      const closes = (s.match(/\}/g) || []).length;
-      if (opens > closes) s += '}'.repeat(opens - closes);
-      return s;
+      // Normalize unbalanced braces cleanly so KaTeX never prints red parse errors
+      let out = '', depth = 0;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === '{' && (i === 0 || s[i - 1] !== '\\')) { depth++; out += ch; }
+        else if (ch === '}' && (i === 0 || s[i - 1] !== '\\')) {
+          if (depth > 0) { depth--; out += ch; }
+        } else out += ch;
+      }
+      if (depth > 0) out += '}'.repeat(depth);
+      // Never end on an odd lone trailing backslash (which would escape closing '$' into '\$'!)
+      out = out.replace(/((?:^|[^\\])(?:\\\\)*)\\$/, '$1');
+      // Strip stray unescaped '$' inside math body
+      out = out.replace(/(^|[^\\])\$/g, '$1');
+      return out.trim();
     }
 
-    // Converts combining marks + inline $...$ / \(...\) + un-delimited math snippets (f_{s,max}, \mu_k R, nC_v dT, 10⁻¹¹) to crisp KaTeX!
+    // Converts combining marks + inline $...$ / \(...\) + brace-aware LaTeX (\text{...}, \frac, \implies) + subscript/Greek math to crisp KaTeX!
     function renderCleanRichTextHtml(raw = '') {
       let s = sanitizeDisplayGlyphs(raw);
       if (!s) return '';
       const tokens = [];
       const stash = (tex) => {
-        const cleanTex = String(tex || '').trim();
+        let cleanTex = String(tex || '').trim().replace(/((?:^|[^\\])(?:\\\\)*)\\$/, '$1').replace(/(^|[^\\])\$/g, '$1');
         if (!cleanTex) return '';
         const id = tokens.length;
         tokens.push(`<span class="math-render">$${escapeHtml(cleanTex)}$</span>`);
         return `\u0000QC3XM${id}\u0000`;
       };
       // 1) Preserve existing $...$ and \(...\) inline math spans cleanly
-      s = s.replace(/\$([^$\n]{1,160})\$/g, (_, inner) => stash(asciiMathToTex(inner)));
-      s = s.replace(/\\\(([^)\n]{1,160})\\\)/g, (_, inner) => stash(asciiMathToTex(inner)));
+      s = s.replace(/\$([^$\n]{1,600})\$/g, (_, inner) => stash(asciiMathToTex(inner)));
+      s = s.replace(/\\\(([^)\n]{1,600})\\\)/g, (_, inner) => stash(asciiMathToTex(inner)));
       // 2) Combining vector/hat/bar/dot/ddot accents (v⃗ = ω⃗×r⃗, a⃗_t, î, x̄)
       s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])[\u20D7\u20D1\u20D6\u20E1]+(?:_([A-Za-z0-9]+))?/g, (_, base, sub) => {
         const bTex = MATH_GREEK_TEX_MAP[base] || base;
@@ -25387,14 +25398,138 @@
       s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0304/g, (_, base) => stash(`\\bar{${MATH_GREEK_TEX_MAP[base] || base}}`));
       s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0307/g, (_, base) => stash(`\\dot{${MATH_GREEK_TEX_MAP[base] || base}}`));
       s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0308/g, (_, base) => stash(`\\ddot{${MATH_GREEK_TEX_MAP[base] || base}}`));
-      // 3) Auto-render un-delimited LaTeX/subscript/superscript/Greek math inside পরিচিতি & টিপস (stops before Bengali text or multi-letter plain English words!)
-      const mathAtomRe = '(?:\\\\[a-zA-Z]+(?:\\{[^}\\n]*\\})*|\\[[^\\]\\u0980-\\u09FF\\n]{1,24}\\]|[A-Za-z0-9α-ωΑ-Ω√][A-Za-z0-9α-ωΑ-Ω\\\\_^{}().,\'²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉°×·+\\-/*]*|\\([^)\\u0980-\\u09FF\\n]{1,36}\\))';
+
+      // 3) Brace-aware scanner for un-delimited LaTeX commands (\frac{...}{...}, \text{...}, \implies, \mu_k, \hat{i}, etc.)
+      //    NEVER splits inside {...} even with spaces or Bengali text, and NEVER leaves trailing '\$'!
+      if (s.includes('\\')) {
+        const readBraceGroup = (str, idx) => {
+          if (str[idx] !== '{') return idx;
+          let depth = 1, p = idx + 1;
+          while (p < str.length && depth > 0) {
+            if (str[p] === '\\' && p + 1 < str.length) { p += 2; continue; }
+            if (str[p] === '{') depth++;
+            else if (str[p] === '}') depth--;
+            p++;
+          }
+          return p;
+        };
+        const isMathPrefixChar = (c) => /[A-Za-z0-9_^+\-*/=<>≤≥≠≈±×·⋅()[\]'|.\sα-ωΑ-Ω]/.test(c);
+        const isSpacingCmd = (cmd) => /^\\(?:;|,|:|!|quad|qquad)$/.test(cmd);
+        const n = s.length;
+        let out = '', i = 0;
+        while (i < n) {
+          if (s.startsWith('\u0000QC3XM', i)) {
+            const endTok = s.indexOf('\u0000', i + 1);
+            if (endTok !== -1) { out += s.slice(i, endTok + 1); i = endTok + 1; continue; }
+          }
+          if (s[i] === '\\' && i + 1 < n) {
+            // Isolated LaTeX spacing command outside math (e.g., ";\;") -> clean plain space
+            const mSp = s.slice(i).match(/^\\(?:[;,:\! ]|quad\b|qquad\b)/);
+            if (mSp) {
+              out += ' ';
+              i += mSp[0].length;
+              continue;
+            }
+            if (/[a-zA-Z]/.test(s[i + 1])) {
+              // Pull back immediately preceding math prefix (e.g., "109678" before "\text{ cm}^{-1}", "n^2 " before "\text{...}", "V_x" before "\hat{i}")
+              let pStart = out.length;
+              while (pStart > 0 && isMathPrefixChar(out[pStart - 1])) pStart--;
+              // Trim leading spaces/punctuation from prefix cleanly so sentence spaces stay outside KaTeX
+              while (pStart < out.length && /[\s=,:;()[\]|]/.test(out[pStart])) {
+                // Keep leading '=' or '(' only if part of full math prefix like "e^-", strip trailing prose delimiters
+                if (out[pStart] === '(' && /\([^)]*$/.test(out.slice(pStart))) break;
+                pStart++;
+              }
+              // Only pull multi-letter English word prefix if it has math markers (_^=0-9) or single-letter var
+              let prefix = out.slice(pStart);
+              if (/^[A-Za-z]{2,}$/.test(prefix.trim()) && !/^(?:sin|cos|tan|cot|sec|csc|log|ln)$/.test(prefix.trim())) {
+                prefix = '';
+                pStart = out.length;
+              }
+              out = out.slice(0, pStart);
+
+              // Scan forward consuming balanced LaTeX commands, {...} groups, scripts, and adjacent math bridges
+              let j = i;
+              let lastGoodEnd = i;
+              while (j < n) {
+                const ch = s[j];
+                if (ch === '\u0000' || ch === ';' || ch === '।' || ch === '\n') break;
+                if (ch === ',' || ch === ':') break; // break cleanly outside {...} so comma lists stay natural!
+                if (/[\u0980-\u09FF]/.test(ch)) break; // never swallow bare Bengali prose outside \text{...}!
+                if (ch === '\\') {
+                  if (j + 1 < n && /[;,:\!]/.test(s[j + 1])) {
+                    // Spacing cmd: include only if followed right away by math/cmd (not ',' / ';')
+                    const afterSp = s.slice(j + 2).match(/^\s*([\\a-zA-Z0-9_^+\-*/=<>()[\]{}α-ωΑ-Ω])/);
+                    if (!afterSp) break;
+                    j += 2;
+                    lastGoodEnd = j;
+                    continue;
+                  }
+                  const mCmd = s.slice(j).match(/^\\[a-zA-Z]+/);
+                  if (mCmd) {
+                    j += mCmd[0].length;
+                    while (j < n && (s[j] === ' ' || s[j] === '\t') && s[j + 1] === '{') j++;
+                    while (j < n && s[j] === '{') {
+                      j = readBraceGroup(s, j);
+                    }
+                    // Consume any attached _... / ^... (braced or single char/sign)
+                    while (j < n && (s[j] === '_' || s[j] === '^')) {
+                      j++;
+                      if (j < n && s[j] === '{') j = readBraceGroup(s, j);
+                      else if (j < n && /[A-Za-z0-9+\-\\]/.test(s[j])) {
+                        if (s[j] === '\\') {
+                          const sc = s.slice(j).match(/^\\[a-zA-Z]+/);
+                          j += sc ? sc[0].length : 1;
+                        } else j++;
+                      }
+                    }
+                    lastGoodEnd = j;
+                    continue;
+                  }
+                  break;
+                }
+                if (ch === '{') {
+                  j = readBraceGroup(s, j);
+                  lastGoodEnd = j;
+                  continue;
+                }
+                if (/[A-Za-z0-9_^+\-*/=<>≤≥≠≈±×·⋅()[\]'|.\sα-ωΑ-Ω⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉]/.test(ch)) {
+                  // Do not swallow trailing plain English word (>1 letters) unless immediately before another '\cmd' or contains math
+                  if (/[A-Za-z]/.test(ch)) {
+                    const mWord = s.slice(j).match(/^[A-Za-z]+/);
+                    if (mWord && mWord[0].length >= 3 && !/^(?:sin|cos|tan|cot|sec|csc|log|ln|min|max|avg|rms|net)$/.test(mWord[0])) {
+                      const nextCh = s[j + mWord[0].length] || '';
+                      if (nextCh !== '_' && nextCh !== '^' && nextCh !== '\\') break;
+                    }
+                  }
+                  j++;
+                  if (!/\s/.test(ch)) lastGoodEnd = j;
+                  continue;
+                }
+                break;
+              }
+              const rawIsland = (prefix + s.slice(i, lastGoodEnd)).trim();
+              if (rawIsland && rawIsland !== '\\') {
+                // Trim unbalanced trailing ')' if prefix didn't open it and inside wasn't \text{(...}
+                out += stash(asciiMathToTex(rawIsland));
+              }
+              i = lastGoodEnd;
+              continue;
+            }
+          }
+          out += s[i++];
+        }
+        s = out.replace(/ {2,}/g, ' ');
+      }
+
+      // 4) Auto-render remaining un-delimited subscript/superscript/Greek math snippets (f_k < f_{s,max}, nC_v dT, 10⁻¹¹, ^nC_x, n_মোট, v_max = √(μrg))
+      const mathAtomRe = '(?:\\[[^\\]\\u0980-\\u09FF\\\\\\n]{1,24}\\]|\\^?[A-Za-z0-9α-ωΑ-Ω√](?:_[\\u0980-\\u09FF]+|[A-Za-z0-9α-ωΑ-Ω_^{}().,\'²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉°×·+\\−\\-/*])*(?:_[\\u0980-\\u09FF]+)?|\\([^)\\u0980-\\u09FF\\\\\\n]{1,36}\\))';
       const mathChainRe = new RegExp(
-        `${mathAtomRe}(?:\\s*(?:[=<>≤≥≠≈±×·+\\-/*⇒]+\\s*${mathAtomRe}|d[A-Za-z]\\b|(?:sin|cos|tan|cot|sec|csc|log|ln)\\b\\s*[^\\s\\u0980-\\u09FF,;।]+|[A-Za-zα-ωΑ-Ω](?![A-Za-z])|[A-Za-z0-9α-ωΑ-Ω\\\\]*(?:[_^²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉α-ωΑ-Ω\\\\]|\\([^)]*[\\u0391-\\u03C9_^][^)]*\\))))*`,
+        `${mathAtomRe}(?:\\s*(?:[=<>≤≥≠≈±×·+\\−\\-/*⇒]+\\s*${mathAtomRe}|d[A-Za-z]\\b|(?:sin|cos|tan|cot|sec|csc|log|ln)\\b\\s*[^\\s\\u0980-\\u09FF\\\\,;।]+|[A-Za-zα-ωΑ-Ω](?![A-Za-z])|[A-Za-z0-9α-ωΑ-Ω]*(?:[_^²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉α-ωΑ-Ω]|\\([^)]*[\\u0391-\\u03C9_^][^)]*\\))))*`,
         'g'
       );
       s = s.replace(mathChainRe, (seg) => {
-        if (seg.includes('\u0000') || !/[\\_^²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉α-ωΑ-Ω√]|×10/.test(seg)) return seg;
+        if (seg.includes('\u0000') || seg.includes('\\') || !/[_^²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉α-ωΑ-Ω√]|×10/.test(seg)) return seg;
         let trail = '', body = seg.trim();
         const mTrail = body.match(/([.:;!?\]\)]+)$/);
         if (mTrail) {
@@ -25410,9 +25545,7 @@
           }
           body = candidate + keep;
         }
-        // Strip unmatched trailing '(' or '-' (e.g., "μ_s-এর")
-        body = body.replace(/-$/, () => { trail = '-' + trail; return ''; });
-        // Trim unmatched leading '(' or '[' cleanly if closing bracket isn't inside body
+        body = body.replace(/([^_^])-$/, (_, ch) => { trail = '-' + trail; return ch; });
         let lead = '';
         while (body.startsWith('(') && ((body.match(/\(/g) || []).length > (body.match(/\)/g) || []).length)) {
           lead += '('; body = body.slice(1);
@@ -25420,13 +25553,13 @@
         while (body.startsWith('[') && ((body.match(/\[/g) || []).length > (body.match(/\]/g) || []).length)) {
           lead += '['; body = body.slice(1);
         }
-        if (!/[\\_^²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉α-ωΑ-Ω√]|×10/.test(body)) return seg;
+        if (!/[_^²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉α-ωΑ-Ω√]|×10/.test(body)) return seg;
         const padTrail = /\s$/.test(seg) && !/\s$/.test(trail) ? ' ' : '';
         return lead + stash(asciiMathToTex(body)) + trail + padTrail;
       });
-      // 4) Strip ANY stray leftover combining diacritical/arrow marks that cause tofu boxes in Bengali web fonts!
+      // 5) Strip ANY stray leftover combining diacritical/arrow marks that cause tofu boxes in Bengali web fonts!
       s = s.replace(/[\u20D0-\u20FF\u0300-\u036F]/g, '');
-      // 5) Escape remaining plain text and restore stashed KaTeX spans cleanly
+      // 6) Escape remaining plain text and restore stashed KaTeX spans cleanly
       let html = escapeHtml(s);
       html = html.replace(/\u0000QC3XM(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || '');
       return html;
