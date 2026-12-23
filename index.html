@@ -231,23 +231,51 @@
     #view-formulas th {
       font-family: var(--formula-font-family);
     }
-    /* Keep KaTeX math letters crisp in KaTeX math fonts, while Bengali text inside 	ext{} uses chosen Bengali font! */
+    /* Keep KaTeX math letters crisp in authentic KaTeX math fonts, never distorted by tracking/wrapping; Bengali \text{} inherits chosen Bengali font! */
+    .math-render .katex,
+    .math-render .katex * {
+      letter-spacing: normal !important;
+      word-break: normal !important;
+      overflow-wrap: normal !important;
+    }
     #view-formulas .katex,
-    #view-formulas .katex .mathnormal,
-    #view-formulas .katex .mathit,
-    #view-formulas .katex .mathrm,
     #formula-hover-tooltip .katex {
       font-family: KaTeX_Main, "Times New Roman", serif;
     }
     #view-formulas .katex .mtext,
-    #formula-hover-tooltip .katex .mtext {
-      font-family: var(--formula-font-family) !important;
+    #formula-hover-tooltip .katex .mtext,
+    .math-render .katex .mtext {
+      font-family: var(--formula-font-family, var(--ui-font-family)) !important;
+    }
+    #view-graphs,
+    #view-graphs h2,
+    #view-graphs h3,
+    #view-graphs p,
+    #view-graphs span,
+    #view-graphs button,
+    #view-graphs input,
+    #view-graphs select {
+      font-family: var(--formula-font-family, var(--ui-font-family));
     }
     html[data-ffont="tiro"] #view-formulas,
     html[data-ffont="tiro"] .formula-book-table,
     html[data-ffont="tiro"] .formula-card,
     html[data-ffont="tiro"] #formula-hover-tooltip {
       font-synthesis: none;
+    }
+    html[data-ffont="tiro"] #view-formulas .fsub-var-cell,
+    html[data-ffont="tiro"] #view-formulas .formula-var-text,
+    html[data-ffont="tiro"] #view-formulas .formula-tip-text,
+    html[data-ffont="tiro"] #view-formulas .formula-prose-eq,
+    html[data-ffont="tiro"] #formula-hover-tooltip .fsub-var-cell {
+      font-weight: 400 !important;
+      font-synthesis: none !important;
+    }
+    /* Prevent synthetic heavy faux-bold distortion on serif/minimal Bengali fonts across Windows/Android */
+    html[data-ffont="tiro"] #view-formulas .font-bold,
+    html[data-ffont="tiro"] #view-formulas .font-extrabold,
+    html[data-ffont="mina"] #view-formulas .font-extrabold {
+      font-weight: 600;
     }
     /* Admin-Only Customization Gating (Regular users / guests see clean read-only Formula Vault!) */
     html[data-is-admin="0"] .admin-only-ctrl {
@@ -364,23 +392,33 @@
     .formula-book-table td.fsub-var-cell {
       text-align: left !important;
       vertical-align: middle;
-      padding: 5px 9px;
-      line-height: 1.42;
-      font-size: calc(0.75rem * var(--formula-scale, 1));
+      padding: 6px 10px;
+      line-height: 1.5;
+      font-size: calc(0.76rem * var(--formula-scale, 1));
       border-top: 1px solid rgba(148, 163, 184, 0.14);
       border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      word-break: break-word;
-      overflow-wrap: anywhere;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .formula-var-text {
+      line-height: 1.52;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .formula-var-text .katex {
+      font-size: 0.98em;
+      white-space: nowrap;
     }
     .formula-book-table td.fsub-unit-cell {
       text-align: center !important;
       vertical-align: middle;
       padding: 5px 6px;
-      line-height: 1.3;
+      line-height: 1.35;
       border-top: 1px solid rgba(148, 163, 184, 0.14);
       border-bottom: 1px solid rgba(148, 163, 184, 0.14);
       white-space: normal;
-      word-break: break-word;
+      word-break: normal;
+      overflow-wrap: break-word;
     }
     .formula-book-table tbody tr[data-fg-start="1"] > td {
       border-top: 1.5px solid rgba(148, 163, 184, 0.36);
@@ -418,8 +456,8 @@
     .formula-prose-eq {
       line-height: 1.75;
       white-space: normal !important;
-      word-break: break-word;
-      overflow-wrap: anywhere;
+      word-break: normal;
+      overflow-wrap: break-word;
       text-align: center;
     }
     /* Formula Vault Hover Tooltip & Ultra-Smooth Card/Table Styling */
@@ -442,8 +480,9 @@
     }
     .formula-topic-block {
       font-family: var(--formula-font-family);
-      contain: style;
+      contain: layout style;
       overflow-x: clip;
+      touch-action: pan-y;
     }
     .formula-card {
       font-family: var(--formula-font-family);
@@ -547,8 +586,8 @@
       border: 1px solid rgba(148, 163, 184, 0.22);
       padding: var(--fcol-pad-y, 7px) var(--fcol-pad-x, 8px);
       vertical-align: middle;
-      word-break: break-word;
-      overflow-wrap: anywhere;
+      word-break: normal;
+      overflow-wrap: break-word;
     }
     .formula-book-table td {
       overflow: hidden;
@@ -730,12 +769,95 @@
       background: transparent;
     }
     html.light-mode .formula-book-table th {
-      background: #E0F2FE !important;
-      color: #0369A1 !important;
-      border-color: #94A3B8 !important;
+      background: var(--t-surface-2, #E2E8F0) !important;
+      color: #0F172A !important;
+      color: color-mix(in srgb, var(--t-accent, #0369A1) 36%, #0F172A) !important;
+      border-color: var(--t-border, #94A3B8) !important;
+      box-shadow: inset 0 -2px 0 var(--t-accent, #0284C7);
     }
     html.light-mode .formula-book-table td {
-      border-color: #CBD5E1 !important;
+      border-color: var(--t-border, #CBD5E1) !important;
+    }
+    html.light-mode .formula-book-table tbody tr[data-fg-start="1"] > td {
+      border-top-color: rgba(15, 23, 42, 0.24) !important;
+    }
+    html.light-mode .formula-book-table tbody tr[data-fg-end="1"] > td,
+    html.light-mode .formula-book-table td[data-fg-span-end="1"] {
+      border-bottom-color: rgba(15, 23, 42, 0.24) !important;
+    }
+    html.light-mode .formula-book-table td.fsub-var-cell,
+    html.light-mode .formula-book-table td.fsub-unit-cell {
+      border-top-color: rgba(15, 23, 42, 0.1) !important;
+      border-bottom-color: rgba(15, 23, 42, 0.1) !important;
+    }
+    html.light-mode .formula-book-table[data-zebra="1"] tbody tr[data-fg-odd="1"] > td {
+      background: rgba(15, 23, 42, 0.032) !important;
+    }
+    html.light-mode .formula-book-table tbody tr.is-fg-hover > td {
+      background: rgba(14, 165, 233, 0.085) !important;
+    }
+    /* Crisp Textbook Ink for ALL LaTeX Equations, Vector Arrows, Tips & Diagrams in Light Mode! */
+    html.light-mode .formula-eq-box,
+    html.light-mode .formula-eq-box .katex,
+    html.light-mode .formula-eq-line,
+    html.light-mode .formula-prose-eq {
+      color: #0F172A !important;
+    }
+    html.light-mode .formula-tip-text {
+      color: #92400E !important;
+    }
+    html.light-mode .formula-tip-text .katex {
+      color: #9A3412 !important;
+    }
+    html.light-mode #view-formulas .formula-var-text,
+    html.light-mode #view-formulas .fsub-var-cell {
+      color: #1E293B !important;
+    }
+    html.light-mode #view-formulas .fsub-var-cell .katex,
+    html.light-mode #view-formulas .formula-var-text .katex,
+    html.light-mode #formula-hover-tooltip .fsub-var-cell .katex {
+      color: #0F172A !important;
+    }
+    html.light-mode .formula-unit-latex,
+    html.light-mode .formula-unit-latex .katex {
+      color: #047857 !important;
+    }
+    html.light-mode .formula-book-table th .th-hide-col-btn {
+      color: #475569;
+      background: rgba(15, 23, 42, 0.08);
+      opacity: 0.6;
+    }
+    html.light-mode .formula-book-table th .th-hide-col-btn:hover {
+      color: #FFFFFF;
+      background: #E11D48;
+      opacity: 1;
+    }
+    /* Frame SVG Physics/Math Diagrams & Graph Plots neatly on #0F172A inside Light Themes so white/cyan/yellow vectors NEVER wash out! */
+    html.light-mode .formula-img-sized,
+    html.light-mode .formula-card img.zoomable-media-img,
+    html.light-mode .graph-card img.zoomable-media-img {
+      background-color: #0F172A !important;
+      border: 1px solid #94A3B8 !important;
+      padding: 3px;
+      border-radius: 10px;
+    }
+    html.light-mode .formula-card .formula-eq-box,
+    html.light-mode .graph-card .formula-eq-box {
+      border-color: var(--t-border, #CBD5E1) !important;
+    }
+    html.light-mode .formula-subj-btn,
+    html.light-mode .graph-subj-btn {
+      box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.12) !important;
+    }
+    html.light-mode .formula-topic-block,
+    html.light-mode .formula-card,
+    html.light-mode .graph-card {
+      box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.14);
+    }
+    html.light-mode #formula-fs-bar {
+      background-color: var(--t-header, rgba(255, 255, 255, 0.96)) !important;
+      border-bottom-color: var(--t-border, #CBD5E1) !important;
+      box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.15) !important;
     }
     .graph-card {
       font-family: var(--formula-font-family);
@@ -750,10 +872,14 @@
       font-size: calc(11.5px * var(--formula-scale, 1));
     }
     html.light-mode #formula-hover-tooltip > div {
-      background-color: #FFFFFF !important;
-      border-color: #0284C7 !important;
+      background-color: var(--t-surface, #FFFFFF) !important;
+      border-color: var(--t-accent, #0284C7) !important;
       color: #0F172A !important;
       box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.22) !important;
+    }
+    html.light-mode #formula-hover-tooltip .formula-eq-box {
+      background-color: var(--t-surface-inner, #F1F5F9) !important;
+      border-color: var(--t-border, #CBD5E1) !important;
     }
     #app-main {
       overflow-x: clip;
@@ -1961,19 +2087,24 @@
     html.themed-surface .bg-\[\#0D0F17\]\/80,
     html.themed-surface .bg-\[\#0D0F17\]\/75,
     html.themed-surface .bg-\[\#0D0F17\]\/70,
-    html.themed-surface .bg-\[\#0D0F17\]\/60 {
+    html.themed-surface .bg-\[\#0D0F17\]\/65,
+    html.themed-surface .bg-\[\#0D0F17\]\/60,
+    html.themed-surface .bg-\[\#090D18\],
+    html.themed-surface .bg-\[\#0F1320\] {
       background-color: var(--t-surface-inner) !important;
     }
     html.themed-surface .bg-\[\#11141E\],
     html.themed-surface .bg-\[\#11141E\]\/85,
-    html.themed-surface .bg-\[\#11141E\]\/95 {
+    html.themed-surface .bg-\[\#11141E\]\/95,
+    html.themed-surface .bg-\[\#0D111D\]\/98 {
       background-color: var(--t-header) !important;
     }
     html.themed-surface .bg-\[\#151823\],
     html.themed-surface .bg-\[\#151823\]\/95,
     html.themed-surface .bg-\[\#151823\]\/90,
     html.themed-surface .bg-\[\#151823\]\/85,
-    html.themed-surface .bg-\[\#151823\]\/80 {
+    html.themed-surface .bg-\[\#151823\]\/80,
+    html.themed-surface .bg-\[\#151A28\] {
       background-color: var(--t-surface) !important;
     }
     html.themed-surface .bg-\[\#1C2030\],
@@ -2057,7 +2188,7 @@
       color: #94A3B8 !important;
     }
 
-    /* Keep readable saturated semantic colors on light backgrounds */
+    /* Keep readable saturated semantic colors on light backgrounds & tinted badges */
     html.light-mode .text-emerald-400,
     html.light-mode .text-emerald-300,
     html.light-mode .text-emerald-300\/80,
@@ -2066,7 +2197,7 @@
     html.light-mode .text-emerald-100,
     html.light-mode .text-emerald-100\/90,
     html.light-mode .text-emerald-100\/95 {
-      color: #047857 !important;
+      color: #065F46 !important;
     }
     html.light-mode .text-rose-400,
     html.light-mode .text-rose-300,
@@ -2074,63 +2205,87 @@
     html.light-mode .text-rose-100,
     html.light-mode .text-rose-100\/90,
     html.light-mode .text-rose-100\/95 {
-      color: #BE123C !important;
+      color: #9F1239 !important;
     }
     html.light-mode .text-violet-400,
     html.light-mode .text-violet-300,
+    html.light-mode .text-violet-300\/70,
     html.light-mode .text-violet-200 {
-      color: #6D28D9 !important;
+      color: #5B21B6 !important;
     }
     html.light-mode .text-amber-400,
     html.light-mode .text-amber-300,
+    html.light-mode .text-amber-300\/85,
     html.light-mode .text-amber-200,
+    html.light-mode .text-amber-200\/92,
     html.light-mode .text-orange-300 {
-      color: #B45309 !important;
+      color: #92400E !important;
     }
     html.light-mode .text-sky-400,
     html.light-mode .text-sky-300,
     html.light-mode .text-sky-200,
-    html.light-mode .text-cyan-400,
-    html.light-mode .text-cyan-300,
-    html.light-mode .text-cyan-200 {
-      color: #0369A1 !important;
+    html.light-mode .text-sky-100 {
+      color: #075985 !important;
     }
     html.light-mode .text-teal-400,
-    html.light-mode .text-teal-300 {
-      color: #0F766E !important;
+    html.light-mode .text-teal-300,
+    html.light-mode .text-teal-200,
+    html.light-mode .text-teal-100 {
+      color: #115E59 !important;
     }
     html.light-mode .text-indigo-400,
-    html.light-mode .text-indigo-300 {
-      color: #4338CA !important;
+    html.light-mode .text-indigo-300,
+    html.light-mode .text-indigo-200 {
+      color: #3730A3 !important;
     }
     html.light-mode .text-pink-400,
     html.light-mode .text-pink-300,
     html.light-mode .text-pink-200 {
-      color: #BE185D !important;
+      color: #9D174D !important;
     }
     html.light-mode .text-fuchsia-300,
     html.light-mode .text-fuchsia-200,
-    html.light-mode .text-fuchsia-200\/90 {
-      color: #A21CAF !important;
+    html.light-mode .text-fuchsia-200\/90,
+    html.light-mode .text-fuchsia-100 {
+      color: #86198F !important;
     }
     html.light-mode .text-cyan-400,
     html.light-mode .text-cyan-300,
     html.light-mode .text-cyan-200,
+    html.light-mode .text-cyan-100,
     html.light-mode .text-cyan-100\/90 {
-      color: #0E7490 !important;
+      color: #155E75 !important;
     }
 
-    /* Preserve white text inside solid colored buttons, gradient badges, podium & floating layers */
+    /* Guarantee >= 5.2 WCAG contrast on active solid buttons/pills across ALL Light Themes */
+    html.light-mode .bg-violet-600 {
+      background-color: var(--t-accent, #7C3AED) !important;
+      background-color: color-mix(in srgb, var(--t-accent, #7C3AED) 72%, #0F172A) !important;
+    }
+    html.light-mode .bg-emerald-600 {
+      background-color: #047857 !important;
+    }
+    html.light-mode .bg-cyan-600 {
+      background-color: #0E7490 !important;
+    }
+
+    /* Preserve crisp white text inside ALL solid colored pills/buttons & keep amber active text dark */
     html.light-mode .bg-emerald-600,
+    html.light-mode .bg-emerald-600 *,
     html.light-mode .bg-violet-600,
+    html.light-mode .bg-violet-600 *,
     html.light-mode .bg-indigo-600,
+    html.light-mode .bg-indigo-600 *,
     html.light-mode .bg-fuchsia-600,
+    html.light-mode .bg-fuchsia-600 *,
     html.light-mode .bg-rose-600,
+    html.light-mode .bg-rose-600 *,
     html.light-mode .bg-pink-600,
     html.light-mode .bg-teal-600,
     html.light-mode .bg-amber-600,
     html.light-mode .bg-sky-600,
     html.light-mode .bg-cyan-600,
+    html.light-mode .bg-cyan-600 *,
     html.light-mode .bg-gradient-br,
     html.light-mode .bg-gradient-to-r,
     html.light-mode .bg-gradient-to-b,
@@ -2140,6 +2295,15 @@
     html.light-mode #edge-next-btn,
     html.light-mode #auto-next-label {
       color: #FFFFFF !important;
+    }
+    html.light-mode .bg-amber-500.text-slate-950 {
+      color: #0F172A !important;
+    }
+    /* Keep dark SVG graph plot canvases inside Graph Vault crisp in Light Mode */
+    html.light-mode .graph-card .bg-\[\#0D0F17\] svg,
+    html.light-mode #graph-live-preview svg {
+      background-color: #0D0F17 !important;
+      border-radius: 0.75rem;
     }
     .dash-card-polish {
       transition: border-color 0.22s ease, box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -25158,35 +25322,108 @@
       s = s.replace(/[\uFFFD\uE000-\uF8FF\u25A1\u25AF\u2B1A\u25FB\u25FC\u200B\uFEFF\u00AD]/g, '');
       return s;
     }
-    // Converts combining vector/hat/bar/dot marks (v⃗, ω⃗×r⃗, a⃗_t, P⃗, î, x̄) to razor-sharp KaTeX & strips any leftover broken marks!
+    // Convert raw ASCII/Unicode math tokens cleanly to KaTeX without touching Bengali words!
+    const UNICODE_SUP_MAP = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+','ⁿ':'n','ⁱ':'i' };
+    const UNICODE_SUB_MAP = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-' };
+    function asciiMathToTex(raw = '') {
+      let s = String(raw || '').trim();
+      if (!s) return '';
+      s = s
+        .replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])[\u20D7\u20D1\u20D6\u20E1]+/g, (_, b) => `\\vec{${MATH_GREEK_TEX_MAP[b] || b}}`)
+        .replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0302/g, (_, b) => `\\hat{${MATH_GREEK_TEX_MAP[b] || b}}`)
+        .replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0304/g, (_, b) => `\\bar{${MATH_GREEK_TEX_MAP[b] || b}}`)
+        .replace(/[\u20D0-\u20FF\u0300-\u036F]/g, '')
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿⁱ]+/g, (g) => `^{${g.split('').map((c) => UNICODE_SUP_MAP[c] || c).join('')}}`)
+        .replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]+/g, (g) => `_{${g.split('').map((c) => UNICODE_SUB_MAP[c] || c).join('')}}`)
+        .replace(/([\u0391-\u03C9])/g, (_, g) => (MATH_GREEK_TEX_MAP[g] ? `${MATH_GREEK_TEX_MAP[g]} ` : g))
+        .replace(/−/g, '-')
+        .replace(/×/g, ' \\times ')
+        .replace(/[·•⋅]/g, ' \\cdot ')
+        .replace(/≤/g, ' \\le ')
+        .replace(/≥/g, ' \\ge ')
+        .replace(/≠/g, ' \\ne ')
+        .replace(/≈/g, ' \\approx ')
+        .replace(/±/g, ' \\pm ')
+        .replace(/∞/g, '\\infty ')
+        .replace(/⊥/g, '\\perp ')
+        .replace(/∥/g, '\\parallel ')
+        .replace(/⇒/g, '\\Rightarrow ')
+        .replace(/°/g, '^\\circ')
+        .replace(/√\(([^)]+)\)/g, '\\sqrt{$1}')
+        .replace(/√([A-Za-z0-9\\]+)/g, '\\sqrt{$1}')
+        .replace(/(^|[^\\])\b(sin|cos|tan|cot|sec|csc|log|ln)\b/g, '$1\\$2 ')
+        .replace(/_\{([A-Za-z0-9,\s]+)\}/g, (_, sub) => `_{${sub.replace(/\b(max|min|net|rms|eff|total|avg|app|eq|in|out|crit|max1)\b/g, '\\mathrm{$1}')}}`)
+        .replace(/_(max|min|net|rms|eff|total|avg|app|eq|crit)\b/g, '_{\\mathrm{$1}}')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      // Normalize unbalanced braces cleanly so KaTeX never leaks raw { or }
+      const opens = (s.match(/\{/g) || []).length;
+      const closes = (s.match(/\}/g) || []).length;
+      if (opens > closes) s += '}'.repeat(opens - closes);
+      return s;
+    }
+
+    // Converts combining marks + inline $...$ / \(...\) + un-delimited math snippets (f_{s,max}, \mu_k R, nC_v dT, 10⁻¹¹) to crisp KaTeX!
     function renderCleanRichTextHtml(raw = '') {
       let s = sanitizeDisplayGlyphs(raw);
       if (!s) return '';
       const tokens = [];
       const stash = (tex) => {
+        const cleanTex = String(tex || '').trim();
+        if (!cleanTex) return '';
         const id = tokens.length;
-        tokens.push(`<span class="math-render">$${escapeHtml(tex)}$</span>`);
+        tokens.push(`<span class="math-render">$${escapeHtml(cleanTex)}$</span>`);
         return `\u0000QC3XM${id}\u0000`;
       };
-      const baseToTex = (ch) => MATH_GREEK_TEX_MAP[ch] || ch;
-      // 1) Preserve existing $...$ inline math spans cleanly (handle \omega⃗ and single-letter vector arrows!)
-      s = s.replace(/\$([^$\n]{1,120})\$/g, (_, inner) => {
-        const cleanInner = inner
-          .replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])[\u20D7\u20D1\u20D6\u20E1]+/g, (__, b) => `\\vec{${baseToTex(b)}}`)
-          .replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0302/g, (__, b) => `\\hat{${baseToTex(b)}}`)
-          .replace(/[\u20D0-\u20FF\u0300-\u036F]/g, '');
-        return stash(cleanInner.trim());
-      });
-      // 2) Full vector-equation snippets with combining arrows like "v⃗ = ω⃗×r⃗", "\omega⃗", or "a⃗_t"
+      // 1) Preserve existing $...$ and \(...\) inline math spans cleanly
+      s = s.replace(/\$([^$\n]{1,160})\$/g, (_, inner) => stash(asciiMathToTex(inner)));
+      s = s.replace(/\\\(([^)\n]{1,160})\\\)/g, (_, inner) => stash(asciiMathToTex(inner)));
+      // 2) Combining vector/hat/bar/dot/ddot accents (v⃗ = ω⃗×r⃗, a⃗_t, î, x̄)
       s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])[\u20D7\u20D1\u20D6\u20E1]+(?:_([A-Za-z0-9]+))?/g, (_, base, sub) => {
-        const bTex = baseToTex(base);
+        const bTex = MATH_GREEK_TEX_MAP[base] || base;
         return stash(sub ? `\\vec{${bTex}}_{${sub}}` : `\\vec{${bTex}}`);
       });
-      // 3) Hat, bar, dot, double-dot combining accents
-      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0302/g, (_, base) => stash(`\\hat{${baseToTex(base)}}`));
-      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0304/g, (_, base) => stash(`\\bar{${baseToTex(base)}}`));
-      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0307/g, (_, base) => stash(`\\dot{${baseToTex(base)}}`));
-      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0308/g, (_, base) => stash(`\\ddot{${baseToTex(base)}}`));
+      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0302/g, (_, base) => stash(`\\hat{${MATH_GREEK_TEX_MAP[base] || base}}`));
+      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0304/g, (_, base) => stash(`\\bar{${MATH_GREEK_TEX_MAP[base] || base}}`));
+      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0307/g, (_, base) => stash(`\\dot{${MATH_GREEK_TEX_MAP[base] || base}}`));
+      s = s.replace(/(\\[a-zA-Z]+|[A-Za-z\u0391-\u03C9])\u0308/g, (_, base) => stash(`\\ddot{${MATH_GREEK_TEX_MAP[base] || base}}`));
+      // 3) Auto-render un-delimited LaTeX/subscript/superscript/Greek math inside পরিচিতি & টিপস (stops before Bengali text or multi-letter plain English words!)
+      const mathAtomRe = '(?:\\\\[a-zA-Z]+(?:\\{[^}\\n]*\\})*|\\[[^\\]\\u0980-\\u09FF\\n]{1,24}\\]|[A-Za-z0-9α-ωΑ-Ω√][A-Za-z0-9α-ωΑ-Ω\\\\_^{}().,\'²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉°×·+\\-/*]*|\\([^)\\u0980-\\u09FF\\n]{1,36}\\))';
+      const mathChainRe = new RegExp(
+        `${mathAtomRe}(?:\\s*(?:[=<>≤≥≠≈±×·+\\-/*⇒]+\\s*${mathAtomRe}|d[A-Za-z]\\b|(?:sin|cos|tan|cot|sec|csc|log|ln)\\b\\s*[^\\s\\u0980-\\u09FF,;।]+|[A-Za-zα-ωΑ-Ω](?![A-Za-z])|[A-Za-z0-9α-ωΑ-Ω\\\\]*(?:[_^²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉α-ωΑ-Ω\\\\]|\\([^)]*[\\u0391-\\u03C9_^][^)]*\\))))*`,
+        'g'
+      );
+      s = s.replace(mathChainRe, (seg) => {
+        if (seg.includes('\u0000') || !/[\\_^²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉α-ωΑ-Ω√]|×10/.test(seg)) return seg;
+        let trail = '', body = seg.trim();
+        const mTrail = body.match(/([.:;!?\]\)]+)$/);
+        if (mTrail) {
+          const t = mTrail[1];
+          let keep = '';
+          const candidate = body.slice(0, body.length - t.length);
+          let pBal = (candidate.match(/\(/g) || []).length - (candidate.match(/\)/g) || []).length;
+          let bBal = (candidate.match(/\[/g) || []).length - (candidate.match(/\]/g) || []).length;
+          for (let i = 0; i < t.length; i++) {
+            if (t[i] === ')' && pBal > 0) { keep += ')'; pBal--; }
+            else if (t[i] === ']' && bBal > 0) { keep += ']'; bBal--; }
+            else { trail = t.slice(i); break; }
+          }
+          body = candidate + keep;
+        }
+        // Strip unmatched trailing '(' or '-' (e.g., "μ_s-এর")
+        body = body.replace(/-$/, () => { trail = '-' + trail; return ''; });
+        // Trim unmatched leading '(' or '[' cleanly if closing bracket isn't inside body
+        let lead = '';
+        while (body.startsWith('(') && ((body.match(/\(/g) || []).length > (body.match(/\)/g) || []).length)) {
+          lead += '('; body = body.slice(1);
+        }
+        while (body.startsWith('[') && ((body.match(/\[/g) || []).length > (body.match(/\]/g) || []).length)) {
+          lead += '['; body = body.slice(1);
+        }
+        if (!/[\\_^²³¹⁰⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉α-ωΑ-Ω√]|×10/.test(body)) return seg;
+        const padTrail = /\s$/.test(seg) && !/\s$/.test(trail) ? ' ' : '';
+        return lead + stash(asciiMathToTex(body)) + trail + padTrail;
+      });
       // 4) Strip ANY stray leftover combining diacritical/arrow marks that cause tofu boxes in Bengali web fonts!
       s = s.replace(/[\u20D0-\u20FF\u0300-\u036F]/g, '');
       // 5) Escape remaining plain text and restore stashed KaTeX spans cleanly
@@ -25235,36 +25472,59 @@
       }).join('');
     }
 
-    // Shrink ONLY overflowing pure-LaTeX equations so NO equation ever bleeds into the neighboring column!
+    // 2-Pass Batched Shrink-to-Fit (Zero Forced Synchronous Layout Reflow!)
     function fitFormulaEquationsToCells(rootEl) {
       if (!rootEl) return;
       requestAnimationFrame(() => {
+        const items = [];
         rootEl.querySelectorAll('.formula-book-table .formula-eq-line').forEach((ln) => {
           const kx = ln.querySelector('.katex-display > .katex, .katex');
-          if (!kx) return;
-          kx.style.fontSize = '';
+          if (kx) items.push({ ln, kx, hadFontSize: Boolean(kx.style.fontSize) });
+        });
+        if (!items.length) return;
+        // Pass 1: Reset any previous scaling
+        items.forEach(({ kx, hadFontSize }) => { if (hadFontSize) kx.style.fontSize = ''; });
+        // Pass 2: Batch all geometry reads in ONE layout pass
+        const updates = [];
+        items.forEach(({ ln, kx }) => {
           const avail = ln.clientWidth - 4;
           const need = kx.scrollWidth;
           if (avail > 60 && need > avail + 2) {
             const ratio = Math.max(0.62, Math.min(0.98, (avail / need) * 0.96));
-            kx.style.fontSize = `${ratio.toFixed(3)}em`;
+            updates.push({ kx, size: `${ratio.toFixed(3)}em` });
           }
         });
+        // Pass 3: Apply scaled font sizes
+        updates.forEach(({ kx, size }) => { kx.style.fontSize = size; });
       });
     }
 
-    // Format variable symbol safely with KaTeX so \theta, \varepsilon_0, \vec{A}, v⃗, ω⃗ render cleanly (ZERO tofu!)
+    // Format variable symbol(s) uniformly in KaTeX math notation, splitting top-level commas so narrow mobile cells wrap cleanly between symbols!
     function formatVarSymHtml(sym = '') {
       let t = sanitizeDisplayGlyphs(String(sym || '').trim());
       if (!t) return '—';
-      if (/[\u20D7\u20D1\u20D6\u20E1\u0302\u0304\u0307\u0308]/.test(t)) {
+      if (/[\u0980-\u09FF]/.test(t) && !/\\text\{[^}]*[\u0980-\u09FF]/.test(t)) {
         return renderCleanRichTextHtml(t);
       }
-      const cleaned = t.replace(/^\$|\$$/g, '').replace(/[\u20D0-\u20FF\u0300-\u036F]/g, '');
-      if (/[\\_^]/.test(cleaned)) {
-        return `<span class="math-render">$${escapeHtml(cleaned)}$</span>`;
+      const cleaned = t.replace(/^\$|\$$/g, '').trim();
+      if (!cleaned) return '—';
+      // Split at top-level commas outside {...} so "m_1, m_2, m_3" or "P, Q" wraps gracefully at commas
+      const parts = [];
+      let cur = '', depth = 0;
+      for (let i = 0; i < cleaned.length; i++) {
+        const ch = cleaned[i];
+        if (ch === '{') depth++;
+        else if (ch === '}' && depth > 0) depth--;
+        if (ch === ',' && depth === 0) {
+          if (cur.trim()) parts.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
       }
-      return escapeHtml(cleaned);
+      if (cur.trim()) parts.push(cur.trim());
+      if (!parts.length) return '—';
+      return parts.map((p) => `<span class="math-render">$${escapeHtml(asciiMathToTex(p))}$</span>`).join(', ');
     }
 
     // Convert plain or LaTeX units (e.g. "kg·m²", "m·s⁻¹", "J·mol⁻¹·K⁻¹", "m/s^2", "Ω") into crisp upright LaTeX!
@@ -25855,26 +26115,28 @@
 
     function applyAllTopicOptimalWidths() {
       const isFs = document.documentElement.classList.contains('formula-fullscreen-mode');
-      const tables = document.querySelectorAll('.formula-book-table');
-      const baseFallback = isFs ? window.innerWidth : Math.max(320, Math.min(window.innerWidth - 280, 1080));
-      tables.forEach((tbl) => {
+      const tables = Array.from(document.querySelectorAll('.formula-book-table'));
+      if (!tables.length) return;
+      const baseFallback = isFs ? window.innerWidth : Math.max(300, Math.min(window.innerWidth - 280, 1080));
+      // Pass 1: Batch all container geometry reads BEFORE writing CSS variables
+      const plans = tables.map((tbl) => {
         const tk = tbl.dataset.topicKey || '';
         const ov = tk ? state.formulaTopicColOverrides?.[tk] : null;
         const keys = (tbl.dataset.colKeys || '').split(',').filter(Boolean);
-        if (!keys.length) return;
+        if (!keys.length) return null;
         if (ov && ov.exact && ov.cols) {
           const total = keys.reduce((a, k) => a + Math.round(ov.cols[k] || DEFAULT_FORMULA_COLS[k]?.width || 110), 0);
-          applyWidthsToSingleTable(tbl, ov.cols, true, total);
-          return;
+          return { tbl, widths: ov.cols, isExact: true, total };
         }
         const wrap = tbl.closest('.formula-table-scroll');
         const cw = (wrap && wrap.clientWidth > 120) ? wrap.clientWidth : baseFallback;
         const grp = tbl.__qc3xGrp || null;
-        if (grp) {
-          const opt = computeOptimalTopicColWidths(grp, keys, cw, isFs);
-          applyWidthsToSingleTable(tbl, opt.widths, opt.overflows, opt.totalW);
-        }
-      });
+        if (!grp) return null;
+        const opt = computeOptimalTopicColWidths(grp, keys, cw, isFs);
+        return { tbl, widths: opt.widths, isExact: opt.overflows, total: opt.totalW };
+      }).filter(Boolean);
+      // Pass 2: Batch all style writes together
+      plans.forEach((p) => applyWidthsToSingleTable(p.tbl, p.widths, p.isExact, p.total));
     }
 
     function syncFormulaTableExactWidths(specificTable = null) {
@@ -27804,7 +28066,7 @@
         if (e.target === document.documentElement || e.target?.classList?.contains?.('formula-book-table')) clearFgHover();
       }, { passive: true });
       let fResizeRaf = 0;
-      window.addEventListener('resize', () => {
+      const scheduleFormulaLayoutRefit = () => {
         if (fResizeRaf) return;
         fResizeRaf = requestAnimationFrame(() => {
           fResizeRaf = 0;
@@ -27814,7 +28076,12 @@
             fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
           }
         });
-      }, { passive: true });
+      };
+      window.addEventListener('resize', scheduleFormulaLayoutRefit, { passive: true });
+      window.addEventListener('orientationchange', () => setTimeout(scheduleFormulaLayoutRefit, 120), { passive: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => scheduleFormulaLayoutRefit()).catch(() => {});
+      }
 
       // Simple Delete-All Formulas Button (styled confirm modal + persists cleared flag!)
       document.getElementById('formula-delete-all-btn')?.addEventListener('click', () => {
@@ -27847,10 +28114,10 @@
         renderFormulasView();
       });
 
-      // Font scale controls (Optimum default 100%, 80%–145%)
-      document.getElementById('formula-font-minus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) - 0.1); });
-      document.getElementById('formula-font-plus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) + 0.1); });
-      document.getElementById('formula-font-reset')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale(1); });
+      // Font scale controls (Optimum default 100%, 80%–145% + smooth re-fit)
+      document.getElementById('formula-font-minus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) - 0.1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); });
+      document.getElementById('formula-font-plus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) + 0.1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); });
+      document.getElementById('formula-font-reset')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale(1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); });
 
       // Sort selector
       document.getElementById('formula-sort-select')?.addEventListener('change', (e) => {
