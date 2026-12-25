@@ -5076,6 +5076,139 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       #mobile-back-dash-btn { display: none !important; }
     }
 
+  
+    /* ================================================================
+       PALLA v21: EXACT CLOCK, SUN & CHECKMARK + 60FPS FORMULA SCROLLING
+       ================================================================ */
+
+    /* --- 1. NO BUTTON SHAKE: Keep KPI boxes & theme button perfectly still --- */
+    .pv-kpi:hover,
+    .pv-kpi:active,
+    #palla-dm-toggle:hover,
+    #palla-dm-toggle:active {
+      transform: none !important;
+    }
+
+    /* Consistent crisp baseline for SVG icon sub-parts */
+    .pv-kpi-ico svg,
+    .palla-dm-thumb svg {
+      transform-box: fill-box;
+      transform-origin: center center;
+    }
+
+    /* A. CLOCK ICON (Blue rounded KPI box): exact (12, 12) center pivot, zero pixelation */
+    .v21-clk-m,
+    .v21-clk-h {
+      transform-box: view-box !important;
+      transform-origin: 12px 12px !important;
+      stroke-linecap: round !important;
+      transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+      will-change: transform;
+    }
+    .pv-kpi:is(:hover, :focus-visible, .ic-play) .v21-clk-m {
+      transform: rotate(360deg) !important;
+    }
+    .pv-kpi:is(:hover, :focus-visible, .ic-play) .v21-clk-h {
+      transform: rotate(30deg) !important;
+    }
+
+    /* B. SUN ICON (Yellow theme toggle): smooth equidistant ray rotation */
+    .v21-sun-rays {
+      transform-box: view-box !important;
+      transform-origin: 12px 12px !important;
+      transition: transform 0.72s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+      will-change: transform;
+    }
+    #palla-dm-toggle:is(:hover, :focus-visible, .ic-play) .v21-sun-rays {
+      transform: rotate(45deg) !important;
+    }
+    html.light-mode .palla-dm-sun {
+      transform: none !important;
+      opacity: 1 !important;
+    }
+    html.light-mode #palla-dm-toggle .v21-sun-rays {
+      animation: v21SunSlowSpin 18s linear infinite;
+    }
+    @keyframes v21SunSlowSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* C. CHECKMARK ICON (Green rounded KPI box): ONLY crisp stroke draw-in (no rotate/flip!) */
+    .v21-chk-path {
+      transform: none !important;
+      stroke-dasharray: 100 !important;
+      stroke-dashoffset: 0 !important;
+      animation: none !important;
+      transition: none !important;
+    }
+    .pv-kpi:is(:hover, :focus-visible, .ic-play) .v21-chk-path {
+      animation: v21ChkDrawIn 0.48s cubic-bezier(0.25, 0.46, 0.45, 0.94) both !important;
+    }
+    @keyframes v21ChkDrawIn {
+      0%   { stroke-dashoffset: 100; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    /* --- 2. ANDROID 'সূত্র ভান্ডার' BUTTERY 60FPS SCROLLING (ZERO JITTER) --- */
+    html,
+    body,
+    #app-main,
+    #view-formulas,
+    #formula-grid,
+    .formula-sheet-wrap,
+    .formula-table-wrap {
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior-y: contain !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Render ONLY visible formula cards (massive win with 1,000+ KaTeX cards!) */
+    #formula-grid > *,
+    .formula-card,
+    .formula-topic-section,
+    .formula-table tbody tr {
+      content-visibility: auto !important;
+      contain-intrinsic-size: auto 120px !important;
+    }
+
+    /* GPU layer hint for smooth scroll compositing */
+    #formula-grid {
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Mobile / Android (<= 768px): remove heavy GPU-killing blur & complex shadows */
+    @media (max-width: 768px) {
+      #view-formulas .formula-card,
+      #view-formulas #formula-grid > *,
+      #view-formulas .glass-card,
+      #view-formulas #formula-filter-card,
+      #view-formulas #formula-more-tools-panel,
+      #view-formulas .formula-topic-section,
+      #view-formulas .formula-sheet-wrap {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22) !important;
+      }
+      #view-formulas .formula-card,
+      #view-formulas #formula-grid > * {
+        background-color: #131622 !important;
+      }
+      html.light-mode #view-formulas .formula-card,
+      html.light-mode #view-formulas #formula-grid > * {
+        background-color: #FFFFFF !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .v21-clk-m, .v21-clk-h, .v21-sun-rays, .v21-chk-path {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+      }
+    }
+
   </style>
   <script>
     try {
@@ -6007,7 +6140,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       transition: background-color 0.24s ease, border-color 0.22s ease, color 0.18s ease, box-shadow 0.24s ease;
     }
     html {
-      scroll-behavior: smooth;
+      scroll-behavior: auto;
     }
 
     /* ================================================================
@@ -7152,7 +7285,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
         </button>
         <button id="side-live-time-btn" type="button" data-kbd="T" class="open-live-time-btn hidden btn-fx w-8 h-8 shrink-0 rounded-xl bg-slate-200/50 dark:bg-[#0D0F17] hover:bg-emerald-500/20 border border-emerald-500/45 text-emerald-600 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-white flex items-center justify-center" title="পরীক্ষার মাঝে সময় বাড়াও/কমাও (হোস্ট)">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><line class="v21-clk-h" x1="12" y1="12" x2="15.3" y2="14.1"/><line class="v21-clk-m" x1="12" y1="12" x2="12" y2="6.6"/><circle cx="12" cy="12" r="0.85" fill="currentColor" stroke="none"/></svg>
         </button>
         <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-5)" class="game-pref-toggle-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-slate-200/50 dark:bg-[#0D0F17] hover:bg-violet-500/20 border border-slate-300 dark:border-[#252A3B] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট আইকন চালু/বন্ধ">
           <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8.5 13h7"/></svg>
@@ -7490,7 +7623,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
               <button id="palla-dm-toggle" type="button" class="palla-dm-pill" aria-label="ডার্ক / লাইট থিম বদলাও" title="ডার্ক / লাইট মোড">
                 <span class="palla-dm-thumb">
                   <svg class="palla-dm-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                  <svg class="palla-dm-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                  <svg class="palla-dm-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.9"/><g class="v21-sun-rays"><line x1="12" y1="2.4" x2="12" y2="4.6"/><line x1="12" y1="19.4" x2="12" y2="21.6"/><line x1="2.4" y1="12" x2="4.6" y2="12"/><line x1="19.4" y1="12" x2="21.6" y2="12"/><line x1="5.21" y1="5.21" x2="6.77" y2="6.77"/><line x1="17.23" y1="17.23" x2="18.79" y2="18.79"/><line x1="18.79" y1="5.21" x2="17.23" y2="6.77"/><line x1="6.77" y1="17.23" x2="5.21" y2="18.79"/></g></svg>
                 </span>
                 <span class="palla-dm-lbl">ডার্ক</span>
               </button>
@@ -7664,7 +7797,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           <button type="button" data-go="history" class="pv-glass pv-kpi pv-appear text-left group min-w-0 hover:translate-y-1 hover:shadow-lg transition-transform active:scale-95" style="--stagger:2;--kpi-glow:rgba(52,211,153,0.25);--kpi-border:rgba(52,211,153,0.42);--kpi-glow-hover:rgba(52,211,153,0.4);--kpi-border-hover:rgba(52,211,153,0.5)">
             <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
               <span class="pv-kpi-icon bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-400/25 rounded-lg">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path class="v21-chk-path" pathLength="100" d="M8.1 12.1 10.8 14.8 15.9 9.3"/></svg>
               </span>
               <svg class="pv-kpi-arrow w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
             </div>
