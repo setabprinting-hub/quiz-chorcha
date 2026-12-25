@@ -3999,6 +3999,148 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     html.light-mode #pwa-live-diag.diag-err  { background: #FFF1F2; border-color: #FDA4AF; color: #9F1239; }
     html.light-mode #pwa-live-diag.diag-info { background: #F0F9FF; border-color: #7DD3FC; color: #0369A1; }
 
+  
+    /* ================================================================
+       PALLA v15: COMPACT THEME BAR + SUN/MOON SWITCH + LANG + REFINED MOTION
+       ================================================================ */
+    /* Hide the tall legacy label button (all customization stays accessible via palette icon!) */
+    #theme-toggle-sidebar-btn {
+      display: none !important;
+    }
+
+    /* Animated Sun <-> Moon Dark/Light Toggle Pill (ZERO bounce, smooth damped ease-out) */
+    .palla-dm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 3px 10px 3px 4px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      color: #DDD6FE;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.28s cubic-bezier(0.22,1,0.36,1), border-color 0.28s cubic-bezier(0.22,1,0.36,1), color 0.28s ease;
+    }
+    html.light-mode .palla-dm-pill {
+      background: #FFFBEB;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+    .palla-dm-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: #1E1B4B;
+      color: #C4B5FD;
+      transition: background 0.32s cubic-bezier(0.22,1,0.36,1), color 0.32s cubic-bezier(0.22,1,0.36,1);
+    }
+    html.light-mode .palla-dm-thumb {
+      background: #FDE68A;
+      color: #B45309;
+    }
+    .palla-dm-thumb svg {
+      width: 14px;
+      height: 14px;
+      position: absolute;
+      transition: transform 0.42s cubic-bezier(0.22,1,0.36,1), opacity 0.28s cubic-bezier(0.22,1,0.36,1);
+    }
+    .palla-dm-moon { opacity: 1; transform: rotate(0deg) scale(1); }
+    .palla-dm-sun  { opacity: 0; transform: rotate(-55deg) scale(0.5); }
+    html.light-mode .palla-dm-moon { opacity: 0; transform: rotate(55deg) scale(0.5); }
+    html.light-mode .palla-dm-sun  { opacity: 1; transform: rotate(0deg) scale(1); }
+
+    /* Sleek Language Switch Pill (বাং | EN) */
+    .palla-lang-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .palla-lang-pill span {
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: #94A3B8;
+      line-height: 1;
+      transition: background 0.24s cubic-bezier(0.22,1,0.36,1), color 0.24s ease;
+    }
+    .palla-lang-pill span.on {
+      background: #7C3AED;
+      color: #FFFFFF;
+    }
+    html.light-mode .palla-lang-pill {
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+    }
+    html.light-mode .palla-lang-pill span:not(.on) { color: #475569; }
+
+    /* Palette customize icon button */
+    .palla-pal-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #FCD34D;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .palla-pal-icon-btn:hover { border-color: #A78BFA; background: rgba(139, 92, 246, 0.14); }
+    html.light-mode .palla-pal-icon-btn {
+      background: #FFFFFF;
+      border-color: #CBD5E1;
+      color: #D97706;
+    }
+
+    /* REFINED & CLEARLY VISIBLE Flow Chart & Student Database animations (ZERO bounce!) */
+    .ic-flow-top  { transform-origin: center center; transition: transform 0.42s cubic-bezier(0.22,1,0.36,1) !important; }
+    .ic-flow-bot  { transform-origin: center center; transition: transform 0.44s cubic-bezier(0.22,1,0.36,1) 60ms !important; }
+    .ic-flow-edge { stroke-dasharray: 42; stroke-dashoffset: 0; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-flow-top {
+      transform: translateY(-1.5px) !important;
+    }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-flow-bot {
+      transform: translateY(1.6px) !important;
+    }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-flow-edge {
+      animation: pmFlowEdgeV15 0.54s cubic-bezier(0.22,1,0.36,1) 30ms both !important;
+    }
+    @keyframes pmFlowEdgeV15 {
+      0%   { stroke-dashoffset: 42; opacity: 0.3; }
+      100% { stroke-dashoffset: 0;  opacity: 1; }
+    }
+
+    .ic-shield-body  { transform-origin: center bottom; transition: transform 0.42s cubic-bezier(0.22,1,0.36,1) !important; }
+    .ic-shield-check { stroke-dasharray: 20; stroke-dashoffset: 0; }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-shield-body {
+      transform: translateY(-1.6px) scale(1.03) !important;
+    }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-shield-check {
+      animation: pmShieldTickV15 0.5s cubic-bezier(0.22,1,0.36,1) 50ms both !important;
+    }
+    @keyframes pmShieldTickV15 {
+      0%   { stroke-dashoffset: 20; opacity: 0.2; }
+      100% { stroke-dashoffset: 0;  opacity: 1; }
+    }
+
+    /* Super smooth GPU-friendly visibility hint */
+    .pv-glass, .db-card, .pv-kpi, .ft-board {
+      contain: layout style;
+    }
+
   </style>
   <script>
     try {
@@ -6303,7 +6445,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           <button data-nav="flow" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="nav-icon w-6 h-6 rounded-lg bg-fuchsia-500/15 text-fuchsia-400 dark:text-fuchsia-300 dark:border-fuchsia-400/40 flex items-center justify-center shrink-0">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM10 7h4M7 10v4M17 10v4M14 17h-4" /></svg>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect class="ic-p ic-flow-top" x="8.5" y="2.8" width="7" height="5" rx="1.5"/><rect class="ic-p ic-flow-bot" x="2.8" y="16" width="6.5" height="5" rx="1.5"/><rect class="ic-p ic-flow-bot" x="14.7" y="16" width="6.5" height="5" rx="1.5"/><path class="ic-p ic-flow-edge" d="M12 7.8v4M6 16v-2.6a1.6 1.6 0 0 1 1.6-1.6h8.8a1.6 1.6 0 0 1 1.6 1.6V16"/></svg>
               </span>
               <span class="truncate">ফ্লো চার্ট</span>
             </div>
@@ -6407,6 +6549,24 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         <!-- Scoring Rule Pill & Multi-Color Theme Palette -->
         <div class="px-4 mt-2 space-y-2">
           <div class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] space-y-2">
+            <!-- v15 Ultra-Compact Single-Row Theme + Language + Palette Bar -->
+            <div id="palla-compact-ctrl-bar" class="flex items-center justify-between gap-1.5">
+              <button id="palla-dm-toggle" type="button" class="palla-dm-pill" aria-label="ডার্ক / লাইট থিম বদলাও" title="ডার্ক / লাইট মোড">
+                <span class="palla-dm-thumb">
+                  <svg class="palla-dm-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                  <svg class="palla-dm-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </span>
+                <span class="palla-dm-lbl">ডার্ক</span>
+              </button>
+              <div class="flex items-center gap-1">
+                <button id="palla-lang-toggle" type="button" class="palla-lang-pill" aria-label="ভাষা পরিবর্তন (বাংলা / English)" title="বাংলা / English">
+                  <span data-lg="bn" class="on">বাং</span><span data-lg="en">EN</span>
+                </button>
+                <button id="palla-palette-pop-btn" type="button" class="palla-pal-icon-btn" aria-label="সব থিম কালার দেখাও" title="আরও থিম ও কালার">
+                  <svg class="ic-p ic-pal-body w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                </button>
+              </div>
+            </div>
             <button id="theme-toggle-sidebar-btn" type="button" class="open-palette-btn btn-fx w-full flex items-center justify-between text-xs font-bold text-slate-200 hover:text-violet-300">
               <span class="inline-flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
@@ -6414,7 +6574,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
               </span>
               <span class="theme-badge-pill px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 text-[10px]">ডার্ক</span>
             </button>
-            <div id="sidebar-quick-palettes" class="flex items-center justify-between gap-1.5 pt-1 border-t border-[#252A3B]/70">
+            <div id="sidebar-quick-palettes" class="hidden flex items-center justify-between gap-1.5 pt-2 mt-1.5 border-t border-[var(--pv-border)]">
               <button type="button" data-preset-theme="dark" class="preset-theme-dot w-7 h-7 rounded-lg border border-violet-400/50 flex items-center justify-center transition-colors text-violet-300" style="background-color: #0D0F17;" title="ডার্ক মোড">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
               </button>
@@ -34569,6 +34729,130 @@ function showView(viewId) {
   }
   window.addEventListener('hashchange', applyHashRoute);
   window.addEventListener('load', () => setTimeout(applyHashRoute, 260));
+})();
+</script>
+
+<script>
+(function initPallaV15() {
+  // --- A. Animated Sun <-> Moon Dark/Light Switch ---
+  const dmBtn = document.getElementById('palla-dm-toggle');
+  const dmLbl = dmBtn?.querySelector('.palla-dm-lbl');
+  const syncDmLbl = () => {
+    const isLight = document.documentElement.classList.contains('light-mode');
+    const isEn = (localStorage.getItem('palla_lang') || 'bn') === 'en';
+    if (dmLbl) dmLbl.textContent = isLight ? (isEn ? 'Light' : 'লাইট') : (isEn ? 'Dark' : 'ডার্ক');
+  };
+  if (dmBtn) {
+    dmBtn.addEventListener('click', () => {
+      const currentlyLight = document.documentElement.classList.contains('light-mode');
+      const targetPreset = currentlyLight ? 'dark' : 'light';
+      const dot = document.querySelector(`[data-preset-theme="${targetPreset}"]`);
+      if (dot) {
+        dot.click();
+      } else {
+        document.documentElement.classList.toggle('light-mode', !currentlyLight);
+        document.documentElement.classList.toggle('dark', currentlyLight);
+      }
+      setTimeout(syncDmLbl, 40);
+    });
+  }
+
+  // --- B. Single Palette Icon toggles full 5-theme preset drawer ---
+  const palBtn = document.getElementById('palla-palette-pop-btn');
+  const palRow = document.getElementById('sidebar-quick-palettes');
+  if (palBtn && palRow) {
+    palBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      palRow.classList.toggle('hidden');
+    });
+  }
+
+  // --- C. Instant Zero-Reload Bengali <-> English UI Switcher (never touches quiz/math!) ---
+  const NAV_I18N = {
+    dashboard:       ['ড্যাশবোর্ড', 'Dashboard'],
+    home:            ['ব্যাটেল ও প্রশ্ন তৈরি', 'Battle & Create'],
+    rooms:           ['চলমান রুম', 'Live Rooms'],
+    'saved-quizzes': ['সেভ করা কুইজ', 'Saved Quizzes'],
+    qbank:           ['প্রশ্ন ব্যাংক (AI)', 'Question Bank (AI)'],
+    flow:            ['ফ্লো চার্ট', 'Flow Chart'],
+    formulas:        ['সূত্র ভান্ডার', 'Formula Vault'],
+    graphs:          ['গ্রাফ ভান্ডার', 'Graph Vault'],
+    profiles:        ['প্লেয়ার প্রোফাইল', 'Player Profiles'],
+    history:         ['ম্যাচ ও ভুলের হিস্ট্রি', 'Match History'],
+    admin:           ['স্টুডেন্ট ডেটাবেস', 'Student Database']
+  };
+  const TEXT_I18N = [
+    ['মোট ম্যাচ ও কুইজ', 'Total Matches'],
+    ['গড় সঠিকতার হার', 'Avg Accuracy'],
+    ['গড় উত্তর সময়', 'Avg Answer Time'],
+    ['স্টাডি ভান্ডার', 'Study Vault'],
+    ['পারফরম্যান্স ট্রেন্ড', 'Performance Trend'],
+    ['প্রস্তুতি স্কোর', 'Readiness Score'],
+    ['স্টাডি অ্যাক্টিভিটি', 'Study Activity'],
+    ['সাপ্তাহিক অনুশীলন ভলিউম', 'Weekly Practice Volume'],
+    ['সাম্প্রতিক ব্যাটেল ও কুইজ', 'Recent Battles & Quizzes'],
+    ['কুইক অ্যাক্সেস ও স্টাডি ভল্ট', 'Quick Access & Study Vault'],
+    ['আমার জায়গা', 'My Space'],
+    ['ব্যাটেল ও কুইজ', 'Battle & Quiz'],
+    ['স্টাডি ভল্ট', 'Study Vault'],
+    ['প্রোফাইল ও হিস্ট্রি', 'Profile & History'],
+    ['কন্ট্রোল ও সিস্টেম', 'Controls & System'],
+    ['নতুন ব্যাটেল', 'New Battle']
+  ];
+
+  function applyLang(lang) {
+    const isEn = lang === 'en';
+    const idx = isEn ? 1 : 0;
+    try { localStorage.setItem('palla_lang', lang); } catch (e) {}
+    document.documentElement.setAttribute('data-palla-lang', lang);
+
+    // Toggle pill state
+    document.querySelectorAll('#palla-lang-toggle [data-lg]').forEach((sp) => {
+      sp.classList.toggle('on', sp.dataset.lg === lang);
+    });
+
+    // Translate sidebar nav labels cleanly
+    Object.entries(NAV_I18N).forEach(([nav, pair]) => {
+      const btn = document.querySelector(`[data-nav="${nav}"]`);
+      if (!btn) return;
+      const lbl = btn.querySelector('span.truncate');
+      if (lbl) lbl.textContent = pair[idx];
+    });
+
+    // Translate key UI headings safely (strictly outside quiz/formula/math!)
+    document.querySelectorAll('.sidebar-cat-lbl, #view-dashboard h3, #view-dashboard span, #view-dashboard .pv-pill-white span').forEach((el) => {
+      if (el.children.length > 0 || el.closest('.math-render, .katex')) return;
+      const t = el.textContent.trim();
+      for (const [bn, en] of TEXT_I18N) {
+        if (t === bn || t === en) { el.textContent = pairPick(bn, en, isEn); break; }
+      }
+    });
+
+    // Translate mobile bottom nav short labels
+    const pbnMap = {
+      dashboard: ['ড্যাশবোর্ড', 'Home'],
+      formulas:  ['সূত্র', 'Formulas'],
+      home:      ['ব্যাটেল', 'Battle'],
+      flow:      ['ফ্লোচার্ট', 'Flows']
+    };
+    Object.entries(pbnMap).forEach(([k, pair]) => {
+      const b = document.querySelector(`[data-pbn="${k}"]`);
+      const sp = b?.querySelector(':scope > span:last-child');
+      if (sp) sp.textContent = pair[idx];
+    });
+    syncDmLbl();
+  }
+  function pairPick(bn, en, isEn) { return isEn ? en : bn; }
+
+  document.getElementById('palla-lang-toggle')?.addEventListener('click', () => {
+    const cur = localStorage.getItem('palla_lang') || 'bn';
+    applyLang(cur === 'bn' ? 'en' : 'bn');
+  });
+
+  // Boot saved language
+  const savedLang = (() => { try { return localStorage.getItem('palla_lang') || 'bn'; } catch (e) { return 'bn'; } })();
+  if (savedLang === 'en') setTimeout(() => applyLang('en'), 80);
+  else setTimeout(syncDmLbl, 80);
 })();
 </script>
 </body>
