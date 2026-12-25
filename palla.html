@@ -164,7 +164,7 @@
 
   <style>
     :root {
-      --m3-spring: cubic-bezier(0.34, 1.36, 0.54, 1);
+      --m3-spring: cubic-bezier(0.22, 1, 0.36, 1);
       --m3-emph-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
       --m3-emph-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
       --m3-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -1757,7 +1757,7 @@
       transform: none;
     }
     .nav-item svg, .nav-item span.nav-icon {
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .nav-item:hover svg, .nav-item:hover span.nav-icon {
       transform: scale(1.12);
@@ -2768,7 +2768,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
 .db-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px}
 .db-card{background:var(--c);border:1px solid var(--l);border-radius:20px;padding:20px;text-align:left;color:var(--t);transition:all 0.25s cubic-bezier(0.4, 0, 0.2, 1);position:relative;overflow:hidden}
 .db-card:hover{transform:translateY(-3px);border-color:rgba(14, 116, 144, 0.5);box-shadow:0 12px 30px -10px rgba(14, 116, 144, 0.25)}
-.db-card svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;transition:transform 0.28s cubic-bezier(0.34,1.56,0.64,1)}
+.db-card svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;transition:transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)}
 .db-card:hover svg{transform:scale(1.15)}
 .db-card b{display:block;font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px}
 .db-card small{color:var(--m);font-size:13px;display:block;margin-top:2px}
@@ -7843,6 +7843,107 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       #formula-topic-jump-bar {
         transition: none !important;
       }
+    }
+  </style>
+  <style id="palla-v24-compositor-css">
+    #sidebar {
+      background: #0f131f !important;
+      background-image: none !important;
+      backface-visibility: hidden !important;
+      -webkit-backface-visibility: hidden !important;
+      transform: translate3d(-100%, 0, 0);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    #sidebar.translate-x-0 {
+      transform: translate3d(0, 0, 0) !important;
+    }
+    @media (min-width: 1024px) {
+      #sidebar {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    html.light-mode #sidebar {
+      background: #f8fafc !important;
+      background-image: none !important;
+    }
+    @media (max-width: 900px) {
+      #palla-bottom-nav,
+      html.light-mode #palla-bottom-nav {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: #0e1320 !important;
+        box-shadow: none !important;
+      }
+      html.light-mode #palla-bottom-nav {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+      }
+      #formula-fs-bar {
+        min-height: 52px !important;
+        gap: 8px !important;
+      }
+      #formula-fs-bar .fs-actions {
+        gap: 8px !important;
+      }
+      #formula-fs-bar .fs-btn {
+        min-width: 44px !important;
+        min-height: 44px !important;
+        padding: 0 10px !important;
+      }
+      #formula-fs-bar .fs-more {
+        min-width: 44px !important;
+        min-height: 44px !important;
+      }
+      #formula-topic-jump-bar {
+        height: 46px !important;
+        min-height: 46px !important;
+        max-height: 46px !important;
+      }
+      #formula-topic-jump-bar .ftjb-track {
+        gap: 8px !important;
+      }
+      #formula-topic-jump-bar .ftjb-chip {
+        min-height: 40px !important;
+        min-width: 44px !important;
+        height: 36px !important;
+        padding: 0 12px !important;
+        position: relative;
+      }
+      #formula-topic-jump-bar .ftjb-chip::after {
+        content: '';
+        position: absolute;
+        inset: -4px -2px;
+      }
+    }
+    html.formula-fullscreen-mode #formula-fs-bar {
+      min-height: 52px;
+    }
+    html.formula-fullscreen-mode #formula-topic-jump-bar {
+      top: var(--fs-bar-h, 52px) !important;
+    }
+    .pv-pz-wrap,
+    .ft-canvas-wrap,
+    #ft-fs-body {
+      touch-action: none;
+      overscroll-behavior: contain;
+    }
+    html.is-scrolling * {
+      pointer-events: auto;
+    }
+    .btn-fx,
+    .ic-host,
+    .db-card {
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .pv-card,
+    .glass-card,
+    .formula-topic-block,
+    .formula-card {
+      transition-property: transform, opacity, border-color, background-color;
+    }
+    html.shanto-mode #sidebar,
+    html.shanto-mode #formula-topic-jump-bar {
+      transition: none !important;
     }
   </style>
 </head>
@@ -17781,6 +17882,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
     function startProfilePresenceHeartbeat() {
       if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
       presenceHeartbeatTimer = setInterval(() => {
+        if (window.__pallaIsInteracting && window.__pallaIsInteracting()) return;
         if (state.activeProfile?.id && document.visibilityState !== 'hidden') {
           pushProfilePresencePatch(state.activeProfile.id, true);
         }
@@ -36922,162 +37024,253 @@ function showView(viewId) {
     const onChange = opts.onChange || (() => {});
 
     let state = { x: 0, y: 0, scale: opts.initialScale ?? 1 };
-    let rafId = null;
-    const apply = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = null;
-        stage.style.transform = `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px, 0) scale(${state.scale.toFixed(4)})`;
-        container.classList.toggle('is-zoomed', state.scale > 1.03 || alwaysPan);
-        onChange({ ...state });
-      });
+    let rafId = 0;
+    let cachedRect = null;
+    let stageBaseW = 0;
+    let stageBaseH = 0;
+    let dragged = false;
+    let lastTapTime = 0;
+    let lastTapPos = { x: 0, y: 0 };
+
+    const pointers = new Map();
+    let gesture = null;
+
+    stage.style.transformOrigin = '0 0';
+    container.style.touchAction = alwaysPan ? 'none' : 'pan-y';
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const clampScale = (v) => clamp(v, minScale, maxScale);
+
+    const refreshBounds = () => {
+      cachedRect = container.getBoundingClientRect();
+      stageBaseW = stage.scrollWidth || stage.offsetWidth || 1;
+      stageBaseH = stage.scrollHeight || stage.offsetHeight || 1;
     };
 
-    const clampScale = (s) => Math.max(minScale, Math.min(maxScale, s));
-    const zoomAt = (newScale, cx, cy) => {
-      const clamped = clampScale(newScale);
-      const ratio = clamped / state.scale;
-      state.x = cx - (cx - state.x) * ratio;
-      state.y = cy - (cy - state.y) * ratio;
-      state.scale = clamped;
-      apply();
+    const clampPan = (nx, ny, ns) => {
+      const cw = cachedRect ? cachedRect.width : (container.clientWidth || 320);
+      const ch = cachedRect ? cachedRect.height : (container.clientHeight || 220);
+      const sw = (stageBaseW || 1) * ns;
+      const sh = (stageBaseH || 1) * ns;
+      const margin = 48;
+      let cx = nx;
+      let cy = ny;
+      if (sw <= cw) {
+        cx = clamp(nx, (cw - sw) / 2 - margin, (cw - sw) / 2 + margin);
+      } else {
+        cx = clamp(nx, cw - sw - margin, margin);
+      }
+      if (sh <= ch) {
+        cy = clamp(ny, (ch - sh) / 2 - margin, (ch - sh) / 2 + margin);
+      } else {
+        cy = clamp(ny, ch - sh - margin, margin);
+      }
+      return { x: cx, y: cy };
+    };
+
+    const flush = () => {
+      rafId = 0;
+      stage.style.transform = `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px, 0) scale(${state.scale.toFixed(4)})`;
+      container.classList.toggle('is-zoomed', state.scale > 1.03 || alwaysPan);
+      onChange({ ...state });
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(flush);
+    };
+
+    const zoomAt = (newScale, sx, sy) => {
+      const scaleNext = clampScale(newScale);
+      const worldX = (sx - state.x) / state.scale;
+      const worldY = (sy - state.y) / state.scale;
+      const panNext = clampPan(sx - worldX * scaleNext, sy - worldY * scaleNext, scaleNext);
+      state.x = panNext.x;
+      state.y = panNext.y;
+      state.scale = scaleNext;
+      schedule();
     };
 
     const fit = (padding = 14) => {
-      const cw = container.clientWidth || 320;
-      const ch = container.clientHeight || 220;
-      const sw = stage.scrollWidth || stage.offsetWidth || 1;
-      const sh = stage.scrollHeight || stage.offsetHeight || 1;
-      const s = clampScale(Math.min(1, (cw - padding * 2) / sw, (ch - padding * 2) / sh));
-      state.scale = s;
-      state.x = Math.max(padding / 2, (cw - sw * s) / 2);
-      state.y = Math.max(padding / 2, (ch - sh * s) / 2);
-      apply();
+      refreshBounds();
+      const cw = cachedRect.width || 320;
+      const ch = cachedRect.height || 220;
+      const sw = stageBaseW || 1;
+      const sh = stageBaseH || 1;
+      const ns = clampScale(Math.min(1, (cw - padding * 2) / sw, (ch - padding * 2) / sh));
+      state.scale = ns;
+      state.x = Math.max(padding / 2, (cw - sw * ns) / 2);
+      state.y = Math.max(padding / 2, (ch - sh * ns) / 2);
+      schedule();
     };
 
     const reset = () => {
       state = { x: 0, y: 0, scale: 1 };
-      apply();
+      schedule();
     };
 
-    // Touch gesture tracking (2-finger pinch + pan + 2-finger tap reset + double tap)
-    let tDist = 0, tMid = null, tStartTime = 0, tMoved = false, lastTap = 0;
-    let panStart = null, dragged = false;
-
-    const getDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-    const getMid = (a, b) => {
-      const r = container.getBoundingClientRect();
-      return { x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top };
+    const setActiveLayer = (on) => {
+      stage.style.willChange = on ? 'transform' : 'auto';
+      if (window.__pallaMarkInteract) window.__pallaMarkInteract(on);
     };
 
-    container.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 2) {
-        tDist = getDist(e.touches[0], e.touches[1]);
-        tMid = getMid(e.touches[0], e.touches[1]);
-        tStartTime = Date.now();
-        tMoved = false;
-        panStart = null;
-      } else if (e.touches.length === 1 && (alwaysPan || state.scale > 1.03)) {
-        panStart = { x: e.touches[0].clientX - state.x, y: e.touches[0].clientY - state.y, sx: e.touches[0].clientX, sy: e.touches[0].clientY };
+    const startGestureFromPointers = () => {
+      refreshBounds();
+      const pts = Array.from(pointers.values());
+      if (pts.length === 1) {
+        gesture = {
+          mode: 'pan',
+          sx: pts[0].x,
+          sy: pts[0].y,
+          startX: state.x,
+          startY: state.y,
+          startScale: state.scale,
+          moved: false
+        };
+      } else if (pts.length >= 2) {
+        const a = pts[0], b = pts[1];
+        const midX = (a.x + b.x) / 2 - cachedRect.left;
+        const midY = (a.y + b.y) / 2 - cachedRect.top;
+        const dist = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+        gesture = {
+          mode: 'pinch',
+          distStart: dist,
+          scaleStart: state.scale,
+          worldX: (midX - state.x) / state.scale,
+          worldY: (midY - state.y) / state.scale,
+          moved: false,
+          startTime: performance.now()
+        };
+      }
+    };
+
+    const onPointerDown = (e) => {
+      if (e.button && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('button, input, select, textarea, a, [data-no-pan]')) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
         dragged = false;
+        setActiveLayer(true);
       }
-    }, { passive: true });
+      try { container.setPointerCapture(e.pointerId); } catch (err) {}
+      startGestureFromPointers();
+    };
 
-    container.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 2 && tDist > 0) {
-        e.preventDefault();
-        const nd = getDist(e.touches[0], e.touches[1]);
-        const nm = getMid(e.touches[0], e.touches[1]);
-        if (Math.abs(nd - tDist) > 3 || Math.hypot(nm.x - tMid.x, nm.y - tMid.y) > 3) tMoved = true;
-        // Translate by midpoint delta first (2-finger pan), then zoom around midpoint!
-        state.x += nm.x - tMid.x;
-        state.y += nm.y - tMid.y;
-        zoomAt(state.scale * (nd / tDist), nm.x, nm.y);
-        tDist = nd;
-        tMid = nm;
-      } else if (e.touches.length === 1 && panStart && (alwaysPan || state.scale > 1.03)) {
-        const dx = e.touches[0].clientX - panStart.sx;
-        const dy = e.touches[0].clientY - panStart.sy;
-        if (Math.hypot(dx, dy) > 4) dragged = true;
-        if (dragged) {
-          e.preventDefault();
-          state.x = e.touches[0].clientX - panStart.x;
-          state.y = e.touches[0].clientY - panStart.y;
-          apply();
+    const onPointerMove = (e) => {
+      if (!pointers.has(e.pointerId) || !gesture) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const pts = Array.from(pointers.values());
+
+      if (gesture.mode === 'pinch' && pts.length >= 2 && cachedRect) {
+        const a = pts[0], b = pts[1];
+        const distNow = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+        const focalX = (a.x + b.x) / 2 - cachedRect.left;
+        const focalY = (a.y + b.y) / 2 - cachedRect.top;
+        const scaleNext = clampScale(gesture.scaleStart * (distNow / gesture.distStart));
+        const rawX = focalX - gesture.worldX * scaleNext;
+        const rawY = focalY - gesture.worldY * scaleNext;
+        const panNext = clampPan(rawX, rawY, scaleNext);
+        if (Math.abs(distNow - gesture.distStart) > 3) {
+          gesture.moved = true;
+          dragged = true;
+        }
+        state.scale = scaleNext;
+        state.x = panNext.x;
+        state.y = panNext.y;
+        schedule();
+      } else if (gesture.mode === 'pan' && pts.length === 1 && (alwaysPan || state.scale > 1.03)) {
+        const dx = pts[0].x - gesture.sx;
+        const dy = pts[0].y - gesture.sy;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          gesture.moved = true;
+          dragged = true;
+        }
+        const panNext = clampPan(gesture.startX + dx, gesture.startY + dy, state.scale);
+        state.x = panNext.x;
+        state.y = panNext.y;
+        schedule();
+      }
+    };
+
+    const onPointerEnd = (e, cancelled) => {
+      if (!pointers.has(e.pointerId)) return;
+      try { container.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (!cancelled && gesture && gesture.mode === 'pinch' && !gesture.moved && (performance.now() - gesture.startTime) < 250) {
+        fit();
+      } else if (!cancelled && pointers.size === 1 && gesture && gesture.mode === 'pan' && !gesture.moved) {
+        const now = performance.now();
+        const distTap = Math.hypot(e.clientX - lastTapPos.x, e.clientY - lastTapPos.y);
+        if (now - lastTapTime < 280 && distTap < 28) {
+          refreshBounds();
+          const sx = e.clientX - cachedRect.left;
+          const sy = e.clientY - cachedRect.top;
+          if (state.scale > 1.15) fit();
+          else zoomAt(Math.min(maxScale, 1.9), sx, sy);
+          lastTapTime = 0;
+        } else {
+          lastTapTime = now;
+          lastTapPos = { x: e.clientX, y: e.clientY };
         }
       }
-    }, { passive: false });
+      pointers.delete(e.pointerId);
+      if (pointers.size === 0) {
+        gesture = null;
+        cachedRect = null;
+        setActiveLayer(false);
+        setTimeout(() => { dragged = false; }, 40);
+      } else {
+        startGestureFromPointers();
+      }
+    };
 
-    container.addEventListener('touchend', (e) => {
-      if (tDist > 0 && !tMoved && (Date.now() - tStartTime) < 260) {
-        // Quick 2-finger tap -> smooth reset / fit!
-        if (opts.onTwoFingerTap) opts.onTwoFingerTap();
-        else if (alwaysPan) fit(); else reset();
-      }
-      if (e.touches.length < 2) { tDist = 0; tMid = null; }
-      if (e.touches.length === 0) {
-        if (!dragged && e.changedTouches.length === 1) {
-          const now = Date.now();
-          if (now - lastTap < 280) {
-            const r = container.getBoundingClientRect();
-            const cx = e.changedTouches[0].clientX - r.left;
-            const cy = e.changedTouches[0].clientY - r.top;
-            if (state.scale > 1.25) { if (alwaysPan) fit(); else reset(); }
-            else zoomAt(Math.max(1.5, state.scale * 1.65), cx, cy);
-            lastTap = 0;
-          } else lastTap = now;
-        }
-        panStart = null;
-      }
-    }, { passive: true });
+    container.addEventListener('pointerdown', onPointerDown, { passive: true });
+    container.addEventListener('pointermove', onPointerMove, { passive: true });
+    container.addEventListener('pointerup', (e) => onPointerEnd(e, false), { passive: true });
+    container.addEventListener('pointercancel', (e) => onPointerEnd(e, true), { passive: true });
 
-    // Mouse drag panning + Ctrl/Cmd+Wheel zoom
-    let mDrag = null;
-    container.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      if (!alwaysPan && state.scale <= 1.03) return;
-      mDrag = { x: e.clientX - state.x, y: e.clientY - state.y, sx: e.clientX, sy: e.clientY };
-      dragged = false;
-      container.classList.add('is-dragging');
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!mDrag) return;
-      if (Math.hypot(e.clientX - mDrag.sx, e.clientY - mDrag.sy) > 4) dragged = true;
-      if (dragged) {
-        state.x = e.clientX - mDrag.x;
-        state.y = e.clientY - mDrag.y;
-        apply();
-      }
-    }, { passive: true });
-    window.addEventListener('pointerup', () => {
-      mDrag = null;
-      container.classList.remove('is-dragging');
-    });
     container.addEventListener('wheel', (e) => {
       if (!alwaysPan && !e.ctrlKey && !e.metaKey) return;
+      refreshBounds();
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
-        const r = container.getBoundingClientRect();
         const factor = e.deltaY < 0 ? 1.12 : 0.89;
-        zoomAt(state.scale * factor, e.clientX - r.left, e.clientY - r.top);
+        zoomAt(state.scale * factor, e.clientX - cachedRect.left, e.clientY - cachedRect.top);
+      } else if (alwaysPan) {
+        e.preventDefault();
+        const panNext = clampPan(state.x - e.deltaX, state.y - e.deltaY, state.scale);
+        state.x = panNext.x;
+        state.y = panNext.y;
+        schedule();
       }
     }, { passive: false });
 
-    // Suppress accidental click after panning/pinching
     container.addEventListener('click', (e) => {
       if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; }
     }, true);
 
+    let ro = null;
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(() => { cachedRect = null; });
+      ro.observe(container);
+    }
+
     return {
       getState: () => ({ ...state }),
-      setState: (st) => { state = { x: st.x, y: st.y, scale: clampScale(st.scale) }; apply(); },
+      setState: (st) => {
+        refreshBounds();
+        const ns = clampScale(st.scale);
+        const clamped = clampPan(st.x, st.y, ns);
+        state = { x: clamped.x, y: clamped.y, scale: ns };
+        schedule();
+      },
       zoomBy: (delta) => {
-        const cx = (container.clientWidth || 300) / 2;
-        const cy = (container.clientHeight || 200) / 2;
+        refreshBounds();
+        const cx = (cachedRect.width || 300) / 2;
+        const cy = (cachedRect.height || 200) / 2;
         zoomAt(state.scale + delta, cx, cy);
       },
       fit,
-      reset
+      reset,
+      destroy: () => { if (ro) ro.disconnect(); if (rafId) cancelAnimationFrame(rafId); }
     };
   }
   window.PallaViewportEngine = createViewportController;
@@ -38207,6 +38400,195 @@ function showView(viewId) {
       document.addEventListener('DOMContentLoaded', bootV23, { once: true });
     } else {
       bootV23();
+    }
+  })();
+  </script>
+  <script id="palla-v24-compositor-js">
+  (function () {
+    'use strict';
+
+    let interacting = false;
+    let interactTimer = 0;
+
+    window.__pallaMarkInteract = function (active) {
+      clearTimeout(interactTimer);
+      if (active) {
+        interacting = true;
+      } else {
+        interactTimer = setTimeout(() => { interacting = false; }, 160);
+      }
+    };
+    window.__pallaIsInteracting = function () { return interacting; };
+
+    window.addEventListener('scroll', () => {
+      window.__pallaMarkInteract(true);
+      clearTimeout(interactTimer);
+      interactTimer = setTimeout(() => { interacting = false; }, 180);
+    }, { passive: true });
+
+    let spyObserver = null;
+    let spyResizeObserver = null;
+
+    function centerActiveChip(chip) {
+      const track = document.getElementById('formula-topic-jump-track');
+      if (!track || !chip) return;
+      const targetLeft = chip.offsetLeft - (track.clientWidth - chip.offsetWidth) / 2;
+      try {
+        track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'auto' });
+      } catch (e) {
+        track.scrollLeft = Math.max(0, targetLeft);
+      }
+    }
+
+    function bindTopicScrollSpy() {
+      if (spyObserver) { try { spyObserver.disconnect(); } catch (e) {} spyObserver = null; }
+      const grid = document.getElementById('formula-list-grid');
+      const track = document.getElementById('formula-topic-jump-track');
+      if (!grid || !track || typeof IntersectionObserver !== 'function') return;
+      const blocks = grid.querySelectorAll('.formula-topic-block[data-topic-key]');
+      if (!blocks.length) return;
+
+      spyObserver = new IntersectionObserver((entries) => {
+        if (interacting) {
+          requestAnimationFrame(() => applySpyEntries(entries, track));
+          return;
+        }
+        applySpyEntries(entries, track);
+      }, { rootMargin: '-22% 0px -66% 0px', threshold: 0 });
+
+      blocks.forEach((b) => spyObserver.observe(b));
+
+      if (!spyResizeObserver && typeof ResizeObserver === 'function') {
+        spyResizeObserver = new ResizeObserver(() => {
+          if (typeof window.__pallaUpdateJumpBarTop === 'function') window.__pallaUpdateJumpBarTop();
+        });
+        spyResizeObserver.observe(grid);
+      }
+    }
+
+    function applySpyEntries(entries, track) {
+      let best = null;
+      for (const en of entries) {
+        if (en.isIntersecting) {
+          if (!best || en.intersectionRatio > best.intersectionRatio) best = en;
+        }
+      }
+      if (!best) return;
+      const key = best.target.dataset.topicKey;
+      if (!key) return;
+      const chips = track.querySelectorAll('.ftjb-chip');
+      let matched = null;
+      chips.forEach((c) => {
+        const hit = c.dataset.jumpKey === key;
+        c.classList.toggle('active', hit);
+        if (hit) matched = c;
+      });
+      if (matched) centerActiveChip(matched);
+    }
+
+    const gridMo = new MutationObserver(() => {
+      requestAnimationFrame(bindTopicScrollSpy);
+    });
+
+    function initSpy() {
+      const grid = document.getElementById('formula-list-grid');
+      if (grid) {
+        gridMo.observe(grid, { childList: true });
+        bindTopicScrollSpy();
+      }
+    }
+
+    window.PallaPerfAudit = {
+      measureFPS(durationMs = 1500) {
+        return new Promise((resolve) => {
+          const deltas = [];
+          let last = performance.now();
+          const start = last;
+          function tick(now) {
+            deltas.push(now - last);
+            last = now;
+            if (now - start < durationMs) {
+              requestAnimationFrame(tick);
+            } else {
+              deltas.shift();
+              deltas.sort((a, b) => a - b);
+              const avg = deltas.reduce((a, b) => a + b, 0) / (deltas.length || 1);
+              const p95 = deltas[Math.floor(deltas.length * 0.95)] || avg;
+              resolve({
+                frames: deltas.length,
+                avgMs: +avg.toFixed(2),
+                p95Ms: +p95.toFixed(2),
+                estFPS: +(1000 / (avg || 16.6)).toFixed(1),
+                meets60Hz: p95 <= 16.67,
+                meets90Hz: p95 <= 11.11,
+                meets120Hz: p95 <= 8.33
+              });
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+      },
+      watchLongTasks(callback) {
+        if (!('PerformanceObserver' in window)) return null;
+        const po = new PerformanceObserver((list) => {
+          list.getEntries().forEach((entry) => callback({ name: entry.name, duration: +entry.duration.toFixed(1) }));
+        });
+        try { po.observe({ entryTypes: ['longtask'] }); } catch (e) { return null; }
+        return po;
+      },
+      scanControls(rootSelector = '#formula-fs-bar') {
+        const root = document.querySelector(rootSelector);
+        if (!root) return { error: 'root_not_found' };
+        const btns = Array.from(root.querySelectorAll('button, a, [role="button"]')).filter((el) => el.offsetParent !== null);
+        const rects = btns.map((el) => ({ id: el.id || el.textContent.trim().slice(0, 14), r: el.getBoundingClientRect() }));
+        const overlaps = [];
+        const smallTargets = [];
+        const tightGaps = [];
+        rects.forEach((a) => {
+          if (a.r.width < 43.5 || a.r.height < 43.5) {
+            smallTargets.push({ id: a.id, w: Math.round(a.r.width), h: Math.round(a.r.height) });
+          }
+        });
+        for (let i = 0; i < rects.length; i++) {
+          for (let j = i + 1; j < rects.length; j++) {
+            const A = rects[i].r, B = rects[j].r;
+            const overlap = !(A.right <= B.left + 0.5 || B.right <= A.left + 0.5 || A.bottom <= B.top + 0.5 || B.bottom <= A.top + 0.5);
+            if (overlap) overlaps.push([rects[i].id, rects[j].id]);
+            else {
+              const gapX = Math.max(0, Math.max(A.left - B.right, B.left - A.right));
+              const gapY = Math.max(0, Math.max(A.top - B.bottom, B.top - A.bottom));
+              const dist = Math.hypot(gapX, gapY);
+              if (dist < 7.5) tightGaps.push({ pair: [rects[i].id, rects[j].id], gap: +dist.toFixed(1) });
+            }
+          }
+        }
+        return {
+          viewport: { w: window.innerWidth, h: window.innerHeight },
+          rootOverflow: root.scrollWidth > root.clientWidth,
+          visibleControls: rects.length,
+          overlaps,
+          tightGaps,
+          smallTargets
+        };
+      },
+      auditTheme() {
+        const isLight = document.documentElement.classList.contains('light-mode');
+        const bodyBg = getComputedStyle(document.body).backgroundColor;
+        const jbar = document.getElementById('formula-topic-jump-bar');
+        const fsBar = document.getElementById('formula-fs-bar');
+        return {
+          theme: isLight ? 'light' : 'dark',
+          bodyBg,
+          jumperTouchAction: jbar ? getComputedStyle(jbar.querySelector('.ftjb-track') || jbar).touchAction : null,
+          fsBarGrid: fsBar ? getComputedStyle(fsBar).gridTemplateColumns : null
+        };
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSpy, { once: true });
+    } else {
+      initSpy();
     }
   })();
   </script>
