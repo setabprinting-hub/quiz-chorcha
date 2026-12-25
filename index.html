@@ -3456,6 +3456,99 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       flex-shrink: 0;
     }
 
+
+    /* Uniform Obsidian Side-HUD Control Grid (ZERO misorientation, ZERO stretched buttons!) */
+    #edge-hud-box {
+      background: linear-gradient(180deg, rgba(17, 19, 29, 0.96), rgba(11, 13, 21, 0.98)) !important;
+      border: 1px solid rgba(148, 163, 184, 0.14) !important;
+      border-radius: 20px !important;
+      box-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+      padding: 14px !important;
+      overflow: visible !important;
+    }
+    html.light-mode #edge-hud-box {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    #edge-hud-top-row {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 12px !important;
+      min-width: 0 !important;
+    }
+    #edge-side-controls {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      padding-top: 10px !important;
+      border-top: 1px solid rgba(148, 163, 184, 0.12) !important;
+    }
+    #edge-side-controls.hidden {
+      display: none !important;
+    }
+    #edge-side-controls > button {
+      width: 32px !important;
+      height: 32px !important;
+      min-width: 32px !important;
+      max-width: 32px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex: 0 0 32px !important;
+      border-radius: 10px !important;
+      box-sizing: border-box !important;
+      line-height: 1 !important;
+    }
+    #edge-side-controls > button.hidden {
+      display: none !important;
+    }
+    #edge-side-controls > button > svg {
+      width: 15px !important;
+      height: 15px !important;
+      margin: 0 !important;
+      display: block !important;
+      flex-shrink: 0 !important;
+    }
+    /* Ensure circular timer dial sits perfectly unclipped & centered */
+    #edge-circular-timer {
+      box-sizing: border-box !important;
+      flex-shrink: 0 !important;
+      margin: 0 !important;
+    }
+    #edge-circular-svg {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      display: block !important;
+    }
+    /* Obsidian Profile Emblem Avatar polish */
+    .putty-av-svg {
+      display: block;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      overflow: visible;
+    }
+    .av-choice {
+      background: rgba(17, 19, 29, 0.86) !important;
+      border-color: rgba(148, 163, 184, 0.14) !important;
+      border-radius: 14px !important;
+      transition: transform 0.24s var(--pv-spring), border-color 0.2s ease, box-shadow 0.22s ease !important;
+    }
+    .av-choice:hover {
+      transform: translateY(-2px) scale(1.06);
+      border-color: rgba(167, 139, 250, 0.6) !important;
+    }
+    html.light-mode .av-choice {
+      background: #F1F5F9 !important;
+      border-color: rgba(15, 23, 42, 0.1) !important;
+    }
+
     /* Clean scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -3561,8 +3654,8 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         <!-- Compact Status & Progress inside Side HUD -->
         <div id="edge-side-status" class="min-w-0 flex-1 space-y-1.5">
           <div class="flex items-center justify-between gap-1.5">
-            <span id="side-q-counter" class="px-2.5 py-0.5 rounded-full bg-[#0D0F17] border border-[#252A3B] text-[11px] font-extrabold text-slate-200 tabular-nums">১/৫</span>
-            <span id="side-answered-progress" class="text-[11px] font-semibold text-slate-400 truncate">০/৩ উত্তর</span>
+            <span id="side-q-counter" class="px-2.5 py-0.5 rounded-full bg-[#0D0F17] border border-[#252A3B] text-[11px] font-extrabold text-slate-200 tabular-nums shrink-0 whitespace-nowrap">১/৫</span>
+            <span id="side-answered-progress" class="text-[11px] font-semibold text-slate-400 shrink-0 whitespace-nowrap tabular-nums">০/৩ উত্তর</span>
           </div>
           <div id="side-live-meta-row" class="flex items-center justify-between gap-1 text-[9.5px] font-bold empty:hidden">
             <span id="side-mode-pill" class="px-1.5 py-0.5 rounded-full border border-emerald-500/35 bg-emerald-500/12 text-emerald-300 truncate">একক / AI</span>
@@ -3579,44 +3672,44 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
 
       <!-- Migrated Compact Header Control Icons (Balanced 28x28 wrap grid — ZERO crushed or clipped icons!) -->
       <div id="edge-side-controls" class="hidden flex flex-wrap items-center justify-center gap-1.5 pt-2 border-t border-[#252A3B]/80">
-        <button id="side-menu-btn" type="button" data-kbd="J" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="সাইড মেনু খুলুন [J]">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        <button id="side-menu-btn" type="button" data-kbd="J" class="hidden pc-menu-toggle-action btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="সাইড মেনু খুলুন [J]">
+          <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
         </button>
-        <button id="side-exit-btn" type="button" data-kbd="ব্যাটেল ছাড়ুন" class="btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-slate-400 hover:text-rose-300 flex items-center justify-center" title="ব্যাটেল ছাড়ুন">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        <button id="side-exit-btn" type="button" data-kbd="ব্যাটেল ছাড়ুন" class="btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-slate-400 hover:text-rose-300 flex items-center justify-center" title="ব্যাটেল ছাড়ুন">
+          <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
-        <button id="side-layout-btn-top" type="button" data-kbd="লেআউট" class="open-layout-studio-btn btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center" title="লেআউট স্টুডিও ও কাস্টমাইজ">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <button id="side-layout-btn-top" type="button" data-kbd="লেআউট" class="open-layout-studio-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center" title="লেআউট স্টুডিও ও কাস্টমাইজ">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/><path d="M9 11h12"/></svg>
         </button>
-        <button id="side-swap-btn" type="button" data-kbd="L" class="unified-swap-btn btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+        <button id="side-swap-btn" type="button" data-kbd="L" class="unified-swap-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300 hover:text-white flex items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
+          <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
         </button>
-        <button type="button" data-kbd="K" class="open-palette-btn btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+        <button type="button" data-kbd="K" class="open-palette-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার">
+          <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
         </button>
-        <button type="button" data-kbd="G" class="open-game-toggles-btn btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-teal-500/20 border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+        <button type="button" data-kbd="G" class="open-game-toggles-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-teal-500/20 border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
         </button>
-        <button id="side-self-mic-btn" type="button" data-kbd="M" class="toggle-self-mic-icon-btn btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="পার্মানেন্ট মাইক্রোফোন চালু / বন্ধ [M]">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+        <button id="side-self-mic-btn" type="button" data-kbd="M" class="toggle-self-mic-icon-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="পার্মানেন্ট মাইক্রোফোন চালু / বন্ধ [M]">
+          <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
         </button>
-        <button id="side-muteall-btn" type="button" data-kbd="N" class="toggle-mute-all-voices-btn btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center" title="সবাইকে মিউট / আনমিউট রাখো [N]">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        <button id="side-muteall-btn" type="button" data-kbd="N" class="toggle-mute-all-voices-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center" title="সবাইকে মিউট / আনমিউট রাখো [N]">
+          <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
         </button>
-        <button id="side-sound-btn" type="button" data-kbd="S" class="btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
+        <button id="side-sound-btn" type="button" data-kbd="S" class="btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-400 hover:text-white flex items-center justify-center" title="সাউন্ড চালু/বন্ধ">
+          <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
         </button>
-        <button id="side-live-time-btn" type="button" data-kbd="T" class="open-live-time-btn hidden btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:text-white items-center justify-center" title="পরীক্ষার মাঝে সময় বাড়াও/কমাও (হোস্ট)">
+        <button id="side-live-time-btn" type="button" data-kbd="T" class="open-live-time-btn hidden btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 hover:text-white flex items-center justify-center" title="পরীক্ষার মাঝে সময় বাড়াও/কমাও (হোস্ট)">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
         </button>
-        <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-5)" class="game-pref-toggle-btn btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট আইকন চালু/বন্ধ">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8.5 13h7"/></svg>
+        <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-5)" class="game-pref-toggle-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট আইকন চালু/বন্ধ">
+          <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8.5 13h7"/></svg>
         </button>
-        <button id="side-resize-vis-btn" type="button" data-pref-key="freeResizeHandles" data-kbd="রিসাইজ/মুভ" class="game-pref-toggle-btn btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center" title="রিসাইজ ও মুভ হ্যান্ডেল দেখাও / লুকাও">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        <button id="side-resize-vis-btn" type="button" data-pref-key="freeResizeHandles" data-kbd="রিসাইজ/মুভ" class="game-pref-toggle-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-emerald-500/20 border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center" title="রিসাইজ ও মুভ হ্যান্ডেল দেখাও / লুকাও">
+          <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
         </button>
-        <button id="side-topbar-toggle-btn" type="button" data-kbd="উপরের বার" class="btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-cyan-500/20 border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="উপরের টাইটেল বার পুরো লুকাও / দেখাও">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+        <button id="side-topbar-toggle-btn" type="button" data-kbd="উপরের বার" class="btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-cyan-500/20 border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="উপরের টাইটেল বার পুরো লুকাও / দেখাও">
+          <svg class="w-4 h-4 shrink-0" preserveAspectRatio="xMidYMid meet" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
         </button>
       </div>
     </div>
@@ -3651,7 +3744,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       <!-- Compact Corner Control Cluster (Shows Layout/Swap ONLY when Top Bar & Side Controls are hidden -> ZERO duplicates!) -->
       <div id="edge-controls-row">
         <button id="edge-layout-btn" type="button" data-kbd="লেআউট" data-kbd-pos="left" class="open-layout-studio-btn hidden rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 hover:text-white flex items-center justify-center shadow-md btn-fx" title="লেআউট স্টুডিও ও কাস্টমাইজেশন">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/><path d="M9 11h12"/></svg>
         </button>
 
         <button id="edge-live-time-btn" type="button" data-kbd="T" data-kbd-pos="left" class="open-live-time-btn hidden rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-emerald-500/40 text-emerald-300 hover:text-white flex items-center justify-center shadow-md btn-fx" title="পরীক্ষার মাঝে সময় কাস্টমাইজ (হোস্ট)">
@@ -3726,9 +3819,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
       </button>
       <button id="mobile-profile-btn" type="button" class="btn-fx flex items-center gap-1 px-1.5 sm:px-2 py-1.5 rounded-xl bg-[#1C2030] border border-violet-500/40">
-        <span id="mobile-avatar-preview" class="inline-flex items-center justify-center w-6 h-6 text-violet-300 leading-none">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </span>
+        <span id="mobile-avatar-preview" class="inline-flex items-center justify-center w-6 h-6 shrink-0"><svg viewBox="0 0 32 32" class="putty-av-svg w-full h-full" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="obUserG1" x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C4B5FD"/><stop offset="100%" stop-color="#22D3EE"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="#111322" stroke="url(#obUserG1)" stroke-opacity="0.65" stroke-width="1.3"/><circle cx="16" cy="12.6" r="3.6" stroke="url(#obUserG1)" stroke-width="1.8"/><path d="M9.6 23.2c1.4-3 3.6-4.5 6.4-4.5s5 1.5 6.4 4.5" stroke="url(#obUserG1)" stroke-width="1.8" stroke-linecap="round"/></svg></span>
         <span id="mobile-name-preview" class="text-[11px] sm:text-xs font-semibold text-slate-200 max-w-[54px] sm:max-w-[95px] truncate">প্রোফাইল বাছো</span>
       </button>
     </div>
@@ -3741,12 +3832,12 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
   <div class="relative flex min-h-screen w-full max-w-full overflow-x-clip">
 
     <!-- PC Minimal Corner Icon to Restore Minimized Sidebar (Docked cleanly in non-battle margin; Battle uses inline/HUD icon) -->
-    <button id="desktop-expand-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action fixed top-5 left-3.5 z-40 dash-btn-lift w-10 h-10 rounded-2xl bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 hover:border-violet-400/75 shadow-lg shadow-violet-950/40 text-violet-300 hover:text-white items-center justify-center" title="সাইড মেনু খুলুন [J]" aria-label="সাইড মেনু খুলুন">
+    <button id="desktop-expand-sidebar-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action fixed top-5 left-3.5 z-40 dash-btn-lift w-10 h-10 rounded-2xl bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 hover:border-violet-400/75 shadow-lg shadow-violet-950/40 text-violet-300 hover:text-white flex items-center justify-center" title="সাইড মেনু খুলুন [J]" aria-label="সাইড মেনু খুলুন">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
     </button>
 
     <!-- Minimal Non-Battle Fullscreen Navigation Pill (Appears when Top Header is hidden in Fullscreen outside Battle) -->
-    <div id="fullscreen-home-pill" class="hidden lg:hidden fixed top-2.5 right-2.5 z-40 items-center gap-1.5 px-2 py-1 rounded-full bg-[#151823] border border-[#252A3B] shadow-xl">
+    <div id="fullscreen-home-pill" class="hidden lg:hidden fixed top-2.5 right-2.5 z-40 flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#151823] border border-[#252A3B] shadow-xl">
       <button id="fs-home-menu-btn" type="button" class="btn-fx p-1.5 rounded-full bg-[#1C2030] text-slate-200 flex items-center justify-center" title="মেনু খুলুন" aria-label="মেনু">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
@@ -3998,9 +4089,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
 
         <button id="open-profile-switcher-btn" class="btn-fx w-full flex items-center justify-between p-2.5 rounded-2xl bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 group">
           <div class="flex items-center gap-3 min-w-0">
-            <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-violet-500/20 border-2 border-violet-500/60 flex items-center justify-center text-violet-300 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </div>
+            <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-violet-500/15 border border-violet-400/40 flex items-center justify-center shrink-0 overflow-hidden"><svg viewBox="0 0 32 32" class="putty-av-svg w-full h-full" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="obUserG2" x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C4B5FD"/><stop offset="100%" stop-color="#22D3EE"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="#111322" stroke="url(#obUserG2)" stroke-opacity="0.65" stroke-width="1.3"/><circle cx="16" cy="12.6" r="3.6" stroke="url(#obUserG2)" stroke-width="1.8"/><path d="M9.6 23.2c1.4-3 3.6-4.5 6.4-4.5s5 1.5 6.4 4.5" stroke="url(#obUserG2)" stroke-width="1.8" stroke-linecap="round"/></svg></div>
             <div class="text-left min-w-0">
               <div id="sidebar-username" class="text-sm font-bold text-white truncate">প্রোফাইল সেট করো</div>
               <div id="sidebar-profile-sub" class="text-xs text-slate-400 truncate">প্লেয়ার প্রোফাইল</div>
@@ -4057,6 +4146,26 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+
+        
+        <!-- Daily Study Target Bar (Actionable Live Goal!) -->
+        <div class="pv-glass pv-appear px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="--stagger:0.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500/25 to-cyan-500/20 border border-violet-400/30 text-violet-300 inline-flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold flex items-center gap-2">
+                <span>আজকের লক্ষ্য</span>
+                <span id="db-goal-badge" class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 text-[10px] font-bold tabular-nums">0 / 20 প্রশ্ন</span>
+              </div>
+              <div class="text-[10.5px] text-slate-400 truncate" id="db-goal-msg">প্রতিদিন অন্তত ২০টি প্রশ্ন সমাধান করলে প্রস্তুতি দ্রুত পাকা হয়।</div>
+            </div>
+          </div>
+          <div class="w-full sm:w-56 h-2.5 rounded-full bg-white/[0.06] border border-white/[0.07] overflow-hidden shrink-0">
+            <div id="db-goal-fill" class="h-full rounded-full transition-all duration-700" style="width:4%;background:linear-gradient(90deg,#8B5CF6 0%,#22D3EE 65%,#34D399 100%);box-shadow:0 0 12px rgba(139,92,246,0.55)"></div>
           </div>
         </div>
 
@@ -4342,9 +4451,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         <!-- Sleek Single-Row Active Profile & Quick Command Toolbar -->
         <div id="banner-profile-card" class="dash-card-polish mb-5 rounded-2xl glass-card border border-violet-500/35 px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0 flex-1">
-            <div id="banner-profile-avatar" class="w-11 h-11 rounded-2xl bg-violet-500/20 border-2 border-violet-400/50 flex items-center justify-center text-violet-300 shrink-0 shadow-inner">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </div>
+            <div id="banner-profile-avatar" class="w-11 h-11 rounded-2xl bg-violet-500/15 border border-violet-400/40 flex items-center justify-center shrink-0 overflow-hidden"><svg viewBox="0 0 32 32" class="putty-av-svg w-full h-full" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="obUserG3" x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C4B5FD"/><stop offset="100%" stop-color="#22D3EE"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="#111322" stroke="url(#obUserG3)" stroke-opacity="0.65" stroke-width="1.3"/><circle cx="16" cy="12.6" r="3.6" stroke="url(#obUserG3)" stroke-width="1.8"/><path d="M9.6 23.2c1.4-3 3.6-4.5 6.4-4.5s5 1.5 6.4 4.5" stroke="url(#obUserG3)" stroke-width="1.8" stroke-linecap="round"/></svg></div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span id="banner-profile-name" class="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">কোনো প্রোফাইল বেছে নেওয়া হয়নি</span>
@@ -5271,7 +5378,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             <button id="formula-publish-cloud-btn" type="button" class="hidden admin-only-ctrl dash-btn-lift h-9 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold" title="বর্তমান সূত্রগুলোই ফাইনাল ভার্সন হিসেবে সকল গ্রাহকের কাছে প্রকাশ করো (শুধু অ্যাডমিন)">ফাইনাল প্রকাশ</button>
             <button id="formula-clear-cloud-btn" type="button" class="hidden admin-only-ctrl dash-btn-lift h-9 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 text-[11px] font-bold" title="ক্লাউডে প্রকাশিত সব পুরোনো সূত্র মুছে ফেলো (তোমার লোকাল ছবিসহ সূত্র অক্ষত থাকবে)">ক্লাউড মুছো</button>
             <button id="formula-export-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold"><svg class="inline w-3.5 h-3.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 17v4h16v-4"/></svg>এক্সপোর্ট</button>
-            <button type="button" id="formula-sample-btn" class="h-9 px-2.5 rounded-xl border border-[#252A3B] bg-[#151823] text-slate-300 text-[11px] font-bold">নমুনা JSON</button>
+            <button type="button" id="formula-sample-json-btn" class="dash-btn-lift h-9 px-2.5 rounded-xl border border-[#252A3B] bg-[#151823] hover:bg-[#1C2030] text-slate-300 text-[11px] font-bold">নমুনা JSON</button>
 <button type="button" id="formula-imglight-btn" class="h-9 px-2.5 rounded-xl border border-[#252A3B] bg-[#151823] text-slate-300 text-[11px] font-bold">ছবি: আসল</button>
 <label id="formula-import-label" class="dash-btn-lift cursor-pointer h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold inline-flex items-center">
               <span>ইমপোর্ট</span>
@@ -6246,7 +6353,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
                   <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
 
-                <button id="battle-top-menu-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden pc-menu-toggle-action btn-fx px-2.5 py-1.5 rounded-xl bg-[#151823] border border-violet-500/40 text-slate-200 hover:text-white hover:bg-[#1C2030] items-center gap-1.5 text-xs font-bold shrink-0" title="সাইড মেনু খুলুন [J]">
+                <button id="battle-top-menu-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden pc-menu-toggle-action btn-fx px-2.5 py-1.5 rounded-xl bg-[#151823] border border-violet-500/40 text-slate-200 hover:text-white hover:bg-[#1C2030] flex items-center gap-1.5 text-xs font-bold shrink-0" title="সাইড মেনু খুলুন [J]">
                   <svg class="w-3.5 h-3.5 text-violet-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
                   <span class="hidden xl:inline">মেনু</span>
                 </button>
@@ -6269,14 +6376,14 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
 
               <div class="flex items-center gap-[3px] sm:gap-1.5 shrink-0">
                 <button id="battle-layout-studio-btn" type="button" data-kbd="লেআউট" data-kbd-pos="bottom" class="open-layout-studio-btn hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-emerald-300 hover:text-white items-center justify-center" title="পিসি লেআউট স্টুডিও ও প্রিসেট">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/><path d="M9 11h12"/></svg>
                 </button>
 
                 <button id="battle-layout-swap-btn" type="button" data-kbd="L" data-kbd-pos="bottom" class="unified-swap-btn hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
                 </button>
 
-                <button id="battle-top-live-time-btn" type="button" data-kbd="T" data-kbd-pos="bottom" class="open-live-time-btn hidden max-sm:hidden btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-emerald-500/45 text-emerald-300 hover:text-white items-center justify-center" title="চলমান পরীক্ষার সময় বাড়াও/কমাও (হোস্ট)">
+                <button id="battle-top-live-time-btn" type="button" data-kbd="T" data-kbd-pos="bottom" class="open-live-time-btn hidden max-sm:hidden btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-emerald-500/45 text-emerald-300 hover:text-white flex items-center justify-center" title="চলমান পরীক্ষার সময় বাড়াও/কমাও (হোস্ট)">
                   <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
                 </button>
 
@@ -6327,7 +6434,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
               <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
             </button>
           <!-- Ultra-Minimal Pure MCQ Fullscreen Top Bar (Optional extra-compact pill) -->
-          <div id="fullscreen-mcq-minibar" class="hidden items-center justify-between gap-2 mb-2.5 px-3 py-1.5 rounded-full bg-[#151823] border border-[#252A3B] shadow-md">
+          <div id="fullscreen-mcq-minibar" class="hidden flex items-center justify-between gap-2 mb-2.5 px-3 py-1.5 rounded-full bg-[#151823] border border-[#252A3B] shadow-md">
             <div class="flex items-center gap-2">
               <span id="fs-mcq-q-counter" class="text-[11px] font-extrabold text-slate-200 tabular-nums">১/৫</span>
               <span class="text-slate-600 text-[10px]">•</span>
@@ -6346,14 +6453,14 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
 
           <div id="battle-stage-header-row" class="flex items-center justify-between gap-2 mb-2.5 flex-nowrap h-[30px] min-h-[30px] max-h-[30px] overflow-hidden no-scrollbar">
             <div class="flex items-center gap-2 min-w-0 flex-nowrap overflow-hidden">
-              <button id="battle-stage-menu-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 text-violet-300 hover:text-white items-center justify-center shrink-0" title="সাইড মেনু খুলুন [J]">
+              <button id="battle-stage-menu-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 text-violet-300 hover:text-white flex items-center justify-center shrink-0" title="সাইড মেনু খুলুন [J]">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
               </button>
               <div id="battle-stage-title-group" class="flex items-center gap-1.5 min-w-0 flex-nowrap overflow-hidden">
                 <span id="battle-topic-badge" class="text-[11px] sm:text-xs font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/25 px-2.5 py-0.5 rounded-full truncate">কুইজ</span>
                 <span id="battle-stage-standard-badge" class="hidden text-[10.5px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 rounded-full shrink-0 truncate max-w-[140px]"></span>
               </div>
-              <span id="individual-waiting-banner" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200 shrink-0 whitespace-nowrap">
+              <span id="individual-waiting-banner" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200 shrink-0 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 soft-pulse"></span>
                 <span class="sm:hidden">অপেক্ষায়...</span><span class="hidden sm:inline">বাকিদের উত্তরের অপেক্ষায়...</span>
               </span>
@@ -6449,11 +6556,11 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
                   <span class="hidden sm:inline">হোল্ড</span>
                 </button>
                 <button id="battle-dock-layout-btn" type="button" class="open-layout-studio-btn hidden lg:inline-flex btn-fx items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-emerald-300 hover:text-white" title="পিসি লেআউট ডিজাইন পরিবর্তন করো">
-                  <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/><path d="M9 11h12"/></svg>
                   <span>লেআউট</span>
                 </button>
                 <button id="battle-dock-sections-btn" type="button" data-kbd="G" class="open-game-toggles-btn btn-fx inline-flex items-center justify-center gap-1 px-2 h-6 sm:h-auto sm:py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-teal-300 hover:text-white shrink-0 whitespace-nowrap" title="ইমোজি / নাম / টাইমার / অপশন সাইজ [G]" aria-label="সেকশন ও অপশন সাইজ">
-                  <svg class="w-3 h-3 sm:w-2.5 sm:h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
                   <span class="hidden sm:inline">সেকশন</span>
                 </button>
                 <button id="battle-dock-collapse-btn" type="button" data-kbd="H" class="btn-fx inline-flex items-center justify-center gap-1 px-2 h-6 sm:h-auto sm:py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-slate-300 hover:text-white shrink-0 whitespace-nowrap" title="শুধু চ্যাট ও ইমোজি লুকাও — প্লেয়ার স্ট্যাটাস পাশে থাকবে [H]" aria-label="চ্যাট লুকাও">
@@ -6786,7 +6893,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-lg font-bold text-white">প্লেয়ার প্রোফাইল ও কাস্টমাইজ</h3>
-          <p class="text-xs text-slate-400">নিজের নাম, পুটি মিনিমাল অ্যাভাটার এবং নিজস্ব থিম কালার বেছে নাও</p>
+          <p class="text-xs text-slate-400">নিজের নাম, Obsidian এমব্লেম আইকন ও নিজস্ব থিম কালার বেছে নাও</p>
         </div>
         <button id="close-profile-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -6834,9 +6941,9 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           <!-- Minimal 2D Human Reaction Profile Icons + Custom Add -->
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <label class="text-xs font-semibold text-slate-300">অ্যাভাটার (মিনিমাল ২ডি রিঅ্যাকশন)</label>
+              <label class="text-xs font-semibold text-slate-300">প্রোফাইল এমব্লেম (Obsidian Glass)</label>
               <button id="toggle-putty-maker-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-violet-500/15 hover:bg-violet-500/30 border border-violet-500/35 text-[11px] font-bold text-violet-300">
-                ✨ নতুন রিঅ্যাকশন বানাও
+                ✦ কাস্টম এমব্লেম বানাও
               </button>
             </div>
             <div id="avatar-grid" class="grid grid-cols-6 sm:grid-cols-8 gap-1.5"></div>
@@ -6847,42 +6954,45 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
                 <div class="flex items-center gap-2.5">
                   <div id="putty-maker-preview" class="w-11 h-11 rounded-2xl bg-[#0D0F17] border border-[#252A3B] flex items-center justify-center shrink-0"></div>
                   <div>
-                    <div class="text-xs font-bold text-violet-200">কাস্টম ২ডি রিঅ্যাকশন আইকন মেকার</div>
-                    <div class="text-[10px] text-slate-400">মানুষের রিঅ্যাকশন, লাইন স্টাইল ও কালার বেছে প্রোফাইলে যোগ করো</div>
+                    <div class="text-xs font-bold text-violet-200">কাস্টম Obsidian এমব্লেম মেকার</div>
+                    <div class="text-[10px] text-slate-400">জ্যামিতিক প্রতীক, অরবিট স্টাইল ও গ্লো কালার বেছে যোগ করো</div>
                   </div>
                 </div>
                 <button id="add-custom-putty-btn" type="button" class="btn-fx px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shrink-0">+ যোগ করো</button>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
                 <div>
-                  <label class="block text-slate-400 mb-1">রিঅ্যাকশন মুখভঙ্গি</label>
+                  <label class="block text-slate-400 mb-1">এমব্লেম প্রতীক</label>
                   <select id="putty-shape-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-white outline-none">
-                    <option value="smile">মিষ্টি হাসি (Smile)</option>
-                    <option value="cool">কুল সানগ্লাস (Cool)</option>
-                    <option value="genius">জিনিয়াস চশমা (Genius)</option>
-                    <option value="wink">চোখ টিপ (Wink)</option>
-                    <option value="love">হার্ট চোখ (Love)</option>
-                    <option value="chill">শান্ত চিল (Chill)</option>
-                    <option value="hyped">তারকা উত্তেজিত (Hyped)</option>
-                    <option value="shock">অবাক (Whoa!)</option>
-                    <option value="smirk">স্মার্ট মুচকি (Smirk)</option>
-                    <option value="laugh">খুশির হাসি (Laugh)</option>
-                    <option value="think">ভাবুক (Think)</option>
-                    <option value="proud">চ্যাম্পিয়ন গর্ব (Proud)</option>
+                    <option value="nova">নোভা স্টার (Nova)</option>
+                    <option value="apex">অ্যাপেক্স ক্রেস্ট (Apex)</option>
+                    <option value="quantum">কোয়ান্টাম অরবিট (Quantum)</option>
+                    <option value="horizon">হরাইজন ওয়েভ (Horizon)</option>
+                    <option value="prism">প্রিজম ডায়মন্ড (Prism)</option>
+                    <option value="eclipse">ইক্লিপস মুন (Eclipse)</option>
+                    <option value="polaris">পোলারিস (Polaris)</option>
+                    <option value="hexnode">নেবুলা হেক্স (Hexnode)</option>
+                    <option value="pulse">পালস ওয়েভ (Pulse)</option>
+                    <option value="helix">হেলিক্স (Helix)</option>
+                    <option value="neural">নিউরাল ট্রায়াঙ্গল (Neural)</option>
+                    <option value="crown">সভরেন ক্রাউন (Crown)</option>
+                    <option value="monolith">মনোলিথ প্রিজম (Monolith)</option>
+                    <option value="shield">ইজিস শিল্ড (Shield)</option>
+                    <option value="velocity">ভেলোসিটি বোল্ট (Bolt)</option>
                   </select>
                 </div>
                 <div>
                   <label class="block text-slate-400 mb-1">২ডি লাইন স্টাইল</label>
                   <select id="putty-face-select" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-white outline-none">
-                    <option value="stroke">পিওর ২ডি আউটলাইন</option>
-                    <option value="tinted">সফট গ্লো ও আউটলাইন</option>
-                    <option value="ring">কনসেন্ট্রিক রিং ফ্রেম</option>
+                    <option value="glow">অবসিডিয়ান গ্লো (Glow)</option>
+                    <option value="orbit">অরবিট রিং (Orbit)</option>
+                    <option value="stroke">মিনিমাল আউটলাইন (Minimal)</option>
                   </select>
                 </div>
                 <div>
                   <label class="block text-slate-400 mb-1">আইকন লাইন কালার</label>
                   <div class="flex items-center gap-1.5">
-                    <input id="putty-tint-input" type="color" value="#22d3ee" class="w-9 h-8 rounded-lg bg-transparent border border-[#252A3B] cursor-pointer shrink-0" />
+                    <input id="putty-tint-input" type="color" value="#8B5CF6" class="w-9 h-8 rounded-lg bg-transparent border border-[#252A3B] cursor-pointer shrink-0" />
                     <button id="putty-match-profile-color-btn" type="button" class="flex-1 py-1.5 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-slate-300 hover:text-white truncate">প্রোফাইল কালার</button>
                   </div>
                 </div>
@@ -7970,7 +8080,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
         <div class="flex items-center gap-3 min-w-0">
           <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/><path d="M9 11h12"/></svg>
           </span>
           <div class="min-w-0">
             <h3 class="text-base sm:text-lg font-bold text-white truncate">লেআউট স্টুডিও</h3>
@@ -8257,7 +8367,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         <details id="studio-advanced-details" class="group rounded-2xl bg-[#0D0F17]/65 border border-[#252A3B] overflow-hidden">
           <summary class="px-4 py-2.5 cursor-pointer select-none flex items-center justify-between text-xs font-bold text-slate-300 hover:text-white transition list-none">
             <span class="inline-flex items-center gap-2">
-              <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+              <svg class="w-3.5 h-3.5 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
               <span>উন্নত সূক্ষ্ম কাস্টমাইজেশন</span>
             </span>
             <svg class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
@@ -8727,30 +8837,30 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
     const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
     const PUTTY_AVATAR_PRESETS = {
-      'putty:pebble':      { shape: 'smile',   style: 'stroke', tint: '#22d3ee', sym: '☺' },
-      'putty:cat':         { shape: 'cool',    style: 'stroke', tint: '#FB923C', sym: '😎' },
-      'putty:bear':        { shape: 'genius',  style: 'stroke', tint: '#34D399', sym: '🤓' },
-      'putty:cloud':       { shape: 'wink',    style: 'stroke', tint: '#38BDF8', sym: '😉' },
-      'putty:bloom':       { shape: 'love',    style: 'stroke', tint: '#F472B6', sym: '😍' },
-      'putty:moon':        { shape: 'chill',   style: 'stroke', tint: '#FACC15', sym: '😌' },
-      'putty:star':        { shape: 'hyped',   style: 'stroke', tint: '#2DD4BF', sym: '🤩' },
-      'putty:ghost':       { shape: 'shock',   style: 'stroke', tint: '#A5B4FC', sym: '😮' },
-      'putty:pebble_rose': { shape: 'smirk',   style: 'stroke', tint: '#FB7185', sym: '😏' },
-      'putty:cat_mint':    { shape: 'laugh',   style: 'stroke', tint: '#34D399', sym: '😄' },
-      'putty:cloud_lilac': { shape: 'think',   style: 'stroke', tint: '#22d3ee', sym: '🤔' },
-      'putty:star_peach':  { shape: 'proud',   style: 'stroke', tint: '#FDBA74', sym: '🥳' },
-      'putty:crown':       { shape: 'crown',   style: 'tinted', tint: '#FBBF24', sym: '👑' },
-      'putty:scholar':     { shape: 'scholar', style: 'tinted', tint: '#60A5FA', sym: '🎓' },
-      'putty:rocket':      { shape: 'rocket',  style: 'tinted', tint: '#34D399', sym: '🚀' },
-      'putty:atom':        { shape: 'atom',    style: 'stroke', tint: '#38BDF8', sym: '⚛' },
-      'putty:bolt':        { shape: 'bolt',    style: 'tinted', tint: '#FACC15', sym: '⚡' },
-      'putty:flame':       { shape: 'flame',   style: 'tinted', tint: '#FB7185', sym: '🔥' },
-      'putty:prism':       { shape: 'prism',   style: 'ring',   tint: '#22d3ee', sym: '💎' },
-      'putty:compass':     { shape: 'compass', style: 'stroke', tint: '#2DD4BF', sym: '🧭' },
-      'putty:sparkle':     { shape: 'sparkle', style: 'tinted', tint: '#E879F9', sym: '✨' },
-      'putty:shield':      { shape: 'shield',  style: 'ring',   tint: '#10B981', sym: '🛡' },
-      'putty:leaf':        { shape: 'leaf',    style: 'tinted', tint: '#4ADE80', sym: '🌿' },
-      'putty:luna':        { shape: 'moon',    style: 'ring',   tint: '#22d3ee', sym: '🌙' }
+      'putty:pebble':      { shape: 'nova',     style: 'glow',   tint: '#8B5CF6', tint2: '#22D3EE', label: 'নোভা',       sym: '✦' },
+      'putty:cat':         { shape: 'apex',     style: 'glow',   tint: '#22D3EE', tint2: '#6366F1', label: 'অ্যাপেক্স',   sym: '◈' },
+      'putty:bear':        { shape: 'quantum',  style: 'orbit',  tint: '#34D399', tint2: '#22D3EE', label: 'কোয়ান্টাম', sym: '⚛' },
+      'putty:cloud':       { shape: 'horizon',  style: 'glow',   tint: '#38BDF8', tint2: '#818CF8', label: 'হরাইজন',     sym: '◌' },
+      'putty:bloom':       { shape: 'prism',    style: 'glow',   tint: '#F472B6', tint2: '#A78BFA', label: 'প্রিজম',     sym: '◆' },
+      'putty:moon':        { shape: 'eclipse',  style: 'orbit',  tint: '#FBBF24', tint2: '#8B5CF6', label: 'ইক্লিপস',    sym: '☾' },
+      'putty:star':        { shape: 'polaris',  style: 'glow',   tint: '#2DD4BF', tint2: '#38BDF8', label: 'পোলারিস',    sym: '✧' },
+      'putty:ghost':       { shape: 'hexnode',  style: 'orbit',  tint: '#818CF8', tint2: '#C4B5FD', label: 'নেবুলা',     sym: '⬡' },
+      'putty:pebble_rose': { shape: 'pulse',    style: 'glow',   tint: '#FB7185', tint2: '#F472B6', label: 'পালস',       sym: '∿' },
+      'putty:cat_mint':    { shape: 'helix',    style: 'orbit',  tint: '#34D399', tint2: '#2DD4BF', label: 'হেলিক্স',    sym: '⌘' },
+      'putty:cloud_lilac': { shape: 'neural',   style: 'glow',   tint: '#A78BFA', tint2: '#38BDF8', label: 'নিউরাল',     sym: '△' },
+      'putty:star_peach':  { shape: 'solstice', style: 'orbit',  tint: '#FDBA74', tint2: '#F472B6', label: 'সলস্টিস',    sym: '◉' },
+      'putty:crown':       { shape: 'crown',    style: 'glow',   tint: '#FBBF24', tint2: '#F59E0B', label: 'সভরেন',     sym: '♛' },
+      'putty:scholar':     { shape: 'scholar',  style: 'glow',   tint: '#60A5FA', tint2: '#818CF8', label: 'স্কলার',     sym: '◈' },
+      'putty:rocket':      { shape: 'ascend',   style: 'glow',   tint: '#34D399', tint2: '#38BDF8', label: 'অ্যাসেন্ড',  sym: '▲' },
+      'putty:atom':        { shape: 'atom',     style: 'orbit',  tint: '#22D3EE', tint2: '#A78BFA', label: 'কোর',        sym: '⚛' },
+      'putty:bolt':        { shape: 'velocity', style: 'glow',   tint: '#FDE047', tint2: '#38BDF8', label: 'ভেলোসিটি',   sym: '⚡' },
+      'putty:flame':       { shape: 'ignite',   style: 'glow',   tint: '#FB7185', tint2: '#FBBF24', label: 'ইগনাইট',     sym: '◆' },
+      'putty:prism':       { shape: 'monolith', style: 'orbit',  tint: '#A78BFA', tint2: '#22D3EE', label: 'মনোলিথ',     sym: '◇' },
+      'putty:compass':     { shape: 'compass',  style: 'orbit',  tint: '#2DD4BF', tint2: '#818CF8', label: 'ভেক্টর',     sym: '✦' },
+      'putty:sparkle':     { shape: 'aurora',   style: 'glow',   tint: '#E879F9', tint2: '#22D3EE', label: 'অরোরা',      sym: '✨' },
+      'putty:shield':      { shape: 'shield',   style: 'glow',   tint: '#10B981', tint2: '#22D3EE', label: 'ইজিস',       sym: '⬡' },
+      'putty:leaf':        { shape: 'zenith',   style: 'glow',   tint: '#4ADE80', tint2: '#2DD4BF', label: 'জেনিথ',      sym: '◆' },
+      'putty:luna':        { shape: 'lunar',    style: 'orbit',  tint: '#C4B5FD', tint2: '#38BDF8', label: 'লুনার',      sym: '☾' }
     };
     const AVATARS = Object.keys(PUTTY_AVATAR_PRESETS);
     const AVATAR_FRAME_CLASSES = {
@@ -8765,17 +8875,17 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
     }
 
     const PROFILE_THEME_COLORS = [
-      { id: 'violet', label: 'ভায়োলেট', hex: '#0891b2' },
+      { id: 'violet', label: 'ভায়োলেট', hex: '#8B5CF6' },
+      { id: 'cyan', label: 'সায়ান', hex: '#22D3EE' },
       { id: 'emerald', label: 'এমারেল্ড', hex: '#10B981' },
-      { id: 'rose', label: 'রোজ পিংক', hex: '#EC4899' },
-      { id: 'sky', label: 'স্কাই ব্লু', hex: '#0EA5E9' },
-      { id: 'amber', label: 'অ্যাম্বার', hex: '#F59E0B' },
-      { id: 'indigo', label: 'ইন্ডিগো', hex: '#0891b2' },
-      { id: 'teal', label: 'মিন্ট টিল', hex: '#14B8A6' },
-      { id: 'coral', label: 'কোরাল', hex: '#F97316' }
+      { id: 'indigo', label: 'ইন্ডিগো', hex: '#6366F1' },
+      { id: 'rose', label: 'রোজ পিংক', hex: '#F472B6' },
+      { id: 'sky', label: 'স্কাই ব্লু', hex: '#38BDF8' },
+      { id: 'amber', label: 'অ্যাম্বার', hex: '#FBBF24' },
+      { id: 'teal', label: 'মিন্ট টিল', hex: '#2DD4BF' }
     ];
 
-    function normalizeHexColor(c, fallback = '#0891b2') {
+    function normalizeHexColor(c, fallback = '#8B5CF6') {
       const s = String(c || '').trim();
       return /^#[0-9a-fA-F]{6}$/.test(s) ? s : fallback;
     }
@@ -8785,134 +8895,137 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       if (PUTTY_AVATAR_PRESETS[raw]) return PUTTY_AVATAR_PRESETS[raw];
       if (raw.startsWith('putty:custom:')) {
         const parts = raw.split(':');
-        const legacyShapeMap = { pebble: 'smile', bear: 'genius', star: 'hyped' };
-        const rawStyle = parts[3] || 'stroke';
-        const validStyle = ['stroke', 'tinted', 'ring'].includes(rawStyle) ? rawStyle : 'stroke';
+        const legacyMap = {
+          pebble: 'nova', smile: 'nova', cool: 'apex', genius: 'quantum', bear: 'quantum',
+          wink: 'horizon', love: 'prism', chill: 'eclipse', star: 'polaris', hyped: 'polaris',
+          ghost: 'hexnode', shock: 'hexnode', smirk: 'pulse', laugh: 'helix', think: 'neural',
+          proud: 'solstice', cat: 'apex', cloud: 'horizon', bloom: 'prism', moon: 'eclipse',
+          bolt: 'velocity', flame: 'ignite', sparkle: 'aurora', leaf: 'zenith'
+        };
+        const rawStyle = parts[3] || 'glow';
+        const validStyle = ['glow', 'orbit', 'stroke', 'tinted', 'ring'].includes(rawStyle) ? rawStyle : 'glow';
         return {
-          shape: legacyShapeMap[parts[2]] || parts[2] || 'smile',
+          shape: legacyMap[parts[2]] || parts[2] || 'nova',
           style: validStyle,
-          tint: normalizeHexColor(parts[4], '#22d3ee'),
-          sym: '☺'
+          tint: normalizeHexColor(parts[4], '#8B5CF6'),
+          tint2: '#22D3EE',
+          sym: '✦'
         };
       }
       return null;
     }
 
     function buildPuttyAvatarSvg(spec, sizeCls = 'w-6 h-6') {
-      const col = normalizeHexColor(spec?.tint, '#22d3ee');
-      const mode = spec?.style || 'stroke';
-      const fillAttr = mode === 'tinted' ? `fill="${col}" fill-opacity="0.16"` : 'fill="none"';
-      const ringHtml = mode === 'ring'
-        ? `<circle cx="12" cy="12" r="10.8" stroke="${col}" stroke-width="1.25" stroke-opacity="0.45" fill="none"/>`
+      const c1 = normalizeHexColor(spec?.tint, '#8B5CF6');
+      const c2 = normalizeHexColor(spec?.tint2, '#22D3EE');
+      const mode = spec?.style || 'glow';
+      const shape = spec?.shape || 'nova';
+      const uid = `pa_${shape}_${c1.slice(1)}_${mode}`;
+
+      const bgFill = mode === 'stroke' ? 'rgba(13,15,24,0.92)' : `url(#${uid}_bg)`;
+      const rimCol = mode === 'orbit' || mode === 'ring' ? c2 : c1;
+      const orbitArc = (mode === 'orbit' || mode === 'ring')
+        ? `<circle cx="16" cy="16" r="13.5" fill="none" stroke="${c2}" stroke-width="0.9" stroke-opacity="0.45" stroke-dasharray="16 8" stroke-linecap="round"/>`
         : '';
 
-      const shape = spec?.shape || 'smile';
-      let paths = '';
+      let glyph = '';
       switch (shape) {
-        case 'cool':
-          paths = `<circle cx="12" cy="12" r="8.2"/><rect x="6.9" y="9" width="4.1" height="2.8" rx="1" fill="${col}" fill-opacity="0.28"/><rect x="13" y="9" width="4.1" height="2.8" rx="1" fill="${col}" fill-opacity="0.28"/><path d="M11 10.2h2M9.8 14.8c1.2.8 3.2.5 4.4-.6" fill="none"/>`;
+        case 'apex':
+          glyph = `<path d="M16 7.8 24 21.5h-4.4L16 15.1l-3.6 6.4H8L16 7.8Z" fill="url(#${uid}_g)"/><path d="M16 16.5 18.8 21.5h-5.6L16 16.5Z" fill="#FFFFFF" fill-opacity="0.88"/>`;
           break;
-        case 'genius':
-          paths = `<circle cx="12" cy="12" r="8.2"/><circle cx="9.2" cy="10.8" r="2.1" fill="none" stroke-width="1.6"/><circle cx="14.8" cy="10.8" r="2.1" fill="none" stroke-width="1.6"/><path d="M11.3 10.8h1.4" fill="none" stroke-width="1.6"/><circle cx="9.2" cy="10.8" r="0.7" fill="${col}" stroke="none"/><circle cx="14.8" cy="10.8" r="0.7" fill="${col}" stroke="none"/><path d="M9.6 14.8c1 .9 3.8.9 4.8 0" fill="none" stroke-width="1.7"/>`;
-          break;
-        case 'wink':
-          paths = `<circle cx="12" cy="12" r="8.2"/><circle cx="9.2" cy="10.5" r="0.95" fill="${col}" stroke="none"/><path d="M13.5 10.7c.5-.8 1.9-.8 2.4 0M9 14.2c1 1.4 4.2 1.4 5.5-.5" fill="none"/>`;
-          break;
-        case 'love':
-          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M9.1 11.7s-1.5-.9-1.5-1.9a.85.85 0 0 1 1.5-.55.85.85 0 0 1 1.5.55c0 1-1.5 1.9-1.5 1.9ZM14.9 11.7s-1.5-.9-1.5-1.9a.85.85 0 0 1 1.5-.55.85.85 0 0 1 1.5.55c0 1-1.5 1.9-1.5 1.9Z" fill="${col}" stroke="none"/><path d="M9.5 14.4c1 1.2 4 1.2 5 0" fill="none"/>`;
-          break;
-        case 'chill':
-          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M7.9 10.5c.6.8 1.8.8 2.4 0M13.7 10.5c.6.8 1.8.8 2.4 0M9.6 14.6h4.8" fill="none"/>`;
-          break;
-        case 'hyped':
-          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M9.2 8.8l.55 1.1 1.1.55-1.1.55-.55 1.1-.55-1.1-1.1-.55 1.1-.55ZM14.8 8.8l.55 1.1 1.1.55-1.1.55-.55 1.1-.55-1.1-1.1-.55 1.1-.55Z" fill="${col}" stroke="none"/><path d="M9 14a3.3 2.5 0 0 0 6 0z" fill="none"/>`;
-          break;
-        case 'shock':
-          paths = `<circle cx="12" cy="12" r="8.2"/><circle cx="9.2" cy="10.2" r="1.05" fill="${col}" stroke="none"/><circle cx="14.8" cy="10.2" r="1.05" fill="${col}" stroke="none"/><circle cx="12" cy="14.8" r="1.45" fill="none"/>`;
-          break;
-        case 'smirk':
-          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M7.8 8.6l2.4-.5M13.8 8.4l2.4.3" fill="none" stroke-width="1.5"/><circle cx="9.3" cy="10.7" r="0.9" fill="${col}" stroke="none"/><circle cx="14.7" cy="10.7" r="0.9" fill="${col}" stroke="none"/><path d="M10.2 14.9c1.6.4 3.2-.2 4.3-1.2" fill="none"/>`;
-          break;
-        case 'laugh':
-          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M8 10.6c.4-.8 1.6-.8 2 0M14 10.6c.4-.8 1.6-.8 2 0M8.8 13.6h6.4a3.2 2.8 0 0 1-6.4 0Z" fill="none"/>`;
-          break;
-        case 'think':
-          paths = `<circle cx="12" cy="12" r="8.2"/><path d="M7.8 8.4c.8-.5 1.8-.5 2.4 0" fill="none" stroke-width="1.5"/><circle cx="9.2" cy="10.5" r="0.9" fill="${col}" stroke="none"/><circle cx="14.8" cy="10.2" r="0.9" fill="${col}" stroke="none"/><path d="M9.8 14.7c1.2-.4 2.8-.4 4 .1" fill="none"/>`;
-          break;
-        case 'proud':
-          paths = `<circle cx="12" cy="12.8" r="7.8"/><path d="M9.2 4.2 10.4 2.4 12 3.8 13.6 2.4 14.8 4.2" fill="none" stroke-width="1.6"/><circle cx="9.4" cy="11.5" r="0.9" fill="${col}" stroke="none"/><circle cx="14.6" cy="11.5" r="0.9" fill="${col}" stroke="none"/><path d="M9.4 14.9c1.1 1.1 4.1 1.1 5.2 0" fill="none"/>`;
-          break;
-        // Legacy custom avatar backwards-compatibility shapes
-        case 'crown':
-          paths = `<path d="m3 17 2.2-9.2 4.3 4.1L12 5.5l2.5 6.4 4.3-4.1L21 17z"/><line x1="4" y1="20" x2="20" y2="20"/>`;
-          break;
-        case 'cat':
-          paths = `<path d="M5 10.5 6.2 4.5 9.8 7.6a7.8 7.8 0 0 1 4.4 0L17.8 4.5 19 10.5A7.2 7.2 0 0 1 12 20a7.2 7.2 0 0 1-7-9.5Z"/><circle cx="9.6" cy="12.2" r="0.9" fill="${col}" stroke="none"/><circle cx="14.4" cy="12.2" r="0.9" fill="${col}" stroke="none"/>`;
-          break;
-        case 'cloud':
-          paths = `<path d="M17.5 19H7a4.5 4.5 0 0 1-.4-8.98A5.5 5.5 0 0 1 17.3 9.2 4.2 4.2 0 0 1 17.5 19Z"/>`;
-          break;
-        case 'bloom':
-          paths = `<circle cx="12" cy="12" r="2.6"/><path d="M12 4.5c1.8 0 2.5 2.4 2 4.5 2-.8 4.2.5 4.2 2.4s-2 3-3.8 2.6c1.1 1.7.1 4-1.7 4.4-1.6.4-2.8-1-2.7-2.6 0 1.6-1.1 3-2.7 2.6-1.8-.4-2.8-2.7-1.7-4.4C4 14.4 2.8 13.3 2.8 11.4S5 8.2 7 9c-.5-2.1.2-4.5 2-4.5z" fill="none"/>`;
-          break;
-        case 'moon':
-          paths = `<path d="M12.5 3.5a8.5 8.5 0 1 0 8 11.3A6.8 6.8 0 0 1 12.5 3.5Z"/><path d="M17.5 5.5v3M16 7h3" stroke-width="1.8"/>`;
-          break;
-        case 'bolt':
-          paths = `<polygon points="13 2.5 4.5 13.5 11.5 13.5 10.5 21.5 19.5 10.5 12.5 10.5 13 2.5"/>`;
-          break;
+        case 'quantum':
         case 'atom':
-          paths = `<circle cx="12" cy="12" r="1.8" fill="${col}" stroke="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(32 12 12)" fill="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-32 12 12)" fill="none"/>`;
+          glyph = `<ellipse cx="16" cy="16" rx="8.6" ry="3.6" fill="none" stroke="url(#${uid}_g)" stroke-width="1.6" transform="rotate(35 16 16)"/><ellipse cx="16" cy="16" rx="8.6" ry="3.6" fill="none" stroke="url(#${uid}_g)" stroke-width="1.6" transform="rotate(-35 16 16)"/><circle cx="16" cy="16" r="2.6" fill="#FFFFFF"/>`;
+          break;
+        case 'horizon':
+          glyph = `<path d="M7.5 16.5a8.5 8.5 0 0 1 17 0" fill="none" stroke="url(#${uid}_g)" stroke-width="2" stroke-linecap="round"/><path d="M8.5 20.2h15" stroke="${c2}" stroke-width="1.8" stroke-linecap="round"/><path d="M11.5 23.2h9" stroke="${c1}" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.75"/><circle cx="16" cy="13.2" r="2.2" fill="#FFFFFF"/>`;
           break;
         case 'prism':
-          paths = `<polygon points="12 3 20.5 10.5 12 21 3.5 10.5 12 3"/><path d="M3.5 10.5h17M12 3v18" stroke-opacity="0.45" stroke-width="1.5"/>`;
+          glyph = `<polygon points="16 6.8 24.4 13.6 16 25.2 7.6 13.6" fill="url(#${uid}_g)" fill-opacity="0.92"/><polygon points="16 6.8 24.4 13.6 16 14.8 7.6 13.6" fill="#FFFFFF" fill-opacity="0.45"/><line x1="16" y1="6.8" x2="16" y2="25.2" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1"/>`;
           break;
-        case 'flame':
-          paths = `<path d="M12 2.8c.5 3.2 4.5 4.7 5.5 8.4A6 6 0 1 1 6.5 12c0-2.1 1-4.1 2.4-5.4.1 1.6.9 2.7 1.9 3-.2-2.2.3-4.6 1.2-6.8Z"/>`;
+        case 'eclipse':
+        case 'lunar':
+          glyph = `<path d="M18.2 7.5a8.5 8.5 0 1 0 6.2 14.1 6.7 6.7 0 0 1-6.2-14.1Z" fill="url(#${uid}_g)"/><path d="M21 8.8l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" fill="#FFFFFF"/>`;
           break;
-        case 'compass':
-          paths = `<circle cx="12" cy="12" r="8.5"/><polygon points="15.2 8.8 13.5 13.5 8.8 15.2 10.5 10.5 15.2 8.8"/>`;
+        case 'polaris':
+          glyph = `<path d="M16 6.8 17.8 13.4 24.2 16 17.8 18.6 16 25.2 14.2 18.6 7.8 16 14.2 13.4Z" fill="url(#${uid}_g)"/><circle cx="16" cy="16" r="2.1" fill="#FFFFFF"/>`;
           break;
-        case 'ghost':
-          paths = `<path d="M6.5 19V11a5.5 5.5 0 0 1 11 0v8l-2.2-1.8-2 1.8L12 17.5 10.7 19l-2-1.8Z"/><circle cx="10" cy="11" r="0.9" fill="${col}" stroke="none"/><circle cx="14" cy="11" r="0.9" fill="${col}" stroke="none"/>`;
+        case 'hexnode':
+          glyph = `<polygon points="16 7 23.8 11.5 23.8 20.5 16 25 8.2 20.5 8.2 11.5" fill="none" stroke="url(#${uid}_g)" stroke-width="1.9" stroke-linejoin="round"/><polygon points="16 11.2 20.2 13.6 20.2 18.4 16 20.8 11.8 18.4 11.8 13.6" fill="url(#${uid}_g)" fill-opacity="0.45"/><circle cx="16" cy="16" r="2" fill="#FFFFFF"/>`;
           break;
-        case 'sparkle':
-          paths = `<path d="m12 3 1.9 5.9L20 10.8l-6.1 1.9L12 18.6l-1.9-5.9L4 10.8l6.1-1.9Z"/><circle cx="18.2" cy="5.5" r="1.1" fill="${col}" stroke="none"/>`;
+        case 'pulse':
+          glyph = `<circle cx="16" cy="16" r="8.6" fill="none" stroke="${c1}" stroke-width="1.4" stroke-opacity="0.45"/><polyline points="7.5 16 11.4 16 13.6 10.6 16.5 21.4 19 13.4 20.8 16 24.5 16" fill="none" stroke="url(#${uid}_g)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+          break;
+        case 'helix':
+          glyph = `<path d="M10.5 8.5c0 4 11 4 11 7.5s-11 3.5-11 7.5" fill="none" stroke="url(#${uid}_g)" stroke-width="2" stroke-linecap="round"/><path d="M21.5 8.5c0 4-11 4-11 7.5s11 3.5 11 7.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.6" stroke-linecap="round"/><line x1="12" y1="12.2" x2="20" y2="12.2" stroke="${c2}" stroke-width="1.2" stroke-opacity="0.7"/><line x1="12" y1="19.8" x2="20" y2="19.8" stroke="${c1}" stroke-width="1.2" stroke-opacity="0.7"/>`;
+          break;
+        case 'neural':
+          glyph = `<path d="M16 9.5 22.8 21H9.2L16 9.5Z" fill="none" stroke="url(#${uid}_g)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="9.5" r="2.5" fill="#FFFFFF"/><circle cx="9.2" cy="21" r="2.3" fill="${c1}"/><circle cx="22.8" cy="21" r="2.3" fill="${c2}"/>`;
+          break;
+        case 'solstice':
+          glyph = `<circle cx="16" cy="16" r="4.6" fill="url(#${uid}_g)"/><circle cx="16" cy="16" r="8.6" fill="none" stroke="url(#${uid}_g)" stroke-width="1.6" stroke-dasharray="2.5 3.2" stroke-linecap="round"/><circle cx="16" cy="16" r="1.9" fill="#FFFFFF"/>`;
+          break;
+        case 'crown':
+          glyph = `<path d="M7.5 20.5 9.2 11.2 13 14.8 16 9 19 14.8 22.8 11.2 24.5 20.5Z" fill="url(#${uid}_g)" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="0.7" stroke-linejoin="round"/><rect x="8.2" y="21.8" width="15.6" height="2.2" rx="1.1" fill="#FFFFFF" fill-opacity="0.9"/>`;
           break;
         case 'scholar':
-          paths = `<path d="M2 10 12 5l10 5-10 5-10-5Z"/><path d="M6 12v4.2c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8V12"/><path d="M20 10.5v5" stroke-width="1.7"/>`;
+          glyph = `<path d="M6.8 14 16 9.2 25.2 14 16 18.8 6.8 14Z" fill="url(#${uid}_g)"/><path d="M10.4 16.5v4c0 1.4 2.5 2.5 5.6 2.5s5.6-1.1 5.6-2.5v-4" fill="none" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="1.6" stroke-linecap="round"/><line x1="25.2" y1="14" x2="25.2" y2="20" stroke="${c2}" stroke-width="1.6" stroke-linecap="round"/>`;
           break;
-        case 'rocket':
-          paths = `<path d="M12 3c3.5 2.5 5 6.8 5 11.2L14 16H10l-3-1.8C7 9.8 8.5 5.5 12 3Z"/><circle cx="12" cy="10" r="1.5" fill="${col}" stroke="none"/><path d="M9.5 16 8 20.5l4-1.8 4 1.8L14.5 16" fill="none"/>`;
+        case 'ascend':
+          glyph = `<path d="M16 6.8c3.6 3.2 5.2 7.8 5.2 12.2l-3.1 2.2h-4.2l-3.1-2.2c0-4.4 1.6-9 5.2-12.2Z" fill="url(#${uid}_g)"/><circle cx="16" cy="14.2" r="2.1" fill="#090A0F" stroke="#FFFFFF" stroke-width="1.1"/><path d="M12.5 21.8 10.6 25l3.1-1.3M19.5 21.8 21.4 25l-3.1-1.3" stroke="${c2}" stroke-width="1.5" stroke-linecap="round"/>`;
+          break;
+        case 'velocity':
+          glyph = `<polygon points="17.8 6.8 9.2 17 15.2 17 13.8 25.2 23 14.5 16.8 14.5" fill="url(#${uid}_g)" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="0.6" stroke-linejoin="round"/>`;
+          break;
+        case 'ignite':
+          glyph = `<path d="M16.5 6.8c1.2 3.2 4.8 5.4 4.8 10.1a5.8 5.8 0 1 1-11.6 0c0-2.1 1-4.1 2.5-5.6.2 1.6 1 2.6 1.9 2.9-.3-2.5.4-5.2 2.4-7.4Z" fill="url(#${uid}_g)"/><path d="M16 14.8c1.2 1.3 2.1 2.5 2.1 4.1a2.2 2.2 0 1 1-4.4 0c0-1.4.8-2.6 2.3-4.1Z" fill="#FFFFFF" fill-opacity="0.9"/>`;
+          break;
+        case 'monolith':
+          glyph = `<polygon points="16 7.4 23.6 11.8 23.6 20.4 16 24.8 8.4 20.4 8.4 11.8" fill="url(#${uid}_g)" fill-opacity="0.3"/><polyline points="8.4 11.8 16 16.2 23.6 11.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="1.6" stroke-linejoin="round"/><line x1="16" y1="16.2" x2="16" y2="24.8" stroke="url(#${uid}_g)" stroke-width="1.8"/><polygon points="16 7.4 23.6 11.8 16 16.2 8.4 11.8" fill="url(#${uid}_g)" fill-opacity="0.72"/>`;
+          break;
+        case 'compass':
+          glyph = `<circle cx="16" cy="16" r="8.6" fill="none" stroke="url(#${uid}_g)" stroke-width="1.6"/><polygon points="20.4 11.6 17.9 17.9 11.6 20.4 14.1 14.1" fill="url(#${uid}_g)"/><circle cx="16" cy="16" r="1.4" fill="#FFFFFF"/>`;
+          break;
+        case 'aurora':
+          glyph = `<path d="M14 8.2 15.6 13 20.4 14.6 15.6 16.2 14 21 12.4 16.2 7.6 14.6 12.4 13Z" fill="url(#${uid}_g)"/><path d="M21.5 7.5 22.3 9.7 24.5 10.5 22.3 11.3 21.5 13.5 20.7 11.3 18.5 10.5 20.7 9.7Z" fill="#FFFFFF"/>`;
           break;
         case 'shield':
-          paths = `<path d="M12 3 4.5 6.2v5.3c0 4.6 3.2 8.5 7.5 9.8 4.3-1.3 7.5-5.2 7.5-9.8V6.2L12 3Z"/><path d="m9.2 12.2 1.9 1.9 3.8-4" fill="none"/>`;
+          glyph = `<path d="M16 7.2 8.6 10.2v5.4c0 4.6 3.1 8.4 7.4 9.7 4.3-1.3 7.4-5.1 7.4-9.7v-5.4L16 7.2Z" fill="url(#${uid}_g)" fill-opacity="0.28" stroke="url(#${uid}_g)" stroke-width="1.8" stroke-linejoin="round"/><polyline points="12.5 16 15 18.5 19.8 13.3" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
           break;
-        case 'leaf':
-          paths = `<path d="M19.5 4.5C12.5 4.5 6.5 8 5.5 15c0 0 2.5 4 7 4 5.5 0 7.5-4.5 7-14.5Z"/><path d="M5 19.5c3.5-3.5 7-6.5 11-9.5" fill="none"/>`;
+        case 'zenith':
+          glyph = `<path d="M22.5 8.5C15.4 8.5 9.5 12.2 8.8 19.8c0 0 3.4 3.8 8.2 3.4 5.4-.5 6.8-6.4 5.5-14.7Z" fill="url(#${uid}_g)" fill-opacity="0.88"/><path d="M8.8 22.8c3.6-3.9 7.5-7.4 12.2-11.2" fill="none" stroke="#FFFFFF" stroke-opacity="0.86" stroke-width="1.6" stroke-linecap="round"/>`;
           break;
-        default: // smile
-          paths = `<circle cx="12" cy="12" r="8.2"/><circle cx="9.3" cy="10.4" r="0.95" fill="${col}" stroke="none"/><circle cx="14.7" cy="10.4" r="0.95" fill="${col}" stroke="none"/><path d="M9 14c.8 1.5 2 2.2 3 2.2s2.2-.7 3-2.2" fill="none"/>`;
+        default: // nova
+          glyph = `<circle cx="16" cy="16" r="8.2" fill="none" stroke="${c1}" stroke-opacity="0.38" stroke-width="1.2"/><path d="M16 7.6 17.9 14.1 24.4 16 17.9 17.9 16 24.4 14.1 17.9 7.6 16 14.1 14.1Z" fill="url(#${uid}_g)"/><circle cx="16" cy="16" r="1.9" fill="#FFFFFF"/>`;
       }
 
-      return `<svg viewBox="0 0 24 24" class="putty-av-svg ${sizeCls}" ${fillAttr} stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ringHtml}${paths}</svg>`;
+      return `<svg viewBox="0 0 32 32" class="putty-av-svg ${sizeCls}" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`
+        + `<defs>`
+        + `<radialGradient id="${uid}_bg" cx="28%" cy="22%" r="85%"><stop offset="0%" stop-color="${c1}" stop-opacity="0.32"/><stop offset="58%" stop-color="#0F1220"/><stop offset="100%" stop-color="#090A12"/></radialGradient>`
+        + `<linearGradient id="${uid}_g" x1="7" y1="7" x2="25" y2="25" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="35%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient>`
+        + `</defs>`
+        + `<circle cx="16" cy="16" r="15" fill="${bgFill}" stroke="${rimCol}" stroke-opacity="0.52" stroke-width="1.2"/>`
+        + orbitArc
+        + glyph
+        + `</svg>`;
     }
 
     function renderAvatarHtml(av, sizeCls = 'w-6 h-6') {
       const spec = parsePuttyToken(av);
       if (spec) return buildPuttyAvatarSvg(spec, sizeCls);
-      const raw = String(av || '🧑‍🎓');
+      const raw = String(av || '').trim();
+      if (!raw) return buildPuttyAvatarSvg(PUTTY_AVATAR_PRESETS['putty:pebble'], sizeCls);
       return `<span class="inline-flex items-center justify-center leading-none select-none">${escapeHtml(raw)}</span>`;
     }
 
     function avatarPlainLabel(av) {
       const spec = parsePuttyToken(av);
-      if (spec) return spec.sym || '●';
-      return String(av || '●');
+      if (spec) return spec.sym || '✦';
+      return String(av || '✦');
     }
 
     function getPlayerProfileColor(player) {
-      if (!player) return '#0891b2';
+      if (!player) return '#8B5CF6';
       if (player.profileColor && /^#[0-9a-fA-F]{6}$/.test(player.profileColor)) {
         return player.profileColor;
       }
@@ -8922,7 +9035,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       if (savedMatch?.profileColor && /^#[0-9a-fA-F]{6}$/.test(savedMatch.profileColor)) {
         return savedMatch.profileColor;
       }
-      return '#0891b2';
+      return '#8B5CF6';
     }
     const DEFAULT_QUESTION_TIME = 45;
     const DEFAULT_AUTONEXT_TIME = 9;
@@ -9007,7 +9120,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       hostPrevArrowEnabled: true,
       prevQuestionAutoTimer: 'pause',
       prevBtnRightClickAction: 'menu',
-      uiNumberStyle: 'bn',
+      uiNumberStyle: 'en',
       questionAlign: 'fill',
       stageTitleBarPos: 'hidden',
       stageControlsPos: 'bottom',
@@ -9151,12 +9264,14 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
     ];
 
     function toBnNum(num) {
-      return String(num).replace(/[০-৯]/g, (c) => c.charCodeAt(0) - 2534);
-      const s = String(num);
+      const s = String(num ?? '');
       if (typeof state !== 'undefined' && state?.gamePrefs?.uiNumberStyle === 'en') {
-        return s;
+        return s.replace(/[০-৯]/g, (c) => c.charCodeAt(0) - 2534);
       }
-      return s.replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+      if (typeof state !== 'undefined' && state?.gamePrefs?.uiNumberStyle === 'bn') {
+        return s.replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+      }
+      return s.replace(/[০-৯]/g, (c) => c.charCodeAt(0) - 2534);
     }
 
     function toEnDigits(str) {
@@ -12419,17 +12534,17 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
     const THEME_PRESETS = {
       dark: {
         id: 'dark',
-        label: 'ডার্ক',
+        label: 'অবসিডিয়ান ডার্ক',
         isLight: false,
-        bg: '#0D0F17',
-        header: 'rgba(17, 20, 30, 0.95)',
-        surface: '#151823',
-        surface2: '#1C2030',
-        surfaceInner: '#0D0F17',
-        border: '#252A3B',
-        accent: '#0e7490',
-        glow1: 'rgba(8,145,178, 0.11)',
-        glow2: 'rgba(16, 185, 129, 0.09)'
+        bg: '#090A0F',
+        header: 'rgba(11, 13, 21, 0.94)',
+        surface: '#11131D',
+        surface2: '#181B2A',
+        surfaceInner: '#090A0F',
+        border: '#24283D',
+        accent: '#8B5CF6',
+        glow1: 'rgba(139, 92, 246, 0.14)',
+        glow2: 'rgba(34, 211, 238, 0.10)'
       },
       light: {
         id: 'light',
@@ -14711,7 +14826,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
         pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>',
         play: '<polygon points="6 3 20 12 6 21 6 3"/>',
-        user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        user: '<polygon points="12 2.5 20.5 7.4 20.5 16.6 12 21.5 3.5 16.6 3.5 7.4" opacity="0.38"/><circle cx="12" cy="9.8" r="2.8"/><path d="M7.6 17.6c1.1-2.2 2.6-3.3 4.4-3.3s3.3 1.1 4.4 3.3"/>',
         lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
         check: '<polyline points="20 6 9 17 4 12"/>',
         database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
@@ -14753,6 +14868,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
     }
 
     function renderGamePrefsUI() {
+      window.__pallaUiNumStyle = state.gamePrefs?.uiNumberStyle || 'en';
       const p = state.gamePrefs;
       const commBadge = document.getElementById('sidebar-commentary-status-badge');
       if (commBadge) {
@@ -14842,8 +14958,8 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       if (sideResizeBtn) {
         const handlesOn = p.freeResizeHandles !== false;
         sideResizeBtn.className = handlesOn
-          ? 'game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/55 text-emerald-200 flex items-center justify-center shadow-sm shadow-emerald-500/15'
-          : 'game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-400 hover:text-slate-200 flex items-center justify-center';
+          ? 'game-pref-toggle-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-emerald-500/20 border border-emerald-400/55 text-emerald-200 flex items-center justify-center shadow-sm shadow-emerald-500/15'
+          : 'game-pref-toggle-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-slate-400 hover:text-slate-200 flex items-center justify-center';
         sideResizeBtn.setAttribute('aria-pressed', handlesOn ? 'true' : 'false');
         sideResizeBtn.setAttribute('title', handlesOn ? 'রিসাইজ ও মুভ হ্যান্ডেল চালু (লুকাতে ক্লিক করো)' : 'রিসাইজ ও মুভ হ্যান্ডেল লুকানো (দেখাতে ক্লিক করো)');
       }
@@ -14853,8 +14969,8 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           ? uiSvg('keyboard', 'w-3.5 h-3.5')
           : uiSvg('keyboardOff', 'w-3.5 h-3.5');
         sideKbdBtn.className = p.showShortcutHints
-          ? 'game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-violet-500/25 border border-violet-400/60 text-violet-200 flex items-center justify-center shadow-sm shadow-violet-500/20'
-          : 'game-pref-toggle-btn btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-slate-400 hover:text-slate-200 flex items-center justify-center';
+          ? 'game-pref-toggle-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-violet-500/25 border border-violet-400/60 text-violet-200 flex items-center justify-center shadow-sm shadow-violet-500/20'
+          : 'game-pref-toggle-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-slate-400 hover:text-slate-200 flex items-center justify-center';
         sideKbdBtn.setAttribute('aria-pressed', p.showShortcutHints ? 'true' : 'false');
         sideKbdBtn.setAttribute('title', p.showShortcutHints ? 'কীবোর্ড শর্টকাট চালু (লুকাতে ক্লিক করো)' : 'কীবোর্ড শর্টকাট বন্ধ (চালু করতে ক্লিক করো)');
       }
@@ -15514,8 +15630,8 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         const isHiddenNow = titlePos === 'hidden';
         topBarToggleBtn.title = isHiddenNow ? 'উপরের টাইটেল বার দেখাও' : 'উপরের টাইটেল বার পুরো লুকাও';
         topBarToggleBtn.className = isHiddenNow
-          ? 'btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 flex items-center justify-center'
-          : 'btn-fx flex-1 min-w-0 max-w-[32px] h-7 rounded-lg bg-[#0D0F17] hover:bg-cyan-500/20 border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center';
+          ? 'btn-fx w-8 h-8 shrink-0 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 flex items-center justify-center'
+          : 'btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] hover:bg-cyan-500/20 border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center';
       }
     }
 
@@ -16318,7 +16434,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         return `
           <div class="relative group">
             <button type="button" data-av="${escapeHtml(av)}" class="av-choice btn-fx w-full aspect-square rounded-xl border ${isSel ? 'bg-violet-500/30 border-violet-400 ring-2 ring-violet-400/55 shadow-md' : 'bg-[#151823] border-[#252A3B]'} hover:border-violet-400 flex items-center justify-center p-1.5 text-xl">
-              ${renderAvatarHtml(av, 'w-7 h-7')}
+              ${renderAvatarHtml(av, 'w-9 h-9')}
             </button>
             ${isCustom ? `<button type="button" data-del-custom-av="${escapeHtml(av)}" class="del-custom-av-btn hidden group-hover:flex absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-bold items-center justify-center shadow" title="মুছো">✕</button>` : ''}
           </div>`;
@@ -16425,7 +16541,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       if (sbAvatarEl) {
         if (sbAvatarEl.dataset.avSig !== avSig) {
           sbAvatarEl.dataset.avSig = avSig;
-          sbAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-7 h-7') : uiSvg('user', 'w-5 h-5 text-violet-300');
+          sbAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-9 h-9') : uiSvg('user', 'w-5 h-5 text-violet-300');
         }
         sbAvatarEl.className = `w-10 h-10 rounded-full border-2 ${activeFrame} flex items-center justify-center shrink-0`;
         sbAvatarEl.style.borderColor = activeCol;
@@ -16440,7 +16556,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       const mobAvatarEl = document.getElementById('mobile-avatar-preview');
       if (mobAvatarEl && mobAvatarEl.dataset.avSig !== avSig) {
         mobAvatarEl.dataset.avSig = avSig;
-        mobAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-5 h-5') : uiSvg('user', 'w-4 h-4 text-violet-300');
+        mobAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-6 h-6') : uiSvg('user', 'w-4 h-4 text-violet-300');
       }
       document.getElementById('mobile-name-preview').textContent = p ? p.name : 'প্রোফাইল বাছো';
 
@@ -16463,7 +16579,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       if (banAvatarEl) {
         if (banAvatarEl.dataset.avSig !== avSig) {
           banAvatarEl.dataset.avSig = avSig;
-          banAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-8 h-8') : uiSvg('user', 'w-6 h-6 text-violet-300');
+          banAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-10 h-10') : uiSvg('user', 'w-6 h-6 text-violet-300');
         }
         banAvatarEl.className = `w-11 h-11 rounded-2xl border-2 ${activeFrame} flex items-center justify-center shrink-0 shadow-inner`;
         banAvatarEl.style.borderColor = activeCol;
@@ -16472,6 +16588,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       }
       document.getElementById('banner-profile-name').textContent = p ? p.name : 'কোনো প্রোফাইল বেছে নেওয়া হয়নি';
       document.getElementById('banner-profile-tag').textContent = p?.tag ? `• ${p.tag}` : '';
+      if (state.currentViewId === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
       const banTrackEl = document.getElementById('banner-profile-track');
       if (banTrackEl) {
         const showTr = Boolean(p?.track && p.track !== 'সাধারণ');
@@ -20954,7 +21071,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
                   <td class="py-2.5 pr-3">
                     <div class="flex items-center gap-2">
                       <span>${medal}</span>
-                      <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-5 h-5')}</span>
+                      <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-6 h-6')}</span>
                       <div class="min-w-0">
                         <div class="font-bold text-white truncate max-w-[120px] sm:max-w-[160px]">${escapeHtml(p.name)}</div>
                         <div class="flex items-center gap-1.5 mt-0.5">
@@ -21042,7 +21159,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
               <div class="flex items-center gap-2">
                 <span class="text-sm">${medal}</span>
-                <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-5 h-5')}</span>
+                <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-6 h-6')}</span>
                 <span class="text-sm font-bold text-white">${escapeHtml(p.name)}</span>
                 <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#0D0F17] ${getScoreColorClass(p.score)} inline-flex items-center gap-1">${uiSvg('star', 'w-3 h-3 inline')} ${formatScore(p.score)}</span>
               </div>
@@ -21167,6 +21284,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       state.matchHistory.sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0));
       saveLocalMatchHistory();
       updateHistorySaveButtonsState(room);
+      if (state.currentViewId === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
 
       if (firebaseReady && currentUser) {
         try {
@@ -22372,6 +22490,15 @@ function renderDashboard() {
     }
     hmWrap.innerHTML = cells.join('');
     setTxt('db-active-days-pill', hasAnyData ? `${activeDays} দিন সক্রিয়` : 'ডেমো প্রিভিউ');
+    // Daily Study Goal (20 questions/day)
+    const todayCnt = allTimeDays[new Date(now).toDateString()] || 0;
+    const goalTarget = 20;
+    const goalPct = Math.min(100, Math.max(todayCnt > 0 ? 6 : 2, Math.round((todayCnt / goalTarget) * 100)));
+    setTxt('db-goal-badge', `${todayCnt} / ${goalTarget} প্রশ্ন`);
+    const gFill = document.getElementById('db-goal-fill');
+    if (gFill) gFill.style.width = `${goalPct}%`;
+    const gMsg = document.getElementById('db-goal-msg');
+    if (gMsg) gMsg.textContent = todayCnt >= goalTarget ? 'দারুণ! আজকের লক্ষ্য পূরণ হয়েছে ✓' : (todayCnt > 0 ? `আর মাত্র ${goalTarget - todayCnt}টি প্রশ্ন বাকি — চালিয়ে যাও!` : 'আজকের প্রথম কুইজ বা ব্যাটেল শুরু করো!');
   }
 
   // Glowing Vertical Rounded Bar Chart (last 7 days, inspired by Auro!)
@@ -22500,13 +22627,13 @@ function storeFlows(list) { try { localStorage.setItem('palla_flows', JSON.strin
 document.getElementById('fl-add').addEventListener('click', () => {
   const box = document.getElementById('fl-in');
   if (box.value.trim().split('\n').length < 3) { showToast('শিরোনাম, মূল যৌগ ও অন্তত একটি শাখা দাও', 'error'); return; }
-  if (storeFlows([box.value.trim(), ...flowCustom()])) { box.value = ''; renderFlows(); }
+  if (storeFlows([box.value.trim(), ...flowCustom()])) { box.value = ''; renderFlows(); const fc = document.getElementById('sidebar-flow-count'); if (fc) fc.textContent = String(FLOW_DEFAULTS.length + flowCustom().length); if (typeof renderDashboard === 'function') renderDashboard(); }
 });
 document.getElementById('fl-list').addEventListener('click', (e) => {
   const b = e.target.closest('[data-fl-del]');
-  if (b) { const l = flowCustom(); l.splice(+b.dataset.flDel, 1); storeFlows(l); renderFlows(); }
+  if (b) { const l = flowCustom(); l.splice(+b.dataset.flDel, 1); storeFlows(l); renderFlows(); const fc = document.getElementById('sidebar-flow-count'); if (fc) fc.textContent = String(FLOW_DEFAULTS.length + flowCustom().length); if (typeof renderDashboard === 'function') renderDashboard(); }
 });
-document.getElementById('avatar-grid').insertAdjacentHTML('beforebegin', '<div class="flex gap-2 mb-2"><input id="emoji-av" maxlength="8" placeholder="যেকোনো ইমোজি 😎" class="fl-card flex-1"><button type="button" id="emoji-av-add" class="fl-card">ইমোজি দাও</button></div>');
+document.getElementById('avatar-grid').insertAdjacentHTML('beforebegin', '<div class="flex gap-2 mb-2"><input id="emoji-av" maxlength="8" placeholder="ঐচ্ছিক: কাস্টম ইমোজি যোগ করো..." class="flex-1 min-w-0 h-9 px-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-violet-400/60"><button type="button" id="emoji-av-add" class="btn-fx h-9 px-3.5 rounded-xl bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/35 text-xs font-bold text-violet-200 shrink-0">যোগ করো</button></div>');
 document.getElementById('emoji-av-add').addEventListener('click', () => {
   const v = document.getElementById('emoji-av').value.trim();
   if (!/\p{Extended_Pictographic}/u.test(v)) { showToast('একটি ইমোজি দাও', 'error'); return; }
@@ -22757,13 +22884,7 @@ function showView(viewId) {
         if (typeof applyStageHeaderLayout === 'function') applyStageHeaderLayout();
         showToast(state.gamePrefs.stageTitleBarPos === 'hidden' ? 'উপরের বার সরানো হয়েছে (ফুল হাইট) ✓' : 'উপরের টাইটেল বার দেখানো হচ্ছে ✓', 'info');
       });
-      document.getElementById('pwa-open-playstore-guide-btn')?.addEventListener('click', () => {
-        SoundFX.click();
-        document.getElementById('pwa-guide-modal')?.classList.add('hidden');
-        showView('admin');
-      });
-
-      // Auth (Google Gmail + Mobile OTP) Modal & Controls
+// Auth (Google Gmail + Mobile OTP) Modal & Controls
       document.querySelectorAll('.open-auth-modal-trigger').forEach((btn) => {
         btn.addEventListener('click', () => {
           SoundFX.click();
@@ -30903,10 +31024,12 @@ function showView(viewId) {
   </script>
 <script>
 (() => {
-  const re = /[০-৯]/g, skip = 'script,style,textarea,[contenteditable="true"]';
+  const re = /[০-৯]/g, skip = 'script,style,textarea,svg,.katex,#db-heatmap-grid,#db-spline-chart,[contenteditable="true"]';
   const fix = (t) => {
     const p = t.parentElement;
-    if (!p || p.closest(skip) || !/[০-৯]|[0-9](?=ম|য|র্থ|ষ্ঠ)/.test(t.nodeValue)) return;
+    if (!p || p.closest(skip)) return;
+    if (typeof window !== 'undefined' && window.__pallaUiNumStyle === 'bn') return;
+    if (!/[০-৯]|[0-9](?=ম|য|র্থ|ষ্ঠ)/.test(t.nodeValue)) return;
     if (p.tagName === 'OPTION' && !p.hasAttribute('value')) p.setAttribute('value', p.textContent);
     const next = t.nodeValue
       .replace(/[0-9০-৯]+(?=(ম|য়|য়|র্থ|ষ্ঠ)(?![\u0980-\u09FF]))|[০-৯]/g, (d, suffix) =>
@@ -30941,7 +31064,7 @@ function showView(viewId) {
   let saved = false; try { saved = localStorage.getItem('palla_img_light') === '1'; } catch (e) {}
   set(saved);
   btn?.addEventListener('click', () => set(!root.classList.contains('img-light')));
-  document.getElementById('formula-sample-btn')?.addEventListener('click', () => {
+  document.getElementById('formula-sample-json-btn')?.addEventListener('click', () => {
     const sample = { version: 3, formulas: [
       { id: 'my_phy_1', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা', title: 'শেষ বেগের সূত্র', latex: 'v^2 = u^2 + 2as', vars: [['v', 'শেষ বেগ', 'm/s'], ['u', 'আদি বেগ', 'm/s']], tip: 'ত্বরণ সুষম হলে খাটে।' },
       { id: 'my_math_1', subject: 'math', paper: '2', topic: 'কণিক: পরাবৃত্ত', title: 'পরাবৃত্তের আদর্শ সমীকরণ', latex: 'y^2 = 4ax', vars: [['a', 'উপকেন্দ্র $(a, 0)$', '']], tip: '' }
