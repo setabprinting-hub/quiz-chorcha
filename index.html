@@ -33912,7 +33912,11 @@ function showView(viewId) {
       if (rootG && rootG.children.length >= 2) {
         const leftG = rootG.children[0];
         const rightEls = Array.from(rootG.children).slice(1);
-        tag(leftG, 'ic-sword-l');
+        // Wrap leftG so CSS transform never overrides SVG transform="scale(-1 1)"
+        const lgWrap = document.createElementNS(NS, 'g');
+        lgWrap.setAttribute('class', 'ic-p ic-sword-l');
+        rootG.insertBefore(lgWrap, leftG);
+        lgWrap.appendChild(leftG);
         const rg = document.createElementNS(NS, 'g');
         rg.setAttribute('class', 'ic-p ic-sword-r');
         rootG.appendChild(rg);
