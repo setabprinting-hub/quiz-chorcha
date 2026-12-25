@@ -421,7 +421,7 @@
       height: auto !important;
       min-height: 100dvh !important;
       overscroll-behavior-y: auto !important;
-      touch-action: pan-y pan-x;
+      touch-action: pan-x pan-y pinch-zoom;
     }
     html.formula-fullscreen-mode #sidebar,
     html.formula-fullscreen-mode #mobile-top-header,
@@ -610,7 +610,7 @@
       font-family: var(--formula-font-family);
       contain: layout style;
       overflow-x: clip;
-      touch-action: pan-y;
+      touch-action: pan-x pan-y pinch-zoom;
     }
     .formula-card {
       font-family: var(--formula-font-family);
@@ -643,7 +643,7 @@
       overflow-x: auto;
       overflow-y: visible;
       -webkit-overflow-scrolling: touch;
-      touch-action: pan-x pan-y;
+      touch-action: pan-x pan-y pinch-zoom;
       scrollbar-width: thin;
       scrollbar-color: rgba(56, 189, 248, 0.55) rgba(15, 23, 42, 0.45);
     }
@@ -7522,10 +7522,10 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     #view-formulas,
     #formula-list-grid {
       overscroll-behavior-y: auto !important;
-      touch-action: pan-y;
+      touch-action: pan-x pan-y pinch-zoom !important;
     }
     #formula-list-grid .formula-table-scroll {
-      touch-action: pan-x pan-y;
+      touch-action: pan-x pan-y pinch-zoom !important;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-x: contain;
     }
@@ -7846,26 +7846,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     }
   </style>
   <style id="palla-v24-compositor-css">
-    #sidebar {
-      background: #0f131f !important;
-      background-image: none !important;
-      backface-visibility: hidden !important;
-      -webkit-backface-visibility: hidden !important;
-      transform: translate3d(-100%, 0, 0);
-      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-    }
-    #sidebar.translate-x-0 {
-      transform: translate3d(0, 0, 0) !important;
-    }
-    @media (min-width: 1024px) {
-      #sidebar {
-        transform: translate3d(0, 0, 0);
-      }
-    }
-    html.light-mode #sidebar {
-      background: #f8fafc !important;
-      background-image: none !important;
-    }
+    /* v26: authoritative menu drawer & backdrop stacking moved to #palla-v26-menu-fix-css */
     @media (max-width: 900px) {
       #palla-bottom-nav,
       html.light-mode #palla-bottom-nav {
@@ -7921,7 +7902,9 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     html.formula-fullscreen-mode #formula-topic-jump-bar {
       top: var(--fs-bar-h, 52px) !important;
     }
-    .pv-pz-wrap,
+    .pv-pz-wrap {
+      touch-action: pan-x pan-y pinch-zoom;
+    }
     .ft-canvas-wrap,
     #ft-fs-body {
       touch-action: none;
@@ -7943,6 +7926,184 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     }
     html.shanto-mode #sidebar,
     html.shanto-mode #formula-topic-jump-bar {
+      transition: none !important;
+    }
+  </style>
+  <style id="palla-v25-android-gesture-css">
+    :root {
+      --jump-y: -115%;
+      --zoom-scale: 1;
+      --pan-x: 0px;
+      --pan-y: 0px;
+    }
+
+    html[data-gesturing="true"] *,
+    html[data-gesturing="true"] *::before,
+    html[data-gesturing="true"] *::after {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html[data-gesturing="true"] svg,
+    html[data-gesturing="true"] .formula-topic-block,
+    html[data-gesturing="true"] .formula-card,
+    html[data-gesturing="true"] .glass-card,
+    html[data-gesturing="true"] #palla-bottom-nav,
+    html[data-gesturing="true"] #formula-fs-bar {
+      filter: none !important;
+      box-shadow: none !important;
+    }
+
+    html,
+    body,
+    #app-main,
+    #view-formulas,
+    #formula-list-grid,
+    #formula-list-grid .formula-topic-block,
+    #formula-list-grid .formula-table-scroll,
+    #formula-list-grid .formula-card {
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    #formula-topic-jump-bar {
+      transform: translate3d(0, var(--jump-y, -115%), 0) !important;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    #formula-topic-jump-bar.ftjb-visible {
+      --jump-y: 0px;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    html.shanto-mode #formula-topic-jump-bar {
+      transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #formula-topic-jump-bar {
+        transition: none !important;
+      }
+    }
+  </style>
+  <style id="palla-v26-menu-fix-css">
+    /* ===== AUTHORITATIVE STACKING-CONTEXT & MENU DRAWER LAYER MAP (v26) =====
+       Content / sheets:       z-index 1–35
+       Topic Jump Bar normal:  z-index 37
+       Mobile Top Header:      z-index 38
+       Mobile Bottom Nav:      z-index 42
+       Topic Jump Bar FS:      z-index 50
+       Fullscreen Header Bar:  z-index 52
+       Fullscreen Popover:     z-index 60
+       Flowchart FS Overlay:   z-index 95
+       Menu Backdrop Overlay:  z-index 9990
+       Menu Drawer (#sidebar): z-index 9995
+       ======================================================================= */
+
+    #sidebar-overlay {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9990 !important;
+      background-color: rgba(2, 6, 23, 0.68) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      opacity: 0;
+      pointer-events: none !important;
+      transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    #sidebar-overlay:not(.hidden),
+    #sidebar-overlay.is-overlay-open {
+      display: block !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+    #sidebar-overlay.hidden {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    #sidebar {
+      background: #0f172a !important;
+      background-image: none !important;
+      color: #f1f5f9 !important;
+      border-right: 1px solid #263147 !important;
+      backface-visibility: hidden !important;
+      -webkit-backface-visibility: hidden !important;
+      isolation: isolate;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    html.light-mode #sidebar {
+      background: #ffffff !important;
+      background-image: none !important;
+      color: #0f172a !important;
+      border-right: 1px solid #cbd5e1 !important;
+    }
+
+    /* Mobile Drawer (< 1024px) */
+    @media (max-width: 1023px) {
+      #sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: min(88vw, 320px) !important;
+        max-width: min(88vw, 360px) !important;
+        min-height: 100dvh !important;
+        height: 100dvh !important;
+        z-index: 9995 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.45) !important;
+      }
+      /* CLOSED state */
+      #sidebar.-translate-x-full:not(.is-drawer-open):not(.translate-x-0) {
+        transform: translate3d(-100%, 0, 0) !important;
+        pointer-events: none !important;
+      }
+      /* OPEN state — matches ANY of the 3 open signals so drawer can NEVER stay stuck off-screen! */
+      #sidebar.is-drawer-open,
+      #sidebar.translate-x-0,
+      #sidebar:not(.-translate-x-full) {
+        transform: translate3d(0, 0, 0) !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+      }
+      /* Hide inner bottom sticky border bleed cleanly */
+      #sidebar .p-3.border-t {
+        background-color: #0f172a !important;
+      }
+      html.light-mode #sidebar .p-3.border-t {
+        background-color: #ffffff !important;
+      }
+    }
+
+    /* Desktop Sidebar (>= 1024px) */
+    @media (min-width: 1024px) {
+      #sidebar-overlay {
+        display: none !important;
+        pointer-events: none !important;
+      }
+      #sidebar {
+        z-index: 30 !important;
+        transform: translate3d(0, 0, 0);
+      }
+      #sidebar.lg\:-translate-x-full {
+        transform: translate3d(-100%, 0, 0);
+      }
+    }
+
+    /* Lock background scroll cleanly while mobile menu drawer is open */
+    html.menu-drawer-open,
+    html.menu-drawer-open body {
+      overflow: hidden !important;
+    }
+    html.shanto-mode #sidebar,
+    html.shanto-mode #sidebar-overlay {
       transition: none !important;
     }
   </style>
@@ -27683,13 +27844,31 @@ function showView(viewId) {
     }
 
     function openMobileSidebar() {
-      document.getElementById('sidebar').classList.remove('-translate-x-full');
-      document.getElementById('sidebar-overlay').classList.remove('hidden');
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (!sb) return;
+      if (window.PallaMenuPortal) window.PallaMenuPortal.ensureTopLevel();
+      if (ov) {
+        ov.classList.remove('hidden');
+        ov.classList.add('is-overlay-open');
+      }
+      sb.classList.remove('-translate-x-full', 'hidden');
+      sb.classList.add('translate-x-0', 'is-drawer-open');
+      document.documentElement.classList.add('menu-drawer-open');
     }
 
     function closeMobileSidebar() {
-      document.getElementById('sidebar').classList.add('-translate-x-full');
-      document.getElementById('sidebar-overlay').classList.add('hidden');
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (sb) {
+        sb.classList.remove('translate-x-0', 'is-drawer-open');
+        sb.classList.add('-translate-x-full');
+      }
+      if (ov) {
+        ov.classList.remove('is-overlay-open');
+        ov.classList.add('hidden');
+      }
+      document.documentElement.classList.remove('menu-drawer-open');
     }
 
     function openCustomChatModal(defaultTab = 'chats') {
@@ -37036,7 +37215,7 @@ function showView(viewId) {
     let gesture = null;
 
     stage.style.transformOrigin = '0 0';
-    container.style.touchAction = alwaysPan ? 'none' : 'pan-y';
+    container.style.touchAction = alwaysPan ? 'none' : 'pan-x pan-y pinch-zoom';
 
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const clampScale = (v) => clamp(v, minScale, maxScale);
@@ -37070,7 +37249,10 @@ function showView(viewId) {
 
     const flush = () => {
       rafId = 0;
-      stage.style.transform = `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px, 0) scale(${state.scale.toFixed(4)})`;
+      stage.style.setProperty('--pan-x', state.x.toFixed(2) + 'px');
+      stage.style.setProperty('--pan-y', state.y.toFixed(2) + 'px');
+      stage.style.setProperty('--zoom-scale', state.scale.toFixed(4));
+      stage.style.transform = 'translate3d(var(--pan-x), var(--pan-y), 0) scale(var(--zoom-scale))';
       container.classList.toggle('is-zoomed', state.scale > 1.03 || alwaysPan);
       onChange({ ...state });
     };
@@ -37110,6 +37292,8 @@ function showView(viewId) {
 
     const setActiveLayer = (on) => {
       stage.style.willChange = on ? 'transform' : 'auto';
+      if (on) document.documentElement.setAttribute('data-gesturing', 'true');
+      else document.documentElement.removeAttribute('data-gesturing');
       if (window.__pallaMarkInteract) window.__pallaMarkInteract(on);
     };
 
@@ -38289,7 +38473,7 @@ function showView(viewId) {
         try { jState.scrollEl.removeEventListener('scroll', onAdapterScroll); } catch (e) {}
       }
       jState.scrollEl = next;
-      try { jState.scrollEl.addEventListener('scroll', onAdapterScroll, { passive: true }); } catch (e) {}
+      /* v25: single scroll binding owned by PallaJumpBarEngine */
     }
 
     window.addEventListener('resize', () => {
@@ -38589,6 +38773,322 @@ function showView(viewId) {
       document.addEventListener('DOMContentLoaded', initSpy, { once: true });
     } else {
       initSpy();
+    }
+  })();
+  </script>
+  <script id="palla-v25-android-gesture-js">
+  (function () {
+    'use strict';
+
+    const root = document.documentElement;
+    const j = {
+      visible: false,
+      lastY: 0,
+      graceUntil: 0,
+      downAccum: 0,
+      upAccum: 0,
+      touchStartY: 0,
+      touchLastY: 0,
+      touchActive: false,
+      rafId: 0,
+      gestTimer: 0,
+      scroller: window
+    };
+
+    function isFormulaOpen() {
+      const vf = document.getElementById('view-formulas');
+      return Boolean(vf && !vf.classList.contains('hidden'));
+    }
+
+    function setGesturing(on) {
+      clearTimeout(j.gestTimer);
+      if (on) {
+        root.setAttribute('data-gesturing', 'true');
+        if (window.__pallaMarkInteract) window.__pallaMarkInteract(true);
+      } else {
+        j.gestTimer = setTimeout(() => {
+          root.removeAttribute('data-gesturing');
+          if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
+        }, 160);
+      }
+    }
+
+    function setBarVisible(show, withGraceMs = 0) {
+      const bar = document.getElementById('formula-topic-jump-bar');
+      if (!bar || bar.classList.contains('hidden') || !isFormulaOpen()) {
+        if (bar) {
+          bar.classList.remove('ftjb-visible');
+          bar.style.setProperty('--jump-y', '-115%');
+        }
+        j.visible = false;
+        return;
+      }
+      if (show && withGraceMs > 0) {
+        j.graceUntil = performance.now() + withGraceMs;
+      }
+      if (j.visible === show) return;
+      j.visible = show;
+      bar.style.setProperty('--jump-y', show ? '0px' : '-115%');
+      bar.classList.toggle('ftjb-visible', show);
+      if (show && typeof window.__pallaUpdateJumpBarTop === 'function') {
+        window.__pallaUpdateJumpBarTop();
+      }
+    }
+
+    function getMetrics() {
+      if (window.PallaScrollAdapter) {
+        const sc = window.PallaScrollAdapter.resolveScrollRoot();
+        j.scroller = sc;
+        return window.PallaScrollAdapter.getScrollMetrics(sc);
+      }
+      const docEl = document.scrollingElement || root;
+      return {
+        scrollTop: window.scrollY || docEl.scrollTop || 0,
+        scrollHeight: docEl.scrollHeight || 0,
+        clientHeight: window.innerHeight || docEl.clientHeight || 0
+      };
+    }
+
+    function stepFrame() {
+      j.rafId = 0;
+      if (!isFormulaOpen()) {
+        setBarVisible(false);
+        return;
+      }
+      const isFs = root.classList.contains('formula-fullscreen-mode');
+      const { scrollTop: y } = getMetrics();
+      const deltaY = y - j.lastY;
+      j.lastY = y;
+
+      if (isFs && y <= 140) {
+        j.downAccum = 0;
+        j.upAccum = 0;
+        setBarVisible(true, 600);
+        return;
+      }
+
+      if (deltaY <= -8) {
+        j.upAccum += (-deltaY);
+        j.downAccum = 0;
+        setBarVisible(true, 900);
+        return;
+      }
+
+      if (deltaY > 0) {
+        j.downAccum += deltaY;
+        j.upAccum = 0;
+        if (!isFs && !j.visible && y > 90 && j.downAccum >= 18 && performance.now() > j.graceUntil) {
+          setBarVisible(true, 650);
+          j.downAccum = 0;
+          return;
+        }
+        if (j.visible && performance.now() > j.graceUntil && j.downAccum >= 72) {
+          setBarVisible(false);
+        }
+      }
+    }
+
+    function scheduleScrollStep() {
+      setGesturing(true);
+      setGesturing(false);
+      if (!j.rafId) j.rafId = requestAnimationFrame(stepFrame);
+    }
+
+    function bindScroller() {
+      const next = window.PallaScrollAdapter ? window.PallaScrollAdapter.resolveScrollRoot() : window;
+      if (j.scroller && j.scroller !== next) {
+        try { j.scroller.removeEventListener('scroll', scheduleScrollStep); } catch (e) {}
+      }
+      j.scroller = next;
+      try { j.scroller.addEventListener('scroll', scheduleScrollStep, { passive: true }); } catch (e) {}
+    }
+
+    document.addEventListener('touchstart', (e) => {
+      if (!e.touches || !e.touches.length) return;
+      if (e.touches.length >= 2) {
+        setGesturing(true);
+        return;
+      }
+      j.touchActive = true;
+      j.touchStartY = e.touches[0].clientY;
+      j.touchLastY = j.touchStartY;
+      setGesturing(true);
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!e.touches || !e.touches.length) return;
+      if (e.touches.length >= 2) {
+        setGesturing(true);
+        return;
+      }
+      if (!j.touchActive || !isFormulaOpen()) return;
+      const cy = e.touches[0].clientY;
+      const fingerDeltaY = cy - j.touchLastY;
+      const totalDeltaY = cy - j.touchStartY;
+      j.touchLastY = cy;
+
+      if (fingerDeltaY >= 8 || totalDeltaY >= 24) {
+        if (!j.rafId) {
+          j.rafId = requestAnimationFrame(() => {
+            j.rafId = 0;
+            setBarVisible(true, 1000);
+          });
+        }
+      } else if (fingerDeltaY <= -14 && totalDeltaY <= -36) {
+        if (!j.rafId) {
+          j.rafId = requestAnimationFrame(() => {
+            j.rafId = 0;
+            if (performance.now() > j.graceUntil) setBarVisible(false);
+          });
+        }
+      }
+    }, { passive: true });
+
+    const onTouchEnd = () => {
+      j.touchActive = false;
+      setGesturing(false);
+    };
+    document.addEventListener('touchend', onTouchEnd, { passive: true });
+    document.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+    document.addEventListener('click', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('#formula-topic-jump-track .ftjb-chip')) {
+        setBarVisible(true, 1400);
+      }
+    }, { passive: true });
+
+    const mo = new MutationObserver(() => {
+      requestAnimationFrame(() => {
+        bindScroller();
+        if (!isFormulaOpen()) {
+          setBarVisible(false);
+        } else if (root.classList.contains('formula-fullscreen-mode')) {
+          setBarVisible(true, 800);
+        }
+      });
+    });
+
+    function boot() {
+      bindScroller();
+      try {
+        mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+        const vf = document.getElementById('view-formulas');
+        if (vf) mo.observe(vf, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
+
+    window.PallaJumpBarEngine = {
+      reveal: () => setBarVisible(true, 1000),
+      hide: () => setBarVisible(false),
+      state: () => ({ visible: j.visible, lastY: j.lastY, scrollerIsWindow: j.scroller === window })
+    };
+  })();
+  </script>
+  <script id="palla-v26-menu-portal-js">
+  (function () {
+    'use strict';
+
+    let sbPlaceholder = null;
+    let isPortaled = false;
+
+    function ensureTopLevel() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (!sb) return;
+      const isMobile = window.innerWidth < 1024;
+      if (isMobile && !isPortaled && sb.parentNode !== document.body) {
+        sbPlaceholder = document.createComment('palla-sidebar-slot');
+        sb.parentNode.insertBefore(sbPlaceholder, sb);
+        if (ov && ov.parentNode !== document.body) document.body.appendChild(ov);
+        document.body.appendChild(sb);
+        isPortaled = true;
+      } else if (!isMobile && isPortaled && sbPlaceholder && sbPlaceholder.parentNode) {
+        sbPlaceholder.parentNode.insertBefore(sb, sbPlaceholder);
+        sbPlaceholder.remove();
+        sbPlaceholder = null;
+        isPortaled = false;
+      }
+      if (ov && ov.parentNode !== document.body) {
+        document.body.appendChild(ov);
+      }
+    }
+
+    function resetOverlays() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (sb) {
+        sb.classList.remove('is-drawer-open', 'translate-x-0');
+        if (window.innerWidth < 1024) sb.classList.add('-translate-x-full');
+      }
+      if (ov) {
+        ov.classList.remove('is-overlay-open');
+        ov.classList.add('hidden');
+      }
+      document.documentElement.classList.remove('menu-drawer-open');
+      const fsMore = document.getElementById('formula-fs-more-menu');
+      if (fsMore) fsMore.classList.add('hidden');
+    }
+
+    window.PallaMenuPortal = { ensureTopLevel, resetOverlays };
+    window.PallaResetOverlays = resetOverlays;
+
+    function boot() {
+      ensureTopLevel();
+      // Safety net: ensure overlay never gets stuck visible on first boot while drawer is closed
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (sb && ov && sb.classList.contains('-translate-x-full')) {
+        ov.classList.remove('is-overlay-open');
+        ov.classList.add('hidden');
+      }
+
+      document.getElementById('sidebar-overlay')?.addEventListener('click', () => {
+        resetOverlays();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.documentElement.classList.contains('menu-drawer-open')) {
+          resetOverlays();
+        }
+      });
+
+      // Auto-close mobile drawer whenever any nav item inside #sidebar is clicked
+      document.getElementById('sidebar')?.addEventListener('click', (e) => {
+        const nav = e.target && e.target.closest ? e.target.closest('.nav-btn, [data-view]') : null;
+        if (nav && window.innerWidth < 1024) {
+          setTimeout(resetOverlays, 40);
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        ensureTopLevel();
+        if (window.innerWidth >= 1024) {
+          const ov2 = document.getElementById('sidebar-overlay');
+          if (ov2) { ov2.classList.remove('is-overlay-open'); ov2.classList.add('hidden'); }
+          document.documentElement.classList.remove('menu-drawer-open');
+        }
+      }, { passive: true });
+
+      window.addEventListener('popstate', () => {
+        if (document.documentElement.classList.contains('menu-drawer-open')) resetOverlays();
+      }, { passive: true });
+
+      // Close stuck overlay if fullscreen state flips
+      document.addEventListener('fullscreenchange', () => {
+        resetOverlays();
+      }, { passive: true });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
     }
   })();
   </script>

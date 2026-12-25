@@ -1,5 +1,5 @@
 // Palla Mobile App Service Worker v23 — Network-First HTML + Instant Offline Fallback
-const CACHE_NAME = 'palla-pwa-v23';
+const CACHE_NAME = 'palla-pwa-v26';
 const CORE_ASSETS = [
   './index.html',
   './palla.html',
