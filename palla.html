@@ -4688,6 +4688,394 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       stroke-dashoffset: 0 !important;
     }
 
+  
+    /* ================================================================
+       PALLA v19: MASTER FULLSCREEN + GESTURE VIEWPORT + LIVE MOTION
+       ================================================================ */
+
+    /* --- A. GLOBAL FULLSCREEN: ALWAYS HIDE BOTTOM NAV & INSTALL PILL --- */
+    html.immersive-fullscreen #palla-bottom-nav,
+    html.formula-fullscreen-mode #palla-bottom-nav,
+    html.ft-fs-open #palla-bottom-nav,
+    html.immersive-fullscreen #palla-mob-install-bar,
+    html.formula-fullscreen-mode #palla-mob-install-bar,
+    html.ft-fs-open #palla-mob-install-bar {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    /* In Formula Fullscreen, #formula-fs-bar already has its own Exit button -> hide overlapping pill! */
+    html.formula-fullscreen-mode #fullscreen-home-pill,
+    html.ft-fs-open #fullscreen-home-pill {
+      display: none !important;
+    }
+    /* Give #fullscreen-home-pill solid opaque readability & safe-area clearance */
+    html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode):not(.ft-fs-open) #fullscreen-home-pill {
+      top: max(10px, env(safe-area-inset-top, 0px)) !important;
+      right: max(12px, env(safe-area-inset-right, 0px)) !important;
+      background: rgba(13, 15, 24, 0.96) !important;
+      border: 1px solid rgba(139, 92, 246, 0.38) !important;
+      box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.72) !important;
+      z-index: 60 !important;
+    }
+    html.light-mode.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode):not(.ft-fs-open) #fullscreen-home-pill {
+      background: rgba(255, 255, 255, 0.97) !important;
+      border-color: rgba(15, 23, 42, 0.16) !important;
+      box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.22) !important;
+    }
+    /* Ensure Formula fullscreen bar has safe-area padding & solid opaque background */
+    html.formula-fullscreen-mode #formula-fs-bar {
+      padding: max(8px, env(safe-area-inset-top, 0px)) 12px 8px 12px !important;
+      background: #0D111D !important;
+      z-index: 50 !important;
+    }
+    html.light-mode.formula-fullscreen-mode #formula-fs-bar {
+      background: #FFFFFF !important;
+      border-bottom-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    html.ft-fs-open,
+    html.ft-fs-open body {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+
+    /* --- B. FLOWCHART COMPACT MOBILE MINIMIZED VIEWPORT + UNIFIED GESTURE CANVAS --- */
+    .ft-viewport {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--pv-border);
+      background: rgba(9, 10, 16, 0.45);
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: grab;
+      min-height: 210px;
+      height: 360px;
+    }
+    html.light-mode .ft-viewport {
+      background: #F8FAFC;
+    }
+    .ft-viewport.is-dragging { cursor: grabbing; }
+    @media (max-width: 767px) {
+      /* Default compact minimized viewport on phones! */
+      .ft-viewport { height: 225px; min-height: 195px; }
+      .ft-viewport.is-expanded { height: 64vh; max-height: 540px; }
+    }
+    .ft-canvas-stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      padding: 14px;
+    }
+    .ft-zoom-bar {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      margin-bottom: 8px !important;
+      flex-wrap: wrap !important;
+    }
+    .ft-zbtn-fs {
+      background: rgba(124, 58, 237, 0.2) !important;
+      border: 1px solid rgba(139, 92, 246, 0.45) !important;
+      color: #DDD6FE !important;
+    }
+    html.light-mode .ft-zbtn-fs {
+      background: #EDE9FE !important;
+      border-color: rgba(109, 40, 217, 0.35) !important;
+      color: #5B21B6 !important;
+    }
+
+    /* --- C. DEDICATED FULLSCREEN FLOWCHART OVERLAY (#ft-fs-overlay) --- */
+    #ft-fs-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: none;
+      flex-direction: column;
+      background: #08090F;
+    }
+    html.light-mode #ft-fs-overlay {
+      background: #F4F6FB;
+    }
+    #ft-fs-overlay.is-open {
+      display: flex;
+      animation: pmFsFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes pmFsFadeIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    #ft-fs-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: max(10px, env(safe-area-inset-top, 0px)) 12px 10px 12px;
+      background: #101320;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      flex-shrink: 0;
+      z-index: 3;
+      flex-wrap: wrap;
+    }
+    html.light-mode #ft-fs-toolbar {
+      background: #FFFFFF;
+      border-bottom-color: rgba(15, 23, 42, 0.12);
+    }
+    #ft-fs-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #F1F5F9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 44vw;
+    }
+    html.light-mode #ft-fs-title { color: #0F172A; }
+    #ft-fs-body {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    #ft-fs-body.is-dragging { cursor: grabbing; }
+    #ft-fs-exit {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9px;
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #FECDD3;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    html.light-mode #ft-fs-exit {
+      background: #FFF1F2;
+      border-color: #FDA4AF;
+      color: #BE123C;
+    }
+
+    /* --- D. COMPACT FORMULA & QUIZ PINCH-ZOOM BARS --- */
+    .pv-pz-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 5px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--pv-border);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--pv-text);
+    }
+    html.light-mode .pv-pz-bar {
+      background: #FFFFFF;
+      border-color: #CBD5E1;
+      color: #0F172A;
+    }
+    .pv-pz-stage {
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+    .pv-pz-wrap {
+      overflow: hidden;
+      position: relative;
+      touch-action: pan-y pinch-zoom;
+    }
+    .pv-pz-wrap.is-zoomed {
+      touch-action: none;
+    }
+
+    /* --- E. LIVELY, ORGANIC, ZERO-BREAK GLOBAL ICON MOTION LANGUAGE --- */
+    @keyframes pmTapHalo {
+      0%   { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.34); }
+      100% { box-shadow: 0 0 0 11px rgba(139, 92, 246, 0); }
+    }
+    .ic-host {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.22s ease,
+                  border-color 0.22s ease,
+                  box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ic-host:hover svg {
+      filter: drop-shadow(0 2px 6px rgba(139, 92, 246, 0.22));
+    }
+    .ic-host.ic-play {
+      animation: pmTapHalo 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* Crisp, unified hover & tap liveliness for EVERY icon sub-part (zero dashoffset breaks!) */
+    :is(button, a, .nav-item, .pbn-item, .db-card, .pv-kpi, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-dash-a { transform: translate(-1.3px, -1.3px) !important; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .pv-kpi, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-dash-b { transform: translate(1.3px, -1.3px) !important; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .pv-kpi, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-dash-c { transform: translate(-1.3px, 1.3px) !important; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .pv-kpi, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-dash-d { transform: translate(1.3px, 1.3px) !important; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-book-l { transform: rotate(-7deg) translateX(-0.7px) !important; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-book-r { transform: rotate(7deg) translateX(0.7px) !important; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-db-top { transform: translateY(-2.1px) !important; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-db-mid { transform: translateY(-0.9px) !important; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-globe-merid { transform: scaleX(0.68) !important; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-user-main { transform: translateY(-1.2px) !important; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-user-peer { transform: translateX(1.8px) !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #ft-fs-overlay.is-open, .ic-host.ic-play { animation: none !important; }
+      .ic-host, .ft-canvas-stage, .pv-pz-stage { transition: none !important; }
+    }
+
+  
+    /* ================================================================
+       PALLA v20: PRODUCTION FOUNDATION — SMOOTH 60FPS + ZERO CLIPPING +
+                  UNIFIED Z-INDEX + CLEAN RESPONSIVE FORMULA BAR
+       ================================================================ */
+
+    /* Anti-overflow guardrail (clip preserves position:sticky!) */
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    /* Unified Z-Index Stacking Scale */
+    #formula-fs-bar   { z-index: 32 !important; }
+    #mobile-top-header { z-index: 38 !important; }
+    #palla-bottom-nav { z-index: 42 !important; }
+    #palla-mob-install-bar { z-index: 44 !important; }
+    #fullscreen-home-pill { z-index: 50 !important; }
+    #sidebar          { z-index: 54 !important; }
+    #profile-modal,
+    #pwa-guide-modal,
+    #game-toggles-modal,
+    #confirm-modal    { z-index: 65 !important; }
+    #ft-fs-overlay    { z-index: 95 !important; }
+
+    /* ELIMINATE ANDROID JITTER: Remove expensive per-card backdrop-filter on scrolling mobile views */
+    @media (max-width: 1023px) {
+      .pv-glass,
+      .pv-kpi,
+      .db-card,
+      .glass-card,
+      .formula-card,
+      .ft-board,
+      .qbank-item-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      /* Prevent accidental layout thrash & paint jitter during touch scroll */
+      .view-section {
+        max-width: 100%;
+        overflow-x: clip;
+      }
+      /* Solid readable mobile back button in Light Mode */
+      html.light-mode #mobile-back-dash-btn {
+        background: #EDE9FE !important;
+        border-color: rgba(109, 40, 217, 0.35) !important;
+        color: #5B21B6 !important;
+      }
+    }
+
+    /* FORMULA VAULT: Zero Clipping / Zero Escaping Controls Across ALL Viewports (320px–1920px) */
+    #formula-filter-card {
+      overflow: visible !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    #formula-filter-card > div:last-child {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    #formula-filter-card select,
+    #formula-filter-card button,
+    #formula-paper-tabs,
+    #formula-level-tabs,
+    #formula-view-tabs {
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    @media (max-width: 639px) {
+      #formula-hero-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      #formula-hero-header > div:last-child {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        width: 100% !important;
+      }
+      #formula-hero-header > div:last-child button {
+        width: 100% !important;
+        justify-content: center !important;
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        font-size: 11.5px !important;
+      }
+      #formula-filter-card select {
+        flex: 1 1 130px !important;
+        min-width: 0 !important;
+      }
+      /* Ensure Formula fullscreen bar never clips any control on narrow phones */
+      html.formula-fullscreen-mode #formula-fs-bar {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        box-sizing: border-box !important;
+        padding: max(8px, env(safe-area-inset-top, 0px)) 10px 8px 10px !important;
+      }
+      html.formula-fullscreen-mode #formula-fs-bar > div {
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+      }
+      /* Mobile Flowchart fullscreen clearance & clean compact button fit */
+      .ft-zoom-bar {
+        gap: 6px !important;
+      }
+      .ft-zoom-ctrls {
+        max-width: 100% !important;
+        flex-wrap: wrap !important;
+      }
+    }
+
+    /* Fullscreen Flowchart / View Header solid strip so floating pill NEVER overlaps content */
+    html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode):not(.ft-fs-open) #app-main > section.view-section:not(.hidden) {
+      padding-top: calc(68px + env(safe-area-inset-top, 0px)) !important;
+    }
+
+    /* Clean Light Mode styling for Formula filter dropdowns & segmented chips */
+    html.light-mode #formula-filter-card select,
+    html.light-mode #formula-filter-card input,
+    html.light-mode #formula-count-pill,
+    html.light-mode #formula-paper-tabs,
+    html.light-mode #formula-level-tabs,
+    html.light-mode #formula-view-tabs,
+    html.light-mode #formula-hover-quick-btn {
+      background: #F8FAFC !important;
+      border-color: #CBD5E1 !important;
+      color: #0F172A !important;
+    }
+    html.light-mode #formula-filter-card .text-cyan-300,
+    html.light-mode #formula-filter-card .text-cyan-200 { color: #0E7490 !important; }
+    html.light-mode #formula-filter-card .text-violet-200 { color: #5B21B6 !important; }
+    html.light-mode #formula-filter-card .text-slate-300 { color: #334155 !important; }
+
+    /* Mobile Back Button visibility helper */
+    #mobile-back-dash-btn.is-shown {
+      display: inline-flex !important;
+    }
+    @media (min-width: 1024px) {
+      #mobile-back-dash-btn { display: none !important; }
+    }
+
   </style>
   <script>
     try {
@@ -6864,6 +7252,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
   <!-- Mobile Top Header -->
   <header id="mobile-top-header" class="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 sm:py-3 bg-[#151823] border-b border-[#252A3B] html.light-mode:bg-slate-200/80 html.light-mode:dark:bg-[#1C2030] html.light-mode:border-slate-300 html.light-mode:dark:border-[#252A3B]">
     <div class="flex items-center gap-2 min-w-0">
+      <button id="mobile-back-dash-btn" type="button" class="hidden btn-fx h-9 px-2.5 rounded-xl bg-violet-500/15 border border-violet-400/35 text-violet-200 text-xs font-extrabold items-center gap-1 shrink-0" aria-label="ড্যাশবোর্ডে ফিরে যাও"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span class="hidden sm:inline">ড্যাশবোর্ড</span></button>
       <button id="mobile-menu-btn" type="button" class="btn-fx p-2 rounded-xl bg-[#1C2030] border border-[#252A3B] text-slate-200 hover:bg-[#252A3B] shrink-0" aria-label="মেনু খুলুন">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
@@ -8509,7 +8898,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
               <div class="flex items-center gap-2.5 flex-wrap">
                 <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold text-[11.5px]">
                   <input id="formula-auto-collect-chk" type="checkbox" checked class="accent-cyan-500 rounded" />
-                  <span>সিলেবাস ক্রম (অধ্যায় ০১→১২) ও অটো-সংগ্রহ</span>
+                  <span>সিলেবাস ক্রম (অধ্যায় ১ → ১২) ও অটো-সংগ্রহ</span>
                 </label>
                 <span id="formula-cloud-status-pill" class="px-2 py-0.5 rounded-full bg-sky-500/12 border border-sky-400/30 text-[10px] font-bold text-sky-300">লোকাল মোড</span>
                 <span id="formula-active-pack-badge" class="hidden px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-[10.5px] font-bold text-indigo-200 inline-flex items-center gap-1.5">
@@ -8858,7 +9247,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             <div id="formula-level-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
             <div id="formula-view-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
             <select id="formula-sort-select" class="h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 outline-none cursor-pointer shrink-0" title="সাজানোর ক্রম">
-              <option value="chrono">ক্রমানুসারে (১→ন)</option>
+              <option value="chrono">সিলেবাস ক্রম (১ম → শেষ)</option>
               <option value="newest">নতুন আগে</option>
               <option value="title">T-নম্বর / নাম</option>
             </select>
@@ -35489,7 +35878,7 @@ function showView(viewId) {
 
 <script>
 (function initPallaFlowZoomV18() {
-  function attachZoomToBoards() {
+  function attachZoomToBoards() { return; // superseded by v19
     document.querySelectorAll('#fl-list .ft-board').forEach((board) => {
       if (board.dataset.fzReady === '1') return;
       const scroll = board.querySelector('.ft-scroll');
@@ -35588,6 +35977,527 @@ function showView(viewId) {
   });
   const fl = document.getElementById('fl-list');
   if (fl) obs.observe(fl, { childList: true });
+})();
+</script>
+
+  <!-- Dedicated Fullscreen Flowchart Canvas Overlay (hides bottom nav & preserves zoom/pan!) -->
+  <div id="ft-fs-overlay" role="dialog" aria-modal="true" aria-label="ফ্লোচার্ট ফুলস্ক্রিন ভিউ">
+    <div id="ft-fs-toolbar">
+      <div id="ft-fs-title">ফ্লো চার্ট</div>
+      <div class="flex items-center gap-1.5">
+        <div class="ft-zoom-ctrls">
+          <button type="button" class="ft-zbtn" id="ft-fs-zout" aria-label="জুম আউট">−</button>
+          <span class="ft-zlbl" id="ft-fs-zlbl">100%</span>
+          <button type="button" class="ft-zbtn" id="ft-fs-zin" aria-label="জুম ইন">+</button>
+          <button type="button" class="ft-zbtn" id="ft-fs-zfit" aria-label="রিসেট ও ফিট">ফিট</button>
+        </div>
+        <button type="button" id="ft-fs-exit" aria-label="ফুলস্ক্রিন বন্ধ করো">✕ বের হও</button>
+      </div>
+    </div>
+    <div id="ft-fs-body"></div>
+  </div>
+
+<script>
+(function initPallaV19MasterEngine() {
+  /* =================================================================
+     1. REUSABLE GESTURE & PINCH-TO-ZOOM ENGINE (Pointer + Touch + Wheel)
+     - Midpoint-anchored 2-finger pinch zoom (stable point under fingers)
+     - Smooth 2-finger pan + 1-finger pan (when alwaysPan or zoomed > 1.02)
+     - Double-tap zoom/reset + 2-finger quick tap reset
+     - Click guard so drags NEVER click nodes or quiz answer buttons
+     - rAF-batched GPU translate3d + scale (zero layout thrash!)
+     ================================================================= */
+  function createViewportController(container, stage, opts = {}) {
+    const minScale = opts.minScale ?? 0.4;
+    const maxScale = opts.maxScale ?? 3.0;
+    const alwaysPan = Boolean(opts.alwaysPan);
+    const onChange = opts.onChange || (() => {});
+
+    let state = { x: 0, y: 0, scale: opts.initialScale ?? 1 };
+    let rafId = null;
+    const apply = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        stage.style.transform = `translate3d(${state.x.toFixed(2)}px, ${state.y.toFixed(2)}px, 0) scale(${state.scale.toFixed(4)})`;
+        container.classList.toggle('is-zoomed', state.scale > 1.03 || alwaysPan);
+        onChange({ ...state });
+      });
+    };
+
+    const clampScale = (s) => Math.max(minScale, Math.min(maxScale, s));
+    const zoomAt = (newScale, cx, cy) => {
+      const clamped = clampScale(newScale);
+      const ratio = clamped / state.scale;
+      state.x = cx - (cx - state.x) * ratio;
+      state.y = cy - (cy - state.y) * ratio;
+      state.scale = clamped;
+      apply();
+    };
+
+    const fit = (padding = 14) => {
+      const cw = container.clientWidth || 320;
+      const ch = container.clientHeight || 220;
+      const sw = stage.scrollWidth || stage.offsetWidth || 1;
+      const sh = stage.scrollHeight || stage.offsetHeight || 1;
+      const s = clampScale(Math.min(1, (cw - padding * 2) / sw, (ch - padding * 2) / sh));
+      state.scale = s;
+      state.x = Math.max(padding / 2, (cw - sw * s) / 2);
+      state.y = Math.max(padding / 2, (ch - sh * s) / 2);
+      apply();
+    };
+
+    const reset = () => {
+      state = { x: 0, y: 0, scale: 1 };
+      apply();
+    };
+
+    // Touch gesture tracking (2-finger pinch + pan + 2-finger tap reset + double tap)
+    let tDist = 0, tMid = null, tStartTime = 0, tMoved = false, lastTap = 0;
+    let panStart = null, dragged = false;
+
+    const getDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+    const getMid = (a, b) => {
+      const r = container.getBoundingClientRect();
+      return { x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top };
+    };
+
+    container.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        tDist = getDist(e.touches[0], e.touches[1]);
+        tMid = getMid(e.touches[0], e.touches[1]);
+        tStartTime = Date.now();
+        tMoved = false;
+        panStart = null;
+      } else if (e.touches.length === 1 && (alwaysPan || state.scale > 1.03)) {
+        panStart = { x: e.touches[0].clientX - state.x, y: e.touches[0].clientY - state.y, sx: e.touches[0].clientX, sy: e.touches[0].clientY };
+        dragged = false;
+      }
+    }, { passive: true });
+
+    container.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && tDist > 0) {
+        e.preventDefault();
+        const nd = getDist(e.touches[0], e.touches[1]);
+        const nm = getMid(e.touches[0], e.touches[1]);
+        if (Math.abs(nd - tDist) > 3 || Math.hypot(nm.x - tMid.x, nm.y - tMid.y) > 3) tMoved = true;
+        // Translate by midpoint delta first (2-finger pan), then zoom around midpoint!
+        state.x += nm.x - tMid.x;
+        state.y += nm.y - tMid.y;
+        zoomAt(state.scale * (nd / tDist), nm.x, nm.y);
+        tDist = nd;
+        tMid = nm;
+      } else if (e.touches.length === 1 && panStart && (alwaysPan || state.scale > 1.03)) {
+        const dx = e.touches[0].clientX - panStart.sx;
+        const dy = e.touches[0].clientY - panStart.sy;
+        if (Math.hypot(dx, dy) > 4) dragged = true;
+        if (dragged) {
+          e.preventDefault();
+          state.x = e.touches[0].clientX - panStart.x;
+          state.y = e.touches[0].clientY - panStart.y;
+          apply();
+        }
+      }
+    }, { passive: false });
+
+    container.addEventListener('touchend', (e) => {
+      if (tDist > 0 && !tMoved && (Date.now() - tStartTime) < 260) {
+        // Quick 2-finger tap -> smooth reset / fit!
+        if (opts.onTwoFingerTap) opts.onTwoFingerTap();
+        else if (alwaysPan) fit(); else reset();
+      }
+      if (e.touches.length < 2) { tDist = 0; tMid = null; }
+      if (e.touches.length === 0) {
+        if (!dragged && e.changedTouches.length === 1) {
+          const now = Date.now();
+          if (now - lastTap < 280) {
+            const r = container.getBoundingClientRect();
+            const cx = e.changedTouches[0].clientX - r.left;
+            const cy = e.changedTouches[0].clientY - r.top;
+            if (state.scale > 1.25) { if (alwaysPan) fit(); else reset(); }
+            else zoomAt(Math.max(1.5, state.scale * 1.65), cx, cy);
+            lastTap = 0;
+          } else lastTap = now;
+        }
+        panStart = null;
+      }
+    }, { passive: true });
+
+    // Mouse drag panning + Ctrl/Cmd+Wheel zoom
+    let mDrag = null;
+    container.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (!alwaysPan && state.scale <= 1.03) return;
+      mDrag = { x: e.clientX - state.x, y: e.clientY - state.y, sx: e.clientX, sy: e.clientY };
+      dragged = false;
+      container.classList.add('is-dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!mDrag) return;
+      if (Math.hypot(e.clientX - mDrag.sx, e.clientY - mDrag.sy) > 4) dragged = true;
+      if (dragged) {
+        state.x = e.clientX - mDrag.x;
+        state.y = e.clientY - mDrag.y;
+        apply();
+      }
+    }, { passive: true });
+    window.addEventListener('pointerup', () => {
+      mDrag = null;
+      container.classList.remove('is-dragging');
+    });
+    container.addEventListener('wheel', (e) => {
+      if (!alwaysPan && !e.ctrlKey && !e.metaKey) return;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const r = container.getBoundingClientRect();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        zoomAt(state.scale * factor, e.clientX - r.left, e.clientY - r.top);
+      }
+    }, { passive: false });
+
+    // Suppress accidental click after panning/pinching
+    container.addEventListener('click', (e) => {
+      if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; }
+    }, true);
+
+    return {
+      getState: () => ({ ...state }),
+      setState: (st) => { state = { x: st.x, y: st.y, scale: clampScale(st.scale) }; apply(); },
+      zoomBy: (delta) => {
+        const cx = (container.clientWidth || 300) / 2;
+        const cy = (container.clientHeight || 200) / 2;
+        zoomAt(state.scale + delta, cx, cy);
+      },
+      fit,
+      reset
+    };
+  }
+  window.PallaViewportEngine = createViewportController;
+
+  /* =================================================================
+     2. FLOWCHART ENGINE (Compact Mobile Default + Dedicated Fullscreen)
+     ================================================================= */
+  const fsOverlay = document.getElementById('ft-fs-overlay');
+  const fsBody = document.getElementById('ft-fs-body');
+  const fsTitle = document.getElementById('ft-fs-title');
+  const fsLbl = document.getElementById('ft-fs-zlbl');
+  let activeFsSession = null;
+
+  function openFlowFullscreen(title, stageEl, inlineCtrl, inlineLbl) {
+    if (!fsOverlay || !fsBody) return;
+    const saved = inlineCtrl.getState();
+    const homeParent = stageEl.parentNode;
+    const placeholder = document.createComment('ft-stage-home');
+    homeParent.insertBefore(placeholder, stageEl);
+
+    fsTitle.textContent = title || 'ফ্লো চার্ট';
+    fsBody.innerHTML = '';
+    fsBody.appendChild(stageEl);
+    fsOverlay.classList.add('is-open');
+    document.documentElement.classList.add('ft-fs-open');
+
+    const fsCtrl = createViewportController(fsBody, stageEl, {
+      minScale: 0.35, maxScale: 3.2, alwaysPan: true,
+      initialScale: saved.scale,
+      onChange: (st) => { fsLbl.textContent = Math.round(st.scale * 100) + '%'; }
+    });
+    fsCtrl.setState(saved);
+    activeFsSession = { stageEl, homeParent, placeholder, inlineCtrl, inlineLbl, fsCtrl };
+  }
+
+  function closeFlowFullscreen() {
+    if (!activeFsSession) return;
+    const { stageEl, homeParent, placeholder, inlineCtrl, inlineLbl, fsCtrl } = activeFsSession;
+    const latest = fsCtrl.getState();
+    homeParent.insertBefore(stageEl, placeholder);
+    placeholder.remove();
+    inlineCtrl.setState(latest);
+    if (inlineLbl) inlineLbl.textContent = Math.round(latest.scale * 100) + '%';
+    fsOverlay.classList.remove('is-open');
+    document.documentElement.classList.remove('ft-fs-open');
+    activeFsSession = null;
+  }
+
+  document.getElementById('ft-fs-exit')?.addEventListener('click', closeFlowFullscreen);
+  document.getElementById('ft-fs-zin')?.addEventListener('click', () => activeFsSession?.fsCtrl.zoomBy(0.22));
+  document.getElementById('ft-fs-zout')?.addEventListener('click', () => activeFsSession?.fsCtrl.zoomBy(-0.22));
+  document.getElementById('ft-fs-zfit')?.addEventListener('click', () => activeFsSession?.fsCtrl.fit(18));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && activeFsSession) closeFlowFullscreen(); });
+
+  function upgradeFlowBoardsV19() {
+    document.querySelectorAll('#fl-list .ft-board').forEach((board) => {
+      if (board.dataset.v19Ready === '1') return;
+      const oldScroll = board.querySelector('.ft-scroll');
+      const tree = oldScroll?.querySelector('.ft-tree');
+      if (tree) { tree.style.transform = ''; tree.style.width = ''; tree.style.height = ''; }
+      if (!oldScroll || !tree) return;
+      board.dataset.v19Ready = '1';
+
+      // Remove old v18 zoom bar cleanly if present
+      board.querySelector('.ft-zoom-bar')?.remove();
+
+      const viewport = document.createElement('div');
+      viewport.className = 'ft-viewport';
+      const stage = document.createElement('div');
+      stage.className = 'ft-canvas-stage';
+      stage.appendChild(tree);
+      viewport.appendChild(stage);
+      oldScroll.replaceWith(viewport);
+
+      const bar = document.createElement('div');
+      bar.className = 'ft-zoom-bar';
+      const titleTxt = board.querySelector('h3')?.textContent?.trim() || 'ফ্লো চার্ট';
+      bar.innerHTML = `
+        <span class="ft-zoom-hint">২ আঙুলে পিঞ্চ জুম / ডাবল-ট্যাপ রিসেট</span>
+        <div class="ft-zoom-ctrls">
+          <button type="button" class="ft-zbtn" data-vz="out" aria-label="জুম আউট">−</button>
+          <span class="ft-zlbl">100%</span>
+          <button type="button" class="ft-zbtn" data-vz="in" aria-label="জুম ইন">+</button>
+          <button type="button" class="ft-zbtn" data-vz="fit" aria-label="ফিট">ফিট</button>
+          <button type="button" class="ft-zbtn md:hidden" data-vz="exp" aria-label="বড় করো">বড়</button>
+          <button type="button" class="ft-zbtn ft-zbtn-fs" data-vz="fs" aria-label="ফুলস্ক্রিন">⛶ ফুলস্ক্রিন</button>
+        </div>
+      `;
+      board.insertBefore(bar, viewport);
+      const lbl = bar.querySelector('.ft-zlbl');
+
+      const ctrl = createViewportController(viewport, stage, {
+        minScale: 0.35, maxScale: 3.0, alwaysPan: true,
+        onChange: (st) => { lbl.textContent = Math.round(st.scale * 100) + '%'; }
+      });
+
+      setTimeout(() => ctrl.fit(12), 80);
+
+      bar.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-vz]');
+        if (!b) return;
+        const a = b.dataset.vz;
+        if (a === 'in') ctrl.zoomBy(0.2);
+        else if (a === 'out') ctrl.zoomBy(-0.2);
+        else if (a === 'fit') ctrl.fit(12);
+        else if (a === 'exp') {
+          const ex = viewport.classList.toggle('is-expanded');
+          b.textContent = ex ? 'ছোট' : 'বড়';
+          setTimeout(() => ctrl.fit(12), 60);
+        } else if (a === 'fs') {
+          openFlowFullscreen(titleTxt, stage, ctrl, lbl);
+        }
+      });
+    });
+  }
+
+  /* =================================================================
+     3. FORMULA VIEWER PINCH-TO-ZOOM + PAN + RESET
+     ================================================================= */
+  function attachFormulaZoom() {
+    const fg = document.getElementById('formula-grid');
+    if (!fg || fg.dataset.pzReady === '1') return;
+    fg.dataset.pzReady = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'pv-pz-wrap';
+    const barWrap = document.createElement('div');
+    barWrap.className = 'flex items-center justify-end mb-2';
+    barWrap.innerHTML = `<div class="pv-pz-bar"><button type="button" class="ft-zbtn" data-fpz="out">−</button><span class="ft-zlbl" id="fpz-lbl">100%</span><button type="button" class="ft-zbtn" data-fpz="in">+</button><button type="button" class="ft-zbtn" data-fpz="reset">রিসেট</button></div>`;
+    fg.parentNode.insertBefore(barWrap, fg);
+    fg.parentNode.insertBefore(wrap, fg);
+    fg.classList.add('pv-pz-stage');
+    wrap.appendChild(fg);
+    const lbl = document.getElementById('fpz-lbl');
+    const ctrl = createViewportController(wrap, fg, {
+      minScale: 0.85, maxScale: 2.6, alwaysPan: false,
+      onChange: (st) => { if (lbl) lbl.textContent = Math.round(st.scale * 100) + '%'; }
+    });
+    barWrap.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-fpz]');
+      if (!b) return;
+      if (b.dataset.fpz === 'in') ctrl.zoomBy(0.2);
+      else if (b.dataset.fpz === 'out') ctrl.zoomBy(-0.2);
+      else ctrl.reset();
+    });
+  }
+
+  /* =================================================================
+     4. QUIZ QUESTION PINCH-TO-ZOOM + RESET (Answers stay stationary!)
+     ================================================================= */
+  function attachQuizZoom() {
+    const qText = document.getElementById('battle-question-text');
+    if (!qText || qText.dataset.pzReady === '1') return;
+    qText.dataset.pzReady = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'pv-pz-wrap rounded-xl';
+    const stage = document.createElement('div');
+    stage.className = 'pv-pz-stage';
+    const parent = qText.parentNode;
+    parent.insertBefore(wrap, qText);
+    stage.appendChild(qText);
+    const qImg = document.getElementById('battle-question-image-wrap');
+    if (qImg && qImg.parentNode === parent) stage.appendChild(qImg);
+    wrap.appendChild(stage);
+
+    const bar = document.createElement('div');
+    bar.className = 'flex items-center justify-end mb-1.5';
+    bar.innerHTML = `<div class="pv-pz-bar"><button type="button" class="ft-zbtn" data-qpz="out">−</button><span class="ft-zlbl" id="qpz-lbl">100%</span><button type="button" class="ft-zbtn" data-qpz="in">+</button><button type="button" class="ft-zbtn" data-qpz="reset">রিসেট</button></div>`;
+    parent.insertBefore(bar, wrap);
+    const lbl = document.getElementById('qpz-lbl');
+    const ctrl = createViewportController(wrap, stage, {
+      minScale: 0.95, maxScale: 2.4, alwaysPan: false,
+      onChange: (st) => { if (lbl) lbl.textContent = Math.round(st.scale * 100) + '%'; }
+    });
+    bar.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-qpz]');
+      if (!b) return;
+      if (b.dataset.qpz === 'in') ctrl.zoomBy(0.2);
+      else if (b.dataset.qpz === 'out') ctrl.zoomBy(-0.2);
+      else ctrl.reset();
+    });
+  }
+
+  // Boot & re-run safely on navigation
+  const bootAll = () => { upgradeFlowBoardsV19(); attachFormulaZoom(); attachQuizZoom(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootAll, 220));
+  else setTimeout(bootAll, 220);
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-nav="flow"], [data-pbn="flow"], [data-fl-pick], [data-go="flow"]')) {
+      setTimeout(upgradeFlowBoardsV19, 140);
+    }
+    if (e.target.closest('[data-nav="formulas"], [data-pbn="formulas"]')) {
+      setTimeout(attachFormulaZoom, 140);
+    }
+  }, { passive: true });
+})();
+</script>
+
+<script>
+(function initPallaBackRouterV20() {
+  const navStack = ['dashboard'];
+  let handlingPop = false;
+
+  const getCurrentView = () => {
+    const vis = document.querySelector('#app-main > section.view-section:not(.hidden)');
+    if (vis && vis.id && vis.id.startsWith('view-')) return vis.id.replace('view-', '');
+    return 'dashboard';
+  };
+
+  const syncMobileBackBtn = (viewId) => {
+    const btn = document.getElementById('mobile-back-dash-btn');
+    if (!btn) return;
+    btn.classList.toggle('is-shown', Boolean(viewId && viewId !== 'dashboard'));
+  };
+
+  const closeTopOverlay = () => {
+    // 1. Dedicated Flowchart Fullscreen overlay
+    const ftFs = document.getElementById('ft-fs-overlay');
+    if (ftFs && ftFs.classList.contains('is-open')) {
+      document.getElementById('ft-fs-exit')?.click();
+      return true;
+    }
+    // 2. Formula Fullscreen mode
+    if (document.documentElement.classList.contains('formula-fullscreen-mode')) {
+      document.getElementById('formula-fs-exit-btn')?.click();
+      return true;
+    }
+    // 3. Any open modal (profile, pwa guide, game toggles, confirm, etc.)
+    const modals = ['confirm-modal', 'profile-modal', 'pwa-guide-modal', 'game-toggles-modal', 'custom-chat-modal'];
+    for (const id of modals) {
+      const m = document.getElementById(id);
+      if (m && !m.classList.contains('hidden')) {
+        m.classList.add('hidden');
+        return true;
+      }
+    }
+    // 4. Mobile sidebar drawer
+    const sb = document.getElementById('sidebar');
+    if (sb && !sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+      document.getElementById('close-sidebar-btn')?.click();
+      return true;
+    }
+    return false;
+  };
+
+  // Seed clean history root so Back inside sub-views returns inside app FIRST!
+  try {
+    const initHash = (window.location.hash || '').replace('#', '').trim();
+    const startView = ['home', 'formulas', 'flow', 'qbank', 'graphs', 'rooms', 'saved-quizzes', 'history', 'profiles', 'admin'].includes(initHash)
+      ? initHash : 'dashboard';
+    history.replaceState({ pallaView: 'dashboard', root: true }, '', '#dashboard');
+    if (startView !== 'dashboard') {
+      navStack.push(startView);
+      history.pushState({ pallaView: startView }, '', '#' + startView);
+    }
+    setTimeout(() => syncMobileBackBtn(getCurrentView()), 120);
+  } catch (e) {}
+
+  // Wrap global showView cleanly so EVERY navigation records history safely!
+  const patchShowView = () => {
+    if (typeof window.showView !== 'function' || window.showView.__pallaV20) return;
+    const orig = window.showView;
+    const wrapped = function(viewId, opts) {
+      const clean = String(viewId || 'dashboard').replace(/^view-/, '');
+      const prev = getCurrentView();
+      const res = orig.apply(this, [viewId]);
+      syncMobileBackBtn(clean);
+      if (!handlingPop && !(opts && opts.fromPop) && clean !== prev) {
+        if (clean === 'dashboard') {
+          navStack.length = 0;
+          navStack.push('dashboard');
+          try { history.pushState({ pallaView: 'dashboard' }, '', '#dashboard'); } catch (e) {}
+        } else {
+          navStack.push(clean);
+          try { history.pushState({ pallaView: clean }, '', '#' + clean); } catch (e) {}
+        }
+      }
+      return res;
+    };
+    wrapped.__pallaV20 = true;
+    window.showView = wrapped;
+  };
+  patchShowView();
+  document.addEventListener('DOMContentLoaded', patchShowView);
+  setTimeout(patchShowView, 300);
+
+  // Mobile header "‹ ড্যাশবোর্ড" button
+  document.getElementById('mobile-back-dash-btn')?.addEventListener('click', () => {
+    if (closeTopOverlay()) return;
+    if (typeof window.showView === 'function') window.showView('dashboard');
+  });
+
+  // Also push overlay history token when opening modals or Flowchart fullscreen
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('[data-vz="fs"]') || t.closest('#formula-fullscreen-btn') || t.closest('#open-profile-switcher-btn') || t.closest('#sidebar-pwa-install-btn')) {
+      try { history.pushState({ pallaOverlay: true, pallaView: getCurrentView() }, ''); } catch (err) {}
+    }
+    if (t.closest('[data-nav], [data-pbn], [data-go]')) {
+      setTimeout(() => syncMobileBackBtn(getCurrentView()), 60);
+    }
+  }, { passive: true });
+
+  // ANDROID HARDWARE BACK BUTTON / iOS SWIPE-BACK HANDLER
+  window.addEventListener('popstate', (e) => {
+    // 1. Close topmost open modal/fullscreen/drawer first (never exit app!)
+    if (closeTopOverlay()) {
+      const cur = getCurrentView();
+      syncMobileBackBtn(cur);
+      return;
+    }
+    const curView = getCurrentView();
+    // 2. If NOT on Dashboard, return to previous section or Dashboard!
+    if (curView !== 'dashboard') {
+      handlingPop = true;
+      navStack.pop();
+      const target = (e.state && e.state.pallaView) || navStack[navStack.length - 1] || 'dashboard';
+      if (typeof window.showView === 'function') {
+        window.showView(target === curView ? 'dashboard' : target, { fromPop: true });
+      }
+      handlingPop = false;
+      syncMobileBackBtn(getCurrentView());
+      return;
+    }
+    // 3. Already on Dashboard with zero overlays -> allow natural OS exit!
+  });
+
+  window.PallaRouter = { getCurrentView, closeTopOverlay, syncMobileBackBtn };
 })();
 </script>
 </body>
