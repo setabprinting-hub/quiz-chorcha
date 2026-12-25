@@ -3497,6 +3497,269 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       color: #64748B !important;
     }
 
+  
+    /* ================================================================
+       PALLA v12: STRICT SUB-PART ARTICULATED ICON MOTION SYSTEM
+       - NO bounce, NO jitter, NO shake, NO whole-SVG scaling
+       - Strictly damped curves ONLY:
+           --pm-out:   cubic-bezier(0.22, 1, 0.36, 1)  (smooth ease-out)
+           --pm-inout: cubic-bezier(0.4, 0, 0.2, 1)    (balanced ease-in-out)
+       - GPU-only properties: transform, opacity, stroke-dashoffset
+       - 360ms–540ms gestures, 40ms–80ms choreographed staggers
+       - Smooth return-to-rest on mouse-leave (zero snapping)
+       - Full prefers-reduced-motion: reduce compliance
+       ================================================================ */
+    :root {
+      --pm-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --pm-inout: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Neutralize old whole-SVG icon scaling / pulse pop */
+    .icon-alive-pop {
+      animation: none !important;
+      transform: none !important;
+    }
+
+    /* Shared sub-part baseline: silky return on leave, GPU layer promotion */
+    .ic-p {
+      transform-box: fill-box;
+      transition: transform 0.44s var(--pm-out),
+                  opacity 0.36s var(--pm-out),
+                  stroke-dashoffset 0.52s var(--pm-out);
+      will-change: transform;
+    }
+
+    /* Trigger helper selector macro: activates on hover, focus-visible, OR mobile tap (.ic-play) */
+    /* --- 1. Dashboard 2x2 grid: 4 quadrants drift outward subtly (40ms stagger) --- */
+    .ic-dash-a { transform-origin: right bottom; transition-delay: 0ms; }
+    .ic-dash-b { transform-origin: left bottom;  transition-delay: 40ms; }
+    .ic-dash-c { transform-origin: right top;    transition-delay: 80ms; }
+    .ic-dash-d { transform-origin: left top;     transition-delay: 110ms; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .pv-kpi, .palla-sav, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-dash-a { transform: translate(-1.1px, -1.1px); }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .pv-kpi, .palla-sav, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-dash-b { transform: translate(1.1px, -1.1px); }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .pv-kpi, .palla-sav, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-dash-c { transform: translate(-1.1px, 1.1px); }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .pv-kpi, .palla-sav, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-dash-d { transform: translate(1.1px, 1.1px); }
+
+    /* --- 2. Crossed Swords / Battle Logo: pivot from each bottom hilt (45ms stagger) --- */
+    .ic-sword-l { transform-origin: 20% 82%; transition-duration: 0.46s; transition-delay: 0ms; }
+    .ic-sword-r { transform-origin: 80% 82%; transition-duration: 0.46s; transition-delay: 45ms; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-sword-l { transform: rotate(-6deg) translate(-0.6px, -0.8px); }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-sword-r { transform: rotate(6deg) translate(0.6px, -0.8px); }
+
+    /* --- 3. Globe / Live Rooms: meridian sweep around center + equator glide --- */
+    .ic-globe-merid { transform-origin: center center; transition-duration: 0.5s; transition-timing-function: var(--pm-inout); }
+    .ic-globe-eq    { transform-origin: center center; transition-duration: 0.42s; transition-delay: 50ms; }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-globe-merid { transform: scaleX(0.72); }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-globe-eq    { transform: translateY(-0.9px); opacity: 0.82; }
+
+    /* --- 4. Open Book / Saved Quizzes: pages hinge from center spine (55ms stagger) --- */
+    .ic-book-l { transform-origin: right center; transition-duration: 0.44s; transition-delay: 0ms; }
+    .ic-book-r { transform-origin: left center;  transition-duration: 0.44s; transition-delay: 55ms; }
+    :is(button, a, .nav-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-book-l { transform: rotate(-5deg) translateX(-0.6px); }
+    :is(button, a, .nav-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-book-r { transform: rotate(5deg) translateX(0.6px); }
+
+    /* --- 5. Database / QBank AI: lid lifts smoothly, mid follows (55ms stagger) --- */
+    .ic-db-top { transform-origin: center bottom; transition-duration: 0.38s; transition-delay: 0ms; }
+    .ic-db-mid { transform-origin: center center; transition-duration: 0.42s; transition-delay: 55ms; }
+    :is(button, a, .nav-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-db-top { transform: translateY(-1.8px); }
+    :is(button, a, .nav-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-db-mid { transform: translateY(-0.7px); }
+
+    /* --- 6. Flow Chart: root lifts slightly, connecting edges draw in (60ms stagger) --- */
+    .ic-flow-top  { transform-origin: center center; transition-duration: 0.4s; }
+    .ic-flow-bot  { transform-origin: center center; transition-duration: 0.42s; transition-delay: 65ms; }
+    .ic-flow-edge { stroke-dasharray: 28; stroke-dashoffset: 0; transition: stroke-dashoffset 0.52s var(--pm-out) 45ms; }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-flow-top  { transform: translateY(-1px); }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-flow-bot  { transform: translateY(1.1px); }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-flow-edge {
+      stroke-dashoffset: 28;
+      animation: pmEdgeRedraw 0.52s var(--pm-out) 40ms forwards;
+    }
+
+    /* --- 7. Sigma / Formula Vault: smooth stroke-dashoffset ink draw-in --- */
+    .ic-sigma {
+      stroke-dasharray: 64;
+      stroke-dashoffset: 0;
+    }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .pv-kpi, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-sigma {
+      animation: pmStrokeDraw64 0.52s var(--pm-out) forwards;
+    }
+
+    /* --- 8. Graph Vault: axes stay grounded, curve draws left-to-right --- */
+    .ic-graph-curve {
+      stroke-dasharray: 44;
+      stroke-dashoffset: 0;
+    }
+    :is(button, a, .nav-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-graph-curve {
+      animation: pmStrokeDraw44 0.54s var(--pm-out) 40ms forwards;
+    }
+
+    /* --- 9. Users / Profiles: primary rises slightly, peer steps in right (60ms stagger) --- */
+    .ic-user-main { transform-origin: center bottom; transition-duration: 0.4s; }
+    .ic-user-peer { transform-origin: center bottom; transition-duration: 0.44s; transition-delay: 60ms; }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-user-main { transform: translateY(-1px); }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-user-peer { transform: translateX(1.5px); }
+
+    /* --- 10. History / Rewind Clock: arc turns back -11°, hands sweep smoothly --- */
+    .ic-hist-arc  { transform-origin: 12px 12px; transform-box: view-box; transition-duration: 0.48s; }
+    .ic-hist-hand { transform-origin: 12px 12px; transform-box: view-box; transition-duration: 0.52s; transition-delay: 55ms; }
+    :is(button, a, .nav-item, .db-card, .pv-kpi, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-hist-arc  { transform: rotate(-11deg); }
+    :is(button, a, .nav-item, .db-card, .pv-kpi, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-hist-hand { transform: rotate(-16deg); }
+
+    /* --- 11. Shield / Student DB: shield settles up, check draws cleanly --- */
+    .ic-shield-body  { transform-origin: center bottom; transition-duration: 0.4s; }
+    .ic-shield-check { stroke-dasharray: 14; stroke-dashoffset: 0; }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-shield-body  { transform: translateY(-1px); }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-shield-check { animation: pmStrokeDraw14 0.46s var(--pm-out) 60ms forwards; }
+
+    /* --- 12. Chat Bubble: anchored at bottom-left tail, gentle conversational tilt --- */
+    .ic-chat-bubble { transform-origin: 18% 86%; transition-duration: 0.42s; }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-chat-bubble { transform: rotate(-6deg) translateY(-1px); }
+
+    /* --- 13. Megaphone / Commentary: cone pivots from handle hinge (-9°) --- */
+    .ic-mega-cone   { transform-origin: 20% 62%; transition-duration: 0.44s; }
+    .ic-mega-handle { transform-origin: center top; transition-duration: 0.4s; transition-delay: 50ms; }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-mega-cone   { transform: rotate(-9deg); }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-mega-handle { transform: translateY(0.8px); }
+
+    /* --- 14. Sliders / Game Controls: 3 knobs glide smoothly in opposition (50ms stagger) --- */
+    .ic-sl-1 { transition-duration: 0.4s;  transition-delay: 0ms; }
+    .ic-sl-2 { transition-duration: 0.44s; transition-delay: 50ms; }
+    .ic-sl-3 { transition-duration: 0.48s; transition-delay: 90ms; }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-sl-1 { transform: translateY(-2px); }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-sl-2 { transform: translateY(2px); }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-sl-3 { transform: translateY(-1.5px); }
+
+    /* --- 15. Palette / Theme: artist tilt around center --- */
+    .ic-pal-body { transform-origin: center center; transition-duration: 0.46s; }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-pal-body { transform: rotate(-10deg); }
+
+    /* --- 16. Menu Bars / Tools Filter: staggered horizontal glide (40ms stagger) --- */
+    .ic-bar-1 { transition-duration: 0.36s; transition-delay: 0ms; }
+    .ic-bar-2 { transition-duration: 0.4s;  transition-delay: 40ms; }
+    .ic-bar-3 { transition-duration: 0.44s; transition-delay: 80ms; }
+    :is(button, a, .pbn-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-bar-1 { transform: translateX(-1.4px); }
+    :is(button, a, .pbn-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-bar-2 { transform: translateX(1.8px); }
+    :is(button, a, .pbn-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-bar-3 { transform: translateX(-1px); }
+
+    /* --- 17. Double Chevron Collapse: sequential left glide --- */
+    .ic-chev-1 { transition-duration: 0.38s; transition-delay: 0ms; }
+    .ic-chev-2 { transition-duration: 0.42s; transition-delay: 60ms; }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-chev-1 { transform: translateX(-1.8px); }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-chev-2 { transform: translateX(-1.8px); }
+
+    /* --- 18. Export / Import: arrow shaft glides smoothly while tray stays grounded --- */
+    .ic-exp-arrow { transition-duration: 0.4s; }
+    .ic-imp-arrow { transition-duration: 0.4s; }
+    :is(button, label, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-exp-arrow { transform: translateY(-2.2px); }
+    :is(button, label, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-imp-arrow { transform: translateY(2.2px); }
+
+    /* --- 19. Refresh: smooth damped partial rotation (48°, zero jitter) --- */
+    .ic-refresh-ring { transform-origin: 12px 12px; transform-box: view-box; transition-duration: 0.52s; }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-refresh-ring { transform: rotate(48deg); }
+
+    /* --- 20. Fullscreen: 4 corner brackets expand outward 1.3px diagonally --- */
+    .ic-fs-tl { transition-duration: 0.38s; transition-delay: 0ms; }
+    .ic-fs-tr { transition-duration: 0.38s; transition-delay: 35ms; }
+    .ic-fs-br { transition-duration: 0.38s; transition-delay: 70ms; }
+    .ic-fs-bl { transition-duration: 0.38s; transition-delay: 105ms; }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-fs-tl { transform: translate(-1.3px, -1.3px); }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-fs-tr { transform: translate(1.3px, -1.3px); }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-fs-br { transform: translate(1.3px, 1.3px); }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-fs-bl { transform: translate(-1.3px, 1.3px); }
+
+    /* --- 21. Columns / Layout divider: pane bar glides smoothly right --- */
+    .ic-col-bar { transition-duration: 0.4s; }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-col-bar { transform: translateX(1.6px); }
+
+    /* --- 22. Close (X): subtle damped 90° pivot around exact center --- */
+    .ic-close-x { transform-origin: 12px 12px; transform-box: view-box; transition-duration: 0.42s; }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-close-x { transform: rotate(90deg); }
+
+    /* --- 23. Trash / Delete: lid hinges open from left corner (-11°), bin stays steady --- */
+    .ic-trash-lid { transform-origin: 18% 80%; transition-duration: 0.42s; }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-trash-lid { transform: translateY(-1.5px) rotate(-11deg); }
+
+    /* --- 24. Dashboard KPI: Trophy, Check, Clock, Arrow ↗, Lightning, Target --- */
+    .ic-trophy-cup { transform-origin: center bottom; transition-duration: 0.42s; }
+    :is(.pv-kpi, button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-trophy-cup { transform: translateY(-1.5px); }
+
+    .ic-check-tick { stroke-dasharray: 16; stroke-dashoffset: 0; }
+    :is(.pv-kpi, button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-check-tick { animation: pmStrokeDraw16 0.48s var(--pm-out) forwards; }
+
+    .ic-clk-min { transform-origin: 12px 12px; transform-box: view-box; transition-duration: 0.5s; }
+    .ic-clk-hr  { transform-origin: 12px 12px; transform-box: view-box; transition-duration: 0.52s; transition-delay: 45ms; }
+    :is(.pv-kpi, button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-clk-min { transform: rotate(28deg); }
+    :is(.pv-kpi, button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-clk-hr  { transform: rotate(8deg); }
+
+    .ic-diag-arr { transition-duration: 0.38s; }
+    :is(.pv-kpi, button, a, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-diag-arr { transform: translate(2px, -2px); }
+
+    .ic-bolt-path { transform-origin: center center; transition-duration: 0.38s; }
+    :is(button, .pv-kpi, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-bolt-path { transform: translateY(-1.4px); }
+
+    .ic-target-dot { transform-origin: center center; transition-duration: 0.4s; }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-target-dot { opacity: 0.65; transform: scale(0.78); }
+
+    /* --- 25. ALL 10 SIMPLE PROFILE AVATARS (natural grounded pivots!) --- */
+    .ic-av-head, .ic-av-ears, .ic-av-face, .ic-av-crown, .ic-av-bolt,
+    .ic-av-star, .ic-av-flame, .ic-av-leaf, .ic-av-rocket-body, .ic-av-rocket-flame {
+      transform-box: fill-box;
+      transition: transform 0.46s var(--pm-out), opacity 0.38s var(--pm-out);
+    }
+    .ic-av-head  { transform-origin: center bottom; }
+    .ic-av-ears  { transform-origin: center bottom; transition-delay: 45ms; }
+    .ic-av-face  { transform-origin: center center; transition-delay: 55ms; }
+    .ic-av-crown { transform-origin: center bottom; }
+    .ic-av-star  { transform-origin: center center; transition-duration: 0.52s; }
+    .ic-av-flame { transform-origin: 50% 88%; }
+    .ic-av-leaf  { transform-origin: 24% 80%; transition-duration: 0.5s; }
+    .ic-av-rocket-body  { transform-origin: center center; }
+    .ic-av-rocket-flame { transform-origin: center top; transition-delay: 55ms; opacity: 0.85; }
+
+    :is(.palla-sav, .av-choice, .pv-hero, #db-av, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-av-head  { transform: rotate(-4deg) translateY(-0.6px); }
+    :is(.palla-sav, .av-choice, .pv-hero, #db-av, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-av-ears  { transform: translateY(-1px); }
+    :is(.palla-sav, .av-choice, .pv-hero, #db-av, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-av-face  { transform: translateX(0.6px); }
+    :is(.palla-sav, .av-choice, .pv-hero, #db-av, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-av-crown { transform: translateY(-1.6px) rotate(-4deg); }
+    :is(.palla-sav, .av-choice, .pv-hero, #db-av, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-av-bolt  { transform: translateY(-1.4px); }
+    :is(.palla-sav, .av-choice, .pv-hero, #db-av, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-av-star  { transform: rotate(22deg); }
+    :is(.palla-sav, .av-choice, .pv-hero, #db-av, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-av-flame { transform: rotate(-6deg) translateY(-0.9px); }
+    :is(.palla-sav, .av-choice, .pv-hero, #db-av, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-av-leaf  { transform: rotate(-8deg); }
+    :is(.palla-sav, .av-choice, .pv-hero, #db-av, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-av-rocket-body  { transform: translateY(-2.1px); }
+    :is(.palla-sav, .av-choice, .pv-hero, #db-av, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-av-rocket-flame { transform: translateY(1.2px); opacity: 1; }
+
+    /* Crisp damped stroke-dashoffset draw keyframes (ZERO overshoot!) */
+    @keyframes pmStrokeDraw64 {
+      0%   { stroke-dashoffset: 64; opacity: 0.45; }
+      100% { stroke-dashoffset: 0;  opacity: 1; }
+    }
+    @keyframes pmStrokeDraw44 {
+      0%   { stroke-dashoffset: 44; opacity: 0.45; }
+      100% { stroke-dashoffset: 0;  opacity: 1; }
+    }
+    @keyframes pmStrokeDraw16 {
+      0%   { stroke-dashoffset: 16; opacity: 0.45; }
+      100% { stroke-dashoffset: 0;  opacity: 1; }
+    }
+    @keyframes pmStrokeDraw14 {
+      0%   { stroke-dashoffset: 14; opacity: 0.45; }
+      100% { stroke-dashoffset: 0;  opacity: 1; }
+    }
+    @keyframes pmEdgeRedraw {
+      0%   { stroke-dashoffset: 28; opacity: 0.5; }
+      100% { stroke-dashoffset: 0;  opacity: 1; }
+    }
+
+    /* Strict accessibility: respect prefers-reduced-motion: reduce */
+    @media (prefers-reduced-motion: reduce) {
+      .ic-p, .ic-av-head, .ic-av-ears, .ic-av-face, .ic-av-crown,
+      .ic-av-bolt, .ic-av-star, .ic-av-flame, .ic-av-leaf,
+      .ic-av-rocket-body, .ic-av-rocket-flame, .palla-point-pulse {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+      }
+    }
+
   </style>
   <script>
     try {
@@ -10776,61 +11039,61 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         label: 'পান্ডা', sym: 'প',
         bgL: '#ECFEFF', bdL: 'rgba(8,145,178,0.34)', fgL: '#0E7490',
         bgD: 'rgba(34,211,238,0.16)', bdD: 'rgba(34,211,238,0.48)', fgD: '#67E8F9',
-        svg: '<circle cx="7" cy="7.5" r="2.7" fill="currentColor"/><circle cx="17" cy="7.5" r="2.7" fill="currentColor"/><circle cx="12" cy="13" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="9.6" cy="12.2" rx="1.35" ry="1.6" fill="currentColor"/><ellipse cx="14.4" cy="12.2" rx="1.35" ry="1.6" fill="currentColor"/><circle cx="12" cy="15.2" r="1.15" fill="currentColor"/>'
+        svg: '<g class="ic-av-ears"><circle cx="7" cy="7.5" r="2.7" fill="currentColor"/><circle cx="17" cy="7.5" r="2.7" fill="currentColor"/></g><g class="ic-av-head"><circle cx="12" cy="13" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="9.6" cy="12.2" rx="1.35" ry="1.6" fill="currentColor"/><ellipse cx="14.4" cy="12.2" rx="1.35" ry="1.6" fill="currentColor"/><circle cx="12" cy="15.2" r="1.15" fill="currentColor"/></g>'
       },
       'mascot:cat': {
         label: 'বিড়াল', sym: 'ব',
         bgL: '#EDE9FE', bdL: 'rgba(109,40,217,0.34)', fgL: '#6D28D9',
         bgD: 'rgba(139,92,246,0.18)', bdD: 'rgba(167,139,250,0.5)', fgD: '#DDD6FE',
-        svg: '<path d="M5.5 11.5V5.5l4.2 3.1a7.4 7.4 0 0 1 4.6 0l4.2-3.1v6a6.5 6.5 0 0 1-13 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9.6" cy="12.6" r="1.2" fill="currentColor"/><circle cx="14.4" cy="12.6" r="1.2" fill="currentColor"/><path d="M10.7 15.2c.7.65 1.9.65 2.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+        svg: '<g class="ic-av-head"><path d="M5.5 11.5V5.5l4.2 3.1a7.4 7.4 0 0 1 4.6 0l4.2-3.1v6a6.5 6.5 0 0 1-13 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><g class="ic-av-face"><circle cx="9.6" cy="12.6" r="1.2" fill="currentColor"/><circle cx="14.4" cy="12.6" r="1.2" fill="currentColor"/><path d="M10.7 15.2c.7.65 1.9.65 2.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g></g>'
       },
       'mascot:bear': {
         label: 'ভাল্লুক', sym: 'ভ',
         bgL: '#FEF3C7', bdL: 'rgba(180,83,9,0.32)', fgL: '#B45309',
         bgD: 'rgba(251,191,36,0.16)', bdD: 'rgba(251,191,36,0.46)', fgD: '#FDE68A',
-        svg: '<circle cx="6.8" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.7" cy="12.2" r="1.1" fill="currentColor"/><circle cx="14.3" cy="12.2" r="1.1" fill="currentColor"/><ellipse cx="12" cy="15.2" rx="2.3" ry="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+        svg: '<g class="ic-av-ears"><circle cx="6.8" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></g><g class="ic-av-head"><circle cx="12" cy="13" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.7" cy="12.2" r="1.1" fill="currentColor"/><circle cx="14.3" cy="12.2" r="1.1" fill="currentColor"/><ellipse cx="12" cy="15.2" rx="2.3" ry="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></g>'
       },
       'mascot:fox': {
         label: 'ফক্স', sym: 'ফ',
         bgL: '#FFE4E6', bdL: 'rgba(190,18,60,0.32)', fgL: '#BE123C',
         bgD: 'rgba(251,113,133,0.18)', bdD: 'rgba(251,113,133,0.5)', fgD: '#FDA4AF',
-        svg: '<path d="M5 5.5 9.2 9h5.6L19 5.5l-1 8.2L12 19.2l-6-5.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9.6" cy="12.5" r="1.15" fill="currentColor"/><circle cx="14.4" cy="12.5" r="1.15" fill="currentColor"/>'
+        svg: '<g class="ic-av-head"><path d="M5 5.5 9.2 9h5.6L19 5.5l-1 8.2L12 19.2l-6-5.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><g class="ic-av-face"><circle cx="9.6" cy="12.5" r="1.15" fill="currentColor"/><circle cx="14.4" cy="12.5" r="1.15" fill="currentColor"/></g></g>'
       },
       'mascot:crown': {
         label: 'ক্রাউন', sym: 'ক',
         bgL: '#FEF9C3', bdL: 'rgba(161,98,7,0.34)', fgL: '#A16207',
         bgD: 'rgba(250,204,21,0.16)', bdD: 'rgba(250,204,21,0.48)', fgD: '#FEF08A',
-        svg: '<path d="M4.5 17.5 3.5 8l4.8 3.6L12 5.8l3.7 5.8L20.5 8l-1 9.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5.5 20h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+        svg: '<g class="ic-av-crown"><path d="M4.5 17.5 3.5 8l4.8 3.6L12 5.8l3.7 5.8L20.5 8l-1 9.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g><path class="ic-av-base" d="M5.5 20h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
       },
       'mascot:bolt': {
         label: 'বোল্ট', sym: 'ব',
         bgL: '#E0F2FE', bdL: 'rgba(3,105,161,0.32)', fgL: '#0369A1',
         bgD: 'rgba(56,189,248,0.18)', bdD: 'rgba(56,189,248,0.5)', fgD: '#7DD3FC',
-        svg: '<path d="M13.2 2.8 5.2 13h6l-.8 8.2 8.4-10.6h-6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+        svg: '<path class="ic-av-bolt" d="M13.2 2.8 5.2 13h6l-.8 8.2 8.4-10.6h-6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
       },
       'mascot:star': {
         label: 'স্টার', sym: 'স',
         bgL: '#E0E7FF', bdL: 'rgba(67,56,202,0.32)', fgL: '#4338CA',
         bgD: 'rgba(129,140,248,0.18)', bdD: 'rgba(129,140,248,0.5)', fgD: '#C7D2FE',
-        svg: '<path d="M12 3.2 14.4 9.6l6.4 2.4-6.4 2.4L12 20.8l-2.4-6.4L3.2 12l6.4-2.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+        svg: '<path class="ic-av-star" d="M12 3.2 14.4 9.6l6.4 2.4-6.4 2.4L12 20.8l-2.4-6.4L3.2 12l6.4-2.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
       },
       'mascot:flame': {
         label: 'ফ্লেম', sym: 'ফ',
         bgL: '#FFEDD5', bdL: 'rgba(194,65,12,0.32)', fgL: '#C2410C',
         bgD: 'rgba(251,146,60,0.18)', bdD: 'rgba(251,146,60,0.5)', fgD: '#FDBA74',
-        svg: '<path d="M12.3 3.2c1.6 3.1 5.2 5.2 5.2 9.4a5.5 5.5 0 0 1-11 0c0-2.5 1.3-4.6 2.5-5.7.1 1.4.8 2.3 1.7 2.4-.5-2 .2-4.4 1.6-6.1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+        svg: '<path class="ic-av-flame" d="M12.3 3.2c1.6 3.1 5.2 5.2 5.2 9.4a5.5 5.5 0 0 1-11 0c0-2.5 1.3-4.6 2.5-5.7.1 1.4.8 2.3 1.7 2.4-.5-2 .2-4.4 1.6-6.1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
       },
       'mascot:leaf': {
         label: 'লিফ', sym: 'ল',
         bgL: '#D1FAE5', bdL: 'rgba(4,120,87,0.32)', fgL: '#047857',
         bgD: 'rgba(52,211,153,0.16)', bdD: 'rgba(52,211,153,0.48)', fgD: '#6EE7B7',
-        svg: '<path d="M19.5 4.8c-6.8-.4-12.5 2.4-13.7 8.4-.4 2 .2 4 1.8 5.2 1.2 1.1 3.1 1.3 4.8.7 5.4-1.8 7.5-7.6 7.1-14.3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6.2 18.6c2.5-3.2 5.8-6.2 9.8-8.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'
+        svg: '<g class="ic-av-leaf"><path d="M19.5 4.8c-6.8-.4-12.5 2.4-13.7 8.4-.4 2 .2 4 1.8 5.2 1.2 1.1 3.1 1.3 4.8.7 5.4-1.8 7.5-7.6 7.1-14.3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="ic-av-vein" d="M6.2 18.6c2.5-3.2 5.8-6.2 9.8-8.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></g>'
       },
       'mascot:rocket': {
         label: 'রকেট', sym: 'র',
         bgL: '#F3E8FF', bdL: 'rgba(126,34,206,0.32)', fgL: '#7E22CE',
         bgD: 'rgba(192,132,252,0.18)', bdD: 'rgba(192,132,252,0.5)', fgD: '#E9D5FF',
-        svg: '<path d="M12 2.8c2.6 2.1 4.2 5.4 4.2 9.2v2.4l2.3 2.3v1.6l-3.4-1.2H8.9l-3.4 1.2v-1.6l2.3-2.3V12c0-3.8 1.6-7.1 4.2-9.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10.2" r="1.6" fill="currentColor"/><path d="M10.2 18.6c.4 1.2 1 2 1.8 2.6.8-.6 1.4-1.4 1.8-2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'
+        svg: '<g class="ic-av-rocket-body"><path d="M12 2.8c2.6 2.1 4.2 5.4 4.2 9.2v2.4l2.3 2.3v1.6l-3.4-1.2H8.9l-3.4 1.2v-1.6l2.3-2.3V12c0-3.8 1.6-7.1 4.2-9.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10.2" r="1.6" fill="currentColor"/></g><path class="ic-av-rocket-flame" d="M10.2 18.6c.4 1.2 1 2 1.8 2.6.8-.6 1.4-1.4 1.8-2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'
       }
     };
     const MASCOT_META = {
@@ -33612,6 +33875,284 @@ function showView(viewId) {
     void t.offsetWidth;
     t.classList.add('palla-point-pulse');
   }, { passive: true });
+})();
+</script>
+
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const wrapEls = (svg, els, cls) => {
+    const valid = els.filter(Boolean);
+    if (!valid.length || valid[0].parentElement?.classList?.contains(cls)) return null;
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'ic-p ' + cls);
+    svg.insertBefore(g, valid[0]);
+    valid.forEach(el => g.appendChild(el));
+    return g;
+  };
+  const tag = (el, cls) => { if (el) el.classList.add('ic-p', cls); };
+
+  function articulateSvg(svg) {
+    if (!svg || svg.dataset.pmArt === '1') return;
+    // Skip charts/plots/KaTeX/avatars that already have custom sub-parts
+    if (svg.closest('.katex, #db-spline-chart, #db-heatmap-grid, .palla-sav')) return;
+    if (svg.id === 'db-spline-svg' || svg.classList.contains('putty-av-svg')) return;
+    svg.dataset.pmArt = '1';
+
+    const host = svg.closest('button, a, label, .nav-item, .pbn-item, .db-card, .pv-kpi');
+    if (host) host.classList.add('ic-host');
+
+    const kids = Array.from(svg.children).filter(el => el.tagName !== 'defs' && el.tagName !== 'title');
+    if (!kids.length) return;
+    const dAll = kids.map(el => el.getAttribute('d') || '').join(' ');
+
+    // 1. Palla Battle Logo (64x64 crossed swords)
+    if (svg.classList.contains('palla-battle-logo')) {
+      const rootG = kids[0];
+      if (rootG && rootG.children.length >= 2) {
+        const leftG = rootG.children[0];
+        const rightEls = Array.from(rootG.children).slice(1);
+        tag(leftG, 'ic-sword-l');
+        const rg = document.createElementNS(NS, 'g');
+        rg.setAttribute('class', 'ic-p ic-sword-r');
+        rootG.appendChild(rg);
+        rightEls.forEach(el => rg.appendChild(el));
+      }
+      return;
+    }
+
+    // 2. Dashboard 2x2 grid (4 rects)
+    if (kids.length === 4 && kids.every(k => k.tagName === 'rect')) {
+      ['ic-dash-a', 'ic-dash-b', 'ic-dash-c', 'ic-dash-d'].forEach((c, i) => tag(kids[i], c));
+      return;
+    }
+
+    // 3. Crossed swords nav icon (8 paths)
+    if (dAll.includes('M4.5 4.5 14.5 14.5')) {
+      wrapEls(svg, kids.slice(0, 4), 'ic-sword-l');
+      wrapEls(svg, kids.slice(4, 8), 'ic-sword-r');
+      return;
+    }
+
+    // 4. Globe / Live Rooms
+    if (kids.some(k => k.tagName === 'circle' && k.getAttribute('r') === '10') && dAll.includes('a15.3 15.3')) {
+      const eq = kids.find(k => k.tagName === 'line');
+      const md = kids.find(k => k.tagName === 'path' && (k.getAttribute('d') || '').includes('a15.3'));
+      tag(eq, 'ic-globe-eq');
+      tag(md, 'ic-globe-merid');
+      return;
+    }
+
+    // 5. Open Book / Saved Quizzes
+    if (dAll.includes('M2 3h6a4 4 0 0 1 4 4v14') && kids.length === 2) {
+      tag(kids[0], 'ic-book-l');
+      tag(kids[1], 'ic-book-r');
+      return;
+    }
+
+    // 6. Database / Question Bank (ellipse lid + body + mid arc)
+    if (kids.length === 3 && kids[0].tagName === 'ellipse' && dAll.includes('M3 5V19')) {
+      tag(kids[0], 'ic-db-top');
+      tag(kids[2], 'ic-db-mid');
+      return;
+    }
+
+    // 7. Flow Chart (3 rects OR single compound path)
+    if (kids.length >= 3 && kids.filter(k => k.tagName === 'rect').length >= 3) {
+      const rects = kids.filter(k => k.tagName === 'rect');
+      const edges = kids.filter(k => k.tagName !== 'rect');
+      tag(rects[0], 'ic-flow-top');
+      rects.slice(1).forEach(r => tag(r, 'ic-flow-bot'));
+      edges.forEach(e => tag(e, 'ic-flow-edge'));
+      return;
+    }
+    if (dAll.includes('M4 4h6v6H4zM14 4h6v6h-6z')) {
+      tag(kids[0], 'ic-flow-edge');
+      return;
+    }
+
+    // 8. Sigma / Formula Vault (stroke draw-in)
+    if (dAll.includes('M18 4H6') && kids.length === 1) {
+      tag(kids[0], 'ic-sigma');
+      return;
+    }
+
+    // 9. Graph Vault (axes + curve draw-in)
+    if (dAll.includes('M3 3v18h18') && kids.length >= 2) {
+      tag(kids[1], 'ic-graph-curve');
+      return;
+    }
+
+    // 10. Users / Player Profiles
+    if (dAll.includes('M16 21v-2a4 4 0 0 0-4-4H6') && kids.length === 4) {
+      wrapEls(svg, [kids[0], kids[1]], 'ic-user-main');
+      wrapEls(svg, [kids[2], kids[3]], 'ic-user-peer');
+      return;
+    }
+
+    // 11. History / Rewind Clock
+    if (dAll.includes('M3 12a9 9 0 1 0 9-9')) {
+      wrapEls(svg, kids.slice(0, 2), 'ic-hist-arc');
+      if (kids[2]) tag(kids[2], 'ic-hist-hand');
+      return;
+    }
+
+    // 12. Shield / Admin
+    if (dAll.includes('M12 22s8-4 8-10V5')) {
+      tag(kids[0], 'ic-shield-body');
+      if (kids[1]) tag(kids[1], 'ic-shield-check');
+      return;
+    }
+
+    // 13. Chat bubble
+    if (dAll.includes('M21 15a2 2 0 0 1-2 2H7l-4 4V5')) {
+      tag(kids[0], 'ic-chat-bubble');
+      return;
+    }
+
+    // 14. Megaphone / Commentary
+    if (dAll.includes('m3 11 18-5v12L3 14v-3z')) {
+      tag(kids[0], 'ic-mega-cone');
+      if (kids[1]) tag(kids[1], 'ic-mega-handle');
+      return;
+    }
+
+    // 15. Sliders / Game Controls (9 lines -> 3 vertical groups)
+    if (kids.length === 9 && kids.every(k => k.tagName === 'line')) {
+      tag(kids[6], 'ic-sl-1');
+      tag(kids[7], 'ic-sl-2');
+      tag(kids[8], 'ic-sl-3');
+      return;
+    }
+
+    // 16. Palette / Theme
+    if (dAll.includes('M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10')) {
+      wrapEls(svg, kids, 'ic-pal-body');
+      return;
+    }
+
+    // 17. Menu / Tools Hamburger (3 lines)
+    if (kids.length === 3 && kids.every(k => k.tagName === 'line')) {
+      tag(kids[0], 'ic-bar-1');
+      tag(kids[1], 'ic-bar-2');
+      tag(kids[2], 'ic-bar-3');
+      return;
+    }
+    if (dAll.includes('M4 6h16M7 12h10M10 18h4')) {
+      tag(kids[0], 'ic-bar-2');
+      return;
+    }
+
+    // 18. Double chevron collapse
+    if (dAll.includes('M11 19l-7-7 7-7m8 14l-7-7 7-7')) {
+      tag(kids[0], 'ic-chev-1');
+      return;
+    }
+
+    // 19. Export (↑) & Import (↓)
+    if (dAll.includes('M12 15V3') && kids.length >= 2) {
+      wrapEls(svg, kids.slice(0, 2), 'ic-exp-arrow');
+      return;
+    }
+    if (dAll.includes('M12 3v12') && kids.length >= 2) {
+      wrapEls(svg, kids.slice(0, 2), 'ic-imp-arrow');
+      return;
+    }
+
+    // 20. Refresh (↻)
+    if (dAll.includes('M21 12a9 9 0 0 0-9-9') && dAll.includes('M3 12a9 9 0 0 0 9 9')) {
+      wrapEls(svg, kids, 'ic-refresh-ring');
+      return;
+    }
+
+    // 21. Fullscreen corners
+    if (dAll.includes('M8 3H5a2 2 0 0 0-2 2v3m18 0')) {
+      tag(kids[0], 'ic-fs-tl');
+      return;
+    }
+
+    // 22. Columns / Layout studio
+    if (kids.length === 2 && kids[0].tagName === 'rect' && dAll.includes('M9 4v16')) {
+      tag(kids[1], 'ic-col-bar');
+      return;
+    }
+
+    // 23. Close X
+    if (dAll.includes('M6 18L18 6M6 6l12 12') || dAll.includes('M18 6 6 18M6 6l12 12')) {
+      wrapEls(svg, kids, 'ic-close-x');
+      return;
+    }
+
+    // 24. Trash / Delete
+    if (dAll.includes('M19 6v14') || dAll.includes('M3 6h18')) {
+      const lid = kids.filter(k => (k.getAttribute('d') || '').includes('M3 6h18') || (k.getAttribute('d') || '').includes('M8 6V4'));
+      if (lid.length) wrapEls(svg, lid, 'ic-trash-lid');
+      return;
+    }
+
+    // 25. Trophy
+    if (dAll.includes('M18 2H6v7a6 6 0 0 0 12 0V2Z')) {
+      const cup = kids.filter(k => !(k.getAttribute('d') || '').includes('M4 22h16'));
+      wrapEls(svg, cup, 'ic-trophy-cup');
+      return;
+    }
+
+    // 26. Check Circle
+    if (kids.some(k => k.tagName === 'circle') && (dAll.includes('m8.5 12.5') || dAll.includes('m9 12 2 2'))) {
+      const chk = kids.find(k => k.tagName === 'path');
+      tag(chk, 'ic-check-tick');
+      return;
+    }
+
+    // 27. Clock (KPI + QBank timer)
+    if (kids.some(k => k.tagName === 'circle') && (dAll.includes('M12 6v6l4 2') || kids.some(k => k.tagName === 'polyline'))) {
+      const hand = kids.find(k => k.tagName === 'path' || k.tagName === 'polyline');
+      tag(hand, 'ic-clk-min');
+      return;
+    }
+
+    // 28. Diagonal arrow ↗
+    if (svg.classList.contains('pv-kpi-arrow') || dAll.includes('M7 17 17 7')) {
+      wrapEls(svg, kids, 'ic-diag-arr');
+      return;
+    }
+
+    // 29. Lightning bolt
+    if (dAll.includes('M13 2 4 14h7l-1 8 9-12h-7z')) {
+      tag(kids[0], 'ic-bolt-path');
+      return;
+    }
+
+    // 30. Target concentric circles
+    if (kids.length >= 2 && kids.every(k => k.tagName === 'circle')) {
+      tag(kids[kids.length - 1], 'ic-target-dot');
+      return;
+    }
+  }
+
+  function scanAll() {
+    document.querySelectorAll('svg').forEach(articulateSvg);
+  }
+
+  // Trigger crisp sub-part gesture on click/tap (especially for mobile touch!)
+  document.addEventListener('click', (e) => {
+    const host = e.target.closest('button, a, label, .nav-item, .pbn-item, .db-card, .pv-kpi, .av-choice');
+    if (!host || host.disabled) return;
+    host.classList.remove('ic-play');
+    void host.offsetWidth;
+    host.classList.add('ic-play');
+    clearTimeout(host.__pmTimer);
+    host.__pmTimer = setTimeout(() => host.classList.remove('ic-play'), 620);
+  }, { passive: true });
+
+  // Initial pass + re-pass when views switch (catches dynamically rendered icons!)
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(scanAll, 40));
+  } else {
+    setTimeout(scanAll, 40);
+  }
+  const origShow = window.showView;
+  document.addEventListener('click', () => setTimeout(scanAll, 120), { passive: true });
 })();
 </script>
 </body>
