@@ -7183,10 +7183,13 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
   </script>
     <style id="palla-v27-consolidated-css">
     :root {
+      --active-header-h: 0px;
       --jumper-y: -115%;
       --jumper-top: 0px;
       --jumper-left: 0px;
-      --fs-bar-h: 52px;
+      --jumper-pad-l: 10px;
+      --jumper-pad-r: 10px;
+      --fs-bar-h: 0px;
       --zoom-scale: 1;
       --pan-x: 0px;
       --pan-y: 0px;
@@ -7481,7 +7484,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       border-bottom-color: #cbd5e1 !important;
     }
     html.formula-fullscreen-mode #view-formulas {
-      padding-top: calc(var(--fs-bar-h, 52px) + 4px) !important;
+      padding-top: calc(var(--active-header-h, 52px) + 4px) !important;
     }
     #formula-fs-bar .fs-btn {
       height: 36px;
@@ -7571,15 +7574,15 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     #formula-fs-more-menu button:active { background: rgba(56, 189, 248, 0.2); }
     html.light-mode #formula-fs-more-menu button { color: #0f172a; }
 
-    /* ===== SINGLE AUTHORITATIVE TOPIC JUMP BAR COMPOSITOR RULE (v27) ===== */
+    /* ===== SINGLE AUTHORITATIVE TOPIC JUMP BAR COMPOSITOR RULE (v28) ===== */
     #formula-topic-jump-bar {
       position: fixed;
-      top: max(env(safe-area-inset-top, 0px), var(--jumper-top, 0px));
+      top: var(--active-header-h, 0px);
       left: var(--jumper-left, 0px);
       right: 0;
       height: 46px;
       box-sizing: border-box;
-      padding: 0 max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
+      padding: 0 var(--jumper-pad-r, max(10px, env(safe-area-inset-right, 0px))) 0 var(--jumper-pad-l, max(10px, env(safe-area-inset-left, 0px)));
       display: flex;
       align-items: center;
       background-color: #0b0f17;
@@ -7598,17 +7601,98 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       pointer-events: auto;
     }
     #formula-topic-jump-bar.hidden {
-      display: none;
+      display: none !important;
     }
     html.formula-fullscreen-mode #formula-topic-jump-bar {
-      top: max(env(safe-area-inset-top, 0px), var(--fs-bar-h, 52px));
+      top: var(--active-header-h, 0px);
       left: 0;
       z-index: 50;
       border-bottom-color: rgba(56, 189, 248, 0.28);
     }
+    /* Immersive fullscreen: zero blank top strip, vertically align floating left/right controls & keep first row clear */
+    html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #formula-topic-jump-bar {
+      top: env(safe-area-inset-top, 0px);
+      left: 0;
+      height: 50px;
+      z-index: 48;
+      border-bottom-color: rgba(56, 189, 248, 0.25);
+    }
+    html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #desktop-expand-sidebar-btn:not(.hidden) {
+      top: calc(env(safe-area-inset-top, 0px) + 5px) !important;
+      left: max(8px, env(safe-area-inset-left, 0px)) !important;
+      width: 40px !important;
+      height: 40px !important;
+      z-index: 52 !important;
+    }
+    html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #fullscreen-home-pill:not(.hidden) {
+      top: calc(env(safe-area-inset-top, 0px) + 5px) !important;
+      right: max(8px, env(safe-area-inset-right, 0px)) !important;
+      height: 40px !important;
+      z-index: 52 !important;
+      align-items: center !important;
+      box-sizing: border-box !important;
+    }
+    /* Reserve exact space for the single unified row when immersive fullscreen is active on Formula Vault */
+    html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #app-main > #view-formulas:not(.hidden) {
+      padding-top: calc(56px + env(safe-area-inset-top, 0px)) !important;
+    }
+    /* Collapse empty parent headers cleanly so zero blank strip remains */
+    #formula-fs-bar:not([style*="display"]),
+    html:not(.formula-fullscreen-mode) #formula-fs-bar {
+      display: none !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+    html.formula-fullscreen-mode #formula-fs-bar {
+      display: grid !important;
+    }
+    html.formula-fullscreen-mode #formula-fs-bar.is-fs-chrome-hidden {
+      display: none !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+    html.formula-fullscreen-mode #desktop-expand-sidebar-btn,
+    html.formula-fullscreen-mode #fullscreen-home-pill {
+      display: none !important;
+    }
     html.light-mode #formula-topic-jump-bar {
       background-color: #ffffff;
       border-bottom-color: #cbd5e1;
+    }
+    #formula-topic-jump-bar .ftjb-top-btn {
+      position: relative;
+      flex: 0 0 auto;
+      height: 34px;
+      min-width: 44px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background-color: rgba(14, 165, 233, 0.14);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #formula-topic-jump-bar .ftjb-top-btn::after {
+      content: '';
+      position: absolute;
+      inset: -6px -2px;
+    }
+    html.light-mode #formula-topic-jump-bar .ftjb-top-btn {
+      background-color: #e0f2fe;
+      border-color: #38bdf8;
+      color: #0369a1;
     }
     #formula-topic-jump-bar .ftjb-track {
       display: flex;
@@ -37682,10 +37766,13 @@ function showView(viewId) {
       bar.classList.remove('hidden');
       if (window.PallaJumpBarEngine) window.PallaJumpBarEngine.sync();
       const frag = document.createDocumentFragment();
-      const lbl = document.createElement('span');
-      lbl.className = 'ftjb-label';
-      lbl.textContent = 'টপিক:';
-      frag.appendChild(lbl);
+      const topBtn = document.createElement('button');
+      topBtn.type = 'button';
+      topBtn.id = 'ftjb-top-btn';
+      topBtn.className = 'ftjb-top-btn';
+      topBtn.setAttribute('aria-label', 'টপের শুরুতে যাও');
+      topBtn.textContent = '↑ টপে';
+      frag.appendChild(topBtn);
 
       activeCtx.groups.forEach((grp, idx) => {
         const btn = document.createElement('button');
@@ -37716,9 +37803,16 @@ function showView(viewId) {
       jumpBarState.activeKey = key;
       const track = document.getElementById('formula-topic-jump-track');
       if (!track) return;
+      let activeEl = null;
       track.querySelectorAll('.ftjb-chip').forEach((c) => {
-        c.classList.toggle('active', c.dataset.jumpKey === key);
+        const hit = c.dataset.jumpKey === key;
+        c.classList.toggle('active', hit);
+        if (hit) activeEl = c;
       });
+      if (activeEl) {
+        const targetLeft = activeEl.offsetLeft - (track.clientWidth - activeEl.offsetWidth) / 2;
+        track.scrollLeft = Math.max(0, targetLeft);
+      }
     }
 
     function disconnectObserver() {
@@ -38030,48 +38124,88 @@ function showView(viewId) {
       return bar;
     }
 
-    /* ---- C. Cached Header / Safe-Area Geometry (NEVER measured inside scroll/touchmove) ---- */
+    /* ---- C. Single-Pass Cached Header & Side-Clearance Geometry (ZERO layout reads in scroll!) ---- */
     let cachedBarTop = 0;
     let cachedBarH = 46;
-    function syncJumperGeometry() {
+    let geomRaf = 0;
+
+    function isShownEl(el) {
+      if (!el || el.classList.contains('hidden')) return false;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 1 && r.height > 1;
+    }
+
+    function applyJumperGeometryNow() {
+      geomRaf = 0;
       const bar = ensureJumperPortal();
-      const isFs = root.classList.contains('formula-fullscreen-mode');
+      const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+      const isFormulaFs = root.classList.contains('formula-fullscreen-mode');
+      const isImmersiveFs = root.classList.contains('immersive-fullscreen') && !root.classList.contains('in-battle-active');
       const fsBar = document.getElementById('formula-fs-bar');
-      if (isFs) {
-        let fsBottom = 52;
-        if (fsBar) {
+      const mobHdr = document.getElementById('mobile-top-header');
+      const expBtn = document.getElementById('desktop-expand-sidebar-btn');
+      const fsPill = document.getElementById('fullscreen-home-pill');
+
+      let activeHeaderH = 0;
+      let leftOffset = 0;
+      let padL = 10;
+      let padR = 10;
+
+      if (isFormulaFs) {
+        if (isShownEl(fsBar)) {
           const r = fsBar.getBoundingClientRect();
-          fsBottom = Math.max(46, Math.round(r.bottom > 0 ? r.bottom : r.height || fsBar.offsetHeight || 52));
+          activeHeaderH = Math.max(0, Math.round(r.bottom > 0 ? r.bottom : r.height));
+        } else {
+          activeHeaderH = 0;
         }
-        root.style.setProperty('--fs-bar-h', fsBottom + 'px');
-        cachedBarTop = fsBottom;
-        if (bar) {
-          bar.style.setProperty('--jumper-top', fsBottom + 'px');
-          bar.style.setProperty('--jumper-left', '0px');
+        root.style.setProperty('--fs-bar-h', activeHeaderH + 'px');
+      } else if (isImmersiveFs) {
+        // Immersive fullscreen: mobile top header & formula-fs-bar are hidden -> ZERO top strip!
+        activeHeaderH = 0;
+        root.style.setProperty('--fs-bar-h', '0px');
+        if (isShownEl(expBtn)) {
+          const er = expBtn.getBoundingClientRect();
+          padL = Math.max(10, Math.round(er.right + 10));
+        }
+        if (isShownEl(fsPill)) {
+          const pr = fsPill.getBoundingClientRect();
+          padR = Math.max(10, Math.round((vw - pr.left) + 10));
         }
       } else {
-        const isDesktop = window.innerWidth >= 1024;
-        let topOffset = 0;
-        let leftOffset = 0;
+        root.style.setProperty('--fs-bar-h', '0px');
+        const isDesktop = vw >= 1024;
         if (!isDesktop) {
-          const mobHdr = document.getElementById('mobile-top-header');
-          if (mobHdr && mobHdr.offsetParent !== null) {
+          if (isShownEl(mobHdr)) {
             const hr = mobHdr.getBoundingClientRect();
-            topOffset = Math.max(0, Math.round(hr.bottom > 0 ? hr.bottom : mobHdr.offsetHeight || 0));
+            activeHeaderH = Math.max(0, Math.round(hr.bottom > 0 ? hr.bottom : hr.height));
           }
         } else {
           const sb = document.getElementById('sidebar');
           if (sb && !sb.classList.contains('hidden') && !sb.classList.contains('lg:-translate-x-full') && sb.offsetWidth > 0) {
             leftOffset = Math.round(sb.offsetWidth);
+          } else if (isShownEl(expBtn)) {
+            const er = expBtn.getBoundingClientRect();
+            padL = Math.max(10, Math.round(er.right + 10));
           }
         }
-        cachedBarTop = topOffset;
-        if (bar) {
-          bar.style.setProperty('--jumper-top', topOffset + 'px');
-          bar.style.setProperty('--jumper-left', leftOffset + 'px');
-        }
       }
-      if (bar && bar.offsetHeight > 0) cachedBarH = Math.round(bar.offsetHeight);
+
+      cachedBarTop = activeHeaderH;
+      root.style.setProperty('--active-header-h', activeHeaderH + 'px');
+      if (bar) {
+        bar.style.setProperty('--jumper-top', activeHeaderH + 'px');
+        bar.style.setProperty('--jumper-left', leftOffset + 'px');
+        bar.style.setProperty('--jumper-pad-l', padL + 'px');
+        bar.style.setProperty('--jumper-pad-r', padR + 'px');
+        if (bar.offsetHeight > 0) cachedBarH = Math.round(bar.offsetHeight);
+      }
+    }
+
+    function syncJumperGeometry() {
+      applyJumperGeometryNow();
+      if (!geomRaf) geomRaf = requestAnimationFrame(applyJumperGeometryNow);
     }
     window.__pallaUpdateJumpBarTop = syncJumperGeometry;
 
@@ -38134,7 +38268,8 @@ function showView(viewId) {
       const deltaY = y - j.lastY;
       j.lastY = y;
 
-      if (isFs && y <= 140) {
+      const isAnyFs = isFs || (root.classList.contains('immersive-fullscreen') && !root.classList.contains('in-battle-active'));
+      if (isAnyFs && y <= 140) {
         j.downAccum = 0;
         j.upAccum = 0;
         setBarVisible(true, 600);
@@ -38276,6 +38411,16 @@ function showView(viewId) {
         if (!menu.classList.contains('hidden') && !menu.contains(e.target) && e.target !== moreBtn) closeMenu();
       }, { passive: true });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+      document.addEventListener('click', (e) => {
+        const tb = e.target && e.target.closest ? e.target.closest('#ftjb-top-btn') : null;
+        if (!tb) return;
+        bindScroller();
+        if (j.scroller === window) window.scrollTo({ top: 0, behavior: 'auto' });
+        else j.scroller.scrollTo({ top: 0, behavior: 'auto' });
+        j.lastY = 0;
+        j.downAccum = 0;
+        setBarVisible(true, 900);
+      });
     }
 
     /* ---- F. Service Worker Update / controllerchange Guard (reloads at most once) ---- */
@@ -38338,8 +38483,10 @@ function showView(viewId) {
         mo.observe(root, { attributes: true, attributeFilter: ['class'] });
         const vf = document.getElementById('view-formulas');
         if (vf) mo.observe(vf, { attributes: true, attributeFilter: ['class'] });
-        const sb = document.getElementById('sidebar');
-        if (sb) mo.observe(sb, { attributes: true, attributeFilter: ['class'] });
+        ['sidebar', 'mobile-top-header', 'formula-fs-bar', 'desktop-expand-sidebar-btn', 'fullscreen-home-pill'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+        });
       } catch (e) {}
     }
 
@@ -38365,7 +38512,10 @@ function showView(viewId) {
           visible: j.visible,
           portaledToBody: Boolean(bar && bar.parentNode === document.body),
           jumperY: bar ? bar.style.getPropertyValue('--jumper-y') || getComputedStyle(bar).getPropertyValue('--jumper-y').trim() : null,
+          activeHeaderH: cachedBarTop,
           jumperTop: cachedBarTop,
+          padL: bar ? bar.style.getPropertyValue('--jumper-pad-l') : null,
+          padR: bar ? bar.style.getPropertyValue('--jumper-pad-r') : null,
           scrollerIsWindow: m.isWindow,
           scrollerTag: m.isWindow ? 'window' : (j.scroller.id || j.scroller.tagName),
           scrollTop: Math.round(m.scrollTop)
