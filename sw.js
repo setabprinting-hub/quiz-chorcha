@@ -1,5 +1,5 @@
-// Palla Mobile App Service Worker v23 — Network-First HTML + Instant Offline Fallback
-const CACHE_NAME = 'palla-pwa-v26';
+// Palla Mobile App Service Worker v27 — Network-First HTML + Instant Controller Update
+const CACHE_NAME = 'palla-pwa-v27';
 const CORE_ASSETS = [
   './index.html',
   './palla.html',
@@ -34,7 +34,6 @@ self.addEventListener('fetch', (event) => {
 
   const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/';
 
-  // Network-first for HTML so newly pushed 90Hz fixes ALWAYS replace stale bundles on device
   if (isHtml) {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
@@ -50,7 +49,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for icons/manifest/static assets
   event.respondWith(
     caches.match(req).then((cached) => {
       const net = fetch(req)
