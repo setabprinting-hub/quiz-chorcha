@@ -3,68 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0D0F17" />
+  <meta name="theme-color" content="#090A0F" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Palla" />
+  <link id="pwa-favicon-link" rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link id="pwa-manifest-link" rel="manifest" href="" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
   <title>Palla — কাস্টম কুইজ ও ৩-জন লাইভ ব্যাটেল</title>
   <script>
-    (function initSingleFilePwaMeta() {
+    (function initPallaWebApp() {
       try {
-        var iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">' +
-          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0e7490"/><stop offset="100%" stop-color="#10B981"/></linearGradient></defs>' +
-          '<rect width="192" height="192" rx="44" fill="url(#g)"/>' +
-          '<text x="96" y="118" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="82" fill="#FFFFFF">⚔</text></svg>'
-        );
-        var iconType = 'image/svg+xml';
-        var cvs = document.createElement('canvas');
-        if (cvs && cvs.getContext) {
-          cvs.width = 192;
-          cvs.height = 192;
-          var ctx = cvs.getContext('2d');
-          if (ctx) {
-            var grd = ctx.createLinearGradient(0, 0, 192, 192);
-            grd.addColorStop(0, '#0e7490');
-            grd.addColorStop(1, '#10B981');
-            ctx.fillStyle = grd;
-            ctx.beginPath();
-            ctx.roundRect ? ctx.roundRect(0, 0, 192, 192, 44) : ctx.rect(0, 0, 192, 192);
-            ctx.fill();
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '800 84px system-ui, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('⚔', 96, 100);
-            var pngUrl = cvs.toDataURL('image/png');
-            if (pngUrl && pngUrl.indexOf('data:image/png') === 0) {
-              iconUrl = pngUrl;
-              iconType = 'image/png';
-            }
-          }
-        }
-        var href = String(window.location && window.location.href || '');
+        var logoSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" fill="none">' +
+          '<defs><linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">' +
+          '<stop offset="0%" stop-color="#1E1B4B"/><stop offset="50%" stop-color="#0E1020"/><stop offset="100%" stop-color="#082F49"/></linearGradient>' +
+          '<radialGradient id="v" cx="22%" cy="18%" r="65%"><stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.72"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>' +
+          '<radialGradient id="c" cx="82%" cy="84%" r="62%"><stop offset="0%" stop-color="#22D3EE" stop-opacity="0.58"/><stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/></radialGradient></defs>' +
+          '<rect width="64" height="64" rx="14" fill="url(#bg)"/><rect width="64" height="64" rx="14" fill="url(#v)"/><rect width="64" height="64" rx="14" fill="url(#c)"/>' +
+          '<rect x="1" y="1" width="62" height="62" rx="13" stroke="#A78BFA" stroke-opacity="0.5" stroke-width="1.5"/>' +
+          '<g transform="translate(32 32) scale(0.94)">' +
+          '<g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE"/>' +
+          '<path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/>' +
+          '<path d="M11.8 11.8 L17.6 17.6" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round"/><circle cx="18.9" cy="18.9" r="2.6" fill="#A78BFA"/></g>' +
+          '<path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF"/>' +
+          '<path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/>' +
+          '<path d="M11.8 11.8 L17.6 17.6" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round"/><circle cx="18.9" cy="18.9" r="2.6" fill="#38BDF8"/></g></svg>';
+        var svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(logoSvg);
+        var href = String((window.location && window.location.href) || '');
         var isHttp = href.indexOf('http://') === 0 || href.indexOf('https://') === 0;
         var touchEl = document.getElementById('apple-touch-icon-link');
         var manEl = document.getElementById('pwa-manifest-link');
+        var favEl = document.getElementById('pwa-favicon-link');
+
         if (isHttp) {
+          if (favEl) favEl.href = './favicon.svg';
           if (touchEl) touchEl.href = './icon-192.png';
           if (manEl) manEl.href = './manifest.webmanifest';
+          if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+              navigator.serviceWorker.register('./sw.js').catch(function() {});
+            });
+          }
         } else {
+          if (favEl) favEl.href = svgDataUrl;
+          var iconUrl = svgDataUrl;
+          var iconType = 'image/svg+xml';
+          var cvs = document.createElement('canvas');
+          if (cvs && cvs.getContext) {
+            cvs.width = 192; cvs.height = 192;
+            var ctx = cvs.getContext('2d');
+            if (ctx) {
+              var g = ctx.createLinearGradient(0, 0, 192, 192);
+              g.addColorStop(0, '#1E1B4B'); g.addColorStop(0.5, '#0E1020'); g.addColorStop(1, '#082F49');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              if (ctx.roundRect) ctx.roundRect(0, 0, 192, 192, 42); else ctx.rect(0, 0, 192, 192);
+              ctx.fill();
+              var rv = ctx.createRadialGradient(42, 34, 4, 42, 34, 120);
+              rv.addColorStop(0, 'rgba(139,92,246,0.72)'); rv.addColorStop(1, 'rgba(139,92,246,0)');
+              ctx.fillStyle = rv; ctx.fillRect(0, 0, 192, 192);
+              var rc = ctx.createRadialGradient(156, 160, 4, 156, 160, 118);
+              rc.addColorStop(0, 'rgba(34,211,238,0.58)'); rc.addColorStop(1, 'rgba(34,211,238,0)');
+              ctx.fillStyle = rc; ctx.fillRect(0, 0, 192, 192);
+              function drawSword(mirror, bladeCol, guardCol, pommelCol) {
+                ctx.save();
+                ctx.translate(96, 96);
+                ctx.scale(mirror ? -2.82 : 2.82, 2.82);
+                ctx.fillStyle = bladeCol;
+                ctx.beginPath();
+                ctx.moveTo(-19, -19); ctx.lineTo(-12.5, -17); ctx.lineTo(10.5, 7); ctx.lineTo(7, 10.5); ctx.lineTo(-17, -12.5);
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = guardCol;
+                ctx.beginPath();
+                ctx.moveTo(13.5, 4.2); ctx.quadraticCurveTo(15.6, 3.0, 16.2, 4.9); ctx.lineTo(14.4, 8.6);
+                ctx.lineTo(8.6, 14.4); ctx.lineTo(4.9, 16.2); ctx.quadraticCurveTo(3.0, 15.6, 4.2, 13.5);
+                ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(11.8, 11.8); ctx.lineTo(17.5, 17.5); ctx.stroke();
+                ctx.fillStyle = pommelCol;
+                ctx.beginPath(); ctx.arc(18.9, 18.9, 2.6, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath(); ctx.arc(18.9, 18.9, 1.15, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+              }
+              drawSword(true, '#E0F2FE', '#67E8F9', '#A78BFA');
+              drawSword(false, '#FFFFFF', '#C4B5FD', '#38BDF8');
+              var pngUrl = cvs.toDataURL('image/png');
+              if (pngUrl && pngUrl.indexOf('data:image/png') === 0) {
+                iconUrl = pngUrl; iconType = 'image/png';
+              }
+            }
+          }
           if (touchEl) touchEl.href = iconUrl;
           var manifestObj = {
             name: 'Palla — কাস্টম কুইজ ও লাইভ ব্যাটেল',
             short_name: 'Palla',
-            description: 'কাস্টম কুইজ, অফলাইন প্র্যাকটিস ও ৩-জন লাইভ ব্যাটেল',
+            description: 'দ্রুততম কাস্টম কুইজ, সূত্র ভান্ডার, ফ্লো চার্ট ও ৩-জন লাইভ ব্যাটেল ওয়েব অ্যাপ',
             start_url: './',
-            display: 'fullscreen',
-            display_override: ['fullscreen', 'standalone', 'minimal-ui'],
+            display: 'standalone',
+            display_override: ['standalone', 'fullscreen', 'minimal-ui'],
             orientation: 'any',
-            background_color: '#0D0F17',
-            theme_color: '#0D0F17',
+            background_color: '#090A0F',
+            theme_color: '#090A0F',
             icons: [
               { src: iconUrl, sizes: '192x192', type: iconType, purpose: 'any' },
               { src: iconUrl, sizes: '512x512', type: iconType, purpose: 'any' }
@@ -99,7 +140,7 @@
         darkMode: 'class',
         theme: {
           extend: {
-            colors: Object.fromEntries(['violet','purple','indigo'].map((k) => [k, {50:'#ecfeff',100:'#cffafe',200:'#a5f3fc',300:'#67e8f9',400:'#22d3ee',500:'#0891b2',600:'#0e7490',700:'#155e75',800:'#164e63',900:'#134152',950:'#083344'}])),
+            colors: {violet: {50:'#f5f3ff',100:'#ede9fe',200:'#ddd6fe',300:'#c4b5fd',400:'#a78bfa',500:'#8b5cf6',600:'#7c3aed',700:'#6d28d9',800:'#5b21b6',900:'#4c1d95',950:'#2e1065'},indigo: {50:'#eef2ff',100:'#e0e7ff',200:'#c7d2fe',300:'#a5b4fc',400:'#818cf8',500:'#6366f1',600:'#4f46e5',700:'#4338ca',800:'#3730a3',900:'#312e81',950:'#1e1b4b'}},
             fontFamily: {
               sans: ['"Inter"', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
             },
@@ -2471,6 +2512,23 @@
       color: #0F172A !important;
     }
 
+
+    html.light-mode #view-dashboard .text-slate-400 { color: #475569; }
+    html.light-mode #view-dashboard .text-violet-300 { color: #6D28D9; }
+    html.light-mode #view-dashboard .text-cyan-300 { color: #0E7490; }
+    html.light-mode #view-dashboard .text-emerald-300 { color: #047857; }
+    html.light-mode #view-dashboard .text-amber-300 { color: #B45309; }
+    html.light-mode #view-dashboard .text-rose-300 { color: #BE123C; }
+    html.light-mode #view-dashboard .pv-hero h2 { color: #0F172A; }
+    html.light-mode .open-pwa-install-trigger { color: #0F172A; background: rgba(15,23,42,0.06); border-color: rgba(15,23,42,0.12); }
+    html.light-mode #view-flow h2 { color: #0F172A; }
+    html.light-mode #fl-search { background: #F1F5F9; color: #0F172A; border-color: rgba(15,23,42,0.12); }
+    html.light-mode #fl-in { background: #F8FAFC; color: #0F172A; border-color: rgba(15,23,42,0.14); }
+    @media (max-width: 1023px) {
+      #palla-bottom-nav .pbn-item { min-width: 0; padding: 0 2px; }
+      #palla-bottom-nav span { white-space: nowrap; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -2699,7 +2757,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
 .db-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px}
 .db-card{background:var(--c);border:1px solid var(--l);border-radius:20px;padding:20px;text-align:left;color:var(--t);transition:all 0.25s cubic-bezier(0.4, 0, 0.2, 1);position:relative;overflow:hidden}
 .db-card:hover{transform:translateY(-3px);border-color:rgba(14, 116, 144, 0.5);box-shadow:0 12px 30px -10px rgba(14, 116, 144, 0.25)}
-.db-card svg{width:26px;height:26px;stroke:#0891b2;fill:none;stroke-width:2;margin-bottom:14px;transition:transform 0.3s ease}
+.db-card svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;transition:transform 0.28s cubic-bezier(0.34,1.56,0.64,1)}
 .db-card:hover svg{transform:scale(1.15)}
 .db-card b{display:block;font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px}
 .db-card small{color:var(--m);font-size:13px;display:block;margin-top:2px}
@@ -2742,115 +2800,696 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     } catch (e) {}
   </script>
 
-    <!-- PALLA UPGRADE ENHANCEMENTS -->
-    <style id="palla-upgrade-styles">
-      :root {
-        --maroon-main: #991b1b;
-        --maroon-dark: #450a0a;
-        --maroon-light: #ef4444;
-        --maroon-accent: #dc2626;
-        --maroon-glow: rgba(220, 38, 38, 0.3);
-      }
+    <!-- PALLA V5 OBSIDIAN LUMINOUS GLASS DESIGN SYSTEM -->
+  <style id="palla-v5-design-system">
+    :root {
+      --pv-bg: #090A0F;
+      --pv-bg-2: #0D0F18;
+      --pv-card: #11131D;
+      --pv-card-elev: #151826;
+      --pv-border: rgba(148, 163, 184, 0.11);
+      --pv-border-strong: rgba(139, 92, 246, 0.34);
+      --pv-text: #F8FAFC;
+      --pv-text-muted: #94A3B8;
+      --pv-text-dim: #64748B;
+      --pv-violet: #8B5CF6;
+      --pv-violet-soft: #A78BFA;
+      --pv-cyan: #22D3EE;
+      --pv-blue: #38BDF8;
+      --pv-emerald: #34D399;
+      --pv-lime: #A3E635;
+      --pv-amber: #FBBF24;
+      --pv-rose: #FB7185;
+      --pv-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --pv-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-      /* White Flicker & Side Menu Glitch Fix */
-      html, body, #sidebar, .drawer, .sidebar-backdrop {
-        background-color: #0d0f17 !important;
-        -webkit-backface-visibility: hidden;
-        backface-visibility: hidden;
-        transform: translateZ(0);
-        -webkit-transform: translateZ(0);
-        will-change: transform, opacity;
-      }
+    html.light-mode {
+      --pv-bg: #F3F5FA;
+      --pv-bg-2: #EAEFF7;
+      --pv-card: #FFFFFF;
+      --pv-card-elev: #F8FAFC;
+      --pv-border: rgba(15, 23, 42, 0.09);
+      --pv-border-strong: rgba(109, 40, 217, 0.28);
+      --pv-text: #0F172A;
+      --pv-text-muted: #475569;
+      --pv-text-dim: #64748B;
+    }
 
-      /* Micro-interactions: Soft Shake on Active Click */
-      @keyframes softShake {
-        0% { transform: scale(1) rotate(0deg); }
-        25% { transform: scale(0.95) rotate(-2deg); }
-        50% { transform: scale(0.98) rotate(2deg); }
-        75% { transform: scale(0.96) rotate(-1deg); }
-        100% { transform: scale(1) rotate(0deg); }
-      }
-      button:active, .btn-shake:active, .icon-btn:active {
-        transform: none !important;
-        animation: none !important;
-      }
+    /* Smooth instant base without forced GPU thrashing */
+    html, body {
+      background-color: var(--pv-bg);
+      color: var(--pv-text);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      overflow-x: clip;
+    }
 
-      /* Bengali Number Font Fix */
-      .bn-num, .bengali-digit {
-        font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif !important;
-        font-weight: 600;
-      }
+    /* Ambient luminous radial backdrop inspired by Auro / Deep Blue / Loud */
+    .ambient-bg {
+      background:
+        radial-gradient(ellipse 58% 42% at 14% 0%, rgba(139, 92, 246, 0.14), transparent 62%),
+        radial-gradient(ellipse 50% 38% at 88% 8%, rgba(34, 211, 238, 0.09), transparent 58%),
+        radial-gradient(ellipse 46% 36% at 52% 96%, rgba(99, 102, 241, 0.08), transparent 62%),
+        var(--pv-bg) !important;
+      pointer-events: none;
+    }
+    html.light-mode .ambient-bg {
+      background:
+        radial-gradient(ellipse 55% 38% at 12% 0%, rgba(139, 92, 246, 0.07), transparent 62%),
+        radial-gradient(ellipse 48% 36% at 90% 10%, rgba(14, 165, 233, 0.06), transparent 60%),
+        var(--pv-bg) !important;
+    }
 
-      /* Profile Name Bold App Font */
-      .profile-app-font {
-        font-family: 'Anek Bangla', 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        letter-spacing: 0.5px;
-      }
+    /* Refined Obsidian Sidebar */
+    #sidebar {
+      background: linear-gradient(180deg, rgba(13, 15, 24, 0.98) 0%, rgba(10, 12, 19, 0.99) 100%) !important;
+      border-right: 1px solid var(--pv-border) !important;
+      box-shadow: 4px 0 32px -16px rgba(0, 0, 0, 0.65);
+    }
+    html.light-mode #sidebar {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%) !important;
+      border-right: 1px solid var(--pv-border) !important;
+      box-shadow: 4px 0 24px -16px rgba(15, 23, 42, 0.12);
+    }
+    #sidebar-bottom-section {
+      background: linear-gradient(180deg, rgba(10,12,19,0.92), rgba(10,12,19,0.99)) !important;
+      border-top: 1px solid var(--pv-border) !important;
+    }
+    html.light-mode #sidebar-bottom-section {
+      background: #FFFFFF !important;
+    }
 
-      /* Mobile Bottom Navigation Bar */
-      #mobile-bottom-nav {
-        display: none;
+    /* Brand Battle Logo Container */
+    .palla-logo-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1E1B4B 0%, #111322 50%, #082F49 100%);
+      border: 1px solid rgba(167, 139, 250, 0.42);
+      box-shadow: 0 6px 20px -6px rgba(139, 92, 246, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .palla-logo-badge::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 22% 18%, rgba(139, 92, 246, 0.42), transparent 60%),
+                  radial-gradient(circle at 82% 84%, rgba(34, 211, 238, 0.34), transparent 58%);
+      pointer-events: none;
+    }
+    .palla-battle-logo {
+      position: relative;
+      z-index: 1;
+      width: 78%;
+      height: 78%;
+      display: block;
+    }
+
+    /* Unified Sidebar Nav Items + ZERO-SHAKE Alive Icon Animation */
+    .sidebar-cat-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--pv-text-dim);
+      padding: 10px 10px 4px;
+    }
+    .nav-item {
+      border-radius: 14px !important;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.22s ease !important;
+    }
+    .nav-item.nav-is-active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.18) 0%, rgba(34, 211, 238, 0.09) 100%) !important;
+      border-color: rgba(167, 139, 250, 0.32) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 20px -10px rgba(139, 92, 246, 0.45), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    html.light-mode .nav-item.nav-is-active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.12) 0%, rgba(8, 145, 178, 0.08) 100%) !important;
+      border-color: rgba(124, 58, 237, 0.28) !important;
+      color: #0F172A !important;
+    }
+    .nav-icon {
+      width: 28px !important;
+      height: 28px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 9px !important;
+      flex-shrink: 0 !important;
+      transition: transform 0.32s var(--pv-spring), box-shadow 0.24s ease, background-color 0.2s ease !important;
+    }
+    .nav-icon svg {
+      width: 15px !important;
+      height: 15px !important;
+      stroke-width: 1.9px !important;
+      display: block;
+    }
+    .nav-item:hover .nav-icon,
+    .nav-item.nav-is-active .nav-icon {
+      transform: translateY(-1px) scale(1.07);
+    }
+    .nav-item:active .nav-icon {
+      transform: scale(0.92);
+    }
+    .nav-item.nav-is-active .nav-icon {
+      box-shadow: 0 0 16px -3px currentColor;
+    }
+
+    /* Alive Non-Shakey Tap Micro-Interaction (ZERO wobble/shake!) */
+    @keyframes pallaIconAppear {
+      0%   { opacity: 0.55; transform: scale(0.84) translateY(3px); }
+      60%  { opacity: 1;    transform: scale(1.08) translateY(-1.5px); }
+      100% { opacity: 1;    transform: scale(1) translateY(0); }
+    }
+    @keyframes pallaRippleGlow {
+      0%   { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.45); }
+      100% { box-shadow: 0 0 0 12px rgba(167, 139, 250, 0); }
+    }
+    .icon-alive-pop {
+      animation: pallaIconAppear 0.38s var(--pv-spring) both !important;
+    }
+    .tap-glow-ring {
+      animation: pallaRippleGlow 0.42s var(--pv-ease-out) forwards;
+    }
+    button:active,
+    .btn-fx:active {
+      transform: scale(0.96);
+      transition: transform 0.12s ease !important;
+    }
+    .btn-fx {
+      transition: transform 0.24s var(--pv-spring), background-color 0.16s ease, border-color 0.18s ease, box-shadow 0.22s ease, opacity 0.16s ease;
+    }
+
+    /* Staggered Smooth Appearing Animation for Views & Cards */
+    @keyframes pallaCardAppear {
+      0%   { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .view-enter {
+      animation: pallaCardAppear 0.34s var(--pv-ease-out) both !important;
+    }
+    #view-dashboard .pv-appear {
+      animation: pallaCardAppear 0.44s var(--pv-ease-out) both;
+      animation-delay: calc(var(--stagger, 0) * 48ms);
+    }
+
+    /* Performance: defer offscreen card painting */
+    .formula-card, .graph-card, #fl-list > .fl-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 190px;
+    }
+
+    /* ================================================================
+       PRECISION-FIXED CIRCULAR QUIZ TIMER DIAL (ZERO MISORIENTATION!)
+       ================================================================ */
+    #edge-circular-timer {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1 / 1;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 28%, rgba(255,255,255,0.06), transparent 62%), #0C0E16;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.07), 0 10px 26px -10px rgba(0,0,0,0.65);
+    }
+    #edge-circular-svg {
+      position: absolute !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      transform: rotate(-90deg) !important;
+      transform-origin: center center !important;
+      overflow: visible;
+      display: block;
+    }
+    #edge-circular-orbit-wrap {
+      transform-box: view-box !important;
+      transform-origin: 40px 40px !important;
+    }
+    #edge-circular-inner {
+      position: absolute !important;
+      inset: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      line-height: 1 !important;
+      pointer-events: none;
+    }
+
+    /* ================================================================
+       OBSIDIAN LUMINOUS GLASS DASHBOARD (BEST OF ALL 4 REFERENCES)
+       ================================================================ */
+    #view-dashboard {
+      --db-card: var(--pv-card);
+      --db-border: var(--pv-border);
+      --db-text: var(--pv-text);
+      --db-muted: var(--pv-text-muted);
+      color: var(--db-text);
+      padding-bottom: 5.5rem;
+    }
+    .pv-hero {
+      position: relative;
+      border-radius: 26px;
+      padding: 20px 22px;
+      background:
+        radial-gradient(ellipse 60% 100% at 0% 0%, rgba(139, 92, 246, 0.22), transparent 56%),
+        radial-gradient(ellipse 46% 90% at 100% 100%, rgba(34, 211, 238, 0.14), transparent 58%),
+        var(--db-card);
+      border: 1px solid var(--db-border);
+      box-shadow: 0 18px 48px -24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+    html.light-mode .pv-hero {
+      background:
+        radial-gradient(ellipse 60% 100% at 0% 0%, rgba(139, 92, 246, 0.10), transparent 56%),
+        radial-gradient(ellipse 46% 90% at 100% 100%, rgba(14, 165, 233, 0.08), transparent 58%),
+        #FFFFFF;
+      box-shadow: 0 16px 38px -24px rgba(15, 23, 42, 0.18);
+    }
+    .pv-pill-white {
+      background: #FFFFFF;
+      color: #090A0F;
+      font-weight: 800;
+      border-radius: 9999px;
+      box-shadow: 0 8px 22px -8px rgba(255, 255, 255, 0.45);
+      transition: transform 0.24s var(--pv-spring), box-shadow 0.2s ease, opacity 0.18s ease;
+    }
+    .pv-pill-white:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 12px 26px -8px rgba(167, 139, 250, 0.55);
+    }
+    html.light-mode .pv-pill-white {
+      background: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 8px 22px -8px rgba(15, 23, 42, 0.35);
+    }
+    .pv-seg-group {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--db-border);
+      gap: 2px;
+    }
+    html.light-mode .pv-seg-group {
+      background: #F1F5F9;
+    }
+    .pv-seg-btn {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--db-muted);
+      transition: all 0.22s var(--pv-ease-out);
+      white-space: nowrap;
+    }
+    .pv-seg-btn.active {
+      background: #FFFFFF;
+      color: #090A0F;
+      box-shadow: 0 4px 14px -4px rgba(255, 255, 255, 0.35);
+    }
+    html.light-mode .pv-seg-btn.active {
+      background: #0F172A;
+      color: #FFFFFF;
+    }
+
+    /* Glass Bento Cards */
+    .pv-glass {
+      position: relative;
+      border-radius: 22px;
+      background: var(--db-card);
+      border: 1px solid var(--db-border);
+      box-shadow: 0 12px 36px -22px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: transform 0.26s var(--pv-ease-out), border-color 0.22s ease, box-shadow 0.26s ease;
+      overflow: hidden;
+    }
+    .pv-glass:hover {
+      border-color: rgba(167, 139, 250, 0.28);
+    }
+    html.light-mode .pv-glass {
+      box-shadow: 0 10px 28px -18px rgba(15, 23, 42, 0.14);
+    }
+    .pv-kpi {
+      cursor: pointer;
+      padding: 18px 18px 16px;
+    }
+    .pv-kpi::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 92% 14%, var(--kpi-glow, rgba(139,92,246,0.22)), transparent 58%);
+      opacity: 0.78;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+    .pv-kpi:hover {
+      transform: translateY(-3px);
+      border-color: var(--kpi-border, rgba(167,139,250,0.4));
+      box-shadow: 0 18px 40px -20px var(--kpi-glow, rgba(139,92,246,0.38));
+    }
+    .pv-kpi:hover .pv-kpi-arrow {
+      transform: translate(2px, -2px);
+      color: var(--db-text);
+    }
+    .pv-kpi:hover .pv-kpi-icon {
+      transform: scale(1.08) translateY(-1px);
+    }
+    .pv-kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.3s var(--pv-spring);
+    }
+    .pv-kpi-icon svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+    }
+    .pv-kpi-arrow {
+      color: var(--db-muted);
+      transition: transform 0.24s var(--pv-spring), color 0.2s ease;
+    }
+
+    /* Reset old broken .db-card SVG override! */
+    .db-card {
+      background: var(--pv-card) !important;
+      border: 1px solid var(--pv-border) !important;
+      border-radius: 20px !important;
+      padding: 16px !important;
+      color: var(--pv-text) !important;
+      transition: transform 0.26s var(--pv-ease-out), border-color 0.22s ease, box-shadow 0.24s ease !important;
+    }
+    .db-card:hover {
+      transform: translateY(-3px) !important;
+      border-color: rgba(167, 139, 250, 0.38) !important;
+      box-shadow: 0 14px 32px -18px rgba(139, 92, 246, 0.36) !important;
+    }
+    .db-card svg {
+      width: 18px !important;
+      height: 18px !important;
+      stroke: currentColor !important;
+      margin-bottom: 0 !important;
+      display: block;
+    }
+    .db-card:hover svg {
+      transform: scale(1.08) !important;
+    }
+    .db-card b {
+      font-size: 22px !important;
+      margin-bottom: 0 !important;
+    }
+
+    /* Charts animations (draw, rise, glow!) */
+    @keyframes pvDrawLine {
+      from { stroke-dashoffset: 1000; }
+      to   { stroke-dashoffset: 0; }
+    }
+    @keyframes pvBarRise {
+      from { transform: scaleY(0); opacity: 0.3; }
+      to   { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes pvCellIn {
+      from { opacity: 0; transform: scale(0.75); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .pv-spline-draw {
+      stroke-dasharray: 1000;
+      animation: pvDrawLine 1.05s var(--pv-ease-out) both;
+    }
+    .pv-bar-item {
+      transform-origin: bottom center;
+      animation: pvBarRise 0.62s var(--pv-ease-out) both;
+      animation-delay: calc(var(--bi, 0) * 45ms);
+    }
+    .pv-heat-cell {
+      border-radius: 7px;
+      aspect-ratio: 1 / 1;
+      transition: transform 0.2s var(--pv-spring), box-shadow 0.2s ease;
+      animation: pvCellIn 0.42s var(--pv-ease-out) both;
+      animation-delay: calc(var(--hi, 0) * 9ms);
+    }
+    .pv-heat-cell:hover {
+      transform: scale(1.22);
+      z-index: 5;
+      box-shadow: 0 0 12px rgba(167, 139, 250, 0.72);
+    }
+
+    /* Gauge ring */
+    .pv-gauge-ring {
+      transition: stroke-dashoffset 0.9s var(--pv-ease-out);
+      transform-box: view-box;
+      transform-origin: 60px 60px;
+    }
+
+    /* Recent activity rows */
+    .pv-recent-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(148, 163, 184, 0.07);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.2s var(--pv-ease-out);
+    }
+    .pv-recent-row:hover {
+      background: rgba(139, 92, 246, 0.08);
+      border-color: rgba(167, 139, 250, 0.25);
+      transform: translateX(2px);
+    }
+    html.light-mode .pv-recent-row {
+      background: #F8FAFC;
+      border-color: rgba(15, 23, 42, 0.06);
+    }
+
+    /* Upgraded Flowchart Cards */
+    .fl-card {
+      background: var(--pv-card) !important;
+      border: 1px solid var(--pv-border) !important;
+      border-radius: 20px !important;
+      padding: 16px 18px !important;
+      box-shadow: 0 12px 30px -20px rgba(0,0,0,0.6);
+      margin-bottom: 14px !important;
+    }
+    .fl-card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--pv-text);
+    }
+    .fl-root {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 12px !important;
+      padding: 8px 14px !important;
+      border-radius: 12px !important;
+      background: linear-gradient(135deg, #7C3AED 0%, #0891B2 100%) !important;
+      color: #FFFFFF !important;
+      font-weight: 800 !important;
+      box-shadow: 0 8px 20px -8px rgba(124, 58, 237, 0.55);
+    }
+    .fl-card ul {
+      border-left: 2px solid rgba(139, 92, 246, 0.45) !important;
+      margin-left: 16px !important;
+      padding-left: 0;
+    }
+    .fl-card li {
+      position: relative;
+      display: grid !important;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 10px;
+      padding: 10px 12px 10px 18px !important;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1) !important;
+    }
+    .fl-card li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 11px;
+      height: 2px;
+      background: rgba(139, 92, 246, 0.5);
+    }
+    .fl-card li:last-child { border-bottom: none !important; }
+    .fl-card li span { color: var(--pv-cyan); font-weight: 600; font-size: 12.5px; opacity: 1 !important; }
+    .fl-card li b { color: var(--pv-text); font-weight: 700; }
+    .fl-card li small { color: var(--pv-text-muted); font-size: 12px; opacity: 1 !important; }
+
+    /* ================================================================
+       SLEEK FLOATING MOBILE BOTTOM NAVIGATION BAR (< 1024px)
+       ================================================================ */
+    #palla-bottom-nav {
+      display: none;
+    }
+    @media (max-width: 1023px) {
+      #palla-bottom-nav {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: calc(100vw - 20px);
+        box-sizing: border-box;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        height: 64px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: center;
+        padding: 0 6px;
+        border-radius: 22px;
+        background: rgba(13, 15, 24, 0.94);
+        border: 1px solid rgba(167, 139, 250, 0.22);
+        box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+        z-index: 42;
+        transition: transform 0.28s var(--pv-ease-out), opacity 0.22s ease;
       }
-      @media (max-width: 768px) {
-        #mobile-bottom-nav {
-          display: flex !important;
-          position: fixed;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          height: 62px;
-          background: rgba(13, 15, 23, 0.96);
-          backdrop-filter: blur(16px);
-          border-top: 1px solid rgba(220, 38, 38, 0.25);
-          z-index: 9999;
-          justify-content: space-around;
-          align-items: center;
-          padding-bottom: env(safe-area-inset-bottom);
+      @supports (backdrop-filter: blur(18px)) {
+        #palla-bottom-nav {
+          background: rgba(13, 15, 24, 0.84);
+          backdrop-filter: blur(18px) saturate(150%) !important;
+          -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
         }
-        .mobile-bottom-item {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          color: #94a3b8;
-          font-size: 10px;
-          font-weight: 600;
-          flex: 1;
-          height: 100%;
-          transition: all 0.2s;
-        }
-        .mobile-bottom-item.active, .mobile-bottom-item:hover {
-          color: #ef4444;
-          transform: translateY(-2px);
-        }
-        .mobile-bottom-item svg {
-          width: 20px;
-          height: 20px;
-          margin-bottom: 2px;
-        }
-        body {
-          padding-bottom: 68px !important;
-        }
       }
+      html.light-mode #palla-bottom-nav {
+        background: rgba(255, 255, 255, 0.92);
+        border-color: rgba(15, 23, 42, 0.11);
+        box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.26);
+      }
+      #palla-bottom-nav.bn-hidden {
+        transform: translateY(120%);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .pbn-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        height: 52px;
+        border-radius: 15px;
+        color: #94A3B8;
+        font-size: 10px;
+        font-weight: 700;
+        transition: color 0.18s ease, background-color 0.2s ease, transform 0.22s var(--pv-spring);
+      }
+      html.light-mode .pbn-item {
+        color: #64748B;
+      }
+      .pbn-item .pbn-ico {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 26px;
+        border-radius: 10px;
+        transition: transform 0.28s var(--pv-spring), background-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .pbn-item .pbn-ico svg {
+        width: 19px;
+        height: 19px;
+        display: block;
+      }
+      .pbn-item.active {
+        color: #FFFFFF;
+      }
+      html.light-mode .pbn-item.active {
+        color: #5B21B6;
+      }
+      .pbn-item.active .pbn-ico {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(34, 211, 238, 0.16));
+        color: #C4B5FD;
+        transform: translateY(-2px) scale(1.06);
+        box-shadow: 0 6px 18px -6px rgba(139, 92, 246, 0.55);
+      }
+      html.light-mode .pbn-item.active .pbn-ico {
+        background: rgba(124, 58, 237, 0.14);
+        color: #6D28D9;
+      }
+      .pbn-item.pbn-center .pbn-ico {
+        width: 46px;
+        height: 46px;
+        margin-top: -22px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #6D28D9 0%, #4F46E5 50%, #0891B2 100%);
+        border: 2px solid rgba(196, 181, 253, 0.55);
+        color: #FFFFFF;
+        box-shadow: 0 10px 26px -6px rgba(124, 58, 237, 0.72), 0 0 0 4px rgba(9, 10, 15, 0.85);
+      }
+      html.light-mode .pbn-item.pbn-center .pbn-ico {
+        box-shadow: 0 10px 26px -6px rgba(124, 58, 237, 0.5), 0 0 0 4px rgba(255, 255, 255, 0.95);
+      }
+      .pbn-item.pbn-center .pbn-ico .palla-battle-logo {
+        width: 72%;
+        height: 72%;
+      }
+      .pbn-item.pbn-center.active .pbn-ico {
+        transform: translateY(-3px) scale(1.08);
+      }
+      body.pbn-pad-active #app-main {
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+      }
+      #mobile-top-header {
+        background: rgba(11, 13, 21, 0.92) !important;
+        border-bottom: 1px solid var(--pv-border) !important;
+      }
+      html.light-mode #mobile-top-header {
+        background: rgba(255, 255, 255, 0.94) !important;
+      }
+    }
 
-      /* Chemistry Structural Formula Cards & Viewer */
-      .structural-card {
-        background: #14161f;
-        border: 1px solid rgba(220, 38, 38, 0.2);
-        border-radius: 12px;
-        padding: 16px;
-        transition: all 0.25s ease;
+    /* Fix squashed resize grip SVGs */
+    .resize-corner-grip svg {
+      width: 12px !important;
+      height: 12px !important;
+      flex-shrink: 0;
+    }
+
+    /* Clean scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.45); }
+
+
+    html.light-mode #view-dashboard .text-slate-400 { color: #475569; }
+    html.light-mode #view-dashboard .text-violet-300 { color: #6D28D9; }
+    html.light-mode #view-dashboard .text-cyan-300 { color: #0E7490; }
+    html.light-mode #view-dashboard .text-emerald-300 { color: #047857; }
+    html.light-mode #view-dashboard .text-amber-300 { color: #B45309; }
+    html.light-mode #view-dashboard .text-rose-300 { color: #BE123C; }
+    html.light-mode #view-dashboard .pv-hero h2 { color: #0F172A; }
+    html.light-mode .open-pwa-install-trigger { color: #0F172A; background: rgba(15,23,42,0.06); border-color: rgba(15,23,42,0.12); }
+    html.light-mode #view-flow h2 { color: #0F172A; }
+    html.light-mode #fl-search { background: #F1F5F9; color: #0F172A; border-color: rgba(15,23,42,0.12); }
+    html.light-mode #fl-in { background: #F8FAFC; color: #0F172A; border-color: rgba(15,23,42,0.14); }
+    @media (max-width: 1023px) {
+      #palla-bottom-nav .pbn-item { min-width: 0; padding: 0 2px; }
+      #palla-bottom-nav span { white-space: nowrap; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
       }
-      .structural-card:hover {
-        border-color: rgba(239, 68, 68, 0.6);
-        box-shadow: 0 8px 24px var(--maroon-glow);
-        transform: translateY(-3px);
-      }
-    </style>
+    }
+  </style>
     
 </head>
-<body class="min-h-screen bg-[#0D0F17] text-slate-100 antialiased selection:bg-violet-500/30 selection:text-violet-200">
+<body class="min-h-screen antialiased selection:bg-violet-500/30 selection:text-violet-200">
 
   <!-- Ambient Background Graphics -->
   <div class="ambient-bg"></div>
@@ -2881,7 +3520,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       <div id="edge-hud-top-row" class="flex items-center justify-between gap-3">
         <!-- Enlarged Touch-Safe Precision-Centered Draggable, Resizable & Multi-Look Circular Countdown Dial -->
         <div id="edge-circular-timer" class="dial-look-classic dial-accent-auto hidden w-[76px] h-[76px]" title="টেনে সরাও • ট্যাপ বা ⚙ দিয়ে ডায়াল সাজাও">
-          <svg id="edge-circular-svg" class="drop-shadow-[0_0_8px_rgba(16,185,129,0.22)]" viewBox="0 0 80 80">
+          <svg id="edge-circular-svg" class="drop-shadow-[0_0_8px_rgba(16,185,129,0.22)]" viewBox="0 0 80 80" preserveAspectRatio="xMidYMid meet">
             <defs>
               <linearGradient id="dial-grad-neon" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#34D399"/>
@@ -2897,12 +3536,12 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
                 <stop offset="100%" stop-color="#F97316"/>
               </linearGradient>
             </defs>
-            <circle id="edge-circular-ticks" cx="40" cy="40" r="30.5" fill="none" stroke="rgba(148,163,184,0.34)" stroke-width="2.4" stroke-dasharray="1.6 14.37" class="dial-decor dial-decor-ticks" />
+            <circle id="edge-circular-ticks" cx="40" cy="40" r="30.5" fill="none" stroke="rgba(148,163,184,0.34)" stroke-width="2.4" stroke-dasharray="1.6 14.37" stroke-dashoffset="0.8" stroke-linecap="round" class="dial-decor dial-decor-ticks" />
             <circle id="edge-circular-seg-ring" cx="40" cy="40" r="27" fill="none" stroke="rgba(148,163,184,0.24)" stroke-width="2.1" stroke-dasharray="5.2 3.28" class="dial-decor dial-decor-dual" />
             <circle id="edge-circular-bezel" cx="40" cy="40" r="37" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.9" class="dial-decor dial-decor-glass" />
             <circle id="edge-circular-track" cx="40" cy="40" r="34" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="5" />
             <circle id="edge-circular-ring" cx="40" cy="40" r="34" fill="none" stroke="#10B981" stroke-width="5.2" stroke-linecap="round" stroke-dasharray="213.63" stroke-dashoffset="0" />
-            <g id="edge-circular-orbit-wrap" class="dial-decor dial-decor-orbit" style="transform-origin: 40px 40px;">
+            <g id="edge-circular-orbit-wrap" class="dial-decor dial-decor-orbit" transform="rotate(360 40 40)">
               <circle id="edge-circular-orbit-dot" cx="74" cy="40" r="4.1" fill="#34D399" stroke="#0D0F17" stroke-width="1.4" />
             </g>
           </svg>
@@ -2968,7 +3607,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
         </button>
         <button id="side-live-time-btn" type="button" data-kbd="T" class="open-live-time-btn hidden btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:text-white items-center justify-center" title="পরীক্ষার মাঝে সময় বাড়াও/কমাও (হোস্ট)">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
         </button>
         <button id="side-kbd-vis-btn" type="button" data-pref-key="showShortcutHints" data-kbd="কী (1-5)" class="game-pref-toggle-btn btn-fx w-7 h-7 shrink-0 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="কীবোর্ড শর্টকাট আইকন চালু/বন্ধ">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8.5 13h7"/></svg>
@@ -3016,7 +3655,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         </button>
 
         <button id="edge-live-time-btn" type="button" data-kbd="T" data-kbd-pos="left" class="open-live-time-btn hidden rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-emerald-500/40 text-emerald-300 hover:text-white flex items-center justify-center shadow-md btn-fx" title="পরীক্ষার মাঝে সময় কাস্টমাইজ (হোস্ট)">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
         </button>
 
         <button id="edge-self-mic-btn" type="button" data-kbd="M" data-kbd-pos="left" class="toggle-self-mic-icon-btn hidden rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center shadow-md btn-fx" title="পার্মানেন্ট মাইক্রোফোন চালু / বন্ধ [M]">
@@ -3072,7 +3711,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-violet-500 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-violet-500/20 text-xs sm:text-sm shrink-0"><svg viewBox="0 0 24 24" width="70%" height="70%" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg></div>
+        <div class="palla-logo-badge w-8 h-8 sm:w-9 sm:h-9"><svg class="palla-battle-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="translate(32 32) scale(1.12)"><g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE" fill-opacity="0.92"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/></g></svg></div>
         <span class="font-bold text-sm sm:text-lg tracking-tight text-white truncate palla-word">Palla</span>
       </div>
     </div>
@@ -3125,9 +3764,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         <!-- Brand Header -->
         <div class="px-4 py-4 flex items-center justify-between gap-2 border-b border-[#252A3B]/70">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 via-purple-500 to-emerald-500 flex items-center justify-center font-bold text-white shadow-lg shadow-violet-600/25 text-base shrink-0">
-              <svg viewBox="0 0 24 24" width="70%" height="70%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin:auto"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
-            </div>
+            <div class="palla-logo-badge w-10 h-10"><svg class="palla-battle-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="translate(32 32) scale(1.12)"><g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE" fill-opacity="0.92"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/></g></svg></div>
             <div class="min-w-0">
               <h1 class="font-bold text-base leading-tight text-white truncate palla-word">Palla</h1>
               <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-emerald-400 mt-0.5">৩-জন লাইভ ব্যাটেল</span>
@@ -3146,19 +3783,19 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         <!-- Categorized Minimal Navigation -->
         <nav class="p-2.5 space-y-0.5">
           <div class="sidebar-cat-lbl">আমার জায়গা</div>
-<button data-nav="dashboard" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
+<button data-nav="dashboard" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="nav-icon w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              <span class="nav-icon bg-violet-500/15 text-violet-300 border border-violet-400/20">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
               </span>
               <span class="truncate">ড্যাশবোর্ড</span>
             </div>
           </button>
 <div class="sidebar-cat-lbl">ব্যাটেল ও কুইজ</div>
-          <button data-nav="home" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold bg-[#1C2030] text-white border border-[#252A3B]">
+          <button data-nav="home" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="nav-icon w-6 h-6 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
+              <span class="nav-icon bg-cyan-500/15 text-cyan-300 border border-cyan-400/20">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M4.5 4.5 14.5 14.5"/><path d="M4.5 4.5 8 5.2 16 13.2"/><path d="M12.5 16.5 16.5 12.5"/><path d="M15.2 15.2 19.2 19.2"/><path d="M19.5 4.5 13 11"/><path d="M19.5 4.5 16 5.2 11.8 9.4"/><path d="M11.5 16.5 7.5 12.5"/><path d="M8.8 15.2 4.8 19.2"/></svg>
               </span>
               <span class="truncate">ব্যাটেল ও প্রশ্ন তৈরি</span>
             </div>
@@ -3197,13 +3834,14 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           <div class="my-1.5 border-t border-[#252A3B]/60"></div>
           <div class="sidebar-cat-lbl">স্টাডি ভল্ট</div>
 
-          <button data-nav="flow" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400">
-            <div class="flex items-center gap-2.5">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM10 7h4M7 10v4M17 10v4M14 17h-4" />
-              </svg>
-              <span>ফ্লো চার্ট</span>
+          <button data-nav="flow" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="nav-icon bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/20">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4"/><path d="M6.5 16v-2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/></svg>
+              </span>
+              <span class="truncate">ফ্লো চার্ট</span>
             </div>
+            <span id="sidebar-flow-count" class="px-1.5 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-300 text-[10px] font-bold tabular-nums">৩</span>
           </button>
 <button data-nav="formulas" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -3295,7 +3933,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
               <span class="w-6 h-6 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
               </span>
-              <span class="truncate">অ্যাপ ও প্লে স্টোর</span>
+              <span class="truncate">অ্যাপ ইনস্টল (Web App)</span>
             </div>
           </button>
         </nav>
@@ -3381,90 +4019,325 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       <!-- ========================================================= -->
       <!-- VIEW 1: BATTLE HUB & EXACT QUESTION BUILDER               -->
       <!-- ========================================================= -->
-      <section id="view-dashboard" class="view-section hidden flex-1 p-5 sm:p-8 max-w-6xl mx-auto w-full space-y-6">
-        <div class="db-hero flex items-center justify-between p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#181c2a] via-[#141824] to-[#11131d] border border-[#252A3B] shadow-2xl relative overflow-hidden">
-          <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
-          <div class="flex items-center gap-5 relative z-10">
-            <div id="db-av" class="w-16 h-16 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0 overflow-hidden shadow-inner">
-              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 mb-1.5">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 uppercase tracking-wider">Live Tracking</span>
-                <span id="db-date-tag" class="text-[11px] text-slate-400 font-semibold opacity-70"></span>
+      <section id="view-dashboard" class="view-section flex-1 px-3.5 py-4 sm:p-6 lg:p-7 max-w-[1380px] mx-auto w-full min-w-0 max-w-full overflow-x-clip space-y-4 sm:space-y-5">
+        <!-- Top Header Row (Loud + Auro clean minimal bar) -->
+        <div class="pv-hero pv-appear" style="--stagger:0">
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div id="db-av" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-violet-500/15 border border-violet-400/35 flex items-center justify-center text-violet-300 shrink-0 overflow-hidden shadow-lg shadow-violet-950/50">
+                <div class="palla-logo-badge w-full h-full border-0"><svg class="palla-battle-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="translate(32 32) scale(1.12)"><g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE" fill-opacity="0.92"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/></g></svg></div>
               </div>
-              <h2 id="db-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight"></h2>
-              <p class="text-sm text-slate-400 mt-1 font-medium">আজকের টার্গেট ও পড়াশোনার গতি নিয়মিত বজায় রাখো।</p>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    লাইভ ড্যাশবোর্ড
+                  </span>
+                  <span id="db-date-tag" class="text-[11px] font-semibold text-slate-400"></span>
+                </div>
+                <h2 id="db-name" class="text-xl sm:text-2xl lg:text-[28px] font-extrabold tracking-tight leading-tight truncate">স্বাগতম, Palla</h2>
+                <p id="db-subtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5 truncate">আজকের প্রস্তুতি, অ্যাকুরেসি ও স্টাডি অ্যাক্টিভিটি এক নজরে।</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
+              <div class="pv-seg-group" id="db-range-tabs" role="tablist" aria-label="সময়সীমা">
+                <button type="button" data-db-range="7" class="pv-seg-btn active">৭ দিন</button>
+                <button type="button" data-db-range="30" class="pv-seg-btn">৩০ দিন</button>
+                <button type="button" data-db-range="all" class="pv-seg-btn">সব</button>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-go="home" class="pv-pill-white inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-[13px] shrink-0">
+                  <span class="w-4 h-4 inline-flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M4.5 4.5 14.5 14.5"/><path d="M4.5 4.5 8 5.2 16 13.2"/><path d="M12.5 16.5 16.5 12.5"/><path d="M15.2 15.2 19.2 19.2"/><path d="M19.5 4.5 13 11"/><path d="M19.5 4.5 16 5.2 11.8 9.4"/><path d="M11.5 16.5 7.5 12.5"/><path d="M8.8 15.2 4.8 19.2"/></svg></span>
+                  <span>নতুন ব্যাটেল</span>
+                </button>
+                <button type="button" class="open-pwa-install-trigger btn-fx inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-xs font-bold text-slate-200 shrink-0" title="Web App ইনস্টল">
+                  <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                  <span class="hidden sm:inline">অ্যাপ ইনস্টল</span>
+                </button>
+              </div>
             </div>
           </div>
-          <button type="button" onclick="showView('home')" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition">
-            শুরু করো ➔
+        </div>
+
+        <!-- 4 Compact Glass KPI Stat Cards (Auro + Deep Blue) -->
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <button type="button" data-go="history" class="pv-glass pv-kpi pv-appear text-left group min-w-0" style="--stagger:1;--kpi-glow:rgba(139,92,246,0.28);--kpi-border:rgba(167,139,250,0.42)">
+            <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
+              <span class="pv-kpi-icon bg-violet-500/18 text-violet-300 border border-violet-400/25">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              </span>
+              <svg class="pv-kpi-arrow w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </div>
+            <div class="relative z-10">
+              <div class="text-[11px] font-semibold text-slate-400">মোট ম্যাচ ও কুইজ</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="db-kpi-matches" class="text-2xl sm:text-[28px] font-black tracking-tight tabular-nums">০</span>
+                <span id="db-kpi-matches-delta" class="text-[10.5px] font-bold px-1.5 py-0.5 rounded-full bg-violet-500/18 text-violet-300">লাইভ</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" data-go="history" class="pv-glass pv-kpi pv-appear text-left group min-w-0" style="--stagger:2;--kpi-glow:rgba(52,211,153,0.25);--kpi-border:rgba(52,211,153,0.42)">
+            <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
+              <span class="pv-kpi-icon bg-emerald-500/18 text-emerald-300 border border-emerald-400/25">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>
+              </span>
+              <svg class="pv-kpi-arrow w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </div>
+            <div class="relative z-10">
+              <div class="text-[11px] font-semibold text-slate-400">গড় সঠিকতার হার</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="db-kpi-accuracy" class="text-2xl sm:text-[28px] font-black tracking-tight tabular-nums">০%</span>
+                <span id="db-kpi-accuracy-delta" class="text-[10.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/18 text-emerald-300">সঠিক</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" data-go="home" class="pv-glass pv-kpi pv-appear text-left group min-w-0" style="--stagger:3;--kpi-glow:rgba(56,189,248,0.26);--kpi-border:rgba(56,189,248,0.42)">
+            <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
+              <span class="pv-kpi-icon bg-sky-500/18 text-sky-300 border border-sky-400/25">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
+              </span>
+              <svg class="pv-kpi-arrow w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </div>
+            <div class="relative z-10">
+              <div class="text-[11px] font-semibold text-slate-400">গড় উত্তর সময়</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="db-kpi-speed" class="text-2xl sm:text-[28px] font-black tracking-tight tabular-nums">--s</span>
+                <span id="db-kpi-streak" class="text-[10.5px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/18 text-sky-300">গতি</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" data-go="formulas" class="pv-glass pv-kpi pv-appear text-left group min-w-0" style="--stagger:4;--kpi-glow:rgba(251,191,36,0.22);--kpi-border:rgba(251,191,36,0.38)">
+            <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
+              <span class="pv-kpi-icon bg-amber-500/18 text-amber-300 border border-amber-400/25">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6.5 8L6 20h12"/></svg>
+              </span>
+              <svg class="pv-kpi-arrow w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </div>
+            <div class="relative z-10">
+              <div class="text-[11px] font-semibold text-slate-400">স্টাডি ভান্ডার</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="db-kpi-vault" class="text-2xl sm:text-[28px] font-black tracking-tight tabular-nums">০</span>
+                <span class="text-[10.5px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/18 text-amber-300">সূত্র + প্রশ্ন</span>
+              </div>
+            </div>
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          <button type="button" class="db-card group text-left" data-go="home">
-            <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4 group-hover:scale-110 transition-transform">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+        <!-- Hero 3-Column Analytics Row: Spline Chart + Radial Ring Gauge + Activity Heatmap -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Dual-Line Smooth Spline Chart (Loud + Auro + Alexatel) -->
+          <div class="pv-glass pv-appear lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between" style="--stagger:5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold tracking-tight">পারফরম্যান্স ট্রেন্ড</h3>
+                <div class="flex items-center gap-3 mt-1 text-[10.5px] font-semibold text-slate-400">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-violet-400"></span>সঠিকতা (%)</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-lime-400"></span>লক্ষ্য (৭৫%)</span>
+                </div>
+              </div>
+              <span id="db-trend-badge" class="px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/25 text-[11px] font-bold text-violet-300 tabular-nums">রেডি</span>
             </div>
-            <b data-count="home" class="text-3xl font-black text-white"></b>
-            <div class="text-base font-bold text-slate-200 mt-1">ব্যাটেল ও কুইজ</div>
-            <small class="text-slate-400 mt-0.5 block">নতুন খেলা শুরু করো বা কুইজ দাও</small>
-          </button>
+            <div id="db-spline-chart" class="w-full h-[185px] flex items-center justify-center relative"></div>
+          </div>
 
-          <button type="button" class="db-card group text-left" data-go="saved-quizzes">
-            <div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400 mb-4 group-hover:scale-110 transition-transform">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          <!-- Radial Readiness Ring Gauge (Deep Blue reference) -->
+          <div class="pv-glass pv-appear lg:col-span-3 p-4 sm:p-5 flex flex-col justify-between" style="--stagger:6">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold tracking-tight">প্রস্তুতি স্কোর</h3>
+              <span class="w-7 h-7 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+              </span>
             </div>
-            <b data-count="saved-quizzes" class="text-3xl font-black text-white"></b>
-            <div class="text-base font-bold text-slate-200 mt-1">সেভ করা কুইজ</div>
-            <small class="text-slate-400 mt-0.5 block">আবার অনুশীলন করো</small>
-          </button>
+            <div class="flex items-center justify-center my-2 relative">
+              <svg viewBox="0 0 120 120" class="w-[138px] h-[138px]" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="pvGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#8B5CF6"/>
+                    <stop offset="52%" stop-color="#22D3EE"/>
+                    <stop offset="100%" stop-color="#34D399"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(148,163,184,0.13)" stroke-width="10"/>
+                <circle id="db-gauge-arc" class="pv-gauge-ring" cx="60" cy="60" r="48" fill="none" stroke="url(#pvGaugeGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59" transform="rotate(-90 60 60)"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="db-gauge-score" class="text-[28px] font-black tracking-tight tabular-nums leading-none">০.০</span>
+                <span class="text-[10px] font-bold text-slate-400 mt-1">/ ১০ স্কোর</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[10.5px] font-bold">
+              <div class="rounded-xl py-1.5 bg-emerald-500/12 border border-emerald-400/20 text-emerald-300">
+                <div id="db-mini-correct" class="text-sm font-black tabular-nums leading-tight">০</div>
+                <div class="opacity-80">সঠিক</div>
+              </div>
+              <div class="rounded-xl py-1.5 bg-rose-500/12 border border-rose-400/20 text-rose-300">
+                <div id="db-mini-wrong" class="text-sm font-black tabular-nums leading-tight">০</div>
+                <div class="opacity-80">ভুল</div>
+              </div>
+              <div class="rounded-xl py-1.5 bg-slate-500/12 border border-slate-400/20 text-slate-300">
+                <div id="db-mini-skip" class="text-sm font-black tabular-nums leading-tight">০</div>
+                <div class="opacity-80">ফাঁকা</div>
+              </div>
+            </div>
+          </div>
 
-          <button type="button" class="db-card group text-left" data-go="qbank">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4 group-hover:scale-110 transition-transform">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>
+          <!-- Purple Glowing Activity Block Matrix (Signature Loud Reference!) -->
+          <div class="pv-glass pv-appear lg:col-span-4 p-4 sm:p-5 flex flex-col justify-between" style="--stagger:7">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold tracking-tight">স্টাডি অ্যাক্টিভিটি</h3>
+                <p class="text-[10.5px] text-slate-400 mt-0.5">গত ৭ সপ্তাহের দৈনিক অনুশীলন হিটম্যাপ</p>
+              </div>
+              <span id="db-active-days-pill" class="px-2 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/25 text-[10.5px] font-bold text-violet-300 tabular-nums">০ দিন</span>
             </div>
-            <b data-count="qbank" class="text-3xl font-black text-white"></b>
-            <div class="text-base font-bold text-slate-200 mt-1">প্রশ্নব্যাংক (AI)</div>
-            <small class="text-slate-400 mt-0.5 block">প্রশ্ন খুঁজে দেখো ও এনালাইসিস করো</small>
-          </button>
+            <div id="db-heatmap-grid" class="grid grid-cols-7 gap-1.5 my-auto"></div>
+            <div class="flex items-center justify-between text-[10px] font-semibold text-slate-400 mt-3 pt-2 border-t border-white/[0.06]">
+              <span id="db-heatmap-hint">যেকোনো ঘরে ট্যাপ/হোভার করো</span>
+              <span class="inline-flex items-center gap-1">কম
+                <i class="w-2.5 h-2.5 rounded-sm bg-violet-950/80 inline-block"></i>
+                <i class="w-2.5 h-2.5 rounded-sm bg-violet-800/80 inline-block"></i>
+                <i class="w-2.5 h-2.5 rounded-sm bg-violet-600 inline-block"></i>
+                <i class="w-2.5 h-2.5 rounded-sm bg-violet-400 inline-block"></i>
+                বেশি</span>
+            </div>
+          </div>
+        </div>
 
-          <button type="button" class="db-card group text-left" data-go="formulas">
-            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-110 transition-transform">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 4H7l6 8-6 8h10"/></svg>
+        <!-- Second Row: Glowing Vertical Bar Chart (Auro) + Recent Matches (Loud/Alexatel) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="pv-glass pv-appear lg:col-span-7 p-4 sm:p-5 flex flex-col" style="--stagger:8">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold tracking-tight">সাপ্তাহিক অনুশীলন ভলিউম</h3>
+                <p class="text-[10.5px] text-slate-400 mt-0.5">প্রতিদিন কতটি প্রশ্ন সমাধান করেছ</p>
+              </div>
+              <span id="db-bar-total" class="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/25 text-[11px] font-bold text-cyan-300 tabular-nums">০ প্রশ্ন</span>
             </div>
-            <b data-count="formulas" class="text-3xl font-black text-white"></b>
-            <div class="text-base font-bold text-slate-200 mt-1">সূত্র ভান্ডার</div>
-            <small class="text-slate-400 mt-0.5 block">সমস্ত গুরুত্বপূর্ণ সূত্র রিভিশন দাও</small>
-          </button>
+            <div id="db-bar-chart" class="flex-1 min-h-[168px] flex items-end justify-between gap-2.5 pt-6 px-1"></div>
+          </div>
 
-          <button type="button" class="db-card group text-left" data-go="history">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-4 group-hover:scale-110 transition-transform">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <div class="pv-glass pv-appear lg:col-span-5 p-4 sm:p-5 flex flex-col" style="--stagger:9">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm sm:text-base font-extrabold tracking-tight">সাম্প্রতিক ব্যাটেল ও কুইজ</h3>
+              <button type="button" data-go="history" class="text-[11px] font-bold text-violet-300 hover:text-white transition">সব দেখো →</button>
             </div>
-            <b data-count="history" class="text-3xl font-black text-white"></b>
-            <div class="text-base font-bold text-slate-200 mt-1">ম্যাচ ও হিস্ট্রি</div>
-            <small class="text-slate-400 mt-0.5 block">আগের ম্যাচ ও ভুলগুলোর বিশ্লেষণ</small>
-          </button>
+            <div id="db-recent-list" class="space-y-2 flex-1"></div>
+          </div>
+        </div>
 
-          <button type="button" class="db-card group text-left" data-go="profiles">
-            <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 mb-4 group-hover:scale-110 transition-transform">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-5 15-5 16 0"/></svg>
-            </div>
-            <b data-count="profiles" class="text-3xl font-black text-white"></b>
-            <div class="text-base font-bold text-slate-200 mt-1">প্লেয়ার প্রোফাইল</div>
-            <small class="text-slate-400 mt-0.5 block">প্রোফাইল বদলাও বা নতুন করো</small>
-          </button>
+        <!-- Quick Study Vault Tiles (Alexatel clean unified cards — EXACT matching sidebar icons!) -->
+        <div class="pv-appear" style="--stagger:10">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm sm:text-base font-extrabold tracking-tight">কুইক অ্যাক্সেস ও স্টাডি ভল্ট</h3>
+            <span class="text-[11px] text-slate-400 font-semibold">১ ট্যাপে যেকোনো সেকশনে যাও</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="home">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 inline-flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M4.5 4.5 14.5 14.5"/><path d="M4.5 4.5 8 5.2 16 13.2"/><path d="M12.5 16.5 16.5 12.5"/><path d="M15.2 15.2 19.2 19.2"/><path d="M19.5 4.5 13 11"/><path d="M19.5 4.5 16 5.2 11.8 9.4"/><path d="M11.5 16.5 7.5 12.5"/><path d="M8.8 15.2 4.8 19.2"/></svg></span>
+                <b data-count="home" class="text-cyan-300 tabular-nums text-lg">→</b>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold leading-snug">ব্যাটেল ও কুইজ</div>
+                <small>নতুন ম্যাচ শুরু</small>
+              </div>
+            </button>
+
+            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="saved-quizzes">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-400/25 inline-flex items-center justify-center">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </span>
+                <b data-count="saved-quizzes" class="tabular-nums">০</b>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold leading-snug">সেভ করা কুইজ</div>
+                <small>আবার অনুশীলন</small>
+              </div>
+            </button>
+
+            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="qbank">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-teal-500/15 text-teal-300 border border-teal-400/25 inline-flex items-center justify-center">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                </span>
+                <b data-count="qbank" class="tabular-nums">০</b>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold leading-snug">প্রশ্ন ব্যাংক (AI)</div>
+                <small>সার্চ ও বাছাই</small>
+              </div>
+            </button>
+
+            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="flow">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/25 inline-flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4"/><path d="M6.5 16v-2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/></svg></span>
+                <b data-count="flow" class="tabular-nums">৩</b>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold leading-snug">ফ্লো চার্ট</div>
+                <small>বিক্রিয়া ম্যাপ</small>
+              </div>
+            </button>
+
+            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="formulas">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/25 inline-flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M18 4H6l6.5 8L6 20h12"/></svg></span>
+                <b data-count="formulas" class="tabular-nums">০</b>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold leading-snug">সূত্র ভান্ডার</div>
+                <small>দ্রুত রিভিশন</small>
+              </div>
+            </button>
+
+            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="graphs">
+              <div class="flex items-center justify-between">
+                <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-400/25 inline-flex items-center justify-center">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16c2-5 4-9 7-9 2 0 3 4 5 7"/></svg>
+                </span>
+                <b data-count="graphs" class="tabular-nums">০</b>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold leading-snug">গ্রাফ ভান্ডার</div>
+                <small>ভিজ্যুয়াল নোট</small>
+              </div>
+            </button>
+          </div>
         </div>
       </section>
-<section id="view-flow" class="view-section hidden flex-1 p-4 sm:p-6 max-w-5xl mx-auto w-full">
-<h2 class="text-xl font-bold mb-3">ফ্লো চার্ট</h2>
-<details class="fl-card mb-3"><summary>নতুন চার্ট যোগ করো</summary>
-<p class="text-xs my-2">১ম লাইনে শিরোনাম, ২য় লাইনে মূল যৌগ। তারপর প্রতি লাইনে: বিকারক ও শর্ত | উৎপাদ | নাম | চিত্রের https লিংক (ঐচ্ছিক)</p>
-<textarea id="fl-in" rows="6" class="fl-card w-full" placeholder="অ্যাসিটোনের বিক্রিয়া&#10;CH₃COCH₃&#10;LiAlH₄ | CH₃CH(OH)CH₃ | আইসোপ্রোপাইল অ্যালকোহল |"></textarea>
-<button type="button" id="fl-add" class="fl-card">চার্ট সেভ করো</button></details><div id="fl-list"></div></section>
-<section id="view-home" class="view-section flex-1 px-3.5 py-4 sm:p-6 lg:px-8 lg:py-5 max-w-6xl mx-auto w-full">
+<section id="view-flow" class="view-section hidden flex-1 p-4 pb-24 sm:p-6 lg:p-7 max-w-5xl mx-auto w-full space-y-4">
+        <div class="pv-hero flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-11 h-11 rounded-2xl bg-fuchsia-500/18 border border-fuchsia-400/30 text-fuchsia-300 inline-flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4"/><path d="M6.5 16v-2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/></svg>
+            </span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">ফ্লো চার্ট ও বিক্রিয়া ম্যাপ</h2>
+              <p class="text-xs text-slate-400">জৈব ও অজৈব রূপান্তর সহজে মনে রাখো, নিজের চার্ট যোগ করো</p>
+            </div>
+          </div>
+          <input id="fl-search" type="search" placeholder="যৌগ বা বিক্রিয়া খুঁজুন..." class="px-3.5 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-violet-400/60 w-full sm:w-56" />
+        </div>
+        <details class="fl-card group">
+          <summary class="cursor-pointer font-bold text-sm flex items-center justify-between select-none text-violet-300 hover:text-white transition">
+            <span class="inline-flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-violet-500/20 inline-flex items-center justify-center text-xs">+</span>
+              নতুন ফ্লো চার্ট যোগ করো
+            </span>
+            <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <p class="text-xs text-slate-400 my-2.5 leading-relaxed">১ম লাইনে শিরোনাম, ২য় লাইনে মূল যৌগ। তারপর প্রতি লাইনে: <code class="text-cyan-300">বিকারক ও শর্ত | উৎপাদ | নাম | চিত্রের https লিংক (ঐচ্ছিক)</code></p>
+          <textarea id="fl-in" rows="5" class="w-full rounded-xl bg-[#090A0F]/80 border border-white/10 p-3 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-violet-400/60" placeholder="অ্যাসিটোনের বিক্রিয়া&#10;CH₃COCH₃&#10;LiAlH₄ | CH₃CH(OH)CH₃ | আইসোপ্রোপাইল অ্যালকোহল |"></textarea>
+          <button type="button" id="fl-add" class="mt-2.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-lg shadow-violet-600/25 btn-fx">চার্ট সেভ করো</button>
+        </details>
+        <div id="fl-list" class="space-y-4"></div>
+      </section>
+<section id="view-home" class="view-section hidden flex-1 px-3.5 py-4 sm:p-6 lg:px-8 lg:py-5 max-w-6xl mx-auto w-full">
 
         <!-- Sleek Single-Row Active Profile & Quick Command Toolbar -->
         <div id="banner-profile-card" class="dash-card-polish mb-5 rounded-2xl glass-card border border-violet-500/35 px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -4996,7 +5869,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">প্রোফাইল ও অ্যাকাউন্ট</h2>
             <p class="text-xs sm:text-sm text-slate-400 mt-0.5">এক ক্লিকে অ্যাকাউন্ট সিংক, পিন-লক ও বন্ধু তালিকা পরিচালনা করো।</p>
           </div>
-          <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <div class="flex items-center gap-2 flex-wrap min-w-0">
             <button type="button" class="open-auth-modal-trigger btn-fx h-9 px-3 rounded-xl bg-[#0D0F17] hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 text-xs font-bold">Google / OTP</button>
             <button type="button" class="copy-my-friend-link-btn hidden btn-fx h-9 px-3 rounded-xl bg-sky-600/15 hover:bg-sky-600/30 border border-sky-400/40 text-sky-200 text-xs font-bold">
               লিংক কপি
@@ -5128,7 +6001,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             <div id="admin-gate-title" class="text-base font-bold text-amber-300">অ্যাডমিন অ্যাক্সেস যাচাই প্রয়োজন</div>
             <p id="admin-gate-desc" class="text-xs text-slate-300 leading-relaxed">স্টুডেন্ট ডেটাবেস সুরক্ষিত রাখতে প্রথমে ব্যক্তিগত Gmail অথবা মোবাইল OTP দিয়ে সাইন ইন করুন।</p>
           </div>
-          <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <div class="flex items-center gap-2 flex-wrap min-w-0">
             <button id="admin-claim-owner-btn" type="button" class="hidden btn-fx btn-sheen px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">প্রথম অ্যাডমিন হিসেবে ক্লেইম করো ✓</button>
             <button id="admin-gate-signin-btn" type="button" class="open-auth-modal-trigger btn-fx px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">সাইন ইন করো</button>
           </div>
@@ -5344,7 +6217,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         <!-- Host Controls -->
         <div id="lobby-host-controls" class="w-full space-y-2.5">
           <button id="start-battle-btn" class="btn-fx btn-sheen w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-base shadow-lg shadow-emerald-600/25 inline-flex items-center justify-center gap-2">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M4.5 4.5 14.5 14.5"/><path d="M4.5 4.5 8 5.2 16 13.2"/><path d="M12.5 16.5 16.5 12.5"/><path d="M15.2 15.2 19.2 19.2"/><path d="M19.5 4.5 13 11"/><path d="M19.5 4.5 16 5.2 11.8 9.4"/><path d="M11.5 16.5 7.5 12.5"/><path d="M8.8 15.2 4.8 19.2"/></svg>
             <span>ব্যাটেল শুরু করো</span>
           </button>
           <button id="fill-bots-btn" class="btn-fx w-full py-3 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-300 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2">
@@ -5404,7 +6277,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
                 </button>
 
                 <button id="battle-top-live-time-btn" type="button" data-kbd="T" data-kbd-pos="bottom" class="open-live-time-btn hidden max-sm:hidden btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-emerald-500/45 text-emerald-300 hover:text-white items-center justify-center" title="চলমান পরীক্ষার সময় বাড়াও/কমাও (হোস্ট)">
-                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
                 </button>
 
                 <button type="button" class="toggle-fullscreen-btn btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="ফুল-স্ক্রিন মোড (উপরের সাইডবার ও ব্রাউজার বার সরাও)" aria-label="ফুল-স্ক্রিন মোড">
@@ -5488,7 +6361,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             <div id="battle-stage-meta-right" class="flex items-center justify-end gap-1 sm:gap-1.5 flex-nowrap shrink-0">
               <span id="battle-mode-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap"></span>
               <button id="battle-stage-live-time-btn" type="button" class="open-live-time-btn hidden btn-fx inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-7 sm:h-auto sm:py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 whitespace-nowrap" title="চলমান প্রশ্ন ও পরীক্ষার সময় কাস্টমাইজ (হোস্ট)">
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
                 <span class="hidden sm:inline">সময়</span>
               </button>
               <button id="battle-prev-q-btn" type="button" data-kbd="← • রাইট-ক্লিক: কাস্টম" class="prev-question-action-btn hidden btn-fx inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-7 sm:h-auto sm:py-0.5 rounded-full bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-[11px] font-bold text-slate-300 hover:text-white whitespace-nowrap" title="আগের প্রশ্নে ফিরে যান [←] • রাইট-ক্লিক/হোল্ড: কাস্টম মেনু">
@@ -5512,7 +6385,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           <div id="battle-question-card" class="relative battle-question-glow rounded-2xl p-3 sm:p-4 lg:p-5 mb-2 sm:mb-3">
             <button type="button" data-move-target="question" class="widget-drag-handle" title="ধরে প্রশ্ন কার্ডটি যেকোনো জায়গায় সরাও">⋮⋮ সরাও</button>
             <button type="button" data-resize-target="question" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে প্রশ্ন কার্ডের উচ্চতা ছোট-বড় করো" aria-label="প্রশ্ন কার্ড রিসাইজ">
-              <svg class="w-3 h-2" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+              <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
             </button>
             <span id="battle-q-ref-corner" class="hidden absolute top-2 right-2.5 px-2 py-0.5 rounded-md bg-teal-500/15 border border-teal-400/35 text-[9.5px] sm:text-[10px] font-extrabold text-teal-300 tracking-wide whitespace-nowrap max-w-[140px] truncate" title=""></span>
             <h2 id="battle-question-text" class="math-render text-[15.5px] sm:text-lg lg:text-[20px] font-bold text-white leading-snug sm:leading-relaxed whitespace-pre-wrap">
@@ -5529,7 +6402,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           <div id="battle-options-shell" class="relative">
             <button type="button" data-move-target="options" class="widget-drag-handle" title="ধরে অপশন ব্লকটি সরাও">⋮⋮ সরাও</button>
             <button type="button" data-resize-target="options" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে অপশন কার্ডের উচ্চতা ছোট-বড় করো" aria-label="অপশন উচ্চতা রিসাইজ">
-              <svg class="w-3 h-2" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+              <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
             </button>
             <div id="battle-options-container" class="space-y-1.5 sm:space-y-2.5"></div>
           </div>
@@ -5538,7 +6411,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           <div id="battle-explanation-wrap" class="relative hidden mt-4 rounded-xl bg-[#102922] border border-emerald-500/40 overflow-hidden">
             <button type="button" data-move-target="expBottom" class="widget-drag-handle" title="ধরে ব্যাখ্যা কার্ডটি সরাও">⋮⋮ সরাও</button>
             <button type="button" data-resize-target="explanation" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে ব্যাখ্যা বক্স ছোট-বড় করো" aria-label="ব্যাখ্যা বক্স রিসাইজ">
-              <svg class="w-3 h-2" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+              <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
             </button>
             <div class="px-4 py-2.5 flex items-center justify-between gap-2">
               <button id="toggle-explanation-btn" data-kbd="A" class="btn-fx flex items-center gap-2 text-left flex-1 min-w-0" title="সামগ্রিক ব্যাখ্যা খুলুন/বন্ধ করুন [A]">
@@ -5690,7 +6563,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#252A3B]">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
             </span>
             <div class="min-w-0">
               <div class="text-xs font-extrabold text-white truncate">চলমান সময় কাস্টমাইজ (হোস্ট)</div>
@@ -7611,66 +8484,60 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
     </div>
   </div>
 
-  <div id="pwa-guide-modal" class="fixed inset-0 z-[55] hidden bg-black/80 flex items-center justify-center p-4">
-    <div class="modal-pop-in w-full max-w-md rounded-2xl bg-[#151823] border border-cyan-500/40 flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#252A3B] flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
-          </span>
+  <div id="pwa-guide-modal" class="fixed inset-0 z-[55] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop-in w-full max-w-md rounded-3xl bg-[#11131D] border border-violet-500/35 flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="palla-logo-badge w-11 h-11"><svg class="palla-battle-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="translate(32 32) scale(1.12)"><g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE" fill-opacity="0.92"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/></g></svg></div>
           <div class="min-w-0">
-            <h3 class="text-base font-bold text-white truncate">ব্রাউজার ছাড়া ফুল-স্ক্রিন অ্যাপ</h3>
-            <p class="text-[11px] text-slate-400 truncate">ওপরের সার্চ বার ও নিচের হোম বার চিরতরে দূর করো</p>
+            <h3 class="text-base font-extrabold text-white truncate">Palla ওয়েব অ্যাপ ইনস্টল</h3>
+            <p class="text-[11px] text-slate-400 truncate">Play Store ছাড়াই হোম স্ক্রিনে সরাসরি অ্যাপ</p>
           </div>
         </div>
-        <button id="close-pwa-guide-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-[#1C2030] hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
+        <button id="close-pwa-guide-modal" type="button" class="btn-fx w-8 h-8 rounded-full bg-white/[0.06] hover:bg-rose-500/20 text-slate-300 hover:text-rose-200 flex items-center justify-center shrink-0" aria-label="বন্ধ করুন">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <div class="p-5 space-y-3.5 text-xs overflow-y-auto max-h-[76vh]">
-        <div id="pwa-direct-install-box" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-500/45 p-3.5 space-y-2">
-          <div class="text-xs font-bold text-emerald-200">সরাসরি ১-ট্যাপে অ্যাপ ইনস্টল পাওয়া গেছে!</div>
-          <p class="text-[11px] text-slate-300">ইনস্টল করলে মোবাইল/ট্যাবলেটের হোম স্ক্রিন থেকে কোনো ব্রাউজার বার ছাড়াই সরাসরি খুলতে পারবে।</p>
-          <button id="pwa-modal-native-install-btn" type="button" class="btn-fx btn-sheen w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-600/25">এখনই অ্যাপ ইনস্টল করো</button>
+      <div class="p-5 space-y-3 text-xs overflow-y-auto max-h-[76vh]">
+        <div id="pwa-direct-install-box" class="hidden rounded-2xl bg-gradient-to-br from-violet-500/18 to-cyan-500/12 border border-violet-400/35 p-4 space-y-2.5">
+          <div class="text-xs font-extrabold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            ১-ট্যাপে ইনস্টল রেডি!
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">আপনার ফোনের হোম স্ক্রিনে <strong>Palla Battle Logo</strong> সহ আসল অ্যাপের মতো ইনস্টল হবে — কোনো ব্রাউজার বার থাকবে না।</p>
+          <button id="pwa-modal-native-install-btn" type="button" class="pv-pill-white w-full py-2.5 text-xs font-extrabold">এখনই Web App ইনস্টল করো</button>
         </div>
 
-        <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-3.5 space-y-2">
-          <div class="font-bold text-sky-300 flex items-center gap-1.5">
-            <span>Android মোবাইল ও ট্যাবলেট (Chrome / Samsung)</span>
+        <div class="rounded-2xl bg-[#090A0F] border border-white/[0.08] p-3.5 space-y-2">
+          <div class="font-bold text-cyan-300 flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+            <span>Android মোবাইল (Chrome / Edge / Samsung)</span>
           </div>
           <ol class="list-decimal pl-4 space-y-1 text-slate-300 leading-relaxed text-[11.5px]">
-            <li>ব্রাউজারের ওপরে ডান পাশের <strong class="text-white">⋮ (Menu)</strong> বাটনে ট্যাপ করো।</li>
-            <li><strong class="text-emerald-300">"Add to Home screen"</strong> বা <strong class="text-emerald-300">"Install app"</strong> বেছে নাও।</li>
-            <li>এবার ফোনের হোম স্ক্রিন থেকে আইকন দিয়ে ওপেন করলেই ওপরের সার্চ বার ও নিচের বার গায়েব হয়ে যাবে!</li>
+            <li>ব্রাউজারের ওপরে ডান পাশের <strong class="text-white">⋮ মেনু</strong> বাটনে ট্যাপ করো।</li>
+            <li><strong class="text-emerald-300">"Install app"</strong> বা <strong class="text-emerald-300">"Add to Home screen"</strong> বেছে নাও।</li>
+            <li>হোম স্ক্রিনে Palla-র Battle Logo সহ সরাসরি ফুল-স্ক্রিন অ্যাপ চলে আসবে!</li>
           </ol>
         </div>
 
-        <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-3.5 space-y-2">
-          <div class="font-bold text-violet-300 flex items-center gap-1.5">
+        <div class="rounded-2xl bg-[#090A0F] border border-white/[0.08] p-3.5 space-y-2">
+          <div class="font-bold text-violet-300 flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
             <span>iPhone ও iPad (Safari)</span>
           </div>
           <ol class="list-decimal pl-4 space-y-1 text-slate-300 leading-relaxed text-[11.5px]">
-            <li>Safari-র <strong class="text-white">Share (⎙)</strong> বাটনে ট্যাপ করো।</li>
-            <li>নিচে স্ক্রল করে <strong class="text-violet-200">"Add to Home Screen"</strong> (হোম স্ক্রিনে যোগ) চাপো এবং Add দাও।</li>
-            <li>হোম স্ক্রিনের <strong class="text-white">Palla</strong> আইকন থেকে খুললে ব্রাউজার থেকে সম্পূর্ণ আলাদা ফুল-স্ক্রিন অ্যাপ হিসেবে চলবে!</li>
+            <li>Safari-র <strong class="text-white">Share</strong> বাটনে ট্যাপ করো।</li>
+            <li><strong class="text-violet-200">"Add to Home Screen"</strong> বেছে Add দাও।</li>
+            <li>হোম স্ক্রিনের <strong class="text-white">Palla</strong> আইকন থেকে ওপেন করলেই অ্যাপ মোড চালু!</li>
           </ol>
         </div>
 
-        <div class="rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-3 flex items-center justify-between gap-2.5">
+        <div class="rounded-2xl bg-cyan-500/10 border border-cyan-400/25 p-3 flex items-center justify-between gap-2.5">
           <div class="text-[11px] text-cyan-100/90 leading-snug">
-            অথবা এখনই ওপরে <strong class="text-white">ফুল-স্ক্রিন আইকনে</strong> চাপ দিলে শুধু এমসিকিউ মোড চালু হবে।
+            চাইলে এখনই ফুল-স্ক্রিন মোড চালু করে ব্রাউজার বার লুকিয়ে দাও।
           </div>
-          <button type="button" class="toggle-fullscreen-btn btn-fx px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold shrink-0">ফুল-স্ক্রিন</button>
-        </div>
-
-        <div class="rounded-xl bg-amber-500/10 border border-amber-500/35 p-3.5 space-y-2">
-          <div class="font-bold text-amber-300 flex items-center justify-between gap-2">
-            <span>Google Play Store অফিশিয়াল Android অ্যাপ (.aab)</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200">TWA রেডি</span>
-          </div>
-          <p class="text-[11px] text-slate-300 leading-relaxed">রিপোতে `manifest.webmanifest`, `sw.js`, PNG আইকন, `twa-manifest.json` এবং `assetlinks.json` যুক্ত করা হয়েছে। Bubblewrap দিয়ে `.aab` বানিয়ে Play Console-এ পাবলিশ করা যাবে।</p>
-          <button id="pwa-open-playstore-guide-btn" type="button" class="btn-fx w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Play Store ও Admin চেকলিস্ট দেখো →</button>
+          <button type="button" class="toggle-fullscreen-btn btn-fx px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold shrink-0">ফুল-স্ক্রিন</button>
         </div>
       </div>
     </div>
@@ -13820,7 +14687,9 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         crown: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
         zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
         target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-        clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        clock: '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/>',
+        dashboard: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+        flow: '<rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4"/><path d="M6.5 16v-2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/>',
         search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
         mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>',
         micOff: '<line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" y1="19" x2="12" y2="22"/>',
@@ -18420,7 +19289,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         circRing.style.strokeDashoffset = String((213.63 * (1 - ratio)).toFixed(2));
       }
       if (circOrbitWrap) {
-        circOrbitWrap.style.transform = `rotate(${(ratio * 360).toFixed(1)}deg)`;
+        circOrbitWrap.setAttribute('transform', `rotate(${(ratio * 360).toFixed(1)} 40 40)`);
       }
 
       const tier = isPaused
@@ -18861,7 +19730,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       if (topTimerBar) topTimerBar.style.transform = `scaleX(${autoPlayEnabled ? remainRatio : 1})`;
       if (topTimerNum && topTimerNum.textContent !== shortSec) topTimerNum.textContent = shortSec;
       if (circRing) circRing.style.strokeDashoffset = String((213.63 * ratio).toFixed(2));
-      if (circOrbitWrap) circOrbitWrap.style.transform = `rotate(${((autoPlayEnabled ? remainRatio : 1) * 360).toFixed(1)}deg)`;
+      if (circOrbitWrap) circOrbitWrap.setAttribute('transform', `rotate(${((autoPlayEnabled ? remainRatio : 1) * 360).toFixed(1)} 40 40)`);
       if (circSec && circSec.textContent !== shortSec) circSec.textContent = shortSec;
 
       return { dynDurationMs };
@@ -21324,18 +22193,296 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       }
     }
 
-    function renderDashboard() {
-  const p = state.activeProfile;
-  document.getElementById('db-name').textContent = p?.name ? `স্বাগতম, ${p.name}` : 'স্বাগতম';
-  document.getElementById('db-av').innerHTML = p?.avatar ? renderAvatarHtml(p.avatar, 'w-12 h-12') : '';
-  document.querySelectorAll('#view-dashboard [data-count]').forEach((el) => {
-    el.textContent = document.getElementById(`sidebar-${el.dataset.count}-count`)?.textContent || '';
-  });
+    let _dbRange = '7';
+function _bnDigits(v) {
+  return String(v).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[+d]);
 }
+function _pallaHaptic(ms = 8) {
+  try { if (navigator.vibrate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(ms); } catch (e) {}
+}
+window.PallaHaptic = _pallaHaptic;
+
+function renderDashboard() {
+  const p = state.activeProfile;
+  const nameEl = document.getElementById('db-name');
+  if (nameEl) nameEl.textContent = p?.name ? `স্বাগতম, ${p.name}` : 'স্বাগতম, Palla';
+  const avEl = document.getElementById('db-av');
+  if (avEl && p?.avatar) avEl.innerHTML = renderAvatarHtml(p.avatar, 'w-14 h-14');
+
+  const dateEl = document.getElementById('db-date-tag');
+  if (dateEl) {
+    try {
+      dateEl.textContent = new Date().toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long' });
+    } catch (e) { dateEl.textContent = ''; }
+  }
+
+  // Sync quick-access tile counts
+  document.querySelectorAll('#view-dashboard [data-count]').forEach((el) => {
+    const key = el.dataset.count;
+    if (key === 'home') { el.textContent = '→'; return; }
+    if (key === 'flow') { el.textContent = String((typeof FLOW_DEFAULTS !== 'undefined' ? FLOW_DEFAULTS.length : 3) + (typeof flowCustom === 'function' ? flowCustom().length : 0)); return; }
+    const val = document.getElementById(`sidebar-${key}-count`)?.textContent || '0';
+    el.textContent = val;
+  });
+
+  // Compute live analytics from state.matchHistory
+  const allHist = Array.isArray(state.matchHistory) ? state.matchHistory : [];
+  const now = Date.now();
+  const rangeMs = _dbRange === '7' ? 7 * 86400000 : (_dbRange === '30' ? 30 * 86400000 : Infinity);
+  const hist = allHist.filter((h) => {
+    if (!isFinite(rangeMs)) return true;
+    const t = h.finishedAt || h.createdAt || 0;
+    return (now - t) <= rangeMs;
+  });
+
+  let totalMatches = hist.length;
+  let totalCorrect = 0, totalWrong = 0, totalSkip = 0, totalTime = 0, totalAnsweredForTime = 0;
+  const activePid = p?.id;
+
+  const trendPoints = [];
+  const dayBuckets = {};
+  const bnWeek = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
+
+  hist.forEach((h) => {
+    const sum = Array.isArray(h.summary) ? h.summary : [];
+    const me = (activePid && sum.find((s) => s.id === activePid)) || sum[0] || {};
+    const c = Number(me.correctCount || 0);
+    const w = Number(me.wrongCount || 0);
+    const u = Number(me.unansweredCount || 0);
+    const totQ = Math.max(1, c + w + u || (h.questions?.length || 1));
+    const acc = Math.round((c / totQ) * 100);
+    totalCorrect += c;
+    totalWrong += w;
+    totalSkip += u;
+    if (me.totalTimeTaken > 0 && (c + w) > 0) {
+      totalTime += Number(me.totalTimeTaken);
+      totalAnsweredForTime += (c + w);
+    }
+    const ts = h.finishedAt || h.createdAt || now;
+    trendPoints.push({ acc, ts, title: h.title || 'কুইজ' });
+    const dKey = new Date(ts).toDateString();
+    dayBuckets[dKey] = (dayBuckets[dKey] || 0) + totQ;
+  });
+
+  const allTimeDays = {};
+  allHist.forEach((h) => {
+    const ts = h.finishedAt || h.createdAt || now;
+    const dKey = new Date(ts).toDateString();
+    const qs = Math.max(1, (h.questions && h.questions.length) || 5);
+    allTimeDays[dKey] = (allTimeDays[dKey] || 0) + qs;
+  });
+
+  const totalAttempts = totalCorrect + totalWrong + totalSkip;
+  const overallAcc = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+  const avgSec = totalAnsweredForTime > 0 ? (totalTime / totalAnsweredForTime).toFixed(1) : null;
+  const vaultTotal = (state.qbank?.length || state.questionBank?.length || 0) + (state.formulas?.length || 0) + (state.graphs?.length || 0);
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('db-kpi-matches', String(totalMatches));
+  setTxt('db-kpi-matches-delta', totalMatches > 0 ? `${allHist.length} মোট` : 'শুরু করো');
+  setTxt('db-kpi-accuracy', `${overallAcc}%`);
+  setTxt('db-kpi-accuracy-delta', overallAcc >= 75 ? 'দারুণ' : (overallAcc > 0 ? 'উন্নতি হচ্ছে' : 'রেডি'));
+  setTxt('db-kpi-speed', avgSec ? `${avgSec}s` : '--s');
+  setTxt('db-kpi-vault', vaultTotal > 0 ? String(vaultTotal) : '1K+');
+  setTxt('db-mini-correct', String(totalCorrect));
+  setTxt('db-mini-wrong', String(totalWrong));
+  setTxt('db-mini-skip', String(totalSkip));
+
+  // Readiness radial ring gauge (0..10 score)
+  const score10 = totalAttempts > 0
+    ? Math.min(10, (overallAcc / 10) * 0.78 + Math.min(2.2, totalMatches * 0.22))
+    : 0;
+  setTxt('db-gauge-score', score10.toFixed(1));
+  const arc = document.getElementById('db-gauge-arc');
+  if (arc) {
+    const circ = 301.59;
+    const ratio = totalAttempts > 0 ? Math.max(0.06, score10 / 10) : 0.04;
+    requestAnimationFrame(() => {
+      arc.style.strokeDashoffset = String((circ * (1 - ratio)).toFixed(2));
+    });
+  }
+
+  // Dual-line smooth spline chart
+  const splineWrap = document.getElementById('db-spline-chart');
+  if (splineWrap) {
+    const rawPts = trendPoints.slice(0, 10).reverse().map((x) => x.acc);
+    const hasReal = rawPts.length >= 2;
+    const pts = hasReal ? rawPts : (rawPts.length === 1 ? [Math.max(15, rawPts[0] - 12), rawPts[0], Math.min(98, rawPts[0] + 6)] : [42, 56, 51, 68, 64, 78, 74, 86]);
+    const W = 400, H = 175, padX = 18, padY = 20;
+    const stepX = (W - padX * 2) / Math.max(1, pts.length - 1);
+    const coords = pts.map((v, i) => ({ x: padX + i * stepX, y: H - padY - (Math.max(0, Math.min(100, v)) / 100) * (H - padY * 2), v }));
+    let d = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+    for (let i = 1; i < coords.length; i++) {
+      const p0 = coords[i - 1], p1 = coords[i];
+      const cx = (p0.x + p1.x) / 2;
+      d += ` C ${cx.toFixed(1)} ${p0.y.toFixed(1)}, ${cx.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+    }
+    const areaD = `${d} L ${coords[coords.length - 1].x.toFixed(1)} ${H - padY} L ${coords[0].x.toFixed(1)} ${H - padY} Z`;
+    const targetY = H - padY - 0.75 * (H - padY * 2);
+    const badge = document.getElementById('db-trend-badge');
+    if (badge) badge.textContent = hasReal ? `${overallAcc}% গড়` : 'ডেমো প্রিভিউ';
+
+    splineWrap.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="pvAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.38"/>
+            <stop offset="55%" stop-color="#22D3EE" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="pvStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#A78BFA"/>
+            <stop offset="55%" stop-color="#22D3EE"/>
+            <stop offset="100%" stop-color="#34D399"/>
+          </linearGradient>
+        </defs>
+        <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="rgba(148,163,184,0.1)" stroke-dasharray="3 4"/>
+        <line x1="${padX}" y1="${H / 2}" x2="${W - padX}" y2="${H / 2}" stroke="rgba(148,163,184,0.1)" stroke-dasharray="3 4"/>
+        <line x1="${padX}" y1="${targetY.toFixed(1)}" x2="${W - padX}" y2="${targetY.toFixed(1)}" stroke="#A3E635" stroke-opacity="0.58" stroke-width="1.3" stroke-dasharray="4 4"/>
+        <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="rgba(148,163,184,0.18)"/>
+        <path d="${areaD}" fill="url(#pvAreaGrad)"/>
+        <path d="${d}" fill="none" stroke="url(#pvStrokeGrad)" stroke-width="3.2" stroke-linecap="round" class="pv-spline-draw"/>
+        ${coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.6" fill="#090A0F" stroke="#22D3EE" stroke-width="2"><title>${c.v}%</title></circle>`).join('')}
+      </svg>`;
+  }
+
+  // Signature Purple Block Activity Heatmap (7x5 = 35 days, inspired by Loud!)
+  const hmWrap = document.getElementById('db-heatmap-grid');
+  if (hmWrap) {
+    let activeDays = 0;
+    const hasAnyData = Object.keys(allTimeDays).length > 0;
+    const previewLvls = [0,0,1,2,1,0,0, 0,1,3,4,2,1,0, 1,2,4,4,3,1,0, 0,2,3,4,3,2,1, 0,0,1,2,2,1,0];
+    const cells = [];
+    for (let i = 34; i >= 0; i--) {
+      const idx = 34 - i;
+      const dt = new Date(now - i * 86400000);
+      const key = dt.toDateString();
+      const cnt = allTimeDays[key] || 0;
+      if (cnt > 0) activeDays++;
+      const lvl = hasAnyData
+        ? (cnt === 0 ? 0 : (cnt <= 5 ? 1 : (cnt <= 12 ? 2 : (cnt <= 25 ? 3 : 4))))
+        : previewLvls[idx];
+      const op = hasAnyData ? 1 : 0.72;
+      const bg = ['rgba(148,163,184,0.08)', 'rgba(109,40,217,0.36)', 'rgba(124,58,237,0.62)', 'rgba(139,92,246,0.88)', 'linear-gradient(135deg,#DDD6FE,#8B5CF6)'][lvl];
+      const glow = lvl >= 3 ? `box-shadow:0 0 ${hasAnyData ? 13 : 10}px rgba(139,92,246,${hasAnyData ? 0.52 : 0.34});` : '';
+      const label = hasAnyData
+        ? `${dt.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' })}: ${cnt} প্রশ্ন`
+        : `${dt.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' })}: ডেমো প্রিভিউ`;
+      cells.push(`<div class="pv-heat-cell cursor-pointer" style="--hi:${idx};opacity:${op};background:${bg};${glow}" data-hm-tip="${label}" title="${label}"></div>`);
+    }
+    hmWrap.innerHTML = cells.join('');
+    setTxt('db-active-days-pill', hasAnyData ? `${activeDays} দিন সক্রিয়` : 'ডেমো প্রিভিউ');
+  }
+
+  // Glowing Vertical Rounded Bar Chart (last 7 days, inspired by Auro!)
+  const barWrap = document.getElementById('db-bar-chart');
+  if (barWrap) {
+    const days = [];
+    let maxV = 1, sumV = 0;
+    for (let i = 6; i >= 0; i--) {
+      const dt = new Date(now - i * 86400000);
+      const cnt = allTimeDays[dt.toDateString()] || 0;
+      sumV += cnt;
+      if (cnt > maxV) maxV = cnt;
+      days.push({ label: bnWeek[dt.getDay()], cnt, isToday: i === 0 });
+    }
+    const useDemo = sumV === 0;
+    const demoVals = [12, 22, 16, 28, 19, 10, 24];
+    barWrap.innerHTML = days.map((d, i) => {
+      const val = useDemo ? demoVals[i] : d.cnt;
+      const denom = useDemo ? 28 : maxV;
+      const pct = Math.max(10, Math.round((val / denom) * 100));
+      const opacity = useDemo ? 0.42 : (d.cnt > 0 ? 1 : 0.25);
+      return `<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
+        <span class="text-[10px] font-bold text-slate-400 group-hover:text-cyan-300 tabular-nums transition">${useDemo ? '' : (d.cnt || '')}</span>
+        <div class="w-full max-w-[34px] h-[118px] flex items-end justify-center rounded-xl bg-white/[0.03] p-0.5">
+          <div class="pv-bar-item w-full rounded-[10px]" style="--bi:${i};height:${pct}%;opacity:${opacity};background:linear-gradient(180deg,#C4B5FD 0%,#8B5CF6 48%,rgba(56,189,248,0.22) 100%);box-shadow:0 -4px 16px -4px rgba(139,92,246,0.55)"></div>
+        </div>
+        <span class="text-[10.5px] font-bold ${d.isToday ? 'text-cyan-300' : 'text-slate-400'}">${d.label}</span>
+      </div>`;
+    }).join('');
+    setTxt('db-bar-total', useDemo ? 'শুরু করলে ডেটা আসবে' : `${sumV} প্রশ্ন`);
+  }
+
+  // Recent Battles & Quizzes List
+  const recentWrap = document.getElementById('db-recent-list');
+  if (recentWrap) {
+    const recent = allHist.slice(0, 4);
+    if (!recent.length) {
+      recentWrap.innerHTML = `
+        <div class="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-5 text-center space-y-2.5 my-auto">
+          <div class="text-xs font-bold text-slate-300">এখনো কোনো ম্যাচ রেকর্ড নেই</div>
+          <p class="text-[11px] text-slate-400">একটি কুইজ বা লাইভ ব্যাটেল খেললেই এখানে তোমার স্কোর ও অ্যানালিটিক্স দেখাবে।</p>
+          <button type="button" data-go="home" class="pv-pill-white px-4 py-1.5 text-xs">প্রথম ব্যাটেল শুরু করো</button>
+        </div>`;
+    } else {
+      recentWrap.innerHTML = recent.map((h) => {
+        const sum = Array.isArray(h.summary) ? h.summary : [];
+        const me = (activePid && sum.find((s) => s.id === activePid)) || sum[0] || {};
+        const c = Number(me.correctCount || 0), w = Number(me.wrongCount || 0), u = Number(me.unansweredCount || 0);
+        const tot = Math.max(1, c + w + u || (h.questions?.length || 1));
+        const acc = Math.round((c / tot) * 100);
+        const isMulti = Object.keys(h.playersMap || {}).length > 1;
+        const badgeCls = isMulti ? 'bg-violet-500/18 text-violet-300' : 'bg-cyan-500/18 text-cyan-300';
+        const scoreStr = Number(me.score ?? c).toFixed(me.score % 1 ? 2 : 0);
+        const dateStr = new Date(h.finishedAt || h.createdAt || now).toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' });
+        return `<button type="button" data-go="history" class="pv-recent-row w-full text-left">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl ${badgeCls} inline-flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(h.title || 'কুইজ ম্যাচ')}</div>
+              <div class="text-[10px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                <span class="px-1.5 py-0.2 rounded-full ${badgeCls} font-bold">${isMulti ? 'ব্যাটেল' : 'একক'}</span>
+                <span>${dateStr}</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xs font-black tabular-nums ${acc >= 60 ? 'text-emerald-300' : 'text-rose-300'}">${scoreStr}</div>
+            <div class="text-[10px] text-slate-400 tabular-nums">${acc}%</div>
+          </div>
+        </button>`;
+      }).join('');
+    }
+  }
+}
+
 document.getElementById('view-dashboard').addEventListener('click', (e) => {
+  const rng = e.target.closest('[data-db-range]');
+  if (rng) {
+    _pallaHaptic(7);
+    _dbRange = rng.dataset.dbRange || '7';
+    document.querySelectorAll('#db-range-tabs [data-db-range]').forEach((b) => b.classList.toggle('active', b === rng));
+    renderDashboard();
+    return;
+  }
+  const hm = e.target.closest('[data-hm-tip]');
+  if (hm) {
+    _pallaHaptic(5);
+    const hint = document.getElementById('db-heatmap-hint');
+    if (hint) hint.textContent = hm.dataset.hmTip;
+    return;
+  }
   const b = e.target.closest('[data-go]');
-  if (b) showView(b.dataset.go);
+  if (b) { _pallaHaptic(10); showView(b.dataset.go); }
 });
+document.getElementById('view-dashboard').addEventListener('mouseover', (e) => {
+  const hm = e.target.closest('[data-hm-tip]');
+  if (hm) {
+    const hint = document.getElementById('db-heatmap-hint');
+    if (hint) hint.textContent = hm.dataset.hmTip;
+  }
+});
+document.getElementById('fl-search')?.addEventListener('input', (e) => {
+  const q = (e.target.value || '').trim().toLowerCase();
+  document.querySelectorAll('#fl-list > .fl-card').forEach((card) => {
+    card.style.display = (!q || card.textContent.toLowerCase().includes(q)) ? '' : 'none';
+  });
+});
+document.getElementById('view-dashboard').dataset._dummy = '';
+
 const FLOW_DEFAULTS = "অ্যাসিটোনের বিক্রিয়া\nCH₃COCH₃\n[O], K₂Cr₂O₇/H₂SO₄ | CH₃COOH + CO₂ + H₂O | অ্যাসিটিক এসিড\n2[H], LiAlH₄ | CH₃CH(OH)CH₃ | আইসোপ্রোপাইল অ্যালকোহল\n4[H], Zn-Hg/HCl | CH₃CH₂CH₃ | প্রোপেন\nNaHSO₃ | (CH₃)₂C(OH)SO₃Na | বাইসালফাইট যুত যৌগ\nHCN | (CH₃)₂C(OH)CN | সায়ানোহাইড্রিন\nNH₂OH | (CH₃)₂C=NOH | অক্সাইম\nNH₂NH₂ | (CH₃)₂C=NNH₂ | হাইড্রাজোন\nPCl₅ | CH₃CCl₂CH₃ | 2,2-ডাইক্লোরোপ্রোপেন\nI₂/NaOH | CHI₃ + CH₃COONa | আয়োডোফরম\nগাঢ় H₂SO₄ | C₆H₃(CH₃)₃ | মেসিটিলিন\nলঘু NaOH | (CH₃)₂C(OH)CH₂COCH₃ | ডাইঅ্যাসিটোন অ্যালকোহল\n===\nডায়াজোনিয়াম লবণের বিক্রিয়া\nC₆H₅N₂Cl\nH₂O, Δ | C₆H₅OH | ফেনল\nHBF₄, Δ | C₆H₅F | ফ্লোরোবেনজিন\nH₃PO₂ + H₂O, Cu⁺ | C₆H₆ | বেনজিন\nCu/HCl | C₆H₅Cl | গ্যাটারম্যান\nKI, Δ | C₆H₅I | আয়োডোবেনজিন\nCuCl/HCl | C₆H₅Cl | স্যান্ডমেয়ার\nCuCN/KCN | C₆H₅CN | ফিনাইল সায়ানাইড\nC₆H₅OH, NaOH | C₆H₅N=NC₆H₄OH | অ্যাজো রঞ্জক\n===\nফেনলের প্রতিস্থাপন\nC₆H₅OH\nগাঢ় HNO₃ + H₂SO₄ | C₆H₂(NO₂)₃OH | পিকরিক এসিড\nগাঢ় H₂SO₄ | o- ও p-HOC₆H₄SO₃H | সালফোনেশন\nCl₂, FeCl₃ | o- ও p-ClC₆H₄OH | ক্লোরিনেশন\nCH₃Cl, AlCl₃ | o- ও p-ক্রেসল | অ্যালকাইলেশন\nCH₃COCl, AlCl₃ | o- ও p-HOC₆H₄COCH₃ | অ্যাসাইলেশন".split('\n===\n');
 function flowCustom() { try { return JSON.parse(localStorage.getItem('palla_flows') || '[]'); } catch (e) { return []; } }
 function renderFlows() {
@@ -21396,16 +22543,36 @@ function showView(viewId) {
         restartCssAnim(target, 'view-enter');
       }
 
+      if (window.__pallaEnsureViewRendered) window.__pallaEnsureViewRendered(viewId);
       document.querySelectorAll('.nav-item').forEach((btn) => {
         const active = btn.dataset.nav === viewId;
-        btn.className = active
-          ? 'nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold bg-[#1C2030] text-white border border-[#252A3B]'
-          : 'nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent';
+        btn.classList.toggle('nav-is-active', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-400', !active);
+        if (active) {
+          const ico = btn.querySelector('.nav-icon');
+          if (ico) { ico.classList.remove('icon-alive-pop'); void ico.offsetWidth; ico.classList.add('icon-alive-pop'); }
+        }
       });
+      // Sync Mobile Floating Bottom Nav
+      const bn = document.getElementById('palla-bottom-nav');
+      if (bn) {
+        const hideBn = (viewId === 'battle');
+        bn.classList.toggle('bn-hidden', hideBn);
+        document.body.classList.toggle('pbn-pad-active', !hideBn);
+        bn.querySelectorAll('[data-pbn]').forEach((item) => {
+          const act = item.dataset.pbn === viewId;
+          item.classList.toggle('active', act);
+          if (act) {
+            const ico = item.querySelector('.pbn-ico');
+            if (ico) { ico.classList.remove('icon-alive-pop'); void ico.offsetWidth; ico.classList.add('icon-alive-pop'); }
+          }
+        });
+      }
       if (viewId === 'battle') {
         state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
       }
-      if (viewId === 'qbank' && typeof renderQBankView === 'function') {
+      if (viewId === 'qbank' && _lazyRendered.has('qbank') && typeof renderQBankView === 'function') {
         renderQBankView();
       }
       if (viewId === 'formulas' && typeof renderFormulasView === 'function') {
@@ -25547,7 +26714,18 @@ function showView(viewId) {
       math: { id: 'math', label: 'গণিত', short: 'Math', color: 'amber' }
     };
 
-    const DEFAULT_FORMULAS = JSON.parse(document.getElementById("default-formulas").textContent);
+    let _cachedDefaultFormulas = null;
+    function getDefaultFormulasLazy() {
+      if (_cachedDefaultFormulas) return _cachedDefaultFormulas;
+      try {
+        const el = document.getElementById("default-formulas");
+        _cachedDefaultFormulas = el ? JSON.parse(el.textContent) : [];
+      } catch (e) {
+        _cachedDefaultFormulas = [];
+      }
+      return _cachedDefaultFormulas;
+    }
+    const DEFAULT_FORMULAS = [];
 
     function classifyFormulaMeta(rawText = '') {
       const s = String(rawText || '').toLowerCase();
@@ -26895,11 +28073,11 @@ function showView(viewId) {
             return;
           }
           if (Array.isArray(parsed) && parsed.length) {
-            const latest = new Map(DEFAULT_FORMULAS.map((x) => [x.id, x]));
+            const latest = new Map(getDefaultFormulasLazy().map((x) => [x.id, x]));
             const loaded = parsed.map((f) => (f.isDefault && latest.has(f.id) ? { ...latest.get(f.id), isDefault: true, seq: f.seq } : f)).map((f, i) => normalizeFormulaRecord(f, i + 1)).filter(Boolean);
             const haveIds = new Set(loaded.map((x) => x.id));
             let merged = false;
-            DEFAULT_FORMULAS.forEach((df, i) => {
+            getDefaultFormulasLazy().forEach((df, i) => {
               if (!haveIds.has(df.id)) {
                 const n = normalizeFormulaRecord({ ...df, isDefault: true }, i + 1);
                 if (n) { loaded.push(n); merged = true; }
@@ -26920,7 +28098,7 @@ function showView(viewId) {
         updateFormulaCloudStatusUI();
         return;
       }
-      state.formulas = DEFAULT_FORMULAS.map((f, i) => normalizeFormulaRecord({ ...f, isDefault: true }, i + 1)).filter(Boolean);
+      state.formulas = getDefaultFormulasLazy().map((f, i) => normalizeFormulaRecord({ ...f, isDefault: true }, i + 1)).filter(Boolean);
       saveFormulas();
       ensureInitialPacksIndexed();
       updateFormulaCloudStatusUI();
@@ -26931,7 +28109,7 @@ function showView(viewId) {
       return JSON.stringify([f.title, f.topic, f.latex, f.vars, f.tip, f.level, f.image, f.graph, f.subject, f.paper]);
     }
     function defaultSigs() {
-      if (!defaultSigCache) defaultSigCache = new Map(DEFAULT_FORMULAS.map((f, i) => { const n = normalizeFormulaRecord({ ...f, isDefault: true }, i + 1); return [n?.id, n && formulaSig(n)]; }));
+      if (!defaultSigCache) defaultSigCache = new Map(getDefaultFormulasLazy().map((f, i) => { const n = normalizeFormulaRecord({ ...f, isDefault: true }, i + 1); return [n?.id, n && formulaSig(n)]; }));
       return defaultSigCache;
     }
     function saveFormulas() {
@@ -28974,7 +30152,7 @@ function showView(viewId) {
         const have = new Set(state.formulas.map((f) => f.id));
         let maxSeq = state.formulas.reduce((m, x) => Math.max(m, Number(x.seq || 0)), 0);
         let added = 0;
-        DEFAULT_FORMULAS.forEach((df) => {
+        getDefaultFormulasLazy().forEach((df) => {
           if (!have.has(df.id)) {
             state.formulas.push(normalizeFormulaRecord({ ...df, isDefault: true, level: ADVANCED_FORMULA_IDS.has(df.id) ? 'advanced' : (df.level || 'basic') }, ++maxSeq));
             added++;
@@ -29628,19 +30806,52 @@ function showView(viewId) {
     safeBootStep('gamePrefs', () => renderGamePrefsUI());
     safeBootStep('drafts', () => renderDraftQuestions());
     safeBootStep('savedQuizzes', () => renderSavedQuizzesUI());
-    safeBootStep('loadQBank', () => loadQuestionBank());
-    safeBootStep('renderQBank', () => renderQBankView());
-    safeBootStep('loadFormulas', () => loadFormulas());
-    safeBootStep('renderFormulas', () => renderFormulasView());
-    safeBootStep('loadGraphs', () => loadGraphs());
-    safeBootStep('renderGraphs', () => renderGraphsView());
+    const _lazyRendered = new Set();
+    window.__pallaEnsureViewRendered = function(viewId) {
+      if (_lazyRendered.has(viewId)) return;
+      _lazyRendered.add(viewId);
+      try {
+        if (viewId === 'qbank') { if (typeof loadQuestionBank === 'function') loadQuestionBank(); if (typeof renderQBankView === 'function') renderQBankView(); }
+        if (viewId === 'formulas') { if (typeof loadFormulas === 'function') loadFormulas(); if (typeof renderFormulasView === 'function') renderFormulasView(); }
+        if (viewId === 'graphs') { if (typeof loadGraphs === 'function') loadGraphs(); if (typeof renderGraphsView === 'function') renderGraphsView(); }
+        if (viewId === 'history') { if (typeof renderHistoryView === 'function') renderHistoryView(); }
+        if (viewId === 'admin') { if (typeof renderAdminStudentsView === 'function') renderAdminStudentsView(); }
+      } catch (e) { console.error('[Palla lazy]', viewId, e); }
+    };
     safeBootStep('profiles', () => renderProfilesUI());
-    safeBootStep('customChats', () => renderCustomChatsUI());
-    safeBootStep('customEmojis', () => renderCustomEmojisUI());
-    safeBootStep('commentary', () => renderCommentaryModalUI());
-    safeBootStep('history', () => renderHistoryView());
     safeBootStep('authUI', () => syncAuthUserToUI());
-    safeBootStep('adminStudents', () => renderAdminStudentsView());
+    // Instant lightweight badge counts without parsing 2.6MB JSON on startup
+    safeBootStep('fastBadges', () => {
+      const fEl = document.getElementById('sidebar-formulas-count');
+      if (fEl && (!state.formulas || !state.formulas.length)) fEl.textContent = '1K+';
+      const hEl = document.getElementById('sidebar-history-count');
+      if (hEl) hEl.textContent = String((state.matchHistory || []).length);
+      const pEl = document.getElementById('sidebar-profiles-count');
+      if (pEl) pEl.textContent = String((state.savedProfiles || []).length);
+      const sEl = document.getElementById('sidebar-saved-quizzes-count');
+      if (sEl) sEl.textContent = String((state.savedQuizzes || []).length);
+      const qEl = document.getElementById('sidebar-qbank-count');
+      if (qEl) qEl.textContent = String((state.questionBank || []).length);
+      const flEl = document.getElementById('sidebar-flow-count');
+      if (flEl) flEl.textContent = String(FLOW_DEFAULTS.length + flowCustom().length);
+    });
+    // Idle background warm-up so switching tabs is instantaneous!
+    const _idlePrewarm = () => {
+      safeBootStep('loadQBank', () => loadQuestionBank());
+      safeBootStep('loadGraphs', () => loadGraphs());
+      safeBootStep('customChats', () => renderCustomChatsUI());
+      safeBootStep('customEmojis', () => renderCustomEmojisUI());
+      safeBootStep('commentary', () => renderCommentaryModalUI());
+      if (typeof renderDashboard === 'function') safeBootStep('refreshDash', () => renderDashboard());
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(_idlePrewarm, { timeout: 1400 });
+    else setTimeout(_idlePrewarm, 280);
+    // Open initial view from URL hash (PWA shortcuts!) or default to Dashboard
+    const _hashView = (window.location.hash || '').replace(/^#/, '');
+    const _validViews = ['dashboard', 'home', 'rooms', 'saved-quizzes', 'qbank', 'flow', 'formulas', 'graphs', 'profiles', 'history', 'admin'];
+    const _initialView = _validViews.includes(_hashView) ? _hashView : 'dashboard';
+    window.showView = showView;
+    safeBootStep('initialView', () => showView(_initialView));
     safeBootStep('events', () => initEventListeners());
     safeBootStep('qbankEvents', () => initQBankEvents());
     safeBootStep('svgEvents', () => initSvgStudioEvents());
@@ -29744,331 +30955,87 @@ function showView(viewId) {
 })();
 </script>
 
-    <!-- STRUCTURAL FORMULA VIEW & STUDENT PROFILE MODAL -->
-    <div id="view-structural-formulas" class="view-panel hidden p-4 md:p-6 max-w-7xl mx-auto">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-4 border-b border-red-900/30">
-        <div>
-          <h2 class="text-2xl font-bold text-red-500 flex items-center gap-2">
-            <svg class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-            </svg>
-            <span data-i18n="chem_title">রসায়নের গাঠনিক সংকেত ও আণবিক চিত্র</span>
-          </h2>
-          <p class="text-sm text-slate-400 mt-1" data-i18n="chem_subtitle">উচ্চ-রেজল্যুশন SVG ও রাসায়নিক স্ট্রাকচার সমাহার</p>
-        </div>
-        <div class="flex items-center gap-3">
-          <input type="text" id="chem-search" placeholder="যৌগ বা সংকেত খুঁজুন..." class="px-4 py-2 bg-slate-900 border border-red-900/40 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-red-500" onkeyup="filterChemFormulas()"/>
-          <button onclick="openImportChemModal()" class="px-4 py-2 bg-red-700 hover:bg-red-600 text-white font-medium rounded-lg text-sm flex items-center gap-2 btn-shake">
-            <span>+ সংকেত ইম্পোর্ট</span>
-          </button>
-        </div>
-      </div>
+    <!-- SLEEK FLOATING MOBILE BOTTOM NAVIGATION BAR (< 1024px) -->
+  <nav id="palla-bottom-nav" aria-label="মোবাইল নেভিগেশন">
+    <button type="button" class="pbn-item active" data-pbn="dashboard" aria-label="ড্যাশবোর্ড">
+      <span class="pbn-ico"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span>
+      <span>ড্যাশবোর্ড</span>
+    </button>
+    <button type="button" class="pbn-item" data-pbn="formulas" aria-label="সূত্র ভান্ডার">
+      <span class="pbn-ico"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M18 4H6l6.5 8L6 20h12"/></svg></span>
+      <span>সূত্র</span>
+    </button>
+    <button type="button" class="pbn-item pbn-center" data-pbn="home" aria-label="নতুন ব্যাটেল">
+      <span class="pbn-ico"><svg class="palla-battle-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="translate(32 32) scale(1.12)"><g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE" fill-opacity="0.92"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/></g></svg></span>
+      <span>ব্যাটেল</span>
+    </button>
+    <button type="button" class="pbn-item" data-pbn="flow" aria-label="ফ্লো চার্ট">
+      <span class="pbn-ico"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4"/><path d="M6.5 16v-2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/></svg></span>
+      <span>ফ্লোচার্ট</span>
+    </button>
+    <button type="button" class="pbn-item" id="pbn-menu-btn" aria-label="সব মেনু">
+      <span class="pbn-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>
+      </span>
+      <span>মেনু</span>
+    </button>
+  </nav>
 
-      <!-- Categories -->
-      <div class="flex flex-wrap gap-2 mb-6" id="chem-cat-filters">
-        <button onclick="filterChemCategory('all')" class="chem-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-red-950 text-red-400 border border-red-800/40 active">সব সংকেত</button>
-        <button onclick="filterChemCategory('organic')" class="chem-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-400 hover:text-red-400 border border-slate-800">জৈব রসায়ন</button>
-        <button onclick="filterChemCategory('functional')" class="chem-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-400 hover:text-red-400 border border-slate-800">কার্যকারী মূলক</button>
-        <button onclick="filterChemCategory('aromatic')" class="chem-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-400 hover:text-red-400 border border-slate-800">অ্যারোমেটিক যৌগ</button>
-        <button onclick="filterChemCategory('isomer')" class="chem-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-slate-400 hover:text-red-400 border border-slate-800">সমাণুতা</button>
-      </div>
-
-      <!-- Structural Cards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="chem-cards-grid">
-        <!-- Rendered by JS -->
-      </div>
-    </div>
-
-    <!-- STUDENT DETAILS & PROFILE EDIT MODAL -->
-    <div id="student-details-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[10000] hidden flex items-center justify-center p-4">
-      <div class="bg-slate-900 border border-red-900/50 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-        <button onclick="closeStudentModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl font-bold">&times;</button>
-        <h3 class="text-xl font-bold text-red-500 mb-1 flex items-center gap-2">
-          <span>🎓</span> <span data-i18n="student_info_title">শিক্ষার্থী প্রোফাইল সেটআপ</span>
-        </h3>
-        <p class="text-xs text-slate-400 mb-6" data-i18n="student_info_sub">তোমার শিক্ষা সংক্রান্ত সঠিক তথ্য দিয়ে প্রোফাইল আপডেট করো</p>
-
-        <form id="student-form" onsubmit="saveStudentDetails(event)" class="space-y-4">
-          <!-- Profile Pic -->
-          <div class="flex items-center gap-4 pb-4 border-b border-slate-800">
-            <img id="modal-avatar-preview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ef4444'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm0 14c-2.03 0-3.8-.85-5.05-2.2.03-1.68 3.37-2.6 5.05-2.6s5.02.92 5.05 2.6C15.8 19.15 14.03 20 12 20z'/></svg>" class="w-16 h-16 rounded-full border-2 border-red-500 object-cover" />
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="upload_pic">কাস্টম প্রোফাইল পিকচার</label>
-              <input type="file" id="student-avatar-file" accept="image/*" onchange="handleAvatarUpload(event)" class="text-xs text-slate-400 file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-red-950 file:text-red-400 hover:file:bg-red-900" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="student_name">পূর্ণ নাম *</label>
-            <input type="text" id="st-name" required class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:border-red-500" placeholder="যেমন: নাবিল আহমেদ" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="student_class">বর্তমান শ্রেণি *</label>
-              <select id="st-class" required class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:border-red-500">
-                <option value="HSC-1st">একাদশ শ্রেণি (HSC 1st Year)</option>
-                <option value="HSC-2nd">দ্বাদশ শ্রেণি (HSC 2nd Year)</option>
-                <option value="HSC-Examinee">HSC পরীক্ষার্থী</option>
-                <option value="Admission">এডমিশন পরীক্ষার্থী</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="hsc_batch">HSC ব্যাচ / সাল *</label>
-              <select id="st-batch" required class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:border-red-500">
-                <option value="2028">HSC 2028 (আসন্ন)</option>
-                <option value="2027">HSC 2027</option>
-                <option value="2026">HSC 2026</option>
-                <option value="2025">HSC 2025</option>
-                <option value="2024">HSC 2024</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="group">বিভাগ (Group) *</label>
-              <select id="st-group" required class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:border-red-500">
-                <option value="Science" selected>বিজ্ঞান (Science)</option>
-                <option value="Commerce">ব্যবসায় শিক্ষা (Commerce)</option>
-                <option value="Arts">মানবিক (Arts)</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="college_acronym">কলেজের সংক্ষিপ্ত নাম (Acronym)</label>
-              <input type="text" id="st-college-acronym" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:border-red-500" placeholder="যেমন: NDC, ACC, RUMC" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1" data-i18n="college_name">কলেজের পূর্ণ নাম (ঐচ্ছিক)</label>
-            <input type="text" id="st-college-full" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:border-red-500" placeholder="যেমন: নটর ডেম কলেজ, ঢাকা" />
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 text-xs">
-            <div>
-              <label class="block text-slate-400 mb-1" data-i18n="ssc_year">SSC সাল</label>
-              <input type="text" id="st-ssc-year" class="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded text-slate-200" placeholder="2024" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1" data-i18n="hsc_roll">HSC রোল</label>
-              <input type="text" id="st-hsc-roll" class="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded text-slate-200" placeholder="ঐচ্ছিক" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1" data-i18n="hsc_reg">রেজি: নম্বর</label>
-              <input type="text" id="st-hsc-reg" class="w-full px-2 py-1.5 bg-slate-950 border border-slate-800 rounded text-slate-200" placeholder="ঐচ্ছিক" />
-            </div>
-          </div>
-
-          <div class="pt-4 flex justify-end gap-3">
-            <button type="button" onclick="closeStudentModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs" data-i18n="cancel">বাতিল</button>
-            <button type="submit" class="px-5 py-2 bg-red-600 hover:bg-red-500 text-white font-bold rounded-lg text-xs shadow-lg btn-shake" data-i18n="save_profile">সেভ করুন</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- MOBILE BOTTOM NAVIGATION -->
-    <div id="mobile-bottom-nav">
-      <button onclick="showView('view-dashboard')" class="mobile-bottom-item active">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-        <span data-i18n="nav_dashboard">ড্যাশবোর্ড</span>
-      </button>
-      <button onclick="showView('view-formulas')" class="mobile-bottom-item">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M12 7h.01M15 7h.01M16 21H8a2 2 0 01-2-2V5a2 2 0 012-2h8a2 2 0 012 2v14a2 2 0 01-2 2z"/></svg>
-        <span data-i18n="nav_formulas">সূত্রাবলি</span>
-      </button>
-      <button onclick="showView('view-structural-formulas')" class="mobile-bottom-item">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-        <span data-i18n="nav_chem">গাঠনিক</span>
-      </button>
-      <button onclick="showView('view-flowcharts')" class="mobile-bottom-item">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
-        <span data-i18n="nav_flow">ফ্লোচার্ট</span>
-      </button>
-      <button onclick="openStudentModal()" class="mobile-bottom-item">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-        <span data-i18n="nav_profile">প্রোফাইল</span>
-      </button>
-    </div>
-
-    <!-- PALLA SCRIPT UPGRADES -->
-    <script id="palla-upgrade-script">
-      // 1. Initial Default View: Open Dashboard on Load
-      document.addEventListener('DOMContentLoaded', function() {
-        if (typeof showView === 'function') {
-          showView('view-dashboard');
-        }
-        loadChemFormulas();
-        loadSavedStudentProfile();
-      });
-
-      // 2. English / Bangla I18n UI Translator
-      window.PALLA_LANG = {
-        current: 'bn',
-        dict: {
-          en: {
-            chem_title: 'Chemistry Structural Formulas & Molecular Models',
-            chem_subtitle: 'High-Resolution SVG & Chemical Structure Collection',
-            student_info_title: 'Student Profile Setup',
-            student_info_sub: 'Update your profile with accurate academic details',
-            nav_dashboard: 'Dashboard',
-            nav_formulas: 'Formulas',
-            nav_chem: 'Structures',
-            nav_flow: 'Flowchart',
-            nav_profile: 'Profile',
-            save_profile: 'Save Profile',
-            cancel: 'Cancel',
-            student_name: 'Full Name *',
-            student_class: 'Current Class *',
-            hsc_batch: 'HSC Batch / Year *',
-            group: 'Group *',
-            college_acronym: 'College Acronym',
-            college_name: 'Full College Name'
-          },
-          bn: {
-            chem_title: 'রসায়নের গাঠনিক সংকেত ও আণবিক চিত্র',
-            chem_subtitle: 'উচ্চ-রেজল্যুশন SVG ও রাসায়নিক স্ট্রাকচার সমাহার',
-            student_info_title: 'শিক্ষার্থী প্রোফাইল সেটআপ',
-            student_info_sub: 'তোমার শিক্ষা সংক্রান্ত সঠিক তথ্য দিয়ে প্রোফাইল আপডেট করো',
-            nav_dashboard: 'ড্যাশবোর্ড',
-            nav_formulas: 'সূত্রাবলি',
-            nav_chem: 'গাঠনিক',
-            nav_flow: 'ফ্লোচার্ট',
-            nav_profile: 'প্রোফাইল',
-            save_profile: 'সেভ করুন',
-            cancel: 'বাতিল',
-            student_name: 'পূর্ণ নাম *',
-            student_class: 'বর্তমান শ্রেণি *',
-            hsc_batch: 'HSC ব্যাচ / সাল *',
-            group: 'বিভাগ (Group) *',
-            college_acronym: 'কলেজের সংক্ষিপ্ত নাম (Acronym)',
-            college_name: 'কলেজের পূর্ণ নাম (ঐচ্ছিক)'
+  <script id="palla-v5-micro-ux">
+    (function() {
+      const haptic = (ms) => {
+        try {
+          if (navigator.vibrate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            navigator.vibrate(ms);
           }
-        },
-        toggle: function() {
-          this.current = (this.current === 'bn') ? 'en' : 'bn';
-          document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (this.dict[this.current] && this.dict[this.current][key]) {
-              el.innerText = this.dict[this.current][key];
-            }
-          });
-          const btn = document.getElementById('lang-toggle-btn');
-          if (btn) btn.innerText = (this.current === 'bn') ? 'EN' : 'বাংলা';
-        }
+        } catch (e) {}
       };
 
-      // 3. Chemistry Structural Formulas Data & Renderer
-      const DEFAULT_CHEM_FORMULAS = [
-        { id: 'c1', name: 'বেনজিন (Benzene)', formula: 'C₆H₆', category: 'aromatic', svg: `<svg viewBox="0 0 100 100" class="w-full h-32"><polygon points="50,15 80,32 80,68 50,85 20,68 20,32" fill="none" stroke="#ef4444" stroke-width="3"/><circle cx="50" cy="50" r="22" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,2"/></svg>`, desc: 'অ্যারোমেটিক যৌগের মূল নিউক্লিয়াস' },
-        { id: 'c2', name: 'অ্যালডিহাইড মূলক (-CHO)', formula: '-CHO', category: 'functional', svg: `<svg viewBox="0 0 120 80" class="w-full h-32"><text x="10" y="45" fill="#f8fafc" font-size="20" font-weight="bold">R—C</text><line x1="60" y1="35" x2="90" y2="15" stroke="#ef4444" stroke-width="3"/><line x1="64" y1="39" x2="94" y2="19" stroke="#ef4444" stroke-width="3"/><text x="100" y="20" fill="#ef4444" font-size="18" font-weight="bold">O</text><line x1="55" y1="50" x2="85" y2="70" stroke="#38bdf8" stroke-width="3"/><text x="90" y="75" fill="#38bdf8" font-size="18" font-weight="bold">H</text></svg>`, desc: 'অ্যালডিহাইড কার্যকরী মূলকের দ্বিবন্ধন কাঠামো' },
-        { id: 'c3', name: 'কার্বক্সিলিক অ্যাসিড (-COOH)', formula: '-COOH', category: 'functional', svg: `<svg viewBox="0 0 120 80" class="w-full h-32"><text x="10" y="45" fill="#f8fafc" font-size="20" font-weight="bold">R—C</text><line x1="60" y1="35" x2="90" y2="15" stroke="#ef4444" stroke-width="3"/><line x1="64" y1="39" x2="94" y2="19" stroke="#ef4444" stroke-width="3"/><text x="100" y="20" fill="#ef4444" font-size="18" font-weight="bold">O</text><line x1="55" y1="50" x2="75" y2="65" stroke="#38bdf8" stroke-width="3"/><text x="80" y="70" fill="#34d399" font-size="16" font-weight="bold">O—H</text></svg>`, desc: 'জৈব অ্যাসিডের গাঠনিক রূপ' }
-      ];
-
-      function loadChemFormulas() {
-        const grid = document.getElementById('chem-cards-grid');
-        if (!grid) return;
-        grid.innerHTML = DEFAULT_CHEM_FORMULAS.map(item => `
-          <div class="structural-card flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs px-2 py-0.5 rounded bg-red-950 text-red-400 font-bold border border-red-800/40">${item.category.toUpperCase()}</span>
-                <span class="text-xs text-slate-400 font-mono">${item.formula}</span>
-              </div>
-              <h4 class="text-base font-bold text-slate-100 mb-2">${item.name}</h4>
-              <div class="p-3 bg-slate-950 rounded-lg flex items-center justify-center my-3 border border-slate-800">
-                ${item.svg}
-              </div>
-              <p class="text-xs text-slate-400 mb-3">${item.desc}</p>
-            </div>
-            <button onclick="zoomChemSvg('${item.id}')" class="w-full py-1.5 bg-red-950 hover:bg-red-900 text-red-400 border border-red-800/50 rounded-lg text-xs font-semibold btn-shake">
-              🔍 হাই-রেজল্যুশন ভিউ
-            </button>
-          </div>
-        `).join('');
-      }
-
-      function filterChemCategory(cat) {
-        document.querySelectorAll('.chem-cat-btn').forEach(b => b.classList.remove('bg-red-950', 'text-red-400', 'border-red-800/40'));
-        if (cat === 'all') loadChemFormulas();
-        else {
-          const grid = document.getElementById('chem-cards-grid');
-          const filtered = DEFAULT_CHEM_FORMULAS.filter(c => c.category === cat);
-          grid.innerHTML = filtered.map(item => `
-            <div class="structural-card">
-              <h4 class="text-base font-bold text-slate-100">${item.name}</h4>
-              <div class="p-3 bg-slate-950 rounded-lg my-2">${item.svg}</div>
-            </div>
-          `).join('');
-        }
-      }
-
-      // 4. Student Modal & Profile Upload Logic
-      function openStudentModal() {
-        const modal = document.getElementById('student-details-modal');
-        if (modal) modal.classList.remove('hidden');
-      }
-      function closeStudentModal() {
-        const modal = document.getElementById('student-details-modal');
-        if (modal) modal.classList.add('hidden');
-      }
-
-      function handleAvatarUpload(event) {
-        const file = event.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = function(e) {
-            document.getElementById('modal-avatar-preview').src = e.target.result;
-            localStorage.setItem('palla_custom_avatar', e.target.result);
-          };
-          reader.readAsDataURL(file);
-        }
-      }
-
-      function saveStudentDetails(e) {
-        e.preventDefault();
-        const data = {
-          name: document.getElementById('st-name').value,
-          stClass: document.getElementById('st-class').value,
-          batch: document.getElementById('st-batch').value,
-          group: document.getElementById('st-group').value,
-          collegeAcronym: document.getElementById('st-college-acronym').value,
-          collegeFull: document.getElementById('st-college-full').value,
-          sscYear: document.getElementById('st-ssc-year').value,
-          hscRoll: document.getElementById('st-hsc-roll').value,
-          hscReg: document.getElementById('st-hsc-reg').value
-        };
-        localStorage.setItem('palla_student_details', JSON.stringify(data));
-        closeStudentModal();
-        applyStudentProfileBadge(data);
-        alert('শিক্ষার্থী প্রোফাইল সফলভাবে আপডেট করা হয়েছে!');
-      }
-
-      function loadSavedStudentProfile() {
-        const saved = localStorage.getItem('palla_student_details');
-        if (saved) {
-          try {
-            const d = JSON.parse(saved);
-            applyStudentProfileBadge(d);
-          } catch(e) {}
-        }
-        const customAvatar = localStorage.getItem('palla_custom_avatar');
-        if (customAvatar) {
-          document.querySelectorAll('.user-avatar-img').forEach(img => img.src = customAvatar);
-        }
-      }
-
-      function applyStudentProfileBadge(data) {
-        if (!data || !data.name) return;
-        document.querySelectorAll('.profile-name-display').forEach(el => {
-          el.innerText = data.name + (data.collegeAcronym ? ` (${data.collegeAcronym})` : '');
-          el.classList.add('profile-app-font');
+      // Mobile Floating Bottom Nav interactions
+      const bn = document.getElementById('palla-bottom-nav');
+      if (bn) {
+        document.body.classList.add('pbn-pad-active');
+        bn.addEventListener('click', (e) => {
+          const btn = e.target.closest('.pbn-item');
+          if (!btn) return;
+          haptic(9);
+          const ico = btn.querySelector('.pbn-ico');
+          if (ico) {
+            ico.classList.remove('icon-alive-pop');
+            void ico.offsetWidth;
+            ico.classList.add('icon-alive-pop');
+          }
+          if (btn.id === 'pbn-menu-btn') {
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            if (menuBtn) menuBtn.click();
+            return;
+          }
+          const target = btn.dataset.pbn;
+          if (target && typeof window.showView === 'function') {
+            window.showView(target);
+          }
         });
       }
-    </script>
-    
+
+      // Gentle alive micro-pop & soft glow ring on ANY nav/icon tap (ZERO shake!)
+      document.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('.nav-item, .db-card, .pv-kpi, .open-pwa-install-trigger, .toggle-fullscreen-btn, .open-palette-btn');
+        if (!btn) return;
+        haptic(6);
+        const ico = btn.querySelector('.nav-icon, .pv-kpi-icon, svg');
+        if (ico && !ico.closest('#edge-circular-timer')) {
+          ico.classList.remove('icon-alive-pop');
+          void ico.offsetWidth;
+          ico.classList.add('icon-alive-pop');
+        }
+      }, { passive: true });
+
+      // Hash change support for PWA app shortcuts
+      window.addEventListener('hashchange', () => {
+        const v = (window.location.hash || '').replace(/^#/, '');
+        if (v && typeof window.showView === 'function') window.showView(v);
+      });
+    })();
+  </script>
 </body>
 </html>
