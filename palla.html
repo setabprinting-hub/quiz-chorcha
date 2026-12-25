@@ -4313,6 +4313,151 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       }
     }
 
+  
+    /* ================================================================
+       PALLA v17: SILK MOTION MASTER EDITION (ZERO BOUNCE / ZERO JITTER)
+       Every single Dashboard element, icon, chart, cell & profile lives!
+       ================================================================ */
+
+    /* --- 1. STUDY ACTIVITY HEATMAP: Staggered Ripple + Hover Lift + Tap Pulse --- */
+    @keyframes pmHeatPop {
+      0%   { opacity: 0; transform: scale(0.76) translateY(4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pv-heat-cell {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 0.2s ease !important;
+      will-change: transform;
+    }
+    .pv-heat-cell.pm-enter {
+      animation: pmHeatPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--hi, 0) * 16ms);
+    }
+    .pv-heat-cell:hover {
+      transform: translateY(-2.5px) scale(1.1) !important;
+      z-index: 6 !important;
+      box-shadow: 0 8px 18px -6px rgba(139, 92, 246, 0.55) !important;
+    }
+    .pv-heat-cell:active {
+      transform: scale(0.94) !important;
+    }
+
+    /* --- 2. 7 দিন / 30 দিন / সব SEGMENTED RANGE TABS: Silky Fluid Switch --- */
+    .pv-seg-btn {
+      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.22s ease,
+                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .pv-seg-btn:hover:not(.active) {
+      transform: translateY(-1px);
+    }
+    .pv-seg-btn:active {
+      transform: scale(0.95) !important;
+    }
+
+    /* --- 3. SMOOTH MASKED CHART REVEALS (Spline + Bars + Score Ring) --- */
+    @keyframes pmMaskRevealX {
+      0%   { clip-path: inset(0 100% 0 0); opacity: 0.4; }
+      100% { clip-path: inset(0 0% 0 0);   opacity: 1; }
+    }
+    @keyframes pmBarGrow {
+      0%   { transform: scaleY(0); opacity: 0.35; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes pmFadeUpSoft {
+      0%   { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .pm-spline-reveal {
+      animation: pmMaskRevealX 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .pv-bar-item {
+      transform-origin: bottom center !important;
+      animation: pmBarGrow 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--bi, 0) * 52ms);
+    }
+    .pv-bar-val {
+      animation: pmFadeUpSoft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--bi, 0) * 52ms + 160ms);
+    }
+
+    /* --- 4. MAIN PROFILE / HERO AVATAR: Calm Breathing Aura + Smooth Hover Tilt --- */
+    @keyframes pmHaloBreath {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.28), 0 8px 24px -10px rgba(34, 211, 238, 0.35); }
+      50%      { box-shadow: 0 0 0 6px rgba(139, 92, 246, 0.08), 0 10px 28px -8px rgba(34, 211, 238, 0.5); }
+    }
+    #db-av .palla-sav,
+    #db-av .palla-emoji-badge {
+      animation: pmHaloBreath 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    #db-av:hover .palla-sav,
+    #db-av:hover .palla-emoji-badge {
+      transform: scale(1.06) rotate(-3deg);
+    }
+
+    /* --- 5. UNMISTAKABLE, CRYSTAL-CLEAR SIGMA (সূত্র), GRAPH (গ্রাফ), & ALL DASHBOARD ICONS --- */
+    @keyframes pmInkDrawClear {
+      0%   { stroke-dashoffset: 100; opacity: 0.15; }
+      15%  { opacity: 1; }
+      100% { stroke-dashoffset: 0;   opacity: 1; }
+    }
+    :is(button, a, .nav-item, .pbn-item, .db-card, .pv-kpi, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-sigma {
+      animation: pmInkDrawClear 0.62s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+      transform: translateY(-1.4px) !important;
+    }
+    :is(button, a, .nav-item, .db-card, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-graph-curve {
+      animation: pmInkDrawClear 0.66s cubic-bezier(0.22, 1, 0.36, 1) 40ms both !important;
+    }
+    :is(button, a, .nav-item, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-shield-check {
+      animation: pmInkDrawClear 0.56s cubic-bezier(0.22, 1, 0.36, 1) 70ms both !important;
+    }
+    :is(.pv-kpi, button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-check-tick {
+      animation: pmInkDrawClear 0.52s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+
+    /* Higher clarity on all Dashboard middle / top / KPI icons */
+    :is(.pv-kpi, button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-trophy-cup {
+      transform: translateY(-2.4px) !important;
+    }
+    :is(.pv-kpi, button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-clk-min {
+      transform: rotate(45deg) !important;
+    }
+    :is(.pv-kpi, button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-clk-hr {
+      transform: rotate(12deg) !important;
+    }
+    :is(.pv-kpi, button, a, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-diag-arr {
+      transform: translate(3px, -3px) !important;
+    }
+    :is(button, .pv-kpi, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-bolt-path {
+      transform: translateY(-2px) !important;
+    }
+    :is(button, .ic-host):is(:hover, :focus-visible, .ic-play) .ic-target-dot {
+      transform: scale(0.72) !important;
+      opacity: 0.72 !important;
+    }
+    :is(.pv-kpi, .db-card) {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.24s ease,
+                  box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .pv-kpi:hover, .db-card:hover {
+      transform: translateY(-2.5px) !important;
+    }
+
+    /* Respect reduced-motion globally */
+    @media (prefers-reduced-motion: reduce) {
+      .pv-heat-cell.pm-enter, .pm-spline-reveal, .pv-bar-item, .pv-bar-val,
+      #db-av .palla-sav, #db-av .palla-emoji-badge {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+        clip-path: none !important;
+      }
+    }
+
   </style>
   <script>
     try {
@@ -35065,6 +35210,50 @@ function showView(viewId) {
     setTimeout(upgradeIcons, 90);
   }
   document.addEventListener('click', () => setTimeout(upgradeIcons, 140), { passive: true });
+})();
+</script>
+
+<script>
+(function initPallaSilkV17() {
+  function replayDashboardMotion() {
+    // 1. Staggered Study Activity calendar cells
+    document.querySelectorAll('#db-heatmap-grid .pv-heat-cell').forEach((cell, idx) => {
+      cell.style.setProperty('--hi', String(idx));
+      cell.classList.remove('pm-enter');
+      void cell.offsetWidth;
+      cell.classList.add('pm-enter');
+    });
+    // 2. Smooth masked spline reveal
+    const sp = document.getElementById('db-spline-chart');
+    if (sp) {
+      sp.classList.remove('pm-spline-reveal');
+      void sp.offsetWidth;
+      sp.classList.add('pm-spline-reveal');
+    }
+    // 3. Re-ensure pathLength="100" on every Sigma, Graph Curve, Shield Check, Accuracy Tick
+    document.querySelectorAll('.ic-sigma, .ic-graph-curve, .ic-shield-check, .ic-check-tick, .ic-flow-edge').forEach((el) => {
+      el.setAttribute('pathLength', '100');
+    });
+    // 4. Tag Graph & Sigma inside Dashboard KPIs / Quick Access tiles too
+    document.querySelectorAll('#view-dashboard svg').forEach((svg) => {
+      const host = svg.closest('.pv-kpi, .db-card, button, a');
+      if (host) host.classList.add('ic-host');
+    });
+  }
+
+  // Initial load choreography
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(replayDashboardMotion, 180));
+  } else {
+    setTimeout(replayDashboardMotion, 180);
+  }
+
+  // Re-trigger smooth choreography on 7 দিন / 30 দিন / সব switches & nav back to Dashboard!
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.pv-seg-btn') || e.target.closest('[data-nav="dashboard"]') || e.target.closest('[data-pbn="dashboard"]')) {
+      setTimeout(replayDashboardMotion, 60);
+    }
+  }, { passive: true });
 })();
 </script>
 </body>
