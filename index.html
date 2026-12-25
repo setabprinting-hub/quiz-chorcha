@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#090A0F" />
+  <meta name="theme-color" content="#090A0F" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F3F5FA" media="(prefers-color-scheme: light)" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="application-name" content="Palla" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3250,8 +3253,8 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     }
 
     /* --- 2. HIDE UGLY APP INSTALL BUTTONS --- */
-    .open-pwa-install-trigger,
-    #sidebar-pwa-install-btn {
+    /* Hero install button stays hidden for a clean hero; sidebar/menu & mobile pill provide install */
+    #view-dashboard .open-pwa-install-trigger {
       display: none !important;
     }
 
@@ -3758,6 +3761,222 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         animation: none !important;
         transform: none !important;
       }
+    }
+
+  
+    /* ================================================================
+       PALLA v13: FULL OPTIMIZED MOBILE APP & INSTALL EXPERIENCE
+       ================================================================ */
+    html, body {
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, label, [role="button"] {
+      touch-action: manipulation;
+    }
+
+    /* Clean subtle install row inside Sidebar / Mobile Menu Drawer */
+    #sidebar-pwa-install-btn.palla-sb-install-row {
+      display: flex !important;
+      background: rgba(124, 58, 237, 0.08) !important;
+      border: 1px solid rgba(139, 92, 246, 0.25) !important;
+      color: #DDD6FE !important;
+      margin-top: 6px;
+    }
+    #sidebar-pwa-install-btn.palla-sb-install-row:hover {
+      background: rgba(124, 58, 237, 0.16) !important;
+      border-color: rgba(139, 92, 246, 0.45) !important;
+    }
+    html.light-mode #sidebar-pwa-install-btn.palla-sb-install-row {
+      background: #F5F3FF !important;
+      border: 1px solid rgba(109, 40, 217, 0.22) !important;
+      color: #5B21B6 !important;
+    }
+    @media all and (display-mode: standalone) {
+      #sidebar-pwa-install-btn.palla-sb-install-row,
+      #palla-mob-install-bar {
+        display: none !important;
+      }
+    }
+
+    /* Minimal, non-intrusive Floating Mobile Install Pill (above bottom nav) */
+    #palla-mob-install-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      z-index: 44;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px 9px 12px;
+      border-radius: 18px;
+      background: rgba(16, 19, 32, 0.92);
+      border: 1px solid rgba(139, 92, 246, 0.38);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.65);
+    }
+    html.light-mode #palla-mob-install-bar {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(109, 40, 217, 0.24);
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.2);
+    }
+    #palla-mob-install-bar.is-visible {
+      display: flex;
+      animation: pmBarSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes pmBarSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @media (min-width: 1024px) {
+      #palla-mob-install-bar { display: none !important; }
+    }
+
+    /* Native Mobile App Refinements (< 1024px) */
+    @media (max-width: 1023px) {
+      #mobile-top-header {
+        padding-top: max(10px, env(safe-area-inset-top, 0px)) !important;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+      }
+      .view-section {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      /* Crisp glass floating Bottom Nav Bar */
+      #palla-bottom-nav {
+        bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+        backdrop-filter: blur(22px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+      }
+      html.light-mode #palla-bottom-nav {
+        background: rgba(255, 255, 255, 0.9) !important;
+        border-color: rgba(15, 23, 42, 0.1) !important;
+        box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.22) !important;
+      }
+      html.light-mode #palla-bottom-nav .pbn-item:not(.active):not(.pbn-center) {
+        color: #475569 !important;
+      }
+      html.light-mode #palla-bottom-nav .pbn-item.active:not(.pbn-center) {
+        color: #6D28D9 !important;
+        background: rgba(109, 40, 217, 0.08) !important;
+      }
+    }
+
+    /* Phone-Specific Polish (< 640px) */
+    @media (max-width: 639px) {
+      /* Prevent iOS Safari auto-zoom on input focus */
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      /* Native Bottom-Sheet Modals on phones */
+      #profile-modal,
+      #pwa-guide-modal {
+        align-items: flex-end !important;
+        padding: 0 !important;
+      }
+      #profile-modal > div,
+      #pwa-guide-modal > div {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: 92dvh !important;
+        border-radius: 26px 26px 0 0 !important;
+        padding-bottom: env(safe-area-inset-bottom, 12px) !important;
+      }
+      /* Compact crisp mobile dashboard padding & typography */
+      #view-dashboard {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        padding-top: 12px !important;
+      }
+      #view-dashboard .pv-hero {
+        padding: 16px !important;
+        border-radius: 20px !important;
+      }
+      #view-dashboard .pv-kpi {
+        padding: 13px !important;
+        border-radius: 18px !important;
+      }
+      #view-dashboard .pv-kpi b {
+        font-size: 22px !important;
+      }
+      /* Smooth touch scrolling on wide formula/filter strips */
+      .no-scrollbar,
+      .ft-scroll {
+        -webkit-overflow-scrolling: touch;
+      }
+      /* Clean single-line Formula header on phones */
+      #formula-hero-header {
+        gap: 10px !important;
+      }
+      #formula-hero-header .fv-clean-btn {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+      }
+    }
+
+    /* Native install button inside #pwa-guide-modal */
+    #pwa-native-install-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 13px;
+      background: linear-gradient(135deg, #7C3AED 0%, #0891B2 100%);
+      color: #FFFFFF;
+      border: none;
+      box-shadow: 0 8px 20px -8px rgba(124, 58, 237, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    #pwa-native-install-btn:active { transform: scale(0.98); }
+    .pwa-https-note {
+      font-size: 11px;
+      line-height: 1.45;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #FDE68A;
+    }
+    html.light-mode .pwa-https-note {
+      background: #FFFBEB;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+  
+    /* v13.1: Crisp Light Mode mobile header buttons & always-visible active bottom-nav SVG */
+    html.light-mode #mobile-top-header button:not(.bg-gradient-to-r):not(.bg-violet-600) {
+      background: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+      color: #1E293B !important;
+    }
+    html.light-mode #mobile-top-header .text-amber-300 { color: #B45309 !important; }
+    html.light-mode #mobile-top-header .text-cyan-300  { color: #0E7490 !important; }
+    #palla-bottom-nav .pbn-item.active:not(.pbn-center) svg {
+      color: #DDD6FE !important;
+      stroke: currentColor !important;
+    }
+    #palla-bottom-nav .pbn-item.active:not(.pbn-center) .ic-flow-edge {
+      stroke-dashoffset: 0 !important;
+      animation: none !important;
+    }
+    html.light-mode #palla-bottom-nav .pbn-item.active:not(.pbn-center) svg {
+      color: #6D28D9 !important;
+      stroke: currentColor !important;
+    }
+    /* Ensure mobile install pill icon doesn't inherit dark text */
+    #palla-mob-install-bar .palla-logo-badge {
+      background: transparent !important;
+      box-shadow: 0 4px 12px -4px rgba(124, 58, 237, 0.5) !important;
     }
 
   </style>
@@ -6154,7 +6373,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             <span id="sidebar-admin-count" class="px-1.5 py-0.5 rounded-full bg-amber-500/15 dark:bg-amber-500/10 text-amber-300 dark:text-amber-300 text-[9.5px] font-bold tabular-nums">০</span>
           </button>
 
-          <button id="sidebar-pwa-install-btn" type="button" class="hidden open-pwa-install-trigger btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-cyan-300 hover:text-white hover:bg-[#181C2A] border border-transparent">
+          <button id="sidebar-pwa-install-btn" type="button" class="palla-sb-install-row open-pwa-install-trigger btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-cyan-300 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-6 h-6 rounded-lg bg-cyan-500/15 text-cyan-400 dark:text-cyan-300 dark:border-cyan-400/40 flex items-center justify-center shrink-0">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
@@ -34157,6 +34376,107 @@ function showView(viewId) {
   }
   const origShow = window.showView;
   document.addEventListener('click', () => setTimeout(scanAll, 120), { passive: true });
+})();
+</script>
+
+  <!-- Clean Dismissible Mobile App Install Pill (mobile/tablet only, hidden when installed) -->
+  <div id="palla-mob-install-bar" role="region" aria-label="Palla অ্যাপ ইনস্টল">
+    <div class="palla-logo-badge w-9 h-9 shrink-0" style="border-radius:11px;overflow:hidden">
+      <svg class="palla-battle-logo w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#1E1B4B"/>
+        <g transform="translate(32 32) scale(0.92)">
+          <g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g>
+          <path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/>
+        </g>
+      </svg>
+    </div>
+    <div class="min-w-0 flex-1">
+      <div class="text-[12.5px] font-extrabold leading-tight truncate text-white light-ink">Palla মোবাইল অ্যাপ</div>
+      <div class="text-[10.5px] text-slate-400 leading-tight truncate">হোম স্ক্রিনে ইনস্টল করে অফলাইনেও চালাও</div>
+    </div>
+    <button id="palla-mob-install-go" type="button" class="btn-fx px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white text-[11.5px] font-extrabold shrink-0">ইনস্টল</button>
+    <button id="palla-mob-install-x" type="button" class="w-7 h-7 rounded-full bg-slate-500/15 text-slate-400 flex items-center justify-center shrink-0 text-xs font-bold" aria-label="বন্ধ করো">×</button>
+  </div>
+
+
+<script>
+(function initPallaMobileAppV13() {
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  const isMobileViewport = () => window.innerWidth < 1024;
+  const isFileProto = () => window.location.protocol === 'file:';
+
+  // Ensure light-mode text inside install pill is crisp
+  const styleFix = document.createElement('style');
+  styleFix.textContent = 'html.light-mode #palla-mob-install-bar .light-ink{color:#0F172A!important;}';
+  document.head.appendChild(styleFix);
+
+  // Inject one-tap Install CTA & HTTPS note cleanly inside #pwa-guide-modal
+  const guideModal = document.getElementById('pwa-guide-modal');
+  const guideBody = guideModal?.querySelector('.p-5');
+  if (guideBody && !document.getElementById('pwa-native-install-btn')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'space-y-2.5 mb-3';
+    wrap.innerHTML = `
+      <button id="pwa-native-install-btn" type="button">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+        <span>এখনই অ্যাপ হিসেবে ইনস্টল করো</span>
+      </button>
+      
+    `;
+    guideBody.prepend(wrap);
+    document.getElementById('pwa-native-install-btn')?.addEventListener('click', () => {
+      if (typeof triggerStandaloneAppInstall === 'function') triggerStandaloneAppInstall();
+    });
+  }
+
+  // Floating dismissible mobile install pill logic
+  const bar = document.getElementById('palla-mob-install-bar');
+  const goBtn = document.getElementById('palla-mob-install-go');
+  const xBtn = document.getElementById('palla-mob-install-x');
+  const DISMISS_KEY = 'palla_mob_install_dismissed_v13';
+
+  function updateInstallBar() {
+    if (!bar) return;
+    let dismissed = false;
+    try { dismissed = localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) {}
+    const shouldShow = isMobileViewport() && !isStandalone() && !dismissed;
+    bar.classList.toggle('is-visible', shouldShow);
+  }
+
+  if (goBtn) {
+    goBtn.addEventListener('click', () => {
+      if (typeof triggerStandaloneAppInstall === 'function') {
+        triggerStandaloneAppInstall();
+      } else {
+        guideModal?.classList.remove('hidden');
+      }
+    });
+  }
+  if (xBtn) {
+    xBtn.addEventListener('click', () => {
+      try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+      bar?.classList.remove('is-visible');
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    bar?.classList.remove('is-visible');
+    try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+  });
+  window.addEventListener('resize', updateInstallBar, { passive: true });
+  setTimeout(updateInstallBar, 650);
+
+  // Hash shortcut routing for Home Screen icon long-press shortcuts (#dashboard, #home, #formulas, #flow)
+  function applyHashRoute() {
+    const h = (window.location.hash || '').replace('#', '').trim();
+    if (['dashboard', 'home', 'formulas', 'flow', 'qbank', 'graphs', 'rooms', 'history', 'profiles'].includes(h)) {
+      if (typeof showView === 'function') showView(h);
+    }
+  }
+  window.addEventListener('hashchange', applyHashRoute);
+  window.addEventListener('load', () => setTimeout(applyHashRoute, 260));
 })();
 </script>
 </body>
