@@ -7496,6 +7496,355 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       }
     }
   </style>
+  <style id="palla-v23-90hz-css">
+    /* ===== 1. OPAQUE ::backdrop & ROOT (KILLS ANDROID FULLSCREEN BLACK FLASH) ===== */
+    html::backdrop,
+    body::backdrop,
+    :fullscreen::backdrop,
+    ::backdrop {
+      background-color: #0b0f17 !important;
+    }
+    html.light-mode::backdrop,
+    html.light-mode body::backdrop,
+    html.light-mode :fullscreen::backdrop,
+    html.light-mode::backdrop {
+      background-color: #f8fafc !important;
+    }
+    html, body {
+      background-color: #0b0f17;
+      color-scheme: dark;
+    }
+    html.light-mode, html.light-mode body {
+      background-color: #f8fafc;
+      color-scheme: light;
+    }
+    /* Root keeps pull-to-refresh guard; nested formula containers do NOT trap momentum */
+    #view-formulas,
+    #formula-list-grid {
+      overscroll-behavior-y: auto !important;
+      touch-action: pan-y;
+    }
+    #formula-list-grid .formula-table-scroll {
+      touch-action: pan-x pan-y;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+    /* All buttons/tabs/chips get instant 0ms tap response (no 300ms delay, no pan hijack) */
+    button, a, [role="button"], .ftjb-chip, .fs-btn {
+      touch-action: manipulation;
+    }
+
+    /* ===== 2. ONE DETERMINISTIC VIRTUALIZER (NO CONFLICTING content-visibility!) ===== */
+    #formula-list-grid > .formula-topic-block,
+    #formula-list-grid .formula-card {
+      content-visibility: visible !important;
+      contain-intrinsic-size: none !important;
+      contain: layout style !important;
+    }
+    #formula-list-grid .formula-book-table tbody tr {
+      contain: layout style;
+    }
+
+    /* ===== 3. 90Hz MOBILE GPU HYGIENE (<= 900px) ===== */
+    @media (max-width: 900px) {
+      #view-formulas,
+      #view-formulas *,
+      #formula-fs-bar,
+      #formula-fs-bar *,
+      #formula-topic-jump-bar,
+      #formula-topic-jump-bar *,
+      #ft-fs-overlay,
+      #ft-fs-overlay *,
+      #mobile-top-header,
+      #palla-bottom-nav,
+      .formula-topic-block,
+      .formula-card,
+      .glass-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .ic-host:hover svg,
+      .ic-host svg,
+      .shield-glow,
+      #edge-circular-svg,
+      svg.drop-shadow-lg {
+        filter: none !important;
+      }
+      .formula-topic-block,
+      .formula-card,
+      .formula-topic-hdr,
+      #formula-filter-card,
+      #formula-fs-bar,
+      #formula-topic-jump-bar,
+      .pv-kpi,
+      #palla-dm-toggle,
+      .m3-switch-thumb,
+      .shield-glow {
+        will-change: auto !important;
+        box-shadow: none !important;
+      }
+      .formula-topic-block,
+      .formula-card {
+        background-image: none !important;
+      }
+    }
+
+    /* ===== 4. COLLISION-PROOF FULLSCREEN HEADER (3-SLOT CSS GRID + SAFE AREAS) ===== */
+    #formula-fs-bar {
+      display: none !important;
+    }
+    html.formula-fullscreen-mode #formula-fs-bar {
+      display: grid !important;
+      grid-template-columns: auto minmax(0, 1fr) auto !important;
+      align-items: center !important;
+      gap: 6px !important;
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+      min-height: 46px !important;
+      box-sizing: border-box !important;
+      padding-top: max(6px, env(safe-area-inset-top, 0px)) !important;
+      padding-bottom: 6px !important;
+      padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
+      background-color: #0b0f17 !important;
+      border: 0 !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35) !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      z-index: 52 !important;
+      margin: 0 !important;
+      flex-wrap: nowrap !important;
+      overflow: visible !important;
+    }
+    html.light-mode.formula-fullscreen-mode #formula-fs-bar {
+      background-color: #ffffff !important;
+      border-bottom-color: #cbd5e1 !important;
+    }
+    /* Reserve space under fixed #formula-fs-bar so top formula row is never hidden */
+    html.formula-fullscreen-mode #view-formulas {
+      padding-top: calc(var(--fs-bar-h, 52px) + 4px) !important;
+    }
+    #formula-fs-bar .fs-btn {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-shrink: 0;
+      border: 1px solid #2b354b;
+      background: #141a28;
+      color: #e2e8f0;
+    }
+    html.light-mode #formula-fs-bar .fs-btn {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    #formula-fs-bar .fs-exit {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+    html.light-mode #formula-fs-bar .fs-exit {
+      background: #ffe4e6;
+      border-color: #fb7185;
+      color: #be123c;
+    }
+    #formula-fs-bar .fs-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.42);
+      color: #a7f3d0;
+    }
+    #formula-fs-bar .fs-amber {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.42);
+      color: #fde68a;
+    }
+    #formula-fs-bar .fs-fuchsia {
+      background: rgba(217, 70, 239, 0.18);
+      border-color: rgba(232, 121, 249, 0.42);
+      color: #f5d0fe;
+    }
+    html.light-mode #formula-fs-bar .fs-emerald { background: #d1fae5; border-color: #34d399; color: #065f46; }
+    html.light-mode #formula-fs-bar .fs-amber   { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    html.light-mode #formula-fs-bar .fs-fuchsia { background: #fae8ff; border-color: #e879f9; color: #86198f; }
+    #formula-fs-bar .fs-size {
+      min-width: 34px;
+      padding: 0 7px;
+    }
+    #formula-fs-bar .fs-more {
+      min-width: 32px;
+      padding: 0;
+      font-size: 16px;
+    }
+    #formula-fs-bar .fs-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc;
+      text-align: center;
+      padding: 0 2px;
+    }
+    html.light-mode #formula-fs-bar .fs-title {
+      color: #0369a1;
+    }
+    #formula-fs-bar .fs-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+    /* Desktop shows all inline; mobile <= 640px collapses secondary tools into crisp ⋮ menu */
+    #formula-fs-bar .fs-mob-only { display: none; }
+    #formula-fs-bar .fs-desk-only { display: inline-flex; }
+    #formula-fs-bar .fs-esc-lbl { display: inline; }
+    @media (max-width: 640px) {
+      #formula-fs-bar .fs-mob-only { display: inline-flex; }
+      #formula-fs-bar .fs-desk-only { display: none; }
+      #formula-fs-bar .fs-esc-lbl { display: none; }
+    }
+    #formula-fs-more-menu {
+      position: fixed;
+      top: calc(var(--fs-bar-h, 48px) + 4px);
+      right: max(10px, env(safe-area-inset-right, 0px));
+      min-width: 175px;
+      max-width: calc(100vw - 20px);
+      background: #101624;
+      border: 1px solid #2b3a55;
+      border-radius: 12px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      z-index: 60;
+    }
+    html.light-mode #formula-fs-more-menu {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+    #formula-fs-more-menu.hidden { display: none !important; }
+    #formula-fs-more-menu button {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: transparent;
+      border: 0;
+    }
+    #formula-fs-more-menu button:active {
+      background: rgba(56, 189, 248, 0.2);
+    }
+    html.light-mode #formula-fs-more-menu button {
+      color: #0f172a;
+    }
+
+    /* ===== 5. SINGLE-LINE FIXED COMPOSITOR TOPIC JUMPER (NEVER CLIPPED!) ===== */
+    #formula-topic-jump-bar {
+      --jumper-y: -115%;
+      --jumper-top: 0px;
+      --jumper-left: 0px;
+      position: fixed !important;
+      top: var(--jumper-top) !important;
+      left: var(--jumper-left) !important;
+      right: 0 !important;
+      width: auto !important;
+      max-width: none !important;
+      height: 42px !important;
+      min-height: 42px !important;
+      max-height: 42px !important;
+      margin: 0 !important;
+      padding: 0 max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px)) !important;
+      display: flex !important;
+      align-items: center !important;
+      border-radius: 0 !important;
+      border: 0 !important;
+      border-bottom: 1px solid #233048 !important;
+      background-color: #0b0f17 !important;
+      z-index: 37 !important;
+      transform: translate3d(0, var(--jumper-y), 0) !important;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+      will-change: transform, opacity;
+      overflow: hidden !important;
+    }
+    #formula-topic-jump-bar.ftjb-visible {
+      --jumper-y: 0px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #formula-topic-jump-bar.hidden {
+      display: none !important;
+    }
+    html.formula-fullscreen-mode #formula-topic-jump-bar {
+      z-index: 50 !important;
+      top: var(--fs-bar-h, 48px) !important;
+      left: 0 !important;
+      background-color: #0b0f17 !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.28) !important;
+    }
+    html.light-mode #formula-topic-jump-bar,
+    html.light-mode.formula-fullscreen-mode #formula-topic-jump-bar {
+      background-color: #ffffff !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+    }
+    #formula-topic-jump-bar .ftjb-track {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      width: 100% !important;
+      height: 100% !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      white-space: nowrap !important;
+      scroll-snap-type: x proximity !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-x !important;
+      scrollbar-width: none !important;
+      padding: 0 !important;
+    }
+    #formula-topic-jump-bar .ftjb-track::-webkit-scrollbar { display: none; }
+    #formula-topic-jump-bar .ftjb-chip {
+      flex: 0 0 auto !important;
+      height: 28px !important;
+      padding: 0 11px !important;
+      border-radius: 999px !important;
+      scroll-snap-align: start !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      white-space: nowrap !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      touch-action: manipulation !important;
+    }
+    html.shanto-mode #formula-topic-jump-bar {
+      transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #formula-topic-jump-bar {
+        transition: none !important;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-violet-500/30 selection:text-violet-200">
 
@@ -9289,17 +9638,23 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       <!-- ========================================================= -->
       <section id="view-formulas" class="view-section hidden flex-1 min-w-0 max-w-full overflow-x-clip px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 mx-auto w-full space-y-3.5" style="max-width:72rem;">
         <!-- Slim Edge-to-Edge Formula Fullscreen Bar (Only visible in Fullscreen Mode) -->
-        <div id="formula-fs-bar" class="sticky top-0 z-30 items-center justify-between gap-1.5 flex-wrap bg-[#0D111D]/98 border-b border-cyan-500/40">
-          <div class="flex items-center gap-2">
-            <button id="formula-fs-exit-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-rose-500/22 hover:bg-rose-500/38 border border-rose-400/45 text-rose-200 text-[11px] font-bold">‹ বন্ধ (Esc)</button>
-            <span class="text-[11px] font-extrabold text-cyan-300 hidden sm:inline">ফুলস্ক্রিন সূত্র মোড</span>
+        <div id="formula-fs-bar" role="toolbar" aria-label="ফুলস্ক্রিন সূত্র কন্ট্রোল">
+          <button id="formula-fs-exit-btn" type="button" class="btn-fx fs-btn fs-exit shrink-0" aria-label="ফুলস্ক্রিন বন্ধ">
+            <span aria-hidden="true">‹</span> <span class="fs-exit-lbl">বন্ধ</span><span class="fs-esc-lbl"> (Esc)</span>
+          </button>
+          <div id="formula-fs-title" class="fs-title">সূত্র ভান্ডার</div>
+          <div class="fs-actions shrink-0">
+            <button id="formula-fs-view-toggle" type="button" class="btn-fx fs-btn fs-emerald fs-desk-only">বই শিট / কার্ড</button>
+            <button id="formula-fs-opt-btn" type="button" class="btn-fx fs-btn fs-amber fs-desk-only">অপটিমাম মাপ</button>
+            <button id="formula-fs-studio-btn" type="button" class="btn-fx fs-btn fs-fuchsia fs-desk-only">কলাম</button>
+            <button id="formula-fs-minus" type="button" class="btn-fx fs-btn fs-size" aria-label="ফন্ট ছোট">A−</button>
+            <button id="formula-fs-plus" type="button" class="btn-fx fs-btn fs-size" aria-label="ফন্ট বড়">A+</button>
+            <button id="formula-fs-more-btn" type="button" class="btn-fx fs-btn fs-more fs-mob-only" aria-haspopup="menu" aria-expanded="false" aria-label="আরো অপশন">⋮</button>
           </div>
-          <div class="flex items-center gap-1 flex-wrap">
-            <button id="formula-fs-view-toggle" type="button" class="btn-fx h-7 px-2 rounded-lg bg-emerald-500/18 border border-emerald-400/40 text-emerald-200 text-[10.5px] font-bold">বই শিট / কার্ড</button>
-            <button id="formula-fs-opt-btn" type="button" class="btn-fx h-7 px-2 rounded-lg bg-amber-500/18 border border-amber-400/40 text-amber-200 text-[10.5px] font-bold">অপটিমাম মাপ</button>
-            <button id="formula-fs-studio-btn" type="button" class="btn-fx h-7 px-2 rounded-lg bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[10.5px] font-bold">কলাম</button>
-            <button id="formula-fs-minus" type="button" class="btn-fx h-7 px-2 rounded-lg bg-[#151A28] border border-[#252A3B] text-slate-200 text-[11px] font-bold">A−</button>
-            <button id="formula-fs-plus" type="button" class="btn-fx h-7 px-2 rounded-lg bg-[#151A28] border border-[#252A3B] text-slate-200 text-[11px] font-bold">A+</button>
+          <div id="formula-fs-more-menu" class="fs-more-menu hidden" role="menu">
+            <button type="button" data-proxy-fs="formula-fs-view-toggle" role="menuitem">বই শিট / কার্ড বদলাও</button>
+            <button type="button" data-proxy-fs="formula-fs-opt-btn" role="menuitem">অপটিমাম মাপ</button>
+            <button type="button" data-proxy-fs="formula-fs-studio-btn" role="menuitem">কলাম কাস্টমাইজ</button>
           </div>
         </div>
         <div id="formula-hero-header" class="flex items-center justify-between gap-3 flex-wrap">
@@ -13694,7 +14049,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       const txt = el.textContent || '';
       if (!txt.includes('$') && !txt.includes('\\(') && !txt.includes('\\[')) return;
       if (el.dataset && el.dataset.mathSig === txt && el.querySelector && el.querySelector('.katex')) return;
-      const _cacheKey = txt.trim();
+      const _cacheKey = (document.documentElement.classList.contains('light-mode') ? 'L:' : 'D:') + txt.trim();
       if (_cacheKey.length > 0 && _cacheKey.length <= 4000 && window.PallaLocalDB) {
         const cachedHtml = window.PallaLocalDB.getMathMem(_cacheKey);
         if (cachedHtml) {
@@ -37244,11 +37599,7 @@ function showView(viewId) {
       }
     }
 
-    window.addEventListener('scroll', () => {
-      if (jumpBarState.rafPending) return;
-      jumpBarState.rafPending = true;
-      requestAnimationFrame(onScrollFrame);
-    }, { passive: true });
+    /* v23: replaced by unified PallaScrollAdapter rAF controller (zero duplicate scroll listeners) */
 
     window.addEventListener('resize', () => {
       requestAnimationFrame(updateJumpBarTop);
@@ -37578,6 +37929,285 @@ function showView(viewId) {
         setTimeout(syncV22ToggleUI, 60);
       }
     }, { passive: true });
+  })();
+  </script>
+  <script id="palla-v23-90hz-js">
+  (function () {
+    'use strict';
+
+    /* ---- A. Unified Scroll Root Adapter (window OR nested app-shell container) ---- */
+    function resolveScrollRoot() {
+      const vf = document.getElementById('view-formulas');
+      let node = vf;
+      while (node && node !== document.body && node !== document.documentElement) {
+        try {
+          const cs = getComputedStyle(node);
+          if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 2) {
+            return node;
+          }
+        } catch (e) {}
+        node = node.parentElement;
+      }
+      return window;
+    }
+
+    function getScrollMetrics(el) {
+      if (!el || el === window) {
+        const docEl = document.scrollingElement || document.documentElement;
+        return {
+          scrollTop: window.scrollY || docEl.scrollTop || 0,
+          scrollHeight: docEl.scrollHeight || 0,
+          clientHeight: window.innerHeight || docEl.clientHeight || 0,
+          isWindow: true
+        };
+      }
+      return {
+        scrollTop: el.scrollTop || 0,
+        scrollHeight: el.scrollHeight || 0,
+        clientHeight: el.clientHeight || 0,
+        isWindow: false
+      };
+    }
+
+    window.PallaScrollAdapter = { resolveScrollRoot, getScrollMetrics };
+
+    /* ---- B. Cached Layout Metrics (ONLY measured on open / resize / fs toggle — NEVER in scroll!) ---- */
+    function syncJumperGeometry() {
+      const bar = document.getElementById('formula-topic-jump-bar');
+      const root = document.documentElement;
+      const isFs = root.classList.contains('formula-fullscreen-mode');
+      const fsBar = document.getElementById('formula-fs-bar');
+      if (isFs) {
+        const fsH = (fsBar && fsBar.offsetHeight) ? Math.round(fsBar.offsetHeight) : 48;
+        root.style.setProperty('--fs-bar-h', fsH + 'px');
+        if (bar) {
+          bar.style.setProperty('--jumper-top', fsH + 'px');
+          bar.style.setProperty('--jumper-left', '0px');
+        }
+      } else {
+        const mobHdr = document.getElementById('mobile-top-header');
+        const isDesktop = window.innerWidth >= 1024;
+        const topOffset = (!isDesktop && mobHdr && mobHdr.offsetParent !== null) ? Math.round(mobHdr.offsetHeight) : 0;
+        let leftOffset = 0;
+        if (isDesktop) {
+          const sb = document.getElementById('sidebar');
+          if (sb && !sb.classList.contains('hidden') && sb.offsetWidth > 0) {
+            leftOffset = Math.round(sb.offsetWidth);
+          }
+        }
+        if (bar) {
+          bar.style.setProperty('--jumper-top', topOffset + 'px');
+          bar.style.setProperty('--jumper-left', leftOffset + 'px');
+        }
+      }
+    }
+    window.__pallaUpdateJumpBarTop = syncJumperGeometry;
+
+    /* ---- C. 4-State rAF Single-Line Topic Jumper Controller (ZERO layout reads in scroll!) ---- */
+    const jState = {
+      visible: false,
+      lastY: 0,
+      downAccum: 0,
+      upAccum: 0,
+      peekAnchorY: 0,
+      didPeek: false,
+      rafId: 0,
+      scrollEl: window
+    };
+
+    function applyJumperVis(show) {
+      const bar = document.getElementById('formula-topic-jump-bar');
+      if (!bar) return;
+      if (bar.classList.contains('hidden')) {
+        jState.visible = false;
+        bar.classList.remove('ftjb-visible');
+        return;
+      }
+      if (jState.visible === show) return;
+      jState.visible = show;
+      bar.classList.toggle('ftjb-visible', show);
+    }
+
+    function stepJumperFrame() {
+      jState.rafId = 0;
+      const vf = document.getElementById('view-formulas');
+      const bar = document.getElementById('formula-topic-jump-bar');
+      if (!vf || vf.classList.contains('hidden') || !bar || bar.classList.contains('hidden')) {
+        applyJumperVis(false);
+        return;
+      }
+      const isFs = document.documentElement.classList.contains('formula-fullscreen-mode');
+      const { scrollTop: y } = getScrollMetrics(jState.scrollEl);
+      const delta = y - jState.lastY;
+      jState.lastY = y;
+
+      // In Fullscreen, filter bar is hidden -> keep jumper ready at top
+      if (isFs && y <= 140) {
+        jState.downAccum = 0;
+        jState.upAccum = 0;
+        jState.didPeek = true;
+        jState.peekAnchorY = y;
+        applyJumperVis(true);
+        return;
+      }
+
+      // Normal mode near top: keep tucked so hero/filter chips aren't duplicated
+      if (!isFs && y <= 85) {
+        jState.downAccum = 0;
+        jState.upAccum = 0;
+        jState.didPeek = false;
+        jState.peekAnchorY = 0;
+        applyJumperVis(false);
+        return;
+      }
+
+      if (delta > 0) {
+        jState.downAccum += delta;
+        jState.upAccum = 0;
+        if (!jState.didPeek && jState.downAccum >= 12) {
+          // Crossed top threshold downward -> peek smoothly into view!
+          jState.didPeek = true;
+          jState.peekAnchorY = y;
+          applyJumperVis(true);
+        } else if (jState.didPeek && (y - jState.peekAnchorY) >= 190 && jState.downAccum >= 26) {
+          // Continuing deeper / reading -> retract cleanly upward!
+          applyJumperVis(false);
+        }
+      } else if (delta < 0) {
+        jState.upAccum += (-delta);
+        jState.downAccum = 0;
+        if (jState.upAccum >= 14) {
+          // Deliberate upward flick/scroll -> reveal immediately!
+          jState.didPeek = true;
+          jState.peekAnchorY = y;
+          applyJumperVis(true);
+        }
+      }
+    }
+
+    function onAdapterScroll() {
+      if (jState.rafId) return;
+      jState.rafId = requestAnimationFrame(stepJumperFrame);
+    }
+
+    function bindActiveScroller() {
+      const next = resolveScrollRoot();
+      if (jState.scrollEl && jState.scrollEl !== next) {
+        try { jState.scrollEl.removeEventListener('scroll', onAdapterScroll); } catch (e) {}
+      }
+      jState.scrollEl = next;
+      try { jState.scrollEl.addEventListener('scroll', onAdapterScroll, { passive: true }); } catch (e) {}
+    }
+
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(() => {
+        syncJumperGeometry();
+        bindActiveScroller();
+      });
+    }, { passive: true });
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        syncJumperGeometry();
+        bindActiveScroller();
+      }, 120);
+    }, { passive: true });
+
+    // On topic jump click -> reveal immediately & keep visible
+    document.addEventListener('click', (ev) => {
+      const chip = ev.target && ev.target.closest ? ev.target.closest('#formula-topic-jump-track .ftjb-chip') : null;
+      if (chip) {
+        jState.didPeek = true;
+        jState.peekAnchorY = getScrollMetrics(jState.scrollEl).scrollTop;
+        applyJumperVis(true);
+      }
+    }, { passive: true });
+
+    /* ---- D. Fullscreen Overflow Menu (⋮) & Proxy Clicks ---- */
+    function initFsOverflowMenu() {
+      const moreBtn = document.getElementById('formula-fs-more-btn');
+      const menu = document.getElementById('formula-fs-more-menu');
+      if (!moreBtn || !menu || moreBtn.dataset.v23Bound) return;
+      moreBtn.dataset.v23Bound = '1';
+
+      const closeMenu = () => {
+        menu.classList.add('hidden');
+        moreBtn.setAttribute('aria-expanded', 'false');
+      };
+
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !menu.classList.contains('hidden');
+        if (isOpen) closeMenu();
+        else {
+          syncJumperGeometry();
+          menu.classList.remove('hidden');
+          moreBtn.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      menu.addEventListener('click', (e) => {
+        const item = e.target && e.target.closest ? e.target.closest('[data-proxy-fs]') : null;
+        if (!item) return;
+        const targetId = item.dataset.proxyFs;
+        closeMenu();
+        document.getElementById(targetId)?.click();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!menu.classList.contains('hidden') && !menu.contains(e.target) && e.target !== moreBtn) {
+          closeMenu();
+        }
+      }, { passive: true });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
+      });
+    }
+
+    /* ---- E. Re-sync geometry whenever Formula view / Fullscreen / Sidebar state changes ---- */
+    const mo = new MutationObserver(() => {
+      requestAnimationFrame(() => {
+        syncJumperGeometry();
+        const vf = document.getElementById('view-formulas');
+        if (!vf || vf.classList.contains('hidden')) {
+          applyJumperVis(false);
+        } else if (document.documentElement.classList.contains('formula-fullscreen-mode')) {
+          const bar = document.getElementById('formula-topic-jump-bar');
+          if (bar && !bar.classList.contains('hidden')) {
+            jState.didPeek = true;
+            jState.peekAnchorY = getScrollMetrics(jState.scrollEl).scrollTop;
+            applyJumperVis(true);
+          }
+        }
+      });
+    });
+
+    function bootV23() {
+      bindActiveScroller();
+      syncJumperGeometry();
+      initFsOverflowMenu();
+      try {
+        mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        const vf = document.getElementById('view-formulas');
+        if (vf) mo.observe(vf, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+
+      // Stale-bundle SW hygiene: auto-check for new sw.js & reload smoothly only when updated
+      if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+        try {
+          navigator.serviceWorker.getRegistration().then((reg) => {
+            if (reg && reg.update) reg.update().catch(() => {});
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootV23, { once: true });
+    } else {
+      bootV23();
+    }
   })();
   </script>
 </body>
