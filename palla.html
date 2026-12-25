@@ -7166,6 +7166,336 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     }
   </style>
     
+  <script id="palla-v22-boot">
+    (function(){
+      try {
+        var sm = localStorage.getItem('palla_shanto_mode');
+        var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (sm === '1' || (sm === null && prefersReduced)) {
+          document.documentElement.classList.add('shanto-mode');
+        }
+        if (localStorage.getItem('palla_cpu_first') === null) {
+          localStorage.setItem('palla_cpu_first', '1');
+        }
+        window.__pallaIsCpuFirst = function(){
+          try { return localStorage.getItem('palla_cpu_first') !== '0'; } catch(e) { return true; }
+        };
+        window.__pallaIsShantoMode = function(){
+          return document.documentElement.classList.contains('shanto-mode') ||
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        };
+      } catch(e) {}
+    })();
+  </script>
+  <style id="palla-v22-engine-css">
+    /* ===== SHANTO MODE (জিরো অ্যানিমেশন / Reduced Motion) ===== */
+    html.shanto-mode,
+    html.shanto-mode *,
+    html.shanto-mode *::before,
+    html.shanto-mode *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.001ms !important;
+      transition-delay: 0ms !important;
+      scroll-behavior: auto !important;
+    }
+    html.fs-switching,
+    html.fs-switching *,
+    html.fs-switching *::before,
+    html.fs-switching *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    /* ===== ZERO-FLASH FULLSCREEN HARD SURFACE LOCK ===== */
+    html, body {
+      background-color: #0b0f17;
+    }
+    html.light-mode, html.light-mode body {
+      background-color: #f8fafc;
+    }
+    html.formula-fullscreen-mode,
+    html.formula-fullscreen-mode body,
+    html.formula-fullscreen-mode #view-formulas,
+    html.formula-fullscreen-mode #app-main,
+    html.immersive-fullscreen,
+    html.immersive-fullscreen body,
+    #ft-fs-overlay {
+      background-color: #0b0f17 !important;
+      transition: none !important;
+    }
+    html.light-mode.formula-fullscreen-mode,
+    html.light-mode.formula-fullscreen-mode body,
+    html.light-mode.formula-fullscreen-mode #view-formulas,
+    html.light-mode.formula-fullscreen-mode #app-main,
+    html.light-mode.immersive-fullscreen,
+    html.light-mode.immersive-fullscreen body,
+    html.light-mode #ft-fs-overlay {
+      background-color: #f8fafc !important;
+    }
+    html.formula-fullscreen-mode #formula-fs-bar,
+    html.formula-fullscreen-mode #view-formulas,
+    html.formula-fullscreen-mode #formula-list-grid,
+    html.formula-fullscreen-mode #formula-list-grid *,
+    html.formula-fullscreen-mode .formula-topic-block,
+    html.formula-fullscreen-mode .formula-card,
+    html.immersive-fullscreen #view-formulas,
+    html.immersive-fullscreen .glass-card,
+    #ft-fs-overlay,
+    #ft-fs-overlay * {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      mix-blend-mode: normal !important;
+    }
+    html.formula-fullscreen-mode .formula-topic-block,
+    html.formula-fullscreen-mode .formula-card,
+    html.formula-fullscreen-mode #formula-fs-bar {
+      box-shadow: none !important;
+    }
+    html.formula-fullscreen-mode #formula-fs-bar {
+      background-color: #0b0f17 !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35) !important;
+      padding: 6px 10px !important;
+      padding-top: max(6px, env(safe-area-inset-top, 0px)) !important;
+    }
+    html.light-mode.formula-fullscreen-mode #formula-fs-bar {
+      background-color: #ffffff !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+    }
+    /* Ensure bottom nav & floating home pill are ALWAYS hidden during fullscreen */
+    html.formula-fullscreen-mode #palla-bottom-nav,
+    html.formula-fullscreen-mode #palla-mob-install-bar,
+    html.formula-fullscreen-mode #fullscreen-home-pill,
+    html.immersive-fullscreen #palla-bottom-nav,
+    html.immersive-fullscreen #palla-mob-install-bar {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    /* ===== REAL #formula-list-grid 60FPS VIRTUALIZATION & CONTAINMENT ===== */
+    #view-formulas {
+      scroll-behavior: auto !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+    #formula-list-grid {
+      scroll-behavior: auto !important;
+      overscroll-behavior-y: contain;
+      contain: layout style;
+    }
+    #formula-list-grid > .formula-topic-block {
+      contain: layout style paint;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 260px;
+    }
+    #formula-list-grid .formula-card {
+      contain: layout style paint;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 128px;
+    }
+    /* Keep rowspan table rows safe — contain layout/style only (no content-visibility clip on rowspan!) */
+    #formula-list-grid .formula-book-table tbody tr {
+      contain: layout style;
+    }
+    #formula-list-grid .formula-table-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scroll-behavior: auto !important;
+    }
+    #formula-virtual-sentinel {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 10px 20px;
+    }
+    .formula-load-more-btn {
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background-color: #131926;
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    html.light-mode .formula-load-more-btn {
+      background-color: #f0f9ff;
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+
+    /* ===== MOBILE <=768px ZERO-JITTER GPU GUARD ===== */
+    @media (max-width: 768px) {
+      #view-formulas,
+      #view-formulas .formula-topic-block,
+      #view-formulas .formula-topic-hdr,
+      #view-formulas .formula-card,
+      #view-formulas #formula-filter-card,
+      #view-formulas #formula-fs-bar,
+      #view-formulas #formula-topic-jump-bar,
+      #view-formulas .glass-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
+        will-change: auto !important;
+      }
+      #view-formulas .formula-topic-block {
+        background-color: #131722 !important;
+        border-color: #262e42 !important;
+      }
+      #view-formulas .formula-card {
+        background-color: #151a27 !important;
+        border-color: #262e42 !important;
+      }
+      #view-formulas .formula-topic-hdr {
+        background-color: #0e131e !important;
+      }
+      html.light-mode #view-formulas .formula-topic-block {
+        background-color: #ffffff !important;
+        border-color: #cbd5e1 !important;
+      }
+      html.light-mode #view-formulas .formula-card {
+        background-color: #ffffff !important;
+        border-color: #cbd5e1 !important;
+      }
+      html.light-mode #view-formulas .formula-topic-hdr {
+        background-color: #f1f5f9 !important;
+        border-color: #cbd5e1 !important;
+      }
+      #view-formulas .formula-eq-line .katex-display {
+        margin: 0.25em 0 !important;
+      }
+    }
+
+    /* ===== SMART SCROLL-AWARE TOPIC JUMP BAR (PEEK & HIDE) ===== */
+    #formula-topic-jump-bar {
+      --bar-y: 0px;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      position: sticky;
+      top: var(--ftjb-top, 0px);
+      z-index: 26;
+      padding: 6px 8px;
+      margin: 0 0 8px 0;
+      border-radius: 12px;
+      background-color: #0f1522;
+      border: 1px solid #263148;
+      transform: translate3d(0, var(--bar-y), 0);
+      opacity: 1;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+      contain: layout style;
+    }
+    html.light-mode #formula-topic-jump-bar {
+      background-color: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    html.formula-fullscreen-mode #formula-topic-jump-bar {
+      top: var(--formula-fs-bar-h, 42px);
+      margin: 0;
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+      background-color: #0b0f17;
+      border-bottom: 1px solid #223047;
+    }
+    html.light-mode.formula-fullscreen-mode #formula-topic-jump-bar {
+      background-color: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    #formula-topic-jump-bar.ftjb-hidden {
+      --bar-y: -120%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #formula-topic-jump-bar.hidden {
+      display: none !important;
+    }
+    .ftjb-track {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .ftjb-track::-webkit-scrollbar {
+      display: none;
+    }
+    .ftjb-chip {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #2a3650;
+      background-color: #161d2d;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .ftjb-chip.active {
+      background-color: rgba(14, 165, 233, 0.22);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #bae6fd;
+    }
+    .ftjb-chip.deferred {
+      opacity: 0.78;
+      border-style: dashed;
+    }
+    html.light-mode .ftjb-chip {
+      background-color: #ffffff;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    html.light-mode .ftjb-chip.active {
+      background-color: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
+    /* Keep Bengali book-sheet typography crisp in both themes */
+    html.light-mode #formula-list-grid .formula-book-table th {
+      background-color: #e2e8f0 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.light-mode #formula-list-grid .formula-book-table td {
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html.light-mode #formula-list-grid .formula-eq-box,
+    html.light-mode #formula-list-grid .formula-prose-eq {
+      color: #0c4a6e !important;
+    }
+    html.light-mode #formula-list-grid .formula-tip-text {
+      color: #92400e !important;
+    }
+    html.light-mode #formula-topic-jump-bar .ftjb-label {
+      color: #475569;
+    }
+    #formula-topic-jump-bar .ftjb-label {
+      flex: 0 0 auto;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      padding-right: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #formula-topic-jump-bar {
+        transition: none !important;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-violet-500/30 selection:text-violet-200">
 
@@ -9433,7 +9763,12 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         <div id="col-resize-guide" class="hidden" aria-hidden="true"></div>
         <div id="col-resize-badge" class="hidden" aria-hidden="true"></div>
 
-        <!-- Topic-Grouped Formula Cards OR Crisp Book-Style Serial Table Sheet -->
+        <!-- Smart Scroll-Aware Topic Jump Bar (Peek & Hide, GPU translate3d only) -->
+        <div id="formula-topic-jump-bar" class="hidden" role="navigation" aria-label="টপিক জাম্প বার">
+          <div id="formula-topic-jump-track" class="ftjb-track"></div>
+        </div>
+
+        <!-- Topic-Grouped Formula Cards OR Crisp Book-Style Serial Table Sheet (Virtualized Chunked Mount) -->
         <div id="formula-list-grid" class="space-y-4 min-w-0 max-w-full"></div>
       </section>
 
@@ -11578,6 +11913,32 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           </form>
         </div>
 
+        <!-- Performance, Motion & Local CPU-First Mode (v22) -->
+        <div class="rounded-xl bg-[#0D0F17]/70 border border-cyan-500/25 p-3 space-y-2.5">
+          <div class="text-[11px] font-bold text-cyan-300 uppercase tracking-wide">পারফরম্যান্স, অ্যানিমেশন ও ডেটা মোড</div>
+
+          <div class="flex items-center justify-between gap-3 py-1">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white">শান্ত মোড / জিরো অ্যানিমেশন</div>
+              <div class="text-[10px] text-slate-400">অন করলে সব ট্রানজিশন ও অ্যানিমেশন তাৎক্ষণিকভাবে বন্ধ হবে (সিস্টেম Reduced Motion সম্মান করে)</div>
+            </div>
+            <button id="toggle-shanto-mode" type="button" class="btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 border border-[#252A3B] bg-[#151823] text-slate-300">বন্ধ</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 py-1.5 border-t border-[#252A3B]/70">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white">লোকাল/অফলাইন CPU মোড (ডিফল্ট)</div>
+              <div class="text-[10px] text-slate-400">অন থাকলে সূত্র ভান্ডার ও ক্যাশ সরাসরি IndexedDB + লোকালে চলবে (অটো-পোলিং ও রিয়েল-টাইম ল্যাগ বন্ধ)</div>
+            </div>
+            <button id="toggle-cpu-first-mode" type="button" class="btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 border border-emerald-400/45 bg-emerald-500/20 text-emerald-200">চালু</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#252A3B]/70">
+            <span id="cpu-sync-status-lbl" class="text-[10px] text-slate-400 truncate">ক্যাশ মোড: লোকাল CPU-ফার্স্ট সক্রিয়</span>
+            <button id="manual-cloud-sync-btn" type="button" class="btn-fx px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-[10.5px] font-bold shrink-0">↻ ম্যানুয়াল সিঙ্ক</button>
+          </div>
+        </div>
+
         <!-- Quick Cleanup Actions inside Game Controls -->
         <div class="pt-2 border-t border-[#252A3B] grid grid-cols-3 gap-2">
           <button type="button" id="toggles-open-commentary-btn" class="btn-fx py-2.5 px-2 rounded-xl bg-pink-600/20 hover:bg-pink-600/35 border border-pink-500/40 text-pink-200 text-[11px] font-bold inline-flex items-center justify-center gap-1">
@@ -13333,6 +13694,15 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       const txt = el.textContent || '';
       if (!txt.includes('$') && !txt.includes('\\(') && !txt.includes('\\[')) return;
       if (el.dataset && el.dataset.mathSig === txt && el.querySelector && el.querySelector('.katex')) return;
+      const _cacheKey = txt.trim();
+      if (_cacheKey.length > 0 && _cacheKey.length <= 4000 && window.PallaLocalDB) {
+        const cachedHtml = window.PallaLocalDB.getMathMem(_cacheKey);
+        if (cachedHtml) {
+          el.innerHTML = cachedHtml;
+          if (el.dataset) el.dataset.mathSig = el.textContent || txt;
+          return;
+        }
+      }
       if (window.renderMathInElement) {
         try {
           window.renderMathInElement(el, {
@@ -13354,7 +13724,11 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
               next.nodeValue = '\u2060' + next.nodeValue;
             }
           });
-          if (el.dataset) el.dataset.mathSig = el.textContent || '';
+          const _afterTxt = el.textContent || '';
+          if (el.dataset) el.dataset.mathSig = _afterTxt;
+          if (_cacheKey.length > 0 && _cacheKey.length <= 4000 && window.PallaLocalDB && el.querySelector && el.querySelector('.katex')) {
+            window.PallaLocalDB.setMath(_cacheKey, el.innerHTML);
+          }
         } catch (e) {}
       } else if (attempt < 25) {
         setTimeout(() => renderMath(el, attempt + 1), 200);
@@ -16962,9 +17336,11 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         subscribeToAdminConfigAndStudents();
         checkUrlRoomParam();
         if (typeof checkUrlFriendParam === 'function') checkUrlFriendParam();
-        if (typeof subscribeToSharedFormulasMeta === 'function') subscribeToSharedFormulasMeta();
-        if (typeof fetchAndMergeSharedFormulas === 'function') fetchAndMergeSharedFormulas(false);
-        if (typeof fetchAndMergeSharedGraphs === 'function') fetchAndMergeSharedGraphs(false);
+        if (typeof window.__pallaIsCpuFirst !== 'function' || !window.__pallaIsCpuFirst()) {
+          if (typeof subscribeToSharedFormulasMeta === 'function') subscribeToSharedFormulasMeta();
+          if (typeof fetchAndMergeSharedFormulas === 'function') fetchAndMergeSharedFormulas(false);
+          if (typeof fetchAndMergeSharedGraphs === 'function') fetchAndMergeSharedGraphs(false);
+        }
         if (typeof VoiceEngine !== 'undefined' && typeof VoiceEngine.syncCloudSignalsAfterFirebaseReady === 'function') {
           VoiceEngine.syncCloudSignalsAfterFirebaseReady();
         }
@@ -32407,7 +32783,8 @@ function showView(viewId) {
 
     // Real-time Firestore listener so the instant Admin publishes, every online user auto-syncs!
     let sharedFormulaMetaUnsub = null;
-    function subscribeToSharedFormulasMeta() {
+    function subscribeToSharedFormulasMeta(forceLive = false) {
+      if (!forceLive && typeof window.__pallaIsCpuFirst === 'function' && window.__pallaIsCpuFirst()) return;
       if (!firebaseReady || !db || !onSnapshot || !doc || sharedFormulaMetaUnsub) return;
       try {
         sharedFormulaMetaUnsub = onSnapshot(
@@ -33257,6 +33634,7 @@ function showView(viewId) {
       const gridEl = document.getElementById('formula-list-grid');
       if (!gridEl) return;
       if (!filtered.length) {
+        if (window.PallaFormulaVirtual) window.PallaFormulaVirtual.clear();
         gridEl.innerHTML = `<div class="rounded-2xl bg-[#151823] border border-dashed border-[#252A3B] p-8 text-center text-xs sm:text-sm text-slate-400">এই ফিল্টারে কোনো সূত্র পাওয়া যায়নি। উপরে “+ নতুন সূত্র” অথবা ফিল্টার পরিবর্তন করো।</div>`;
         return;
       }
@@ -33319,8 +33697,13 @@ function showView(viewId) {
         const showTips = state.formulaShowTips !== false;
         const tblBorder = state.formulaTableBorder || 'normal';
         const mkTh = (colKey, label, hasRightDivider = true) => `<th data-col-key="${colKey}" style="width:var(--fcol-${colKey});"><span class="th-inner" title="${escapeHtml(label === 'একক' ? 'একক (LaTeX)' : label)}">${label}</span><button type="button" class="th-hide-col-btn" data-hide-col="${colKey}" title="${escapeHtml(label)} কলাম সাময়িক লুকাও" aria-label="${escapeHtml(label)} লুকাও">×</button>${hasRightDivider ? `<span class="col-resizer" data-resize-col="${colKey}" title="শুধু এই লাইনটি সরাও (ডাবল-ক্লিক = অপটিমাম মাপ)"></span>` : ''}</th>`;
-        let serial = 0;
-        gridEl.innerHTML = sortedGroups.map((grp) => {
+        let _runSerial = 0;
+        sortedGroups.forEach((g) => {
+          g.__startSerial = _runSerial;
+          _runSerial += g.items.length;
+        });
+        const _buildTableGroupHtml = (grp) => {
+          let serial = grp.__startSerial || 0;
           const subj = FORMULA_SUBJECT_META[grp.subject] || FORMULA_SUBJECT_META.physics;
           const badgeCls = grp.subject === 'chemistry'
             ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
@@ -33460,26 +33843,42 @@ function showView(viewId) {
               </table>
             </div>
           </div>`;
-        }).join('');
-        // Bind live topic group metadata for responsive optimum sizing & grouped hover highlight!
-        const tblNodes = gridEl.querySelectorAll('.formula-book-table');
-        tblNodes.forEach((tbl, idx) => {
-          if (sortedGroups[idx]) tbl.__qc3xGrp = sortedGroups[idx];
-        });
-        if (forceFreshMath) gridEl.querySelectorAll('.math-render').forEach((m) => delete m.dataset.mathSig);
-        scheduleLazyMathRender(gridEl);
-        requestAnimationFrame(() => applyAllTopicOptimalWidths());
+        };
+        if (window.PallaFormulaVirtual) {
+          window.PallaFormulaVirtual.mount({
+            gridEl,
+            groups: sortedGroups,
+            mode: 'table',
+            forceFreshMath,
+            renderGroupHtml: _buildTableGroupHtml,
+            onGroupMounted: (blkEl, grp) => {
+              const tbl = blkEl.querySelector('.formula-book-table');
+              if (tbl) tbl.__qc3xGrp = grp;
+              if (forceFreshMath) blkEl.querySelectorAll('.math-render').forEach((m) => delete m.dataset.mathSig);
+              renderMathAll(blkEl);
+              fitFormulaEquationsToCells(blkEl);
+              if (tbl && typeof applyOptimalTopicWidths === 'function') applyOptimalTopicWidths(tbl);
+            }
+          });
+        } else {
+          gridEl.innerHTML = sortedGroups.map(_buildTableGroupHtml).join('');
+          const tblNodes = gridEl.querySelectorAll('.formula-book-table');
+          tblNodes.forEach((tbl, idx) => { if (sortedGroups[idx]) tbl.__qc3xGrp = sortedGroups[idx]; });
+          if (forceFreshMath) gridEl.querySelectorAll('.math-render').forEach((m) => delete m.dataset.mathSig);
+          scheduleLazyMathRender(gridEl);
+          requestAnimationFrame(() => applyAllTopicOptimalWidths());
+        }
         return;
       }
 
-      // Card View (items-start + pure clean images with ZERO odd red X corner badge + NCTB Chapter Order!)
-      gridEl.innerHTML = sortedGroups.map((grp) => {
+      // Card View (Virtualized chunked mount + pure clean images + NCTB Chapter Order!)
+      const _buildCardGroupHtml = (grp) => {
         const subj = FORMULA_SUBJECT_META[grp.subject] || FORMULA_SUBJECT_META.physics;
         const badgeCls = grp.subject === 'chemistry'
           ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
           : (grp.subject === 'math' ? 'bg-amber-500/15 border-amber-400/35 text-amber-300' : 'bg-violet-500/15 border-violet-400/35 text-violet-300');
         const chBadge = grp.chNum < 99 ? `<span class="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-extrabold text-cyan-200">অধ্যায় ${toBnNum(grp.chNum).padStart(2, '০')}</span>` : '';
-        return `<div class="formula-topic-block space-y-2.5">
+        return `<div class="formula-topic-block space-y-2.5" data-topic-key="${escapeHtml(grp.key)}">
           <div class="flex items-center justify-between gap-2 flex-wrap px-1">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-lg border text-[10.5px] font-extrabold ${badgeCls}">${subj.label} • ${grp.paper === '2' ? '২য় পত্র' : '১ম পত্র'}</span>
@@ -33531,9 +33930,25 @@ function showView(viewId) {
             }).join('')}
           </div>
         </div>`;
-      }).join('');
-      if (forceFreshMath) gridEl.querySelectorAll('.math-render').forEach((m) => delete m.dataset.mathSig);
-      scheduleLazyMathRender(gridEl);
+      };
+      if (window.PallaFormulaVirtual) {
+        window.PallaFormulaVirtual.mount({
+          gridEl,
+          groups: sortedGroups,
+          mode: 'card',
+          forceFreshMath,
+          renderGroupHtml: _buildCardGroupHtml,
+          onGroupMounted: (blkEl) => {
+            if (forceFreshMath) blkEl.querySelectorAll('.math-render').forEach((m) => delete m.dataset.mathSig);
+            renderMathAll(blkEl);
+            fitFormulaEquationsToCells(blkEl);
+          }
+        });
+      } else {
+        gridEl.innerHTML = sortedGroups.map(_buildCardGroupHtml).join('');
+        if (forceFreshMath) gridEl.querySelectorAll('.math-render').forEach((m) => delete m.dataset.mathSig);
+        scheduleLazyMathRender(gridEl);
+      }
     }
 
     function initFormulaVaultEvents() {
@@ -33787,7 +34202,12 @@ function showView(viewId) {
       const toggleFormulaFullscreen = (forceState = null) => {
         const next = forceState === null ? !document.documentElement.classList.contains('formula-fullscreen-mode') : Boolean(forceState);
         state.formulaFullscreen = next;
+        document.documentElement.classList.add('fs-switching');
         document.documentElement.classList.toggle('formula-fullscreen-mode', next);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          document.documentElement.classList.remove('fs-switching');
+          if (typeof window.__pallaUpdateJumpBarTop === 'function') window.__pallaUpdateJumpBarTop();
+        }));
         const vtBtn = document.getElementById('formula-fs-view-toggle');
         if (vtBtn) vtBtn.textContent = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';
         try {
@@ -36423,7 +36843,7 @@ function showView(viewId) {
      3. FORMULA VIEWER PINCH-TO-ZOOM + PAN + RESET
      ================================================================= */
   function attachFormulaZoom() {
-    const fg = document.getElementById('formula-grid');
+    const fg = document.getElementById('formula-list-grid'); return; /* v22: keep native 60fps Android touch scroll on #formula-list-grid */
     if (!fg || fg.dataset.pzReady === '1') return;
     fg.dataset.pzReady = '1';
     const wrap = document.createElement('div');
@@ -36633,5 +37053,532 @@ function showView(viewId) {
   window.PallaRouter = { getCurrentView, closeTopOverlay, syncMobileBackBtn };
 })();
 </script>
+  <script id="palla-v22-engine-js">
+  (function () {
+    'use strict';
+
+    /* =================================================================
+       1. PallaLocalDB — IndexedDB + In-Memory LaTeX & Topic Cache
+       ================================================================= */
+    const DB_NAME = 'palla_local_cache_v1';
+    const STORE_MATH = 'math_cache';
+    const STORE_META = 'meta_cache';
+    const MEM_LIMIT = 650;
+    const mathMem = new Map();
+    const pendingWrites = new Map();
+    let idb = null;
+    let flushTimer = null;
+
+    function openDb() {
+      return new Promise((resolve) => {
+        if (idb) return resolve(idb);
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = window.indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(STORE_MATH)) db.createObjectStore(STORE_MATH);
+            if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META);
+          };
+          req.onsuccess = (ev) => { idb = ev.target.result; resolve(idb); };
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function flushPendingWrites() {
+      flushTimer = null;
+      if (!pendingWrites.size || !idb) return;
+      try {
+        const tx = idb.transaction(STORE_MATH, 'readwrite');
+        const store = tx.objectStore(STORE_MATH);
+        let written = 0;
+        for (const [k, v] of pendingWrites.entries()) {
+          store.put(v, k);
+          written++;
+          if (written >= 80) break;
+        }
+        const delKeys = Array.from(pendingWrites.keys()).slice(0, written);
+        delKeys.forEach((k) => pendingWrites.delete(k));
+        if (pendingWrites.size) scheduleFlush();
+      } catch (e) {
+        pendingWrites.clear();
+      }
+    }
+
+    function scheduleFlush() {
+      if (flushTimer) return;
+      if (typeof window.requestIdleCallback === 'function') {
+        flushTimer = window.requestIdleCallback(flushPendingWrites, { timeout: 1200 });
+      } else {
+        flushTimer = setTimeout(flushPendingWrites, 180);
+      }
+    }
+
+    window.PallaLocalDB = {
+      getMathMem(key) {
+        return mathMem.get(key) || null;
+      },
+      setMath(key, html) {
+        if (!key || !html) return;
+        if (mathMem.size >= MEM_LIMIT) {
+          const firstKey = mathMem.keys().next().value;
+          if (firstKey !== undefined) mathMem.delete(firstKey);
+        }
+        mathMem.set(key, html);
+        if (idb) {
+          pendingWrites.set(key, html);
+          scheduleFlush();
+        }
+      },
+      async setMeta(key, val) {
+        try { localStorage.setItem('palla_meta_' + key, JSON.stringify(val)); } catch (e) {}
+        const db = await openDb();
+        if (!db) return;
+        try {
+          const tx = db.transaction(STORE_META, 'readwrite');
+          tx.objectStore(STORE_META).put(val, key);
+        } catch (e) {}
+      },
+      async warmup() {
+        const db = await openDb();
+        if (!db) return;
+        try {
+          const tx = db.transaction(STORE_MATH, 'readonly');
+          const store = tx.objectStore(STORE_MATH);
+          const req = store.openCursor();
+          let loaded = 0;
+          req.onsuccess = (ev) => {
+            const cur = ev.target.result;
+            if (!cur || loaded >= 320) return;
+            if (typeof cur.key === 'string' && typeof cur.value === 'string' && !mathMem.has(cur.key)) {
+              mathMem.set(cur.key, cur.value);
+              loaded++;
+            }
+            cur.continue();
+          };
+        } catch (e) {}
+      },
+      stats() {
+        return { memCount: mathMem.size, pending: pendingWrites.size, idbOpen: Boolean(idb) };
+      }
+    };
+
+    // Warm up IndexedDB math cache lazily after initial paint
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => window.PallaLocalDB.warmup(), { timeout: 1500 });
+    } else {
+      setTimeout(() => window.PallaLocalDB.warmup(), 500);
+    }
+
+    /* =================================================================
+       2. Smart Scroll-Aware Topic Jump Bar (Peek & Hide State Machine)
+          - Strictly { passive: true } + requestAnimationFrame
+          - ZERO getBoundingClientRect() or DOM reads/writes inside scroll
+          - Animates ONLY transform: translate3d(0, var(--bar-y), 0) + opacity
+       ================================================================= */
+    const jumpBarState = {
+      shown: true,
+      lastY: 0,
+      downAccum: 0,
+      upAccum: 0,
+      rafPending: false,
+      activeKey: ''
+    };
+
+    function getJumpBarEl() { return document.getElementById('formula-topic-jump-bar'); }
+
+    function setJumpBarShown(nextShown) {
+      const bar = getJumpBarEl();
+      if (!bar || jumpBarState.shown === nextShown) return;
+      jumpBarState.shown = nextShown;
+      bar.classList.toggle('ftjb-hidden', !nextShown);
+    }
+
+    function updateJumpBarTop() {
+      const bar = getJumpBarEl();
+      if (!bar) return;
+      const isFs = document.documentElement.classList.contains('formula-fullscreen-mode');
+      if (isFs) {
+        const fsBar = document.getElementById('formula-fs-bar');
+        const h = fsBar ? Math.max(36, Math.round(fsBar.offsetHeight)) : 42;
+        document.documentElement.style.setProperty('--formula-fs-bar-h', h + 'px');
+        bar.style.setProperty('--ftjb-top', h + 'px');
+      } else {
+        const mobHdr = document.getElementById('mobile-top-header');
+        const isMob = window.innerWidth < 1024;
+        const h = (isMob && mobHdr && mobHdr.offsetParent !== null) ? Math.round(mobHdr.offsetHeight) : 0;
+        bar.style.setProperty('--ftjb-top', h + 'px');
+      }
+    }
+    window.__pallaUpdateJumpBarTop = updateJumpBarTop;
+
+    function onScrollFrame() {
+      jumpBarState.rafPending = false;
+      const view = document.getElementById('view-formulas');
+      if (!view || view.classList.contains('hidden')) return;
+      const bar = getJumpBarEl();
+      if (!bar || bar.classList.contains('hidden')) return;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const delta = y - jumpBarState.lastY;
+      jumpBarState.lastY = y;
+
+      if (y <= 80) {
+        jumpBarState.downAccum = 0;
+        jumpBarState.upAccum = 0;
+        setJumpBarShown(true);
+        return;
+      }
+      if (delta > 0) {
+        jumpBarState.downAccum += delta;
+        jumpBarState.upAccum = 0;
+        if (jumpBarState.downAccum >= 32) {
+          setJumpBarShown(false);
+        }
+      } else if (delta < 0) {
+        jumpBarState.upAccum += (-delta);
+        jumpBarState.downAccum = 0;
+        if (jumpBarState.upAccum >= 18) {
+          setJumpBarShown(true);
+        }
+      }
+    }
+
+    window.addEventListener('scroll', () => {
+      if (jumpBarState.rafPending) return;
+      jumpBarState.rafPending = true;
+      requestAnimationFrame(onScrollFrame);
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(updateJumpBarTop);
+    }, { passive: true });
+
+    /* =================================================================
+       3. PallaFormulaVirtual — Chunked Lazy Mounting + IntersectionObserver
+       ================================================================= */
+    let activeObserver = null;
+    let activeCtx = null;
+
+    function bnNum(n) {
+      return String(n).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+    }
+
+    function refreshJumpChips() {
+      const bar = getJumpBarEl();
+      const track = document.getElementById('formula-topic-jump-track');
+      if (!bar || !track) return;
+      if (!activeCtx || !activeCtx.groups || activeCtx.groups.length < 2) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      updateJumpBarTop();
+      setJumpBarShown(true);
+      const frag = document.createDocumentFragment();
+      const lbl = document.createElement('span');
+      lbl.className = 'ftjb-label';
+      lbl.textContent = 'টপিক:';
+      frag.appendChild(lbl);
+
+      activeCtx.groups.forEach((grp, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isMounted = idx < activeCtx.mountedCount;
+        btn.className = 'ftjb-chip' +
+          (grp.key === jumpBarState.activeKey ? ' active' : '') +
+          (!isMounted ? ' deferred' : '');
+        btn.dataset.jumpKey = grp.key;
+        const chPrefix = (grp.chNum && grp.chNum < 99) ? (bnNum(grp.chNum) + '. ') : '';
+        btn.textContent = chPrefix + (grp.topic || 'টপিক');
+        frag.appendChild(btn);
+      });
+      track.innerHTML = '';
+      track.appendChild(frag);
+    }
+
+    function markChipsMounted(upTo) {
+      const track = document.getElementById('formula-topic-jump-track');
+      if (!track || !activeCtx) return;
+      const chips = track.querySelectorAll('.ftjb-chip');
+      chips.forEach((c, idx) => {
+        if (idx < upTo) c.classList.remove('deferred');
+      });
+    }
+
+    function setActiveChip(key) {
+      jumpBarState.activeKey = key;
+      const track = document.getElementById('formula-topic-jump-track');
+      if (!track) return;
+      track.querySelectorAll('.ftjb-chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.jumpKey === key);
+      });
+    }
+
+    function disconnectObserver() {
+      if (activeObserver) {
+        try { activeObserver.disconnect(); } catch (e) {}
+        activeObserver = null;
+      }
+    }
+
+    function updateSentinel() {
+      if (!activeCtx) return;
+      const { gridEl, groups, mountedCount } = activeCtx;
+      let sent = document.getElementById('formula-virtual-sentinel');
+      const remaining = groups.length - mountedCount;
+      if (remaining <= 0) {
+        if (sent) sent.remove();
+        disconnectObserver();
+        return;
+      }
+      if (!sent) {
+        sent = document.createElement('div');
+        sent.id = 'formula-virtual-sentinel';
+        sent.innerHTML = '<button type="button" class="formula-load-more-btn" id="formula-load-more-btn"></button>';
+        gridEl.appendChild(sent);
+        sent.querySelector('#formula-load-more-btn')?.addEventListener('click', () => {
+          mountNextChunk(activeCtx.chunkSize + 2);
+        });
+      } else {
+        gridEl.appendChild(sent);
+      }
+      const btn = sent.querySelector('#formula-load-more-btn');
+      if (btn) btn.textContent = 'আরো টপিক দেখো (' + bnNum(remaining) + 'টি বাকি)';
+    }
+
+    function mountRange(startIdx, endIdx) {
+      if (!activeCtx) return;
+      const { gridEl, groups, renderGroupHtml, onGroupMounted } = activeCtx;
+      const clampedEnd = Math.min(groups.length, endIdx);
+      if (clampedEnd <= startIdx) return;
+
+      const sent = document.getElementById('formula-virtual-sentinel');
+      const holder = document.createElement('div');
+      let html = '';
+      for (let i = startIdx; i < clampedEnd; i++) {
+        html += renderGroupHtml(groups[i]);
+      }
+      holder.innerHTML = html;
+      const newNodes = Array.from(holder.children);
+      const frag = document.createDocumentFragment();
+      newNodes.forEach((n) => frag.appendChild(n));
+      if (sent && sent.parentNode === gridEl) {
+        gridEl.insertBefore(frag, sent);
+      } else {
+        gridEl.appendChild(frag);
+      }
+      activeCtx.mountedCount = clampedEnd;
+      markChipsMounted(clampedEnd);
+      updateSentinel();
+
+      // Typeset ONLY newly mounted nodes using IndexedDB + memory cache
+      newNodes.forEach((blk, offset) => {
+        if (typeof onGroupMounted === 'function') {
+          onGroupMounted(blk, groups[startIdx + offset]);
+        }
+      });
+    }
+
+    function mountNextChunk(count) {
+      if (!activeCtx) return;
+      mountRange(activeCtx.mountedCount, activeCtx.mountedCount + (count || activeCtx.chunkSize));
+    }
+
+    function bindObserver() {
+      disconnectObserver();
+      if (!activeCtx || activeCtx.mountedCount >= activeCtx.groups.length) return;
+      const sent = document.getElementById('formula-virtual-sentinel');
+      if (!sent || typeof IntersectionObserver !== 'function') return;
+      activeObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        mountNextChunk(activeCtx.chunkSize);
+      }, { rootMargin: '650px 0px' });
+      activeObserver.observe(sent);
+    }
+
+    function mountTopicByKey(key) {
+      if (!activeCtx || !key) return null;
+      const targetIdx = activeCtx.groups.findIndex((g) => g.key === key);
+      if (targetIdx === -1) return null;
+      if (targetIdx >= activeCtx.mountedCount) {
+        mountRange(activeCtx.mountedCount, targetIdx + 1);
+        bindObserver();
+      }
+      const el = activeCtx.gridEl.querySelector(`.formula-topic-block[data-topic-key="${CSS && CSS.escape ? CSS.escape(key) : key.replace(/"/g, '')}"]`);
+      return el;
+    }
+
+    window.PallaFormulaVirtual = {
+      mount(opts) {
+        disconnectObserver();
+        const isMobile = window.innerWidth <= 768;
+        const initialCount = isMobile ? 3 : 4;
+        const chunkSize = isMobile ? 3 : 4;
+        activeCtx = {
+          gridEl: opts.gridEl,
+          groups: opts.groups || [],
+          mode: opts.mode || 'table',
+          renderGroupHtml: opts.renderGroupHtml,
+          onGroupMounted: opts.onGroupMounted,
+          mountedCount: 0,
+          chunkSize
+        };
+        opts.gridEl.innerHTML = '';
+        jumpBarState.activeKey = activeCtx.groups[0]?.key || '';
+        mountRange(0, Math.min(initialCount, activeCtx.groups.length));
+        refreshJumpChips();
+        bindObserver();
+      },
+      clear() {
+        disconnectObserver();
+        activeCtx = null;
+        const bar = getJumpBarEl();
+        if (bar) bar.classList.add('hidden');
+      },
+      mountTopicByKey,
+      stats() {
+        return activeCtx ? { total: activeCtx.groups.length, mounted: activeCtx.mountedCount } : { total: 0, mounted: 0 };
+      }
+    };
+
+    // Delegate Topic Jump Bar taps
+    document.addEventListener('click', (ev) => {
+      const chip = ev.target && ev.target.closest ? ev.target.closest('#formula-topic-jump-track .ftjb-chip') : null;
+      if (!chip) return;
+      const key = chip.dataset.jumpKey;
+      if (!key) return;
+      setActiveChip(key);
+      setJumpBarShown(true);
+      const targetEl = mountTopicByKey(key);
+      if (targetEl) {
+        requestAnimationFrame(() => {
+          try {
+            targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+          } catch (e) {
+            targetEl.scrollIntoView(true);
+          }
+          // Compensate sticky bar height subtly without layout thrash
+          const isFs = document.documentElement.classList.contains('formula-fullscreen-mode');
+          const offset = isFs ? 92 : (window.innerWidth < 1024 ? 108 : 56);
+          window.scrollBy(0, -offset);
+          jumpBarState.lastY = window.scrollY || document.documentElement.scrollTop || 0;
+          jumpBarState.downAccum = 0;
+          setJumpBarShown(true);
+        });
+      }
+    });
+
+    /* =================================================================
+       4. Settings Toggles: শান্ত মোড & লোকাল/অফলাইন CPU মোড + Manual Sync
+       ================================================================= */
+    function styleToggleBtn(btn, isOn) {
+      if (!btn) return;
+      btn.textContent = isOn ? 'চালু' : 'বন্ধ';
+      if (isOn) {
+        btn.className = 'btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 border border-emerald-400/45 bg-emerald-500/20 text-emerald-200';
+      } else {
+        btn.className = 'btn-fx px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 border border-[#252A3B] bg-[#151823] text-slate-300';
+      }
+    }
+
+    function syncV22ToggleUI() {
+      const smBtn = document.getElementById('toggle-shanto-mode');
+      const cpuBtn = document.getElementById('toggle-cpu-first-mode');
+      const lbl = document.getElementById('cpu-sync-status-lbl');
+      const smOn = document.documentElement.classList.contains('shanto-mode');
+      const cpuOn = typeof window.__pallaIsCpuFirst === 'function' ? window.__pallaIsCpuFirst() : true;
+      styleToggleBtn(smBtn, smOn);
+      styleToggleBtn(cpuBtn, cpuOn);
+      if (lbl) {
+        const dbSt = window.PallaLocalDB ? window.PallaLocalDB.stats() : { memCount: 0 };
+        lbl.textContent = cpuOn
+          ? 'লোকাল CPU-ফার্স্ট সক্রিয় • ক্যাশড গণিত: ' + bnNum(dbSt.memCount)
+          : 'লাইভ ক্লাউড সিঙ্ক অনুমোদিত • ক্যাশড গণিত: ' + bnNum(dbSt.memCount);
+      }
+    }
+
+    function wireV22Controls() {
+      const smBtn = document.getElementById('toggle-shanto-mode');
+      const cpuBtn = document.getElementById('toggle-cpu-first-mode');
+      const syncBtn = document.getElementById('manual-cloud-sync-btn');
+      if (smBtn && !smBtn.dataset.v22Bound) {
+        smBtn.dataset.v22Bound = '1';
+        smBtn.addEventListener('click', () => {
+          const next = !document.documentElement.classList.contains('shanto-mode');
+          document.documentElement.classList.toggle('shanto-mode', next);
+          try { localStorage.setItem('palla_shanto_mode', next ? '1' : '0'); } catch (e) {}
+          syncV22ToggleUI();
+          if (typeof showToast === 'function') {
+            showToast(next ? 'শান্ত মোড চালু হয়েছে (জিরো অ্যানিমেশন)' : 'শান্ত মোড বন্ধ — স্মুথ অ্যানিমেশন চালু', 'info');
+          }
+        });
+      }
+      if (cpuBtn && !cpuBtn.dataset.v22Bound) {
+        cpuBtn.dataset.v22Bound = '1';
+        cpuBtn.addEventListener('click', () => {
+          const curr = typeof window.__pallaIsCpuFirst === 'function' ? window.__pallaIsCpuFirst() : true;
+          const next = !curr;
+          try { localStorage.setItem('palla_cpu_first', next ? '1' : '0'); } catch (e) {}
+          syncV22ToggleUI();
+          if (!next && typeof subscribeToSharedFormulasMeta === 'function') {
+            subscribeToSharedFormulasMeta(true);
+          }
+          if (typeof showToast === 'function') {
+            showToast(next ? 'লোকাল/অফলাইন CPU মোড চালু (অটো-পোলিং বন্ধ)' : 'ম্যানুয়াল/লাইভ সিঙ্ক মোড চালু', 'info');
+          }
+        });
+      }
+      if (syncBtn && !syncBtn.dataset.v22Bound) {
+        syncBtn.dataset.v22Bound = '1';
+        syncBtn.addEventListener('click', async () => {
+          const orig = syncBtn.textContent;
+          syncBtn.textContent = 'সিঙ্ক হচ্ছে…';
+          syncBtn.disabled = true;
+          try {
+            if (typeof fetchAndMergeSharedFormulas === 'function') await fetchAndMergeSharedFormulas(true);
+            if (typeof fetchAndMergeSharedGraphs === 'function') await fetchAndMergeSharedGraphs(true);
+            if (typeof showToast === 'function') showToast('ম্যানুয়াল সিঙ্ক সম্পন্ন!', 'success');
+          } catch (e) {
+            if (typeof showToast === 'function') showToast('অফলাইন/ক্যাশ মোডেই চলবে — নেটওয়ার্ক পাওয়া যায়নি।', 'info');
+          } finally {
+            syncBtn.textContent = orig;
+            syncBtn.disabled = false;
+            syncV22ToggleUI();
+          }
+        });
+      }
+      syncV22ToggleUI();
+    }
+
+    // Respect live OS prefers-reduced-motion changes when user hasn't forced a choice
+    if (window.matchMedia) {
+      try {
+        const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const onChange = (e) => {
+          try {
+            if (localStorage.getItem('palla_shanto_mode') === null) {
+              document.documentElement.classList.toggle('shanto-mode', e.matches);
+              syncV22ToggleUI();
+            }
+          } catch (err) {}
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onChange);
+      } catch (e) {}
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', wireV22Controls, { once: true });
+    } else {
+      wireV22Controls();
+    }
+    // Keep status fresh whenever Settings modal opens
+    document.addEventListener('click', (ev) => {
+      if (ev.target && ev.target.closest && ev.target.closest('#open-game-toggles-btn, #mobile-settings-btn, [data-open-toggles]')) {
+        setTimeout(syncV22ToggleUI, 60);
+      }
+    }, { passive: true });
+  })();
+  </script>
 </body>
 </html>
