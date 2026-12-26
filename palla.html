@@ -7178,17 +7178,20 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           return document.documentElement.classList.contains('shanto-mode') ||
             (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         };
+        var jm = localStorage.getItem('palla_jump_mode');
+        if (jm !== 'auto' && jm !== 'pinned' && jm !== 'off') jm = 'auto';
+        document.documentElement.setAttribute('data-jump-mode', jm);
       } catch(e) {}
     })();
   </script>
     <style id="palla-v27-consolidated-css">
     :root {
       --active-header-h: 0px;
-      --jumper-y: -115%;
-      --jumper-top: 0px;
-      --jumper-left: 0px;
-      --jumper-pad-l: 10px;
-      --jumper-pad-r: 10px;
+      --jump-header-y: -115%;
+      --jump-header-h: 0px;
+      --fdjh-left: 0px;
+      --fdjh-pad-l: 10px;
+      --fdjh-pad-r: 10px;
       --fs-bar-h: 0px;
       --zoom-scale: 1;
       --pan-x: 0px;
@@ -7370,8 +7373,9 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       #view-formulas *,
       #formula-fs-bar,
       #formula-fs-bar *,
-      #formula-topic-jump-bar,
-      #formula-topic-jump-bar *,
+      #formula-docked-jump-header,
+      #formula-docked-jump-header *,
+      #fdjh-restore-pill,
       #ft-fs-overlay,
       #ft-fs-overlay *,
       .formula-topic-block,
@@ -7388,7 +7392,8 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       .formula-topic-hdr,
       #formula-filter-card,
       #formula-fs-bar,
-      #formula-topic-jump-bar,
+      #formula-docked-jump-header,
+      #fdjh-restore-pill,
       .pv-kpi,
       #palla-dm-toggle,
       .m3-switch-thumb,
@@ -7574,67 +7579,299 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     #formula-fs-more-menu button:active { background: rgba(56, 189, 248, 0.2); }
     html.light-mode #formula-fs-more-menu button { color: #0f172a; }
 
-    /* ===== SINGLE AUTHORITATIVE TOPIC JUMP BAR COMPOSITOR RULE (v28) ===== */
-    #formula-topic-jump-bar {
+    /* ===== UNIFIED DOCKED JUMP HEADER (v29 — SINGLE SOURCE OF TRUTH) ===== */
+    #formula-docked-jump-header {
       position: fixed;
       top: var(--active-header-h, 0px);
-      left: var(--jumper-left, 0px);
+      left: var(--fdjh-left, 0px);
       right: 0;
-      height: 46px;
-      box-sizing: border-box;
-      padding: 0 var(--jumper-pad-r, max(10px, env(safe-area-inset-right, 0px))) 0 var(--jumper-pad-l, max(10px, env(safe-area-inset-left, 0px)));
       display: flex;
-      align-items: center;
+      flex-direction: column;
       background-color: #0b0f17;
       border: 0;
       border-bottom: 1px solid #233048;
+      padding-top: 0;
       z-index: 37;
       overflow: hidden;
       contain: layout style;
-      transform: translate3d(0, var(--jumper-y, -115%), 0);
+      box-sizing: border-box;
+      transform: translate3d(0, var(--jump-header-y, -115%), 0);
       opacity: 0;
       pointer-events: none;
-      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #formula-topic-jump-bar.ftjb-visible {
+    #formula-docked-jump-header.fdjh-visible {
       opacity: 1;
       pointer-events: auto;
     }
-    #formula-topic-jump-bar.hidden {
+    #formula-docked-jump-header.hidden,
+    html[data-jump-mode="off"] #formula-docked-jump-header {
       display: none !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      border: 0 !important;
     }
-    html.formula-fullscreen-mode #formula-topic-jump-bar {
-      top: var(--active-header-h, 0px);
+    html.light-mode #formula-docked-jump-header {
+      background-color: #ffffff;
+      border-bottom-color: #cbd5e1;
+    }
+    html.formula-fullscreen-mode #formula-docked-jump-header {
+      top: var(--fs-bar-h, 0px);
       left: 0;
       z-index: 50;
-      border-bottom-color: rgba(56, 189, 248, 0.28);
+      border-bottom-color: rgba(56, 189, 248, 0.3);
     }
-    /* Immersive fullscreen: zero blank top strip, vertically align floating left/right controls & keep first row clear */
-    html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #formula-topic-jump-bar {
+    html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #formula-docked-jump-header {
       top: env(safe-area-inset-top, 0px);
       left: 0;
-      height: 50px;
       z-index: 48;
-      border-bottom-color: rgba(56, 189, 248, 0.25);
+      border-bottom-color: rgba(56, 189, 248, 0.28);
     }
+    /* When top header is hidden on mobile/standalone, respect status-bar safe-area inset */
+    html[data-no-top-hdr="1"]:not(.formula-fullscreen-mode) #formula-docked-jump-header {
+      top: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    /* Row 1: Compact Active Topic / Progress / Quick Actions */
+    #fdjh-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 40px;
+      box-sizing: border-box;
+      padding: 4px var(--fdjh-pad-r, max(10px, env(safe-area-inset-right, 0px))) 3px var(--fdjh-pad-l, max(10px, env(safe-area-inset-left, 0px)));
+      border-bottom: 1px solid rgba(35, 48, 72, 0.65);
+    }
+    html.light-mode #fdjh-top-row {
+      border-bottom-color: #e2e8f0;
+    }
+    .fdjh-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+    }
+    .fdjh-subj-pill {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(167, 139, 250, 0.42);
+      color: #ddd6fe;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    html.light-mode .fdjh-subj-pill {
+      background-color: #ede9fe;
+      border-color: #a78bfa;
+      color: #5b21b6;
+    }
+    .fdjh-topic-title {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.2;
+    }
+    html.light-mode .fdjh-topic-title {
+      color: #0f172a;
+    }
+    .fdjh-progress {
+      flex: 0 0 auto;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background-color: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #7dd3fc;
+      font-size: 10px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    html.light-mode .fdjh-progress {
+      background-color: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+    .fdjh-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+    }
+    .fdjh-act-btn {
+      position: relative;
+      height: 30px;
+      min-width: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid #2a3650;
+      background-color: #141b2a;
+      color: #cbd5e1;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .fdjh-act-btn::after {
+      content: '';
+      position: absolute;
+      inset: -7px -2px;
+    }
+    .fdjh-icon-btn {
+      width: 30px;
+      padding: 0;
+      font-size: 12px;
+    }
+    .fdjh-act-btn[aria-pressed="true"] {
+      background-color: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.58);
+      color: #a7f3d0;
+    }
+    html.light-mode .fdjh-act-btn {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+    html.light-mode .fdjh-act-btn[aria-pressed="true"] {
+      background-color: #d1fae5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+    @media (max-width: 420px) {
+      .fdjh-subj-pill { display: none; }
+      .fdjh-act-btn { padding: 0 6px; font-size: 10px; }
+    }
+
+    /* Row 2: Single-Line Horizontal Topic Chips Rail */
+    #formula-topic-jump-track.fdjh-chips-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      height: 40px;
+      box-sizing: border-box;
+      padding: 0 max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+      scrollbar-width: none;
+    }
+    #formula-topic-jump-track.fdjh-chips-row::-webkit-scrollbar { display: none; }
+    .ftjb-chip {
+      position: relative;
+      flex: 0 0 auto;
+      height: 28px;
+      min-width: 44px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid #2a3650;
+      background-color: #161d2d;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: start;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .ftjb-chip::after {
+      content: '';
+      position: absolute;
+      inset: -6px -2px;
+    }
+    .ftjb-chip.active {
+      background-color: rgba(14, 165, 233, 0.22);
+      border-color: rgba(56, 189, 248, 0.68);
+      color: #bae6fd;
+    }
+    .ftjb-chip.deferred {
+      opacity: 0.78;
+      border-style: dashed;
+    }
+    html.light-mode .ftjb-chip {
+      background-color: #ffffff;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    html.light-mode .ftjb-chip.active {
+      background-color: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
+    /* Compact Restore Pill (shown ONLY when data-jump-mode="off" inside #view-formulas) */
+    #fdjh-restore-pill {
+      position: fixed;
+      top: calc(var(--active-header-h, 0px) + env(safe-area-inset-top, 0px) + 8px);
+      right: max(10px, env(safe-area-inset-right, 0px));
+      z-index: 47;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background-color: #0f172a;
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #fdjh-restore-pill.hidden { display: none !important; }
+    html.light-mode #fdjh-restore-pill {
+      background-color: #ffffff;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
+    /* Align floating left/right chrome cleanly with Row 1 in immersive fullscreen */
     html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #desktop-expand-sidebar-btn:not(.hidden) {
-      top: calc(env(safe-area-inset-top, 0px) + 5px) !important;
+      top: calc(env(safe-area-inset-top, 0px) + 3px) !important;
       left: max(8px, env(safe-area-inset-left, 0px)) !important;
-      width: 40px !important;
-      height: 40px !important;
+      width: 34px !important;
+      height: 34px !important;
       z-index: 52 !important;
     }
     html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #fullscreen-home-pill:not(.hidden) {
-      top: calc(env(safe-area-inset-top, 0px) + 5px) !important;
+      top: calc(env(safe-area-inset-top, 0px) + 3px) !important;
       right: max(8px, env(safe-area-inset-right, 0px)) !important;
-      height: 40px !important;
+      height: 34px !important;
       z-index: 52 !important;
       align-items: center !important;
       box-sizing: border-box !important;
     }
-    /* Reserve exact space for the single unified row when immersive fullscreen is active on Formula Vault */
     html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #app-main > #view-formulas:not(.hidden) {
-      padding-top: calc(56px + env(safe-area-inset-top, 0px)) !important;
+      padding-top: calc(var(--jump-header-h, 80px) + env(safe-area-inset-top, 0px) + 6px) !important;
+    }
+    html.immersive-fullscreen[data-jump-mode="off"]:not(.in-battle-active):not(.formula-fullscreen-mode) #app-main > #view-formulas:not(.hidden) {
+      padding-top: calc(46px + env(safe-area-inset-top, 0px)) !important;
     }
     /* Collapse empty parent headers cleanly so zero blank strip remains */
     #formula-fs-bar:not([style*="display"]),
@@ -7659,109 +7896,30 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     html.formula-fullscreen-mode #fullscreen-home-pill {
       display: none !important;
     }
-    html.light-mode #formula-topic-jump-bar {
-      background-color: #ffffff;
-      border-bottom-color: #cbd5e1;
+    /* Pinned mode reserves space beneath docked header in normal & formula fullscreen */
+    html[data-jump-mode="pinned"]:not(.formula-fullscreen-mode):not(.immersive-fullscreen) #view-formulas:not(.hidden) {
+      padding-top: calc(var(--jump-header-h, 81px) + 6px) !important;
     }
-    #formula-topic-jump-bar .ftjb-top-btn {
-      position: relative;
-      flex: 0 0 auto;
-      height: 34px;
-      min-width: 44px;
-      padding: 0 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      background-color: rgba(14, 165, 233, 0.14);
-      color: #7dd3fc;
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      cursor: pointer;
-      touch-action: manipulation;
+    html.formula-fullscreen-mode[data-jump-mode="pinned"] #view-formulas {
+      padding-top: calc(var(--fs-bar-h, 52px) + var(--jump-header-h, 80px) + 4px) !important;
     }
-    #formula-topic-jump-bar .ftjb-top-btn::after {
-      content: '';
-      position: absolute;
-      inset: -6px -2px;
+    html.formula-fullscreen-mode[data-jump-mode="off"] #view-formulas {
+      padding-top: calc(var(--fs-bar-h, 52px) + 4px) !important;
     }
-    html.light-mode #formula-topic-jump-bar .ftjb-top-btn {
-      background-color: #e0f2fe;
-      border-color: #38bdf8;
-      color: #0369a1;
+    /* During active touch/pinch-zoom keep zero blur, shadow & filter */
+    html[data-gesturing="true"] #formula-docked-jump-header,
+    html[data-gesturing="true"] #fdjh-restore-pill {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
     }
-    #formula-topic-jump-bar .ftjb-track {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      height: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
-      white-space: nowrap;
-      scroll-snap-type: x proximity;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-x;
-      scrollbar-width: none;
+    html.shanto-mode #formula-docked-jump-header {
+      transition: none !important;
     }
-    #formula-topic-jump-bar .ftjb-track::-webkit-scrollbar { display: none; }
-    #formula-topic-jump-bar .ftjb-label {
-      flex: 0 0 auto;
-      font-size: 10.5px;
-      font-weight: 800;
-      color: #94a3b8;
-      padding-right: 2px;
-    }
-    html.light-mode #formula-topic-jump-bar .ftjb-label { color: #475569; }
-    #formula-topic-jump-bar .ftjb-chip {
-      position: relative;
-      flex: 0 0 auto;
-      height: 34px;
-      min-width: 44px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid #2a3650;
-      background-color: #161d2d;
-      color: #cbd5e1;
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      scroll-snap-align: start;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-    #formula-topic-jump-bar .ftjb-chip::after {
-      content: '';
-      position: absolute;
-      inset: -6px -2px;
-    }
-    #formula-topic-jump-bar .ftjb-chip.active {
-      background-color: rgba(14, 165, 233, 0.22);
-      border-color: rgba(56, 189, 248, 0.65);
-      color: #bae6fd;
-    }
-    #formula-topic-jump-bar .ftjb-chip.deferred {
-      opacity: 0.78;
-      border-style: dashed;
-    }
-    html.light-mode #formula-topic-jump-bar .ftjb-chip {
-      background-color: #ffffff;
-      border-color: #cbd5e1;
-      color: #334155;
-    }
-    html.light-mode #formula-topic-jump-bar .ftjb-chip.active {
-      background-color: #e0f2fe;
-      border-color: #0284c7;
-      color: #0369a1;
+    @media (prefers-reduced-motion: reduce) {
+      #formula-docked-jump-header {
+        transition: none !important;
+      }
     }
 
     html.light-mode #formula-list-grid .formula-book-table th {
@@ -7784,14 +7942,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     .btn-fx, .ic-host, .db-card {
       transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
-    html.shanto-mode #formula-topic-jump-bar {
-      transition: none !important;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #formula-topic-jump-bar {
-        transition: none !important;
-      }
-    }
+    
   </style>
   <style id="palla-v26-menu-fix-css">
     /* ===== AUTHORITATIVE STACKING-CONTEXT & MENU DRAWER LAYER MAP (v26) =====
@@ -10189,10 +10340,24 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         <div id="col-resize-guide" class="hidden" aria-hidden="true"></div>
         <div id="col-resize-badge" class="hidden" aria-hidden="true"></div>
 
-        <!-- Smart Scroll-Aware Topic Jump Bar (Peek & Hide, GPU translate3d only) -->
-        <div id="formula-topic-jump-bar" class="hidden" role="navigation" aria-label="টপিক জাম্প বার">
-          <div id="formula-topic-jump-track" class="ftjb-track"></div>
-        </div>
+        <!-- Unified Docked Jump Header (Row 1: Active Topic/Progress/Actions | Row 2: Single-Line Topic Chips) -->
+        <header id="formula-docked-jump-header" class="hidden" role="region" aria-label="সক্রিয় টপিক ও জাম্প হেডার">
+          <div id="fdjh-top-row" class="fdjh-top-row">
+            <div class="fdjh-info">
+              <span id="fdjh-subj-pill" class="fdjh-subj-pill">সূত্র</span>
+              <span id="fdjh-topic-title" class="fdjh-topic-title">সকল টপিক</span>
+              <span id="fdjh-progress" class="fdjh-progress" aria-label="টপিক অগ্রগতি">১/১</span>
+            </div>
+            <div class="fdjh-actions">
+              <button type="button" id="fdjh-top-btn" class="fdjh-act-btn" title="টপের শুরুতে যাও" aria-label="টপের শুরুতে যাও">↑ টপে</button>
+              <button type="button" id="fdjh-search-btn" class="fdjh-act-btn" title="ফিল্টার ও সার্চে যাও" aria-label="ফিল্টার ও সার্চে যাও">🔍 সার্চ</button>
+              <button type="button" id="fdjh-pin-btn" class="fdjh-act-btn fdjh-icon-btn" title="হেডার পিন/আনপিন করো" aria-pressed="false" aria-label="হেডার পিন করো">📌</button>
+              <button type="button" id="fdjh-hide-btn" class="fdjh-act-btn fdjh-icon-btn" title="হেডার লুকাও" aria-label="হেডার লুকাও">✕</button>
+            </div>
+          </div>
+          <nav id="formula-topic-jump-track" class="fdjh-chips-row" aria-label="টপিক জাম্প চিপ"></nav>
+        </header>
+        <button type="button" id="fdjh-restore-pill" class="hidden" aria-label="টপিক হেডার দেখাও">☰ টপিক বার</button>
 
         <!-- Topic-Grouped Formula Cards OR Crisp Book-Style Serial Table Sheet (Virtualized Chunked Mount) -->
         <div id="formula-list-grid" class="space-y-4 min-w-0 max-w-full"></div>
@@ -33796,6 +33961,7 @@ function showView(viewId) {
       formulaMathObserver = new IntersectionObserver((entries, obs) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
+          if (document.documentElement.getAttribute('data-gesturing') === 'true') return;
           const blk = entry.target;
           if (!blk.dataset.mathDone) {
             blk.dataset.mathDone = '1';
@@ -37727,13 +37893,13 @@ function showView(viewId) {
       activeKey: ''
     };
 
-    function getJumpBarEl() { return document.getElementById('formula-topic-jump-bar'); }
+    function getJumpBarEl() { return document.getElementById('formula-docked-jump-header'); }
 
     function setJumpBarShown(nextShown) {
       jumpBarState.shown = nextShown;
-      if (window.PallaJumpBarEngine) {
-        if (nextShown) window.PallaJumpBarEngine.reveal();
-        else window.PallaJumpBarEngine.hide();
+      if (window.PallaJumpHeaderController) {
+        if (nextShown) window.PallaJumpHeaderController.reveal();
+        else window.PallaJumpHeaderController.hide();
       }
     }
 
@@ -37764,15 +37930,7 @@ function showView(viewId) {
         return;
       }
       bar.classList.remove('hidden');
-      if (window.PallaJumpBarEngine) window.PallaJumpBarEngine.sync();
       const frag = document.createDocumentFragment();
-      const topBtn = document.createElement('button');
-      topBtn.type = 'button';
-      topBtn.id = 'ftjb-top-btn';
-      topBtn.className = 'ftjb-top-btn';
-      topBtn.setAttribute('aria-label', 'টপের শুরুতে যাও');
-      topBtn.textContent = '↑ টপে';
-      frag.appendChild(topBtn);
 
       activeCtx.groups.forEach((grp, idx) => {
         const btn = document.createElement('button');
@@ -37788,7 +37946,31 @@ function showView(viewId) {
       });
       track.innerHTML = '';
       track.appendChild(frag);
+      updateDockedHeaderMeta(jumpBarState.activeKey);
+      if (window.PallaJumpHeaderController) window.PallaJumpHeaderController.sync();
     }
+
+    function updateDockedHeaderMeta(key) {
+      if (!activeCtx || !activeCtx.groups || !activeCtx.groups.length) return;
+      const idx = Math.max(0, activeCtx.groups.findIndex((g) => g.key === key));
+      const grp = activeCtx.groups[idx] || activeCtx.groups[0];
+      const subjEl = document.getElementById('fdjh-subj-pill');
+      const titleEl = document.getElementById('fdjh-topic-title');
+      const progEl = document.getElementById('fdjh-progress');
+      if (subjEl) {
+        const sMap = { physics: 'পদার্থ', chemistry: 'রসায়ন', math: 'গণিত', biology: 'জীব' };
+        const sLbl = sMap[grp.subject] || 'সূত্র';
+        subjEl.textContent = sLbl + ' • ' + (String(grp.paper) === '2' ? '২য়' : '১ম');
+      }
+      if (titleEl) {
+        const chPrefix = (grp.chNum && grp.chNum < 99) ? (bnNum(grp.chNum) + '. ') : '';
+        titleEl.textContent = chPrefix + (grp.topic || 'টপিক');
+      }
+      if (progEl) {
+        progEl.textContent = bnNum(idx + 1) + '/' + bnNum(activeCtx.groups.length);
+      }
+    }
+    window.__pallaUpdateDockedMeta = updateDockedHeaderMeta;
 
     function markChipsMounted(upTo) {
       const track = document.getElementById('formula-topic-jump-track');
@@ -37809,6 +37991,7 @@ function showView(viewId) {
         c.classList.toggle('active', hit);
         if (hit) activeEl = c;
       });
+      updateDockedHeaderMeta(key);
       if (activeEl) {
         const targetLeft = activeEl.offsetLeft - (track.clientWidth - activeEl.offsetWidth) / 2;
         track.scrollLeft = Math.max(0, targetLeft);
@@ -37892,6 +38075,10 @@ function showView(viewId) {
       if (!sent || typeof IntersectionObserver !== 'function') return;
       activeObserver = new IntersectionObserver((entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
+        if (document.documentElement.getAttribute('data-gesturing') === 'true') {
+          setTimeout(() => mountNextChunk(activeCtx.chunkSize), 180);
+          return;
+        }
         mountNextChunk(activeCtx.chunkSize);
       }, { rootMargin: '650px 0px' });
       activeObserver.observe(sent);
@@ -38067,13 +38254,14 @@ function showView(viewId) {
     }, { passive: true });
   })();
   </script>
-    <script id="palla-v27-jumper-engine-js">
+    <script id="palla-v29-jump-header-js">
   (function () {
     'use strict';
 
     const root = document.documentElement;
+    const MODE_KEY = 'palla_jump_mode';
 
-    /* ---- A. Unified Active Scroller Detector (window OR nested container) ---- */
+    /* ---- A. Unified Active Scroller Detector (window OR nested scroll container) ---- */
     function resolveScrollRoot() {
       const vf = document.getElementById('view-formulas');
       let node = vf;
@@ -38109,25 +38297,59 @@ function showView(viewId) {
 
     window.PallaScrollAdapter = { resolveScrollRoot, getScrollMetrics };
 
-    /* ---- B. Top-Level Body Portal for #formula-topic-jump-bar (ZERO overflow clip!) ---- */
-    let jumperSlot = null;
-    let jumperPortaled = false;
-    function ensureJumperPortal() {
-      const bar = document.getElementById('formula-topic-jump-bar');
-      if (!bar) return null;
-      if (!jumperPortaled && bar.parentNode && bar.parentNode !== document.body) {
-        jumperSlot = document.createComment('palla-jumper-slot');
-        bar.parentNode.insertBefore(jumperSlot, bar);
-        document.body.appendChild(bar);
-        jumperPortaled = true;
-      }
-      return bar;
+    /* ---- B. Mode Persistence (data-jump-mode="auto|pinned|off") ---- */
+    function getMode() {
+      try {
+        const m = localStorage.getItem(MODE_KEY);
+        if (m === 'auto' || m === 'pinned' || m === 'off') return m;
+      } catch (e) {}
+      return 'auto';
     }
 
-    /* ---- C. Single-Pass Cached Header & Side-Clearance Geometry (ZERO layout reads in scroll!) ---- */
-    let cachedBarTop = 0;
-    let cachedBarH = 46;
-    let geomRaf = 0;
+    function setMode(nextMode) {
+      if (nextMode !== 'auto' && nextMode !== 'pinned' && nextMode !== 'off') nextMode = 'auto';
+      try { localStorage.setItem(MODE_KEY, nextMode); } catch (e) {}
+      root.setAttribute('data-jump-mode', nextMode);
+      syncModeButtons(nextMode);
+      if (nextMode === 'pinned') {
+        setHeaderVisible(true, 0);
+      } else if (nextMode === 'off') {
+        setHeaderVisible(false);
+      } else {
+        evaluateVisibility();
+      }
+      syncRestorePill();
+      syncHeaderGeometry();
+    }
+
+    function syncModeButtons(mode) {
+      const pinBtn = document.getElementById('fdjh-pin-btn');
+      if (pinBtn) {
+        const pinned = mode === 'pinned';
+        pinBtn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+        pinBtn.title = pinned ? 'আনপিন করো (অটো মোড)' : 'হেডার পিন করো';
+      }
+    }
+
+    /* ---- C. Top-Level Body Portal (immune to ancestor overflow: hidden / clip) ---- */
+    let headerPortaled = false;
+    function ensurePortaled() {
+      const hdr = document.getElementById('formula-docked-jump-header');
+      const pill = document.getElementById('fdjh-restore-pill');
+      if (hdr && !headerPortaled && hdr.parentNode !== document.body) {
+        document.body.appendChild(hdr);
+        headerPortaled = true;
+      }
+      if (pill && pill.parentNode !== document.body) {
+        document.body.appendChild(pill);
+      }
+      return hdr;
+    }
+
+    function isFormulaOpen() {
+      const vf = document.getElementById('view-formulas');
+      return Boolean(vf && !vf.classList.contains('hidden'));
+    }
 
     function isShownEl(el) {
       if (!el || el.classList.contains('hidden')) return false;
@@ -38137,41 +38359,46 @@ function showView(viewId) {
       return r.width > 1 && r.height > 1;
     }
 
-    function applyJumperGeometryNow() {
+    /* ---- D. Single-Pass Cached Geometry (NEVER read inside scroll/touchmove) ---- */
+    let cachedHeaderTop = 0;
+    let cachedHeaderH = 80;
+    let cachedHeroThreshold = 110;
+    let geomRaf = 0;
+
+    function measureGeometryNow() {
       geomRaf = 0;
-      const bar = ensureJumperPortal();
-      const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+      const hdr = ensurePortaled();
+      const vw = window.innerWidth || root.clientWidth || 360;
       const isFormulaFs = root.classList.contains('formula-fullscreen-mode');
       const isImmersiveFs = root.classList.contains('immersive-fullscreen') && !root.classList.contains('in-battle-active');
       const fsBar = document.getElementById('formula-fs-bar');
       const mobHdr = document.getElementById('mobile-top-header');
       const expBtn = document.getElementById('desktop-expand-sidebar-btn');
       const fsPill = document.getElementById('fullscreen-home-pill');
+      const hero = document.getElementById('formula-hero-header');
+      const filterCard = document.getElementById('formula-filter-card');
 
-      let activeHeaderH = 0;
+      let activeTop = 0;
       let leftOffset = 0;
       let padL = 10;
       let padR = 10;
+      let noTopHdr = false;
 
       if (isFormulaFs) {
         if (isShownEl(fsBar)) {
           const r = fsBar.getBoundingClientRect();
-          activeHeaderH = Math.max(0, Math.round(r.bottom > 0 ? r.bottom : r.height));
-        } else {
-          activeHeaderH = 0;
+          activeTop = Math.max(0, Math.round(r.bottom > 0 ? r.bottom : r.height));
         }
-        root.style.setProperty('--fs-bar-h', activeHeaderH + 'px');
+        root.style.setProperty('--fs-bar-h', activeTop + 'px');
       } else if (isImmersiveFs) {
-        // Immersive fullscreen: mobile top header & formula-fs-bar are hidden -> ZERO top strip!
-        activeHeaderH = 0;
+        activeTop = 0;
+        noTopHdr = true;
         root.style.setProperty('--fs-bar-h', '0px');
         if (isShownEl(expBtn)) {
-          const er = expBtn.getBoundingClientRect();
-          padL = Math.max(10, Math.round(er.right + 10));
+          padL = Math.max(10, Math.round(expBtn.getBoundingClientRect().right + 8));
         }
         if (isShownEl(fsPill)) {
-          const pr = fsPill.getBoundingClientRect();
-          padR = Math.max(10, Math.round((vw - pr.left) + 10));
+          padR = Math.max(10, Math.round((vw - fsPill.getBoundingClientRect().left) + 8));
         }
       } else {
         root.style.setProperty('--fs-bar-h', '0px');
@@ -38179,226 +38406,251 @@ function showView(viewId) {
         if (!isDesktop) {
           if (isShownEl(mobHdr)) {
             const hr = mobHdr.getBoundingClientRect();
-            activeHeaderH = Math.max(0, Math.round(hr.bottom > 0 ? hr.bottom : hr.height));
+            activeTop = Math.max(0, Math.round(hr.bottom > 0 ? hr.bottom : hr.height));
+          } else {
+            noTopHdr = true;
           }
         } else {
           const sb = document.getElementById('sidebar');
           if (sb && !sb.classList.contains('hidden') && !sb.classList.contains('lg:-translate-x-full') && sb.offsetWidth > 0) {
             leftOffset = Math.round(sb.offsetWidth);
           } else if (isShownEl(expBtn)) {
-            const er = expBtn.getBoundingClientRect();
-            padL = Math.max(10, Math.round(er.right + 10));
+            padL = Math.max(10, Math.round(expBtn.getBoundingClientRect().right + 8));
           }
         }
       }
 
-      cachedBarTop = activeHeaderH;
-      root.style.setProperty('--active-header-h', activeHeaderH + 'px');
-      if (bar) {
-        bar.style.setProperty('--jumper-top', activeHeaderH + 'px');
-        bar.style.setProperty('--jumper-left', leftOffset + 'px');
-        bar.style.setProperty('--jumper-pad-l', padL + 'px');
-        bar.style.setProperty('--jumper-pad-r', padR + 'px');
-        if (bar.offsetHeight > 0) cachedBarH = Math.round(bar.offsetHeight);
+      if (noTopHdr) root.setAttribute('data-no-top-hdr', '1');
+      else root.removeAttribute('data-no-top-hdr');
+
+      cachedHeaderTop = activeTop;
+      root.style.setProperty('--active-header-h', activeTop + 'px');
+
+      if (hdr) {
+        hdr.style.setProperty('--fdjh-left', leftOffset + 'px');
+        hdr.style.setProperty('--fdjh-pad-l', padL + 'px');
+        hdr.style.setProperty('--fdjh-pad-r', padR + 'px');
+        const mode = getMode();
+        if (mode === 'off' || hdr.classList.contains('hidden') || !isFormulaOpen()) {
+          root.style.setProperty('--jump-header-h', '0px');
+        } else {
+          const h = hdr.offsetHeight;
+          if (h > 0) cachedHeaderH = Math.round(h);
+          root.style.setProperty('--jump-header-h', cachedHeaderH + 'px');
+        }
+      }
+
+      // Compute hero/filter zone threshold safely (once per geometry sync, never in scroll!)
+      if (isFormulaFs || isImmersiveFs) {
+        cachedHeroThreshold = 0;
+      } else {
+        const hh = (hero && isShownEl(hero)) ? hero.offsetHeight : 0;
+        const fh = (filterCard && isShownEl(filterCard)) ? Math.min(filterCard.offsetHeight, 140) : 0;
+        cachedHeroThreshold = Math.max(85, Math.round(hh + fh * 0.45));
       }
     }
 
-    function syncJumperGeometry() {
-      applyJumperGeometryNow();
-      if (!geomRaf) geomRaf = requestAnimationFrame(applyJumperGeometryNow);
+    function syncHeaderGeometry() {
+      measureGeometryNow();
+      if (!geomRaf) geomRaf = requestAnimationFrame(measureGeometryNow);
     }
-    window.__pallaUpdateJumpBarTop = syncJumperGeometry;
+    window.__pallaUpdateJumpBarTop = syncHeaderGeometry;
 
-    /* ---- D. Deterministic Jump Bar State Machine (single owner of --jumper-y!) ---- */
-    const j = {
+    /* ---- E. Universal Cross-Environment Visibility Controller ---- */
+    const ctrl = {
       visible: false,
-      lastY: 0,
-      graceUntil: 0,
-      downAccum: 0,
-      upAccum: 0,
-      touchStartY: 0,
-      touchLastY: 0,
-      touchActive: false,
+      scroller: window,
       rafId: 0,
       gestTimer: 0,
-      scroller: window
+      pullStartY: 0,
+      pullActive: false,
+      forceGraceUntil: 0
     };
 
-    function isFormulaOpen() {
-      const vf = document.getElementById('view-formulas');
-      return Boolean(vf && !vf.classList.contains('hidden'));
-    }
-
     function setGesturing(on) {
-      clearTimeout(j.gestTimer);
+      clearTimeout(ctrl.gestTimer);
       if (on) {
         root.setAttribute('data-gesturing', 'true');
         if (window.__pallaMarkInteract) window.__pallaMarkInteract(true);
       } else {
-        j.gestTimer = setTimeout(() => {
+        ctrl.gestTimer = setTimeout(() => {
           root.removeAttribute('data-gesturing');
           if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
         }, 160);
       }
     }
 
-    function setBarVisible(show, graceMs = 0) {
-      const bar = ensureJumperPortal();
-      if (!bar || bar.classList.contains('hidden') || !isFormulaOpen()) {
-        if (bar) {
-          bar.classList.remove('ftjb-visible');
-          bar.style.setProperty('--jumper-y', '-115%');
-        }
-        j.visible = false;
-        return;
-      }
-      if (show && graceMs > 0) j.graceUntil = performance.now() + graceMs;
-      if (j.visible === show) return;
-      j.visible = show;
-      if (show) syncJumperGeometry();
-      bar.style.setProperty('--jumper-y', show ? '0px' : '-115%');
-      bar.classList.toggle('ftjb-visible', show);
+    function syncRestorePill() {
+      const pill = document.getElementById('fdjh-restore-pill');
+      if (!pill) return;
+      const showPill = isFormulaOpen() && getMode() === 'off';
+      pill.classList.toggle('hidden', !showPill);
     }
 
-    function stepFrame() {
-      j.rafId = 0;
-      if (!isFormulaOpen()) { setBarVisible(false); return; }
-      const isFs = root.classList.contains('formula-fullscreen-mode');
-      const { scrollTop: y } = getScrollMetrics(j.scroller);
-      const deltaY = y - j.lastY;
-      j.lastY = y;
-
-      const isAnyFs = isFs || (root.classList.contains('immersive-fullscreen') && !root.classList.contains('in-battle-active'));
-      if (isAnyFs && y <= 140) {
-        j.downAccum = 0;
-        j.upAccum = 0;
-        setBarVisible(true, 600);
-        return;
-      }
-
-      // Near top in normal mode: hide cleanly so filter/topic chips aren't duplicated
-      if (!isFs && y <= 70) {
-        j.downAccum = 0;
-        j.upAccum = 0;
-        if (performance.now() > j.graceUntil) setBarVisible(false);
-        return;
-      }
-
-      // Deliberate upward scroll past -8px hysteresis -> reveal immediately
-      if (deltaY <= -8) {
-        j.upAccum += (-deltaY);
-        j.downAccum = 0;
-        setBarVisible(true, 900);
-        return;
-      }
-
-      if (deltaY > 0) {
-        j.downAccum += deltaY;
-        j.upAccum = 0;
-        if (!isFs && !j.visible && y > 90 && j.downAccum >= 18 && performance.now() > j.graceUntil) {
-          setBarVisible(true, 650);
-          j.downAccum = 0;
-          return;
+    function setHeaderVisible(show, graceMs = 0) {
+      const hdr = ensurePortaled();
+      const mode = getMode();
+      if (!hdr || hdr.classList.contains('hidden') || !isFormulaOpen() || mode === 'off') {
+        if (hdr) {
+          hdr.classList.remove('fdjh-visible');
+          hdr.style.setProperty('--jump-header-y', '-115%');
         }
-        if (j.visible && performance.now() > j.graceUntil && j.downAccum >= 72) {
-          setBarVisible(false);
-        }
+        root.style.setProperty('--jump-header-h', '0px');
+        ctrl.visible = false;
+        syncRestorePill();
+        return;
+      }
+      if (show && graceMs > 0) ctrl.forceGraceUntil = performance.now() + graceMs;
+      if (ctrl.visible === show) return;
+      ctrl.visible = show;
+      if (show) measureGeometryNow();
+      hdr.style.setProperty('--jump-header-y', show ? '0px' : '-115%');
+      hdr.classList.toggle('fdjh-visible', show);
+      root.style.setProperty('--jump-header-h', (show ? cachedHeaderH : 0) + 'px');
+      syncRestorePill();
+    }
+
+    function evaluateVisibility() {
+      ctrl.rafId = 0;
+      const mode = getMode();
+      if (!isFormulaOpen() || mode === 'off') {
+        setHeaderVisible(false);
+        return;
+      }
+      if (mode === 'pinned') {
+        setHeaderVisible(true, 0);
+        return;
+      }
+      const isAnyFs = root.classList.contains('formula-fullscreen-mode') ||
+        (root.classList.contains('immersive-fullscreen') && !root.classList.contains('in-battle-active'));
+      if (isAnyFs) {
+        setHeaderVisible(true, 0);
+        return;
+      }
+      const { scrollTop } = getScrollMetrics(ctrl.scroller);
+      if (scrollTop >= cachedHeroThreshold || performance.now() < ctrl.forceGraceUntil) {
+        setHeaderVisible(true, 0);
+      } else {
+        setHeaderVisible(false);
       }
     }
 
     function onActiveScroll() {
       setGesturing(true);
       setGesturing(false);
-      if (!j.rafId) j.rafId = requestAnimationFrame(stepFrame);
+      if (!ctrl.rafId) ctrl.rafId = requestAnimationFrame(evaluateVisibility);
     }
 
     function bindScroller() {
       const next = resolveScrollRoot();
-      if (j.scroller !== next) {
-        try { j.scroller.removeEventListener('scroll', onActiveScroll); } catch (e) {}
-        j.scroller = next;
-        j.lastY = getScrollMetrics(next).scrollTop;
+      if (ctrl.scroller !== next) {
+        try { ctrl.scroller.removeEventListener('scroll', onActiveScroll); } catch (e) {}
+        ctrl.scroller = next;
       }
-      try { j.scroller.addEventListener('scroll', onActiveScroll, { passive: true }); } catch (e) {}
+      try { ctrl.scroller.addEventListener('scroll', onActiveScroll, { passive: true }); } catch (e) {}
+    }
+
+    function scrollActiveTo(topPx) {
+      bindScroller();
+      const target = Math.max(0, Math.round(topPx));
+      if (ctrl.scroller === window) window.scrollTo({ top: target, behavior: 'auto' });
+      else ctrl.scroller.scrollTo({ top: target, behavior: 'auto' });
     }
 
     function jumpTo(targetEl) {
       if (!targetEl) return;
+      if (getMode() === 'off') setMode('auto');
       bindScroller();
-      syncJumperGeometry();
-      setBarVisible(true, 1400);
+      measureGeometryNow();
+      setHeaderVisible(true, 1500);
       requestAnimationFrame(() => {
-        const sc = j.scroller;
-        const clearOffset = cachedBarTop + cachedBarH + 8;
-        if (sc === window) {
-          const top = Math.max(0, Math.round(targetEl.getBoundingClientRect().top + (window.scrollY || 0) - clearOffset));
-          window.scrollTo({ top, behavior: 'auto' });
-          j.lastY = top;
+        const clearance = cachedHeaderTop + cachedHeaderH + 8;
+        if (ctrl.scroller === window) {
+          const top = targetEl.getBoundingClientRect().top + (window.scrollY || 0) - clearance;
+          scrollActiveTo(top);
         } else {
-          const scRect = sc.getBoundingClientRect();
-          const tRect = targetEl.getBoundingClientRect();
-          const top = Math.max(0, Math.round(sc.scrollTop + (tRect.top - scRect.top) - clearOffset));
-          sc.scrollTo({ top, behavior: 'auto' });
-          j.lastY = top;
+          const sr = ctrl.scroller.getBoundingClientRect();
+          const tr = targetEl.getBoundingClientRect();
+          scrollActiveTo(ctrl.scroller.scrollTop + (tr.top - sr.top) - clearance);
         }
-        j.downAccum = 0;
-        setBarVisible(true, 1400);
+        setHeaderVisible(true, 1500);
       });
     }
 
+    function jumpToSearch() {
+      const card = document.getElementById('formula-filter-card');
+      const input = document.getElementById('formula-search-input');
+      if (root.classList.contains('formula-fullscreen-mode')) {
+        document.getElementById('formula-fs-exit-btn')?.click();
+      }
+      requestAnimationFrame(() => {
+        scrollActiveTo(0);
+        setHeaderVisible(false);
+        setTimeout(() => {
+          if (card) card.scrollIntoView({ behavior: 'auto', block: 'start' });
+          if (input) input.focus({ preventScroll: true });
+        }, 60);
+      });
+    }
+
+    /* Passive touch gestures: deliberate pull near top reveals; multi-touch sets data-gesturing="true" */
     document.addEventListener('touchstart', (e) => {
       if (!e.touches || !e.touches.length) return;
       if (e.touches.length >= 2) { setGesturing(true); return; }
-      j.touchActive = true;
-      j.touchStartY = e.touches[0].clientY;
-      j.touchLastY = j.touchStartY;
+      ctrl.pullActive = true;
+      ctrl.pullStartY = e.touches[0].clientY;
       setGesturing(true);
     }, { passive: true });
 
     document.addEventListener('touchmove', (e) => {
       if (!e.touches || !e.touches.length) return;
       if (e.touches.length >= 2) { setGesturing(true); return; }
-      if (!j.touchActive || !isFormulaOpen()) return;
-      const cy = e.touches[0].clientY;
-      const fingerDeltaY = cy - j.touchLastY;
-      const totalDeltaY = cy - j.touchStartY;
-      j.touchLastY = cy;
-      if (fingerDeltaY >= 8 || totalDeltaY >= 24) {
-        if (!j.rafId) j.rafId = requestAnimationFrame(() => { j.rafId = 0; setBarVisible(true, 1000); });
-      } else if (fingerDeltaY <= -14 && totalDeltaY <= -36) {
-        if (!j.rafId) j.rafId = requestAnimationFrame(() => { j.rafId = 0; if (performance.now() > j.graceUntil) setBarVisible(false); });
+      if (!ctrl.pullActive || !isFormulaOpen() || getMode() !== 'auto') return;
+      const dy = e.touches[0].clientY - ctrl.pullStartY;
+      if (dy >= 26 && !ctrl.visible) {
+        if (!ctrl.rafId) {
+          ctrl.rafId = requestAnimationFrame(() => {
+            ctrl.rafId = 0;
+            setHeaderVisible(true, 1400);
+          });
+        }
       }
     }, { passive: true });
 
-    const onTouchEnd = () => { j.touchActive = false; setGesturing(false); };
+    const onTouchEnd = () => { ctrl.pullActive = false; setGesturing(false); };
     document.addEventListener('touchend', onTouchEnd, { passive: true });
     document.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
-    window.addEventListener('resize', () => {
-      requestAnimationFrame(() => {
-        syncJumperGeometry();
-        bindScroller();
-      });
-    }, { passive: true });
+    /* Row 1 Action Buttons */
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#fdjh-top-btn')) {
+        scrollActiveTo(0);
+        if (getMode() === 'auto') evaluateVisibility();
+      } else if (t.closest('#fdjh-search-btn')) {
+        jumpToSearch();
+      } else if (t.closest('#fdjh-pin-btn')) {
+        setMode(getMode() === 'pinned' ? 'auto' : 'pinned');
+      } else if (t.closest('#fdjh-hide-btn')) {
+        setMode('off');
+      } else if (t.closest('#fdjh-restore-pill')) {
+        setMode('auto');
+        setHeaderVisible(true, 1600);
+      }
+    });
 
-    window.addEventListener('orientationchange', () => {
-      setTimeout(() => {
-        syncJumperGeometry();
-        bindScroller();
-      }, 120);
-    }, { passive: true });
-
-    /* ---- E. Fullscreen Overflow Menu (⋮) & Proxy Clicks ---- */
+    /* Fullscreen Overflow Menu (⋮) & Proxy Clicks */
     function initFsOverflowMenu() {
       const moreBtn = document.getElementById('formula-fs-more-btn');
       const menu = document.getElementById('formula-fs-more-menu');
-      if (!moreBtn || !menu || moreBtn.dataset.v27Bound) return;
-      moreBtn.dataset.v27Bound = '1';
+      if (!moreBtn || !menu || moreBtn.dataset.v29Bound) return;
+      moreBtn.dataset.v29Bound = '1';
       const closeMenu = () => { menu.classList.add('hidden'); moreBtn.setAttribute('aria-expanded', 'false'); };
       moreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (!menu.classList.contains('hidden')) closeMenu();
-        else { syncJumperGeometry(); menu.classList.remove('hidden'); moreBtn.setAttribute('aria-expanded', 'true'); }
+        else { syncHeaderGeometry(); menu.classList.remove('hidden'); moreBtn.setAttribute('aria-expanded', 'true'); }
       });
       menu.addEventListener('click', (e) => {
         const item = e.target && e.target.closest ? e.target.closest('[data-proxy-fs]') : null;
@@ -38411,19 +38663,9 @@ function showView(viewId) {
         if (!menu.classList.contains('hidden') && !menu.contains(e.target) && e.target !== moreBtn) closeMenu();
       }, { passive: true });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
-      document.addEventListener('click', (e) => {
-        const tb = e.target && e.target.closest ? e.target.closest('#ftjb-top-btn') : null;
-        if (!tb) return;
-        bindScroller();
-        if (j.scroller === window) window.scrollTo({ top: 0, behavior: 'auto' });
-        else j.scroller.scrollTo({ top: 0, behavior: 'auto' });
-        j.lastY = 0;
-        j.downAccum = 0;
-        setBarVisible(true, 900);
-      });
     }
 
-    /* ---- F. Service Worker Update / controllerchange Guard (reloads at most once) ---- */
+    /* Service Worker Update / controllerchange Guard */
     function initSwUpdateGuard() {
       if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
       if (window.__pallaSwGuardBound) return;
@@ -38450,40 +38692,45 @@ function showView(viewId) {
       }).catch(() => {});
     }
 
+    window.addEventListener('resize', () => {
+      requestAnimationFrame(() => { bindScroller(); syncHeaderGeometry(); evaluateVisibility(); });
+    }, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => { bindScroller(); syncHeaderGeometry(); evaluateVisibility(); }, 120);
+    }, { passive: true });
+
     const mo = new MutationObserver(() => {
       requestAnimationFrame(() => {
-        syncJumperGeometry();
         bindScroller();
-        if (!isFormulaOpen()) {
-          setBarVisible(false);
-        } else if (root.classList.contains('formula-fullscreen-mode')) {
-          setBarVisible(true, 800);
-        }
+        syncHeaderGeometry();
+        syncRestorePill();
+        evaluateVisibility();
       });
     });
 
     function sync() {
-      ensureJumperPortal();
-      syncJumperGeometry();
+      ensurePortaled();
       bindScroller();
-      if (isFormulaOpen() && root.classList.contains('formula-fullscreen-mode')) {
-        setBarVisible(true, 800);
-      } else if (!isFormulaOpen()) {
-        setBarVisible(false);
-      }
+      syncModeButtons(getMode());
+      syncHeaderGeometry();
+      syncRestorePill();
+      evaluateVisibility();
     }
 
     function boot() {
-      ensureJumperPortal();
+      const m = getMode();
+      root.setAttribute('data-jump-mode', m);
+      syncModeButtons(m);
+      ensurePortaled();
       bindScroller();
-      syncJumperGeometry();
+      syncHeaderGeometry();
       initFsOverflowMenu();
       initSwUpdateGuard();
+      syncRestorePill();
+      evaluateVisibility();
       try {
         mo.observe(root, { attributes: true, attributeFilter: ['class'] });
-        const vf = document.getElementById('view-formulas');
-        if (vf) mo.observe(vf, { attributes: true, attributeFilter: ['class'] });
-        ['sidebar', 'mobile-top-header', 'formula-fs-bar', 'desktop-expand-sidebar-btn', 'fullscreen-home-pill'].forEach((id) => {
+        ['view-formulas', 'sidebar', 'mobile-top-header', 'formula-fs-bar', 'desktop-expand-sidebar-btn', 'fullscreen-home-pill'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) mo.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
         });
@@ -38496,32 +38743,47 @@ function showView(viewId) {
       boot();
     }
 
-    window.PallaJumpBarEngine = {
-      reveal: () => setBarVisible(true, 1000),
-      hide: () => setBarVisible(false),
+    function inspect() {
+      const hdr = document.getElementById('formula-docked-jump-header');
+      const track = document.getElementById('formula-topic-jump-track');
+      const m = getScrollMetrics(ctrl.scroller);
+      const hr = hdr ? hdr.getBoundingClientRect() : null;
+      const tr = track ? track.getBoundingClientRect() : null;
+      const peHit = (hr && hr.height > 0 && ctrl.visible)
+        ? (document.elementFromPoint(Math.round(hr.left + hr.width / 2), Math.round(hr.top + hr.height / 2))?.closest('#formula-docked-jump-header') ? 'self' : 'blocked')
+        : 'hidden';
+      return {
+        mode: getMode(),
+        visible: ctrl.visible,
+        portaledToBody: Boolean(hdr && hdr.parentNode === document.body),
+        activeScroller: m.isWindow ? 'window' : (ctrl.scroller.id || ctrl.scroller.tagName),
+        scrollTop: Math.round(m.scrollTop),
+        heroThreshold: cachedHeroThreshold,
+        headerRect: hr ? { top: Math.round(hr.top), bottom: Math.round(hr.bottom), height: Math.round(hr.height), width: Math.round(hr.width) } : null,
+        jumpRect: tr ? { top: Math.round(tr.top), bottom: Math.round(tr.bottom), height: Math.round(tr.height), width: Math.round(tr.width) } : null,
+        pointerCheck: peHit,
+        padL: hdr ? hdr.style.getPropertyValue('--fdjh-pad-l') : null,
+        padR: hdr ? hdr.style.getPropertyValue('--fdjh-pad-r') : null
+      };
+    }
+
+    const api = {
+      reveal: () => setHeaderVisible(true, 1400),
+      hide: () => setHeaderVisible(false),
+      setMode,
+      getMode,
       sync,
       jumpTo,
+      jumpToSearch,
       getRect: () => {
-        const bar = document.getElementById('formula-topic-jump-bar');
-        return bar ? bar.getBoundingClientRect().toJSON() : null;
+        const hdr = document.getElementById('formula-docked-jump-header');
+        return hdr ? hdr.getBoundingClientRect().toJSON() : null;
       },
-      state: () => {
-        const bar = document.getElementById('formula-topic-jump-bar');
-        const m = getScrollMetrics(j.scroller);
-        return {
-          visible: j.visible,
-          portaledToBody: Boolean(bar && bar.parentNode === document.body),
-          jumperY: bar ? bar.style.getPropertyValue('--jumper-y') || getComputedStyle(bar).getPropertyValue('--jumper-y').trim() : null,
-          activeHeaderH: cachedBarTop,
-          jumperTop: cachedBarTop,
-          padL: bar ? bar.style.getPropertyValue('--jumper-pad-l') : null,
-          padR: bar ? bar.style.getPropertyValue('--jumper-pad-r') : null,
-          scrollerIsWindow: m.isWindow,
-          scrollerTag: m.isWindow ? 'window' : (j.scroller.id || j.scroller.tagName),
-          scrollTop: Math.round(m.scrollTop)
-        };
-      }
+      state: inspect,
+      inspect
     };
+    window.PallaJumpHeaderController = api;
+    window.PallaJumpBarEngine = api;
   })();
   </script>
 <script id="palla-v24-compositor-js">
@@ -38604,7 +38866,10 @@ function showView(viewId) {
         c.classList.toggle('active', hit);
         if (hit) matched = c;
       });
-      if (matched) centerActiveChip(matched);
+      if (matched) {
+        centerActiveChip(matched);
+        if (typeof window.__pallaUpdateDockedMeta === 'function') window.__pallaUpdateDockedMeta(key);
+      }
     }
 
     const gridMo = new MutationObserver(() => {
@@ -38695,7 +38960,7 @@ function showView(viewId) {
       auditTheme() {
         const isLight = document.documentElement.classList.contains('light-mode');
         const bodyBg = getComputedStyle(document.body).backgroundColor;
-        const jbar = document.getElementById('formula-topic-jump-bar');
+        const jbar = document.getElementById('formula-docked-jump-header');
         const fsBar = document.getElementById('formula-fs-bar');
         return {
           theme: isLight ? 'light' : 'dark',
