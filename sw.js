@@ -1,5 +1,5 @@
-// Palla Mobile App Service Worker v32 — Network-First HTML + Instant Controller Update
-const CACHE_NAME = 'palla-pwa-v32';
+// Palla Mobile App Service Worker v33 — Network-First HTML + Instant Controller Update
+const CACHE_NAME = 'palla-pwa-v33';
 const CORE_ASSETS = [
   './index.html',
   './palla.html',
