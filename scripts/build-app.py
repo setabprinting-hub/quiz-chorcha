@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v55'
+CACHE_VERSION = 'palla-pwa-v56'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -177,6 +177,30 @@ def main():
         'taxonomy': list(taxonomy_map.values())
     }
     man_bytes = json.dumps(manifest, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+
+    # 1b. Emit content-hashed verified Default Question Bank JSON (offline-precached!)
+    default_qb_path = os.path.join(ROOT, 'src', 'default-qbank.json')
+    default_qb_url = ''
+    default_qb_meta = {}
+    if os.path.exists(default_qb_path):
+        dqb_obj = json.load(open(default_qb_path, 'r', encoding='utf-8'))
+        dqb_qs = dqb_obj.get('questions', []) if isinstance(dqb_obj, dict) else (dqb_obj if isinstance(dqb_obj, list) else [])
+        dqb_raw = json.dumps(dqb_obj, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        default_qb_url, _, dqb_sz = write_hashed(os.path.join(ROOT, 'data'), 'default-qbank', 'json', dqb_raw)
+        precache_data.append(default_qb_url)
+        default_qb_meta = {
+            'version': str(dqb_obj.get('version') or CACHE_VERSION) if isinstance(dqb_obj, dict) else CACHE_VERSION,
+            'label': str(dqb_obj.get('label') or f'ডিফল্ট প্রশ্ন ব্যাংক ({len(dqb_qs)}টি)') if isinstance(dqb_obj, dict) else f'ডিফল্ট প্রশ্ন ব্যাংক ({len(dqb_qs)}টি)',
+            'total': len(dqb_qs),
+            'counts': dqb_obj.get('counts', {}) if isinstance(dqb_obj, dict) else {}
+        }
+        manifest['defaultQBankUrl'] = default_qb_url
+        manifest['defaultQBankVersion'] = default_qb_meta['version']
+        manifest['defaultQBankLabel'] = default_qb_meta['label']
+        manifest['defaultQBankTotal'] = len(dqb_qs)
+        man_bytes = json.dumps(manifest, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        print(f"Default QBank bundled: {len(dqb_qs)} Qs ({dqb_sz:,} B) -> {default_qb_url}")
+
     man_url, _, man_sz = write_hashed(os.path.join(ROOT, 'data'), 'manifest', 'json', man_bytes)
     precache_data.append(man_url)
     print(f"Chunks: {len(chunks_meta)} files ({total_chunk_bytes:,} B raw, parity {total_chunk_count}/{orig_count}), manifest: {man_sz:,} B")
@@ -327,7 +351,9 @@ def main():
     # Inject manifest + qb-topic-classifier + qb-engine + store + module-app + chrome-ui + qbank-upgrade cleanly
     boot_block = (
         f'\n<script>window.__PALLA_MANIFEST__={json.dumps(manifest, ensure_ascii=False, separators=(",", ":"))};'
-        f'window.__PALLA_WORKER_URL__={json.dumps(worker_url)};</script>'
+        f'window.__PALLA_WORKER_URL__={json.dumps(worker_url)};'
+        f'window.__PALLA_DEFAULT_QBANK_URL__={json.dumps(default_qb_url)};'
+        f'window.__PALLA_DEFAULT_QBANK_META__={json.dumps(default_qb_meta, ensure_ascii=False, separators=(",", ":"))};</script>'
         f'\n<script src="{clf_url}"></script>'
         f'\n<script src="{qb_engine_url}"></script>'
         f'\n<script src="{store_url}"></script>'

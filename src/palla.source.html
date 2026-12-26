@@ -10082,6 +10082,9 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
                 <div id="palla-qb-more-menu" class="hidden pqb-more-menu" role="menu">
                   <label for="qbank-import-json-input" class="pqb-menu-item" role="menuitem">📥 ইমপোর্ট JSON</label>
                   <button id="qbank-export-json-btn" type="button" class="pqb-menu-item" role="menuitem">📤 এক্সপোর্ট JSON</button>
+                  <button id="qbank-set-default-btn" type="button" class="pqb-menu-item" role="menuitem">⭐ বর্তমান ব্যাংক ডিফল্ট করো</button>
+                  <button id="qbank-updates-btn" type="button" class="pqb-menu-item" role="menuitem">🕒 ডিফল্ট ও আপডেট হিস্টোরি</button>
+                  <div class="pqb-menu-sep"></div>
                   <button id="qbank-topic-autofix-btn" type="button" class="pqb-menu-item" role="menuitem">🧭 টপিক অটো-ফিক্স (কনটেক্সট পড়ে)</button>
                   <button id="qbank-topic-analyze-btn" type="button" class="pqb-menu-item" role="menuitem">🧠 টপিকহীন প্রশ্ন অ্যানালাইসিস</button>
                   <button id="qbank-dedupe-btn" type="button" class="pqb-menu-item" role="menuitem">🧹 ডুপ্লিকেট চেক</button>
@@ -31336,6 +31339,171 @@ function showView(viewId) {
     // =========================================================================
     const QBANK_STORAGE_KEY = 'qc3x_qbank_v1';
     const QBANK_SEEDED_KEY = 'qc3x_qbank_seeded_v1';
+    const QBANK_ADMIN_DEFAULT_KEY = 'qc3x_qbank_admin_default_v1';
+    const QBANK_UPDATES_KEY = 'qc3x_qbank_updates_v1';
+    const QBANK_USER_CLEARED_KEY = 'qc3x_qbank_user_cleared_v1';
+    let _qbankDefaultLoading = false;
+
+    function computeQBankCounts(arr) {
+      const counts = {};
+      (Array.isArray(arr) ? arr : []).forEach((q) => {
+        const s = (Array.isArray(q?.topics) && q.topics[0]?.subject) ? String(q.topics[0].subject).trim() : 'টপিক নেই';
+        counts[s] = (counts[s] || 0) + 1;
+      });
+      return counts;
+    }
+
+    function getQBankUpdates() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(QBANK_UPDATES_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function logQBankUpdate(entry) {
+      try {
+        const list = getQBankUpdates();
+        const rec = {
+          id: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          at: Date.now(),
+          action: String(entry?.action || 'update'),
+          label: String(entry?.label || 'প্রশ্ন ব্যাংক আপডেট'),
+          total: Number.isFinite(entry?.total) ? entry.total : state.questionBank.length,
+          added: Number(entry?.added || 0),
+          updated: Number(entry?.updated || 0),
+          skipped: Number(entry?.skipped || 0),
+          version: entry?.version ? String(entry.version) : '',
+          counts: entry?.counts || computeQBankCounts(state.questionBank)
+        };
+        list.unshift(rec);
+        localStorage.setItem(QBANK_UPDATES_KEY, JSON.stringify(list.slice(0, 30)));
+        return rec;
+      } catch (e) { return null; }
+    }
+
+    function getAdminDefaultSnapshot() {
+      try {
+        const raw = localStorage.getItem(QBANK_ADMIN_DEFAULT_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.questions) && parsed.questions.length) return parsed;
+        return null;
+      } catch (e) { return null; }
+    }
+
+    function getQBankDefaultInfo() {
+      const admin = getAdminDefaultSnapshot();
+      const bm = window.__PALLA_DEFAULT_QBANK_META__ || {};
+      const builtin = {
+        kind: 'builtin',
+        version: String(bm.version || 'buet-preli-24-25-v56'),
+        label: String(bm.label || 'BUET Preli 24-25 (100টি যাচাইকৃত প্রশ্ন)'),
+        total: Number(bm.total || 0),
+        counts: bm.counts || {},
+        url: String(window.__PALLA_DEFAULT_QBANK_URL__ || ''),
+        updatedAt: null
+      };
+      return {
+        active: admin ? {
+          kind: 'admin',
+          version: String(admin.version || 'admin-custom'),
+          label: String(admin.label || 'অ্যাডমিন কাস্টম ডিফল্ট'),
+          total: admin.questions.length,
+          counts: admin.counts || computeQBankCounts(admin.questions),
+          updatedAt: Number(admin.updatedAt || Date.now())
+        } : builtin,
+        builtin,
+        hasAdminCustom: Boolean(admin)
+      };
+    }
+
+    async function applyDefaultQBank(opts = {}) {
+      const forceBuiltin = Boolean(opts.forceBuiltin);
+      const silent = Boolean(opts.silent);
+      if (_qbankDefaultLoading && opts.auto) return false;
+      _qbankDefaultLoading = true;
+      const E = window.PallaQBEngine;
+      try {
+        const admin = !forceBuiltin ? getAdminDefaultSnapshot() : null;
+        let arr = [];
+        let label = '';
+        let version = '';
+        let action = 'default-restore';
+        if (admin && Array.isArray(admin.questions) && admin.questions.length) {
+          arr = admin.questions;
+          label = admin.label || 'অ্যাডমিন কাস্টম ডিফল্ট';
+          version = admin.version || 'admin-custom';
+          action = opts.auto ? 'auto-seed' : 'default-restore';
+        } else {
+          const url = window.__PALLA_DEFAULT_QBANK_URL__ || (window.__PALLA_MANIFEST__ && window.__PALLA_MANIFEST__.defaultQBankUrl);
+          if (!url) throw new Error('ডিফল্ট JSON URL পাওয়া যায়নি');
+          const resp = await fetch(url, { cache: 'force-cache' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const payload = await resp.json();
+          arr = Array.isArray(payload) ? payload : (Array.isArray(payload?.questions) ? payload.questions : []);
+          const bm = window.__PALLA_DEFAULT_QBANK_META__ || {};
+          label = String((payload && payload.label) || bm.label || 'BUET Preli 24-25 (100টি যাচাইকৃত প্রশ্ন)');
+          version = String((payload && payload.version) || bm.version || 'buet-preli-24-25-v56');
+          action = opts.auto ? 'auto-seed' : 'builtin-restore';
+        }
+        if (!arr.length) throw new Error('ডিফল্ট প্রশ্ন তালিকা খালি');
+        const normalized = arr.map((q) => {
+          const base = { ...q, id: String(q.id || generateId('qb')), createdAt: Number(q.createdAt || q.addedAt) || Date.now() };
+          return (E && typeof E.normalizeQuestion === 'function') ? E.normalizeQuestion(base) : normalizeQuestionObj(base);
+        });
+        state.questionBank = normalized;
+        state.qbankSelectedIds.clear();
+        localStorage.removeItem(QBANK_USER_CLEARED_KEY);
+        localStorage.setItem(QBANK_SEEDED_KEY, version || '1');
+        saveQuestionBank();
+        logQBankUpdate({ action, label, total: normalized.length, added: normalized.length, version, counts: computeQBankCounts(normalized) });
+        if (typeof renderQBankView === 'function') renderQBankView();
+        const kpi = document.getElementById('dash-kpi-vault');
+        if (kpi && typeof getDefaultFormulasLazy === 'function') kpi.textContent = String(getDefaultFormulasLazy().length + state.questionBank.length);
+        if (!silent) showToast(`✓ ${toBnNum(normalized.length)}টি ডিফল্ট প্রশ্ন লোড হয়েছে (${label})`, 'success');
+        return true;
+      } catch (e) {
+        if (!silent) showToast('ডিফল্ট প্রশ্ন ব্যাংক লোড করা যায়নি: ' + (e && e.message ? e.message : ''), 'error');
+        return false;
+      } finally {
+        _qbankDefaultLoading = false;
+      }
+    }
+
+    function setAdminDefaultFromCurrentBank(customLabel) {
+      if (!state.questionBank.length) {
+        showToast('ডিফল্ট করার আগে অন্তত ১টি প্রশ্ন যোগ করো!', 'error');
+        return null;
+      }
+      const counts = computeQBankCounts(state.questionBank);
+      const now = Date.now();
+      const label = String(customLabel || '').trim() || `অ্যাডমিন ডিফল্ট (${toBnNum(state.questionBank.length)}টি প্রশ্ন)`;
+      const version = 'admin-' + new Date(now).toISOString().slice(0, 10);
+      const snap = {
+        app: 'quiz-chorcha-3x',
+        version,
+        label,
+        updatedAt: now,
+        counts,
+        questions: state.questionBank
+      };
+      try {
+        localStorage.setItem(QBANK_ADMIN_DEFAULT_KEY, JSON.stringify(snap));
+        localStorage.removeItem(QBANK_USER_CLEARED_KEY);
+      } catch (e) {
+        showToast('ডিফল্ট স্ন্যাপশট সেভ হয়নি (ব্রাউজার স্টোরেজ পূর্ণ হতে পারে — JSON এক্সপোর্ট করো)।', 'error');
+        return null;
+      }
+      logQBankUpdate({ action: 'set-default', label, total: state.questionBank.length, version, counts });
+      showToast(`⭐ "${label}" অ্যাডমিন ডিফল্ট হিসেবে সেভ হয়েছে!`, 'success');
+      return snap;
+    }
+
+    function clearAdminDefaultSnapshot() {
+      try { localStorage.removeItem(QBANK_ADMIN_DEFAULT_KEY); } catch (e) {}
+      logQBankUpdate({ action: 'reset-default', label: 'বিল্ট-ইন ডিফল্টে ফিরে যাওয়া হয়েছে', total: state.questionBank.length });
+      showToast('বিল্ট-ইন ডিফল্ট আবার সক্রিয় হয়েছে।', 'info');
+    }
 
     function getStarterQBankItems() {
       return [
@@ -31457,6 +31625,21 @@ function showView(viewId) {
                 state.questionBank = cls.questions;
               }
             }
+            // If user only has old 4 starter samples, upgrade seamlessly to verified 100-Q default JSON
+            const isLegacyStarterOnly = state.questionBank.length > 0 && state.questionBank.length <= 4
+              && state.questionBank.every((q) => String(q.reference || '').startsWith('নমুনা'));
+            if ((state.questionBank.length === 0 || isLegacyStarterOnly) && !localStorage.getItem(QBANK_USER_CLEARED_KEY)) {
+              if (window.__PALLA_DEFAULT_QBANK_URL__ || getAdminDefaultSnapshot()) {
+                setTimeout(() => { applyDefaultQBank({ auto: true, silent: true }); }, 0);
+              }
+            }
+            return;
+          }
+        }
+        if (!localStorage.getItem(QBANK_USER_CLEARED_KEY)) {
+          if (window.__PALLA_DEFAULT_QBANK_URL__ || getAdminDefaultSnapshot()) {
+            state.questionBank = [];
+            setTimeout(() => { applyDefaultQBank({ auto: true, silent: true }); }, 0);
             return;
           }
         }
@@ -31533,7 +31716,16 @@ function showView(viewId) {
         }
       });
       if (added > 0 || updated > 0) {
+        try { localStorage.removeItem(QBANK_USER_CLEARED_KEY); } catch (e) {}
         saveQuestionBank();
+        logQBankUpdate({
+          action: opts && /json/i.test(String(opts.logLabel || '')) ? 'json-import' : 'batch-add',
+          label: String((opts && opts.logLabel) || defaultRef || `${toBnNum(added + updated)}টি প্রশ্ন যোগ`),
+          total: state.questionBank.length,
+          added,
+          updated,
+          skipped
+        });
         if (typeof maybeAutoCollectFormulas === 'function' && E) {
           maybeAutoCollectFormulas(items.map((x) => E.toLegacyQuizItem(x)));
         }
@@ -31660,6 +31852,32 @@ function showView(viewId) {
           state.questionBank = Array.isArray(arr) ? arr : [];
           saveQuestionBank();
           renderQBankView();
+        },
+        getDefaultInfo: getQBankDefaultInfo,
+        getUpdates: getQBankUpdates,
+        logUpdate: logQBankUpdate,
+        applyDefaultBank: applyDefaultQBank,
+        setAdminDefault: setAdminDefaultFromCurrentBank,
+        clearAdminDefault: clearAdminDefaultSnapshot,
+        exportDefaultJson: () => {
+          if (!state.questionBank.length) { showToast('এক্সপোর্ট করার মতো কোনো প্রশ্ন নেই!', 'info'); return; }
+          const info = getQBankDefaultInfo();
+          const payload = {
+            app: 'quiz-chorcha-3x',
+            version: info.active.version || ('qbank-' + new Date().toISOString().slice(0, 10)),
+            label: info.active.label || `প্রশ্ন ব্যাংক (${toBnNum(state.questionBank.length)}টি প্রশ্ন)`,
+            exportedAt: Date.now(),
+            counts: computeQBankCounts(state.questionBank),
+            questions: state.questionBank
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `default-qbank-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(`ডিফল্ট JSON (${toBnNum(state.questionBank.length)}টি প্রশ্ন) ডাউনলোড হয়েছে!`, 'success');
         },
         deleteById: (id) => {
           const before = state.questionBank.length;
@@ -32103,6 +32321,8 @@ function showView(viewId) {
         showConfirmDialog('প্রশ্ন ব্যাংক খালি করুন', 'সব সংরক্ষিত প্রশ্ন স্থায়ীভাবে মুছে ফেলবেন?', () => {
           state.questionBank = [];
           state.qbankSelectedIds.clear();
+          try { localStorage.setItem(QBANK_USER_CLEARED_KEY, '1'); } catch (e) {}
+          logQBankUpdate({ action: 'clear', label: 'প্রশ্ন ব্যাংক খালি করা হয়েছে', total: 0 });
           saveQuestionBank();
           renderQBankView();
           showToast('প্রশ্ন ব্যাংক খালি করা হয়েছে।', 'info');

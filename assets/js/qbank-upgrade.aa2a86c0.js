@@ -1531,7 +1531,7 @@
       bd.querySelectorAll('[data-sf]').forEach((el) => el.addEventListener('click', () => { ui.stagingFilter = el.dataset.sf; draw(); }));
       bd.querySelector('#pqb-st-overwrite')?.addEventListener('change', (e) => { ui.stagingOverwrite = e.target.checked; draw(); });
       bd.querySelector('#pqb-st-commit')?.addEventListener('click', () => {
-        const res = getApi()?.addItems?.(ui.stagingItems.map((x) => x.q), {}, { overwrite: ui.stagingOverwrite }) || { added: 0, skipped: 0, updated: 0 };
+        const res = getApi()?.addItems?.(ui.stagingItems.map((x) => x.q), {}, { overwrite: ui.stagingOverwrite, logLabel: ui.stagingSource || 'ইমপোর্ট' }) || { added: 0, skipped: 0, updated: 0 };
         toast(`${bn(res.added)}টি নতুন সেভ${res.updated ? `, ${bn(res.updated)}টি আপডেট` : ''}${res.skipped ? `, ${bn(res.skipped)}টি ডুপ্লিকেট বাদ` : ''}!`, 'success');
         bd.remove(); if (opts && opts.onSaved) opts.onSaved();
       });
@@ -1614,6 +1614,113 @@
     document.body.appendChild(bd);
   }
 
+  function fmtUpdateTime(ts) {
+    if (!ts) return '—';
+    try {
+      const d = new Date(Number(ts));
+      return d.toLocaleString('bn-BD', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return new Date(Number(ts)).toISOString().slice(0, 16).replace('T', ' '); }
+  }
+  const UPDATE_ACTION_META = {
+    'auto-seed':       { txt: 'অটো-ডিফল্ট',  col: '#38bdf8' },
+    'set-default':     { txt: 'ডিফল্ট সেট',  col: '#fbbf24' },
+    'builtin-restore': { txt: 'বিল্ট-ইন',    col: '#34d399' },
+    'default-restore': { txt: 'রিস্টোর',      col: '#34d399' },
+    'reset-default':   { txt: 'রিসেট',       col: '#a78bfa' },
+    'json-import':     { txt: 'JSON ইমপোর্ট', col: '#5eead4' },
+    'batch-add':       { txt: 'ব্যাচ যোগ',    col: '#5eead4' },
+    'clear':           { txt: 'খালি করা',     col: '#fb7185' }
+  };
+
+  function openUpdatesModal() {
+    document.getElementById('pqb-updates-bd')?.remove();
+    const api = getApi();
+    if (!api || !api.getDefaultInfo) { toast('আপডেট হিস্টোরি এখনই প্রস্তুত নয়', 'info'); return; }
+    const bd = document.createElement('div');
+    bd.id = 'pqb-updates-bd';
+    bd.className = 'pqb-backdrop is-center';
+    document.body.appendChild(bd);
+
+    const draw = () => {
+      const info = api.getDefaultInfo();
+      const act = info.active || {};
+      const bi = info.builtin || {};
+      const updates = (api.getUpdates && api.getUpdates()) || [];
+      const curTotal = (api.getAll && api.getAll().length) || 0;
+      const cntChips = Object.entries(act.counts || {}).map(([k, v]) => `<span class="pqb-pill" style="border-color:${SUBJ_ACCENT[k] || '#334155'}55;color:${SUBJ_ACCENT[k] || '#cbd5e1'};">${esc(k)}: ${bn(v)}</span>`).join('');
+      bd.innerHTML = `<div class="pqb-modal" style="max-width:660px;">
+        <div class="pqb-dhdr">
+          <strong style="font-size:14px;">🕒 ডিফল্ট প্রশ্ন ব্যাংক ও আপডেট হিস্টোরি</strong>
+          <button type="button" class="pqb-ico-btn" data-close="1">×</button>
+        </div>
+        <div class="pqb-dbody" style="gap:10px;max-height:70vh;overflow-y:auto;">
+          <div class="pqb-box" style="display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:12px;font-weight:800;color:${info.hasAdminCustom ? '#fbbf24' : '#34d399'};">
+                ${info.hasAdminCustom ? '⭐ সক্রিয়: অ্যাডমিন কাস্টম ডিফল্ট' : '✓ সক্রিয়: বিল্ট-ইন যাচাইকৃত ডিফল্ট'}
+              </span>
+              <span class="pqb-pill">${esc(act.version || 'v56')}</span>
+            </div>
+            <div style="font-size:13px;font-weight:700;">${esc(act.label || '')} — ${bn(act.total || 0)}টি প্রশ্ন</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">${cntChips || '<span style="font-size:11px;color:#94a3b8;">বিষয়ভিত্তিক হিসাব নেই</span>'}</div>
+            <div style="font-size:11px;color:#94a3b8;">বর্তমান ব্যাংকে: <strong>${bn(curTotal)}টি</strong> • বিল্ট-ইন ভার্সন: ${esc(bi.version || 'v56')} (${bn(bi.total || 0)}টি)</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+              <input id="pqb-def-label-inp" class="pqb-inp" style="flex:1;min-width:170px;" placeholder="নতুন ডিফল্টের নাম (যেমন: BUET+DU 24-25 ফাইনাল)" value="${info.hasAdminCustom ? esc(act.label) : ''}" />
+              <button type="button" id="pqb-def-save-btn" class="pqb-btn pqb-btn-amber" style="height:30px;">⭐ বর্তমান ব্যাংক ডিফল্ট করো (${bn(curTotal)})</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" id="pqb-def-apply-builtin" class="pqb-btn pqb-btn-emerald">🔄 বিল্ট-ইন ${bn(bi.total || 100)} প্রশ্ন লোড করো</button>
+              <button type="button" id="pqb-def-download" class="pqb-btn pqb-btn-sky">📥 ডিফল্ট JSON ডাউনলোড</button>
+              ${info.hasAdminCustom ? '<button type="button" id="pqb-def-reset-admin" class="pqb-btn pqb-btn-violet">↩ অ্যাডমিন ডিফল্ট রিসেট</button>' : ''}
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:12.5px;">আপডেট হিস্টোরি (${bn(updates.length)}টি লগ)</strong>
+            <span style="font-size:10.5px;color:#94a3b8;">সর্বশেষ ৩০টি আপডেট</span>
+          </div>
+          ${updates.length === 0 ? '<div class="pqb-box" style="text-align:center;color:#94a3b8;font-size:12px;">এখনো কোনো আপডেট লগ নেই। JSON ইমপোর্ট বা ডিফল্ট সেট করলে এখানে দেখা যাবে।</div>' : `
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${updates.map((u) => {
+              const am = UPDATE_ACTION_META[u.action] || { txt: u.action || 'আপডেট', col: '#cbd5e1' };
+              const subStats = [
+                u.added ? `+${bn(u.added)}` : '',
+                u.updated ? `~${bn(u.updated)}` : '',
+                u.skipped ? `-${bn(u.skipped)}` : ''
+              ].filter(Boolean).join(' ');
+              return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;border:1px solid #1f2b3f;background:rgba(15,23,42,0.55);font-size:11.5px;">
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;border:1px solid ${am.col}55;color:${am.col};">${esc(am.txt)}</span>
+                    <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px;">${esc(u.label)}</strong>
+                  </div>
+                  <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">${esc(fmtUpdateTime(u.at))}${subStats ? ` • ${subStats}` : ''}${u.version ? ` • ${esc(u.version)}` : ''}</div>
+                </div>
+                <span class="pqb-pill" style="flex-shrink:0;">মোট ${bn(u.total || 0)}</span>
+              </div>`;
+            }).join('')}
+          </div>`}
+        </div>
+        <div class="pqb-dfoot" style="justify-content:space-between;">
+          <span style="font-size:10.5px;color:#94a3b8;">টিপস: সবার জন্য গ্লোবাল ডিফল্ট বদলাতে ডাউনলোড করা JSON রিপোর src/default-qbank.json-এ দাও।</span>
+          <button type="button" class="pqb-btn" data-close="1">বন্ধ</button>
+        </div>
+      </div>`;
+      bd.querySelector('#pqb-def-save-btn')?.addEventListener('click', () => {
+        const lbl = bd.querySelector('#pqb-def-label-inp')?.value || '';
+        if (api.setAdminDefault(lbl)) draw();
+      });
+      bd.querySelector('#pqb-def-apply-builtin')?.addEventListener('click', async () => {
+        const ok = await api.applyDefaultBank({ forceBuiltin: true });
+        if (ok) draw();
+      });
+      bd.querySelector('#pqb-def-download')?.addEventListener('click', () => { api.exportDefaultJson?.(); });
+      bd.querySelector('#pqb-def-reset-admin')?.addEventListener('click', () => { api.clearAdminDefault?.(); draw(); });
+    };
+    bd.addEventListener('click', (e) => { if (e.target === bd || e.target.closest('[data-close]')) bd.remove(); });
+    draw();
+  }
+
   /* ---- Global Event Wiring ---- */
   function wireHeader() {
     document.getElementById('qbank-font-btn')?.addEventListener('click', (e) => openFontPopover(e.currentTarget));
@@ -1625,6 +1732,12 @@
     });
     document.getElementById('qbank-key-modal-btn')?.addEventListener('click', openKeyModal);
     document.getElementById('qbank-open-add-drawer-btn')?.addEventListener('click', () => openDrawer('paste'));
+    document.getElementById('qbank-set-default-btn')?.addEventListener('click', () => {
+      const api = getApi();
+      if (api && api.setAdminDefault) api.setAdminDefault('');
+      openUpdatesModal();
+    });
+    document.getElementById('qbank-updates-btn')?.addEventListener('click', openUpdatesModal);
     document.getElementById('qbank-topic-autofix-btn')?.addEventListener('click', openTopicAutofixModal);
     document.getElementById('qbank-topic-analyze-btn')?.addEventListener('click', () => runTopicAnalysis(false));
     document.getElementById('qbank-diag-btn')?.addEventListener('click', openDiagnosticModal);
@@ -1684,7 +1797,7 @@
       renderCardsAndPager(ui.filtered);
     },
     getFiltered: () => ui.filtered,
-    openDrawer, openStaging: openStagingModal, openKeyModal, openDiagnosticModal, openTopicAutofixModal, openFontPopover, runTopicAnalysis, resetFilters,
+    openDrawer, openStaging: openStagingModal, openKeyModal, openDiagnosticModal, openTopicAutofixModal, openFontPopover, openUpdatesModal, runTopicAnalysis, resetFilters,
     openMediaLightbox: openMediaLightboxFromEl,
     setFont: (family) => { if (FONT_META[family]) { fontPrefs.family = family; applyFontPrefs(); } },
     setBold: (on) => { fontPrefs.weight = on ? 700 : 400; applyFontPrefs(); },
