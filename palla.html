@@ -7624,22 +7624,39 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     #formula-fs-bar .fs-mob-only { display: none; }
     #formula-fs-bar .fs-desk-only { display: inline-flex; }
     #formula-fs-bar .fs-esc-lbl { display: inline; }
+    /* Mobile <= 640px: 2 slim rows inside single #formula-chrome-stack (ALL options visible, zero clip!) */
     @media (max-width: 640px) {
       html.formula-fullscreen-mode #formula-chrome-stack > #formula-fs-bar {
-        gap: 6px;
-        padding-left: max(6px, env(safe-area-inset-left, 0px));
-        padding-right: max(6px, env(safe-area-inset-right, 0px));
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        height: auto;
+        min-height: 44px;
+        gap: 4px 6px;
+        padding: max(4px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) 5px max(6px, env(safe-area-inset-left, 0px));
       }
-      #formula-fs-bar .fs-mob-only { display: inline-flex; }
-      #formula-fs-bar .fs-desk-only { display: none; }
       #formula-fs-bar .fs-esc-lbl { display: none; }
-      #formula-fs-view-toggle {
-        max-width: 66px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        padding: 0 7px;
-        font-size: 11px;
+      #formula-fs-bar .fs-exit { min-height: 36px; height: 36px; padding: 0 9px; font-size: 11px; }
+      #formula-fs-bar .fs-actions {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding: 1px 0;
+        flex-wrap: nowrap;
       }
+      #formula-fs-bar .fs-actions::-webkit-scrollbar { display: none; }
+      #formula-fs-bar .fs-actions .fs-btn {
+        height: 32px;
+        min-height: 32px;
+        padding: 0 9px;
+        font-size: 11px;
+        line-height: 1.3;
+      }
+      #formula-fs-view-toggle { max-width: none; }
     }
     #formula-fs-more-menu {
       position: absolute;
@@ -8043,69 +8060,82 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       animation: none !important;
       transition: none !important;
     }
-    /* === PALLA v42 FILE-PATH BREADCRUMB JUMPER (OPAQUE, ZERO-BLUR, SINGLE-ROW) === */
+    /* === PALLA v42/v44 FILE-PATH BREADCRUMB JUMPER (ZERO BANGLA CLIP, SMOOTH POPOVERS, ZOOM PILL) === */
     #formula-fs-bar,
     html.formula-fullscreen-mode #formula-chrome-stack > #formula-fs-bar {
       transition: none;
+      pointer-events: auto;
     }
+    #formula-fs-bar .fs-zoom-pill {
+      background: rgba(14, 165, 233, 0.2);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+      font-variant-numeric: tabular-nums;
+      min-width: 48px;
+      padding: 0 8px;
+    }
+    #formula-fs-bar .fs-zoom-pill.hidden { display: none !important; }
+    html.light-mode #formula-fs-bar .fs-zoom-pill { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
     #formula-fs-breadcrumb {
       display: none;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      height: 34px;
-      overflow: hidden;
+      min-height: 36px;
+      padding: 2px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
       flex-wrap: nowrap;
       box-sizing: border-box;
+      pointer-events: auto;
     }
-    html.formula-fullscreen-mode #formula-fs-breadcrumb {
-      display: flex;
-    }
+    #formula-fs-breadcrumb::-webkit-scrollbar { display: none; }
+    html.formula-fullscreen-mode #formula-fs-breadcrumb { display: flex; }
     .fbc-seg {
       display: inline-flex;
       align-items: center;
       gap: 3px;
       min-width: 0;
-      max-width: 28%;
-      flex: 0 1 auto;
-      height: 28px;
-      padding: 0 7px;
+      flex: 0 0 auto;
+      max-width: 240px;
+      min-height: 30px;
+      height: auto;
+      padding: 3px 9px;
       border-radius: 8px;
       border: 1px solid #2b354b;
       background-color: #141a28;
       color: #e2e8f0;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      line-height: 1;
+      line-height: 1.45;
       white-space: nowrap;
       cursor: pointer;
       box-sizing: border-box;
       touch-action: manipulation;
+      pointer-events: auto;
     }
-    .fbc-seg[data-fbc-seg="chapter"] { max-width: 34%; border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; background-color: #0c2238; }
-    .fbc-seg[data-fbc-seg="topic"] { max-width: 34%; }
+    .fbc-seg[data-fbc-seg="chapter"] { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; background-color: #0c2238; }
     .fbc-seg.is-open { border-color: #38bdf8; background-color: #0369a1; color: #ffffff; }
-    .fbc-seg-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fbc-chev { flex: 0 0 auto; font-size: 9px; opacity: 0.78; }
-    .fbc-sep { flex: 0 0 auto; color: #64748b; font-size: 11px; font-weight: 700; padding: 0 1px; user-select: none; }
+    .fbc-seg-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.45; padding-block: 1px; }
+    .fbc-chev { flex: 0 0 auto; font-size: 10px; opacity: 0.82; line-height: 1; }
+    .fbc-sep { flex: 0 0 auto; color: #64748b; font-size: 12px; font-weight: 700; padding: 0 1px; user-select: none; }
     html.light-mode .fbc-seg { background-color: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
     html.light-mode .fbc-seg[data-fbc-seg="chapter"] { background-color: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
     html.light-mode .fbc-seg.is-open { background-color: #0369a1; border-color: #0284c7; color: #ffffff; }
     html.light-mode .fbc-sep { color: #94a3b8; }
     @media (max-width: 640px) {
-      #formula-fs-breadcrumb { gap: 2px; }
-      .fbc-seg { height: 26px; padding: 0 5px; font-size: 10px; min-width: 0; max-width: none; flex: 1 1 0; }
-      .fbc-seg[data-fbc-seg="subject"] { flex-grow: 1.0; }
-      .fbc-seg[data-fbc-seg="paper"] { flex-grow: 0.65; }
-      .fbc-seg[data-fbc-seg="chapter"] { flex-grow: 1.25; }
-      .fbc-seg[data-fbc-seg="topic"] { flex-grow: 1.15; }
-      .fbc-chev { display: none; }
-      .fbc-sep { font-size: 9px; padding: 0; }
+      #formula-fs-breadcrumb { gap: 2px; min-height: 36px; padding: 2px 1px; }
+      .fbc-seg { min-height: 30px; padding: 3px 8px; font-size: 11px; max-width: 170px; line-height: 1.45; }
+      .fbc-chev { display: inline; font-size: 9px; }
+      .fbc-sep { font-size: 10px; padding: 0 1px; }
     }
-    /* Opaque zero-blur popover (below #sidebar 9995, above #formula-chrome-stack 52) */
-    #formula-fbc-popover {
+    /* Opaque zero-blur popovers (below #sidebar 9995, above #formula-chrome-stack 52) with calm 160ms transition */
+    #formula-fbc-popover,
+    #formula-col-popover {
       position: fixed;
       z-index: 90;
       min-width: 196px;
@@ -8116,7 +8146,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       background-color: #0f172a;
       border: 1px solid #334155;
       border-radius: 12px;
-      padding: 5px;
+      padding: 6px;
       display: flex;
       flex-direction: column;
       gap: 2px;
@@ -8124,9 +8154,59 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       box-sizing: border-box;
+      pointer-events: auto;
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #formula-fbc-popover.hidden { display: none !important; }
-    html.light-mode #formula-fbc-popover { background-color: #ffffff; border-color: #cbd5e1; }
+    #formula-fbc-popover.is-closing,
+    #formula-col-popover.is-closing {
+      opacity: 0;
+      transform: translate3d(0, -6px, 0);
+      pointer-events: none;
+    }
+    #formula-fbc-popover.hidden,
+    #formula-col-popover.hidden { display: none !important; }
+    html.light-mode #formula-fbc-popover,
+    html.light-mode #formula-col-popover { background-color: #ffffff; border-color: #cbd5e1; }
+    .fcp-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      min-height: 36px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .fcp-row:hover { background-color: #1e293b; }
+    html.light-mode .fcp-row { color: #0f172a; }
+    html.light-mode .fcp-row:hover { background-color: #f1f5f9; }
+    .fcp-row input { width: 15px; height: 15px; accent-color: #0284c7; }
+    .fcp-reset-btn {
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    html.light-mode .fcp-reset-btn { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    /* GPU zoom target (keeps #formula-chrome-stack crisp at scale(1)!) */
+    #formula-list-grid { transform-origin: 0 0; }
+    html.shanto-mode #formula-fbc-popover,
+    html.shanto-mode #formula-col-popover,
+    html.shanto-mode #formula-fs-bar,
+    html.shanto-mode #formula-chrome-stack { transition: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      #formula-fbc-popover, #formula-col-popover { transition: none !important; }
+    }
     .fbc-pop-hdr {
       padding: 4px 9px 5px;
       font-size: 10px;
@@ -10105,11 +10185,11 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           <div id="formula-fs-title" class="fs-title">সূত্র ভান্ডার</div>
           <div class="fs-actions shrink-0">
             <button id="formula-fs-view-toggle" type="button" class="btn-fx fs-btn fs-emerald">বই শিট / কার্ড</button>
-            <button id="formula-fs-opt-btn" type="button" class="btn-fx fs-btn fs-amber fs-desk-only">অপটিমাম মাপ</button>
-            <button id="formula-fs-studio-btn" type="button" class="btn-fx fs-btn fs-fuchsia fs-desk-only">কলাম</button>
-            <button id="formula-fs-minus" type="button" class="btn-fx fs-btn fs-size fs-desk-only" aria-label="ফন্ট ছোট">A−</button>
-            <button id="formula-fs-plus" type="button" class="btn-fx fs-btn fs-size fs-desk-only" aria-label="ফন্ট বড়">A+</button>
-            <button id="formula-fs-more-btn" type="button" class="btn-fx fs-btn fs-more fs-mob-only" aria-haspopup="menu" aria-expanded="false" aria-label="আরো অপশন">⋮</button>
+            <button id="formula-fs-opt-btn" type="button" class="btn-fx fs-btn fs-amber">অপটিমাম মাপ</button>
+            <button id="formula-fs-studio-btn" type="button" class="btn-fx fs-btn fs-fuchsia" aria-haspopup="dialog" aria-expanded="false">কলাম</button>
+            <button id="formula-fs-minus" type="button" class="btn-fx fs-btn fs-size" aria-label="ফন্ট ছোট">A−</button>
+            <button id="formula-fs-plus" type="button" class="btn-fx fs-btn fs-size" aria-label="ফন্ট বড়">A+</button>
+            <button id="formula-zoom-pill" type="button" class="btn-fx fs-btn fs-zoom-pill hidden" aria-label="জুম রিসেট">100%</button>
           </div>
           <div id="formula-fs-more-menu" class="fs-more-menu hidden" role="menu">
             <button type="button" data-proxy-fs="formula-fs-opt-btn" role="menuitem">অপটিমাম মাপ</button>
@@ -35088,14 +35168,37 @@ function showView(viewId) {
         renderFormulasView();
         SoundFX.click();
       });
-      document.getElementById('formula-fs-studio-btn')?.addEventListener('click', () => {
+      document.getElementById('formula-fs-studio-btn')?.addEventListener('click', (e) => {
         SoundFX.click();
+        if (document.documentElement.classList.contains('formula-fullscreen-mode') && window.PallaColPopover) {
+          e.stopPropagation();
+          window.PallaColPopover.toggle(e.currentTarget);
+          return;
+        }
         document.getElementById('formula-col-studio-panel')?.classList.toggle('hidden');
       });
+      window.PallaFormulaColsAPI = {
+        getCols: () => (typeof FORMULA_COL_KEYS !== 'undefined' ? FORMULA_COL_KEYS.map((k) => ({
+          key: k,
+          label: (typeof FORMULA_COL_META !== 'undefined' && FORMULA_COL_META[k]?.label) || k,
+          visible: state.formulaCols?.[k]?.visible !== false
+        })) : []),
+        setVisible: (k, vis) => {
+          if (typeof setFormulaColVisible === 'function') setFormulaColVisible(k, Boolean(vis));
+          if (window.PallaFormulaChromeController) window.PallaFormulaChromeController.sync();
+        },
+        reset: () => {
+          if (typeof resetFormulaColsToDefault === 'function') resetFormulaColsToDefault();
+          if (window.PallaFormulaChromeController) window.PallaFormulaChromeController.sync();
+        }
+      };
       document.getElementById('formula-fs-minus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) - 0.1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); });
       document.getElementById('formula-fs-plus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) + 0.1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && document.documentElement.classList.contains('formula-fullscreen-mode')) {
+        if (e.key !== 'Escape') return;
+        if (window.PallaBreadcrumb?.state?.()?.openSeg) return;
+        if (window.PallaColPopover?.isOpen?.()) { window.PallaColPopover.close(); return; }
+        if (document.documentElement.classList.contains('formula-fullscreen-mode')) {
           toggleFormulaFullscreen(false);
         }
       });
@@ -38560,10 +38663,12 @@ function showView(viewId) {
 
     window.__pallaLockScrollSpy = function (durationMs, key) {
       spyLockedUntil = performance.now() + Math.max(0, durationMs || 700);
+      window.__pallaSpyLockedUntil = spyLockedUntil;
       if (key) spyLockedKey = key;
     };
     window.__pallaUnlockScrollSpy = function () {
       spyLockedUntil = 0;
+      window.__pallaSpyLockedUntil = 0;
       spyLockedKey = '';
     };
 
@@ -38861,6 +38966,9 @@ function showView(viewId) {
       if (fsMore) fsMore.classList.add('hidden');
       if (window.PallaBreadcrumb && typeof window.PallaBreadcrumb.close === 'function') {
         window.PallaBreadcrumb.close();
+      }
+      if (window.PallaColPopover && typeof window.PallaColPopover.close === 'function') {
+        window.PallaColPopover.close();
       }
     }
 
@@ -39346,6 +39454,7 @@ function showView(viewId) {
 
       if (stack) {
         stack.classList.toggle('hidden', !open);
+        stack.classList.remove('fcs-pe-none');
         stack.style.transition = 'none';
         stack.style.setProperty('--chrome-offset-px', st.offsetPx + 'px');
         stack.style.transform = `translate3d(0, ${-st.offsetPx}px, 0)`;
@@ -39581,6 +39690,11 @@ function showView(viewId) {
           stack.style.transition = reduced ? 'none' : 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)';
           stack.style.setProperty('--chrome-offset-px', target + 'px');
           stack.style.transform = `translate3d(0, ${-target}px, 0)`;
+          const isFullyHidden = target >= maxHide - 1;
+          stack.classList.toggle('fcs-pe-none', isFullyHidden);
+          st.lastPeNone = isFullyHidden;
+          st.lastAppliedOffset = target;
+          st.lastStackTrans = reduced ? 'none' : 'ease';
         }
       }, cfg.settleDelayMs ?? 260);
     }
@@ -39640,7 +39754,8 @@ function showView(viewId) {
       }
 
       const visible = st.offsetPx < maxHide - 0.5;
-      const peNone = st.offsetPx > rowH * 0.5;
+      // CRITICAL FIX: ONLY disable pointer-events when stack is TRULY hidden off-screen!
+      const peNone = st.offsetPx >= maxHide - 1;
       st.chromeVisible = visible;
       st.tblVisible = hasTbl && visible;
 
@@ -39721,6 +39836,22 @@ function showView(viewId) {
         window.addEventListener('touchmove', onGestureMove, { passive: true });
         window.addEventListener('touchend', onGestureEnd, { passive: true });
         window.addEventListener('touchcancel', onGestureEnd, { passive: true });
+        const clearStuckFlags = () => {
+          scrollingFlag = false;
+          root.classList.remove('is-scrolling');
+          root.removeAttribute('data-gesturing');
+          if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
+          const sEl = st.els && st.els.stack;
+          if (sEl && (st.offsetPx || 0) < (st.cachedStackH || 46) - 1) {
+            sEl.classList.remove('fcs-pe-none');
+            st.lastPeNone = false;
+          }
+        };
+        window.addEventListener('pointerup', clearStuckFlags, { passive: true });
+        window.addEventListener('blur', clearStuckFlags, { passive: true });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') clearStuckFlags();
+        }, { passive: true });
         window.addEventListener('pointerdown', (e) => {
           cancelSettle();
           if (!(e.target && e.target.closest && e.target.closest('#formula-topic-jump-track .ftjb-chip'))) {
@@ -40326,7 +40457,20 @@ function showView(viewId) {
     function closePopover() {
       bs.openSeg = '';
       const pop = document.getElementById('formula-fbc-popover');
-      if (pop) pop.classList.add('hidden');
+      if (pop && !pop.classList.contains('hidden')) {
+        const instant = document.documentElement.classList.contains('shanto-mode') ||
+          Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (instant) {
+          pop.classList.remove('is-closing');
+          pop.classList.add('hidden');
+        } else {
+          pop.classList.add('is-closing');
+          clearTimeout(pop.__closeTid);
+          pop.__closeTid = setTimeout(() => {
+            if (!bs.openSeg) { pop.classList.add('hidden'); pop.classList.remove('is-closing'); }
+          }, 165);
+        }
+      }
       const bar = document.getElementById('formula-fs-breadcrumb');
       if (bar) bar.querySelectorAll('.fbc-seg.is-open').forEach((b) => b.classList.remove('is-open'));
     }
@@ -40410,7 +40554,8 @@ function showView(viewId) {
 
       pop.appendChild(frag);
       positionPopover(pop, segBtn);
-      pop.classList.remove('hidden');
+      clearTimeout(pop.__closeTid);
+      pop.classList.remove('hidden', 'is-closing');
       renderBar();
     }
     function cancelBcJump() {
@@ -40545,6 +40690,7 @@ function showView(viewId) {
       bs.topicTitle = firstIt ? firstIt.title : '';
       closePopover();
       renderBar();
+      if (window.__pallaLockScrollSpy) window.__pallaLockScrollSpy(2200, key);
       if (window.PallaJumpToTopic) window.PallaJumpToTopic(key);
     }
     function selectTopic(formulaId, chapterKey) {
@@ -40563,6 +40709,7 @@ function showView(viewId) {
     }
     function onSpyTopic(key) {
       if (bs.openSeg || bs.isJumping) return;
+      if (performance.now() < (window.__pallaSpyLockedUntil || 0)) return;
       const groups = getGroups();
       const grp = groups.find((g) => g.key === key);
       if (!grp) return;
@@ -40610,6 +40757,264 @@ function showView(viewId) {
       selectTopic,
       onSpyTopic,
       state: () => ({ ...bs })
+    };
+  })();
+  </script>
+  <script id="palla-v44-pinch-zoom-js">
+  (function () {
+    'use strict';
+
+    /* ---- 1. Fixed Opaque Column Popover for Fullscreen Mode ---- */
+    const colPop = { open: false, closeTid: 0 };
+    function isInstant() {
+      return document.documentElement.classList.contains('shanto-mode') ||
+        Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+    function ensureColPopover() {
+      let el = document.getElementById('formula-col-popover');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'formula-col-popover';
+        el.className = 'hidden';
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-label', 'কলাম কাস্টমাইজ');
+        document.body.appendChild(el);
+      } else if (el.parentNode !== document.body) {
+        document.body.appendChild(el);
+      }
+      return el;
+    }
+    function closeColPopover() {
+      colPop.open = false;
+      const el = document.getElementById('formula-col-popover');
+      const btn = document.getElementById('formula-fs-studio-btn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (!el || el.classList.contains('hidden')) return;
+      if (isInstant()) {
+        el.classList.remove('is-closing');
+        el.classList.add('hidden');
+      } else {
+        el.classList.add('is-closing');
+        clearTimeout(colPop.closeTid);
+        colPop.closeTid = setTimeout(() => {
+          if (!colPop.open) { el.classList.add('hidden'); el.classList.remove('is-closing'); }
+        }, 165);
+      }
+    }
+    function openColPopover(anchorBtn) {
+      if (window.PallaBreadcrumb) window.PallaBreadcrumb.close();
+      const api = window.PallaFormulaColsAPI;
+      const cols = api ? api.getCols() : [];
+      const el = ensureColPopover();
+      el.innerHTML = '<div class="fbc-pop-hdr">কলাম দেখাও / লুকাও</div>';
+      cols.forEach((c) => {
+        const lbl = document.createElement('label');
+        lbl.className = 'fcp-row';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = c.visible !== false;
+        chk.dataset.colToggleKey = c.key;
+        const sp = document.createElement('span');
+        sp.textContent = c.label || c.key;
+        lbl.appendChild(chk);
+        lbl.appendChild(sp);
+        el.appendChild(lbl);
+      });
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'fcp-reset-btn';
+      resetBtn.textContent = 'সব কলাম ও মাপ রিসেট';
+      resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (api) api.reset();
+        openColPopover(anchorBtn);
+      });
+      el.appendChild(resetBtn);
+
+      const r = (anchorBtn || document.getElementById('formula-fs-studio-btn'))?.getBoundingClientRect() || { left: 16, bottom: 52 };
+      const vw = window.innerWidth || 360;
+      const w = Math.min(240, vw - 16);
+      el.style.width = w + 'px';
+      el.style.left = Math.max(8, Math.min(vw - w - 8, Math.round(r.left))) + 'px';
+      el.style.top = Math.max(4, Math.round(r.bottom + 6)) + 'px';
+      clearTimeout(colPop.closeTid);
+      el.classList.remove('hidden', 'is-closing');
+      colPop.open = true;
+      if (anchorBtn) anchorBtn.setAttribute('aria-expanded', 'true');
+    }
+    document.addEventListener('change', (e) => {
+      const k = e.target && e.target.dataset ? e.target.dataset.colToggleKey : '';
+      if (!k || !window.PallaFormulaColsAPI) return;
+      window.PallaFormulaColsAPI.setVisible(k, e.target.checked);
+    });
+    document.addEventListener('click', (e) => {
+      if (!colPop.open) return;
+      const t = e.target;
+      if (t && t.closest && (t.closest('#formula-col-popover') || t.closest('#formula-fs-studio-btn'))) return;
+      closeColPopover();
+    }, true);
+    window.PallaColPopover = {
+      toggle(btn) { if (colPop.open) closeColPopover(); else openColPopover(btn); },
+      open: openColPopover,
+      close: closeColPopover,
+      isOpen: () => colPop.open
+    };
+
+    /* ---- 2. Live Compositor Pinch-Zoom & Pan Engine (Fullscreen Formula Sheet) ---- */
+    const MIN_S = 0.6, MAX_S = 3.0;
+    const pz = {
+      scale: 1, tx: 0, ty: 0,
+      pinching: false, panning: false,
+      startDist: 0, startScale: 1, startTx: 0, startTy: 0,
+      startMidX: 0, startMidY: 0,
+      panStartX: 0, panStartY: 0,
+      rafId: 0, lastTapT: 0, lastTapX: 0, lastTapY: 0,
+      resetTid: 0
+    };
+    const clampS = (s) => Math.max(MIN_S, Math.min(MAX_S, s));
+    const isFs = () => document.documentElement.classList.contains('formula-fullscreen-mode');
+    const getGrid = () => document.getElementById('formula-list-grid');
+    const getPill = () => document.getElementById('formula-zoom-pill');
+
+    function syncPill() {
+      const pill = getPill();
+      if (!pill) return;
+      const zoomed = Math.abs(pz.scale - 1) > 0.01;
+      pill.classList.toggle('hidden', !zoomed);
+      if (zoomed) pill.textContent = Math.round(pz.scale * 100) + '%';
+    }
+    function applyTransform(animate) {
+      const grid = getGrid();
+      if (!grid) return;
+      clearTimeout(pz.resetTid);
+      if (Math.abs(pz.scale - 1) <= 0.01 && Math.abs(pz.tx) < 1 && Math.abs(pz.ty) < 1) {
+        pz.scale = 1; pz.tx = 0; pz.ty = 0;
+      }
+      grid.style.transition = (animate && !isInstant()) ? 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      if (pz.scale === 1 && pz.tx === 0 && pz.ty === 0) {
+        grid.style.transform = '';
+      } else {
+        grid.style.transform = `translate3d(${pz.tx.toFixed(2)}px, ${pz.ty.toFixed(2)}px, 0) scale(${pz.scale.toFixed(4)})`;
+      }
+      if (animate && !isInstant()) {
+        pz.resetTid = setTimeout(() => { grid.style.transition = 'none'; }, 260);
+      }
+      syncPill();
+    }
+    function scheduleApply() {
+      if (!pz.rafId) {
+        pz.rafId = requestAnimationFrame(() => { pz.rafId = 0; applyTransform(false); });
+      }
+    }
+    function setZoomAt(nextScale, midX, midY, animate) {
+      const target = clampS(nextScale);
+      const ratio = target / (pz.scale || 1);
+      pz.tx = midX - (midX - pz.tx) * ratio;
+      pz.ty = midY - (midY - pz.ty) * ratio;
+      pz.scale = target;
+      if (target <= 1.01 && Math.abs(target - 1) <= 0.02) { pz.scale = 1; pz.tx = 0; pz.ty = 0; }
+      applyTransform(Boolean(animate));
+    }
+    function resetZoom(animate) {
+      pz.scale = 1; pz.tx = 0; pz.ty = 0;
+      applyTransform(Boolean(animate));
+    }
+
+    function dist(t0, t1) { return Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY); }
+    function mid(t0, t1) { return { x: (t0.clientX + t1.clientX) / 2, y: (t0.clientY + t1.clientY) / 2 }; }
+    function isInsideGrid(target) { return Boolean(target && target.closest && target.closest('#formula-list-grid')); }
+    function isInteractive(target) { return Boolean(target && target.closest && target.closest('button, a, input, select, textarea, summary, [role="button"], .ftjb-chip, #formula-chrome-stack')); }
+
+    document.addEventListener('touchstart', (e) => {
+      if (!isFs() || !isInsideGrid(e.target)) return;
+      if (e.touches.length === 2) {
+        pz.pinching = true;
+        pz.panning = false;
+        pz.startDist = Math.max(10, dist(e.touches[0], e.touches[1]));
+        const m = mid(e.touches[0], e.touches[1]);
+        pz.startMidX = m.x; pz.startMidY = m.y;
+        pz.startScale = pz.scale; pz.startTx = pz.tx; pz.startTy = pz.ty;
+        document.documentElement.setAttribute('data-gesturing', 'true');
+      } else if (e.touches.length === 1 && pz.scale > 1.01) {
+        pz.panning = true;
+        pz.panStartX = e.touches[0].clientX - pz.tx;
+        pz.panStartY = e.touches[0].clientY - pz.ty;
+      } else if (e.touches.length === 1 && !isInteractive(e.target)) {
+        const now = performance.now();
+        const t = e.touches[0];
+        if (now - pz.lastTapT < 290 && Math.hypot(t.clientX - pz.lastTapX, t.clientY - pz.lastTapY) < 28) {
+          pz.lastTapT = 0;
+          if (pz.scale > 1.05) resetZoom(true);
+          else setZoomAt(1.6, t.clientX, t.clientY, true);
+        } else {
+          pz.lastTapT = now; pz.lastTapX = t.clientX; pz.lastTapY = t.clientY;
+        }
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!isFs()) return;
+      if (pz.pinching && e.touches.length === 2) {
+        e.preventDefault(); // ONLY cancel default during active 2-finger pinch!
+        const d = dist(e.touches[0], e.touches[1]);
+        const m = mid(e.touches[0], e.touches[1]);
+        const nextS = clampS(pz.startScale * (d / pz.startDist));
+        const ratio = nextS / (pz.startScale || 1);
+        pz.scale = nextS;
+        pz.tx = m.x - (pz.startMidX - pz.startTx) * ratio;
+        pz.ty = m.y - (pz.startMidY - pz.startTy) * ratio;
+        scheduleApply();
+      } else if (pz.panning && e.touches.length === 1 && pz.scale > 1.01) {
+        pz.tx = e.touches[0].clientX - pz.panStartX;
+        pz.ty = e.touches[0].clientY - pz.panStartY;
+        scheduleApply();
+      }
+    }, { passive: false });
+
+    const endTouchZoom = () => {
+      if (pz.pinching) {
+        pz.pinching = false;
+        document.documentElement.removeAttribute('data-gesturing');
+        if (Math.abs(pz.scale - 1) <= 0.04) resetZoom(true);
+      }
+      pz.panning = false;
+    };
+    document.addEventListener('touchend', endTouchZoom, { passive: true });
+    document.addEventListener('touchcancel', endTouchZoom, { passive: true });
+
+    // Desktop trackpad pinch (wheel + ctrlKey)
+    window.addEventListener('wheel', (e) => {
+      if (!isFs() || !e.ctrlKey || !isInsideGrid(e.target)) return;
+      e.preventDefault();
+      const factor = Math.exp(-e.deltaY * 0.01);
+      setZoomAt(pz.scale * factor, e.clientX, e.clientY, false);
+    }, { passive: false });
+
+    // Double-click toggle on desktop formula sheet
+    document.addEventListener('dblclick', (e) => {
+      if (!isFs() || !isInsideGrid(e.target) || isInteractive(e.target)) return;
+      if (pz.scale > 1.05) resetZoom(true);
+      else setZoomAt(1.6, e.clientX, e.clientY, true);
+    });
+
+    // Zoom pill tap resets to 1x smoothly
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('#formula-zoom-pill')) {
+        resetZoom(true);
+      }
+    });
+
+    // Auto-reset zoom when leaving fullscreen
+    const moFs = new MutationObserver(() => {
+      if (!isFs() && pz.scale !== 1) resetZoom(false);
+    });
+    moFs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    window.PallaZoomEngine = {
+      setZoom: setZoomAt,
+      reset: resetZoom,
+      getScale: () => pz.scale,
+      state: () => ({ scale: +pz.scale.toFixed(3), tx: +pz.tx.toFixed(1), ty: +pz.ty.toFixed(1), pinching: pz.pinching })
     };
   })();
   </script>
