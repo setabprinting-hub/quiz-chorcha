@@ -7377,24 +7377,20 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       color: #0369a1;
     }
 
-    /* Active scroll / gesture fast-path: kill hover & tooltip repaints (never block jumper chips!) */
+    /* Kill heavy style-recalc during scroll: never match universal * on scroll! */
     html.is-scrolling #formula-list-grid tbody,
     html.is-scrolling #formula-list-grid .formula-card {
       pointer-events: none;
-    }
-    html.is-scrolling #formula-topic-jump-track,
-    html.is-scrolling #formula-topic-jump-track .ftjb-chip {
-      pointer-events: auto;
     }
     html.is-scrolling #formula-hover-tooltip {
       opacity: 0;
       pointer-events: none;
     }
-    html[data-gesturing="true"] *,
-    html[data-gesturing="true"] *::before,
-    html[data-gesturing="true"] *::after {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
+    html.is-scrolling #formula-topic-jump-track,
+    html.is-scrolling #formula-topic-jump-track .ftjb-chip,
+    html.is-scrolling #formula-fs-breadcrumb,
+    html.is-scrolling #formula-fs-breadcrumb button {
+      pointer-events: auto;
     }
     html[data-gesturing="true"] svg,
     html[data-gesturing="true"] .formula-topic-block,
@@ -8020,17 +8016,16 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     html.shanto-mode .nav-item:active {
       transform: none;
     }
-    body,
-    #app-main,
     .formula-topic-block,
     .formula-card {
-      transition-property: transform, opacity;
+      transition: none;
     }
     .formula-book-table tbody tr {
       transition: none;
     }
     @media (prefers-reduced-motion: reduce) {
       #formula-chrome-stack,
+      #formula-fs-bar,
       #formula-docked-jump-header,
       #formula-table-sticky-hdr,
       #sidebar,
@@ -8048,6 +8043,127 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       animation: none !important;
       transition: none !important;
     }
+    /* === PALLA v42 FILE-PATH BREADCRUMB JUMPER (OPAQUE, ZERO-BLUR, SINGLE-ROW) === */
+    #formula-fs-bar,
+    html.formula-fullscreen-mode #formula-chrome-stack > #formula-fs-bar {
+      transition: none;
+    }
+    #formula-fs-breadcrumb {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: 34px;
+      overflow: hidden;
+      flex-wrap: nowrap;
+      box-sizing: border-box;
+    }
+    html.formula-fullscreen-mode #formula-fs-breadcrumb {
+      display: flex;
+    }
+    .fbc-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+      max-width: 28%;
+      flex: 0 1 auto;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 8px;
+      border: 1px solid #2b354b;
+      background-color: #141a28;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      box-sizing: border-box;
+      touch-action: manipulation;
+    }
+    .fbc-seg[data-fbc-seg="chapter"] { max-width: 34%; border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; background-color: #0c2238; }
+    .fbc-seg[data-fbc-seg="topic"] { max-width: 34%; }
+    .fbc-seg.is-open { border-color: #38bdf8; background-color: #0369a1; color: #ffffff; }
+    .fbc-seg-txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fbc-chev { flex: 0 0 auto; font-size: 9px; opacity: 0.78; }
+    .fbc-sep { flex: 0 0 auto; color: #64748b; font-size: 11px; font-weight: 700; padding: 0 1px; user-select: none; }
+    html.light-mode .fbc-seg { background-color: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+    html.light-mode .fbc-seg[data-fbc-seg="chapter"] { background-color: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
+    html.light-mode .fbc-seg.is-open { background-color: #0369a1; border-color: #0284c7; color: #ffffff; }
+    html.light-mode .fbc-sep { color: #94a3b8; }
+    @media (max-width: 640px) {
+      #formula-fs-breadcrumb { gap: 1px; }
+      .fbc-seg { height: 26px; padding: 0 5px; font-size: 10px; max-width: 26%; }
+      .fbc-seg[data-fbc-seg="paper"] { max-width: 20%; }
+      .fbc-seg[data-fbc-seg="chapter"] { max-width: 28%; }
+      .fbc-seg[data-fbc-seg="topic"] { max-width: 26%; }
+      .fbc-chev { display: none; }
+      .fbc-sep { font-size: 9px; padding: 0; }
+    }
+    /* Opaque zero-blur popover (below #sidebar 9995, above #formula-chrome-stack 52) */
+    #formula-fbc-popover {
+      position: fixed;
+      z-index: 90;
+      min-width: 196px;
+      max-width: min(320px, calc(100vw - 16px));
+      max-height: min(56vh, 360px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-sizing: border-box;
+    }
+    #formula-fbc-popover.hidden { display: none !important; }
+    html.light-mode #formula-fbc-popover { background-color: #ffffff; border-color: #cbd5e1; }
+    .fbc-pop-hdr {
+      padding: 4px 9px 5px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #7dd3fc;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 2px;
+    }
+    html.light-mode .fbc-pop-hdr { color: #0369a1; border-bottom-color: #e2e8f0; }
+    .fbc-opt {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+    .fbc-opt-lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fbc-opt-meta { flex: 0 0 auto; font-size: 10px; opacity: 0.7; }
+    .fbc-opt:hover { background-color: #1e293b; }
+    .fbc-opt.is-active { background-color: rgba(2, 132, 199, 0.28); color: #bae6fd; font-weight: 800; }
+    .fbc-opt.is-deferred .fbc-opt-lbl::after { content: ' •'; color: #38bdf8; }
+    html.light-mode .fbc-opt { color: #0f172a; }
+    html.light-mode .fbc-opt:hover { background-color: #f1f5f9; }
+    html.light-mode .fbc-opt.is-active { background-color: #e0f2fe; color: #0369a1; }
+    .fbc-highlight-row { outline: 2px solid #38bdf8 !important; outline-offset: -2px; }
+    html.shanto-mode #formula-fs-bar,
+    html.shanto-mode #formula-chrome-stack { transition: none !important; }
   </style>
   <style id="palla-v26-menu-fix-css">
     /* ===== AUTHORITATIVE STACKING-CONTEXT & MENU DRAWER LAYER MAP (v26) =====
@@ -38263,6 +38379,7 @@ function showView(viewId) {
         jumpBarState.activeKey = activeCtx.groups[0]?.key || '';
         mountRange(0, Math.min(initialCount, activeCtx.groups.length));
         refreshJumpChips();
+        if (window.PallaBreadcrumb && typeof window.PallaBreadcrumb.sync === 'function') window.PallaBreadcrumb.sync();
         bindObserver();
       },
       clear() {
@@ -38272,6 +38389,12 @@ function showView(viewId) {
         if (bar) bar.classList.add('hidden');
       },
       mountTopicByKey,
+      getGroups() {
+        return activeCtx ? activeCtx.groups : [];
+      },
+      getMountedCount() {
+        return activeCtx ? activeCtx.mountedCount : 0;
+      },
       stats() {
         return activeCtx ? { total: activeCtx.groups.length, mounted: activeCtx.mountedCount } : { total: 0, mounted: 0 };
       }
@@ -38427,11 +38550,7 @@ function showView(viewId) {
     };
     window.__pallaIsInteracting = function () { return interacting; };
 
-    window.addEventListener('scroll', () => {
-      window.__pallaMarkInteract(true);
-      clearTimeout(interactTimer);
-      interactTimer = setTimeout(() => { interacting = false; }, 180);
-    }, { passive: true });
+    /* Duplicate scroll listener removed: palla-v33-chrome-controller-js owns unified scroll tracking */
 
     let spyObserver = null;
     let spyResizeObserver = null;
@@ -38502,6 +38621,9 @@ function showView(viewId) {
       });
       if (matched) {
         centerActiveChip(matched);
+      }
+      if (window.PallaBreadcrumb && typeof window.PallaBreadcrumb.onSpyTopic === 'function') {
+        window.PallaBreadcrumb.onSpyTopic(key);
       }
     }
 
@@ -38736,6 +38858,9 @@ function showView(viewId) {
       document.documentElement.classList.remove('menu-drawer-open');
       const fsMore = document.getElementById('formula-fs-more-menu');
       if (fsMore) fsMore.classList.add('hidden');
+      if (window.PallaBreadcrumb && typeof window.PallaBreadcrumb.close === 'function') {
+        window.PallaBreadcrumb.close();
+      }
     }
 
     /* ---- 1:1 Finger-Tracking Mobile Drawer Gesture (< 1024px) ----
@@ -39001,22 +39126,14 @@ function showView(viewId) {
         if (tblBar && tblBar.parentNode !== stack) stack.appendChild(tblBar);
         if (chipBar || tblBar || fsBarEl) portaled = true;
       }
-      // Single-node live re-parenting of #formula-topic-jump-track (ZERO duplicate IDs!)
+      // Fullscreen uses #formula-fs-breadcrumb; Normal mode uses #formula-docked-jump-header chips
       const isFsNow = root.classList.contains('formula-fullscreen-mode');
-      if (track && fsTitle && chipBar) {
-        if (isFsNow) {
-          if (track.parentNode !== fsTitle) {
-            fsTitle.textContent = '';
-            fsTitle.appendChild(track);
-            track.classList.add('fs-inline-jumper-track');
-          }
-        } else {
-          if (track.parentNode !== chipBar) {
-            chipBar.appendChild(track);
-            track.classList.remove('fs-inline-jumper-track');
-            if (!fsTitle.textContent.trim()) fsTitle.textContent = 'সূত্র ভান্ডার';
-          }
-        }
+      if (track && chipBar && track.parentNode !== chipBar) {
+        chipBar.appendChild(track);
+        track.classList.remove('fs-inline-jumper-track');
+      }
+      if (fsTitle && isFsNow && window.PallaBreadcrumb && typeof window.PallaBreadcrumb.ensureMounted === 'function') {
+        window.PallaBreadcrumb.ensureMounted(fsTitle);
       }
       return { stack, fsBarEl, chipBar, tblBar, shield, track };
     }
@@ -39411,17 +39528,20 @@ function showView(viewId) {
     }
 
     /* ---- E. Strict Direction-Aware Scroll Step (ZERO getBoundingClientRect() in scroll/touchmove!) ---- */
+    let scrollingFlag = false;
     function markScrollingActive() {
-      root.classList.add('is-scrolling');
-      root.setAttribute('data-gesturing', 'true');
-      if (window.__pallaMarkInteract) window.__pallaMarkInteract(true);
+      if (!scrollingFlag) {
+        scrollingFlag = true;
+        root.classList.add('is-scrolling');
+        if (window.__pallaMarkInteract) window.__pallaMarkInteract(true);
+      }
       clearTimeout(st.scrollingTimer);
       st.scrollingTimer = setTimeout(() => {
+        scrollingFlag = false;
         root.classList.remove('is-scrolling');
-        root.removeAttribute('data-gesturing');
         if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
         scheduleIdleBlockSync();
-      }, 140);
+      }, 120);
     }
 
     function cancelSettle() {
@@ -40053,6 +40173,419 @@ function showView(viewId) {
     window.PallaJumpHeaderController = api;
     window.PallaJumpBarEngine = api;
     window.PallaStickyTableHdr = api;
+  })();
+  </script>
+  <script id="palla-v42-breadcrumb-js">
+  (function () {
+    'use strict';
+
+    const SUBJ_LBL = { physics: 'পদার্থবিজ্ঞান', chemistry: 'রসায়ন', math: 'গণিত' };
+    const PAPER_LBL = { '1': '১ম পত্র', '2': '২য় পত্র' };
+    const bn = (n) => String(n).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+    const bnPad = (n) => (n && n < 99) ? bn(n).padStart(2, '০') : '';
+
+    const bs = {
+      subject: '',
+      paper: '',
+      chapterKey: '',
+      topicId: '',
+      topicTitle: '',
+      openSeg: '',
+      isJumping: false,
+      jumpRaf: 0,
+      settleTimer: 0
+    };
+
+    function getGroups() {
+      return (window.PallaFormulaVirtual && typeof window.PallaFormulaVirtual.getGroups === 'function')
+        ? (window.PallaFormulaVirtual.getGroups() || [])
+        : [];
+    }
+    function getMountedCount() {
+      return (window.PallaFormulaVirtual && typeof window.PallaFormulaVirtual.getMountedCount === 'function')
+        ? window.PallaFormulaVirtual.getMountedCount()
+        : 0;
+    }
+    function getSubjects(groups) {
+      const seen = [];
+      for (const g of groups) { if (g.subject && !seen.includes(g.subject)) seen.push(g.subject); }
+      return seen;
+    }
+    function getPapers(groups, subj) {
+      const seen = [];
+      for (const g of groups) {
+        if ((!subj || g.subject === subj) && g.paper && !seen.includes(g.paper)) seen.push(g.paper);
+      }
+      return seen.sort();
+    }
+    function getChapters(groups, subj, paper) {
+      return groups.filter((g) => (!subj || g.subject === subj) && (!paper || g.paper === paper));
+    }
+    function ensureSelectionValid(groups) {
+      if (!groups.length) return null;
+      let grp = groups.find((g) => g.key === bs.chapterKey) || null;
+      if (!grp) {
+        const subjs = getSubjects(groups);
+        if (!subjs.includes(bs.subject)) bs.subject = subjs[0] || '';
+        const papers = getPapers(groups, bs.subject);
+        if (!papers.includes(bs.paper)) bs.paper = papers[0] || '';
+        const chs = getChapters(groups, bs.subject, bs.paper);
+        grp = chs[0] || groups[0];
+        bs.chapterKey = grp.key;
+        bs.subject = grp.subject;
+        bs.paper = grp.paper;
+      } else {
+        bs.subject = grp.subject;
+        bs.paper = grp.paper;
+      }
+      const items = Array.isArray(grp.items) ? grp.items : [];
+      const item = items.find((it) => it.id === bs.topicId) || items[0] || null;
+      bs.topicId = item ? item.id : '';
+      bs.topicTitle = item ? (item.title || 'সূত্র') : (grp.topic || 'টপিক');
+      return { grp, item, items };
+    }
+    function ensureBarEl(hostEl) {
+      const host = hostEl || document.getElementById('formula-fs-title');
+      if (!host) return null;
+      let bar = document.getElementById('formula-fs-breadcrumb');
+      if (!bar) {
+        bar = document.createElement('nav');
+        bar.id = 'formula-fs-breadcrumb';
+        bar.setAttribute('aria-label', 'সূত্র পাথ জাম্পার');
+        bar.innerHTML =
+          '<button type="button" class="fbc-seg" data-fbc-seg="subject"><span class="fbc-seg-txt"></span><span class="fbc-chev">⌄</span></button>' +
+          '<span class="fbc-sep" aria-hidden="true">›</span>' +
+          '<button type="button" class="fbc-seg" data-fbc-seg="paper"><span class="fbc-seg-txt"></span><span class="fbc-chev">⌄</span></button>' +
+          '<span class="fbc-sep" aria-hidden="true">›</span>' +
+          '<button type="button" class="fbc-seg" data-fbc-seg="chapter"><span class="fbc-seg-txt"></span><span class="fbc-chev">⌄</span></button>' +
+          '<span class="fbc-sep" aria-hidden="true">›</span>' +
+          '<button type="button" class="fbc-seg" data-fbc-seg="topic"><span class="fbc-seg-txt"></span><span class="fbc-chev">⌄</span></button>';
+      }
+      if (bar.parentNode !== host) {
+        host.textContent = '';
+        host.appendChild(bar);
+      }
+      return bar;
+    }
+    function ensurePopover() {
+      let pop = document.getElementById('formula-fbc-popover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'formula-fbc-popover';
+        pop.className = 'hidden';
+        pop.setAttribute('role', 'listbox');
+        document.body.appendChild(pop);
+      } else if (pop.parentNode !== document.body) {
+        document.body.appendChild(pop);
+      }
+      return pop;
+    }
+    function renderBar() {
+      const bar = ensureBarEl();
+      if (!bar) return;
+      const groups = getGroups();
+      const sel = ensureSelectionValid(groups);
+      if (!sel) return;
+      const chNum = bnPad(sel.grp.chNum);
+      const labels = {
+        subject: SUBJ_LBL[bs.subject] || bs.subject || 'বিষয়',
+        paper: PAPER_LBL[bs.paper] || (bs.paper + ' পত্র'),
+        chapter: (chNum ? chNum + '. ' : '') + (sel.grp.topic || 'অধ্যায়'),
+        topic: (bs.topicTitle || 'টপিক').replace(/^\s*\d+[\.\)]\s*/, '')
+      };
+      bar.querySelectorAll('.fbc-seg').forEach((btn) => {
+        const s = btn.dataset.fbcSeg;
+        const txt = btn.querySelector('.fbc-seg-txt');
+        if (txt) txt.textContent = labels[s] || '';
+        btn.title = labels[s] || '';
+        btn.classList.toggle('is-open', bs.openSeg === s);
+      });
+    }
+    function closePopover() {
+      bs.openSeg = '';
+      const pop = document.getElementById('formula-fbc-popover');
+      if (pop) pop.classList.add('hidden');
+      const bar = document.getElementById('formula-fs-breadcrumb');
+      if (bar) bar.querySelectorAll('.fbc-seg.is-open').forEach((b) => b.classList.remove('is-open'));
+    }
+    function positionPopover(pop, segBtn) {
+      const r = segBtn.getBoundingClientRect();
+      const vw = window.innerWidth || 360;
+      const vh = window.innerHeight || 800;
+      const popW = Math.min(300, Math.max(196, vw - 16));
+      const left = Math.max(8, Math.min(vw - popW - 8, Math.round(r.left)));
+      const top = Math.max(4, Math.min(vh - 180, Math.round(r.bottom + 5)));
+      pop.style.width = popW + 'px';
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+    }
+    function openPopover(seg) {
+      const groups = getGroups();
+      const sel = ensureSelectionValid(groups);
+      const bar = ensureBarEl();
+      if (!bar || !sel) return;
+      if (bs.openSeg === seg) { closePopover(); return; }
+      const segBtn = bar.querySelector(`.fbc-seg[data-fbc-seg="${seg}"]`);
+      if (!segBtn) return;
+
+      bs.openSeg = seg;
+      const pop = ensurePopover();
+      pop.innerHTML = '';
+      const hdr = document.createElement('div');
+      hdr.className = 'fbc-pop-hdr';
+      const frag = document.createDocumentFragment();
+      const mountedCount = getMountedCount();
+
+      if (seg === 'subject') {
+        hdr.textContent = 'বিষয় নির্বাচন করো';
+        frag.appendChild(hdr);
+        getSubjects(groups).forEach((subj) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fbc-opt' + (subj === bs.subject ? ' is-active' : '');
+          btn.dataset.fbcPickSubj = subj;
+          btn.innerHTML = `<span class="fbc-opt-lbl">${SUBJ_LBL[subj] || subj}</span><span class="fbc-opt-meta">${bn(groups.filter((g) => g.subject === subj).length)} অধ্যায়</span>`;
+          frag.appendChild(btn);
+        });
+      } else if (seg === 'paper') {
+        hdr.textContent = (SUBJ_LBL[bs.subject] || 'বিষয়') + ' • পত্র';
+        frag.appendChild(hdr);
+        getPapers(groups, bs.subject).forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fbc-opt' + (p === bs.paper ? ' is-active' : '');
+          btn.dataset.fbcPickPaper = p;
+          btn.innerHTML = `<span class="fbc-opt-lbl">${PAPER_LBL[p] || (p + ' পত্র')}</span><span class="fbc-opt-meta">${bn(getChapters(groups, bs.subject, p).length)} অধ্যায়</span>`;
+          frag.appendChild(btn);
+        });
+      } else if (seg === 'chapter') {
+        hdr.textContent = `${SUBJ_LBL[bs.subject] || ''} • ${PAPER_LBL[bs.paper] || ''}`;
+        frag.appendChild(hdr);
+        getChapters(groups, bs.subject, bs.paper).forEach((g) => {
+          const isDef = groups.indexOf(g) >= mountedCount;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fbc-opt' + (g.key === bs.chapterKey ? ' is-active' : '') + (isDef ? ' is-deferred' : '');
+          btn.dataset.fbcPickChapter = g.key;
+          const num = bnPad(g.chNum);
+          btn.innerHTML = `<span class="fbc-opt-lbl">${num ? num + '. ' : ''}${g.topic || 'অধ্যায়'}</span><span class="fbc-opt-meta">${bn((g.items || []).length)}টি</span>`;
+          frag.appendChild(btn);
+        });
+      } else if (seg === 'topic') {
+        hdr.textContent = `${bnPad(sel.grp.chNum) ? bnPad(sel.grp.chNum) + '. ' : ''}${sel.grp.topic || 'টপিক'}`;
+        frag.appendChild(hdr);
+        sel.items.forEach((it, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fbc-opt' + (it.id === bs.topicId ? ' is-active' : '');
+          btn.dataset.fbcPickTopic = it.id;
+          btn.dataset.fbcTopicCh = sel.grp.key;
+          const tLabel = (it.title || ('সূত্র ' + bn(idx + 1))).replace(/\s+/g, ' ').trim();
+          btn.innerHTML = `<span class="fbc-opt-lbl">${bn(idx + 1)}. ${tLabel}</span>`;
+          frag.appendChild(btn);
+        });
+      }
+
+      pop.appendChild(frag);
+      positionPopover(pop, segBtn);
+      pop.classList.remove('hidden');
+      renderBar();
+    }
+    function cancelBcJump() {
+      if (bs.jumpRaf) { cancelAnimationFrame(bs.jumpRaf); bs.jumpRaf = 0; }
+      if (bs.settleTimer) { clearTimeout(bs.settleTimer); bs.settleTimer = 0; }
+      if (bs.isJumping) {
+        bs.isJumping = false;
+        if (window.__pallaUnlockScrollSpy) window.__pallaUnlockScrollSpy();
+      }
+    }
+    function jumpToFormulaItem(formulaId, chapterKey) {
+      cancelBcJump();
+      const esc = (v) => (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(v) : String(v).replace(/"/g, '');
+      const chEl = window.PallaFormulaVirtual ? window.PallaFormulaVirtual.mountTopicByKey(chapterKey) : null;
+      if (!chEl) return;
+
+      const rowEl = chEl.querySelector(`[data-formula-id="${esc(formulaId)}"]`) || chEl;
+      const isFs = document.documentElement.classList.contains('formula-fullscreen-mode');
+      const fsBar = document.getElementById('formula-fs-bar');
+      const tblBar = document.getElementById('formula-table-sticky-hdr');
+      const stack = document.getElementById('formula-chrome-stack');
+      if (window.__pallaLockScrollSpy) window.__pallaLockScrollSpy(1500, chapterKey);
+      if (window.PallaFormulaChromeController && window.PallaFormulaChromeController.reveal) {
+        window.PallaFormulaChromeController.reveal();
+      }
+      const hasTbl = Boolean(rowEl.closest('.formula-book-table'));
+      const rowH = isFs ? ((fsBar && fsBar.offsetHeight) || 46) : 36;
+      const tblH = hasTbl ? ((tblBar && tblBar.offsetHeight) || 34) : 0;
+      const clearance = rowH + tblH;
+      const reduced = document.documentElement.classList.contains('shanto-mode') ||
+        Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+      bs.isJumping = true;
+      const highlight = (el) => {
+        document.querySelectorAll('.fbc-highlight-row').forEach((n) => n.classList.remove('fbc-highlight-row'));
+        if (el && el !== chEl) {
+          el.classList.add('fbc-highlight-row');
+          setTimeout(() => el.classList.remove('fbc-highlight-row'), 1300);
+        }
+      };
+      const getTargetY = () => {
+        const liveRow = chEl.querySelector(`[data-formula-id="${esc(formulaId)}"]`) || chEl;
+        return Math.max(0, liveRow.getBoundingClientRect().top + (window.pageYOffset || 0) - clearance);
+      };
+      const finish = () => {
+        const desired = getTargetY();
+        if (Math.abs(desired - (window.pageYOffset || 0)) > 2) {
+          window.scrollTo({ top: desired, behavior: 'auto' });
+        }
+        if (stack) {
+          stack.style.transition = 'none';
+          stack.style.setProperty('--chrome-offset-px', '0px');
+          stack.style.transform = 'translate3d(0, 0, 0)';
+        }
+        highlight(chEl.querySelector(`[data-formula-id="${esc(formulaId)}"]`));
+        bs.settleTimer = setTimeout(() => {
+          const d2 = getTargetY();
+          if (Math.abs(d2 - (window.pageYOffset || 0)) > 2) {
+            window.scrollTo({ top: d2, behavior: 'auto' });
+          }
+          cancelBcJump();
+        }, 160);
+      };
+
+      requestAnimationFrame(() => {
+        const startY = window.pageYOffset || 0;
+        const targetY = getTargetY();
+        const delta = targetY - startY;
+        if (reduced || Math.abs(delta) < 2) {
+          window.scrollTo({ top: targetY, behavior: 'auto' });
+          finish();
+          return;
+        }
+        const dur = Math.max(300, Math.min(420, 300 + Math.min(120, Math.abs(delta) * 0.04)));
+        const t0 = performance.now();
+        const tick = (now) => {
+          if (!bs.isJumping) return;
+          const p = Math.max(0, Math.min(1, (now - t0) / dur));
+          const eased = 1 - Math.pow(1 - p, 3);
+          const curTarget = getTargetY();
+          window.scrollTo({ top: startY + (curTarget - startY) * eased, behavior: 'auto' });
+          if (p < 1) {
+            bs.jumpRaf = requestAnimationFrame(tick);
+          } else {
+            bs.jumpRaf = 0;
+            finish();
+          }
+        };
+        bs.jumpRaf = requestAnimationFrame(tick);
+      });
+    }
+    function selectSubject(subj) {
+      const groups = getGroups();
+      bs.subject = subj;
+      const papers = getPapers(groups, subj);
+      bs.paper = papers[0] || '';
+      const chs = getChapters(groups, subj, bs.paper);
+      if (chs[0]) {
+        bs.chapterKey = chs[0].key;
+        const firstIt = (chs[0].items || [])[0];
+        bs.topicId = firstIt ? firstIt.id : '';
+        bs.topicTitle = firstIt ? firstIt.title : '';
+      }
+      renderBar();
+      closePopover();
+    }
+    function selectPaper(paper) {
+      const groups = getGroups();
+      bs.paper = paper;
+      const chs = getChapters(groups, bs.subject, paper);
+      if (chs[0]) {
+        bs.chapterKey = chs[0].key;
+        const firstIt = (chs[0].items || [])[0];
+        bs.topicId = firstIt ? firstIt.id : '';
+        bs.topicTitle = firstIt ? firstIt.title : '';
+      }
+      renderBar();
+      closePopover();
+    }
+    function selectChapter(key) {
+      const groups = getGroups();
+      const grp = groups.find((g) => g.key === key);
+      if (!grp) return;
+      bs.subject = grp.subject;
+      bs.paper = grp.paper;
+      bs.chapterKey = grp.key;
+      const firstIt = (grp.items || [])[0];
+      bs.topicId = firstIt ? firstIt.id : '';
+      bs.topicTitle = firstIt ? firstIt.title : '';
+      closePopover();
+      renderBar();
+      if (window.PallaJumpToTopic) window.PallaJumpToTopic(key);
+    }
+    function selectTopic(formulaId, chapterKey) {
+      const groups = getGroups();
+      const grp = groups.find((g) => g.key === chapterKey);
+      if (!grp) return;
+      const it = (grp.items || []).find((x) => x.id === formulaId);
+      bs.subject = grp.subject;
+      bs.paper = grp.paper;
+      bs.chapterKey = grp.key;
+      bs.topicId = it ? it.id : formulaId;
+      bs.topicTitle = it ? it.title : '';
+      closePopover();
+      renderBar();
+      jumpToFormulaItem(formulaId, chapterKey);
+    }
+    function onSpyTopic(key) {
+      if (bs.openSeg || bs.isJumping) return;
+      const groups = getGroups();
+      const grp = groups.find((g) => g.key === key);
+      if (!grp) return;
+      bs.subject = grp.subject;
+      bs.paper = grp.paper;
+      bs.chapterKey = grp.key;
+      const firstIt = (grp.items || [])[0];
+      bs.topicId = firstIt ? firstIt.id : '';
+      bs.topicTitle = firstIt ? firstIt.title : '';
+      renderBar();
+    }
+
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const seg = t.closest('#formula-fs-breadcrumb .fbc-seg');
+      if (seg) { e.stopPropagation(); openPopover(seg.dataset.fbcSeg); return; }
+      const optS = t.closest('#formula-fbc-popover [data-fbc-pick-subj]');
+      if (optS) { e.stopPropagation(); selectSubject(optS.dataset.fbcPickSubj); return; }
+      const optP = t.closest('#formula-fbc-popover [data-fbc-pick-paper]');
+      if (optP) { e.stopPropagation(); selectPaper(optP.dataset.fbcPickPaper); return; }
+      const optC = t.closest('#formula-fbc-popover [data-fbc-pick-chapter]');
+      if (optC) { e.stopPropagation(); selectChapter(optC.dataset.fbcPickChapter); return; }
+      const optT = t.closest('#formula-fbc-popover [data-fbc-pick-topic]');
+      if (optT) { e.stopPropagation(); selectTopic(optT.dataset.fbcPickTopic, optT.dataset.fbcTopicCh); return; }
+      if (bs.openSeg && !t.closest('#formula-fbc-popover')) closePopover();
+    }, true);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && bs.openSeg) { e.stopPropagation(); closePopover(); }
+    }, true);
+
+    ['wheel', 'touchstart'].forEach((evt) => {
+      window.addEventListener(evt, cancelBcJump, { passive: true });
+    });
+
+    window.PallaBreadcrumb = {
+      ensureMounted(hostEl) { ensureBarEl(hostEl); renderBar(); },
+      sync: renderBar,
+      open: openPopover,
+      close: closePopover,
+      selectSubject,
+      selectPaper,
+      selectChapter,
+      selectTopic,
+      onSpyTopic,
+      state: () => ({ ...bs })
+    };
   })();
   </script>
 </body>
