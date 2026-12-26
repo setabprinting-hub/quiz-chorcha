@@ -185,13 +185,12 @@
       if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
     });
   }
-  // Subtle Apple/Google point-bloom feedback on icon/button clicks (ZERO double bounce!)
+  // Zero forced reflow on click (removed void t.offsetWidth!)
   document.addEventListener('click', (e) => {
     const t = e.target.closest('button, .nav-item, .pbn-item, .fc-toolbar-pill');
     if (!t || t.disabled) return;
     t.classList.remove('palla-point-pulse');
-    void t.offsetWidth;
-    t.classList.add('palla-point-pulse');
+    requestAnimationFrame(() => t.classList.add('palla-point-pulse'));
   }, { passive: true });
 })();
 
@@ -1873,7 +1872,7 @@
           return;
         }
         mountNextChunk(activeCtx.chunkSize);
-      }, { rootMargin: '650px 0px' });
+      }, { rootMargin: '900px 0px' });
       activeObserver.observe(sent);
     }
 
@@ -1892,9 +1891,8 @@
     window.PallaFormulaVirtual = {
       mount(opts) {
         disconnectObserver();
-        const isMobile = window.innerWidth <= 768;
-        const initialCount = isMobile ? 3 : 4;
-        const chunkSize = isMobile ? 3 : 4;
+        const initialCount = 2;
+        const chunkSize = 2;
         activeCtx = {
           gridEl: opts.gridEl,
           groups: opts.groups || [],
@@ -2874,7 +2872,12 @@
     }
 
     function syncGeometry() {
-      measureGeometryNow();
+      if (root.classList.contains('is-scrolling') || root.getAttribute('data-gesturing') === 'true') {
+        if (!st.geomRaf) {
+          st.geomRaf = requestAnimationFrame(() => { st.geomRaf = 0; });
+        }
+        return;
+      }
       if (!st.geomRaf) st.geomRaf = requestAnimationFrame(measureGeometryNow);
     }
     window.__pallaUpdateJumpBarTop = syncGeometry;
@@ -4080,39 +4083,36 @@
         Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
       bs.isJumping = true;
-      const highlight = (el) => {
+      const highlightGroup = (fid) => {
         document.querySelectorAll('.fbc-highlight-row').forEach((n) => n.classList.remove('fbc-highlight-row'));
-        if (el && el !== chEl) {
-          el.classList.add('fbc-highlight-row');
-          setTimeout(() => el.classList.remove('fbc-highlight-row'), 1300);
-        }
+        if (!fid) return;
+        const nodes = chEl.querySelectorAll(`[data-formula-id="${esc(fid)}"]`);
+        nodes.forEach((n) => n.classList.add('fbc-highlight-row'));
+        setTimeout(() => nodes.forEach((n) => n.classList.remove('fbc-highlight-row')), 1150);
       };
       const getTargetY = () => {
         const liveRow = chEl.querySelector(`[data-formula-id="${esc(formulaId)}"]`) || chEl;
         return Math.max(0, liveRow.getBoundingClientRect().top + (window.pageYOffset || 0) - clearance);
       };
       const finish = () => {
-        const desired = getTargetY();
-        if (Math.abs(desired - (window.pageYOffset || 0)) > 2) {
-          window.scrollTo({ top: desired, behavior: 'auto' });
-        }
         if (stack) {
           stack.style.transition = 'none';
           stack.style.setProperty('--chrome-offset-px', '0px');
           stack.style.transform = 'translate3d(0, 0, 0)';
         }
-        highlight(chEl.querySelector(`[data-formula-id="${esc(formulaId)}"]`));
+        highlightGroup(formulaId);
         bs.settleTimer = setTimeout(() => {
           const d2 = getTargetY();
-          if (Math.abs(d2 - (window.pageYOffset || 0)) > 2) {
+          if (Math.abs(d2 - (window.pageYOffset || 0)) > 24) {
             window.scrollTo({ top: d2, behavior: 'auto' });
           }
           cancelBcJump();
-        }, 160);
+        }, 180);
       };
 
       requestAnimationFrame(() => {
         const startY = window.pageYOffset || 0;
+        // Measure target ONCE outside rAF loop (ZERO getBoundingClientRect per frame!)
         const targetY = getTargetY();
         const delta = targetY - startY;
         if (reduced || Math.abs(delta) < 2) {
@@ -4120,14 +4120,13 @@
           finish();
           return;
         }
-        const dur = Math.max(300, Math.min(420, 300 + Math.min(120, Math.abs(delta) * 0.04)));
+        const dur = Math.max(280, Math.min(380, 280 + Math.min(100, Math.abs(delta) * 0.035)));
         const t0 = performance.now();
         const tick = (now) => {
           if (!bs.isJumping) return;
           const p = Math.max(0, Math.min(1, (now - t0) / dur));
           const eased = 1 - Math.pow(1 - p, 3);
-          const curTarget = getTargetY();
-          window.scrollTo({ top: startY + (curTarget - startY) * eased, behavior: 'auto' });
+          window.scrollTo({ top: startY + delta * eased, behavior: 'auto' });
           if (p < 1) {
             bs.jumpRaf = requestAnimationFrame(tick);
           } else {
@@ -5164,7 +5163,7 @@ ${buildSampleJson()}
         deepLinkToFormula(e.currentTarget.dataset.fid, e.currentTarget.dataset.chkey);
       });
       if (typeof window.renderMathInElement === 'function') {
-        try { window.renderMathInElement(box, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
+        try { window.renderMathInElement(box, { output: 'html', delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
       }
     }
 

@@ -528,7 +528,7 @@
       max-width: 100% !important;
       margin: 0 !important;
       overflow-x: auto;
-      overflow-y: visible;
+      overflow-y: hidden;
     }
     html.formula-fullscreen-mode .formula-book-table:not([data-exact-w="1"]) {
       width: 100% !important;
@@ -667,7 +667,7 @@
     .formula-eq-box {
       font-size: calc(0.92rem * var(--formula-scale, 1));
       overflow-x: auto;
-      overflow-y: visible;
+      overflow-y: hidden;
       scrollbar-width: thin;
       scrollbar-color: rgba(56, 189, 248, 0.42) transparent;
     }
@@ -684,11 +684,11 @@
     /* Single smooth horizontal scroller for Book Table — NEVER trap vertical wheel/trackpad scrolling! */
     .formula-table-scroll {
       overflow-x: auto;
-      overflow-y: visible;
+      overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y pinch-zoom;
       scrollbar-width: thin;
-      scrollbar-color: rgba(56, 189, 248, 0.55) rgba(15, 23, 42, 0.45);
+      scrollbar-color: rgba(56, 189, 248, 0.45) transparent;
     }
     .formula-table-scroll::-webkit-scrollbar {
       height: 8px;
@@ -8282,7 +8282,46 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     html.light-mode .fbc-opt { color: #0f172a; }
     html.light-mode .fbc-opt:hover { background-color: #f1f5f9; }
     html.light-mode .fbc-opt.is-active { background-color: #e0f2fe; color: #0369a1; }
-    .fbc-highlight-row { outline: 2px solid #38bdf8 !important; outline-offset: -2px; }
+    /* Smooth full-group highlight across ALL rowspan sub-rows (ZERO harsh single-tr box!) */
+    .fbc-highlight-row,
+    tr.fbc-highlight-row > td {
+      outline: 0 !important;
+      background-color: rgba(56, 189, 248, 0.14) !important;
+      transition: background-color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.light-mode .fbc-highlight-row,
+    html.light-mode tr.fbc-highlight-row > td {
+      background-color: rgba(14, 165, 233, 0.14) !important;
+    }
+    /* Calm compositor-only mount reveal for newly mounted topic blocks (0ms in shanto-mode) */
+    @keyframes pallaBlockReveal {
+      from { opacity: 0; transform: translate3d(0, 6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    #formula-list-grid > .formula-topic-block {
+      animation: pallaBlockReveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html.shanto-mode #formula-list-grid > .formula-topic-block,
+    html.shanto-mode tr.fbc-highlight-row > td {
+      animation: none !important;
+      transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #formula-list-grid > .formula-topic-block { animation: none !important; }
+      tr.fbc-highlight-row > td { transition: none !important; }
+    }
+    /* Sleek zero-blur structured preload curtain */
+    #palla-boot-curtain {
+      position: fixed; inset: 0; z-index: 10050;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background-color: #0b0f17; color: #f1f5f9;
+      opacity: 1; transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+    }
+    html.light-mode #palla-boot-curtain { background-color: #f8fafc; color: #0f172a; }
+    #palla-boot-curtain.is-done { opacity: 0; pointer-events: none; }
+    .pbc-track { width: min(240px, 68vw); height: 4px; border-radius: 999px; background: rgba(148,163,184,0.2); overflow: hidden; }
+    .pbc-bar { height: 100%; width: 12%; border-radius: 999px; background: linear-gradient(90deg, #06b6d4, #8b5cf6); transition: width 160ms cubic-bezier(0.22, 1, 0.36, 1); }
     html.shanto-mode #formula-fs-bar,
     html.shanto-mode #formula-chrome-stack { transition: none !important; }
   </style>
@@ -14655,6 +14694,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         try {
           window.renderMathInElement(el, {
             delimiters: KATEX_DELIMITERS,
+            output: 'html',
             throwOnError: false,
             strict: false,
             ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
@@ -33008,7 +33048,7 @@ function showView(viewId) {
         .replace(/°/g, '^\\circ')
         .replace(/%/g, '\\%');
       // Wrap Latin unit tokens cleanly in \mathrm{...} without breaking existing commands or braces
-      conv = conv.replace(/\\(?:Omega|mu|cdot|text\{\\AA\}|mathrm\{C\}|circ|%)|([A-Za-z]+)/g, (m, word) => word ? `\\mathrm{${word}}` : m);
+      conv = conv.replace(/\\(?:Omega|mu|cdot|text\{\\AA\}|mathrm\{C\}|circ|%)|([\u0980-\u09FF]+)|([A-Za-z]+)/g, (m, bn, word) => bn ? `\\text{ ${bn} }` : (word ? `\\mathrm{${word}}` : m));
       return `<span class="formula-unit-latex math-render text-emerald-300">$${escapeHtml(conv)}$</span>${suffix ? `<div class="text-[9.5px] text-emerald-300/80 leading-tight mt-0.5">${escapeHtml(suffix)}</div>` : ''}`;
     }
 
@@ -36885,13 +36925,12 @@ function showView(viewId) {
       if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
     });
   }
-  // Subtle Apple/Google point-bloom feedback on icon/button clicks (ZERO double bounce!)
+  // Zero forced reflow on click (removed void t.offsetWidth!)
   document.addEventListener('click', (e) => {
     const t = e.target.closest('button, .nav-item, .pbn-item, .fc-toolbar-pill');
     if (!t || t.disabled) return;
     t.classList.remove('palla-point-pulse');
-    void t.offsetWidth;
-    t.classList.add('palla-point-pulse');
+    requestAnimationFrame(() => t.classList.add('palla-point-pulse'));
   }, { passive: true });
 })();
 </script>
@@ -38600,7 +38639,7 @@ function showView(viewId) {
           return;
         }
         mountNextChunk(activeCtx.chunkSize);
-      }, { rootMargin: '650px 0px' });
+      }, { rootMargin: '900px 0px' });
       activeObserver.observe(sent);
     }
 
@@ -38619,9 +38658,8 @@ function showView(viewId) {
     window.PallaFormulaVirtual = {
       mount(opts) {
         disconnectObserver();
-        const isMobile = window.innerWidth <= 768;
-        const initialCount = isMobile ? 3 : 4;
-        const chunkSize = isMobile ? 3 : 4;
+        const initialCount = 2;
+        const chunkSize = 2;
         activeCtx = {
           gridEl: opts.gridEl,
           groups: opts.groups || [],
@@ -39596,7 +39634,12 @@ function showView(viewId) {
     }
 
     function syncGeometry() {
-      measureGeometryNow();
+      if (root.classList.contains('is-scrolling') || root.getAttribute('data-gesturing') === 'true') {
+        if (!st.geomRaf) {
+          st.geomRaf = requestAnimationFrame(() => { st.geomRaf = 0; });
+        }
+        return;
+      }
       if (!st.geomRaf) st.geomRaf = requestAnimationFrame(measureGeometryNow);
     }
     window.__pallaUpdateJumpBarTop = syncGeometry;
@@ -40800,39 +40843,36 @@ function showView(viewId) {
         Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
       bs.isJumping = true;
-      const highlight = (el) => {
+      const highlightGroup = (fid) => {
         document.querySelectorAll('.fbc-highlight-row').forEach((n) => n.classList.remove('fbc-highlight-row'));
-        if (el && el !== chEl) {
-          el.classList.add('fbc-highlight-row');
-          setTimeout(() => el.classList.remove('fbc-highlight-row'), 1300);
-        }
+        if (!fid) return;
+        const nodes = chEl.querySelectorAll(`[data-formula-id="${esc(fid)}"]`);
+        nodes.forEach((n) => n.classList.add('fbc-highlight-row'));
+        setTimeout(() => nodes.forEach((n) => n.classList.remove('fbc-highlight-row')), 1150);
       };
       const getTargetY = () => {
         const liveRow = chEl.querySelector(`[data-formula-id="${esc(formulaId)}"]`) || chEl;
         return Math.max(0, liveRow.getBoundingClientRect().top + (window.pageYOffset || 0) - clearance);
       };
       const finish = () => {
-        const desired = getTargetY();
-        if (Math.abs(desired - (window.pageYOffset || 0)) > 2) {
-          window.scrollTo({ top: desired, behavior: 'auto' });
-        }
         if (stack) {
           stack.style.transition = 'none';
           stack.style.setProperty('--chrome-offset-px', '0px');
           stack.style.transform = 'translate3d(0, 0, 0)';
         }
-        highlight(chEl.querySelector(`[data-formula-id="${esc(formulaId)}"]`));
+        highlightGroup(formulaId);
         bs.settleTimer = setTimeout(() => {
           const d2 = getTargetY();
-          if (Math.abs(d2 - (window.pageYOffset || 0)) > 2) {
+          if (Math.abs(d2 - (window.pageYOffset || 0)) > 24) {
             window.scrollTo({ top: d2, behavior: 'auto' });
           }
           cancelBcJump();
-        }, 160);
+        }, 180);
       };
 
       requestAnimationFrame(() => {
         const startY = window.pageYOffset || 0;
+        // Measure target ONCE outside rAF loop (ZERO getBoundingClientRect per frame!)
         const targetY = getTargetY();
         const delta = targetY - startY;
         if (reduced || Math.abs(delta) < 2) {
@@ -40840,14 +40880,13 @@ function showView(viewId) {
           finish();
           return;
         }
-        const dur = Math.max(300, Math.min(420, 300 + Math.min(120, Math.abs(delta) * 0.04)));
+        const dur = Math.max(280, Math.min(380, 280 + Math.min(100, Math.abs(delta) * 0.035)));
         const t0 = performance.now();
         const tick = (now) => {
           if (!bs.isJumping) return;
           const p = Math.max(0, Math.min(1, (now - t0) / dur));
           const eased = 1 - Math.pow(1 - p, 3);
-          const curTarget = getTargetY();
-          window.scrollTo({ top: startY + (curTarget - startY) * eased, behavior: 'auto' });
+          window.scrollTo({ top: startY + delta * eased, behavior: 'auto' });
           if (p < 1) {
             bs.jumpRaf = requestAnimationFrame(tick);
           } else {
@@ -42127,7 +42166,7 @@ ${buildSampleJson()}
         deepLinkToFormula(e.currentTarget.dataset.fid, e.currentTarget.dataset.chkey);
       });
       if (typeof window.renderMathInElement === 'function') {
-        try { window.renderMathInElement(box, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
+        try { window.renderMathInElement(box, { output: 'html', delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
       }
     }
 

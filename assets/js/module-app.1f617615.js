@@ -872,6 +872,7 @@
         try {
           window.renderMathInElement(el, {
             delimiters: KATEX_DELIMITERS,
+            output: 'html',
             throwOnError: false,
             strict: false,
             ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
@@ -19240,7 +19241,7 @@ function showView(viewId) {
         .replace(/°/g, '^\\circ')
         .replace(/%/g, '\\%');
       // Wrap Latin unit tokens cleanly in \mathrm{...} without breaking existing commands or braces
-      conv = conv.replace(/\\(?:Omega|mu|cdot|text\{\\AA\}|mathrm\{C\}|circ|%)|([A-Za-z]+)/g, (m, word) => word ? `\\mathrm{${word}}` : m);
+      conv = conv.replace(/\\(?:Omega|mu|cdot|text\{\\AA\}|mathrm\{C\}|circ|%)|([\u0980-\u09FF]+)|([A-Za-z]+)/g, (m, bn, word) => bn ? `\\text{ ${bn} }` : (word ? `\\mathrm{${word}}` : m));
       return `<span class="formula-unit-latex math-render text-emerald-300">$${escapeHtml(conv)}$</span>${suffix ? `<div class="text-[9.5px] text-emerald-300/80 leading-tight mt-0.5">${escapeHtml(suffix)}</div>` : ''}`;
     }
 

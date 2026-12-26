@@ -22,10 +22,35 @@
   };
   window.__PALLA_DEFAULT_FORMULAS__ = mem.formulas;
 
+  function ensureBootCurtain() {
+    let c = document.getElementById('palla-boot-curtain');
+    if (c || mem.ready) return c;
+    if (!document.body) return null;
+    c = document.createElement('div');
+    c.id = 'palla-boot-curtain';
+    c.setAttribute('aria-label', 'লোড হচ্ছে');
+    c.innerHTML = '<div style="font-size:18px;font-weight:800;letter-spacing:-0.01em;">Palla</div><div class="pbc-track"><div id="palla-boot-bar" class="pbc-bar"></div></div><div id="palla-boot-lbl" style="font-size:11.5px;opacity:0.78;font-weight:600;">সব সূত্র ও ডেটা প্রিলোড হচ্ছে…</div>';
+    document.body.appendChild(c);
+    setTimeout(() => hideBootCurtain(), 2400);
+    return c;
+  }
+
+  function hideBootCurtain() {
+    const c = document.getElementById('palla-boot-curtain');
+    if (!c || c.classList.contains('is-done')) return;
+    c.classList.add('is-done');
+    setTimeout(() => { try { c.remove(); } catch (e) {} }, 260);
+  }
+
   function emitStatus(text, done, total) {
     mem.listeners.forEach((fn) => {
       try { fn({ text, done, total, ready: done >= total && total > 0 }); } catch (e) {}
     });
+    const bar = document.getElementById('palla-boot-bar');
+    const lbl = document.getElementById('palla-boot-lbl');
+    if (bar && total > 0) bar.style.width = Math.min(100, Math.round((done / total) * 100)) + '%';
+    if (lbl && total > 0) lbl.textContent = done >= total ? 'প্রস্তুত ✓' : `প্রিলোড হচ্ছে… (${done}/${total})`;
+    if (total > 0 && done >= total) hideBootCurtain();
     const pill = document.getElementById('palla-offline-status-pill');
     const txt = document.getElementById('palla-offline-status-txt');
     if (pill && txt) {
@@ -38,6 +63,8 @@
       }
     }
   }
+  if (document.body) ensureBootCurtain();
+  else document.addEventListener('DOMContentLoaded', ensureBootCurtain, { once: true });
 
   function openDb() {
     if (mem.db) return Promise.resolve(mem.db);
