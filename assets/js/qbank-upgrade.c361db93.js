@@ -381,6 +381,7 @@
         flex-direction:column;
         gap:10px;
         min-width:0;
+        scroll-margin-top:112px;
         content-visibility:auto;
         contain-intrinsic-size:0 290px;
         transition:border-color 140ms ease;
@@ -388,6 +389,7 @@
       .pqb-card:hover { border-color:#33496a; border-left-color:var(--pqb-accent, #2dd4bf); }
       .pqb-card.is-selected { border-color:#10b981; box-shadow:inset 0 0 0 1px rgba(16,185,129,0.45); }
       .pqb-card.is-review { border-color:rgba(245,158,11,0.55); border-left-color:#f59e0b; }
+      .pqb-card.is-return-flash { outline:2.5px solid #38bdf8; outline-offset:2px; box-shadow:0 0 0 4px rgba(56,189,248,0.18); }
       html.light-mode .pqb-card { background:#fff; border-color:#cbd5e1; border-left-color:var(--pqb-accent, #0d9488); }
 
       .pqb-card-hdr { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:nowrap; min-width:0; }
@@ -1083,7 +1085,7 @@
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
                 ${q.alternatives && q.alternatives.length ? `<span class="pqb-pill">${bn(q.alternatives.length)} বিকল্প</span>` : ''}
                 ${q.twists && q.twists.length ? `<span class="pqb-pill">${bn(q.twists.length)} টুইস্ট</span>` : ''}
-                ${q.formulas && q.formulas.length ? `<button type="button" class="pqb-pill pqb-pill-topic" style="cursor:pointer;" data-pqb-goto-formula="${esc(q.formulas[0])}">∑ সূত্র ভান্ডার</button>` : ''}
+                ${(q.formulas && q.formulas.length) || (q.topics && q.topics.length) ? `<button type="button" class="pqb-pill pqb-pill-topic" style="cursor:pointer;" data-pqb-goto-formula="${esc(raw.id)}" title="সংশ্লিষ্ট ঠিক সূত্রটিতে যাও">∑ সূত্র দেখো</button>` : ''}
               </div>
             </div>
             ${footOpen ? `
@@ -1093,7 +1095,7 @@
                 ${hasEMedia && E ? `<div><div class="pqb-study-lbl">ভিজ্যুয়াল ব্যাখ্যা (SVG)</div>${E.renderQuestionMediaHtml(eMedia, { alt: 'ব্যাখ্যার চিত্র', zoomAttr: `data-pqb-zoom-media="e:${esc(raw.id)}"` })}</div>` : ''}
                 ${q.alternatives && q.alternatives.length ? `<div><div class="pqb-study-lbl">বিকল্প শর্টকাট</div>${q.alternatives.map((a) => `<div>• ${richMath(a)}</div>`).join('')}</div>` : ''}
                 ${q.twists && q.twists.length ? `<div><div class="pqb-study-lbl">ঘোরানো / ভ্যারিয়েশন</div>${q.twists.map((t) => `<div>• ${richMath(t)}</div>`).join('')}</div>` : ''}
-                ${(q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${(q.concepts || []).map((c) => `<span class="pqb-pill">${esc(c)}</span>`).join('')}${(q.formulas || []).map((f) => `<span class="pqb-pill pqb-pill-topic">∑ ${esc(f)}</span>`).join('')}</div>` : ''}
+                ${(q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${(q.concepts || []).map((c) => `<span class="pqb-pill">${esc(c)}</span>`).join('')}${(q.formulas || []).map((f) => `<button type="button" class="pqb-pill pqb-pill-topic" style="cursor:pointer;" data-pqb-goto-formula="${esc(raw.id)}" data-pqb-goto-expr="${esc(f)}" title="এই সূত্রটি ভান্ডারে খোলো">∑ ${esc(f)}</button>`).join('')}</div>` : ''}
                 ${q.note ? `<div style="font-size:10.5px;color:#fbbf24;">নোট: ${esc(q.note)}</div>` : ''}
               </div>` : ''}
           </div>` : ''}
@@ -1156,7 +1158,20 @@
         else if (el.querySelector('svg')) openLightboxSvg(el.innerHTML);
       });
     });
-    listEl.querySelectorAll('[data-pqb-goto-formula]').forEach((el) => el.addEventListener('click', () => getApi()?.openFormulaView?.()));
+    listEl.querySelectorAll('[data-pqb-goto-formula]').forEach((el) => el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const qid = el.dataset.pqbGotoFormula;
+      const expr = el.dataset.pqbGotoExpr || '';
+      const rec = ui.allItems.find((x) => x.id === qid);
+      if (rec && window.PallaFormulaBridge && typeof window.PallaFormulaBridge.openForQuestion === 'function') {
+        const norm = getNorm(rec);
+        const qForMatch = expr ? { ...norm, formulas: [expr, ...(norm.formulas || [])] } : norm;
+        const lbl = norm.number ? `প্রশ্ন #${bn(norm.number)}` : 'প্রশ্ন ব্যাংক';
+        window.PallaFormulaBridge.openForQuestion(qForMatch, { label: lbl, qId: rec.id, fromView: 'qbank', scrollTop: window.scrollY || document.documentElement.scrollTop || 0 });
+      } else {
+        getApi()?.openFormulaView?.({ returnLabel: 'প্রশ্ন ব্যাংক', returnQId: qid, returnScrollTop: window.scrollY || 0 });
+      }
+    }));
 
     if (pagerEl) {
       if (totalPages <= 1) {
@@ -1798,6 +1813,17 @@
     },
     getFiltered: () => ui.filtered,
     openDrawer, openStaging: openStagingModal, openKeyModal, openDiagnosticModal, openTopicAutofixModal, openFontPopover, openUpdatesModal, runTopicAnalysis, resetFilters,
+    highlightCard: (qId) => {
+      if (!qId) return false;
+      const card = document.querySelector(`.pqb-card [data-pqb-sel="${CSS && CSS.escape ? CSS.escape(qId) : qId}"]`)?.closest('.pqb-card')
+        || document.querySelector(`.pqb-card [data-pqb-goto-formula="${CSS && CSS.escape ? CSS.escape(qId) : qId}"]`)?.closest('.pqb-card');
+      if (!card) return false;
+      card.scrollIntoView({ behavior: 'auto', block: 'center' });
+      document.querySelectorAll('.pqb-card.is-return-flash').forEach((n) => n.classList.remove('is-return-flash'));
+      card.classList.add('is-return-flash');
+      setTimeout(() => card.classList.remove('is-return-flash'), 2400);
+      return true;
+    },
     openMediaLightbox: openMediaLightboxFromEl,
     setFont: (family) => { if (FONT_META[family]) { fontPrefs.family = family; applyFontPrefs(); } },
     setBold: (on) => { fontPrefs.weight = on ? 700 : 400; applyFontPrefs(); },

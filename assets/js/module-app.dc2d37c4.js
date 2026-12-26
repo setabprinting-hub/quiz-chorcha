@@ -14427,19 +14427,23 @@ document.getElementById('emoji-av-add').addEventListener('click', () => {
 document.getElementById('emoji-av')?.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); document.getElementById('emoji-av-add')?.click(); }
 });
-function showView(viewId) {
+function showView(viewId, opts) {
     if (viewId.startsWith('view-')) {
       viewId = viewId.replace('view-', '');
     }
     if (viewId === 'flow') renderFlows();
-  if (viewId === 'dashboard') renderDashboard();
+    if (viewId === 'dashboard') renderDashboard();
       hideFloatingOmrTooltip();
       closeMobileSidebar();
-      if (state.currentViewId === viewId) {
+      const prevView = state.currentViewId || 'dashboard';
+      if (prevView === viewId) {
         const currentEl = document.getElementById(`view-${viewId}`);
         if (currentEl && !currentEl.classList.contains('hidden')) {
           return;
         }
+      }
+      if (typeof window.__pallaBeforeViewChange === 'function') {
+        try { window.__pallaBeforeViewChange(prevView, viewId, opts || {}); } catch (e) {}
       }
       state.currentViewId = viewId;
 
@@ -14497,6 +14501,9 @@ function showView(viewId) {
       syncBattleDockVisibility(false);
       if (!state.roomCode && typeof VoiceEngine !== 'undefined') {
         VoiceEngine.syncDashboardPeers();
+      }
+      if (typeof window.__pallaAfterViewChange === 'function') {
+        try { window.__pallaAfterViewChange(prevView, viewId, opts || {}); } catch (e) {}
       }
     }
 
@@ -18154,17 +18161,25 @@ function showView(viewId) {
         launchFilteredExam: (isLive = false, customPool = null) => launchQBankExam(isLive, customPool),
         getFormulas: () => (typeof state !== 'undefined' && Array.isArray(state.formulas) ? state.formulas : []),
         ensureFormulasLoaded: () => { if (typeof loadFormulas === 'function' && (!state.formulas || !state.formulas.length)) loadFormulas(); },
-        openFormulaView: () => { if (typeof showView === 'function') showView('formulas'); },
+        openFormulaView: (opts) => { if (typeof showView === 'function') showView('formulas', opts); },
         getCurrentQuestion: () => window.__pallaActiveBattleQuestion || null,
         getBattleSnapshot: () => ({
           viewId: state.currentViewId || 'battle',
-          scrollTop: window.scrollY || 0,
+          scrollTop: window.scrollY || document.documentElement.scrollTop || 0,
           qIdx: state.offlineQuizIndex ?? state.currentQuestionIndex ?? 0
         }),
         restoreBattleSnapshot: (snap) => {
           if (!snap) return;
-          if (typeof showView === 'function') showView(snap.viewId || 'battle');
-          setTimeout(() => { window.scrollTo({ top: snap.scrollTop || 0, behavior: 'auto' }); }, 80);
+          if (typeof showView === 'function') showView(snap.viewId || 'battle', { fromPop: Boolean(snap.fromPop), fromReturn: true });
+          const targetY = Number(snap.scrollTop || 0);
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              window.scrollTo({ top: targetY, behavior: 'auto' });
+              if (snap.qId && window.PallaQBankUI && typeof window.PallaQBankUI.highlightCard === 'function') {
+                window.PallaQBankUI.highlightCard(snap.qId);
+              }
+            }, 90);
+          });
         }
       };
 
@@ -21684,6 +21699,42 @@ function showView(viewId) {
         scheduleLazyMathRender(gridEl);
       }
     }
+
+    // Public Formula Deep-Link API (ensures hydrated data, resets hiding filters & returns exact groupKey!)
+    window.PallaFormulaAPI = {
+      focusFormula(formulaId, fallbackHint) {
+        if ((!Array.isArray(state.formulas) || !state.formulas.length) && window.PallaStore && typeof window.PallaStore.getAllFormulas === 'function') {
+          const sArr = window.PallaStore.getAllFormulas();
+          if (sArr && sArr.length) {
+            state.formulas = typeof mergeDefaultAndCustomFormulas === 'function' ? mergeDefaultAndCustomFormulas(state.formulas || []) : sArr.slice();
+          }
+        }
+        const all = Array.isArray(state.formulas) ? state.formulas : [];
+        if (!all.length) return { ok: false, reason: 'hydrating' };
+        let target = formulaId ? all.find((x) => x && x.id === formulaId) : null;
+        if (!target && fallbackHint && fallbackHint.subject && fallbackHint.topic) {
+          target = all.find((x) => x && x.subject === fallbackHint.subject && String(x.topic || '').includes(fallbackHint.topic));
+        }
+        if (!target) return { ok: false, reason: 'not-found' };
+        state.formulaActivePackId = null;
+        state.formulaSubject = target.subject || 'physics';
+        state.formulaPaper = String(target.paper || '1');
+        state.formulaLevel = 'all';
+        state.formulaTopic = 'all';
+        state.formulaSubtopic = 'all';
+        state.formulaSearch = '';
+        const sInp = document.getElementById('formula-search-input');
+        if (sInp) sInp.value = '';
+        renderFormulasView(false);
+        const groups = (window.PallaFormulaVirtual && window.PallaFormulaVirtual.getGroups) ? window.PallaFormulaVirtual.getGroups() : [];
+        const matchGrp = groups.find((g) => Array.isArray(g.items) && g.items.some((x) => x && x.id === target.id));
+        const chMeta = getChapterMetaForTopic(target.subject, target.paper, normalizeTopicName(target.topic));
+        const canonT = chMeta.num < 99 ? chMeta.canonical : normalizeTopicName(target.topic);
+        const chapterKey = matchGrp ? matchGrp.key : `${target.subject}__${target.paper}__${canonT}`;
+        return { ok: true, formulaId: target.id, chapterKey, formula: target, subject: target.subject, paper: String(target.paper || '1'), topic: canonT };
+      },
+      getAll: () => (Array.isArray(state.formulas) ? state.formulas : [])
+    };
 
     function initFormulaVaultEvents() {
       const updateLiveFormulaPreview = () => {

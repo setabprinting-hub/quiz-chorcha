@@ -1442,19 +1442,63 @@
 /*  */
 
 (function initPallaBackRouterV20() {
-  const navStack = ['dashboard'];
+  const VIEW_LABELS = {
+    dashboard: 'ড্যাশবোর্ড',
+    home: 'ব্যাটেল ও কুইজ',
+    qbank: 'প্রশ্ন ব্যাংক',
+    formulas: 'সূত্র ভান্ডার',
+    flow: 'ফ্লো চার্ট',
+    graphs: 'গ্রাফ ভান্ডার',
+    rooms: 'চলমান রুম',
+    'saved-quizzes': 'সেভ করা কুইজ',
+    history: 'হিস্টোরি',
+    profiles: 'প্রোফাইল',
+    admin: 'অ্যাডমিন',
+    battle: 'পরীক্ষা/ব্যাটেল',
+    lobby: 'লবি',
+    victory: 'ফলাফল'
+  };
+  const VALID_VIEWS = Object.keys(VIEW_LABELS);
+  const navStack = [];
   let handlingPop = false;
+  let seqIdx = 0;
 
   const getCurrentView = () => {
     const vis = document.querySelector('#app-main > section.view-section:not(.hidden)');
     if (vis && vis.id && vis.id.startsWith('view-')) return vis.id.replace('view-', '');
     return 'dashboard';
   };
+  const getScrollY = () => Math.max(0, Math.round(window.scrollY || document.documentElement.scrollTop || 0));
+  const labelFor = (entryOrView) => {
+    if (!entryOrView) return 'আগের পেজ';
+    if (typeof entryOrView === 'string') return VIEW_LABELS[entryOrView] || 'আগের পেজ';
+    return entryOrView.label || VIEW_LABELS[entryOrView.viewId] || 'আগের পেজ';
+  };
 
-  const syncMobileBackBtn = (viewId) => {
-    const btn = document.getElementById('mobile-back-dash-btn');
-    if (!btn) return;
-    btn.classList.toggle('is-shown', Boolean(viewId && viewId !== 'dashboard'));
+  const syncBackButtons = (viewId) => {
+    const cur = viewId || getCurrentView();
+    const prevEntry = navStack.length >= 2 ? navStack[navStack.length - 2] : null;
+    const mobBtn = document.getElementById('mobile-back-dash-btn');
+    if (mobBtn) {
+      const showMob = Boolean(cur && cur !== 'dashboard') || Boolean(prevEntry);
+      mobBtn.classList.toggle('is-shown', showMob);
+      const lbl = prevEntry ? labelFor(prevEntry) : 'ড্যাশবোর্ড';
+      mobBtn.setAttribute('aria-label', `${lbl}-এ ফিরে যাও`);
+      mobBtn.setAttribute('title', `${lbl}-এ ফিরে যাও`);
+      const span = mobBtn.querySelector('span');
+      if (span) span.textContent = lbl;
+    }
+    const fBtn = document.getElementById('formula-return-btn');
+    if (fBtn) {
+      const showF = cur === 'formulas' && Boolean(prevEntry);
+      fBtn.classList.toggle('hidden', !showF);
+      fBtn.classList.toggle('inline-flex', showF);
+      if (showF) fBtn.innerHTML = `<span>← ${labelFor(prevEntry)}</span>`;
+    }
+    const pill = document.getElementById('palla-return-to-exam-pill');
+    if (pill && cur !== 'formulas') {
+      pill.classList.add('hidden');
+    }
   };
 
   const closeTopOverlay = () => {
@@ -1487,38 +1531,87 @@
     return false;
   };
 
-  // Seed clean history root so Back inside sub-views returns inside app FIRST!
+  const restoreScrollAndHighlight = (y, qId) => {
+    const sy = Math.max(0, Number(y || 0));
+    const apply = () => {
+      if (qId && window.PallaQBankUI && typeof window.PallaQBankUI.highlightCard === 'function') {
+        const hit = window.PallaQBankUI.highlightCard(qId);
+        if (hit) return;
+      }
+      if (sy > 0) window.scrollTo({ top: sy, behavior: 'auto' });
+    };
+    requestAnimationFrame(() => setTimeout(apply, 75));
+  };
+
+  // Seed clean history root so Back inside sub-views ALWAYS returns to the ACTUAL previous page first!
   try {
     const initHash = (window.location.hash || '').replace('#', '').trim();
-    const startView = ['home', 'formulas', 'flow', 'qbank', 'graphs', 'rooms', 'saved-quizzes', 'history', 'profiles', 'admin'].includes(initHash)
-      ? initHash : 'dashboard';
-    history.replaceState({ pallaView: 'dashboard', root: true }, '', '#dashboard');
+    const startView = VALID_VIEWS.includes(initHash) ? initHash : 'dashboard';
+    navStack.push({ idx: 0, viewId: 'dashboard', scrollTop: 0, label: '', qId: '' });
+    history.replaceState({ pallaIdx: 0, pallaView: 'dashboard', pallaScroll: 0, root: true }, '', '#dashboard');
     if (startView !== 'dashboard') {
-      navStack.push(startView);
-      history.pushState({ pallaView: startView }, '', '#' + startView);
+      seqIdx = 1;
+      navStack.push({ idx: 1, viewId: startView, scrollTop: 0, label: '', qId: '' });
+      history.pushState({ pallaIdx: 1, pallaView: startView, pallaScroll: 0 }, '', '#' + startView);
     }
-    setTimeout(() => syncMobileBackBtn(getCurrentView()), 120);
+    setTimeout(() => syncBackButtons(getCurrentView()), 120);
   } catch (e) {}
 
-  // Wrap global showView cleanly so EVERY navigation records history safely!
+  // Hook directly called from INSIDE module showView() (catches 100% of internal & external navigations!)
+  window.__pallaBeforeViewChange = (prevView, nextView, opts) => {
+    if (handlingPop || (opts && opts.fromPop) || prevView === nextView) return;
+    const curY = (opts && Number.isFinite(opts.returnScrollTop)) ? Math.round(opts.returnScrollTop) : getScrollY();
+    if (!navStack.length) {
+      navStack.push({ idx: seqIdx, viewId: prevView, scrollTop: curY, label: '', qId: '' });
+    }
+    const top = navStack[navStack.length - 1];
+    if (top && top.viewId === prevView) {
+      top.scrollTop = curY;
+      if (opts && opts.returnLabel) top.customLabel = String(opts.returnLabel);
+      if (opts && opts.returnQId) top.qId = String(opts.returnQId);
+      try {
+        history.replaceState({
+          ...(history.state || {}),
+          pallaIdx: top.idx,
+          pallaView: prevView,
+          pallaScroll: curY,
+          pallaLabel: top.customLabel || '',
+          pallaQId: top.qId || ''
+        }, '', '#' + prevView);
+      } catch (e) {}
+    }
+  };
+
+  window.__pallaAfterViewChange = (prevView, nextView, opts) => {
+    if (!handlingPop && !(opts && opts.fromPop) && prevView !== nextView) {
+      seqIdx++;
+      const entry = { idx: seqIdx, viewId: nextView, scrollTop: 0, label: '', qId: '' };
+      navStack.push(entry);
+      if (navStack.length > 40) navStack.shift();
+      try {
+        history.pushState({
+          pallaIdx: entry.idx,
+          pallaView: nextView,
+          pallaScroll: 0,
+          pallaFromView: prevView,
+          pallaFromQId: (opts && opts.returnQId) || '',
+          pallaFromScroll: (opts && Number.isFinite(opts.returnScrollTop)) ? Math.round(opts.returnScrollTop) : 0
+        }, '', '#' + nextView);
+      } catch (e) {}
+      if (!(opts && opts.preserveScroll) && !(opts && opts.fromJump)) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    }
+    syncBackButtons(nextView);
+  };
+
+  // Back-compat wrapper on window.showView in case external caller uses it
   const patchShowView = () => {
     if (typeof window.showView !== 'function' || window.showView.__pallaV20) return;
     const orig = window.showView;
     const wrapped = function(viewId, opts) {
-      const clean = String(viewId || 'dashboard').replace(/^view-/, '');
-      const prev = getCurrentView();
-      const res = orig.apply(this, [viewId]);
-      syncMobileBackBtn(clean);
-      if (!handlingPop && !(opts && opts.fromPop) && clean !== prev) {
-        if (clean === 'dashboard') {
-          navStack.length = 0;
-          navStack.push('dashboard');
-          try { history.pushState({ pallaView: 'dashboard' }, '', '#dashboard'); } catch (e) {}
-        } else {
-          navStack.push(clean);
-          try { history.pushState({ pallaView: clean }, '', '#' + clean); } catch (e) {}
-        }
-      }
+      const res = orig.apply(this, [viewId, opts]);
+      syncBackButtons(String(viewId || 'dashboard').replace(/^view-/, ''));
       return res;
     };
     wrapped.__pallaV20 = true;
@@ -1528,48 +1621,86 @@
   document.addEventListener('DOMContentLoaded', patchShowView);
   setTimeout(patchShowView, 300);
 
-  // Mobile header "‹ ড্যাশবোর্ড" button
-  document.getElementById('mobile-back-dash-btn')?.addEventListener('click', () => {
-    if (closeTopOverlay()) return;
-    if (typeof window.showView === 'function') window.showView('dashboard');
-  });
+  const goBack = () => {
+    if (closeTopOverlay()) { syncBackButtons(getCurrentView()); return true; }
+    if (navStack.length >= 2) {
+      try {
+        history.back();
+        return true;
+      } catch (e) {}
+    }
+    if (getCurrentView() !== 'dashboard' && typeof window.showView === 'function') {
+      window.showView('dashboard');
+      return true;
+    }
+    return false;
+  };
+
+  // Mobile header Back button -> returns to ACTUAL previous page (not blindly Dashboard!)
+  document.getElementById('mobile-back-dash-btn')?.addEventListener('click', () => { goBack(); });
+  // Formula view Hero Back button
+  document.getElementById('formula-return-btn')?.addEventListener('click', () => { goBack(); });
 
   // Also push overlay history token when opening modals or Flowchart fullscreen
   document.addEventListener('click', (e) => {
     const t = e.target;
     if (t.closest('[data-vz="fs"]') || t.closest('#formula-fullscreen-btn') || t.closest('#open-profile-switcher-btn') || t.closest('#sidebar-pwa-install-btn')) {
-      try { history.pushState({ pallaOverlay: true, pallaView: getCurrentView() }, ''); } catch (err) {}
+      try { history.pushState({ pallaOverlay: true, pallaIdx: seqIdx, pallaView: getCurrentView(), pallaScroll: getScrollY() }, ''); } catch (err) {}
     }
     if (t.closest('[data-nav], [data-pbn], [data-go]')) {
-      setTimeout(() => syncMobileBackBtn(getCurrentView()), 60);
+      setTimeout(() => syncBackButtons(getCurrentView()), 60);
     }
   }, { passive: true });
 
-  // ANDROID HARDWARE BACK BUTTON / iOS SWIPE-BACK HANDLER
+  // BROWSER / ANDROID HARDWARE BACK BUTTON / iOS SWIPE-BACK HANDLER
   window.addEventListener('popstate', (e) => {
-    // 1. Close topmost open modal/fullscreen/drawer first (never exit app!)
+    // 1. Close topmost open modal/fullscreen/drawer first (never leave page!)
     if (closeTopOverlay()) {
-      const cur = getCurrentView();
-      syncMobileBackBtn(cur);
+      syncBackButtons(getCurrentView());
       return;
     }
+    const st = e.state || {};
     const curView = getCurrentView();
-    // 2. If NOT on Dashboard, return to previous section or Dashboard!
-    if (curView !== 'dashboard') {
+    const hasStateView = st.pallaView && VALID_VIEWS.includes(st.pallaView);
+    const targetIdx = Number.isFinite(st.pallaIdx) ? st.pallaIdx : -1;
+
+    // Align navStack strictly to the popped history entry!
+    let poppedFrame = null;
+    if (targetIdx >= 0) {
+      while (navStack.length > 1 && navStack[navStack.length - 1].idx > targetIdx) {
+        poppedFrame = navStack.pop();
+      }
+    } else if (navStack.length > 1) {
+      poppedFrame = navStack.pop();
+    }
+
+    const topNow = navStack[navStack.length - 1] || null;
+    const targetView = hasStateView ? st.pallaView : (topNow ? topNow.viewId : 'dashboard');
+    const targetScroll = Number.isFinite(st.pallaScroll) ? st.pallaScroll : (topNow ? topNow.scrollTop : 0);
+    const targetQId = st.pallaQId || (topNow ? topNow.qId : '') || '';
+
+    if (targetView !== curView) {
       handlingPop = true;
-      navStack.pop();
-      const target = (e.state && e.state.pallaView) || navStack[navStack.length - 1] || 'dashboard';
       if (typeof window.showView === 'function') {
-        window.showView(target === curView ? 'dashboard' : target, { fromPop: true });
+        window.showView(targetView, { fromPop: true });
       }
       handlingPop = false;
-      syncMobileBackBtn(getCurrentView());
-      return;
+      restoreScrollAndHighlight(targetScroll, targetQId);
+    } else if (targetScroll > 0 || targetQId) {
+      restoreScrollAndHighlight(targetScroll, targetQId);
     }
-    // 3. Already on Dashboard with zero overlays -> allow natural OS exit!
+    syncBackButtons(getCurrentView());
   });
 
-  window.PallaRouter = { getCurrentView, closeTopOverlay, syncMobileBackBtn };
+  window.PallaRouter = {
+    getCurrentView,
+    closeTopOverlay,
+    syncMobileBackBtn: syncBackButtons,
+    canGoBack: () => navStack.length >= 2,
+    getPrevLabel: () => (navStack.length >= 2 ? labelFor(navStack[navStack.length - 2]) : 'ড্যাশবোর্ড'),
+    goBack,
+    getStack: () => navStack.slice()
+  };
 })();
 
 ;
@@ -4076,9 +4207,10 @@
         window.PallaFormulaChromeController.reveal();
       }
       const hasTbl = Boolean(rowEl.closest('.formula-book-table'));
-      const rowH = isFs ? ((fsBar && fsBar.offsetHeight) || 46) : 36;
+      const stackH = stack ? Math.ceil(stack.getBoundingClientRect().height || 0) : 0;
+      const rowH = isFs ? Math.max((fsBar && fsBar.offsetHeight) || 46, stackH) : Math.max(46, stackH);
       const tblH = hasTbl ? ((tblBar && tblBar.offsetHeight) || 34) : 0;
-      const clearance = rowH + tblH;
+      const clearance = (hasTbl ? (rowH + tblH) : (rowH + 14));
       const reduced = document.documentElement.classList.contains('shanto-mode') ||
         Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -5055,24 +5187,211 @@ ${buildSampleJson()}
       if (qbState.openPop && !t.closest('#qbe-popover') && !t.closest('[data-qbe-pop]')) closeQbePop();
     }, true);
 
-    /* ---- PART 6: Self-Exam Answer ↔ Formula Revision Bridge ---- */
+    /* ---- PART 6: Exact Formula Matcher + Deep-Link Jump + Back/Return Bridge ---- */
     let returnSnapshot = null;
 
-    function resolveFormulasForQuestion(q) {
+    const SUBJ_TO_KEY = {
+      physics: 'physics', 'পদার্থবিজ্ঞান': 'physics', 'পদার্থ': 'physics',
+      chemistry: 'chemistry', 'রসায়ন': 'chemistry', 'রসায়ন': 'chemistry',
+      math: 'math', 'উচ্চতর গণিত': 'math', 'গণিত': 'math', 'higher math': 'math'
+    };
+    const BN_STOP = new Set([
+      'একটি', 'এবং', 'কোনটি', 'হলে', 'হয়', 'হয়', 'কত', 'মান', 'নিচের', 'এর', 'ও', 'বা', 'না',
+      'যদি', 'তবে', 'থেকে', 'জন্য', 'করা', 'করে', 'সাথে', 'উপর', 'দ্বারা', 'নিয়ে', 'এই', 'তার',
+      'কোন', 'কী', 'কি', 'সে', 'যে', 'হবে', 'হতে', 'হচ্ছে', 'কোনো', 'সব', 'মধ্য', 'ক্ষেত্রে', 'সূত্র',
+      'সঠিক', 'ভুল', 'মূল', 'সতর্কতা', 'ব্যাখ্যা', 'প্রশ্ন', 'অপশন', 'সমীকরণ', 'এবং', 'with', 'the',
+      'for', 'and', 'from', 'that', 'this', 'which', 'what', 'when', 'where', 'none', 'all'
+    ]);
+    const UNI_SUP_MAP = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+','₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','×':'*','·':'*','÷':'/','−':'-','–':'-','→':'->','⇌':'<->','≈':'=','≡':'=' };
+    function normSubjKey(s) {
+      const k = String(s || '').trim().toLowerCase().normalize('NFC');
+      if (SUBJ_TO_KEY[k]) return SUBJ_TO_KEY[k];
+      if (k.includes('পদার্থ') || k.includes('phys')) return 'physics';
+      if (k.includes('রসায়') || k.includes('রসায়') || k.includes('chem')) return 'chemistry';
+      if (k.includes('গণিত') || k.includes('math')) return 'math';
+      return '';
+    }
+    function normPaperKey(p) {
+      const s = String(p || '').trim().toLowerCase().replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+      if (s.includes('2') || s.includes('ii')) return '2';
+      if (s.includes('1') || s.includes('i')) return '1';
+      return '';
+    }
+    function stripChapterSuffix(s) {
+      return String(s || '').normalize('NFC').replace(/\(T-[^)]*\)/gi, '').replace(/\s+/g, ' ').trim();
+    }
+    function normMathExpr(s) {
+      return String(s || '')
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉×·÷−–→⇌≈≡]/g, (ch) => UNI_SUP_MAP[ch] || ch)
+        .replace(/\$\$/g, ' ').replace(/\$/g, ' ')
+        .replace(/\\(?:text|mathrm|mathbf|vec|hat|bar|left|right|displaystyle|quad|qquad|;|\,|\!|cdot|times)\b/g, ' ')
+        .replace(/\\frac\s*\{([^}]*)\}\s*\{([^}]*)\}/g, '$1/$2')
+        .replace(/[{}()\[\]_\s.,:;'"`\\]+/g, '')
+        .toLowerCase();
+    }
+    function extractKeywords(text) {
+      const cleaned = String(text || '')
+        .normalize('NFC')
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉×·÷−–→⇌≈≡]/g, (ch) => UNI_SUP_MAP[ch] || ch)
+        .replace(/\\[a-zA-Z]+/g, (m) => ' ' + m.slice(1).toLowerCase() + ' ')
+        .replace(/[$,.;:!?()[\]{}"'`\/|+*=<>^~—–-]/g, ' ')
+        .toLowerCase();
+      const out = new Set();
+      cleaned.split(/\s+/).forEach((tok) => {
+        if (!tok || tok.length < 2 || BN_STOP.has(tok) || /^[0-9০-৯]+$/.test(tok)) return;
+        out.add(tok);
+      });
+      return out;
+    }
+    function extractFormulaTokens(text) {
+      const raw = String(text || '')
+        .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉×·÷−–→⇌≈≡]/g, (ch) => UNI_SUP_MAP[ch] || ch)
+        .replace(/\$\$/g, ' ').replace(/\$/g, ' ')
+        .replace(/\\(?:text|mathrm|mathbf|left|right|cdot|times|quad|qquad)\b/g, ' ');
+      const toks = new Set();
+      (raw.match(/[a-zA-Z][a-zA-Z0-9_]{1,10}/g) || []).forEach((t) => {
+        const tl = t.toLowerCase();
+        if (!['the','and','for','with','from','text','frac','left','right','sqrt','over','mathrm','mathbf'].includes(tl)) toks.add(tl);
+      });
+      // Catch key 2-char symbols like kp, kc, ph, ka, kb, ln, ev, pv, y=
+      (raw.match(/\b(kp|kc|ksp|kip|ph|poh|ka|kb|kw|ln|log|emf|rms|ev|pv|nrt|cp|cv|ke|pe|sn1|sn2|e1|e2|vc|lc|sd|hc)\b/gi) || [])
+        .forEach((t) => toks.add(t.toLowerCase()));
+      return toks;
+    }
+
+    function resolveFormulasForQuestion(q, limit) {
       const all = getAllFormulas();
-      const exact = [];
+      const maxN = Math.max(1, Number(limit || 3));
+      if (!q || !all.length) return { mode: 'none', formulas: [], bestScore: 0 };
+
       if (Array.isArray(q.formulaIds) && q.formulaIds.length) {
         const idSet = new Set(q.formulaIds);
-        all.forEach((f) => { if (idSet.has(f.id)) exact.push(f); });
-        if (exact.length) return { mode: 'exact', formulas: exact };
+        const exact = all.filter((f) => idSet.has(f.id));
+        if (exact.length) return { mode: 'exact', formulas: exact.slice(0, maxN), bestScore: 999 };
       }
-      // Fallback: match by question.topics[] chapter/topic
-      const tNames = new Set(getItemTopics(q).map((t) => (t.chapter || t.topic || '').trim()).filter((x) => x && x !== 'অনির্ধারিত'));
-      if (tNames.size) {
-        const matched = all.filter((f) => tNames.has(f.topic));
-        if (matched.length) return { mode: 'auto', formulas: matched.slice(0, 2) };
+
+      const qTopics = getItemTopics(q);
+      const qSubjSet = new Set(qTopics.map((t) => normSubjKey(t.subject)).filter(Boolean));
+      const qPaperSet = new Set(qTopics.map((t) => normPaperKey(t.paper)).filter(Boolean));
+      const qChs = qTopics.map((t) => stripChapterSuffix(t.chapter || t.topic)).filter((x) => x && x !== 'অনির্ধারিত');
+      const qSubs = [
+        ...qTopics.map((t) => String(t.subtopic || '').trim()),
+        ...(Array.isArray(q.concepts) ? q.concepts : [])
+      ].filter((x) => x && x.length >= 2);
+      const qFormsRaw = [
+        ...(Array.isArray(q.formulas) ? q.formulas : []),
+        String(q.explanation?.mainFormula || '')
+      ].filter(Boolean);
+      const qFormNorms = qFormsRaw.map(normMathExpr).filter((x) => x.length >= 4);
+      const qFormToks = extractFormulaTokens(qFormsRaw.join(' ') + ' ' + String(q.stem || q.question || ''));
+      const qSubToks = extractKeywords(qSubs.join(' '));
+      const qStemToks = extractKeywords([
+        q.stem || q.question || '',
+        q.explanation?.mainFormula || '',
+        q.explanation?.warning || '',
+        ...(Array.isArray(q.concepts) ? q.concepts : []),
+        ...(Array.isArray(q.formulas) ? q.formulas : [])
+      ].join(' '));
+      const qFullLow = [q.stem || q.question || '', ...qSubs, ...qFormsRaw].join(' ').normalize('NFC').toLowerCase();
+
+      const scored = [];
+      for (let i = 0; i < all.length; i++) {
+        const f = all[i];
+        if (!f) continue;
+        let score = 0;
+        const fSubj = normSubjKey(f.subject);
+        const fPaper = normPaperKey(f.paper);
+        const fTopicClean = stripChapterSuffix(f.topic);
+        const fTopicLow = fTopicClean.toLowerCase();
+        const fTitleLow = String(f.title || '').normalize('NFC').toLowerCase();
+        const fTipLow = String(f.tip || '').normalize('NFC').toLowerCase();
+        const fVarsLow = Array.isArray(f.vars) ? f.vars.flat().join(' ').normalize('NFC').toLowerCase() : '';
+        const fLatexNorm = normMathExpr(f.latex || '');
+
+        // Subject gate: STRICT — never jump across subjects (e.g. Physics <-> Math <-> Chemistry)!
+        if (qSubjSet.size) {
+          if (qSubjSet.has(fSubj)) score += 24;
+          else continue;
+        }
+        if (qPaperSet.size && fPaper) {
+          score += qPaperSet.has(fPaper) ? 16 : -22;
+        }
+
+        // Chapter match (normalized — handles `(T-01)` & `য+়`)
+        let chHit = false;
+        for (const qch of qChs) {
+          const ql = qch.toLowerCase();
+          if (ql && (fTopicLow === ql || fTopicLow.includes(ql) || ql.includes(fTopicLow))) {
+            score += 56; chHit = true; break;
+          }
+          const chWords = extractKeywords(qch);
+          let wHit = 0;
+          chWords.forEach((w) => { if (fTopicLow.includes(w)) wHit++; });
+          if (wHit) { score += Math.min(38, wHit * 18); chHit = true; }
+        }
+
+        // Subtopic / concept exact phrase match in formula title/tip (HUGE signal — e.g. "নদী ও নৌকা", "প্রথম ক্রম", "ইয়ং")
+        for (const sub of qSubs) {
+          const sl = sub.normalize('NFC').toLowerCase();
+          if (sl.length >= 3) {
+            if (fTitleLow.includes(sl)) score += 58;
+            else if (fTipLow.includes(sl) || fVarsLow.includes(sl)) score += 32;
+          }
+        }
+        // Subtopic/concept keyword overlap with formula title
+        qSubToks.forEach((tok) => {
+          if (fTitleLow.includes(tok)) score += 16;
+          else if (fTipLow.includes(tok) || fVarsLow.includes(tok)) score += 7;
+        });
+
+        // Direct formula expression containment (strongest exact-equation match!)
+        let exprMatched = false;
+        for (const qn of qFormNorms) {
+          const shortKey = qn.slice(0, 14);
+          if (fLatexNorm && qn.length >= 5 && (fLatexNorm.includes(qn) || qn.includes(fLatexNorm))) {
+            score += 70; exprMatched = true; break;
+          }
+          if (fLatexNorm && shortKey.length >= 6 && fLatexNorm.includes(shortKey)) {
+            score += 42; exprMatched = true; break;
+          }
+        }
+
+        // Math identifier token overlap (kp, kc, ph, ln, vrms, emf, nrt, etc.)
+        const fMathToks = extractFormulaTokens((f.latex || '') + ' ' + (f.title || '') + ' ' + fVarsLow);
+        let tokHits = 0;
+        qFormToks.forEach((t) => { if (fMathToks.has(t)) tokHits++; });
+        if (tokHits) score += Math.min(36, tokHits * 9);
+
+        // Stem/explanation keyword overlap against formula title + tip
+        const fTitleWords = extractKeywords(f.title || '');
+        let titleHits = 0;
+        fTitleWords.forEach((tw) => {
+          if (qStemToks.has(tw)) titleHits++;
+          else if (tw.length >= 3 && qFullLow.includes(tw)) titleHits++;
+        });
+        if (titleHits) score += Math.min(44, titleHits * 13);
+
+        // Skip weak noise if negative or near zero
+        if (score >= (chHit || exprMatched ? 25 : 40)) {
+          scored.push({ f, score, chHit, exprMatched });
+        }
       }
-      return { mode: 'none', formulas: [] };
+
+      if (!scored.length) {
+        // Fallback: same subject + chapter match
+        const fallback = all.filter((f) => {
+          if (qSubjSet.size && !qSubjSet.has(normSubjKey(f.subject))) return false;
+          const ft = stripChapterSuffix(f.topic).toLowerCase();
+          return qChs.some((qc) => ft === qc.toLowerCase() || ft.includes(qc.toLowerCase()) || qc.toLowerCase().includes(ft));
+        });
+        if (fallback.length) return { mode: 'topic', formulas: fallback.slice(0, maxN), bestScore: 20 };
+        return { mode: 'none', formulas: [], bestScore: 0 };
+      }
+
+      scored.sort((a, b) => b.score - a.score);
+      const top = scored[0];
+      const mode = (top.exprMatched || top.score >= 78) ? 'matched' : (top.chHit ? 'topic' : 'auto');
+      return { mode, formulas: scored.slice(0, maxN).map((x) => x.f), bestScore: top.score };
     }
 
     function ensureReturnPill() {
@@ -5082,11 +5401,15 @@ ${buildSampleJson()}
         pill.id = 'palla-return-to-exam-pill';
         pill.type = 'button';
         pill.className = 'hidden';
-        pill.textContent = '← উত্তরে / পরীক্ষায় ফিরে যাও';
+        pill.textContent = '← আগের পেজে ফিরে যাও';
         pill.addEventListener('click', () => {
+          pill.classList.add('hidden');
           const snap = returnSnapshot;
           returnSnapshot = null;
-          pill.classList.add('hidden');
+          if (window.PallaRouter && typeof window.PallaRouter.canGoBack === 'function' && window.PallaRouter.canGoBack()) {
+            window.PallaRouter.goBack();
+            return;
+          }
           if (snap && window.PallaQBankAPI) window.PallaQBankAPI.restoreBattleSnapshot(snap);
         });
         document.body.appendChild(pill);
@@ -5094,26 +5417,93 @@ ${buildSampleJson()}
       return pill;
     }
 
-    function deepLinkToFormula(formulaId, chapterKey) {
-      returnSnapshot = window.PallaQBankAPI ? window.PallaQBankAPI.getBattleSnapshot() : { viewId: 'battle', scrollTop: window.scrollY || 0 };
+    function highlightFormulaTarget(fid) {
+      if (!fid) return null;
+      const escId = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(fid) : String(fid).replace(/"/g, '');
+      const nodes = document.querySelectorAll(`[data-formula-id="${escId}"]`);
+      if (!nodes.length) return null;
+      document.querySelectorAll('.pfb-target-accent').forEach((n) => n.classList.remove('pfb-target-accent'));
+      nodes.forEach((n) => n.classList.add('pfb-target-accent'));
+      setTimeout(() => nodes.forEach((n) => n.classList.remove('pfb-target-accent')), 2800);
+      return nodes[0];
+    }
+
+    function deepLinkToFormula(formulaId, chapterKey, meta) {
+      const m = meta || {};
+      const curView = (window.PallaRouter && window.PallaRouter.getCurrentView) ? window.PallaRouter.getCurrentView() : 'qbank';
+      const snap = (m.fromView || curView) === 'battle' && window.PallaQBankAPI
+        ? { ...window.PallaQBankAPI.getBattleSnapshot(), qId: m.qId || '', label: m.label || 'পরীক্ষা/ব্যাটেল' }
+        : {
+            viewId: m.fromView || curView,
+            scrollTop: Number.isFinite(m.scrollTop) ? m.scrollTop : (window.scrollY || document.documentElement.scrollTop || 0),
+            qId: m.qId || '',
+            label: m.label || ''
+          };
+      returnSnapshot = snap;
+      const retLabel = snap.label || (snap.viewId === 'qbank' ? 'প্রশ্ন ব্যাংক' : (snap.viewId === 'battle' ? 'পরীক্ষা/ব্যাটেল' : 'আগের পেজ'));
       const pill = ensureReturnPill();
+      pill.textContent = `← ${retLabel}-এ ফিরে যাও`;
       pill.classList.remove('hidden');
-      if (window.PallaQBankAPI) window.PallaQBankAPI.openFormulaView();
-      setTimeout(() => {
-        if (window.PallaFormulaVirtual && chapterKey) {
-          const grpEl = window.PallaFormulaVirtual.mountTopicByKey(chapterKey);
-          if (grpEl) {
-            const target = grpEl.querySelector(`[data-formula-id="${CSS.escape(formulaId)}"]`) || grpEl;
-            const stack = document.getElementById('formula-chrome-stack');
-            const off = stack ? stack.getBoundingClientRect().height : 80;
-            const y = Math.max(0, target.getBoundingClientRect().top + (window.pageYOffset || 0) - off - 6);
-            window.scrollTo({ top: y, behavior: 'auto' });
-            document.querySelectorAll('.pfb-target-accent').forEach((n) => n.classList.remove('pfb-target-accent'));
-            target.classList.add('pfb-target-accent');
-            setTimeout(() => target.classList.remove('pfb-target-accent'), 2200);
-          }
+
+      if (window.PallaQBankAPI) {
+        window.PallaQBankAPI.openFormulaView({
+          fromJump: true,
+          returnLabel: retLabel,
+          returnQId: snap.qId || '',
+          returnScrollTop: snap.scrollTop
+        });
+      }
+
+      let tries = 0;
+      const attempt = () => {
+        tries++;
+        const focused = (window.PallaFormulaAPI && typeof window.PallaFormulaAPI.focusFormula === 'function')
+          ? window.PallaFormulaAPI.focusFormula(formulaId, m.fallbackHint)
+          : { ok: false, reason: 'no-api' };
+        if (!focused.ok && focused.reason === 'hydrating' && tries < 25) {
+          setTimeout(attempt, 100);
+          return;
         }
-      }, 280);
+        const resolvedFid = (focused.ok && focused.formulaId) || formulaId;
+        const resolvedKey = (focused.ok && focused.chapterKey) || chapterKey;
+
+        requestAnimationFrame(() => {
+          if (resolvedKey && window.PallaFormulaVirtual) {
+            window.PallaFormulaVirtual.mountTopicByKey(resolvedKey);
+          }
+          if (window.PallaBreadcrumb && typeof window.PallaBreadcrumb.selectTopic === 'function' && resolvedKey && resolvedFid) {
+            window.PallaBreadcrumb.selectTopic(resolvedFid, resolvedKey);
+            setTimeout(() => highlightFormulaTarget(resolvedFid), 380);
+          } else {
+            const target = highlightFormulaTarget(resolvedFid);
+            if (target) {
+              const stack = document.getElementById('formula-chrome-stack');
+              const off = stack ? stack.getBoundingClientRect().height : 80;
+              const y = Math.max(0, target.getBoundingClientRect().top + (window.pageYOffset || 0) - off - 6);
+              window.scrollTo({ top: y, behavior: 'auto' });
+            }
+          }
+        });
+      };
+      setTimeout(attempt, 60);
+    }
+
+    function openForQuestion(q, meta) {
+      const res = resolveFormulasForQuestion(q, 3);
+      if (res.formulas && res.formulas.length) {
+        const primary = res.formulas[0];
+        const chKey = `${primary.subject || 'physics'}__${primary.paper || '1'}__${stripChapterSuffix(primary.topic)}`;
+        deepLinkToFormula(primary.id, chKey, { ...(meta || {}), fallbackHint: { subject: primary.subject, topic: stripChapterSuffix(primary.topic) } });
+        return { ok: true, mode: res.mode, formula: primary, score: res.bestScore };
+      }
+      // Still open Formula View with return stack preserved even if no exact formula linked!
+      const curView = (window.PallaRouter && window.PallaRouter.getCurrentView) ? window.PallaRouter.getCurrentView() : 'qbank';
+      const retLabel = (meta && meta.label) || (curView === 'qbank' ? 'প্রশ্ন ব্যাংক' : 'আগের পেজ');
+      const pill = ensureReturnPill();
+      pill.textContent = `← ${retLabel}-এ ফিরে যাও`;
+      pill.classList.remove('hidden');
+      if (window.PallaQBankAPI) window.PallaQBankAPI.openFormulaView({ returnLabel: retLabel, returnQId: meta?.qId || '', returnScrollTop: meta?.scrollTop || 0 });
+      return { ok: false, mode: 'none' };
     }
 
     function renderBridgeForQuestion(q) {
@@ -5131,21 +5521,20 @@ ${buildSampleJson()}
         ...exams.map((ex) => `<span class="qbe-card-badge qbe-exam-badge">${esc([ex.university, ex.year].filter(Boolean).join(' '))}</span>`)
       ].join('');
 
-      const res = resolveFormulasForQuestion(q);
-      const all = getAllFormulas();
+      const res = resolveFormulasForQuestion(q, 3);
       let fHtml = '';
       if (res.mode === 'none') {
         fHtml = `<div style="font-size:11.5px;color:#94a3b8;">এই প্রশ্নে সরাসরি সূত্র লিঙ্ক নেই — সংশ্লিষ্ট টপিকের মূল তথ্য দেখো।</div>`;
       } else {
         const primary = res.formulas[0];
-        const chKey = `${primary.subject || 'physics'}__${primary.paper || '1'}__${primary.topic || ''}`;
-        const badgeLbl = res.mode === 'exact' ? 'সংশ্লিষ্ট সূত্র (লিঙ্কড)' : 'টপিক থেকে মিলানো সূত্র';
+        const chKey = `${primary.subject || 'physics'}__${primary.paper || '1'}__${stripChapterSuffix(primary.topic)}`;
+        const badgeLbl = res.mode === 'exact' ? 'সংশ্লিষ্ট সূত্র (লিঙ্কড)' : (res.mode === 'matched' ? 'একদম মিলানো সূত্র' : 'টপিক থেকে মিলানো সূত্র');
         const varsHtml = (Array.isArray(primary.vars) && primary.vars.length)
           ? `<div style="font-size:11px;color:#cbd5e1;">${primary.vars.map((v) => `<strong>${esc(v[0])}</strong>: ${esc(v[1] || '')}`).join(' • ')}</div>`
           : '';
-        const related = all.filter((f) => f.topic === primary.topic && f.id !== primary.id).slice(0, 3);
-        const relHtml = related.length
-          ? `<details style="font-size:11px;"><summary style="cursor:pointer;font-weight:700;color:#7dd3fc;">এই সূত্র রিলেটেড আর যা জানা লাগবে (${bn(related.length)})</summary><div style="display:flex;flex-direction:column;gap:4px;margin-top:5px;">${related.map((r) => `<div>• <strong>${esc(r.title)}</strong>: ${esc(r.latex || '')}</div>`).join('')}</div></details>`
+        const extraMatches = res.formulas.slice(1);
+        const relHtml = extraMatches.length
+          ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">${extraMatches.map((r) => `<button type="button" class="qbe-card-badge qbe-topic-badge pfb-rel-btn" style="cursor:pointer;" data-fid="${esc(r.id)}" data-chkey="${esc(`${r.subject || 'physics'}__${r.paper || '1'}__${stripChapterSuffix(r.topic)}`)}">→ ${esc(r.title)}</button>`).join('')}</div>`
           : '';
         fHtml = `
           <div class="pfb-formula-card">
@@ -5155,13 +5544,16 @@ ${buildSampleJson()}
             ${varsHtml}
             ${primary.tip ? `<div style="font-size:11px;color:#fcd34d;">সতর্কতা: ${esc(primary.tip)}</div>` : ''}
             ${relHtml}
-            <button type="button" class="pfb-jump-btn" id="pfb-deep-link-btn" data-fid="${esc(primary.id)}" data-chkey="${esc(chKey)}">সূত্র কার্ডে দেখো ও রিভিশন করো →</button>
+            <button type="button" class="pfb-jump-btn" id="pfb-deep-link-btn" data-fid="${esc(primary.id)}" data-chkey="${esc(chKey)}">এই সূত্র ভান্ডারে দেখো →</button>
           </div>`;
       }
       box.innerHTML = `<div class="pfb-attr-strip">${attrHtml}</div>${fHtml}`;
       expBody.appendChild(box);
-      box.querySelector('#pfb-deep-link-btn')?.addEventListener('click', (e) => {
-        deepLinkToFormula(e.currentTarget.dataset.fid, e.currentTarget.dataset.chkey);
+      const qLabel = q.number ? `প্রশ্ন #${bn(q.number)}` : 'প্রশ্ন উত্তর';
+      box.querySelectorAll('#pfb-deep-link-btn, .pfb-rel-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          deepLinkToFormula(e.currentTarget.dataset.fid, e.currentTarget.dataset.chkey, { label: qLabel, qId: q.id || '', fromView: 'battle', scrollTop: window.scrollY || 0 });
+        });
       });
       if (typeof window.renderMathInElement === 'function') {
         try { window.renderMathInElement(box, { output: 'html', delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
@@ -5180,7 +5572,8 @@ ${buildSampleJson()}
     window.PallaFormulaBridge = {
       renderForQuestion: renderBridgeForQuestion,
       resolveFormulasForQuestion,
-      deepLinkToFormula
+      deepLinkToFormula,
+      openForQuestion
     };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureQBankUI, { once: true });
