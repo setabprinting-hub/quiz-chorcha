@@ -22038,6 +22038,32 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       if (!cleanQImg && raw?.svgDiagram) {
         cleanQImg = svgToDataUrl(raw.svgDiagram);
       }
+      const normTopics = Array.isArray(raw?.topics)
+        ? raw.topics.map((t) => {
+            if (!t) return null;
+            if (typeof t === 'string') return { subject: '', paper: '', chapter: '', topic: t.trim() };
+            return {
+              subject: String(t.subject || '').trim(),
+              paper: String(t.paper || '').trim(),
+              chapter: String(t.chapter || '').trim(),
+              topic: String(t.topic || t.name || '').trim()
+            };
+          }).filter((t) => t && (t.topic || t.chapter || t.subject))
+        : [];
+      const normExams = Array.isArray(raw?.exams)
+        ? raw.exams.map((ex) => {
+            if (!ex) return null;
+            if (typeof ex === 'string') return { university: ex.trim(), year: '', unit: '' };
+            return {
+              university: String(ex.university || ex.inst || ex.name || '').trim(),
+              year: String(ex.year || ex.session || '').trim(),
+              unit: String(ex.unit || '').trim()
+            };
+          }).filter((ex) => ex && (ex.university || ex.year))
+        : [];
+      const normFormulaIds = Array.isArray(raw?.formulaIds)
+        ? Array.from(new Set(raw.formulaIds.map((id) => String(id || '').trim()).filter(Boolean)))
+        : [];
       return {
         type: isWritten ? 'written' : 'mcq',
         standard: raw?.standard ? String(raw.standard).trim() : '',
@@ -22055,7 +22081,10 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         explanationImage: cleanExpImg,
         twists: cleanTwists,
         concepts: cleanConcepts,
-        altMethods: cleanAlt
+        altMethods: cleanAlt,
+        topics: normTopics,
+        exams: normExams,
+        formulaIds: normFormulaIds
       };
     }
 
@@ -22621,7 +22650,6 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           ${(() => { const r = renderEnrichedExpHtml(q); return r.allHtml; })()}
         </div>`;
       }).join('');
-
       renderMathAll(listEl);
     }
 
@@ -24235,6 +24263,10 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       if (battleStage) battleStage.dataset.hasQuestionExp = questionHasExp ? '1' : '0';
 
       if (hasExp) {
+        window.__pallaActiveBattleQuestion = question;
+        if (window.PallaFormulaBridge && typeof window.PallaFormulaBridge.renderForQuestion === 'function') {
+          setTimeout(() => window.PallaFormulaBridge.renderForQuestion(question), 40);
+        }
         const expSig = `${qAnimKey}_${combinedExpText}_${Boolean(question.explanationImage)}_${(question.twists || []).length}_${(question.concepts || []).length}_${(question.altMethods || []).length}`;
         const buildFullExpInner = () => `${combinedExpText ? `<div>${escapeHtml(combinedExpText)}</div>` : ''}${expConceptsHtml}${expAltHtml}${expSlideHtml}${expTwistHtml}`;
         if (expBody && expBody.dataset.expSig !== expSig) {
@@ -27119,7 +27151,6 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             ${(q.explanation || q.explanationImage || (q.twists && q.twists.length) || (q.concepts && q.concepts.length) || (q.altMethods && q.altMethods.length)) ? `<div class="text-xs sm:text-sm text-emerald-100/90 bg-[#102922]/70 p-3 rounded-xl border border-emerald-500/30 leading-relaxed whitespace-pre-wrap math-render">${q.explanation ? `<div><strong>সামগ্রিক ব্যাখ্যা:</strong> ${escapeHtml(q.explanation)}</div>` : ''}${(() => { const r = renderEnrichedExpHtml(q); return r.allHtml; })()}</div>` : ''}
           </div>`;
       }).join('');
-
       renderMathAll(listEl);
     }
 
@@ -31351,11 +31382,24 @@ function showView(viewId) {
     function getFilteredQBankItems() {
       const qTerm = String(state.qbankSearch || '').trim().toLowerCase();
       return state.questionBank.filter((item) => {
-        if (state.qbankFilterInst !== 'all' && extractExamInst(item.reference) !== state.qbankFilterInst) return false;
-        if (state.qbankFilterYear !== 'all' && extractExamYear(item.reference) !== state.qbankFilterYear) return false;
+        if (window.PallaQBankExt && typeof window.PallaQBankExt.matchesFilter === 'function') {
+          if (!window.PallaQBankExt.matchesFilter(item)) return false;
+        }
+        if (state.qbankFilterInst !== 'all') {
+          const hasLegacyInst = extractExamInst(item.reference) === state.qbankFilterInst;
+          const hasExtInst = Array.isArray(item.exams) && item.exams.some((ex) => (ex.university || '').toLowerCase() === state.qbankFilterInst.toLowerCase());
+          if (!hasLegacyInst && !hasExtInst) return false;
+        }
+        if (state.qbankFilterYear !== 'all') {
+          const hasLegacyYr = extractExamYear(item.reference) === state.qbankFilterYear;
+          const hasExtYr = Array.isArray(item.exams) && item.exams.some((ex) => (ex.year || '') === state.qbankFilterYear);
+          if (!hasLegacyYr && !hasExtYr) return false;
+        }
         if (state.qbankFilterType !== 'all' && item.type !== state.qbankFilterType) return false;
         if (qTerm) {
-          const hay = `${item.question} ${item.reference} ${item.standard} ${item.explanation} ${(item.options || []).join(' ')}`.toLowerCase();
+          const topicStr = Array.isArray(item.topics) ? item.topics.map((t) => `${t.subject} ${t.paper} ${t.chapter} ${t.topic}`).join(' ') : '';
+          const examStr = Array.isArray(item.exams) ? item.exams.map((ex) => `${ex.university} ${ex.year} ${ex.unit || ''}`).join(' ') : '';
+          const hay = `${item.question} ${item.reference} ${item.standard} ${item.explanation} ${topicStr} ${examStr} ${(item.options || []).join(' ')}`.toLowerCase();
           if (!hay.includes(qTerm)) return false;
         }
         return true;
@@ -31453,6 +31497,14 @@ function showView(viewId) {
                 <strong>উত্তর:</strong> ${escapeHtml(ansPreview)}
               </div>
               ${q.explanation ? `<div class="text-[10.5px] text-slate-400 leading-snug math-render line-clamp-2">${escapeHtml(q.explanation)}</div>` : ''}
+              ${(() => {
+                const tTags = Array.isArray(q.topics) ? q.topics : [];
+                const eTags = Array.isArray(q.exams) ? q.exams : [];
+                if (!tTags.length && !eTags.length) return '';
+                const tp = tTags.map((t) => `<button type="button" data-qbe-pick-topic="${escapeHtml(t.topic || t.chapter || '')}" data-qbe-pick-ch="${escapeHtml(t.chapter || '')}" data-qbe-pick-subj="${escapeHtml(t.subject || '')}" class="qbe-card-badge qbe-topic-badge">${escapeHtml(t.topic || t.chapter || 'অনির্ধারিত')}</button>`).join('');
+                const ep = eTags.map((ex) => `<button type="button" data-qbe-pick-uni="${escapeHtml(ex.university || '')}" data-qbe-pick-yr="${escapeHtml(ex.year || '')}" class="qbe-card-badge qbe-exam-badge">${escapeHtml([ex.university, ex.year].filter(Boolean).join(' '))}</button>`).join('');
+                return `<div class="flex flex-wrap gap-1 pt-0.5">${tp}${ep}</div>`;
+              })()}
             </div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#252A3B]/70 text-[10px]">
               <span class="text-slate-500 truncate min-w-0" title="${escapeHtml(q.reference || '')}">${q.reference ? `সূত্র: ${escapeHtml(q.reference)}` : 'রেফারেন্স নেই'}</span>
@@ -31463,6 +31515,51 @@ function showView(viewId) {
             </div>
           </div>`;
       }).join('');
+      window.PallaQBankAPI = {
+        getAll: () => state.questionBank,
+        getFiltered: getFilteredQBankItems,
+        addItem: (raw) => {
+          const norm = normalizeQuestionObj(raw);
+          const id = raw && raw.id ? String(raw.id) : generateId('qb');
+          const dupIdx = state.questionBank.findIndex((q) => q.id === id);
+          const rec = { ...norm, id, addedAt: Date.now() };
+          if (dupIdx >= 0) state.questionBank[dupIdx] = rec;
+          else state.questionBank.unshift(rec);
+          saveQuestionBank();
+          renderQBankView();
+          return rec;
+        },
+        deleteById: (id) => {
+          const before = state.questionBank.length;
+          state.questionBank = state.questionBank.filter((q) => q.id !== id);
+          state.qbankSelectedIds.delete(id);
+          if (state.questionBank.length !== before) {
+            saveQuestionBank();
+            renderQBankView();
+            return true;
+          }
+          return false;
+        },
+        render: renderQBankView,
+        launchFilteredExam: () => launchQBankExam(false),
+        getFormulas: () => (typeof state !== 'undefined' && Array.isArray(state.formulas) ? state.formulas : []),
+        ensureFormulasLoaded: () => { if (typeof loadFormulas === 'function' && (!state.formulas || !state.formulas.length)) loadFormulas(); },
+        openFormulaView: () => { if (typeof showView === 'function') showView('formulas'); },
+        getCurrentQuestion: () => window.__pallaActiveBattleQuestion || null,
+        getBattleSnapshot: () => ({
+          viewId: state.currentViewId || 'battle',
+          scrollTop: window.scrollY || 0,
+          qIdx: state.offlineQuizIndex ?? state.currentQuestionIndex ?? 0
+        }),
+        restoreBattleSnapshot: (snap) => {
+          if (!snap) return;
+          if (typeof showView === 'function') showView(snap.viewId || 'battle');
+          setTimeout(() => { window.scrollTo({ top: snap.scrollTop || 0, behavior: 'auto' }); }, 80);
+        }
+      };
+      if (window.PallaQBankExt && typeof window.PallaQBankExt.onRenderQBank === 'function') {
+        window.PallaQBankExt.onRenderQBank();
+      }
       renderMathAll(listEl);
     }
 
@@ -40502,6 +40599,31 @@ function showView(viewId) {
       const frag = document.createDocumentFragment();
       const mountedCount = getMountedCount();
 
+      if (seg === 'chapter' || seg === 'topic') {
+        const sWrap = document.createElement('div');
+        sWrap.style.cssText = 'padding:2px 4px 5px;border-bottom:1px solid #1e293b;margin-bottom:3px;';
+        const sInp = document.createElement('input');
+        sInp.type = 'search';
+        sInp.placeholder = seg === 'chapter' ? 'অধ্যায় খুঁজো…' : 'টপিক বা সূত্র খুঁজো…';
+        sInp.setAttribute('aria-label', sInp.placeholder);
+        sInp.style.cssText = 'width:100%;height:30px;padding:0 8px;border-radius:7px;border:1px solid #334155;background:#141a28;color:#f1f5f9;font-size:11.5px;outline:none;box-sizing:border-box;';
+        if (document.documentElement.classList.contains('light-mode')) {
+          sWrap.style.borderBottomColor = '#e2e8f0';
+          sInp.style.borderColor = '#cbd5e1';
+          sInp.style.background = '#f8fafc';
+          sInp.style.color = '#0f172a';
+        }
+        sInp.addEventListener('input', () => {
+          const q = sInp.value.trim().toLowerCase();
+          pop.querySelectorAll('.fbc-opt').forEach((b) => {
+            b.style.display = (!q || b.textContent.toLowerCase().includes(q)) ? 'flex' : 'none';
+          });
+        });
+        sInp.addEventListener('click', (ev) => ev.stopPropagation());
+        sWrap.appendChild(sInp);
+        frag.appendChild(sWrap);
+      }
+
       if (seg === 'subject') {
         hdr.textContent = 'বিষয় নির্বাচন করো';
         frag.appendChild(hdr);
@@ -41016,6 +41138,930 @@ function showView(viewId) {
       getScale: () => pz.scale,
       state: () => ({ scale: +pz.scale.toFixed(3), tx: +pz.tx.toFixed(1), ty: +pz.ty.toFixed(1), pinching: pz.pinching })
     };
+  })();
+  </script>
+  <style id="palla-v45-qb-bridge-css">
+    /* === PALLA v45: QUESTION BANK MULTI-TOPIC / EXAM / YEAR EXTRACTOR & FORMULA BRIDGE === */
+    #qbe-extractor-box {
+      border-radius: 16px;
+      background-color: #111624;
+      border: 1px solid #263148;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-sizing: border-box;
+    }
+    html.light-mode #qbe-extractor-box { background-color: #ffffff; border-color: #cbd5e1; }
+    .qbe-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .qbe-bc-btn, .qbe-sel-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      border: 1px solid #2b3a55;
+      background-color: #151c2e;
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      touch-action: manipulation;
+    }
+    .qbe-bc-btn.is-filtered, .qbe-sel-btn.is-filtered {
+      background-color: rgba(14, 165, 233, 0.22);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #bae6fd;
+    }
+    html.light-mode .qbe-bc-btn, html.light-mode .qbe-sel-btn {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    html.light-mode .qbe-bc-btn.is-filtered, html.light-mode .qbe-sel-btn.is-filtered {
+      background-color: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+    .qbe-count-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: rgba(20, 184, 166, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      color: #5eead4;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    html.light-mode .qbe-count-pill { background-color: #ccfbf1; border-color: #14b8a6; color: #0f766e; }
+    .qbe-cta-btn {
+      padding: 5px 11px;
+      min-height: 32px;
+      border-radius: 9px;
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      background-color: #059669;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .qbe-reset-btn {
+      padding: 5px 9px;
+      min-height: 32px;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background-color: transparent;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    html.light-mode .qbe-reset-btn { border-color: #cbd5e1; color: #475569; }
+    .qbe-active-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #ddd6fe;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    html.light-mode .qbe-active-pill { background-color: #ede9fe; border-color: #8b5cf6; color: #5b21b6; }
+    .qbe-card-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.35;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .qbe-topic-badge { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.38); color: #7dd3fc; }
+    .qbe-exam-badge { background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.4); color: #fcd34d; }
+    html.light-mode .qbe-topic-badge { background: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
+    html.light-mode .qbe-exam-badge { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    #qbe-popover {
+      position: fixed;
+      z-index: 95;
+      min-width: 210px;
+      max-width: min(330px, calc(100vw - 16px));
+      max-height: min(55vh, 340px);
+      overflow-y: auto;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #qbe-popover.hidden { display: none !important; }
+    #qbe-popover.is-closing { opacity: 0; transform: translate3d(0, -6px, 0); pointer-events: none; }
+    html.light-mode #qbe-popover { background-color: #ffffff; border-color: #cbd5e1; }
+    .qbe-pop-search {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      margin-bottom: 4px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background-color: #141a28;
+      color: #f1f5f9;
+      font-size: 11.5px;
+      outline: none;
+      box-sizing: border-box;
+    }
+    html.light-mode .qbe-pop-search { border-color: #cbd5e1; background-color: #f8fafc; color: #0f172a; }
+    /* Upload / AI Tagger Drawer */
+    #qbe-tagger-panel {
+      border-radius: 16px;
+      background-color: #101726;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #qbe-tagger-panel.hidden { display: none !important; }
+    html.light-mode #qbe-tagger-panel { background-color: #f8fafc; border-color: #38bdf8; }
+    .qbe-inp {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid #2b3a55;
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      font-size: 12px;
+      box-sizing: border-box;
+      outline: none;
+    }
+    html.light-mode .qbe-inp { background-color: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+    /* Answer ↔ Formula Revision Bridge */
+    #palla-formula-bridge-box {
+      margin-top: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      background-color: #0d1626;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    html.light-mode #palla-formula-bridge-box { background-color: #f0f9ff; border-color: #38bdf8; color: #0f172a; }
+    .pfb-attr-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pfb-formula-card {
+      border-radius: 10px;
+      border: 1px solid #25344d;
+      background-color: #111b2e;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    html.light-mode .pfb-formula-card { background-color: #ffffff; border-color: #cbd5e1; }
+    .pfb-jump-btn {
+      align-self: flex-start;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background-color: #0284c7;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    #palla-return-to-exam-pill {
+      position: fixed;
+      left: max(12px, env(safe-area-inset-left, 0px));
+      bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + var(--ret-pill-offset, 0px));
+      z-index: 95;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid #38bdf8;
+      background-color: #0c2238;
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: none;
+    }
+    #palla-return-to-exam-pill.hidden { display: none !important; }
+    html.light-mode #palla-return-to-exam-pill { background-color: #0369a1; color: #ffffff; }
+    html:not(.formula-fullscreen-mode) #palla-return-to-exam-pill { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+    @media (min-width: 1024px) {
+      html:not(.formula-fullscreen-mode) #palla-return-to-exam-pill { bottom: 20px; }
+    }
+    .pfb-target-accent { outline: 2px solid #38bdf8 !important; outline-offset: -2px; }
+    @media (prefers-reduced-motion: reduce) { #qbe-popover { transition: none !important; } }
+    html.shanto-mode #qbe-popover { transition: none !important; }
+  </style>
+  <script id="palla-v45-qb-bridge-js">
+  (function () {
+    'use strict';
+
+    const SUBJ_LBL = { physics: 'পদার্থবিজ্ঞান', chemistry: 'রসায়ন', math: 'গণিত' };
+    const PAPER_LBL = { '1': '১ম পত্র', '2': '২য় পত্র' };
+    const UNI_PRESETS = ['BUET', 'KUET', 'RUET', 'BUTEX', 'DU (ক)', 'মেডিকেল (MBBS/BDS)', 'CKRUET', 'GST', 'অন্যান্য'];
+    const YEAR_PRESETS = ['2025-26', '2024-25', '2023-24', '2022-23', '2021-22', '2020-21', '2019-20'];
+    const bn = (n) => String(n).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    /* ---- Cached Formula Dataset Reader (Lazy, Zero Duplicate Storage) ---- */
+    let cachedFormulaData = null;
+    function getAllFormulas() {
+      const api = window.PallaQBankAPI;
+      const live = (api && typeof api.getFormulas === 'function') ? api.getFormulas() : [];
+      if (live && live.length) return live;
+      if (cachedFormulaData) return cachedFormulaData;
+      try {
+        const el = document.getElementById('default-formulas');
+        if (el) {
+          const parsed = JSON.parse(el.textContent || '[]');
+          if (Array.isArray(parsed)) cachedFormulaData = parsed;
+        }
+      } catch (e) {}
+      return cachedFormulaData || [];
+    }
+
+    function getFormulaHierarchy() {
+      const all = getAllFormulas();
+      const subjSet = new Set();
+      const tree = {};
+      for (const f of all) {
+        const s = f.subject || 'physics';
+        const p = String(f.paper || '1');
+        const ch = f.topic || 'অনির্ধারিত';
+        subjSet.add(s);
+        tree[s] = tree[s] || {};
+        tree[s][p] = tree[s][p] || {};
+        tree[s][p][ch] = tree[s][p][ch] || [];
+        tree[s][p][ch].push(f);
+      }
+      return { subjects: Array.from(subjSet), tree, all };
+    }
+
+    function normalizeYear(y) {
+      const s = String(y || '').replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim();
+      const m = s.match(/(20\d{2})\s*[-–/]\s*(\d{2,4})/);
+      if (m) return `${m[1]}-${m[2].slice(-2)}`;
+      const m2 = s.match(/(\d{2})\s*[-–/]\s*(\d{2})/);
+      if (m2) return `20${m2[1]}-${m2[2]}`;
+      const m3 = s.match(/20\d{2}/);
+      return m3 ? m3[0] : s;
+    }
+
+    /* ---- Inverted Index for Question Bank (Zero Duplicate Records) ---- */
+    const qbState = {
+      subject: 'all', paper: 'all', chapter: 'all', topic: 'all',
+      university: 'all', year: 'all',
+      openPop: '',
+      idx: null
+    };
+
+    function getItemTopics(q) {
+      const arr = Array.isArray(q.topics) ? q.topics : [];
+      if (arr.length) return arr;
+      return [{ subject: '', paper: '', chapter: '', topic: 'অনির্ধারিত' }];
+    }
+
+    function getItemExams(q) {
+      const arr = Array.isArray(q.exams) ? q.exams : [];
+      if (arr.length) return arr;
+      const ref = String(q.reference || '');
+      if (!ref) return [];
+      let uni = '';
+      for (const u of ['BUET', 'KUET', 'RUET', 'BUTEX', 'CKRUET', 'GST', 'DU', 'MAT', 'মেডিকেল']) {
+        if (ref.toUpperCase().includes(u.toUpperCase())) { uni = u === 'DU' ? 'DU (ক)' : (u === 'MAT' ? 'মেডিকেল (MBBS/BDS)' : u); break; }
+      }
+      const yr = normalizeYear(ref);
+      return (uni || yr) ? [{ university: uni, year: yr, unit: '' }] : [];
+    }
+
+    function rebuildIndex() {
+      const items = window.PallaQBankAPI ? window.PallaQBankAPI.getAll() : [];
+      const maps = {
+        subject: new Map(), paper: new Map(), chapter: new Map(), topic: new Map(),
+        university: new Map(), year: new Map(), formulaId: new Map()
+      };
+      const add = (m, k, id) => {
+        if (!k) return;
+        const key = String(k).trim();
+        if (!key) return;
+        if (!m.has(key)) m.set(key, new Set());
+        m.get(key).add(id);
+      };
+      for (const q of items) {
+        getItemTopics(q).forEach((t) => {
+          add(maps.subject, t.subject, q.id);
+          add(maps.paper, t.paper, q.id);
+          add(maps.chapter, t.chapter, q.id);
+          add(maps.topic, t.topic, q.id);
+        });
+        getItemExams(q).forEach((ex) => {
+          add(maps.university, ex.university, q.id);
+          if (ex.year) add(maps.year, normalizeYear(ex.year), q.id);
+        });
+        (q.formulaIds || []).forEach((fid) => add(maps.formulaId, fid, q.id));
+      }
+      qbState.idx = maps;
+      return maps;
+    }
+
+    function matchesFilter(q) {
+      const topics = getItemTopics(q);
+      const exams = getItemExams(q);
+      if (qbState.subject !== 'all' && !topics.some((t) => (t.subject || '') === qbState.subject)) return false;
+      if (qbState.paper !== 'all' && !topics.some((t) => String(t.paper || '') === String(qbState.paper))) return false;
+      if (qbState.chapter !== 'all' && !topics.some((t) => (t.chapter || '') === qbState.chapter)) return false;
+      if (qbState.topic !== 'all' && !topics.some((t) => (t.topic || t.chapter || '') === qbState.topic)) return false;
+      if (qbState.university !== 'all' && !exams.some((ex) => (ex.university || '').toLowerCase() === qbState.university.toLowerCase())) return false;
+      if (qbState.year !== 'all' && !exams.some((ex) => normalizeYear(ex.year) === normalizeYear(qbState.year))) return false;
+      return true;
+    }
+
+    function closeQbePop() {
+      qbState.openPop = '';
+      const pop = document.getElementById('qbe-popover');
+      if (!pop || pop.classList.contains('hidden')) return;
+      pop.classList.add('is-closing');
+      clearTimeout(pop.__tid);
+      pop.__tid = setTimeout(() => { if (!qbState.openPop) { pop.classList.add('hidden'); pop.classList.remove('is-closing'); } }, 165);
+    }
+
+    function openQbePop(kind, anchorEl) {
+      if (qbState.openPop === kind) { closeQbePop(); return; }
+      qbState.openPop = kind;
+      let pop = document.getElementById('qbe-popover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'qbe-popover';
+        pop.className = 'hidden';
+        pop.setAttribute('role', 'listbox');
+        document.body.appendChild(pop);
+      }
+      const maps = rebuildIndex();
+      const { subjects, tree } = getFormulaHierarchy();
+      pop.innerHTML = '';
+
+      let opts = [{ val: 'all', lbl: kind === 'subject' ? 'সব বিষয়' : kind === 'paper' ? 'সব পত্র' : kind === 'chapter' ? 'সব অধ্যায়' : kind === 'topic' ? 'সব টপিক' : kind === 'university' ? 'সব বিশ্ববিদ্যালয়' : 'সব সাল' }];
+      if (kind === 'subject') {
+        const sList = new Set([...subjects, ...maps.subject.keys()]);
+        sList.forEach((s) => opts.push({ val: s, lbl: SUBJ_LBL[s] || s, cnt: maps.subject.get(s)?.size || 0 }));
+      } else if (kind === 'paper') {
+        ['1', '2'].forEach((p) => opts.push({ val: p, lbl: PAPER_LBL[p], cnt: maps.paper.get(p)?.size || 0 }));
+      } else if (kind === 'chapter') {
+        const cSet = new Set(maps.chapter.keys());
+        const subjKeys = qbState.subject === 'all' ? Object.keys(tree) : [qbState.subject];
+        subjKeys.forEach((s) => {
+          const papers = tree[s] ? (qbState.paper === 'all' ? Object.keys(tree[s]) : [qbState.paper]) : [];
+          papers.forEach((p) => Object.keys(tree[s][p] || {}).forEach((ch) => cSet.add(ch)));
+        });
+        Array.from(cSet).forEach((ch) => opts.push({ val: ch, lbl: ch, cnt: maps.chapter.get(ch)?.size || 0 }));
+      } else if (kind === 'topic') {
+        const tSet = new Set(maps.topic.keys());
+        if (qbState.chapter !== 'all') {
+          Object.values(tree).forEach((ps) => Object.values(ps).forEach((chs) => {
+            if (chs[qbState.chapter]) tSet.add(qbState.chapter);
+          }));
+        }
+        Array.from(tSet).forEach((tp) => opts.push({ val: tp, lbl: tp, cnt: maps.topic.get(tp)?.size || 0 }));
+      } else if (kind === 'university') {
+        const uSet = new Set([...maps.university.keys(), ...UNI_PRESETS]);
+        Array.from(uSet).forEach((u) => opts.push({ val: u, lbl: u, cnt: maps.university.get(u)?.size || 0 }));
+      } else if (kind === 'year') {
+        const ySet = new Set([...maps.year.keys(), ...YEAR_PRESETS]);
+        Array.from(ySet).sort().reverse().forEach((y) => opts.push({ val: y, lbl: y, cnt: maps.year.get(y)?.size || 0 }));
+      }
+
+      if (kind === 'chapter' || kind === 'topic' || kind === 'university') {
+        const sInp = document.createElement('input');
+        sInp.type = 'search';
+        sInp.className = 'qbe-pop-search';
+        sInp.placeholder = 'খুঁজো…';
+        sInp.addEventListener('click', (e) => e.stopPropagation());
+        sInp.addEventListener('input', () => {
+          const q = sInp.value.trim().toLowerCase();
+          pop.querySelectorAll('.fbc-opt').forEach((b) => { b.style.display = (!q || b.textContent.toLowerCase().includes(q)) ? 'flex' : 'none'; });
+        });
+        pop.appendChild(sInp);
+      }
+
+      opts.forEach((o) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'fbc-opt' + (qbState[kind] === o.val ? ' is-active' : '');
+        b.innerHTML = `<span class="fbc-opt-lbl">${esc(o.lbl)}</span>${o.cnt !== undefined ? `<span class="fbc-opt-meta">${bn(o.cnt)}</span>` : ''}`;
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          qbState[kind] = o.val;
+          if (kind === 'subject') { qbState.paper = 'all'; qbState.chapter = 'all'; qbState.topic = 'all'; }
+          if (kind === 'paper') { qbState.chapter = 'all'; qbState.topic = 'all'; }
+          if (kind === 'chapter') { qbState.topic = 'all'; }
+          closeQbePop();
+          if (window.PallaQBankAPI) window.PallaQBankAPI.render();
+        });
+        pop.appendChild(b);
+      });
+
+      const r = anchorEl.getBoundingClientRect();
+      const vw = window.innerWidth || 360;
+      const w = Math.min(280, Math.max(200, vw - 16));
+      pop.style.width = w + 'px';
+      pop.style.left = Math.max(8, Math.min(vw - w - 8, Math.round(r.left))) + 'px';
+      pop.style.top = Math.max(4, Math.min((window.innerHeight || 800) - 200, Math.round(r.bottom + 5))) + 'px';
+      clearTimeout(pop.__tid);
+      pop.classList.remove('hidden', 'is-closing');
+    }
+
+    /* ---- Build Sample JSON & Dynamic AI Tagging Prompt ---- */
+    function buildSampleJson() {
+      const f0 = getAllFormulas()[0];
+      return JSON.stringify([{
+        id: 'qb_sample_multi_01',
+        type: 'mcq',
+        question: 'একটি বস্তুর উপর $$\\vec{F} = (4\\hat{i}+3\\hat{j})\\text{ N}$$ বল প্রয়োগে সরণ $$\\vec{s} = (2\\hat{i}+5\\hat{j})\\text{ m}$$ হলে কৃতকাজ কত?',
+        options: ['$$15\\text{ J}$$', '$$21\\text{ J}$$', '$$23\\text{ J}$$', '$$8\\text{ J}$$'],
+        correctIndex: 2,
+        explanation: 'মূল সূত্র: $$W = \\vec{F}\\cdot\\vec{s} = 4\\times 2 + 3\\times 5 = 23\\text{ J}$$।',
+        topics: [
+          { subject: 'physics', paper: '1', chapter: 'ভেক্টর', topic: 'ভেক্টর' },
+          { subject: 'physics', paper: '1', chapter: 'কাজ, শক্তি ও ক্ষমতা', topic: 'কাজ, শক্তি ও ক্ষমতা' }
+        ],
+        exams: [
+          { university: 'BUET', year: '2022-23' },
+          { university: 'KUET', year: '2023-24' }
+        ],
+        formulaIds: f0 ? [f0.id] : []
+      }], null, 2);
+    }
+
+    function buildAiTaggingPrompt() {
+      const { tree } = getFormulaHierarchy();
+      const lines = [];
+      Object.entries(tree).forEach(([s, papers]) => {
+        Object.entries(papers).forEach(([p, chs]) => {
+          Object.entries(chs).forEach(([ch, items]) => {
+            const sampleIds = items.slice(0, 3).map((it) => `${it.id} (${it.title})`).join(', ');
+            lines.push(`- ${s} | ${p} | ${ch}  [সূত্র: ${sampleIds}]`);
+          });
+        });
+      });
+      return `তুমি একজন HSC/Admission প্রশ্ন ট্যাগার। নিচের প্রশ্নটি বিশ্লেষণ করে **শুধু JSON অ্যারে** দাও (কোনো ব্যাখ্যা/মার্কডাউন ছাড়া)।
+সর্বোচ্চ ৩টি প্রাসঙ্গিক টপিক ও সব প্রযোজ্য বিশ্ববিদ্যালয়/সাল যুক্ত করো, এবং সূত্র ভান্ডারের নিচের তালিকা থেকে সঠিক formulaIds ম্যাচ করো:
+
+উপলব্ধ Subject | Paper | Chapter [formulaIds]:
+${lines.slice(0, 45).join('\n')}
+
+আউটপুট স্কিমা:
+${buildSampleJson()}
+
+এখানে আমার প্রশ্ন পেস্ট করলাম:\n`;
+    }
+
+    /* ---- Inject Extractor Bar & Multi-Tag Upload Drawer inside #view-qbank ---- */
+    let taggerTopics = [{ subject: 'physics', paper: '1', chapter: 'ভেক্টর', topic: 'ভেক্টর' }];
+    let taggerExams = [{ university: 'BUET', year: '2024-25' }];
+    let taggerFormulaIds = [];
+
+    function renderTaggerRows() {
+      const tWrap = document.getElementById('qbe-tagger-topics');
+      const eWrap = document.getElementById('qbe-tagger-exams');
+      const fWrap = document.getElementById('qbe-tagger-formulas');
+      const { subjects, tree, all } = getFormulaHierarchy();
+      if (tWrap) {
+        tWrap.innerHTML = '';
+        taggerTopics.forEach((row, i) => {
+          const d = document.createElement('div');
+          d.className = 'qbe-row';
+          const sSel = document.createElement('select');
+          sSel.className = 'qbe-inp'; sSel.style.width = 'auto'; sSel.style.flex = '1 1 110px';
+          subjects.forEach((s) => { const o = document.createElement('option'); o.value = s; o.textContent = SUBJ_LBL[s] || s; sSel.appendChild(o); });
+          sSel.value = row.subject || subjects[0] || 'physics';
+          const pSel = document.createElement('select');
+          pSel.className = 'qbe-inp'; pSel.style.width = 'auto';
+          ['1', '2'].forEach((p) => { const o = document.createElement('option'); o.value = p; o.textContent = PAPER_LBL[p]; pSel.appendChild(o); });
+          pSel.value = String(row.paper || '1');
+          const cInp = document.createElement('input');
+          cInp.className = 'qbe-inp'; cInp.style.flex = '1 1 140px'; cInp.placeholder = 'অধ্যায় / টপিক';
+          cInp.setAttribute('list', 'qbe-chapter-datalist');
+          cInp.value = row.topic || row.chapter || '';
+          sSel.addEventListener('change', () => { row.subject = sSel.value; renderTaggerRows(); });
+          pSel.addEventListener('change', () => { row.paper = pSel.value; renderTaggerRows(); });
+          cInp.addEventListener('input', () => { row.chapter = cInp.value.trim(); row.topic = cInp.value.trim(); });
+          const del = document.createElement('button');
+          del.type = 'button'; del.className = 'qbe-reset-btn'; del.textContent = '×';
+          del.addEventListener('click', () => { taggerTopics.splice(i, 1); renderTaggerRows(); });
+          d.append(sSel, pSel, cInp, del);
+          tWrap.appendChild(d);
+        });
+        let dl = document.getElementById('qbe-chapter-datalist');
+        if (!dl) { dl = document.createElement('datalist'); dl.id = 'qbe-chapter-datalist'; document.body.appendChild(dl); }
+        const chSet = new Set();
+        Object.values(tree).forEach((ps) => Object.values(ps).forEach((chs) => Object.keys(chs).forEach((c) => chSet.add(c))));
+        dl.innerHTML = Array.from(chSet).map((c) => `<option value="${esc(c)}"></option>`).join('');
+      }
+      if (eWrap) {
+        eWrap.innerHTML = '';
+        taggerExams.forEach((row, i) => {
+          const d = document.createElement('div');
+          d.className = 'qbe-row';
+          const uSel = document.createElement('select');
+          uSel.className = 'qbe-inp'; uSel.style.flex = '1 1 130px';
+          UNI_PRESETS.forEach((u) => { const o = document.createElement('option'); o.value = u; o.textContent = u; uSel.appendChild(o); });
+          uSel.value = UNI_PRESETS.includes(row.university) ? row.university : 'অন্যান্য';
+          const yInp = document.createElement('input');
+          yInp.className = 'qbe-inp'; yInp.style.flex = '0 1 105px'; yInp.placeholder = '2024-25';
+          yInp.value = row.year || '';
+          uSel.addEventListener('change', () => { row.university = uSel.value; });
+          yInp.addEventListener('input', () => { row.year = yInp.value.trim(); });
+          const del = document.createElement('button');
+          del.type = 'button'; del.className = 'qbe-reset-btn'; del.textContent = '×';
+          del.addEventListener('click', () => { taggerExams.splice(i, 1); renderTaggerRows(); });
+          d.append(uSel, yInp, del);
+          eWrap.appendChild(d);
+        });
+      }
+      if (fWrap) {
+        const chMatch = new Set(taggerTopics.map((t) => t.chapter || t.topic).filter(Boolean));
+        const candidates = all.filter((f) => chMatch.has(f.topic)).slice(0, 12);
+        fWrap.innerHTML = candidates.length
+          ? candidates.map((f) => {
+              const on = taggerFormulaIds.includes(f.id);
+              return `<button type="button" data-qbe-fid="${esc(f.id)}" class="qbe-card-badge ${on ? 'qbe-topic-badge' : ''}" style="${on ? '' : 'border-color:#334155;color:#94a3b8;'}">${on ? '✓ ' : '+ '}${esc((f.title || f.id).slice(0, 32))}</button>`;
+            }).join('')
+          : '<span style="font-size:11px;color:#94a3b8;">টপিক বাছাই করলে ম্যাচিং সূত্র এখানে দেখাবে</span>';
+        fWrap.querySelectorAll('[data-qbe-fid]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const id = b.dataset.qbeFid;
+            if (taggerFormulaIds.includes(id)) taggerFormulaIds = taggerFormulaIds.filter((x) => x !== id);
+            else taggerFormulaIds.push(id);
+            renderTaggerRows();
+          });
+        });
+      }
+    }
+
+    function ensureQBankUI() {
+      const listEl = document.getElementById('qbank-questions-list');
+      if (!listEl || !listEl.parentNode) return;
+      let box = document.getElementById('qbe-extractor-box');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'qbe-extractor-box';
+        box.innerHTML = `
+          <div class="qbe-row" id="qbe-bc-row">
+            <button type="button" class="qbe-bc-btn" data-qbe-pop="subject"></button>
+            <span style="color:#64748b;font-weight:700;">›</span>
+            <button type="button" class="qbe-bc-btn" data-qbe-pop="paper"></button>
+            <span style="color:#64748b;font-weight:700;">›</span>
+            <button type="button" class="qbe-bc-btn" data-qbe-pop="chapter"></button>
+            <span style="color:#64748b;font-weight:700;">›</span>
+            <button type="button" class="qbe-bc-btn" data-qbe-pop="topic"></button>
+          </div>
+          <div class="qbe-row">
+            <button type="button" class="qbe-sel-btn" data-qbe-pop="university"></button>
+            <button type="button" class="qbe-sel-btn" data-qbe-pop="year"></button>
+            <span class="qbe-count-pill" id="qbe-count-pill">মোট ০টি প্রশ্ন</span>
+            <button type="button" class="qbe-reset-btn" id="qbe-reset-filters-btn">রিসেট</button>
+            <button type="button" class="qbe-cta-btn" id="qbe-start-filtered-btn">এই ফিল্টারে সেলফ পরীক্ষা দাও</button>
+            <button type="button" class="qbe-bc-btn" id="qbe-toggle-tagger-btn">+ টপিক ও এক্সাম ট্যাগ করে প্রশ্ন যোগ</button>
+          </div>
+          <div class="qbe-row" id="qbe-active-pills"></div>
+          <div id="qbe-tagger-panel" class="hidden">
+            <div class="qbe-row" style="justify-content:space-between;">
+              <strong style="font-size:12px;color:#7dd3fc;">মাল্টি-টপিক, ভার্সিটি ও সূত্র লিঙ্ক আপলোড</strong>
+              <div class="qbe-row">
+                <button type="button" class="qbe-sel-btn" id="qbe-copy-ai-prompt-btn">AI ট্যাগিং প্রম্পট কপি</button>
+                <button type="button" class="qbe-sel-btn" id="qbe-toggle-sample-btn">নমুনা ফরম্যাট</button>
+              </div>
+            </div>
+            <pre id="qbe-sample-box" class="hidden" style="margin:0;padding:8px;border-radius:8px;background:#0b0f17;color:#a7f3d0;font-size:10.5px;overflow-x:auto;border:1px solid #263148;"></pre>
+            <textarea id="qbe-add-q-text" rows="2" class="qbe-inp" placeholder="প্রশ্ন লেখো (KaTeX: $$...$$)…"></textarea>
+            <div class="qbe-row">
+              <input id="qbe-opt-0" class="qbe-inp" style="flex:1 1 120px" placeholder="ক) অপশন ১" />
+              <input id="qbe-opt-1" class="qbe-inp" style="flex:1 1 120px" placeholder="খ) অপশন ২" />
+              <input id="qbe-opt-2" class="qbe-inp" style="flex:1 1 120px" placeholder="গ) অপশন ৩" />
+              <input id="qbe-opt-3" class="qbe-inp" style="flex:1 1 120px" placeholder="ঘ) অপশন ৪" />
+            </div>
+            <div class="qbe-row">
+              <select id="qbe-correct-idx" class="qbe-inp" style="width:auto">
+                <option value="0">সঠিক: ক</option><option value="1">সঠিক: খ</option><option value="2">সঠিক: গ</option><option value="3">সঠিক: ঘ</option>
+              </select>
+              <input id="qbe-add-exp" class="qbe-inp" style="flex:1 1 180px" placeholder="ব্যাখ্যা (ঐচ্ছিক, $$...$$)" />
+            </div>
+            <div style="font-size:11px;font-weight:700;color:#bae6fd;">টপিক ট্যাগ (কমপক্ষে ১টি বাধ্যতামূলক) <button type="button" id="qbe-add-topic-row" class="qbe-card-badge qbe-topic-badge">+ আরেকটি টপিক</button></div>
+            <div id="qbe-tagger-topics" style="display:flex;flex-direction:column;gap:5px;"></div>
+            <div style="font-size:11px;font-weight:700;color:#fde68a;">বিশ্ববিদ্যালয় ও সাল <button type="button" id="qbe-add-exam-row" class="qbe-card-badge qbe-exam-badge">+ আরেকটি এক্সাম</button></div>
+            <div id="qbe-tagger-exams" style="display:flex;flex-direction:column;gap:5px;"></div>
+            <div style="font-size:11px;font-weight:700;color:#cbd5e1;">সংশ্লিষ্ট সূত্র লিঙ্ক (ঐচ্ছিক)</div>
+            <div id="qbe-tagger-formulas" class="qbe-row"></div>
+            <div class="qbe-row">
+              <button type="button" class="qbe-cta-btn" id="qbe-save-single-btn">প্রশ্ন সেভ করো</button>
+              <span id="qbe-save-msg" style="font-size:11px;color:#fcd34d;"></span>
+            </div>
+            <div style="border-top:1px solid #263148;padding-top:8px;">
+              <textarea id="qbe-bulk-json" rows="2" class="qbe-inp" placeholder="অথবা AI থেকে পাওয়া JSON অ্যারে এখানে পেস্ট করো…"></textarea>
+              <button type="button" class="qbe-sel-btn" id="qbe-import-json-btn" style="margin-top:5px;">JSON ইম্পোর্ট ও ডুপ্লিকেট চেক</button>
+            </div>
+          </div>
+        `;
+        listEl.parentNode.insertBefore(box, listEl);
+
+        box.querySelectorAll('[data-qbe-pop]').forEach((btn) => {
+          btn.addEventListener('click', (e) => { e.stopPropagation(); openQbePop(btn.dataset.qbePop, btn); });
+        });
+        box.querySelector('#qbe-reset-filters-btn').addEventListener('click', () => {
+          Object.assign(qbState, { subject: 'all', paper: 'all', chapter: 'all', topic: 'all', university: 'all', year: 'all' });
+          if (window.PallaQBankAPI) window.PallaQBankAPI.render();
+        });
+        box.querySelector('#qbe-start-filtered-btn').addEventListener('click', () => {
+          if (window.PallaQBankAPI) window.PallaQBankAPI.launchFilteredExam();
+        });
+        box.querySelector('#qbe-toggle-tagger-btn').addEventListener('click', () => {
+          const panel = document.getElementById('qbe-tagger-panel');
+          panel.classList.toggle('hidden');
+          if (!panel.classList.contains('hidden')) renderTaggerRows();
+        });
+        box.querySelector('#qbe-add-topic-row').addEventListener('click', () => {
+          taggerTopics.push({ subject: 'physics', paper: '1', chapter: '', topic: '' });
+          renderTaggerRows();
+        });
+        box.querySelector('#qbe-add-exam-row').addEventListener('click', () => {
+          taggerExams.push({ university: 'KUET', year: '2024-25' });
+          renderTaggerRows();
+        });
+        box.querySelector('#qbe-toggle-sample-btn').addEventListener('click', () => {
+          const sb = document.getElementById('qbe-sample-box');
+          sb.textContent = buildSampleJson();
+          sb.classList.toggle('hidden');
+        });
+        box.querySelector('#qbe-copy-ai-prompt-btn').addEventListener('click', () => {
+          const pr = buildAiTaggingPrompt();
+          navigator.clipboard?.writeText(pr).catch(() => {});
+          const msg = document.getElementById('qbe-save-msg');
+          if (msg) msg.textContent = 'AI ট্যাগিং প্রম্পট কপি হয়েছে ✓';
+        });
+        box.querySelector('#qbe-save-single-btn').addEventListener('click', () => {
+          const msg = document.getElementById('qbe-save-msg');
+          const qTxt = (document.getElementById('qbe-add-q-text')?.value || '').trim();
+          const validTopics = taggerTopics.filter((t) => (t.topic || t.chapter || '').trim());
+          if (!qTxt) { if (msg) msg.textContent = 'প্রশ্ন লেখো!'; return; }
+          if (!validTopics.length) { if (msg) msg.textContent = 'কমপক্ষে ১টি টপিক ট্যাগ দাও!'; return; }
+          const opts = [0,1,2,3].map((i) => (document.getElementById('qbe-opt-' + i)?.value || '').trim()).filter(Boolean);
+          if (opts.length < 2) { if (msg) msg.textContent = 'কমপক্ষে ২টি অপশন দাও!'; return; }
+          const rec = {
+            type: 'mcq',
+            question: qTxt,
+            options: opts,
+            correctIndex: Number(document.getElementById('qbe-correct-idx')?.value || 0),
+            explanation: (document.getElementById('qbe-add-exp')?.value || '').trim(),
+            topics: validTopics.map((t) => ({ subject: t.subject, paper: t.paper, chapter: t.chapter || t.topic, topic: t.topic || t.chapter })),
+            exams: taggerExams.filter((ex) => ex.university || ex.year),
+            formulaIds: [...taggerFormulaIds],
+            reference: taggerExams.map((ex) => [ex.university, ex.year].filter(Boolean).join(' ')).filter(Boolean).join(' | ')
+          };
+          if (window.PallaQBankAPI) window.PallaQBankAPI.addItem(rec);
+          if (msg) msg.textContent = 'সেভ হয়েছে ✓';
+          document.getElementById('qbe-add-q-text').value = '';
+          taggerFormulaIds = [];
+          renderTaggerRows();
+        });
+        box.querySelector('#qbe-import-json-btn').addEventListener('click', () => {
+          const msg = document.getElementById('qbe-save-msg');
+          try {
+            const raw = JSON.parse(document.getElementById('qbe-bulk-json')?.value || '[]');
+            const arr = Array.isArray(raw) ? raw : [raw];
+            let added = 0;
+            arr.forEach((item) => {
+              if (item && item.question && window.PallaQBankAPI) {
+                window.PallaQBankAPI.addItem(item);
+                added++;
+              }
+            });
+            if (msg) msg.textContent = `${bn(added)}টি প্রশ্ন ইম্পোর্ট হয়েছে ✓`;
+          } catch (e) {
+            if (msg) msg.textContent = 'সঠিক JSON নয়!';
+          }
+        });
+      }
+
+      // Refresh labels & counts
+      const lbls = {
+        subject: qbState.subject === 'all' ? 'সব বিষয় ⌄' : (SUBJ_LBL[qbState.subject] || qbState.subject) + ' ⌄',
+        paper: qbState.paper === 'all' ? 'সব পত্র ⌄' : (PAPER_LBL[qbState.paper] || qbState.paper) + ' ⌄',
+        chapter: qbState.chapter === 'all' ? 'সব অধ্যায় ⌄' : qbState.chapter + ' ⌄',
+        topic: qbState.topic === 'all' ? 'সব টপিক ⌄' : qbState.topic + ' ⌄',
+        university: qbState.university === 'all' ? 'সব বিশ্ববিদ্যালয় ⌄' : qbState.university + ' ⌄',
+        year: qbState.year === 'all' ? 'সব সাল ⌄' : qbState.year + ' ⌄'
+      };
+      box.querySelectorAll('[data-qbe-pop]').forEach((btn) => {
+        const k = btn.dataset.qbePop;
+        btn.textContent = lbls[k] || '';
+        btn.classList.toggle('is-filtered', qbState[k] !== 'all');
+      });
+      const count = window.PallaQBankAPI ? window.PallaQBankAPI.getFiltered().length : 0;
+      const cp = document.getElementById('qbe-count-pill');
+      if (cp) cp.textContent = `মোট ${bn(count)}টি প্রশ্ন`;
+
+      const pillsEl = document.getElementById('qbe-active-pills');
+      if (pillsEl) {
+        const active = ['subject','paper','chapter','topic','university','year'].filter((k) => qbState[k] !== 'all');
+        pillsEl.innerHTML = active.map((k) => `<button type="button" data-qbe-clear="${k}" class="qbe-active-pill">${esc(lbls[k].replace(' ⌄',''))} ×</button>`).join('');
+        pillsEl.querySelectorAll('[data-qbe-clear]').forEach((b) => {
+          b.addEventListener('click', () => {
+            qbState[b.dataset.qbeClear] = 'all';
+            if (window.PallaQBankAPI) window.PallaQBankAPI.render();
+          });
+        });
+      }
+    }
+
+    // Clickable card badges filter immediately
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const tb = t.closest('[data-qbe-pick-topic]');
+      if (tb) {
+        e.stopPropagation();
+        if (tb.dataset.qbePickSubj) qbState.subject = tb.dataset.qbePickSubj;
+        if (tb.dataset.qbePickCh) qbState.chapter = tb.dataset.qbePickCh;
+        qbState.topic = tb.dataset.qbePickTopic;
+        if (window.PallaQBankAPI) window.PallaQBankAPI.render();
+        return;
+      }
+      const eb = t.closest('[data-qbe-pick-uni]');
+      if (eb) {
+        e.stopPropagation();
+        if (eb.dataset.qbePickUni) qbState.university = eb.dataset.qbePickUni;
+        if (eb.dataset.qbePickYr) qbState.year = eb.dataset.qbePickYr;
+        if (window.PallaQBankAPI) window.PallaQBankAPI.render();
+        return;
+      }
+      if (qbState.openPop && !t.closest('#qbe-popover') && !t.closest('[data-qbe-pop]')) closeQbePop();
+    }, true);
+
+    /* ---- PART 6: Self-Exam Answer ↔ Formula Revision Bridge ---- */
+    let returnSnapshot = null;
+
+    function resolveFormulasForQuestion(q) {
+      const all = getAllFormulas();
+      const exact = [];
+      if (Array.isArray(q.formulaIds) && q.formulaIds.length) {
+        const idSet = new Set(q.formulaIds);
+        all.forEach((f) => { if (idSet.has(f.id)) exact.push(f); });
+        if (exact.length) return { mode: 'exact', formulas: exact };
+      }
+      // Fallback: match by question.topics[] chapter/topic
+      const tNames = new Set(getItemTopics(q).map((t) => (t.chapter || t.topic || '').trim()).filter((x) => x && x !== 'অনির্ধারিত'));
+      if (tNames.size) {
+        const matched = all.filter((f) => tNames.has(f.topic));
+        if (matched.length) return { mode: 'auto', formulas: matched.slice(0, 2) };
+      }
+      return { mode: 'none', formulas: [] };
+    }
+
+    function ensureReturnPill() {
+      let pill = document.getElementById('palla-return-to-exam-pill');
+      if (!pill) {
+        pill = document.createElement('button');
+        pill.id = 'palla-return-to-exam-pill';
+        pill.type = 'button';
+        pill.className = 'hidden';
+        pill.textContent = '← উত্তরে / পরীক্ষায় ফিরে যাও';
+        pill.addEventListener('click', () => {
+          const snap = returnSnapshot;
+          returnSnapshot = null;
+          pill.classList.add('hidden');
+          if (snap && window.PallaQBankAPI) window.PallaQBankAPI.restoreBattleSnapshot(snap);
+        });
+        document.body.appendChild(pill);
+      }
+      return pill;
+    }
+
+    function deepLinkToFormula(formulaId, chapterKey) {
+      returnSnapshot = window.PallaQBankAPI ? window.PallaQBankAPI.getBattleSnapshot() : { viewId: 'battle', scrollTop: window.scrollY || 0 };
+      const pill = ensureReturnPill();
+      pill.classList.remove('hidden');
+      if (window.PallaQBankAPI) window.PallaQBankAPI.openFormulaView();
+      setTimeout(() => {
+        if (window.PallaFormulaVirtual && chapterKey) {
+          const grpEl = window.PallaFormulaVirtual.mountTopicByKey(chapterKey);
+          if (grpEl) {
+            const target = grpEl.querySelector(`[data-formula-id="${CSS.escape(formulaId)}"]`) || grpEl;
+            const stack = document.getElementById('formula-chrome-stack');
+            const off = stack ? stack.getBoundingClientRect().height : 80;
+            const y = Math.max(0, target.getBoundingClientRect().top + (window.pageYOffset || 0) - off - 6);
+            window.scrollTo({ top: y, behavior: 'auto' });
+            document.querySelectorAll('.pfb-target-accent').forEach((n) => n.classList.remove('pfb-target-accent'));
+            target.classList.add('pfb-target-accent');
+            setTimeout(() => target.classList.remove('pfb-target-accent'), 2200);
+          }
+        }
+      }, 280);
+    }
+
+    function renderBridgeForQuestion(q) {
+      const expBody = document.getElementById('battle-explanation-body');
+      if (!expBody || !q) return;
+      let box = document.getElementById('palla-formula-bridge-box');
+      if (box) box.remove();
+      box = document.createElement('div');
+      box.id = 'palla-formula-bridge-box';
+
+      const topics = getItemTopics(q);
+      const exams = getItemExams(q);
+      const attrHtml = [
+        ...topics.map((t) => `<span class="qbe-card-badge qbe-topic-badge">${esc([SUBJ_LBL[t.subject] || t.subject, PAPER_LBL[t.paper] || '', t.chapter || t.topic].filter(Boolean).join(' › '))}</span>`),
+        ...exams.map((ex) => `<span class="qbe-card-badge qbe-exam-badge">${esc([ex.university, ex.year].filter(Boolean).join(' '))}</span>`)
+      ].join('');
+
+      const res = resolveFormulasForQuestion(q);
+      const all = getAllFormulas();
+      let fHtml = '';
+      if (res.mode === 'none') {
+        fHtml = `<div style="font-size:11.5px;color:#94a3b8;">এই প্রশ্নে সরাসরি সূত্র লিঙ্ক নেই — সংশ্লিষ্ট টপিকের মূল তথ্য দেখো।</div>`;
+      } else {
+        const primary = res.formulas[0];
+        const chKey = `${primary.subject || 'physics'}__${primary.paper || '1'}__${primary.topic || ''}`;
+        const badgeLbl = res.mode === 'exact' ? 'সংশ্লিষ্ট সূত্র (লিঙ্কড)' : 'টপিক থেকে মিলানো সূত্র';
+        const varsHtml = (Array.isArray(primary.vars) && primary.vars.length)
+          ? `<div style="font-size:11px;color:#cbd5e1;">${primary.vars.map((v) => `<strong>${esc(v[0])}</strong>: ${esc(v[1] || '')}`).join(' • ')}</div>`
+          : '';
+        const related = all.filter((f) => f.topic === primary.topic && f.id !== primary.id).slice(0, 3);
+        const relHtml = related.length
+          ? `<details style="font-size:11px;"><summary style="cursor:pointer;font-weight:700;color:#7dd3fc;">এই সূত্র রিলেটেড আর যা জানা লাগবে (${bn(related.length)})</summary><div style="display:flex;flex-direction:column;gap:4px;margin-top:5px;">${related.map((r) => `<div>• <strong>${esc(r.title)}</strong>: ${esc(r.latex || '')}</div>`).join('')}</div></details>`
+          : '';
+        fHtml = `
+          <div class="pfb-formula-card">
+            <div style="font-size:10px;font-weight:800;color:#38bdf8;">${badgeLbl}</div>
+            <div style="font-weight:800;">${esc(primary.title || '')}</div>
+            <div class="math-render" style="font-size:13px;">$$${String(primary.latex || '').replace(/^\$\$|\$\$$/g, '')}$$</div>
+            ${varsHtml}
+            ${primary.tip ? `<div style="font-size:11px;color:#fcd34d;">সতর্কতা: ${esc(primary.tip)}</div>` : ''}
+            ${relHtml}
+            <button type="button" class="pfb-jump-btn" id="pfb-deep-link-btn" data-fid="${esc(primary.id)}" data-chkey="${esc(chKey)}">সূত্র কার্ডে দেখো ও রিভিশন করো →</button>
+          </div>`;
+      }
+      box.innerHTML = `<div class="pfb-attr-strip">${attrHtml}</div>${fHtml}`;
+      expBody.appendChild(box);
+      box.querySelector('#pfb-deep-link-btn')?.addEventListener('click', (e) => {
+        deepLinkToFormula(e.currentTarget.dataset.fid, e.currentTarget.dataset.chkey);
+      });
+      if (typeof window.renderMathInElement === 'function') {
+        try { window.renderMathInElement(box, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
+      }
+    }
+
+    window.PallaQBankExt = {
+      matchesFilter,
+      onRenderQBank: ensureQBankUI,
+      setFilters: (f) => { Object.assign(qbState, f); if (window.PallaQBankAPI) window.PallaQBankAPI.render(); },
+      getFilters: () => ({ ...qbState }),
+      getIndex: rebuildIndex,
+      buildSampleJson,
+      buildAiTaggingPrompt
+    };
+    window.PallaFormulaBridge = {
+      renderForQuestion: renderBridgeForQuestion,
+      resolveFormulasForQuestion,
+      deepLinkToFormula
+    };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureQBankUI, { once: true });
+    else setTimeout(ensureQBankUI, 120);
   })();
   </script>
 </body>
