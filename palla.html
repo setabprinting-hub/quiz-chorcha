@@ -890,7 +890,7 @@
       user-select: none !important;
     }
     .formula-book-table tbody tr {
-      transition: background-color 0.12s ease;
+      transition: none;
     }
     .formula-book-table tbody tr:hover {
       background: transparent;
@@ -7655,7 +7655,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       overflow-x: auto;
       overflow-y: hidden;
       white-space: nowrap;
-      scroll-snap-type: x proximity;
+      scroll-snap-type: none;
       scroll-padding-inline: 10px;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x;
@@ -8312,6 +8312,41 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       top: calc(100% + 4px) !important;
       right: 6px !important;
       z-index: 60 !important;
+    }
+
+    /* === PALLA v39: MACBOOK TRACKPAD SUB-PIXEL + ANDROID 90HZ TOUCH SMOOTHNESS (LAYOUT LOCKED) === */
+    #formula-chrome-stack {
+      backface-visibility: hidden !important;
+      -webkit-backface-visibility: hidden !important;
+    }
+    #formula-topic-jump-track.fs-inline-jumper-track {
+      overscroll-behavior-x: contain !important;
+      scroll-snap-type: none !important;
+    }
+    /* Kill hover-storm repaints while scrolling (MacBook stationary cursor + mobile drag) */
+    html.is-scrolling #formula-list-grid tbody,
+    html.is-scrolling #formula-list-grid .formula-card {
+      pointer-events: none !important;
+    }
+    html.is-scrolling #formula-hover-tooltip {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    /* Safe offscreen efficiency on TOPIC BLOCKS ONLY (never breaks rowspan inside tbody tr) */
+    #formula-list-grid > .formula-topic-block {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 600px;
+    }
+    /* Prune redundant global paint transitions on shell containers */
+    body,
+    #app-main,
+    #sidebar,
+    .formula-topic-block,
+    .formula-card {
+      transition-property: transform, opacity !important;
+    }
+    .formula-book-table tbody tr {
+      transition: none !important;
     }
 </style>
   <style id="palla-v26-menu-fix-css">
@@ -34245,6 +34280,7 @@ function showView(viewId) {
 
     // Hover concept tooltip shared cleanly between Formula Cards AND Book Table Rows!
     function showFormulaHoverTooltip(anchorEl, f, isTableRow = false) {
+      if (document.documentElement.classList.contains('is-scrolling')) return;
       const tipEl = document.getElementById('formula-hover-tooltip');
       if (!tipEl || !f || (window.matchMedia && !window.matchMedia('(hover: hover)').matches)) return;
       const subj = FORMULA_SUBJECT_META[f.subject] || FORMULA_SUBJECT_META.physics;
@@ -35452,6 +35488,7 @@ function showView(viewId) {
         }
       };
       document.addEventListener('pointerover', (e) => {
+        if (document.documentElement.classList.contains('is-scrolling')) return;
         const tr = e.target.closest?.('.formula-book-table tbody tr[data-formula-id]');
         if (!tr) { clearFgHover(); return; }
         const tbl = tr.closest('.formula-book-table');
@@ -39041,6 +39078,12 @@ function showView(viewId) {
     }
 
     /* ---- C. Single State Machine (DOWN = SHOW, UP = HIDE; ZERO pinned override!) ---- */
+    window.PallaChromeConfig = window.PallaChromeConfig || {
+      sensitivity: 1.0,
+      deadzonePx: 0,
+      settleDelayMs: 260,
+      snapRatio: 0.45
+    };
     const st = {
       chromeVisible: false,
       tblVisible: false,
@@ -39177,6 +39220,8 @@ function showView(viewId) {
       const stackH = stack && openNow ? Math.max(isFormulaFs ? fsBarH : (st.cachedChipH || 34), Math.round(stack.offsetHeight)) : (st.cachedChipH || 34);
       st.cachedStackH = stackH;
       st.cachedFsBarH = fsBarH;
+      const sm = getScrollMetrics(st.scroller);
+      st.cachedMaxScrollY = Math.max(0, (sm.scrollHeight || 0) - (sm.clientHeight || 0));
       root.style.setProperty('--chrome-stack-h', (isFormulaFs && openNow ? (fsBarH || 46) : 0) + 'px');
       const ribbonH = (st.chromeVisible && openNow) ? (isFormulaFs ? fsBarH : st.cachedChipH) : 0;
       root.style.setProperty('--jump-header-h', ribbonH + 'px');
@@ -39339,6 +39384,49 @@ function showView(viewId) {
     }
 
     /* ---- E. Strict Direction-Aware Scroll Step (Down = Show Both, Up = Hide Both) ---- */
+    function markScrollingActive() {
+      root.classList.add('is-scrolling');
+      clearTimeout(st.scrollingTimer);
+      st.scrollingTimer = setTimeout(() => {
+        root.classList.remove('is-scrolling');
+      }, 120);
+    }
+
+    function cancelSettle() {
+      if (st.settleTimer) {
+        clearTimeout(st.settleTimer);
+        st.settleTimer = 0;
+      }
+    }
+
+    function scheduleSettle() {
+      cancelSettle();
+      if (st.isTouchActive) return;
+      const cfg = window.PallaChromeConfig || { settleDelayMs: 260, snapRatio: 0.45 };
+      st.settleTimer = setTimeout(() => {
+        st.settleTimer = 0;
+        if (st.isTouchActive || !isFormulaOpen()) return;
+        const maxHide = st.cachedStackH || 46;
+        if (st.offsetPx <= 0.5 || st.offsetPx >= maxHide - 0.5) return;
+        const ratio = st.offsetPx / Math.max(1, maxHide);
+        const target = ratio >= (cfg.snapRatio ?? 0.45) ? maxHide : 0;
+        const { stack } = ensurePortaled();
+        st.offsetPx = target;
+        if (stack) {
+          const reduced = root.classList.contains('shanto-mode') ||
+            (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          stack.style.transition = reduced ? 'none' : 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)';
+          stack.style.setProperty('--chrome-offset-px', target + 'px');
+          stack.style.transform = `translate3d(0, ${-target}px, 0)`;
+        }
+      }, cfg.settleDelayMs ?? 260);
+    }
+
+    function readRawScrollY(sc) {
+      if (!sc || sc === window) return window.pageYOffset || root.scrollTop || 0;
+      return sc.scrollTop || 0;
+    }
+
     function stepFrame() {
       st.rafId = 0;
       if (!isFormulaOpen()) {
@@ -39349,23 +39437,25 @@ function showView(viewId) {
       if (st.hoverActive) return;
 
       const { stack, chipBar, tblBar } = ensurePortaled();
-      const { scrollTop: rawY, scrollHeight, clientHeight } = getScrollMetrics(st.scroller);
-      const maxScrollY = Math.max(0, scrollHeight - clientHeight);
-      const y = Math.max(0, Math.min(maxScrollY || rawY, rawY));
-      const dy = y - st.lastY;
-      st.lastY = y;
+      const rawY = readRawScrollY(st.scroller);
+      const maxScrollY = typeof st.cachedMaxScrollY === 'number' && st.cachedMaxScrollY > 0 ? st.cachedMaxScrollY : Infinity;
 
-      // Guard against bottom rubber-band bounce flipping direction on iOS/Android
-      const nearBottomBounce = (scrollHeight > clientHeight) && (y + clientHeight >= scrollHeight - 6);
-      if (nearBottomBounce && dy < 0) return;
+      // Ignore iOS/Safari rubber-band overscroll outside [0, maxScrollY]
+      if (rawY < 0 || rawY > maxScrollY) {
+        return;
+      }
+
+      const cfg = window.PallaChromeConfig || { sensitivity: 1.0, deadzonePx: 0 };
+      const dyRaw = rawY - (typeof st.lastY === 'number' ? st.lastY : rawY);
+      st.lastY = rawY;
 
       const isFsNow = root.classList.contains('formula-fullscreen-mode');
       const rowH = isFsNow ? (st.cachedFsBarH || 46) : (st.cachedChipH || 34);
       const T = st.cachedTblH || 34;
 
-      // Refresh active table block ONLY on coarse scroll interval (zero per-frame getBoundingClientRect thrash!)
-      if (y <= 2 || !st.activeBlock || typeof st.lastBlkProbeY !== 'number' || Math.abs(y - st.lastBlkProbeY) >= 160) {
-        st.lastBlkProbeY = y;
+      // Coarse-only active table lookup (zero per-frame getBoundingClientRect() during trackpad/touch scroll!)
+      if (rawY <= 2 || !st.activeBlock || typeof st.lastBlkProbeY !== 'number' || Math.abs(rawY - st.lastBlkProbeY) >= 180) {
+        st.lastBlkProbeY = rawY;
         const blk = pickActiveTableBlock();
         if (blk && blk !== st.activeBlock) {
           st.activeBlock = blk;
@@ -39382,10 +39472,13 @@ function showView(viewId) {
       st.cachedStackH = maxHide;
 
       if (typeof st.offsetPx !== 'number' || st.offsetPx < 0) st.offsetPx = 0;
-      if (y <= 2) {
+
+      // True sub-pixel float 1:1 tracking (zero Math.round, zero deadzone!)
+      if (rawY <= 2) {
         st.offsetPx = 0;
-      } else if (dy !== 0) {
-        st.offsetPx = Math.max(0, Math.min(maxHide, st.offsetPx + dy));
+      } else if (Math.abs(dyRaw) > (cfg.deadzonePx || 0)) {
+        const scaled = dyRaw * (cfg.sensitivity || 1.0);
+        st.offsetPx = Math.max(0, Math.min(maxHide, st.offsetPx + scaled));
       }
 
       const visible = st.offsetPx < maxHide - 0.5;
@@ -39402,27 +39495,55 @@ function showView(viewId) {
       if (stack) {
         stack.classList.remove('hidden');
         stack.style.transition = 'none';
-        stack.style.setProperty('--chrome-offset-px', st.offsetPx.toFixed(1) + 'px');
-        stack.style.transform = `translate3d(0, ${(-st.offsetPx).toFixed(1)}px, 0)`;
+        stack.style.setProperty('--chrome-offset-px', st.offsetPx + 'px');
+        stack.style.transform = `translate3d(0, ${-st.offsetPx}px, 0)`;
         stack.style.opacity = '1';
         stack.classList.toggle('fcs-visible', visible);
       }
+      scheduleSettle();
     }
 
     function onActiveScroll() {
+      cancelSettle();
+      markScrollingActive();
       setGesturing(true);
       setGesturing(false);
       if (!st.rafId) st.rafId = requestAnimationFrame(stepFrame);
     }
 
+    function onGestureStart() {
+      st.isTouchActive = true;
+      cancelSettle();
+    }
+
+    function onGestureEnd() {
+      st.isTouchActive = false;
+      scheduleSettle();
+    }
+
+    function onWheelPassive() {
+      cancelSettle();
+      markScrollingActive();
+    }
+
+    let globalGestBound = false;
     function bindScroller() {
       const next = resolveScrollRoot();
       if (st.scroller !== next) {
         try { st.scroller.removeEventListener('scroll', onActiveScroll); } catch (e) {}
         st.scroller = next;
-        st.lastY = getScrollMetrics(next).scrollTop;
+        st.lastY = readRawScrollY(next);
       }
       try { st.scroller.addEventListener('scroll', onActiveScroll, { passive: true }); } catch (e) {}
+      if (!globalGestBound) {
+        globalGestBound = true;
+        window.addEventListener('wheel', onWheelPassive, { passive: true });
+        window.addEventListener('touchstart', onGestureStart, { passive: true });
+        window.addEventListener('touchmove', markScrollingActive, { passive: true });
+        window.addEventListener('touchend', onGestureEnd, { passive: true });
+        window.addEventListener('touchcancel', onGestureEnd, { passive: true });
+        window.addEventListener('pointerdown', cancelSettle, { passive: true });
+      }
     }
 
     function scrollActiveTo(topPx) {
@@ -39722,6 +39843,9 @@ function showView(viewId) {
         fsBarRect: rOf(fsBar),
         jumpChipsRect: rOf(chipBar),
         tableHdrRect: rOf(tblBar),
+        offsetPx: st.offsetPx,
+        isScrolling: root.classList.contains('is-scrolling'),
+        chromeTransition: (() => { const s = document.getElementById('formula-chrome-stack'); return s ? s.style.transition : ''; })(),
         chromeY: root.style.getPropertyValue('--chrome-y'),
         stackRect: (() => { const s = document.getElementById('formula-chrome-stack'); if (!s) return null; const r = s.getBoundingClientRect(); return { top: Math.round(r.top), bot: Math.round(r.bottom), h: Math.round(r.height) }; })(),
         jhY: chipBar ? (chipBar.style.getPropertyValue('--jh-y') || getComputedStyle(chipBar).getPropertyValue('--jh-y').trim()) : null,
