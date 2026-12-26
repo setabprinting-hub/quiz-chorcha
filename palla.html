@@ -7179,7 +7179,8 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         };
         var jm = localStorage.getItem('palla_jump_mode');
-        if (jm !== 'auto' && jm !== 'pinned' && jm !== 'off') jm = 'auto';
+        if (jm === 'off') jm = 'hidden';
+        if (jm !== 'auto' && jm !== 'pinned' && jm !== 'hidden') jm = 'auto';
         document.documentElement.setAttribute('data-jump-mode', jm);
       } catch(e) {}
     })();
@@ -7187,8 +7188,13 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     <style id="palla-v27-consolidated-css">
     :root {
       --active-header-h: 0px;
-      --jump-header-y: -115%;
+      --active-top-offset: 0px;
+      --jh-y: -100%;
       --jump-header-h: 0px;
+      --jump-ribbon-h: 0px;
+      --ftsh-y: -110%;
+      --ftsh-left: 0px;
+      --ftsh-w: 100%;
       --fdjh-left: 0px;
       --fdjh-pad-l: 10px;
       --fdjh-pad-r: 10px;
@@ -7579,7 +7585,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     #formula-fs-more-menu button:active { background: rgba(56, 189, 248, 0.2); }
     html.light-mode #formula-fs-more-menu button { color: #0f172a; }
 
-    /* ===== UNIFIED DOCKED JUMP HEADER (v29 — SINGLE SOURCE OF TRUTH) ===== */
+    /* ===== COMPACT UNIFIED DOCKED JUMP HEADER (v30: <=72px mobile / <=66px FS) ===== */
     #formula-docked-jump-header {
       position: fixed;
       top: var(--active-header-h, 0px);
@@ -7590,21 +7596,22 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       background-color: #0b0f17;
       border: 0;
       border-bottom: 1px solid #233048;
-      padding-top: 0;
+      padding: 0;
       z-index: 37;
       overflow: hidden;
       contain: layout style;
       box-sizing: border-box;
-      transform: translate3d(0, var(--jump-header-y, -115%), 0);
+      transform: translate3d(0, var(--jh-y, -100%), 0);
       opacity: 0;
       pointer-events: none;
-      transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     #formula-docked-jump-header.fdjh-visible {
       opacity: 1;
       pointer-events: auto;
     }
     #formula-docked-jump-header.hidden,
+    html[data-jump-mode="hidden"] #formula-docked-jump-header,
     html[data-jump-mode="off"] #formula-docked-jump-header {
       display: none !important;
       height: 0 !important;
@@ -7625,24 +7632,31 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       top: env(safe-area-inset-top, 0px);
       left: 0;
       z-index: 48;
-      border-bottom-color: rgba(56, 189, 248, 0.28);
+      border-bottom-color: rgba(56, 189, 248, 0.26);
     }
-    /* When top header is hidden on mobile/standalone, respect status-bar safe-area inset */
     html[data-no-top-hdr="1"]:not(.formula-fullscreen-mode) #formula-docked-jump-header {
       top: 0;
       padding-top: env(safe-area-inset-top, 0px);
     }
 
-    /* Row 1: Compact Active Topic / Progress / Quick Actions */
+    /* Row 1: Ultra-compact 34px (32px in fullscreen) */
     #fdjh-top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      min-height: 40px;
+      gap: 6px;
+      height: 34px;
+      min-height: 34px;
+      max-height: 34px;
       box-sizing: border-box;
-      padding: 4px var(--fdjh-pad-r, max(10px, env(safe-area-inset-right, 0px))) 3px var(--fdjh-pad-l, max(10px, env(safe-area-inset-left, 0px)));
-      border-bottom: 1px solid rgba(35, 48, 72, 0.65);
+      padding: 0 var(--fdjh-pad-r, max(8px, env(safe-area-inset-right, 0px))) 0 var(--fdjh-pad-l, max(8px, env(safe-area-inset-left, 0px)));
+      border-bottom: 1px solid rgba(35, 48, 72, 0.55);
+    }
+    html.formula-fullscreen-mode #fdjh-top-row,
+    html.immersive-fullscreen:not(.in-battle-active) #fdjh-top-row {
+      height: 32px;
+      min-height: 32px;
+      max-height: 32px;
     }
     html.light-mode #fdjh-top-row {
       border-bottom-color: #e2e8f0;
@@ -7650,19 +7664,19 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     .fdjh-info {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
       flex: 1 1 auto;
       overflow: hidden;
     }
     .fdjh-subj-pill {
       flex: 0 0 auto;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
-      background-color: rgba(139, 92, 246, 0.2);
-      border: 1px solid rgba(167, 139, 250, 0.42);
+      background-color: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(167, 139, 250, 0.35);
       color: #ddd6fe;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       line-height: 1.25;
       white-space: nowrap;
@@ -7674,11 +7688,11 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     }
     .fdjh-topic-title {
       min-width: 0;
-      flex: 1 1 auto;
+      flex: 0 1 auto;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #f8fafc;
       line-height: 1.2;
@@ -7686,21 +7700,18 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     html.light-mode .fdjh-topic-title {
       color: #0f172a;
     }
+    /* Tiny inline progress badge next to title (no bulky separate box) */
     .fdjh-progress {
       flex: 0 0 auto;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background-color: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      color: #7dd3fc;
       font-size: 10px;
-      font-weight: 800;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
+      color: #7dd3fc;
+      opacity: 0.9;
       white-space: nowrap;
+      padding-left: 2px;
     }
     html.light-mode .fdjh-progress {
-      background-color: #e0f2fe;
-      border-color: #7dd3fc;
       color: #0369a1;
     }
     .fdjh-actions {
@@ -7711,84 +7722,79 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       flex-wrap: nowrap;
     }
     .fdjh-act-btn {
-      position: relative;
+      width: 30px;
       height: 30px;
-      min-width: 32px;
-      padding: 0 8px;
+      min-width: 30px;
+      min-height: 30px;
+      padding: 0;
       border-radius: 8px;
       border: 1px solid #2a3650;
       background-color: #141b2a;
       color: #cbd5e1;
-      font-size: 10.5px;
-      font-weight: 800;
-      line-height: 1;
-      white-space: nowrap;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       touch-action: manipulation;
+      flex-shrink: 0;
     }
-    .fdjh-act-btn::after {
-      content: '';
-      position: absolute;
-      inset: -7px -2px;
-    }
-    .fdjh-icon-btn {
-      width: 30px;
-      padding: 0;
-      font-size: 12px;
-    }
-    .fdjh-act-btn[aria-pressed="true"] {
-      background-color: rgba(16, 185, 129, 0.22);
-      border-color: rgba(52, 211, 153, 0.58);
-      color: #a7f3d0;
+    html.formula-fullscreen-mode .fdjh-act-btn,
+    html.immersive-fullscreen:not(.in-battle-active) .fdjh-act-btn {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
     }
     html.light-mode .fdjh-act-btn {
       background-color: #f1f5f9;
       border-color: #cbd5e1;
       color: #1e293b;
     }
-    html.light-mode .fdjh-act-btn[aria-pressed="true"] {
-      background-color: #d1fae5;
-      border-color: #10b981;
-      color: #065f46;
+    .fdjh-act-btn:active {
+      background-color: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.55);
     }
-    @media (max-width: 420px) {
+    @media (max-width: 400px) {
       .fdjh-subj-pill { display: none; }
-      .fdjh-act-btn { padding: 0 6px; font-size: 10px; }
     }
 
-    /* Row 2: Single-Line Horizontal Topic Chips Rail */
+    /* Row 2: Slim single-line horizontal chip strip (36px normal / 32px FS) */
     #formula-topic-jump-track.fdjh-chips-row {
       display: flex;
       flex-wrap: nowrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       width: 100%;
-      height: 40px;
+      height: 36px;
+      min-height: 36px;
+      max-height: 36px;
       box-sizing: border-box;
       padding: 0 max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
       overflow-x: auto;
       overflow-y: hidden;
       white-space: nowrap;
       scroll-snap-type: x proximity;
+      scroll-padding-inline: 10px;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x;
       scrollbar-width: none;
     }
+    html.formula-fullscreen-mode #formula-topic-jump-track.fdjh-chips-row,
+    html.immersive-fullscreen:not(.in-battle-active) #formula-topic-jump-track.fdjh-chips-row {
+      height: 32px;
+      min-height: 32px;
+      max-height: 32px;
+    }
     #formula-topic-jump-track.fdjh-chips-row::-webkit-scrollbar { display: none; }
     .ftjb-chip {
-      position: relative;
       flex: 0 0 auto;
-      height: 28px;
-      min-width: 44px;
-      padding: 0 11px;
+      height: 24px;
+      padding: 0 9px;
       border-radius: 999px;
       border: 1px solid #2a3650;
       background-color: #161d2d;
       color: #cbd5e1;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       line-height: 1;
       white-space: nowrap;
@@ -7798,11 +7804,6 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       scroll-snap-align: start;
       cursor: pointer;
       touch-action: manipulation;
-    }
-    .ftjb-chip::after {
-      content: '';
-      position: absolute;
-      inset: -6px -2px;
     }
     .ftjb-chip.active {
       background-color: rgba(14, 165, 233, 0.22);
@@ -7824,19 +7825,19 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       color: #0369a1;
     }
 
-    /* Compact Restore Pill (shown ONLY when data-jump-mode="off" inside #view-formulas) */
+    /* Compact Restore Pill (shown ONLY when data-jump-mode="hidden") */
     #fdjh-restore-pill {
       position: fixed;
-      top: calc(var(--active-header-h, 0px) + env(safe-area-inset-top, 0px) + 8px);
-      right: max(10px, env(safe-area-inset-right, 0px));
+      top: calc(var(--active-header-h, 0px) + env(safe-area-inset-top, 0px) + 6px);
+      right: max(8px, env(safe-area-inset-right, 0px));
       z-index: 47;
-      height: 34px;
-      padding: 0 11px;
+      height: 30px;
+      padding: 0 10px;
       border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.5);
+      border: 1px solid rgba(56, 189, 248, 0.48);
       background-color: #0f172a;
       color: #7dd3fc;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -7851,27 +7852,29 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       color: #0369a1;
     }
 
-    /* Align floating left/right chrome cleanly with Row 1 in immersive fullscreen */
+    /* Align floating chrome tightly with 32px Row 1 in immersive fullscreen */
     html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #desktop-expand-sidebar-btn:not(.hidden) {
-      top: calc(env(safe-area-inset-top, 0px) + 3px) !important;
-      left: max(8px, env(safe-area-inset-left, 0px)) !important;
-      width: 34px !important;
-      height: 34px !important;
+      top: calc(env(safe-area-inset-top, 0px) + 2px) !important;
+      left: max(6px, env(safe-area-inset-left, 0px)) !important;
+      width: 28px !important;
+      height: 28px !important;
+      border-radius: 8px !important;
       z-index: 52 !important;
     }
     html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #fullscreen-home-pill:not(.hidden) {
-      top: calc(env(safe-area-inset-top, 0px) + 3px) !important;
-      right: max(8px, env(safe-area-inset-right, 0px)) !important;
-      height: 34px !important;
+      top: calc(env(safe-area-inset-top, 0px) + 2px) !important;
+      right: max(6px, env(safe-area-inset-right, 0px)) !important;
+      height: 28px !important;
+      padding: 2px 5px !important;
       z-index: 52 !important;
       align-items: center !important;
       box-sizing: border-box !important;
     }
     html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #app-main > #view-formulas:not(.hidden) {
-      padding-top: calc(var(--jump-header-h, 80px) + env(safe-area-inset-top, 0px) + 6px) !important;
+      padding-top: calc(var(--jump-header-h, 65px) + env(safe-area-inset-top, 0px) + 4px) !important;
     }
-    html.immersive-fullscreen[data-jump-mode="off"]:not(.in-battle-active):not(.formula-fullscreen-mode) #app-main > #view-formulas:not(.hidden) {
-      padding-top: calc(46px + env(safe-area-inset-top, 0px)) !important;
+    html.immersive-fullscreen[data-jump-mode="hidden"]:not(.in-battle-active):not(.formula-fullscreen-mode) #app-main > #view-formulas:not(.hidden) {
+      padding-top: calc(36px + env(safe-area-inset-top, 0px)) !important;
     }
     /* Collapse empty parent headers cleanly so zero blank strip remains */
     #formula-fs-bar:not([style*="display"]),
@@ -7896,25 +7899,145 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     html.formula-fullscreen-mode #fullscreen-home-pill {
       display: none !important;
     }
-    /* Pinned mode reserves space beneath docked header in normal & formula fullscreen */
     html[data-jump-mode="pinned"]:not(.formula-fullscreen-mode):not(.immersive-fullscreen) #view-formulas:not(.hidden) {
-      padding-top: calc(var(--jump-header-h, 81px) + 6px) !important;
+      padding-top: calc(var(--jump-header-h, 71px) + 6px) !important;
     }
     html.formula-fullscreen-mode[data-jump-mode="pinned"] #view-formulas {
-      padding-top: calc(var(--fs-bar-h, 52px) + var(--jump-header-h, 80px) + 4px) !important;
+      padding-top: calc(var(--fs-bar-h, 52px) + var(--jump-header-h, 65px) + 4px) !important;
     }
-    html.formula-fullscreen-mode[data-jump-mode="off"] #view-formulas {
+    html.formula-fullscreen-mode[data-jump-mode="hidden"] #view-formulas {
       padding-top: calc(var(--fs-bar-h, 52px) + 4px) !important;
     }
-    /* During active touch/pinch-zoom keep zero blur, shadow & filter */
     html[data-gesturing="true"] #formula-docked-jump-header,
     html[data-gesturing="true"] #fdjh-restore-pill {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       box-shadow: none !important;
     }
+    /* ===== DIRECTION-AWARE TABLE COLUMN HEADER BAR (v31: DOWN=SHOW, UP=HIDE) ===== */
+    #formula-table-sticky-hdr {
+      position: fixed;
+      top: calc(var(--active-top-offset, 0px) + var(--jump-ribbon-h, 0px));
+      left: var(--ftsh-left, 0px);
+      width: var(--ftsh-w, 100%);
+      height: 30px;
+      box-sizing: border-box;
+      overflow: hidden;
+      background-color: #131a29;
+      border-bottom: 1px solid #2a3954;
+      z-index: 36;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, var(--ftsh-y, -110%), 0);
+      transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), opacity 130ms cubic-bezier(0.22, 1, 0.36, 1);
+      contain: layout style;
+    }
+    html.formula-fullscreen-mode #formula-table-sticky-hdr {
+      z-index: 49;
+    }
+    html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #formula-table-sticky-hdr {
+      top: calc(env(safe-area-inset-top, 0px) + var(--jump-ribbon-h, 0px));
+      z-index: 47;
+    }
+    #formula-table-sticky-hdr.ftsh-visible {
+      opacity: 1;
+    }
+    #formula-table-sticky-hdr.hidden {
+      display: none !important;
+      height: 0 !important;
+    }
+    html.light-mode #formula-table-sticky-hdr {
+      background-color: #e2e8f0;
+      border-bottom-color: #cbd5e1;
+    }
+    #ftsh-inner {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      width: max-content;
+      min-width: 100%;
+      transform: translate3d(0, 0, 0);
+    }
+    .ftsh-cell {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      box-sizing: border-box;
+      border-right: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ftsh-cell:last-child { border-right: 0; }
+    html.light-mode .ftsh-cell {
+      color: #0f172a;
+      border-right-color: #cbd5e1;
+    }
+    @media (max-width: 1023px) {
+      #formula-table-sticky-hdr {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
+      }
+    }
+    html[data-gesturing="true"] #formula-table-sticky-hdr {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+
+    /* ===== TRUE CORNER-TO-CORNER FULL-BLEED COLLAPSE (0px gutters / 0px radius) ===== */
+    html.formula-fullscreen-mode #view-formulas,
+    html.immersive-fullscreen:not(.in-battle-active) #app-main > #view-formulas:not(.hidden),
+    html.formula-chrome-collapsed #app-main > #view-formulas:not(.hidden) {
+      max-width: 100% !important;
+      width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    html.formula-fullscreen-mode #formula-list-grid,
+    html.immersive-fullscreen:not(.in-battle-active) #formula-list-grid,
+    html.formula-chrome-collapsed #formula-list-grid {
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+    }
+    html.formula-fullscreen-mode #formula-list-grid > .formula-topic-block,
+    html.immersive-fullscreen:not(.in-battle-active) #formula-list-grid > .formula-topic-block,
+    html.formula-chrome-collapsed #formula-list-grid > .formula-topic-block {
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    html.formula-fullscreen-mode #formula-list-grid .formula-table-scroll,
+    html.immersive-fullscreen:not(.in-battle-active) #formula-list-grid .formula-table-scroll,
+    html.formula-chrome-collapsed #formula-list-grid .formula-table-scroll {
+      margin: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    html.shanto-mode #formula-table-sticky-hdr,
     html.shanto-mode #formula-docked-jump-header {
       transition: none !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #formula-table-sticky-hdr {
+        transition: none !important;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       #formula-docked-jump-header {
@@ -10340,7 +10463,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         <div id="col-resize-guide" class="hidden" aria-hidden="true"></div>
         <div id="col-resize-badge" class="hidden" aria-hidden="true"></div>
 
-        <!-- Unified Docked Jump Header (Row 1: Active Topic/Progress/Actions | Row 2: Single-Line Topic Chips) -->
+        <!-- Compact Unified Docked Jump Header (v30: <=72px mobile / <=66px fullscreen) -->
         <header id="formula-docked-jump-header" class="hidden" role="region" aria-label="সক্রিয় টপিক ও জাম্প হেডার">
           <div id="fdjh-top-row" class="fdjh-top-row">
             <div class="fdjh-info">
@@ -10349,15 +10472,21 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
               <span id="fdjh-progress" class="fdjh-progress" aria-label="টপিক অগ্রগতি">১/১</span>
             </div>
             <div class="fdjh-actions">
-              <button type="button" id="fdjh-top-btn" class="fdjh-act-btn" title="টপের শুরুতে যাও" aria-label="টপের শুরুতে যাও">↑ টপে</button>
-              <button type="button" id="fdjh-search-btn" class="fdjh-act-btn" title="ফিল্টার ও সার্চে যাও" aria-label="ফিল্টার ও সার্চে যাও">🔍 সার্চ</button>
-              <button type="button" id="fdjh-pin-btn" class="fdjh-act-btn fdjh-icon-btn" title="হেডার পিন/আনপিন করো" aria-pressed="false" aria-label="হেডার পিন করো">📌</button>
-              <button type="button" id="fdjh-hide-btn" class="fdjh-act-btn fdjh-icon-btn" title="হেডার লুকাও" aria-label="হেডার লুকাও">✕</button>
+              <button type="button" id="fdjh-top-btn" class="fdjh-act-btn" title="টপের শুরুতে যাও" aria-label="টপের শুরুতে যাও">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
+              </button>
+              <button type="button" id="fdjh-search-btn" class="fdjh-act-btn" title="সার্চ ও ফিল্টার" aria-label="সার্চ ও ফিল্টার">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </button>
+              <button type="button" id="fdjh-hide-btn" class="fdjh-act-btn" title="বন্ধ বা লুকাও" aria-label="বন্ধ বা লুকাও">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
             </div>
           </div>
           <nav id="formula-topic-jump-track" class="fdjh-chips-row" aria-label="টপিক জাম্প চিপ"></nav>
         </header>
         <button type="button" id="fdjh-restore-pill" class="hidden" aria-label="টপিক হেডার দেখাও">☰ টপিক বার</button>
+        <div id="formula-table-sticky-hdr" class="hidden" aria-hidden="true"><div id="ftsh-inner" class="ftsh-inner"></div></div>
 
         <!-- Topic-Grouped Formula Cards OR Crisp Book-Style Serial Table Sheet (Virtualized Chunked Mount) -->
         <div id="formula-list-grid" class="space-y-4 min-w-0 max-w-full"></div>
@@ -38254,14 +38383,13 @@ function showView(viewId) {
     }, { passive: true });
   })();
   </script>
-    <script id="palla-v29-jump-header-js">
+    <script id="palla-v30-jump-header-js">
   (function () {
     'use strict';
 
     const root = document.documentElement;
     const MODE_KEY = 'palla_jump_mode';
 
-    /* ---- A. Unified Active Scroller Detector (window OR nested scroll container) ---- */
     function resolveScrollRoot() {
       const vf = document.getElementById('view-formulas');
       let node = vf;
@@ -38297,41 +38425,27 @@ function showView(viewId) {
 
     window.PallaScrollAdapter = { resolveScrollRoot, getScrollMetrics };
 
-    /* ---- B. Mode Persistence (data-jump-mode="auto|pinned|off") ---- */
     function getMode() {
       try {
         const m = localStorage.getItem(MODE_KEY);
-        if (m === 'auto' || m === 'pinned' || m === 'off') return m;
+        if (m === 'off') return 'hidden';
+        if (m === 'auto' || m === 'pinned' || m === 'hidden') return m;
       } catch (e) {}
       return 'auto';
     }
 
     function setMode(nextMode) {
-      if (nextMode !== 'auto' && nextMode !== 'pinned' && nextMode !== 'off') nextMode = 'auto';
+      if (nextMode === 'off') nextMode = 'hidden';
+      if (nextMode !== 'auto' && nextMode !== 'pinned' && nextMode !== 'hidden') nextMode = 'auto';
       try { localStorage.setItem(MODE_KEY, nextMode); } catch (e) {}
       root.setAttribute('data-jump-mode', nextMode);
-      syncModeButtons(nextMode);
-      if (nextMode === 'pinned') {
-        setHeaderVisible(true, 0);
-      } else if (nextMode === 'off') {
-        setHeaderVisible(false);
-      } else {
-        evaluateVisibility();
-      }
+      if (nextMode === 'pinned') setHeaderVisible(true, 0);
+      else if (nextMode === 'hidden') setHeaderVisible(false);
+      else evaluateVisibility();
       syncRestorePill();
       syncHeaderGeometry();
     }
 
-    function syncModeButtons(mode) {
-      const pinBtn = document.getElementById('fdjh-pin-btn');
-      if (pinBtn) {
-        const pinned = mode === 'pinned';
-        pinBtn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
-        pinBtn.title = pinned ? 'আনপিন করো (অটো মোড)' : 'হেডার পিন করো';
-      }
-    }
-
-    /* ---- C. Top-Level Body Portal (immune to ancestor overflow: hidden / clip) ---- */
     let headerPortaled = false;
     function ensurePortaled() {
       const hdr = document.getElementById('formula-docked-jump-header');
@@ -38359,9 +38473,8 @@ function showView(viewId) {
       return r.width > 1 && r.height > 1;
     }
 
-    /* ---- D. Single-Pass Cached Geometry (NEVER read inside scroll/touchmove) ---- */
     let cachedHeaderTop = 0;
-    let cachedHeaderH = 80;
+    let cachedHeaderH = 71;
     let cachedHeroThreshold = 110;
     let geomRaf = 0;
 
@@ -38380,8 +38493,8 @@ function showView(viewId) {
 
       let activeTop = 0;
       let leftOffset = 0;
-      let padL = 10;
-      let padR = 10;
+      let padL = 8;
+      let padR = 8;
       let noTopHdr = false;
 
       if (isFormulaFs) {
@@ -38395,10 +38508,10 @@ function showView(viewId) {
         noTopHdr = true;
         root.style.setProperty('--fs-bar-h', '0px');
         if (isShownEl(expBtn)) {
-          padL = Math.max(10, Math.round(expBtn.getBoundingClientRect().right + 8));
+          padL = Math.max(8, Math.round(expBtn.getBoundingClientRect().right + 8));
         }
         if (isShownEl(fsPill)) {
-          padR = Math.max(10, Math.round((vw - fsPill.getBoundingClientRect().left) + 8));
+          padR = Math.max(8, Math.round((vw - fsPill.getBoundingClientRect().left) + 8));
         }
       } else {
         root.style.setProperty('--fs-bar-h', '0px');
@@ -38411,11 +38524,16 @@ function showView(viewId) {
             noTopHdr = true;
           }
         } else {
+          // Physically verify sidebar is actually visible on-screen (fixes dead left gap!)
           const sb = document.getElementById('sidebar');
-          if (sb && !sb.classList.contains('hidden') && !sb.classList.contains('lg:-translate-x-full') && sb.offsetWidth > 0) {
-            leftOffset = Math.round(sb.offsetWidth);
-          } else if (isShownEl(expBtn)) {
-            padL = Math.max(10, Math.round(expBtn.getBoundingClientRect().right + 8));
+          if (sb && isShownEl(sb)) {
+            const sr = sb.getBoundingClientRect();
+            if (sr.right > 20 && sr.left >= -2) {
+              leftOffset = Math.round(sr.right);
+            }
+          }
+          if (leftOffset === 0 && isShownEl(expBtn)) {
+            padL = Math.max(8, Math.round(expBtn.getBoundingClientRect().right + 8));
           }
         }
       }
@@ -38423,29 +38541,34 @@ function showView(viewId) {
       if (noTopHdr) root.setAttribute('data-no-top-hdr', '1');
       else root.removeAttribute('data-no-top-hdr');
 
+      const heroHidden = !hero || !isShownEl(hero);
+      const filterHidden = !filterCard || !isShownEl(filterCard);
+      root.classList.toggle('formula-chrome-collapsed', isFormulaOpen() && heroHidden && filterHidden);
       cachedHeaderTop = activeTop;
       root.style.setProperty('--active-header-h', activeTop + 'px');
+      root.style.setProperty('--active-top-offset', activeTop + 'px');
 
       if (hdr) {
         hdr.style.setProperty('--fdjh-left', leftOffset + 'px');
         hdr.style.setProperty('--fdjh-pad-l', padL + 'px');
         hdr.style.setProperty('--fdjh-pad-r', padR + 'px');
         const mode = getMode();
-        if (mode === 'off' || hdr.classList.contains('hidden') || !isFormulaOpen()) {
+        if (mode === 'hidden' || hdr.classList.contains('hidden') || !isFormulaOpen()) {
           root.style.setProperty('--jump-header-h', '0px');
+        root.style.setProperty('--jump-ribbon-h', '0px');
         } else {
           const h = hdr.offsetHeight;
           if (h > 0) cachedHeaderH = Math.round(h);
           root.style.setProperty('--jump-header-h', cachedHeaderH + 'px');
+          root.style.setProperty('--jump-ribbon-h', cachedHeaderH + 'px');
         }
       }
 
-      // Compute hero/filter zone threshold safely (once per geometry sync, never in scroll!)
       if (isFormulaFs || isImmersiveFs) {
         cachedHeroThreshold = 0;
       } else {
         const hh = (hero && isShownEl(hero)) ? hero.offsetHeight : 0;
-        const fh = (filterCard && isShownEl(filterCard)) ? Math.min(filterCard.offsetHeight, 140) : 0;
+        const fh = (filterCard && isShownEl(filterCard)) ? Math.min(filterCard.offsetHeight, 130) : 0;
         cachedHeroThreshold = Math.max(85, Math.round(hh + fh * 0.45));
       }
     }
@@ -38456,7 +38579,6 @@ function showView(viewId) {
     }
     window.__pallaUpdateJumpBarTop = syncHeaderGeometry;
 
-    /* ---- E. Universal Cross-Environment Visibility Controller ---- */
     const ctrl = {
       visible: false,
       scroller: window,
@@ -38464,7 +38586,8 @@ function showView(viewId) {
       gestTimer: 0,
       pullStartY: 0,
       pullActive: false,
-      forceGraceUntil: 0
+      forceGraceUntil: 0,
+      searchFocused: false
     };
 
     function setGesturing(on) {
@@ -38483,19 +38606,19 @@ function showView(viewId) {
     function syncRestorePill() {
       const pill = document.getElementById('fdjh-restore-pill');
       if (!pill) return;
-      const showPill = isFormulaOpen() && getMode() === 'off';
-      pill.classList.toggle('hidden', !showPill);
+      pill.classList.toggle('hidden', !(isFormulaOpen() && getMode() === 'hidden'));
     }
 
     function setHeaderVisible(show, graceMs = 0) {
       const hdr = ensurePortaled();
       const mode = getMode();
-      if (!hdr || hdr.classList.contains('hidden') || !isFormulaOpen() || mode === 'off') {
+      if (!hdr || hdr.classList.contains('hidden') || !isFormulaOpen() || mode === 'hidden') {
         if (hdr) {
           hdr.classList.remove('fdjh-visible');
-          hdr.style.setProperty('--jump-header-y', '-115%');
+          hdr.style.setProperty('--jh-y', '-100%');
         }
         root.style.setProperty('--jump-header-h', '0px');
+        root.style.setProperty('--jump-ribbon-h', '0px');
         ctrl.visible = false;
         syncRestorePill();
         return;
@@ -38504,29 +38627,21 @@ function showView(viewId) {
       if (ctrl.visible === show) return;
       ctrl.visible = show;
       if (show) measureGeometryNow();
-      hdr.style.setProperty('--jump-header-y', show ? '0px' : '-115%');
+      hdr.style.setProperty('--jh-y', show ? '0px' : '-100%');
       hdr.classList.toggle('fdjh-visible', show);
       root.style.setProperty('--jump-header-h', (show ? cachedHeaderH : 0) + 'px');
+      root.style.setProperty('--jump-ribbon-h', (show ? cachedHeaderH : 0) + 'px');
       syncRestorePill();
     }
 
     function evaluateVisibility() {
       ctrl.rafId = 0;
       const mode = getMode();
-      if (!isFormulaOpen() || mode === 'off') {
-        setHeaderVisible(false);
-        return;
-      }
-      if (mode === 'pinned') {
-        setHeaderVisible(true, 0);
-        return;
-      }
+      if (!isFormulaOpen() || mode === 'hidden') { setHeaderVisible(false); return; }
+      if (mode === 'pinned' || ctrl.searchFocused) { setHeaderVisible(true, 0); return; }
       const isAnyFs = root.classList.contains('formula-fullscreen-mode') ||
         (root.classList.contains('immersive-fullscreen') && !root.classList.contains('in-battle-active'));
-      if (isAnyFs) {
-        setHeaderVisible(true, 0);
-        return;
-      }
+      if (isAnyFs) { setHeaderVisible(true, 0); return; }
       const { scrollTop } = getScrollMetrics(ctrl.scroller);
       if (scrollTop >= cachedHeroThreshold || performance.now() < ctrl.forceGraceUntil) {
         setHeaderVisible(true, 0);
@@ -38559,15 +38674,14 @@ function showView(viewId) {
 
     function jumpTo(targetEl) {
       if (!targetEl) return;
-      if (getMode() === 'off') setMode('auto');
+      if (getMode() === 'hidden') setMode('auto');
       bindScroller();
       measureGeometryNow();
       setHeaderVisible(true, 1500);
       requestAnimationFrame(() => {
-        const clearance = cachedHeaderTop + cachedHeaderH + 8;
+        const clearance = cachedHeaderTop + cachedHeaderH + 6;
         if (ctrl.scroller === window) {
-          const top = targetEl.getBoundingClientRect().top + (window.scrollY || 0) - clearance;
-          scrollActiveTo(top);
+          scrollActiveTo(targetEl.getBoundingClientRect().top + (window.scrollY || 0) - clearance);
         } else {
           const sr = ctrl.scroller.getBoundingClientRect();
           const tr = targetEl.getBoundingClientRect();
@@ -38580,20 +38694,43 @@ function showView(viewId) {
     function jumpToSearch() {
       const card = document.getElementById('formula-filter-card');
       const input = document.getElementById('formula-search-input');
+      ctrl.searchFocused = true;
       if (root.classList.contains('formula-fullscreen-mode')) {
         document.getElementById('formula-fs-exit-btn')?.click();
       }
       requestAnimationFrame(() => {
         scrollActiveTo(0);
-        setHeaderVisible(false);
-        setTimeout(() => {
-          if (card) card.scrollIntoView({ behavior: 'auto', block: 'start' });
-          if (input) input.focus({ preventScroll: true });
-        }, 60);
+        if (card) card.scrollIntoView({ behavior: 'auto', block: 'start' });
+        if (input) {
+          try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+        }
       });
     }
 
-    /* Passive touch gestures: deliberate pull near top reveals; multi-touch sets data-gesturing="true" */
+    function handleCloseBtn() {
+      ctrl.searchFocused = false;
+      if (root.classList.contains('formula-fullscreen-mode')) {
+        document.getElementById('formula-fs-exit-btn')?.click();
+      } else {
+        setMode('hidden');
+      }
+      if (typeof window.PallaResetOverlays === 'function') window.PallaResetOverlays();
+      syncHeaderGeometry();
+    }
+
+    // Track focus/blur on formula search input to pause auto-hide while typing
+    document.addEventListener('focusin', (e) => {
+      if (e.target && e.target.id === 'formula-search-input') {
+        ctrl.searchFocused = true;
+      }
+    }, { passive: true });
+    document.addEventListener('focusout', (e) => {
+      if (e.target && e.target.id === 'formula-search-input') {
+        ctrl.searchFocused = false;
+        setTimeout(evaluateVisibility, 80);
+      }
+    }, { passive: true });
+
     document.addEventListener('touchstart', (e) => {
       if (!e.touches || !e.touches.length) return;
       if (e.touches.length >= 2) { setGesturing(true); return; }
@@ -38606,14 +38743,8 @@ function showView(viewId) {
       if (!e.touches || !e.touches.length) return;
       if (e.touches.length >= 2) { setGesturing(true); return; }
       if (!ctrl.pullActive || !isFormulaOpen() || getMode() !== 'auto') return;
-      const dy = e.touches[0].clientY - ctrl.pullStartY;
-      if (dy >= 26 && !ctrl.visible) {
-        if (!ctrl.rafId) {
-          ctrl.rafId = requestAnimationFrame(() => {
-            ctrl.rafId = 0;
-            setHeaderVisible(true, 1400);
-          });
-        }
+      if (e.touches[0].clientY - ctrl.pullStartY >= 26 && !ctrl.visible) {
+        if (!ctrl.rafId) ctrl.rafId = requestAnimationFrame(() => { ctrl.rafId = 0; setHeaderVisible(true, 1400); });
       }
     }, { passive: true });
 
@@ -38621,31 +38752,27 @@ function showView(viewId) {
     document.addEventListener('touchend', onTouchEnd, { passive: true });
     document.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
-    /* Row 1 Action Buttons */
     document.addEventListener('click', (e) => {
       const t = e.target;
       if (!t || !t.closest) return;
       if (t.closest('#fdjh-top-btn')) {
         scrollActiveTo(0);
-        if (getMode() === 'auto') evaluateVisibility();
+        if (getMode() === 'auto' && !ctrl.searchFocused) evaluateVisibility();
       } else if (t.closest('#fdjh-search-btn')) {
         jumpToSearch();
-      } else if (t.closest('#fdjh-pin-btn')) {
-        setMode(getMode() === 'pinned' ? 'auto' : 'pinned');
       } else if (t.closest('#fdjh-hide-btn')) {
-        setMode('off');
+        handleCloseBtn();
       } else if (t.closest('#fdjh-restore-pill')) {
         setMode('auto');
         setHeaderVisible(true, 1600);
       }
     });
 
-    /* Fullscreen Overflow Menu (⋮) & Proxy Clicks */
     function initFsOverflowMenu() {
       const moreBtn = document.getElementById('formula-fs-more-btn');
       const menu = document.getElementById('formula-fs-more-menu');
-      if (!moreBtn || !menu || moreBtn.dataset.v29Bound) return;
-      moreBtn.dataset.v29Bound = '1';
+      if (!moreBtn || !menu || moreBtn.dataset.v30Bound) return;
+      moreBtn.dataset.v30Bound = '1';
       const closeMenu = () => { menu.classList.add('hidden'); moreBtn.setAttribute('aria-expanded', 'false'); };
       moreBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -38665,7 +38792,6 @@ function showView(viewId) {
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
     }
 
-    /* Service Worker Update / controllerchange Guard */
     function initSwUpdateGuard() {
       if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
       if (window.__pallaSwGuardBound) return;
@@ -38711,16 +38837,13 @@ function showView(viewId) {
     function sync() {
       ensurePortaled();
       bindScroller();
-      syncModeButtons(getMode());
       syncHeaderGeometry();
       syncRestorePill();
       evaluateVisibility();
     }
 
     function boot() {
-      const m = getMode();
-      root.setAttribute('data-jump-mode', m);
-      syncModeButtons(m);
+      root.setAttribute('data-jump-mode', getMode());
       ensurePortaled();
       bindScroller();
       syncHeaderGeometry();
@@ -38749,19 +38872,19 @@ function showView(viewId) {
       const m = getScrollMetrics(ctrl.scroller);
       const hr = hdr ? hdr.getBoundingClientRect() : null;
       const tr = track ? track.getBoundingClientRect() : null;
-      const peHit = (hr && hr.height > 0 && ctrl.visible)
-        ? (document.elementFromPoint(Math.round(hr.left + hr.width / 2), Math.round(hr.top + hr.height / 2))?.closest('#formula-docked-jump-header') ? 'self' : 'blocked')
-        : 'hidden';
       return {
         mode: getMode(),
         visible: ctrl.visible,
+        searchFocused: ctrl.searchFocused,
         portaledToBody: Boolean(hdr && hdr.parentNode === document.body),
         activeScroller: m.isWindow ? 'window' : (ctrl.scroller.id || ctrl.scroller.tagName),
+        scrollerIsWindow: m.isWindow,
         scrollTop: Math.round(m.scrollTop),
-        heroThreshold: cachedHeroThreshold,
-        headerRect: hr ? { top: Math.round(hr.top), bottom: Math.round(hr.bottom), height: Math.round(hr.height), width: Math.round(hr.width) } : null,
+        headerRect: hr ? { top: Math.round(hr.top), left: Math.round(hr.left), bottom: Math.round(hr.bottom), height: Math.round(hr.height), width: Math.round(hr.width) } : null,
         jumpRect: tr ? { top: Math.round(tr.top), bottom: Math.round(tr.bottom), height: Math.round(tr.height), width: Math.round(tr.width) } : null,
-        pointerCheck: peHit,
+        jumpHeaderHVar: getComputedStyle(root).getPropertyValue('--jump-header-h').trim(),
+        jhYVar: hdr ? (hdr.style.getPropertyValue('--jh-y') || getComputedStyle(hdr).getPropertyValue('--jh-y').trim()) : null,
+        leftOffset: hdr ? hdr.style.getPropertyValue('--fdjh-left') : null,
         padL: hdr ? hdr.style.getPropertyValue('--fdjh-pad-l') : null,
         padR: hdr ? hdr.style.getPropertyValue('--fdjh-pad-r') : null
       };
@@ -38775,6 +38898,7 @@ function showView(viewId) {
       sync,
       jumpTo,
       jumpToSearch,
+      close: handleCloseBtn,
       getRect: () => {
         const hdr = document.getElementById('formula-docked-jump-header');
         return hdr ? hdr.getBoundingClientRect().toJSON() : null;
@@ -39078,6 +39202,233 @@ function showView(viewId) {
     } else {
       boot();
     }
+  })();
+  </script>
+  <script id="palla-v31-sticky-hdr-js">
+  (function () {
+    'use strict';
+
+    const root = document.documentElement;
+    const state = {
+      visible: false,
+      lastY: 0,
+      downAccum: 0,
+      upAccum: 0,
+      activeBlock: null,
+      activeTableScroll: null,
+      rafId: 0,
+      scroller: window,
+      portaled: false,
+      lastSig: ''
+    };
+
+    function getStickyEl() {
+      const el = document.getElementById('formula-table-sticky-hdr');
+      if (el && !state.portaled && el.parentNode !== document.body) {
+        document.body.appendChild(el);
+        state.portaled = true;
+      }
+      return el;
+    }
+
+    function isFormulaOpen() {
+      const vf = document.getElementById('view-formulas');
+      return Boolean(vf && !vf.classList.contains('hidden'));
+    }
+
+    function setStickyVisible(show) {
+      const el = getStickyEl();
+      if (!el) return;
+      if (!isFormulaOpen() || !state.activeBlock) show = false;
+      if (state.visible === show && !show) return;
+      state.visible = show;
+      el.classList.toggle('hidden', !state.activeBlock || !isFormulaOpen());
+      el.style.setProperty('--ftsh-y', show ? '0px' : '-110%');
+      el.classList.toggle('ftsh-visible', show);
+    }
+
+    function syncColumnsFromBlock(block) {
+      const el = getStickyEl();
+      const inner = document.getElementById('ftsh-inner');
+      if (!el || !inner || !block) return;
+      const tbl = block.querySelector('.formula-book-table');
+      const scrollWrap = block.querySelector('.formula-table-scroll');
+      if (!tbl || !scrollWrap) {
+        state.activeBlock = null;
+        setStickyVisible(false);
+        return;
+      }
+      const ths = Array.from(tbl.querySelectorAll('thead th'));
+      if (!ths.length) return;
+      const sRect = scrollWrap.getBoundingClientRect();
+      el.style.setProperty('--ftsh-left', Math.max(0, Math.round(sRect.left)) + 'px');
+      el.style.setProperty('--ftsh-w', Math.max(120, Math.round(sRect.width)) + 'px');
+
+      const widths = ths.map((th) => Math.max(24, Math.round(th.getBoundingClientRect().width)));
+      const labels = ths.map((th) => {
+        const inn = th.querySelector('.th-inner');
+        return (inn ? inn.textContent : th.textContent || '').replace(/×/g, '').trim();
+      });
+      const sig = labels.join('|') + '::' + widths.join(',');
+      if (sig !== state.lastSig) {
+        state.lastSig = sig;
+        const frag = document.createDocumentFragment();
+        labels.forEach((lbl, i) => {
+          const d = document.createElement('div');
+          d.className = 'ftsh-cell';
+          d.style.width = widths[i] + 'px';
+          d.textContent = lbl;
+          frag.appendChild(d);
+        });
+        inner.innerHTML = '';
+        inner.appendChild(frag);
+      }
+
+      if (state.activeTableScroll !== scrollWrap) {
+        if (state.activeTableScroll) {
+          try { state.activeTableScroll.removeEventListener('scroll', onHorizScroll); } catch (e) {}
+        }
+        state.activeTableScroll = scrollWrap;
+        scrollWrap.addEventListener('scroll', onHorizScroll, { passive: true });
+      }
+      onHorizScroll();
+    }
+
+    function onHorizScroll() {
+      const inner = document.getElementById('ftsh-inner');
+      if (!inner || !state.activeTableScroll) return;
+      const sx = state.activeTableScroll.scrollLeft || 0;
+      inner.style.transform = `translate3d(${(-sx).toFixed(1)}px, 0, 0)`;
+    }
+
+    function pickActiveTableBlock() {
+      const grid = document.getElementById('formula-list-grid');
+      if (!grid || !isFormulaOpen()) return null;
+      const blocks = grid.querySelectorAll('.formula-topic-block');
+      if (!blocks.length) return null;
+      const probeY = (parseInt(getComputedStyle(root).getPropertyValue('--active-top-offset') || '0', 10) || 0)
+        + (parseInt(getComputedStyle(root).getPropertyValue('--jump-ribbon-h') || '0', 10) || 0) + 18;
+      for (const b of blocks) {
+        if (!b.querySelector('.formula-book-table')) continue;
+        const r = b.getBoundingClientRect();
+        if (r.top <= probeY && r.bottom > probeY + 42) return b;
+      }
+      return null;
+    }
+
+    function stepDirectionFrame() {
+      state.rafId = 0;
+      if (!isFormulaOpen()) {
+        state.activeBlock = null;
+        setStickyVisible(false);
+        return;
+      }
+      const sc = state.scroller;
+      const y = (sc === window)
+        ? (window.scrollY || document.documentElement.scrollTop || 0)
+        : (sc.scrollTop || 0);
+      const deltaY = y - state.lastY;
+      state.lastY = y;
+
+      if (deltaY > 0) {
+        state.downAccum += deltaY;
+        state.upAccum = 0;
+        if (state.downAccum >= 4) {
+          const blk = pickActiveTableBlock();
+          if (blk) {
+            if (blk !== state.activeBlock) {
+              state.activeBlock = blk;
+              state.lastSig = '';
+              syncColumnsFromBlock(blk);
+            }
+            setStickyVisible(true);
+          } else {
+            state.activeBlock = null;
+            setStickyVisible(false);
+          }
+        }
+      } else if (deltaY <= -10) {
+        state.upAccum += (-deltaY);
+        state.downAccum = 0;
+        setStickyVisible(false);
+      } else if (deltaY < 0) {
+        state.upAccum += (-deltaY);
+        state.downAccum = 0;
+        if (state.upAccum >= 10) setStickyVisible(false);
+      }
+    }
+
+    function onScroll() {
+      if (!state.rafId) state.rafId = requestAnimationFrame(stepDirectionFrame);
+    }
+
+    function bindScroller() {
+      const next = window.PallaScrollAdapter ? window.PallaScrollAdapter.resolveScrollRoot() : window;
+      if (state.scroller !== next) {
+        try { state.scroller.removeEventListener('scroll', onScroll); } catch (e) {}
+        state.scroller = next;
+        state.lastY = (next === window) ? (window.scrollY || 0) : (next.scrollTop || 0);
+      }
+      try { state.scroller.addEventListener('scroll', onScroll, { passive: true }); } catch (e) {}
+    }
+
+    function syncAll() {
+      bindScroller();
+      if (window.__pallaUpdateJumpBarTop) window.__pallaUpdateJumpBarTop();
+      if (state.activeBlock && isFormulaOpen()) {
+        state.lastSig = '';
+        syncColumnsFromBlock(state.activeBlock);
+      } else {
+        setStickyVisible(false);
+      }
+    }
+
+    const ro = (typeof ResizeObserver === 'function')
+      ? new ResizeObserver(() => {
+          if (state.activeBlock && state.visible) {
+            state.lastSig = '';
+            syncColumnsFromBlock(state.activeBlock);
+          }
+        })
+      : null;
+
+    function boot() {
+      getStickyEl();
+      bindScroller();
+      const grid = document.getElementById('formula-list-grid');
+      if (ro && grid) ro.observe(grid);
+      window.addEventListener('resize', () => requestAnimationFrame(syncAll), { passive: true });
+      window.addEventListener('orientationchange', () => setTimeout(syncAll, 120), { passive: true });
+      document.addEventListener('fullscreenchange', () => setTimeout(syncAll, 60), { passive: true });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
+
+    window.PallaStickyTableHdr = {
+      sync: syncAll,
+      showForActive: () => {
+        const blk = pickActiveTableBlock();
+        if (blk) { state.activeBlock = blk; state.lastSig = ''; syncColumnsFromBlock(blk); setStickyVisible(true); }
+      },
+      hide: () => setStickyVisible(false),
+      step: stepDirectionFrame,
+      state: () => {
+        const el = document.getElementById('formula-table-sticky-hdr');
+        const r = el ? el.getBoundingClientRect() : null;
+        return {
+          visible: state.visible,
+          hasActiveBlock: Boolean(state.activeBlock),
+          scroller: state.scroller === window ? 'window' : (state.scroller.id || state.scroller.tagName),
+          ftshY: el ? (el.style.getPropertyValue('--ftsh-y') || getComputedStyle(el).getPropertyValue('--ftsh-y').trim()) : null,
+          rect: r ? { top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height), width: Math.round(r.width) } : null,
+          cols: document.querySelectorAll('#ftsh-inner .ftsh-cell').length
+        };
+      }
+    };
   })();
   </script>
 </body>
