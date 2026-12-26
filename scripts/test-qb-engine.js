@@ -237,14 +237,29 @@ assert(C.normalizePaper('1') === '১ম পত্র' && C.normalizePaper('2') 
 var sOk = 0, cOk = 0;
 for (var bi = 0; bi < parsed100.length; bi++) {
   var qReal = parsed100[bi];
-  var pred = C.classifyQuestion({ stem: qReal.stem, options: qReal.options, explanation: qReal.explanation });
+  var pred = C.classifyQuestion({ stem: qReal.stem, options: qReal.options, explanation: qReal.explanation, formulas: qReal.formulas, concepts: qReal.concepts });
   var gtS = qReal.topics.map(function (t) { return t.subject; });
   var gtC = qReal.topics.map(function (t) { return t.chapter; });
   if (pred.topics.some(function (t) { return gtS.indexOf(t.subject) >= 0; })) sOk++;
   if (pred.topics.some(function (t) { return gtC.indexOf(t.chapter) >= 0; })) cOk++;
 }
 print('Topic Classifier blind accuracy on real 100 BUET Qs: Subject=' + sOk + '%, Chapter=' + cOk + '%');
-assert(sOk >= 85, 'Expected blind Subject accuracy >= 85%, got ' + sOk + '%');
+assert(sOk >= 98, 'Expected blind Subject accuracy >= 98%, got ' + sOk + '%');
+// Verify the exact 4 reported misclassifications + pnp/pH bug are permanently fixed!
+[
+  { n: 82, subj: 'রসায়ন', ch: 'রাসায়নিক পরিবর্তন', label: 'CaCO3 ⇌ CaO + CO2' },
+  { n: 75, subj: 'রসায়ন', ch: 'রাসায়নিক পরিবর্তন', label: 'প্রথম ক্রম বিক্রিয়া সরলরেখা' },
+  { n: 67, subj: 'পদার্থবিজ্ঞান', ch: 'পদার্থের গাঠনিক ধর্ম', label: '100 cm তার Y=2e11' },
+  { n: 46, subj: 'পদার্থবিজ্ঞান', ch: 'ভেক্টর', label: 'নদীর প্রস্থ 400 m মাঝি নৌকা' },
+  { n: 54, subj: 'পদার্থবিজ্ঞান', ch: 'সেমিকন্ডাক্টর ও ইলেকট্রনিক্স', label: 'pnp ট্রানজিস্টর (not pH!)' },
+  { n: 40, subj: 'পদার্থবিজ্ঞান', ch: 'মহাকর্ষ ও অভিকর্ষ', label: 'গ্রহের ভর ও ব্যাসার্ধ (not বৃত্ত!)' },
+  { n: 42, subj: 'পদার্থবিজ্ঞান', ch: 'আধুনিক পদার্থবিজ্ঞানের সূচনা', label: 'ফটোতড়িৎ গ্রাফ (not সরলরেখা!)' }
+].forEach(function (tc) {
+  var qx = parsed100.filter(function (x) { return x.number === tc.n; })[0];
+  var pr = C.classifyQuestion({ stem: qx.stem, options: qx.options, explanation: qx.explanation });
+  assert(pr.topics[0] && pr.topics[0].subject === tc.subj && pr.topics[0].chapter === tc.ch,
+    'Blind #' + tc.n + ' (' + tc.label + ') expected ' + tc.subj + '>' + tc.ch + ', got ' + JSON.stringify(pr.topics[0]));
+});
 var batchRes = C.classifyBatch([{ id: 'u1', stem: 'নিউটনের দ্বিতীয় সূত্র $F=ma$ হলে ত্বরণ কত?', options: ['1','2','3','4'] }]);
 assert(batchRes.classified === 1 && batchRes.questions[0].topics[0].subject === 'পদার্থবিজ্ঞান', 'classifyBatch tags untagged Physics question');
 

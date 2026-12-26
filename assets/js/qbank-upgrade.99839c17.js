@@ -9,7 +9,19 @@
   const C = window.PallaTopicClassifier;
   const bn = (n) => (E ? E.toBnDigits(n) : String(n));
   const esc = (s) => (E ? E.escapeHtml(s) : String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
-  const richMath = (s) => (E && typeof E.renderRichMathText === 'function' ? E.renderRichMathText(s) : esc(s));
+  // Memoized KaTeX Render Cache (instant 0ms tab/column/answer switching!)
+  const mathCache = new Map();
+  const MATH_CACHE_MAX = 2500;
+  function richMath(s) {
+    const key = String(s == null ? '' : s);
+    if (!key) return '';
+    let hit = mathCache.get(key);
+    if (hit !== undefined) return hit;
+    hit = (E && typeof E.renderRichMathText === 'function') ? E.renderRichMathText(key) : esc(key);
+    if (mathCache.size >= MATH_CACHE_MAX) mathCache.delete(mathCache.keys().next().value);
+    mathCache.set(key, hit);
+    return hit;
+  }
 
   const OPT_LBL = ['ক', 'খ', 'গ', 'ঘ'];
   const OPT_KEYS = ['A', 'B', 'C', 'D'];
@@ -21,12 +33,16 @@
     'জীববিজ্ঞান': '#fbbf24',
     'আইসিটি': '#f472b6'
   };
-  const FONT_PREF_KEY = 'palla_qb_font_prefs';
+  const FONT_PREF_KEY = 'palla_font_prefs';
+  const LEGACY_FONT_KEY = 'palla_qb_font_prefs';
   const FONT_META = {
-    hind: { label: 'Hind Siliguri (ক্লিন ডিফল্ট)', stack: "'Hind Siliguri','Noto Sans Bengali',sans-serif" },
-    tiro: { label: 'Tiro Bangla (বইয়ের সেরিফ)', stack: "'Tiro Bangla','Noto Serif Bengali','Hind Siliguri',serif" },
-    noto: { label: 'Noto Sans Bengali (আধুনিক)', stack: "'Noto Sans Bengali','Hind Siliguri',sans-serif" },
-    baloo: { label: 'Baloo Da 2 (স্মুথ রাউন্ডেড)', stack: "'Baloo Da 2','Hind Siliguri',sans-serif" }
+    hind:      { label: 'Hind Siliguri',       sub: 'ক্লিন ডিফল্ট',     family: 'Hind Siliguri',       stack: "'Hind Siliguri','Noto Sans Bengali',sans-serif",          nativeItalic: false },
+    noto:      { label: 'Noto Sans Bengali',   sub: 'আধুনিক স্যান্স',   family: 'Noto Sans Bengali',   stack: "'Noto Sans Bengali','Hind Siliguri',sans-serif",          nativeItalic: false },
+    anek:      { label: 'Anek Bangla',         sub: 'আধুনিক ভ্যারিয়েবল', family: 'Anek Bangla',        stack: "'Anek Bangla','Hind Siliguri',sans-serif",                nativeItalic: false },
+    baloo:     { label: 'Baloo Da 2',          sub: 'স্মুথ রাউন্ডেড',    family: 'Baloo Da 2',          stack: "'Baloo Da 2','Hind Siliguri',sans-serif",                 nativeItalic: false },
+    notoserif: { label: 'Noto Serif Bengali',  sub: 'ক্লাসিক সেরিফ',     family: 'Noto Serif Bengali',  stack: "'Noto Serif Bengali','Tiro Bangla','Hind Siliguri',serif", nativeItalic: false },
+    tiro:      { label: 'Tiro Bangla',         sub: 'বইয়ের সেরিফ + ইটালিক', family: 'Tiro Bangla',    stack: "'Tiro Bangla','Noto Serif Bengali','Hind Siliguri',serif", nativeItalic: true },
+    mina:      { label: 'Mina',                sub: 'জ্যামিতিক স্যান্স',  family: 'Mina',               stack: "'Mina','Hind Siliguri',sans-serif",                       nativeItalic: false }
   };
 
   /* ---- Memoized Normalization Cache (Zero Redundant Parsing!) ---- */
@@ -102,25 +118,63 @@
     sampleOpen: false
   };
 
-  /* ---- Font Preferences (synced to BOTH Question Bank AND Live Battle!) ---- */
-  const DEFAULT_FONT = { family: 'hind', stemPx: 15, optPx: 13.5, ratPx: 12.2, lh: 1.58 };
+  /* ---- Global Typography Store (synced to Question Bank, Live Battle, Self-Exam, Formula Sheet & App!) ---- */
+  const DEFAULT_FONT = { family: 'hind', weight: 400, italic: false, scope: 'all', scalePct: 100, stemPx: 15, optPx: 13.5, ratPx: 12.2, lh: 1.56 };
   let fontPrefs = (() => {
-    try { return Object.assign({}, DEFAULT_FONT, JSON.parse(localStorage.getItem(FONT_PREF_KEY) || '{}')); }
-    catch (e) { return Object.assign({}, DEFAULT_FONT); }
+    try {
+      const cur = localStorage.getItem(FONT_PREF_KEY);
+      const leg = !cur ? localStorage.getItem(LEGACY_FONT_KEY) : null;
+      return Object.assign({}, DEFAULT_FONT, JSON.parse(cur || leg || '{}'));
+    } catch (e) { return Object.assign({}, DEFAULT_FONT); }
   })();
   function applyFontPrefs() {
     const meta = FONT_META[fontPrefs.family] || FONT_META.hind;
     const root = document.documentElement;
+    const w = [400, 500, 600, 700].includes(Number(fontPrefs.weight)) ? Number(fontPrefs.weight) : 400;
+    const pct = Math.min(130, Math.max(85, Number(fontPrefs.scalePct) || 100));
+    const stemPx = Math.min(24, Math.max(12.5, +((Number(fontPrefs.stemPx) || 15) * pct / 100).toFixed(1)));
+    const optPx = Math.min(20, Math.max(11.5, +((Number(fontPrefs.optPx) || 13.5) * pct / 100).toFixed(1)));
+    const ratPx = Math.min(18, Math.max(10.5, +((Number(fontPrefs.ratPx) || 12.2) * pct / 100).toFixed(1)));
+    const cssStyle = fontPrefs.italic ? (meta.nativeItalic ? 'italic' : 'oblique 12deg') : 'normal';
+
+    root.style.setProperty('--bn-font-family', meta.stack);
+    root.style.setProperty('--bn-font-weight', String(w));
+    root.style.setProperty('--bn-font-style', cssStyle);
     root.style.setProperty('--pqb-bn-font', meta.stack);
-    root.style.setProperty('--pqb-stem-px', `${Math.min(22, Math.max(12.5, Number(fontPrefs.stemPx) || 15))}px`);
-    root.style.setProperty('--pqb-opt-px', `${Math.min(18, Math.max(11.5, Number(fontPrefs.optPx) || 13.5))}px`);
-    root.style.setProperty('--pqb-rat-px', `${Math.min(16, Math.max(10.5, Number(fontPrefs.ratPx) || 12.2))}px`);
-    root.style.setProperty('--pqb-lh', String(Number(fontPrefs.lh) || 1.58));
-    // Also sync global battle question font so fonts stay consistent across quiz/battle!
+    root.style.setProperty('--pqb-bn-weight', String(w));
+    root.style.setProperty('--pqb-bn-style', cssStyle);
+    root.style.setProperty('--pqb-stem-px', `${stemPx}px`);
+    root.style.setProperty('--pqb-opt-px', `${optPx}px`);
+    root.style.setProperty('--pqb-rat-px', `${ratPx}px`);
+    root.style.setProperty('--pqb-lh', String(Number(fontPrefs.lh) || 1.56));
+    // Sync Live Battle & Formula Sheet globally!
     root.style.setProperty('--q-font-family', `PallaLatin, ${meta.stack}`);
+    root.style.setProperty('--formula-font-family', `PallaLatin, ${meta.stack}`);
+    root.setAttribute('data-bn-family', fontPrefs.family);
+    root.setAttribute('data-bn-weight', String(w));
+    root.setAttribute('data-bn-italic', fontPrefs.italic ? '1' : '0');
+    root.setAttribute('data-bn-scope', fontPrefs.scope === 'question' ? 'question' : 'all');
+    root.setAttribute('data-bn-custom', '1');
     if (fontPrefs.family === 'tiro') root.setAttribute('data-qfont', 'tiro');
     else if (root.getAttribute('data-qfont') === 'tiro') root.removeAttribute('data-qfont');
+
+    const fqSel = document.getElementById('formula-font-quick-select');
+    if (fqSel && fqSel.value !== fontPrefs.family && [...fqSel.options].some((o) => o.value === fontPrefs.family)) fqSel.value = fontPrefs.family;
     try { localStorage.setItem(FONT_PREF_KEY, JSON.stringify(fontPrefs)); } catch (e) {}
+    if (document.fonts && typeof document.fonts.load === 'function') {
+      document.fonts.load(`${fontPrefs.italic && meta.nativeItalic ? 'italic' : 'normal'} ${w} 16px "${meta.family}"`, 'বাংলা প্রশ্ন ব্যাংক').catch(() => {});
+    }
+  }
+  function warmupAllFonts() {
+    if (!document.fonts || typeof document.fonts.load !== 'function') return;
+    const run = () => {
+      Object.values(FONT_META).forEach((m) => {
+        document.fonts.load(`400 15px "${m.family}"`, 'বাংলা').catch(() => {});
+        if (m.nativeItalic) document.fonts.load(`italic 400 15px "${m.family}"`, 'বাংলা').catch(() => {});
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 500);
   }
 
   function toast(msg, kind) { if (typeof window.showToast === 'function') window.showToast(msg, kind || 'info'); }
@@ -201,13 +255,27 @@
       html.light-mode #palla-offline-status-pill { background:#f1f5f9; border-color:#cbd5e1; color:#475569; }
       html.light-mode #palla-offline-status-pill[data-ready="1"] { background:#ecfdf5; border-color:#6ee7b7; color:#047857; }
 
-      .pqb-hdr-pill { height:32px; padding:0 11px; border-radius:999px; border:1px solid #26344b; background:#111827; color:#e2e8f0; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap; transition:border-color 140ms ease, background 140ms ease; }
+      /* Strictly 2-Line Unified Sticky Chrome (<= 104px on desktop >= 1024px) */
+      .pqb-top-chrome { position:sticky; top:0; z-index:32; border-radius:14px; border:1px solid #223047; background:rgba(13,20,36,0.96); padding:6px 10px; display:flex; flex-direction:column; gap:6px; transition:border-color 180ms cubic-bezier(0.22,1,0.36,1), box-shadow 180ms cubic-bezier(0.22,1,0.36,1); }
+      html.light-mode .pqb-top-chrome { background:rgba(255,255,255,0.97); border-color:#cbd5e1; }
+      .pqb-line1 { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:36px; flex-wrap:nowrap; }
+      .pqb-line1-left { display:flex; align-items:center; gap:7px; flex-shrink:0; min-width:0; }
+      .pqb-brand-ico { width:28px; height:28px; border-radius:9px; background:linear-gradient(135deg,#14b8a6,#059669); color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+      .pqb-title { font-size:15px; font-weight:800; color:#f8fafc; line-height:1.2; white-space:nowrap; margin:0; }
+      .pqb-total-badge { padding:2px 8px; border-radius:999px; background:rgba(20,184,166,0.14); border:1px solid rgba(45,212,191,0.35); color:#5eead4; font-size:11px; font-weight:700; white-space:nowrap; }
+      html.light-mode .pqb-title { color:#0f172a; }
+      html.light-mode .pqb-total-badge { background:#ccfbf1; border-color:#14b8a6; color:#0f766e; }
+      .pqb-subj-mount { flex:1 1 auto; min-width:0; display:flex; align-items:center; justify-content:center; overflow-x:auto; scrollbar-width:none; }
+      .pqb-subj-mount::-webkit-scrollbar { display:none; }
+      .pqb-line1-right { display:flex; align-items:center; gap:5px; flex-shrink:0; }
+
+      .pqb-hdr-pill { height:30px; padding:0 10px; border-radius:999px; border:1px solid #26344b; background:#111827; color:#e2e8f0; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; transition:border-color 140ms ease, background 140ms ease; }
       .pqb-hdr-pill[data-active="1"] { border-color:rgba(52,211,153,0.45); color:#6ee7b7; background:rgba(16,185,129,0.1); }
-      #qbank-font-btn { border-color:rgba(167,139,250,0.42); color:#ddd6fe; background:rgba(139,92,246,0.14); }
-      #qbank-font-btn:hover { background:rgba(139,92,246,0.24); }
-      .pqb-hdr-btn { height:32px; width:32px; border-radius:10px; border:1px solid #26344b; background:#111827; color:#e2e8f0; font-size:16px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+      #qbank-font-btn { border-color:rgba(167,139,250,0.45); color:#ddd6fe; background:rgba(139,92,246,0.15); }
+      #qbank-font-btn:hover { background:rgba(139,92,246,0.26); }
+      .pqb-hdr-btn { height:30px; width:30px; border-radius:9px; border:1px solid #26344b; background:#111827; color:#e2e8f0; font-size:16px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
       .pqb-hdr-btn:hover, .pqb-hdr-pill:hover { background:#1b263b; }
-      .pqb-hdr-primary { height:32px; padding:0 13px; border-radius:10px; border:1px solid rgba(45,212,191,0.4); background:linear-gradient(135deg,#0d9488,#059669); color:#fff; font-size:12px; font-weight:800; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; }
+      .pqb-hdr-primary { height:30px; padding:0 11px; border-radius:9px; border:1px solid rgba(45,212,191,0.4); background:linear-gradient(135deg,#0d9488,#059669); color:#fff; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer; white-space:nowrap; }
       html.light-mode .pqb-hdr-pill, html.light-mode .pqb-hdr-btn { background:#fff; border-color:#cbd5e1; color:#0f172a; }
       html.light-mode #qbank-font-btn { background:#ede9fe; border-color:#a78bfa; color:#5b21b6; }
       html.light-mode #palla-qb-shell-header h2 { color:#0f172a; }
@@ -227,47 +295,52 @@
       .pqb-health-banner { border-radius:11px; border:1px solid rgba(251,191,36,0.45); background:rgba(245,158,11,0.1); padding:8px 11px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; color:#fde68a; }
       html.light-mode .pqb-health-banner { background:#fef3c7; border-color:#f59e0b; color:#92400e; }
 
-      /* Unified Sticky Filter & Action Bar */
-      .pqb-sticky-bar { position:sticky; top:0; z-index:30; border-radius:14px; border:1px solid #223047; background:#0d1424; padding:10px; display:flex; flex-direction:column; gap:8px; }
-      html.light-mode .pqb-sticky-bar { background:#fff; border-color:#cbd5e1; }
-      .pqb-subj-pills { display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:1px; }
-      .pqb-subj-pills::-webkit-scrollbar { display:none; }
-      .pqb-subj-pill { height:31px; padding:0 12px; border-radius:999px; border:1px solid #253349; background:#111927; color:#cbd5e1; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:background 130ms ease, border-color 130ms ease, color 130ms ease; }
-      .pqb-subj-pill:hover { background:#1b2840; color:#f8fafc; }
-      .pqb-subj-pill.is-active { background:rgba(20,184,166,0.18); border-color:var(--pill-accent,#2dd4bf); color:#f8fafc; box-shadow:inset 0 0 0 1px var(--pill-accent,#2dd4bf); }
-      .pqb-subj-dot { width:7px; height:7px; border-radius:999px; background:var(--pill-accent,#2dd4bf); flex-shrink:0; }
-      .pqb-cnt { font-size:10.5px; opacity:0.82; font-variant-numeric:tabular-nums; }
-      html.light-mode .pqb-subj-pill { background:#f1f5f9; border-color:#cbd5e1; color:#334155; }
-      html.light-mode .pqb-subj-pill.is-active { background:#e0f2fe; color:#0f172a; }
+      /* Segmented Subject Pill Strip with GPU Sliding Active Indicator */
+      .pqb-sticky-bar { position:static; background:transparent; border:0; border-top:1px solid #1b2638; border-radius:0; padding:6px 0 0; display:flex; flex-direction:column; gap:6px; }
+      html.light-mode .pqb-sticky-bar { border-top-color:#e2e8f0; background:transparent; }
+      .pqb-subj-pills { position:relative; display:inline-flex; align-items:center; gap:2px; padding:2px; border-radius:999px; border:1px solid #223047; background:#0b1120; flex-shrink:0; }
+      html.light-mode .pqb-subj-pills { background:#f1f5f9; border-color:#cbd5e1; }
+      .pqb-subj-glider { position:absolute; top:2px; bottom:2px; left:2px; border-radius:999px; background:rgba(45,212,191,0.16); border:1px solid var(--glider-accent,#2dd4bf); pointer-events:none; transition:transform 180ms cubic-bezier(0.22,1,0.36,1), width 180ms cubic-bezier(0.22,1,0.36,1), border-color 180ms ease; will-change:transform, width; }
+      .pqb-subj-pill { position:relative; z-index:1; height:27px; padding:0 10px; border-radius:999px; border:0; background:transparent; color:#cbd5e1; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:4px; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:color 140ms ease; }
+      .pqb-subj-pill:hover { color:#f8fafc; }
+      .pqb-subj-pill.is-active { color:#fff; }
+      .pqb-subj-dot { width:6px; height:6px; border-radius:999px; background:var(--pill-accent,#2dd4bf); flex-shrink:0; }
+      .pqb-cnt { font-size:10px; opacity:0.78; font-variant-numeric:tabular-nums; }
+      html.light-mode .pqb-subj-pill { color:#334155; }
+      html.light-mode .pqb-subj-pill.is-active { color:#0f172a; }
+      html.light-mode .pqb-subj-glider { background:#e0f2fe; }
 
-      .pqb-filter-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-      .pqb-select-strip { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-      .pqb-search-wrap { position:relative; flex:1 1 200px; min-width:160px; }
-      .pqb-search-wrap svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:#64748b; pointer-events:none; }
-      .pqb-inp, .pqb-sel, .pqb-ta { border-radius:9px; border:1px solid #253349; background:#111827; color:#f1f5f9; font-size:12px; line-height:1.45; outline:none; transition:border-color 140ms ease; }
-      .pqb-inp, .pqb-sel { height:32px; padding:0 7px; }
-      .pqb-search-inp { width:100%; height:32px; padding:0 10px 0 30px; }
+      /* Line 2: Single Horizontal Unified Filter + View + Launch Row (ZERO overlap at 1280px & 1440px!) */
+      .pqb-line2-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap; min-height:32px; overflow:hidden; }
+      .pqb-line2-left { display:flex; align-items:center; gap:5px; flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+      .pqb-line2-left::-webkit-scrollbar { display:none; }
+      .pqb-line2-right { display:flex; align-items:center; gap:4px; flex-shrink:0; flex-wrap:nowrap; }
+      .pqb-search-wrap { position:relative; flex:1 1 130px; min-width:110px; max-width:220px; }
+      .pqb-search-wrap svg { position:absolute; left:9px; top:50%; transform:translateY(-50%); width:13px; height:13px; color:#64748b; pointer-events:none; }
+      .pqb-inp, .pqb-sel, .pqb-ta { border-radius:8px; border:1px solid #253349; background:#111827; color:#f1f5f9; font-size:11.5px; line-height:1.4; outline:none; transition:border-color 140ms ease; }
+      .pqb-inp, .pqb-sel { height:30px; padding:0 6px; }
+      .pqb-search-inp { width:100%; height:30px; padding:0 8px 0 27px; }
       .pqb-ta { width:100%; padding:10px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; resize:vertical; }
       .pqb-inp:focus, .pqb-sel:focus, .pqb-ta:focus { border-color:#14b8a6; }
       html.light-mode .pqb-inp, html.light-mode .pqb-sel, html.light-mode .pqb-ta { background:#f8fafc; border-color:#cbd5e1; color:#0f172a; }
-      .pqb-sel { max-width:138px; }
+      .pqb-sel { max-width:116px; flex-shrink:0; }
+      @media (max-width:1360px) { .pqb-sel.pqb-xl-only { display:none; } }
 
-      .pqb-act-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; padding-top:7px; border-top:1px solid #1b2638; }
-      html.light-mode .pqb-act-row { border-top-color:#e2e8f0; }
-      .pqb-grp { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+      .pqb-bulk-bar { display:flex; align-items:center; gap:6px; padding:4px 8px; border-radius:9px; border:1px solid rgba(16,185,129,0.4); background:rgba(16,185,129,0.1); font-size:11.5px; }
 
+      @media (max-width:1023px) {
+        .pqb-top-chrome { position:static; padding:7px 8px; }
+        .pqb-line1 { flex-wrap:wrap; gap:6px; }
+        .pqb-subj-mount { order:3; flex:1 1 100%; justify-content:flex-start; }
+        .pqb-sel.pqb-desk-only { display:none; }
+      }
       @media (max-width:959px) { #pqb-toggle-cols-btn { display:none !important; } }
       @media (max-width:640px) {
-        .pqb-sticky-bar { position:static; padding:8px; gap:6px; }
-        .pqb-filter-row { flex-direction:column; align-items:stretch; gap:6px; }
-        .pqb-search-wrap { flex:0 0 32px; min-width:0; width:100%; height:32px; }
-        .pqb-select-strip { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
-        .pqb-select-strip::-webkit-scrollbar { display:none; }
-        .pqb-select-strip .pqb-sel, .pqb-select-strip .pqb-btn { flex-shrink:0; height:30px; font-size:11px; }
-        .pqb-act-row { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-top:6px; }
-        .pqb-act-row::-webkit-scrollbar { display:none; }
-        .pqb-grp { flex-wrap:nowrap; flex-shrink:0; }
-        .pqb-act-row .pqb-btn { height:28px; padding:0 8px; font-size:10.5px; }
+        .pqb-line1-right { gap:4px; }
+        .pqb-hdr-pill, .pqb-hdr-primary { height:28px; padding:0 8px; font-size:10.5px; }
+        .pqb-hdr-btn { height:28px; width:28px; }
+        .pqb-search-wrap { flex:1 1 110px; min-width:95px; }
+        #pqb-pagesize-sel, #pqb-toggle-exp-btn, #pqb-launch-room-btn { display:none; }
         .pqb-cards-grid { padding-bottom:92px; }
       }
 
@@ -317,13 +390,11 @@
       .pqb-card.is-review { border-color:rgba(245,158,11,0.55); border-left-color:#f59e0b; }
       html.light-mode .pqb-card { background:#fff; border-color:#cbd5e1; border-left-color:var(--pqb-accent, #0d9488); }
 
-      .pqb-card-hdr { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
-      .pqb-meta-line { display:flex; flex-wrap:wrap; align-items:center; gap:5px; min-width:0; flex:1; }
-      .pqb-num { font-size:11.5px; font-weight:800; color:#94a3b8; font-variant-numeric:tabular-nums; }
-      .pqb-pill { display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; line-height:1.45; border:1px solid #26344a; background:#151f30; color:#cbd5e1; max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-      .pqb-pill-exam { border-color:rgba(45,212,191,0.4); background:rgba(20,184,166,0.12); color:#5eead4; }
-      .pqb-pill-time { border-color:rgba(56,189,248,0.35); background:rgba(14,165,233,0.1); color:#7dd3fc; font-variant-numeric:tabular-nums; }
-      .pqb-pill-topic { border-color:rgba(129,140,248,0.35); background:rgba(99,102,241,0.12); color:#c7d2fe; }
+      .pqb-card-hdr { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:nowrap; min-width:0; }
+      .pqb-meta-line { display:flex; flex-wrap:nowrap; align-items:center; gap:4px; min-width:0; flex:1; overflow:hidden; }
+      .pqb-num { font-size:11.5px; font-weight:800; color:#94a3b8; font-variant-numeric:tabular-nums; flex-shrink:0; }
+      .pqb-pill { display:inline-flex; align-items:center; gap:3px; padding:2px 6px; border-radius:999px; font-size:10px; font-weight:700; line-height:1.4; border:1px solid #26344a; background:#151f30; color:#cbd5e1; max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex-shrink:0; }
+      .pqb-pill-topic { border-color:rgba(129,140,248,0.35); background:rgba(99,102,241,0.12); color:#c7d2fe; flex:0 1 auto; min-width:0; max-width:220px; }
       .pqb-pill-svg { border-color:rgba(232,121,249,0.4); background:rgba(192,38,211,0.12); color:#f0abfc; }
       .pqb-pill-warn { border-color:rgba(251,191,36,0.45); background:rgba(245,158,11,0.14); color:#fde68a; }
       html.light-mode .pqb-pill { background:#f1f5f9; border-color:#cbd5e1; color:#334155; }
@@ -336,10 +407,10 @@
       .pqb-ico-del:hover { color:#fb7185; border-color:rgba(244,63,94,0.4); background:rgba(244,63,94,0.12); }
       html.light-mode .pqb-ico-btn { background:#f1f5f9; border-color:#cbd5e1; color:#475569; }
 
-      /* Typography: KaTeX_Main (PallaLatin) + User's Chosen Self-Hosted Bangla Font! */
-      .pqb-stem { font-family:PallaLatin,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',sans-serif); font-size:var(--pqb-stem-px,15px); font-weight:500; color:#f8fafc; line-height:var(--pqb-lh,1.62); word-break:break-word; overflow-x:auto; }
+      /* Typography: KaTeX_Main (PallaLatin) + Global User Bangla Font, Weight & Italic! */
+      .pqb-stem { font-family:PallaLatin,var(--bn-font-family,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',sans-serif)); font-size:var(--pqb-stem-px,15px); font-weight:var(--bn-font-weight,500); font-style:var(--bn-font-style,normal); font-synthesis:weight style; color:#f8fafc; line-height:var(--pqb-lh,1.62); word-break:break-word; overflow-x:auto; }
       html.light-mode .pqb-stem { color:#0f172a; }
-      .pqb-stem .katex, .pqb-opt-txt .katex, .pqb-opt-rat .katex, .pqb-study-box .katex { font-family:KaTeX_Main,'Times New Roman',serif; font-size:1.07em; font-weight:400; vertical-align:-0.04em; }
+      .pqb-stem .katex, .pqb-opt-txt .katex, .pqb-opt-rat .katex, .pqb-study-box .katex { font-family:KaTeX_Main,'Times New Roman',serif; font-size:1.07em; font-weight:400; font-style:normal; vertical-align:-0.04em; }
       .pqb-math-block { margin:6px 0; overflow-x:auto; padding:4px 0; }
       .pqb-math-block .katex-display { margin:0.25em 0 !important; }
 
@@ -351,7 +422,7 @@
       /* 2x2 Option Grid (supports Option Images / SVGs + Zoom!) */
       .pqb-opts-grid { display:grid; grid-template-columns:1fr; gap:7px; }
       @media (min-width:540px) { .pqb-opts-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-      .pqb-opt { font-family:PallaLatin,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',sans-serif) !important; font-weight:400 !important; text-align:left; border-radius:10px; border:1px solid #223047; background:#111927; padding:9px 11px; color:#e2e8f0; font-size:var(--pqb-opt-px,13.5px); line-height:var(--pqb-lh,1.55); cursor:pointer; display:flex; flex-direction:column; gap:5px; transition:border-color 130ms ease, background 130ms ease; min-width:0; }
+      .pqb-opt { font-family:PallaLatin,var(--bn-font-family,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',sans-serif)) !important; font-weight:var(--bn-font-weight,400) !important; font-style:var(--bn-font-style,normal); font-synthesis:weight style; text-align:left; border-radius:10px; border:1px solid #223047; background:#111927; padding:9px 11px; color:#e2e8f0; font-size:var(--pqb-opt-px,13.5px); line-height:var(--pqb-lh,1.55); cursor:pointer; display:flex; flex-direction:column; gap:5px; transition:border-color 130ms ease, background 130ms ease; min-width:0; }
       .pqb-opt:hover { border-color:#38bdf8; }
       .pqb-opt.is-correct { border-color:rgba(16,185,129,0.72); background:rgba(16,185,129,0.12); color:#ecfdf5; }
       .pqb-opt.is-wrong-pick { border-color:rgba(244,63,94,0.72); background:rgba(244,63,94,0.12); color:#ffe4e6; }
@@ -370,10 +441,20 @@
       .pqb-battle-opt-media { margin-top:6px; max-width:190px; padding:3px !important; cursor:zoom-in; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; }
       .pqb-battle-opt-media svg { width:100%; height:auto; max-height:84px; display:block; }
       .pqb-battle-opt-media img { height:68px !important; max-height:80px !important; width:auto !important; max-width:100% !important; border-radius:6px; object-fit:contain; display:block; margin:0 auto; }
-      .pqb-opt-rat { font-size:var(--pqb-rat-px,12.2px); font-weight:400 !important; color:#cbd5e1; line-height:var(--pqb-lh,1.55); padding-left:29px; }
+      .pqb-opt-rat { font-size:var(--pqb-rat-px,12.2px); font-weight:var(--bn-font-weight,400) !important; font-style:var(--bn-font-style,normal); font-synthesis:weight style; color:#cbd5e1; line-height:var(--pqb-lh,1.55); padding-left:29px; }
       .pqb-opt.is-correct .pqb-opt-rat { color:#86efac; }
       html.light-mode .pqb-opt-rat { color:#475569; }
       html.light-mode .pqb-opt.is-correct .pqb-opt-rat { color:#047857; }
+      .pqb-pill-exam { border-color:rgba(45,212,191,0.4); background:rgba(20,184,166,0.12); color:#5eead4; }
+      .pqb-pill-time { border-color:rgba(56,189,248,0.35); background:rgba(14,165,233,0.1); color:#7dd3fc; font-variant-numeric:tabular-nums; }
+      .pqb-font-list-btn { height:32px; padding:0 9px; border-radius:8px; border:1px solid #253349; background:#111827; color:#e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:6px; cursor:pointer; transition:border-color 130ms ease, background 130ms ease; }
+      .pqb-font-list-btn:hover { background:#1b263b; }
+      .pqb-font-list-btn.is-on { border-color:#a78bfa; background:rgba(139,92,246,0.18); color:#fff; }
+      html.light-mode .pqb-font-list-btn { background:#f8fafc; border-color:#cbd5e1; color:#0f172a; }
+      html.light-mode .pqb-font-list-btn.is-on { background:#ede9fe; border-color:#7c3aed; color:#4c1d95; }
+      .pqb-font-prev { border-radius:9px; border:1px solid #223047; background:#090f1c; padding:8px 10px; line-height:1.55; color:#f1f5f9; }
+      html.light-mode .pqb-font-prev { background:#f8fafc; border-color:#cbd5e1; color:#0f172a; }
+      @media (prefers-reduced-motion: reduce) { .pqb-subj-glider, .pqb-top-chrome, .pqb-popover { transition:none !important; animation:none !important; } }
 
       .pqb-card-foot { border-top:1px solid #1b2638; padding-top:7px; display:flex; flex-direction:column; gap:6px; }
       html.light-mode .pqb-card-foot { border-top-color:#e2e8f0; }
@@ -574,84 +655,96 @@
         <button type="button" id="pqb-open-diag-inline" class="pqb-btn pqb-btn-amber">ডায়াগনস্টিক ও ব্যাকআপ মেরামত</button>
       </div>` : ''}
 
-      <div class="pqb-subj-pills" role="tablist" aria-label="বিষয় দ্রুত বাছাই">
-        <button type="button" class="pqb-subj-pill ${ui.subject === 'all' ? 'is-active' : ''}" data-pqb-subj-pill="all" style="--pill-accent:#2dd4bf;">
-          সব <span class="pqb-cnt">(${bn(ui.allItems.length)})</span>
-        </button>
-        ${facets.subjEntries.map(([s, c]) => `
-          <button type="button" class="pqb-subj-pill ${ui.subject === s ? 'is-active' : ''}" data-pqb-subj-pill="${esc(s)}" style="--pill-accent:${SUBJ_ACCENT[s] || '#38bdf8'};">
-            <span class="pqb-subj-dot"></span>${esc(s)} <span class="pqb-cnt">(${bn(c)})</span>
-          </button>`).join('')}
-        ${facets.untaggedCount > 0 ? `<button type="button" class="pqb-subj-pill ${ui.subject === '__untagged__' ? 'is-active' : ''}" data-pqb-subj-pill="__untagged__" style="--pill-accent:#94a3b8;">টপিক নেই <span class="pqb-cnt">(${bn(facets.untaggedCount)})</span></button>` : ''}
-      </div>
-
-      <div class="pqb-filter-row">
-        <div class="pqb-search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="pqb-ui-search" type="search" class="pqb-inp pqb-search-inp" placeholder="প্রশ্ন, টপিক, সূত্র বা রেফারেন্স খুঁজো..." value="${esc(ui.search)}" />
-        </div>
-        <div class="pqb-select-strip">
-          <select id="pqb-f-subject" class="pqb-sel" aria-label="বিষয়">
-            <option value="all">সব বিষয় (${bn(ui.allItems.length)})</option>
-            ${facets.subjEntries.map(([s, c]) => `<option value="${esc(s)}" ${ui.subject === s ? 'selected' : ''}>${esc(s)} (${bn(c)})</option>`).join('')}
-          </select>
-          <select id="pqb-f-paper" class="pqb-sel" aria-label="পত্র">
+      <div class="pqb-line2-row">
+        <div class="pqb-line2-left">
+          <div class="pqb-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="pqb-ui-search" type="search" class="pqb-inp pqb-search-inp" placeholder="খুঁজো... প্রশ্ন, টপিক, সূত্র" value="${esc(ui.search)}" />
+          </div>
+          <select id="pqb-f-paper" class="pqb-sel pqb-desk-only" aria-label="পত্র">
             <option value="all">সব পত্র</option>
             ${facets.paperEntries.map(([p, c]) => `<option value="${esc(p)}" ${ui.paper === p ? 'selected' : ''}>${esc(p)} (${bn(c)})</option>`).join('')}
           </select>
-          <select id="pqb-f-chapter" class="pqb-sel" aria-label="অধ্যায়" style="max-width:190px;">
+          <select id="pqb-f-chapter" class="pqb-sel pqb-desk-only" aria-label="অধ্যায়" style="max-width:155px;">
             <option value="all">সব অধ্যায় (${bn(facets.chapterEntries.length)})</option>
             ${facets.chapterEntries.map(([c, n]) => `<option value="${esc(c)}" ${ui.chapter === c ? 'selected' : ''}>${esc(c)} (${bn(n)})</option>`).join('')}
           </select>
-          ${facets.subtopicEntries.length ? `
-          <select id="pqb-f-subtopic" class="pqb-sel" aria-label="সাব-টপিক" style="max-width:170px;">
-            <option value="all">সব টপিক (${bn(facets.subtopicEntries.length)})</option>
-            ${facets.subtopicEntries.map(([st, n]) => `<option value="${esc(st)}" ${ui.subtopic === st ? 'selected' : ''}>${esc(st)} (${bn(n)})</option>`).join('')}
-          </select>` : ''}
-          <select id="pqb-f-exam" class="pqb-sel" aria-label="পরীক্ষা">
+          <select id="pqb-f-exam" class="pqb-sel pqb-desk-only pqb-xl-only" aria-label="পরীক্ষা" style="max-width:108px;">
             <option value="all">সব পরীক্ষা</option>
             ${facets.examEntries.map(([k, v]) => `<option value="${esc(k)}" ${ui.exam === k ? 'selected' : ''}>${esc(k)} (${bn(v)})</option>`).join('')}
           </select>
-          <select id="pqb-f-year" class="pqb-sel" aria-label="সাল">
+          <select id="pqb-f-year" class="pqb-sel pqb-desk-only pqb-xl-only" aria-label="সাল" style="max-width:82px;">
             <option value="all">সব সাল</option>
             ${facets.years.map((y) => `<option value="${esc(y)}" ${ui.year === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}
           </select>
           <button id="pqb-more-filter-btn" type="button" class="pqb-btn ${extraCount ? 'is-on' : ''}">ফিল্টার +${extraCount ? ` (${bn(extraCount)})` : ''}</button>
-          ${hasActiveFilters() ? `<button id="pqb-reset-filter-btn" type="button" class="pqb-btn" title="সব রিসেট">↺ রিসেট</button>` : ''}
-        </div>
-      </div>
-
-      <div class="pqb-act-row">
-        <div class="pqb-grp">
-          <label class="pqb-btn" style="cursor:pointer;">
+          ${hasActiveFilters() ? `<button id="pqb-reset-filter-btn" type="button" class="pqb-btn" title="সব রিসেট">↺</button>` : ''}
+          <label class="pqb-btn" style="cursor:pointer;" title="এই পেজের সব নির্বাচন">
             <input id="pqb-select-page-chk" type="checkbox" ${allPageSelected ? 'checked' : ''} style="accent-color:#10b981;margin:0;" />
-            <span>সব (${bn(filtered.length)}টি)</span>
+            <span>সব</span>
           </label>
-          ${selCount > 0 ? `
-            <span class="pqb-chip">${bn(selCount)}টি নির্বাচিত <button type="button" id="pqb-clear-sel-chip">×</button></span>
-            <button type="button" id="pqb-bulk-draft-btn" class="pqb-btn pqb-btn-violet">+ ড্রাফটে</button>
-            <button type="button" id="pqb-bulk-del-btn" class="pqb-btn pqb-btn-danger">ডিলিট</button>
-          ` : chips.map((c) => `<span class="pqb-chip ${c.ex ? 'pqb-chip-ex' : ''}">${esc(c.l)} <button type="button" data-pqb-rmchip="${esc(c.k)}">×</button></span>`).join('')}
         </div>
-        <div class="pqb-grp">
-          <button id="pqb-font-bar-btn" type="button" class="pqb-btn pqb-btn-violet" title="বাংলা ফন্ট ও সাইজ">অ ফন্ট</button>
-          <button id="pqb-toggle-ans-btn" type="button" class="pqb-btn ${ui.showAnswers ? 'is-on' : ''}">${ui.showAnswers ? '👁 উত্তর চালু' : '🙈 উত্তর লুকানো'}</button>
+        <div class="pqb-line2-right">
+          <button id="pqb-toggle-ans-btn" type="button" class="pqb-btn ${ui.showAnswers ? 'is-on' : ''}">${ui.showAnswers ? 'উত্তর' : 'লুকানো'}</button>
           <button id="pqb-toggle-exp-btn" type="button" class="pqb-btn ${ui.showExplanations ? 'is-on' : ''}">ব্যাখ্যা</button>
-          <select id="pqb-pagesize-sel" class="pqb-sel" style="height:29px;font-size:11px;padding:0 6px;" title="প্রতি পেজে প্রশ্ন">
+          <select id="pqb-pagesize-sel" class="pqb-sel" style="height:29px;font-size:11px;padding:0 5px;max-width:86px;" title="প্রতি পেজে প্রশ্ন">
             <option value="20" ${ui.pageSize === 20 ? 'selected' : ''}>20/পেজ</option>
             <option value="50" ${ui.pageSize === 50 ? 'selected' : ''}>50/পেজ</option>
             <option value="0" ${ui.pageSize === 0 ? 'selected' : ''}>সব (${bn(filtered.length)})</option>
           </select>
-          <button id="pqb-toggle-cols-btn" type="button" class="pqb-btn">${ui.cols === 2 ? '⊞ ২ কলাম' : '☰ ১ কলাম'}</button>
+          <button id="pqb-toggle-cols-btn" type="button" class="pqb-btn" title="১/২ কলাম">${ui.cols === 2 ? '⊞ ২' : '☰ ১'}</button>
           <button id="pqb-exam-settings-btn" type="button" class="pqb-btn" title="পরীক্ষার সেটিংস">⚙</button>
           <button id="pqb-launch-self-btn" type="button" class="pqb-btn pqb-btn-exam">▶ সেলফ পরীক্ষা</button>
           <button id="pqb-launch-room-btn" type="button" class="pqb-btn pqb-btn-room">লাইভ রুম</button>
         </div>
       </div>
+
+      ${selCount > 0 ? `
+      <div class="pqb-bulk-bar">
+        <strong>${bn(selCount)}টি নির্বাচিত</strong>
+        <button type="button" id="pqb-clear-sel-chip" class="pqb-btn">বাতিল</button>
+        <button type="button" id="pqb-bulk-draft-btn" class="pqb-btn pqb-btn-violet">+ ড্রাফটে</button>
+        <button type="button" id="pqb-bulk-del-btn" class="pqb-btn pqb-btn-danger">ডিলিট</button>
+      </div>` : ''}
     `;
 
+    // Mount Segmented Subject Pill Strip inside Line 1 (#pqb-subj-tabs-mount) with GPU sliding glider!
+    const tabsMount = document.getElementById('pqb-subj-tabs-mount');
+    if (tabsMount) {
+      const totalBadge = document.getElementById('qbank-total-badge');
+      if (totalBadge) totalBadge.textContent = bn(ui.allItems.length);
+      tabsMount.innerHTML = `
+        <div class="pqb-subj-pills" role="tablist" aria-label="বিষয় দ্রুত বাছাই">
+          <span class="pqb-subj-glider" id="pqb-subj-glider" aria-hidden="true"></span>
+          <button type="button" class="pqb-subj-pill ${ui.subject === 'all' ? 'is-active' : ''}" data-pqb-subj-pill="all" style="--pill-accent:#2dd4bf;">
+            সব <span class="pqb-cnt">(${bn(ui.allItems.length)})</span>
+          </button>
+          ${facets.subjEntries.map(([s, c]) => `
+            <button type="button" class="pqb-subj-pill ${ui.subject === s ? 'is-active' : ''}" data-pqb-subj-pill="${esc(s)}" style="--pill-accent:${SUBJ_ACCENT[s] || '#38bdf8'};">
+              <span class="pqb-subj-dot"></span>${esc(s)} <span class="pqb-cnt">(${bn(c)})</span>
+            </button>`).join('')}
+          ${facets.untaggedCount > 0 ? `<button type="button" class="pqb-subj-pill ${ui.subject === '__untagged__' ? 'is-active' : ''}" data-pqb-subj-pill="__untagged__" style="--pill-accent:#94a3b8;">টপিক নেই <span class="pqb-cnt">(${bn(facets.untaggedCount)})</span></button>` : ''}
+        </div>`;
+      const positionGlider = () => {
+        const glider = document.getElementById('pqb-subj-glider');
+        const active = tabsMount.querySelector('.pqb-subj-pill.is-active');
+        if (!glider || !active) return;
+        const color = getComputedStyle(active).getPropertyValue('--pill-accent').trim() || '#2dd4bf';
+        glider.style.setProperty('--glider-accent', color);
+        glider.style.width = `${Math.round(active.offsetWidth)}px`;
+        glider.style.transform = `translate3d(${Math.round(active.offsetLeft - 2)}px, 0, 0)`;
+      };
+      requestAnimationFrame(positionGlider);
+      tabsMount.querySelectorAll('[data-pqb-subj-pill]').forEach((b) => {
+        b.addEventListener('click', () => {
+          ui.subject = b.dataset.pqbSubjPill || 'all';
+          ui.paper = 'all'; ui.chapter = 'all'; ui.subtopic = 'all'; ui.page = 1;
+          refreshView();
+        });
+      });
+    }
+
     document.getElementById('pqb-open-diag-inline')?.addEventListener('click', openDiagnosticModal);
-    document.getElementById('pqb-font-bar-btn')?.addEventListener('click', (e) => openFontPopover(e.currentTarget));
     const searchEl = document.getElementById('pqb-ui-search');
     if (searchEl) {
       let tid = 0;
@@ -661,13 +754,6 @@
         tid = setTimeout(() => refreshView({ keepFocusSearch: true, caret: searchEl.selectionStart }), 110);
       });
     }
-    bar.querySelectorAll('[data-pqb-subj-pill]').forEach((b) => {
-      b.addEventListener('click', () => {
-        ui.subject = b.dataset.pqbSubjPill || 'all';
-        ui.paper = 'all'; ui.chapter = 'all'; ui.subtopic = 'all'; ui.page = 1;
-        refreshView();
-      });
-    });
     const bindSel = (id, key) => {
       document.getElementById(id)?.addEventListener('change', (e) => {
         ui[key] = e.target.value || 'all';
@@ -744,48 +830,80 @@
     closePopovers();
     if (exists) return;
     const pop = document.createElement('div');
-    pop.id = 'pqb-font-pop'; pop.className = 'pqb-popover space-y-2.5';
-    pop.style.width = 'min(290px, calc(100vw - 24px))';
+    pop.id = 'pqb-font-pop'; pop.className = 'pqb-popover space-y-2';
+    pop.style.width = 'min(320px, calc(100vw - 20px))';
     const render = () => {
+      const meta = FONT_META[fontPrefs.family] || FONT_META.hind;
+      const curW = Number(fontPrefs.weight) || 400;
+      const curPct = Number(fontPrefs.scalePct) || 100;
+      const prevStyle = fontPrefs.italic ? (meta.nativeItalic ? 'italic' : 'oblique 12deg') : 'normal';
       pop.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:13px;">অ বাংলা ফন্ট ও সাইজ</strong>
-          <button type="button" class="pqb-ico-btn" data-close="1">×</button>
-        </div>
-        <div style="display:grid;gap:5px;">
-          ${Object.entries(FONT_META).map(([k, m]) => `
-            <button type="button" class="pqb-btn ${fontPrefs.family === k ? 'is-on' : ''}" data-ff="${k}" style="height:34px;justify-content:flex-start;font-family:${m.stack};font-size:13px;">
-              ${m.label}
-            </button>`).join('')}
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-          <span>প্রশ্ন সাইজ (${fontPrefs.stemPx}px)</span>
-          <div style="display:flex;gap:4px;"><button type="button" class="pqb-btn" data-sz="stem:-1">A−</button><button type="button" class="pqb-btn" data-sz="stem:+1">A+</button></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-          <span>অপশন সাইজ (${fontPrefs.optPx}px)</span>
-          <div style="display:flex;gap:4px;"><button type="button" class="pqb-btn" data-sz="opt:-0.5">A−</button><button type="button" class="pqb-btn" data-sz="opt:+0.5">A+</button></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-          <span>লাইন স্পেসিং</span>
-          <div style="display:flex;gap:4px;">
-            <button type="button" class="pqb-btn ${fontPrefs.lh <= 1.62 ? 'is-on' : ''}" data-lh="1.55">স্বাভাবিক</button>
-            <button type="button" class="pqb-btn ${fontPrefs.lh > 1.62 ? 'is-on' : ''}" data-lh="1.76">আরামদায়ক</button>
+          <strong style="font-size:13px;">অ বাংলা ফন্ট, বোল্ড ও ইটালিক</strong>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <button type="button" class="pqb-btn" id="pqb-fp-reset" style="height:24px;padding:0 7px;font-size:10px;">রিসেট</button>
+            <button type="button" class="pqb-ico-btn" data-close="1">×</button>
           </div>
         </div>
-        <div style="font-size:10px;color:#94a3b8;line-height:1.45;">সব বাংলা ফন্ট অফলাইনে সেলফ-হোস্টেড। ইংরেজি ও গণিত সবসময় <strong>KaTeX_Main</strong> LaTeX-এ রেন্ডার হয়।</div>
+        <div style="display:grid;gap:4px;max-height:265px;overflow-y:auto;">
+          ${Object.entries(FONT_META).map(([k, m]) => `
+            <button type="button" class="pqb-font-list-btn ${fontPrefs.family === k ? 'is-on' : ''}" data-ff="${k}" style="font-family:${m.stack};">
+              <span style="font-size:13.5px;font-weight:${curW};font-style:${fontPrefs.italic ? (m.nativeItalic ? 'italic' : 'oblique 12deg') : 'normal'};font-synthesis:weight style;">${m.label}</span>
+              <span style="font-size:10px;opacity:0.75;font-family:'Hind Siliguri',sans-serif;">${m.sub}</span>
+            </button>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;">
+          <div style="display:flex;gap:3px;">
+            ${[400, 500, 600, 700].map((w) => `<button type="button" class="pqb-btn ${curW === w ? 'is-on' : ''}" data-fw="${w}" style="height:26px;padding:0 7px;font-weight:${w};font-size:10.5px;">${w === 700 ? 'B' : w}</button>`).join('')}
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" id="pqb-fp-bold" class="pqb-btn ${curW >= 700 ? 'is-on' : ''}" style="height:26px;padding:0 9px;font-weight:800;" title="বোল্ড টগল">B বোল্ড</button>
+            <button type="button" id="pqb-fp-italic" class="pqb-btn ${fontPrefs.italic ? 'is-on' : ''}" style="height:26px;padding:0 9px;font-style:italic;" title="ইটালিক টগল">I ইটালিক</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+          <span>সাইজ (${curPct}%)</span>
+          <div style="display:flex;gap:3px;">
+            <button type="button" class="pqb-btn" data-pct="-5" style="height:25px;padding:0 7px;">A−</button>
+            <button type="button" class="pqb-btn" data-pct="0" style="height:25px;padding:0 7px;">100%</button>
+            <button type="button" class="pqb-btn" data-pct="+5" style="height:25px;padding:0 7px;">A+</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+          <span>লাইন হাইট</span>
+          <div style="display:flex;gap:3px;">
+            <button type="button" class="pqb-btn ${fontPrefs.lh < 1.48 ? 'is-on' : ''}" data-lh="1.40" style="height:25px;padding:0 7px;">ঘন</button>
+            <button type="button" class="pqb-btn ${fontPrefs.lh >= 1.48 && fontPrefs.lh <= 1.64 ? 'is-on' : ''}" data-lh="1.56" style="height:25px;padding:0 7px;">স্বাভাবিক</button>
+            <button type="button" class="pqb-btn ${fontPrefs.lh > 1.64 ? 'is-on' : ''}" data-lh="1.78" style="height:25px;padding:0 7px;">খোলা</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+          <span>প্রয়োগ</span>
+          <div style="display:flex;gap:3px;">
+            <button type="button" class="pqb-btn ${fontPrefs.scope !== 'question' ? 'is-on' : ''}" data-sc="all" style="height:25px;padding:0 8px;">সব টেক্সট</button>
+            <button type="button" class="pqb-btn ${fontPrefs.scope === 'question' ? 'is-on' : ''}" data-sc="question" style="height:25px;padding:0 8px;">শুধু প্রশ্ন</button>
+          </div>
+        </div>
+        <div class="pqb-font-prev" style="font-family:PallaLatin,${meta.stack};font-weight:${curW};font-style:${prevStyle};font-synthesis:weight style;font-size:${Math.round(13.5 * curPct / 100)}px;line-height:${fontPrefs.lh};">
+          চাপ বাড়ালে সাম্যাবস্থা বামে সরে (${richMath('$\\Delta n_g = +1$')})
+        </div>
       `;
       pop.querySelector('[data-close]')?.addEventListener('click', closePopovers);
+      pop.querySelector('#pqb-fp-reset')?.addEventListener('click', () => { fontPrefs = Object.assign({}, DEFAULT_FONT); applyFontPrefs(); render(); });
       pop.querySelectorAll('[data-ff]').forEach((b) => b.addEventListener('click', () => { fontPrefs.family = b.dataset.ff; applyFontPrefs(); render(); }));
+      pop.querySelectorAll('[data-fw]').forEach((b) => b.addEventListener('click', () => { fontPrefs.weight = Number(b.dataset.fw); applyFontPrefs(); render(); }));
+      pop.querySelector('#pqb-fp-bold')?.addEventListener('click', () => { fontPrefs.weight = (Number(fontPrefs.weight) || 400) >= 700 ? 400 : 700; applyFontPrefs(); render(); });
+      pop.querySelector('#pqb-fp-italic')?.addEventListener('click', () => { fontPrefs.italic = !fontPrefs.italic; applyFontPrefs(); render(); });
       pop.querySelectorAll('[data-lh]').forEach((b) => b.addEventListener('click', () => { fontPrefs.lh = Number(b.dataset.lh); applyFontPrefs(); render(); }));
-      pop.querySelectorAll('[data-sz]').forEach((b) => b.addEventListener('click', () => {
-        const [k, d] = b.dataset.sz.split(':'), delta = Number(d);
-        if (k === 'stem') fontPrefs.stemPx = Math.min(22, Math.max(12.5, +(fontPrefs.stemPx + delta).toFixed(1)));
-        if (k === 'opt') { fontPrefs.optPx = Math.min(18, Math.max(11.5, +(fontPrefs.optPx + delta).toFixed(1))); fontPrefs.ratPx = Math.min(16, Math.max(10.5, +(fontPrefs.optPx - 1.3).toFixed(1))); }
+      pop.querySelectorAll('[data-sc]').forEach((b) => b.addEventListener('click', () => { fontPrefs.scope = b.dataset.sc; applyFontPrefs(); render(); }));
+      pop.querySelectorAll('[data-pct]').forEach((b) => b.addEventListener('click', () => {
+        const d = b.dataset.pct;
+        fontPrefs.scalePct = d === '0' ? 100 : Math.min(130, Math.max(85, (Number(fontPrefs.scalePct) || 100) + Number(d)));
         applyFontPrefs(); render();
       }));
     };
     render();
+    pop.addEventListener('click', (e) => e.stopPropagation());
     placePopover(pop, anchor);
   }
 
@@ -801,6 +919,18 @@
         <input type="checkbox" id="pqb-ep-cross" ${ui.includeCrossTopic ? 'checked' : ''} style="accent-color:#8b5cf6;" />
         <span>ক্রস-টপিক প্রশ্নও দেখাও</span>
       </label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div><div style="font-size:10px;color:#94a3b8;margin-bottom:2px;font-weight:700;">পত্র</div>
+          <select id="pqb-ep-paper" class="pqb-sel" style="width:100%;max-width:none;"><option value="all">সব পত্র</option>${facets.paperEntries.map(([p, c]) => `<option value="${esc(p)}" ${ui.paper === p ? 'selected' : ''}>${esc(p)} (${bn(c)})</option>`).join('')}</select></div>
+        <div><div style="font-size:10px;color:#94a3b8;margin-bottom:2px;font-weight:700;">সাল</div>
+          <select id="pqb-ep-year" class="pqb-sel" style="width:100%;max-width:none;"><option value="all">সব সাল</option>${facets.years.map((y) => `<option value="${esc(y)}" ${ui.year === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}</select></div>
+      </div>
+      <div><div style="font-size:10px;color:#94a3b8;margin-bottom:2px;font-weight:700;">অধ্যায়</div>
+        <select id="pqb-ep-ch" class="pqb-sel" style="width:100%;max-width:none;"><option value="all">সব অধ্যায় (${bn(facets.chapterEntries.length)})</option>${facets.chapterEntries.map(([c, n]) => `<option value="${esc(c)}" ${ui.chapter === c ? 'selected' : ''}>${esc(c)} (${bn(n)})</option>`).join('')}</select></div>
+      ${facets.subtopicEntries.length ? `<div><div style="font-size:10px;color:#94a3b8;margin-bottom:2px;font-weight:700;">সাব-টপিক</div>
+        <select id="pqb-ep-sub" class="pqb-sel" style="width:100%;max-width:none;"><option value="all">সব টপিক (${bn(facets.subtopicEntries.length)})</option>${facets.subtopicEntries.map(([st, n]) => `<option value="${esc(st)}" ${ui.subtopic === st ? 'selected' : ''}>${esc(st)} (${bn(n)})</option>`).join('')}</select></div>` : ''}
+      <div><div style="font-size:10px;color:#94a3b8;margin-bottom:2px;font-weight:700;">পরীক্ষা</div>
+        <select id="pqb-ep-exam" class="pqb-sel" style="width:100%;max-width:none;"><option value="all">সব পরীক্ষা</option>${facets.examEntries.map(([k, v]) => `<option value="${esc(k)}" ${ui.exam === k ? 'selected' : ''}>${esc(k)} (${bn(v)})</option>`).join('')}</select></div>
       <div><div style="font-size:10.5px;color:#94a3b8;margin-bottom:3px;font-weight:700;">প্রশ্নের ধরন</div>
         <select id="pqb-ep-qtype" class="pqb-sel" style="width:100%;max-width:none;"><option value="all">সব ধরন</option>${facets.types.map((t) => `<option value="${esc(t)}" ${ui.qType === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
       <div><div style="font-size:10.5px;color:#94a3b8;margin-bottom:3px;font-weight:700;">স্ট্যাটাস</div>
@@ -817,10 +947,16 @@
     `;
     pop.querySelector('[data-close]').addEventListener('click', closePopovers);
     pop.querySelector('#pqb-ep-reset').addEventListener('click', () => {
+      ui.paper = 'all'; ui.chapter = 'all'; ui.subtopic = 'all'; ui.exam = 'all'; ui.year = 'all';
       ui.includeCrossTopic = false; ui.qType = 'all'; ui.status = 'all'; ui.hasSvg = false; ui.hasOptImg = false; ui.hasAlt = false; ui.hasTwist = false;
       closePopovers(); ui.page = 1; refreshView();
     });
     pop.querySelector('#pqb-ep-apply').addEventListener('click', () => {
+      ui.paper = pop.querySelector('#pqb-ep-paper')?.value || 'all';
+      ui.chapter = pop.querySelector('#pqb-ep-ch')?.value || 'all';
+      ui.subtopic = pop.querySelector('#pqb-ep-sub')?.value || 'all';
+      ui.exam = pop.querySelector('#pqb-ep-exam')?.value || 'all';
+      ui.year = pop.querySelector('#pqb-ep-year')?.value || 'all';
       ui.includeCrossTopic = pop.querySelector('#pqb-ep-cross').checked;
       ui.qType = pop.querySelector('#pqb-ep-qtype').value;
       ui.status = pop.querySelector('#pqb-ep-status').value;
@@ -830,6 +966,7 @@
       ui.hasTwist = pop.querySelector('#pqb-ep-twist').checked;
       closePopovers(); ui.page = 1; refreshView();
     });
+    pop.addEventListener('click', (e) => e.stopPropagation());
     placePopover(pop, anchor);
   }
 
@@ -1403,13 +1540,50 @@
     draw();
   }
 
-  /* ---- Topic Analysis & Diagnostic Modals ---- */
+  /* ---- Topic Analysis Dry-Run Diff Preview Modal & Diagnostic Modals ---- */
   function runTopicAnalysis(overwrite) {
     const api = getApi(); if (!api || !C) return;
     const all = api.getAll(); if (!all.length) return;
     const res = C.classifyBatch(all, { overwrite: Boolean(overwrite) });
     api.replaceAll(res.questions);
     toast(`টপিক অ্যানালাইসিস সম্পন্ন! ${bn(res.classified)}টি প্রশ্ন আপডেট${res.untagged ? ` (${bn(res.untagged)}টি অনির্ধারিত)` : ''}।`, 'success');
+  }
+
+  function openTopicAutofixModal() {
+    document.getElementById('pqb-autofix-bd')?.remove();
+    const api = getApi(); if (!api || !C) return;
+    const all = api.getAll(); if (!all.length) { toast('কোনো প্রশ্ন নেই!', 'info'); return; }
+    const res = C.classifyBatch(all, { overwrite: true });
+    const diffs = [];
+    for (let i = 0; i < all.length; i++) {
+      const oldT = (getNormTopics(all[i])[0]?.canonicalPath) || 'টপিক নেই';
+      const newT = (getNormTopics(res.questions[i])[0]?.canonicalPath) || 'টপিক নেই';
+      if (oldT !== newT) diffs.push({ num: all[i].number || (i + 1), stem: String(all[i].stem || all[i].question || '').slice(0, 56), oldT, newT });
+    }
+    const bd = document.createElement('div'); bd.id = 'pqb-autofix-bd'; bd.className = 'pqb-backdrop is-center';
+    bd.innerHTML = `<div class="pqb-modal" style="max-width:740px;">
+      <div class="pqb-dhdr"><strong style="font-size:14px;">🧭 টপিক অটো-ফিক্স প্রিভিউ (কনটেক্সট পড়ে — ${bn(diffs.length)}টি পরিবর্তন)</strong><button type="button" class="pqb-ico-btn" data-close="1">×</button></div>
+      <div class="pqb-dbody" style="max-height:58vh;overflow-y:auto;">
+        ${diffs.length === 0 ? `<div class="pqb-box" style="text-align:center;">সব প্রশ্নের টপিক আগেই সঠিক আছে!</div>` : `
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+          <thead><tr style="text-align:left;border-bottom:1px solid #26344a;color:#94a3b8;"><th style="padding:5px;">#</th><th style="padding:5px;">প্রশ্ন</th><th style="padding:5px;">বর্তমান → প্রস্তাবিত</th></tr></thead>
+          <tbody>${diffs.slice(0, 60).map((d) => `<tr style="border-bottom:1px solid #1b2638;"><td style="padding:5px;white-space:nowrap;">#${bn(d.num)}</td><td style="padding:5px;color:#cbd5e1;">${esc(d.stem)}</td><td style="padding:5px;"><span style="color:#fb7185;">${esc(d.oldT)}</span> → <strong style="color:#34d399;">${esc(d.newT)}</strong></td></tr>`).join('')}</tbody>
+        </table>`}
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:7px;padding:10px 14px;border-top:1px solid #223047;">
+        <button type="button" class="pqb-btn pqb-btn-sky" id="pqb-af-backup">📥 ব্যাকআপ</button>
+        <button type="button" class="pqb-btn" data-close="1">বাতিল</button>
+        ${diffs.length ? `<button type="button" class="pqb-btn pqb-btn-exam" id="pqb-af-apply">প্রয়োগ করো (${bn(diffs.length)})</button>` : ''}
+      </div>
+    </div>`;
+    bd.querySelector('#pqb-af-backup')?.addEventListener('click', () => document.getElementById('qbank-export-json-btn')?.click());
+    bd.querySelector('#pqb-af-apply')?.addEventListener('click', () => {
+      api.replaceAll(res.questions);
+      toast(`${bn(diffs.length)}টি প্রশ্নের টপিক কনটেক্সট অনুযায়ী আপডেট হয়েছে!`, 'success');
+      bd.remove();
+    });
+    bd.addEventListener('click', (e) => { if (e.target === bd || e.target.closest('[data-close]')) bd.remove(); });
+    document.body.appendChild(bd);
   }
 
   function openDiagnosticModal() {
@@ -1441,8 +1615,15 @@
   /* ---- Global Event Wiring ---- */
   function wireHeader() {
     document.getElementById('qbank-font-btn')?.addEventListener('click', (e) => openFontPopover(e.currentTarget));
+    document.getElementById('formula-fs-font-btn')?.addEventListener('click', (e) => openFontPopover(e.currentTarget));
+    document.getElementById('formula-hero-font-btn')?.addEventListener('click', (e) => openFontPopover(e.currentTarget));
+    document.getElementById('formula-font-quick-select')?.addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (FONT_META[val]) { fontPrefs.family = val; applyFontPrefs(); }
+    });
     document.getElementById('qbank-key-modal-btn')?.addEventListener('click', openKeyModal);
     document.getElementById('qbank-open-add-drawer-btn')?.addEventListener('click', () => openDrawer('paste'));
+    document.getElementById('qbank-topic-autofix-btn')?.addEventListener('click', openTopicAutofixModal);
     document.getElementById('qbank-topic-analyze-btn')?.addEventListener('click', () => runTopicAnalysis(false));
     document.getElementById('qbank-diag-btn')?.addEventListener('click', openDiagnosticModal);
     document.getElementById('qbank-clean-legacy-btn')?.addEventListener('click', () => {
@@ -1470,7 +1651,7 @@
         if (img && img.src) { openLightboxImg(img.src); return; }
       }
       if (moreMenu && !moreMenu.classList.contains('hidden') && !e.target.closest('#palla-qb-more-wrap')) moreMenu.classList.add('hidden');
-      if (!e.target.closest('.pqb-popover') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#pqb-font-bar-btn')) closePopovers();
+      if (!e.target.closest('.pqb-popover') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#formula-fs-font-btn') && !e.target.closest('#formula-hero-font-btn')) closePopovers();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePopovers(); if (moreMenu) moreMenu.classList.add('hidden'); } });
   }
@@ -1483,6 +1664,13 @@
     if (imgEl && imgEl.getAttribute('src')) { openLightboxImg(imgEl.getAttribute('src')); }
   }
 
+  window.PallaFontPrefs = {
+    get: () => Object.assign({}, fontPrefs),
+    set: (patch) => { Object.assign(fontPrefs, patch || {}); applyFontPrefs(); },
+    open: openFontPopover,
+    fonts: FONT_META
+  };
+
   window.PallaQBankUI = {
     render: (allItems) => {
       injectStyles();
@@ -1494,14 +1682,17 @@
       renderCardsAndPager(ui.filtered);
     },
     getFiltered: () => ui.filtered,
-    openDrawer, openStaging: openStagingModal, openKeyModal, openDiagnosticModal, openFontPopover, runTopicAnalysis, resetFilters,
+    openDrawer, openStaging: openStagingModal, openKeyModal, openDiagnosticModal, openTopicAutofixModal, openFontPopover, runTopicAnalysis, resetFilters,
     openMediaLightbox: openMediaLightboxFromEl,
-    setFont: (family) => { if (FONT_META[family]) { fontPrefs.family = family; applyFontPrefs(); } }
+    setFont: (family) => { if (FONT_META[family]) { fontPrefs.family = family; applyFontPrefs(); } },
+    setBold: (on) => { fontPrefs.weight = on ? 700 : 400; applyFontPrefs(); },
+    setItalic: (on) => { fontPrefs.italic = Boolean(on); applyFontPrefs(); }
   };
 
   function boot() {
     injectStyles();
     applyFontPrefs();
+    warmupAllFonts();
     mountOfflineStatusPill();
     wireHeader();
     if (window.PallaQBankAPI && typeof window.PallaQBankAPI.render === 'function') window.PallaQBankAPI.render();

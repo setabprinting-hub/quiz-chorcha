@@ -369,7 +369,7 @@
       font-size: 1.07em;
       font-weight: 400;
     }
-    /* Tiro Bangla ships fixed 400 weight — disable faux-bold so Bengali যুক্তাক্ষর/matras stay razor crisp */
+    /* Tiro Bangla supports native italic + synthesized Bold when user selects Bold (700) */
     html[data-qfont="tiro"] #battle-question-text,
     html[data-qfont="tiro"] .option-main-label,
     html[data-qfont="tiro"] .option-exp-text,
@@ -380,15 +380,52 @@
     html[data-qfont="tiro"] #analysis-questions-list .math-render,
     html[data-qfont="tiro"] #mistakes-list .math-render,
     html[data-qfont="tiro"] #omr-hover-tooltip .math-render {
-      font-weight: 400 !important;
-      font-synthesis: none !important;
+      font-synthesis: weight style !important;
       letter-spacing: 0.01em;
     }
     html[data-qfont="tiro"] #battle-question-text {
       font-size: clamp(18px, 1.85vw, 24px);
     }
     html[data-font-scope="all"][data-qfont="tiro"] body {
-      font-synthesis: none;
+      font-synthesis: weight style;
+    }
+    /* Global User Typography Variables (synced from অ ফন্ট across Question Bank, Battle, Formula Sheet & App!) */
+    html[data-bn-weight] #battle-question-text,
+    html[data-bn-weight] #battle-options-container .option-main-label,
+    html[data-bn-weight] #battle-explanation-body,
+    html[data-bn-weight] #side-explanation-body,
+    html[data-bn-weight] #battle-side-explanation-body {
+      font-weight: var(--bn-font-weight, 500) !important;
+      font-synthesis: weight style !important;
+    }
+    html[data-bn-italic="1"] #battle-question-text,
+    html[data-bn-italic="1"] #battle-options-container .option-main-label,
+    html[data-bn-italic="1"] #battle-explanation-body,
+    html[data-bn-italic="1"] #side-explanation-body,
+    html[data-bn-italic="1"] #battle-side-explanation-body,
+    html[data-bn-italic="1"] #view-formulas .formula-title-cell,
+    html[data-bn-italic="1"] #view-formulas .formula-vars-cell,
+    html[data-bn-italic="1"] #view-formulas .formula-card-title {
+      font-style: var(--bn-font-style, italic) !important;
+      font-synthesis: weight style !important;
+    }
+    html[data-bn-scope="all"][data-bn-custom="1"] body {
+      font-family: PallaLatin, var(--bn-font-family, 'Hind Siliguri', 'Noto Sans Bengali', sans-serif);
+    }
+    html[data-bn-scope="all"][data-bn-italic="1"] #view-qbank .pqb-stem,
+    html[data-bn-scope="all"][data-bn-italic="1"] #view-qbank .pqb-opt-txt,
+    html[data-bn-scope="all"][data-bn-italic="1"] #view-qbank .pqb-opt-rat,
+    html[data-bn-scope="all"][data-bn-italic="1"] #view-qbank .pqb-study-box {
+      font-style: var(--bn-font-style, italic) !important;
+      font-synthesis: weight style !important;
+    }
+    html[data-bn-italic="1"] .katex,
+    html[data-bn-italic="1"] .katex * {
+      font-style: revert;
+    }
+    html[data-bn-italic="1"] .katex .mtext,
+    html[data-bn-weight] .katex .mtext {
+      font-family: PallaLatin, var(--bn-font-family, 'Hind Siliguri', 'Noto Sans Bengali', sans-serif) !important;
     }
     /* Keep KaTeX equations rendered strictly in KaTeX native math fonts */
     .math-render .katex,
@@ -10022,42 +10059,45 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       <!-- ========================================================= -->
       <!-- VIEW 3B: MINIMAL QUESTION-FIRST QUESTION BANK (AI + EXAM) -->
       <!-- ========================================================= -->
-      <section id="view-qbank" class="view-section hidden flex-1 px-3 sm:px-5 lg:px-7 py-3 sm:py-4 max-w-6xl mx-auto w-full space-y-3">
-        <!-- Minimal Header + Unified Sticky Filter/Action Bar + Paginated Cards (managed by PallaQBankUI) -->
-        <div id="palla-qb-shell-header" class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
-            </span>
-            <h2 class="text-lg sm:text-xl font-extrabold text-white leading-tight truncate">প্রশ্ন ব্যাংক</h2>
-            <span id="qbank-total-badge" class="px-2 py-0.5 rounded-full bg-teal-500/15 border border-teal-400/35 text-teal-300 text-[11px] font-bold tabular-nums shrink-0">০টি প্রশ্ন</span>
-          </div>
-          <div id="palla-qb-header-actions" class="flex items-center gap-1.5 flex-wrap shrink-0">
-            <button id="qbank-font-btn" type="button" class="pqb-hdr-pill" title="বাংলা ফন্ট ও সাইজ কাস্টমাইজ">অ ফন্ট</button>
-            <button id="qbank-key-modal-btn" type="button" class="pqb-hdr-pill" title="Gemini API Key সেটিংস">
-              <span id="qbank-ai-key-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-              <span id="qbank-ai-key-pill">Key যোগ করো</span>
-            </button>
-            <div class="relative" id="palla-qb-more-wrap">
-              <button id="palla-qb-more-btn" type="button" class="pqb-hdr-btn" aria-label="আরও অপশন" title="আরও অপশন">⋯</button>
-              <div id="palla-qb-more-menu" class="hidden pqb-more-menu" role="menu">
-                <label for="qbank-import-json-input" class="pqb-menu-item" role="menuitem">📥 ইমপোর্ট JSON</label>
-                <button id="qbank-export-json-btn" type="button" class="pqb-menu-item" role="menuitem">📤 এক্সপোর্ট JSON</button>
-                <button id="qbank-dedupe-btn" type="button" class="pqb-menu-item" role="menuitem">🧹 ডুপ্লিকেট চেক</button>
-                <button id="qbank-topic-analyze-btn" type="button" class="pqb-menu-item" role="menuitem">🧠 সব প্রশ্নে টপিক অ্যানালাইসিস করো</button>
-                <button id="qbank-diag-btn" type="button" class="pqb-menu-item" role="menuitem">🩺 ডায়াগনস্টিক ও ব্যাকআপ মেরামত</button>
-                <button id="qbank-clean-legacy-btn" type="button" class="pqb-menu-item" role="menuitem">✨ পুরোনো ভাঙা ট্যাগ ক্লিন করো</button>
-                <div class="pqb-menu-sep"></div>
-                <button id="qbank-clear-all-btn" type="button" class="pqb-menu-item pqb-menu-danger" role="menuitem">🗑 সব মুছো</button>
-              </div>
+      <section id="view-qbank" class="view-section hidden flex-1 px-3 sm:px-4 lg:px-5 py-2 sm:py-2.5 max-w-[1440px] mx-auto w-full space-y-2.5">
+        <!-- Strictly 2-Line Unified Sticky Header (Line 1: Identity + Subject Tabs + Single Font/Key/More/Add | Line 2: Search + Filters + View + Launch) -->
+        <div id="palla-qb-top-chrome" class="pqb-top-chrome">
+          <div id="palla-qb-shell-header" class="pqb-line1">
+            <div class="pqb-line1-left">
+              <span class="pqb-brand-ico" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+              </span>
+              <h2 class="pqb-title">প্রশ্ন ব্যাংক</h2>
+              <span id="qbank-total-badge" class="pqb-total-badge tabular-nums">০</span>
             </div>
-            <input id="qbank-import-json-input" type="file" accept=".json,application/json" class="hidden" />
-            <button id="qbank-open-add-drawer-btn" type="button" class="pqb-hdr-primary">+ প্রশ্ন যোগ করো</button>
+            <div id="pqb-subj-tabs-mount" class="pqb-subj-mount"></div>
+            <div id="palla-qb-header-actions" class="pqb-line1-right">
+              <button id="qbank-font-btn" data-testid="font-picker-trigger" type="button" class="pqb-hdr-pill" title="বাংলা ফন্ট, বোল্ড, ইটালিক ও সাইজ">অ ফন্ট</button>
+              <button id="qbank-key-modal-btn" type="button" class="pqb-hdr-pill" title="Gemini API Key সেটিংস">
+                <span id="qbank-ai-key-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                <span id="qbank-ai-key-pill">Key</span>
+              </button>
+              <div class="relative" id="palla-qb-more-wrap">
+                <button id="palla-qb-more-btn" type="button" class="pqb-hdr-btn" aria-label="আরও অপশন" title="আরও অপশন">⋮</button>
+                <div id="palla-qb-more-menu" class="hidden pqb-more-menu" role="menu">
+                  <label for="qbank-import-json-input" class="pqb-menu-item" role="menuitem">📥 ইমপোর্ট JSON</label>
+                  <button id="qbank-export-json-btn" type="button" class="pqb-menu-item" role="menuitem">📤 এক্সপোর্ট JSON</button>
+                  <button id="qbank-topic-autofix-btn" type="button" class="pqb-menu-item" role="menuitem">🧭 টপিক অটো-ফিক্স (কনটেক্সট পড়ে)</button>
+                  <button id="qbank-topic-analyze-btn" type="button" class="pqb-menu-item" role="menuitem">🧠 টপিকহীন প্রশ্ন অ্যানালাইসিস</button>
+                  <button id="qbank-dedupe-btn" type="button" class="pqb-menu-item" role="menuitem">🧹 ডুপ্লিকেট চেক</button>
+                  <button id="qbank-diag-btn" type="button" class="pqb-menu-item" role="menuitem">🩺 ডায়াগনস্টিক ও ব্যাকআপ মেরামত</button>
+                  <button id="qbank-clean-legacy-btn" type="button" class="pqb-menu-item" role="menuitem">✨ পুরোনো ভাঙা ট্যাগ ক্লিন করো</button>
+                  <div class="pqb-menu-sep"></div>
+                  <button id="qbank-clear-all-btn" type="button" class="pqb-menu-item pqb-menu-danger" role="menuitem">🗑 সব মুছো</button>
+                </div>
+              </div>
+              <input id="qbank-import-json-input" type="file" accept=".json,application/json" class="hidden" />
+              <button id="qbank-open-add-drawer-btn" type="button" class="pqb-hdr-primary">+ প্রশ্ন যোগ</button>
+            </div>
           </div>
+          <!-- Line 2: Unified Search + Cascading Filters + View Toggles + Launch -->
+          <div id="palla-qb-sticky-bar" class="pqb-sticky-bar"></div>
         </div>
-
-        <!-- Unified Sticky Filter & Action Bar (populated/enhanced by PallaQBankUI) -->
-        <div id="palla-qb-sticky-bar" class="pqb-sticky-bar"></div>
 
         <!-- Active Question-First Cards Feed -->
         <div id="qbank-questions-list" class="pqb-cards-grid pqb-cols-2"></div>
@@ -10156,6 +10196,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             <button id="formula-fs-view-toggle" type="button" class="btn-fx fs-btn fs-emerald">বই শিট / কার্ড</button>
             <button id="formula-fs-opt-btn" type="button" class="btn-fx fs-btn fs-amber">অপটিমাম মাপ</button>
             <button id="formula-fs-studio-btn" type="button" class="btn-fx fs-btn fs-fuchsia" aria-haspopup="dialog" aria-expanded="false">কলাম</button>
+            <button id="formula-fs-font-btn" type="button" class="btn-fx fs-btn" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe;background:rgba(139,92,246,0.16);" title="বাংলা ফন্ট, বোল্ড ও ইটালিক">অ ফন্ট</button>
             <button id="formula-fs-minus" type="button" class="btn-fx fs-btn fs-size" aria-label="ফন্ট ছোট">A−</button>
             <button id="formula-fs-plus" type="button" class="btn-fx fs-btn fs-size" aria-label="ফন্ট বড়">A+</button>
             <button id="formula-zoom-pill" type="button" class="btn-fx fs-btn fs-zoom-pill hidden" aria-label="জুম রিসেট">100%</button>
@@ -10184,6 +10225,9 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             <button id="formula-col-studio-btn" type="button" class="fv-clean-btn h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" title="কলাম হাইড/শো, ফন্ট, পৃষ্ঠা-নং, নোটিফিকেশন ও হোভার কাস্টমাইজ করো">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
               <span>কলাম ও ভিউ</span>
+            </button>
+            <button id="formula-hero-font-btn" type="button" class="fv-clean-btn h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" style="border-color:rgba(167,139,250,0.42);color:#ddd6fe;background:rgba(139,92,246,0.14);" title="বাংলা ফন্ট, বোল্ড, ইটালিক ও সাইজ">
+              <span>অ ফন্ট</span>
             </button>
             <button id="formula-fullscreen-btn" type="button" class="fv-clean-btn h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" title="সব ডিভাইসে স্ক্রলযোগ্য ফুলস্ক্রিনে সূত্র পড়ো">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>

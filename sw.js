@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v53 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v53';
+// Palla Local-First Service Worker palla-pwa-v54 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v54';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./palla.html",
@@ -8,19 +8,20 @@ const PRECACHE_ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
-  "./assets/css/fonts.f0040022.css",
+  "./assets/css/fonts.8fa18691.css",
   "./assets/css/tailwind.ba07a97d.css",
-  "./assets/css/app.4ae5b140.css",
-  "./assets/js/qb-topic-classifier.98de3c71.js",
+  "./assets/css/app.ab63dd00.css",
+  "./assets/js/qb-topic-classifier.26fada7e.js",
   "./assets/js/qb-engine.b11bdcb4.js",
   "./assets/js/store.294042e6.js",
   "./assets/js/compute-worker.dd4c7f42.js",
   "./assets/js/module-app.335a8657.js",
   "./assets/js/chrome-ui.2fc6aabb.js",
-  "./assets/js/qbank-upgrade.ca61f631.js",
+  "./assets/js/qbank-upgrade.99839c17.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
+  "./assets/fonts/anek-bangla-var-normal-bengali.woff2",
   "./assets/fonts/baloo-da-2-400-bengali.woff2",
   "./assets/fonts/baloo-da-2-600-bengali.woff2",
   "./assets/fonts/hind-siliguri-400-bengali.woff2",
@@ -31,10 +32,14 @@ const PRECACHE_ASSETS = [
   "./assets/fonts/hind-siliguri-600-latin.woff2",
   "./assets/fonts/hind-siliguri-700-bengali.woff2",
   "./assets/fonts/hind-siliguri-700-latin.woff2",
+  "./assets/fonts/mina-400-normal-bengali.woff2",
+  "./assets/fonts/mina-700-normal-bengali.woff2",
   "./assets/fonts/noto-sans-bengali-400-bengali.woff2",
   "./assets/fonts/noto-sans-bengali-600-bengali.woff2",
+  "./assets/fonts/noto-serif-bengali-var-normal-bengali.woff2",
   "./assets/fonts/sora-800-latin.woff2",
   "./assets/fonts/tiro-bangla-400-bengali.woff2",
+  "./assets/fonts/tiro-bangla-400-italic-bengali.woff2",
   "./assets/vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
   "./assets/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
   "./assets/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
@@ -61,7 +66,7 @@ const PRECACHE_ASSETS = [
   "./data/formulas/math-2.f42c77fc.json",
   "./data/formulas/physics-1.d623c57d.json",
   "./data/formulas/physics-2.0394c797.json",
-  "./data/manifest.2df5680b.json"
+  "./data/manifest.ab7e9840.json"
 ];
 
 self.addEventListener('install', (event) => {
