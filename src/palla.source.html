@@ -10033,6 +10033,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             <span id="qbank-total-badge" class="px-2 py-0.5 rounded-full bg-teal-500/15 border border-teal-400/35 text-teal-300 text-[11px] font-bold tabular-nums shrink-0">০টি প্রশ্ন</span>
           </div>
           <div id="palla-qb-header-actions" class="flex items-center gap-1.5 flex-wrap shrink-0">
+            <button id="qbank-font-btn" type="button" class="pqb-hdr-pill" title="বাংলা ফন্ট ও সাইজ কাস্টমাইজ">অ ফন্ট</button>
             <button id="qbank-key-modal-btn" type="button" class="pqb-hdr-pill" title="Gemini API Key সেটিংস">
               <span id="qbank-ai-key-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
               <span id="qbank-ai-key-pill">Key যোগ করো</span>
@@ -10043,6 +10044,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
                 <label for="qbank-import-json-input" class="pqb-menu-item" role="menuitem">📥 ইমপোর্ট JSON</label>
                 <button id="qbank-export-json-btn" type="button" class="pqb-menu-item" role="menuitem">📤 এক্সপোর্ট JSON</button>
                 <button id="qbank-dedupe-btn" type="button" class="pqb-menu-item" role="menuitem">🧹 ডুপ্লিকেট চেক</button>
+                <button id="qbank-topic-analyze-btn" type="button" class="pqb-menu-item" role="menuitem">🧠 সব প্রশ্নে টপিক অ্যানালাইসিস করো</button>
                 <button id="qbank-diag-btn" type="button" class="pqb-menu-item" role="menuitem">🩺 ডায়াগনস্টিক ও ব্যাকআপ মেরামত</button>
                 <button id="qbank-clean-legacy-btn" type="button" class="pqb-menu-item" role="menuitem">✨ পুরোনো ভাঙা ট্যাগ ক্লিন করো</button>
                 <div class="pqb-menu-sep"></div>
@@ -31368,6 +31370,16 @@ function showView(viewId) {
                 }
                 return { ...normalizeQuestionObj(q), id: String(q.id || generateId('qb')), addedAt: Number(q.addedAt) || Date.now() };
               });
+            // Non-destructive auto-classification for questions missing topics[] (offline model!)
+            if (window.PallaTopicClassifier && typeof window.PallaTopicClassifier.classifyBatch === 'function') {
+              const cls = window.PallaTopicClassifier.classifyBatch(state.questionBank, { overwrite: false });
+              if (cls.classified > 0) {
+                state.questionBank = cls.questions;
+                saveQuestionBank();
+              } else {
+                state.questionBank = cls.questions;
+              }
+            }
             return;
           }
         }

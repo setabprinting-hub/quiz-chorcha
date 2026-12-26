@@ -1,5 +1,6 @@
 // Unit + Real-Dataset Test for src/qb-engine.js (runs in macOS jsc)
 load('/Users/setab/Projects/palla-site/assets/vendor/katex/katex.min.js');
+load('/Users/setab/Projects/palla-site/src/qb-topic-classifier.js');
 load('/Users/setab/Projects/palla-site/src/qb-engine.js');
 
 var E = globalThis.PallaQBEngine;
@@ -225,6 +226,26 @@ assert(autoHtml.indexOf('katex-error') === -1, 'Auto-LaTeX must have 0 katex-err
 assert((autoHtml.match(/pqb-math-inline/g) || []).length >= 5, 'Auto-LaTeX wraps units, °C, chem ions');
 assert(autoHtml.indexOf('katex-display') === -1, 'Auto-LaTeX stays inline');
 assert(autoHtml.indexOf('^2') === -1, 'm/s² superscript rendered cleanly as KaTeX (no raw ^2 text)');
+
+// 11. Offline Question Topic Analyzer & Canonical Normalization
+var C = globalThis.PallaTopicClassifier;
+assert(C.normalizeSubject('physics') === 'পদার্থবিজ্ঞান', 'normalizeSubject physics');
+assert(C.normalizeSubject('chemistry') === 'রসায়ন', 'normalizeSubject chemistry');
+assert(C.normalizeSubject('math') === 'উচ্চতর গণিত', 'normalizeSubject math');
+assert(C.normalizePaper('1') === '১ম পত্র' && C.normalizePaper('2') === '২য় পত্র', 'normalizePaper 1/2');
+var sOk = 0, cOk = 0;
+for (var bi = 0; bi < parsed100.length; bi++) {
+  var qReal = parsed100[bi];
+  var pred = C.classifyQuestion({ stem: qReal.stem, options: qReal.options, explanation: qReal.explanation });
+  var gtS = qReal.topics.map(function (t) { return t.subject; });
+  var gtC = qReal.topics.map(function (t) { return t.chapter; });
+  if (pred.topics.some(function (t) { return gtS.indexOf(t.subject) >= 0; })) sOk++;
+  if (pred.topics.some(function (t) { return gtC.indexOf(t.chapter) >= 0; })) cOk++;
+}
+print('Topic Classifier blind accuracy on real 100 BUET Qs: Subject=' + sOk + '%, Chapter=' + cOk + '%');
+assert(sOk >= 85, 'Expected blind Subject accuracy >= 85%, got ' + sOk + '%');
+var batchRes = C.classifyBatch([{ id: 'u1', stem: 'নিউটনের দ্বিতীয় সূত্র $F=ma$ হলে ত্বরণ কত?', options: ['1','2','3','4'] }]);
+assert(batchRes.classified === 1 && batchRes.questions[0].topics[0].subject === 'পদার্থবিজ্ঞান', 'classifyBatch tags untagged Physics question');
 
 print('=== TEST RESULT: passed=' + passed + ', failed=' + failed + ' ===');
 if (failed > 0) throw new Error('Tests failed: ' + failed);

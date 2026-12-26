@@ -104,7 +104,46 @@
   }
 
   function normSubj(s) {
+    if (window.PallaTopicClassifier && typeof window.PallaTopicClassifier.normalizeSubject === 'function') {
+      return window.PallaTopicClassifier.normalizeSubject(s);
+    }
     return SUBJ_BY_BN[String(s || '').trim()] || String(s || '').trim();
+  }
+
+  function normPaper(p) {
+    if (window.PallaTopicClassifier && typeof window.PallaTopicClassifier.normalizePaper === 'function') {
+      return window.PallaTopicClassifier.normalizePaper(p);
+    }
+    const s = String(p || '').trim();
+    if (s === '1' || s === '১' || s === '১ম') return '১ম পত্র';
+    if (s === '2' || s === '২' || s === '২য়' || s === '২য়') return '২য় পত্র';
+    return s;
+  }
+
+  /* ---- Compact Bangla Font Preferences (persisted in localStorage) ---- */
+  const FONT_PREF_KEY = 'palla_qb_font_prefs';
+  const FONT_FAMILIES = {
+    hind: "'Hind Siliguri','Noto Sans Bengali',sans-serif",
+    tiro: "'Tiro Bangla','Noto Serif Bengali','Hind Siliguri',serif",
+    noto: "'Noto Sans Bengali','Hind Siliguri',sans-serif"
+  };
+  const DEFAULT_FONT_PREFS = { family: 'hind', stemPx: 15, optPx: 13.5, ratPx: 12.2, lh: 1.58 };
+  function loadFontPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(FONT_PREF_KEY) || '{}');
+      return Object.assign({}, DEFAULT_FONT_PREFS, p || {});
+    } catch (e) { return Object.assign({}, DEFAULT_FONT_PREFS); }
+  }
+  let fontPrefs = loadFontPrefs();
+  function applyFontPrefs() {
+    const rootEl = document.getElementById('view-qbank') || document.documentElement;
+    const bnStack = FONT_FAMILIES[fontPrefs.family] || FONT_FAMILIES.hind;
+    rootEl.style.setProperty('--pqb-bn-font', bnStack);
+    rootEl.style.setProperty('--pqb-stem-px', `${Math.min(22, Math.max(12.5, Number(fontPrefs.stemPx) || 15))}px`);
+    rootEl.style.setProperty('--pqb-opt-px', `${Math.min(18, Math.max(11.5, Number(fontPrefs.optPx) || 13.5))}px`);
+    rootEl.style.setProperty('--pqb-rat-px', `${Math.min(16, Math.max(10.5, Number(fontPrefs.ratPx) || 12.2))}px`);
+    rootEl.style.setProperty('--pqb-lh', String(Number(fontPrefs.lh) || 1.58));
+    try { localStorage.setItem(FONT_PREF_KEY, JSON.stringify(fontPrefs)); } catch (e) {}
   }
 
   /* ---- Styling (Dark-first #0B1120 / #111827 / #0F172A + crisp Light Parity) ---- */
@@ -242,8 +281,18 @@
       html.light-mode .pqb-ico-btn { background:#f1f5f9; border-color:#cbd5e1; color:#475569; }
       html.light-mode .pqb-ico-btn:hover { background:#e2e8f0; color:#0f172a; }
 
-      /* Stem & Rich KaTeX Typography (balanced KaTeX_Main + Hind Siliguri, NO tiny chunky bold!) */
-      .pqb-stem { font-family:PallaLatin,'Hind Siliguri','Noto Sans Bengali',serif; font-size:15px; font-weight:500; color:#f8fafc; line-height:1.68; word-break:break-word; overflow-x:auto; }
+      /* Subject Quick-Pills Bar (1-click Physics / Chemistry / Math switching!) */
+      .pqb-subj-pills { display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+      .pqb-subj-pills::-webkit-scrollbar { display:none; }
+      .pqb-subj-pill { height:30px; padding:0 11px; border-radius:999px; border:1px solid #253349; background:#111927; color:#cbd5e1; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:background 130ms ease, border-color 130ms ease, color 130ms ease; }
+      .pqb-subj-pill:hover { background:#1b2840; color:#f8fafc; }
+      .pqb-subj-pill.is-active { background:rgba(20,184,166,0.18); border-color:rgba(45,212,191,0.65); color:#5eead4; }
+      .pqb-subj-pill .pqb-cnt { font-size:10px; opacity:0.8; font-variant-numeric:tabular-nums; }
+      html.light-mode .pqb-subj-pill { background:#f1f5f9; border-color:#cbd5e1; color:#334155; }
+      html.light-mode .pqb-subj-pill.is-active { background:#ccfbf1; border-color:#14b8a6; color:#0f766e; }
+
+      /* Stem & Rich KaTeX Typography (balanced KaTeX_Main + customizable Bangla font!) */
+      .pqb-stem { font-family:PallaLatin,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',serif); font-size:var(--pqb-stem-px,15px); font-weight:500; color:#f8fafc; line-height:var(--pqb-lh,1.62); word-break:break-word; overflow-x:auto; }
       html.light-mode .pqb-stem { color:#0f172a; }
       .pqb-stem .katex, .pqb-opt-txt .katex, .pqb-opt-rat .katex, .pqb-study-box .katex { font-size:1.07em; font-weight:400; vertical-align:-0.04em; }
       .pqb-math-block { margin:6px 0; overflow-x:auto; padding:4px 0; }
@@ -260,7 +309,7 @@
       @media (min-width:540px) {
         .pqb-opts-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
       }
-      .pqb-opt { font-family:PallaLatin,'Hind Siliguri','Noto Sans Bengali',serif !important; font-weight:400 !important; text-align:left; border-radius:10px; border:1px solid #223047; background:#111927; padding:9px 11px; color:#e2e8f0; font-size:13.5px; line-height:1.55; cursor:pointer; display:flex; flex-direction:column; gap:4px; transition:border-color 130ms ease, background 130ms ease; min-width:0; }
+      .pqb-opt { font-family:PallaLatin,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',serif) !important; font-weight:400 !important; text-align:left; border-radius:10px; border:1px solid #223047; background:#111927; padding:9px 11px; color:#e2e8f0; font-size:var(--pqb-opt-px,13.5px); line-height:var(--pqb-lh,1.55); cursor:pointer; display:flex; flex-direction:column; gap:4px; transition:border-color 130ms ease, background 130ms ease; min-width:0; }
       .pqb-opt:hover { border-color:#38bdf8; }
       .pqb-opt.is-correct { border-color:rgba(16,185,129,0.7); background:rgba(16,185,129,0.12); color:#ecfdf5; }
       .pqb-opt.is-wrong-pick { border-color:rgba(244,63,94,0.7); background:rgba(244,63,94,0.12); color:#ffe4e6; }
@@ -272,8 +321,8 @@
       .pqb-opt.is-correct .pqb-opt-key { background:#10b981; color:#052e16; }
       .pqb-opt.is-wrong-pick .pqb-opt-key { background:#f43f5e; color:#fff; }
       html.light-mode .pqb-opt-key { background:#e2e8f0; color:#334155; }
-      .pqb-opt-txt { flex:1; min-width:0; font-size:14px; font-weight:500; line-height:1.52; overflow-x:auto; }
-      .pqb-opt-rat { font-size:12.2px; font-weight:400 !important; color:#cbd5e1; line-height:1.55; padding-left:29px; }
+      .pqb-opt-txt { flex:1; min-width:0; font-size:var(--pqb-opt-px,14px); font-weight:500; line-height:var(--pqb-lh,1.52); overflow-x:auto; }
+      .pqb-opt-rat { font-size:var(--pqb-rat-px,12.2px); font-weight:400 !important; color:#cbd5e1; line-height:var(--pqb-lh,1.55); padding-left:29px; }
       .pqb-opt.is-correct .pqb-opt-rat { color:#86efac; }
       html.light-mode .pqb-opt-rat { color:#475569; }
       html.light-mode .pqb-opt.is-correct .pqb-opt-rat { color:#047857; }
@@ -282,7 +331,7 @@
       .pqb-card-foot { border-top:1px solid #1b2638; padding-top:7px; display:flex; flex-direction:column; gap:6px; }
       html.light-mode .pqb-card-foot { border-top-color:#e2e8f0; }
       .pqb-foot-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
-      .pqb-study-box { font-family:PallaLatin,'Hind Siliguri','Noto Sans Bengali',serif; border-radius:10px; border:1px solid #1e293b; background:#0b1120; padding:10px 12px; font-size:12.8px; font-weight:400; color:#cbd5e1; line-height:1.62; display:flex; flex-direction:column; gap:7px; }
+      .pqb-study-box { font-family:PallaLatin,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',serif); border-radius:10px; border:1px solid #1e293b; background:#0b1120; padding:10px 12px; font-size:var(--pqb-rat-px,12.8px); font-weight:400; color:#cbd5e1; line-height:var(--pqb-lh,1.62); display:flex; flex-direction:column; gap:7px; }
       html.light-mode .pqb-study-box { background:#f8fafc; border-color:#cbd5e1; color:#1e293b; }
       .pqb-study-lbl { font-size:11px; font-weight:700; color:#7dd3fc; margin-bottom:2px; }
       html.light-mode .pqb-study-lbl { color:#0369a1; }
@@ -358,24 +407,74 @@
     footer.insertBefore(pill, footer.firstChild);
   }
 
-  /* ---- Facet Extraction & Filtering (Zero Formula Fragment Pollution!) ---- */
+  /* ---- True Cascading Facet Extraction & Filtering (Subject -> Paper -> Chapter -> Subtopic!) ---- */
+  function getNormTopics(q) {
+    return (q.topics || []).map((t) => ({
+      subject: normSubj(t.subject),
+      paper: normPaper(t.paper),
+      chapter: String(t.chapter || '').trim(),
+      subtopic: String(t.subtopic || t.topic || '').trim(),
+      canonicalPath: t.canonicalPath || ''
+    })).filter((t) => t.subject || t.chapter || t.subtopic);
+  }
+
   function computeFacets(items) {
-    const subjects = new Set();
-    const papers = new Set();
-    const chapters = new Set();
-    const subtopics = new Set();
+    const subjCounts = new Map();
+    const paperCounts = new Map();
+    const chapterCounts = new Map();
+    const subtopicCounts = new Map();
     const exams = new Map();
     const years = new Set();
     const types = new Set();
+    let untaggedCount = 0;
 
     items.forEach((raw) => {
       const q = E ? E.normalizeQuestion(raw) : raw;
-      (q.topics || []).forEach((t) => {
-        if (t.subject) subjects.add(normSubj(t.subject));
-        if (t.paper) papers.add(t.paper);
-        if (t.chapter) chapters.add(t.chapter);
-        if (t.subtopic) subtopics.add(t.subtopic);
+      const topics = getNormTopics(q);
+      if (!topics.length) untaggedCount++;
+
+      // Subject totals (always across full bank so quick-pills show true counts!)
+      const seenS = new Set();
+      topics.forEach((t) => {
+        if (t.subject && !seenS.has(t.subject)) {
+          seenS.add(t.subject);
+          subjCounts.set(t.subject, (subjCounts.get(t.subject) || 0) + 1);
+        }
       });
+
+      // Papers scoped to active subject
+      const seenP = new Set();
+      topics.forEach((t) => {
+        if (ui.subject !== 'all' && ui.subject !== '__untagged__' && t.subject !== ui.subject) return;
+        if (t.paper && !seenP.has(t.paper)) {
+          seenP.add(t.paper);
+          paperCounts.set(t.paper, (paperCounts.get(t.paper) || 0) + 1);
+        }
+      });
+
+      // Chapters scoped to active subject + paper
+      const seenC = new Set();
+      topics.forEach((t) => {
+        if (ui.subject !== 'all' && ui.subject !== '__untagged__' && t.subject !== ui.subject) return;
+        if (ui.paper !== 'all' && t.paper !== ui.paper) return;
+        if (t.chapter && !seenC.has(t.chapter)) {
+          seenC.add(t.chapter);
+          chapterCounts.set(t.chapter, (chapterCounts.get(t.chapter) || 0) + 1);
+        }
+      });
+
+      // Subtopics scoped to active subject + paper + chapter
+      const seenSub = new Set();
+      topics.forEach((t) => {
+        if (ui.subject !== 'all' && ui.subject !== '__untagged__' && t.subject !== ui.subject) return;
+        if (ui.paper !== 'all' && t.paper !== ui.paper) return;
+        if (ui.chapter !== 'all' && t.chapter !== ui.chapter) return;
+        if (t.subtopic && !seenSub.has(t.subtopic)) {
+          seenSub.add(t.subtopic);
+          subtopicCounts.set(t.subtopic, (subtopicCounts.get(t.subtopic) || 0) + 1);
+        }
+      });
+
       (q.exams || []).forEach((ex) => {
         if (ex.institution) exams.set(ex.institution, (exams.get(ex.institution) || 0) + 1);
         if (ex.year) years.add(ex.year);
@@ -383,14 +482,18 @@
       (q.questionTypes || []).forEach((tp) => { if (tp) types.add(tp); });
     });
 
+    const sortEntries = (m) => Array.from(m.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     return {
-      subjects: Array.from(subjects).sort(),
-      papers: Array.from(papers).sort(),
-      chapters: Array.from(chapters).sort(),
-      subtopics: Array.from(subtopics).sort(),
+      subjCounts,
+      subjects: sortEntries(subjCounts).map(([k]) => k),
+      paperEntries: Array.from(paperCounts.entries()).sort((a, b) => a[0].localeCompare(b[0])),
+      chapterEntries: sortEntries(chapterCounts),
+      subtopicEntries: sortEntries(subtopicCounts),
+      subtopics: sortEntries(subtopicCounts).map(([k]) => k),
       exams,
       years: Array.from(years).sort().reverse(),
-      types: Array.from(types).sort()
+      types: Array.from(types).sort(),
+      untaggedCount
     };
   }
 
@@ -398,10 +501,15 @@
     const term = ui.search.trim().toLowerCase();
     return allItems.filter((raw) => {
       const q = E ? E.normalizeQuestion(raw) : raw;
-      if (ui.subject !== 'all' && !(q.topics || []).some((t) => normSubj(t.subject) === ui.subject)) return false;
-      if (ui.paper !== 'all' && !(q.topics || []).some((t) => t.paper === ui.paper)) return false;
-      if (ui.chapter !== 'all' && !(q.topics || []).some((t) => t.chapter === ui.chapter)) return false;
-      if (ui.subtopic !== 'all' && !(q.topics || []).some((t) => t.subtopic === ui.subtopic)) return false;
+      const topics = getNormTopics(q);
+      if (ui.subject === '__untagged__') {
+        if (topics.length > 0) return false;
+      } else if (ui.subject !== 'all') {
+        if (!topics.some((t) => t.subject === ui.subject)) return false;
+      }
+      if (ui.paper !== 'all' && !topics.some((t) => (ui.subject === 'all' || ui.subject === '__untagged__' || t.subject === ui.subject) && t.paper === ui.paper)) return false;
+      if (ui.chapter !== 'all' && !topics.some((t) => (ui.subject === 'all' || ui.subject === '__untagged__' || t.subject === ui.subject) && (ui.paper === 'all' || t.paper === ui.paper) && t.chapter === ui.chapter)) return false;
+      if (ui.subtopic !== 'all' && !topics.some((t) => (ui.subject === 'all' || ui.subject === '__untagged__' || t.subject === ui.subject) && (ui.paper === 'all' || t.paper === ui.paper) && (ui.chapter === 'all' || t.chapter === ui.chapter) && t.subtopic === ui.subtopic)) return false;
       if (ui.exam !== 'all' && !(q.exams || []).some((ex) => ex.institution === ui.exam)) return false;
       if (ui.year !== 'all' && !(q.exams || []).some((ex) => ex.year === ui.year)) return false;
       if (ui.qType !== 'all' && !(q.questionTypes || []).includes(ui.qType)) return false;
@@ -413,7 +521,7 @@
         const hay = [
           q.stem || q.question || '',
           q.reference || '',
-          (q.topics || []).map((t) => t.canonicalPath || `${t.subject} ${t.chapter} ${t.subtopic}`).join(' '),
+          topics.map((t) => t.canonicalPath || `${t.subject} ${t.paper} ${t.chapter} ${t.subtopic}`).join(' '),
           (q.exams || []).map((ex) => `${ex.institution} ${ex.year} ${ex.label}`).join(' '),
           (q.concepts || []).join(' '),
           (q.formulas || []).join(' '),
@@ -467,7 +575,15 @@
     const pageSlice = filtered.slice((ui.page - 1) * PAGE_SIZE, ui.page * PAGE_SIZE);
     const allPageSelected = pageSlice.length > 0 && pageSlice.every((q) => selIds.has(q.id));
 
+    const subjPillOrder = Array.from(facets.subjCounts.entries()).sort((a, b) => b[1] - a[1]);
     bar.innerHTML = `
+      <!-- 1-Click Subject Quick-Pills (Physics / Chemistry / Math / Untagged) -->
+      <div class="pqb-subj-pills" role="tablist" aria-label="বিষয় দ্রুত বাছাই">
+        <button type="button" class="pqb-subj-pill ${ui.subject === 'all' ? 'is-active' : ''}" data-pqb-subj-pill="all">সব <span class="pqb-cnt">(${bn(ui.allItems.length)})</span></button>
+        ${subjPillOrder.map(([s, c]) => `<button type="button" class="pqb-subj-pill ${ui.subject === s ? 'is-active' : ''}" data-pqb-subj-pill="${esc(s)}">${esc(s)} <span class="pqb-cnt">(${bn(c)})</span></button>`).join('')}
+        ${facets.untaggedCount > 0 ? `<button type="button" class="pqb-subj-pill ${ui.subject === '__untagged__' ? 'is-active' : ''}" data-pqb-subj-pill="__untagged__">টপিক নেই <span class="pqb-cnt">(${bn(facets.untaggedCount)})</span></button>` : ''}
+      </div>
+
       <div class="pqb-filter-row">
         <div class="pqb-search-wrap">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -475,17 +591,22 @@
         </div>
         <div class="pqb-select-strip">
           <select id="pqb-f-subject" class="pqb-sel" aria-label="বিষয়">
-            <option value="all">সব বিষয়</option>
-            ${facets.subjects.map((s) => `<option value="${esc(s)}" ${ui.subject === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+            <option value="all">সব বিষয় (${bn(ui.allItems.length)})</option>
+            ${subjPillOrder.map(([s, c]) => `<option value="${esc(s)}" ${ui.subject === s ? 'selected' : ''}>${esc(s)} (${bn(c)})</option>`).join('')}
           </select>
           <select id="pqb-f-paper" class="pqb-sel" aria-label="পত্র">
             <option value="all">সব পত্র</option>
-            ${facets.papers.map((p) => `<option value="${esc(p)}" ${ui.paper === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+            ${facets.paperEntries.map(([p, c]) => `<option value="${esc(p)}" ${ui.paper === p ? 'selected' : ''}>${esc(p)} (${bn(c)})</option>`).join('')}
           </select>
-          <select id="pqb-f-chapter" class="pqb-sel" aria-label="অধ্যায়">
-            <option value="all">সব অধ্যায়</option>
-            ${facets.chapters.map((c) => `<option value="${esc(c)}" ${ui.chapter === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+          <select id="pqb-f-chapter" class="pqb-sel" aria-label="অধ্যায়" style="max-width:190px;">
+            <option value="all">সব অধ্যায় (${bn(facets.chapterEntries.length)})</option>
+            ${facets.chapterEntries.map(([c, n]) => `<option value="${esc(c)}" ${ui.chapter === c ? 'selected' : ''}>${esc(c)} (${bn(n)})</option>`).join('')}
           </select>
+          ${facets.subtopicEntries.length ? `
+          <select id="pqb-f-subtopic" class="pqb-sel" aria-label="সাব-টপিক" style="max-width:170px;">
+            <option value="all">সব টপিক (${bn(facets.subtopicEntries.length)})</option>
+            ${facets.subtopicEntries.map(([st, n]) => `<option value="${esc(st)}" ${ui.subtopic === st ? 'selected' : ''}>${esc(st)} (${bn(n)})</option>`).join('')}
+          </select>` : ''}
           <select id="pqb-f-exam" class="pqb-sel" aria-label="পরীক্ষা">
             <option value="all">সব পরীক্ষা</option>
             ${examOpts.map(([k, v]) => `<option value="${esc(k)}" ${ui.exam === k ? 'selected' : ''}>${esc(k)} (${bn(v)})</option>`).join('')}
@@ -536,9 +657,23 @@
         }, 120);
       });
     }
+    // Cascading resets: changing Subject resets Paper/Chapter/Subtopic; Paper resets Chapter/Subtopic; Chapter resets Subtopic!
+    bar.querySelectorAll('[data-pqb-subj-pill]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.subject = btn.dataset.pqbSubjPill || 'all';
+        ui.paper = 'all';
+        ui.chapter = 'all';
+        ui.subtopic = 'all';
+        ui.page = 1;
+        refreshView();
+      });
+    });
     const bindSel = (id, key) => {
       document.getElementById(id)?.addEventListener('change', (e) => {
         ui[key] = e.target.value || 'all';
+        if (key === 'subject') { ui.paper = 'all'; ui.chapter = 'all'; ui.subtopic = 'all'; }
+        else if (key === 'paper') { ui.chapter = 'all'; ui.subtopic = 'all'; }
+        else if (key === 'chapter') { ui.subtopic = 'all'; }
         ui.page = 1;
         refreshView();
       });
@@ -546,6 +681,7 @@
     bindSel('pqb-f-subject', 'subject');
     bindSel('pqb-f-paper', 'paper');
     bindSel('pqb-f-chapter', 'chapter');
+    bindSel('pqb-f-subtopic', 'subtopic');
     bindSel('pqb-f-exam', 'exam');
     bindSel('pqb-f-year', 'year');
 
@@ -1540,8 +1676,10 @@
 
   /* ---- Header Button Wiring & Admin Cleanup / Dedupe ---- */
   function wireHeader() {
+    document.getElementById('qbank-font-btn')?.addEventListener('click', (e) => openFontPopover(e.currentTarget));
     document.getElementById('qbank-key-modal-btn')?.addEventListener('click', openKeyModal);
     document.getElementById('qbank-open-add-drawer-btn')?.addEventListener('click', () => openDrawer('paste'));
+    document.getElementById('qbank-topic-analyze-btn')?.addEventListener('click', () => runTopicAnalysis(false));
 
     const moreBtn = document.getElementById('palla-qb-more-btn');
     const moreMenu = document.getElementById('palla-qb-more-menu');
@@ -1595,7 +1733,7 @@
       if (moreMenu && !moreMenu.classList.contains('hidden') && !e.target.closest('#palla-qb-more-wrap')) {
         moreMenu.classList.add('hidden');
       }
-      if (!e.target.closest('.pqb-popover') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn')) {
+      if (!e.target.closest('.pqb-popover') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn')) {
         closePopovers();
       }
     });
@@ -1605,6 +1743,82 @@
         if (moreMenu) moreMenu.classList.add('hidden');
       }
     });
+  }
+
+  /* ---- Compact Bangla Font Customizer Popover ---- */
+  function openFontPopover(anchor) {
+    const existing = document.getElementById('pqb-font-pop');
+    closePopovers();
+    if (existing) return;
+    const pop = document.createElement('div');
+    pop.id = 'pqb-font-pop';
+    pop.className = 'pqb-popover space-y-2.5';
+    pop.style.width = 'min(276px, calc(100vw - 24px))';
+    const render = () => {
+      pop.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:12.5px;">অ বাংলা ফন্ট ও সাইজ</strong>
+          <button type="button" class="pqb-ico-btn" data-close="1">×</button>
+        </div>
+        <div>
+          <div style="font-size:10.5px;color:#94a3b8;font-weight:700;margin-bottom:4px;">বাংলা ফন্ট</div>
+          <div style="display:grid;grid-template-columns:1fr;gap:4px;">
+            <button type="button" class="pqb-btn ${fontPrefs.family === 'hind' ? 'is-on' : ''}" data-ff="hind" style="justify-content:flex-start;font-family:'Hind Siliguri',sans-serif;">Hind Siliguri (ডিফল্ট)</button>
+            <button type="button" class="pqb-btn ${fontPrefs.family === 'tiro' ? 'is-on' : ''}" data-ff="tiro" style="justify-content:flex-start;font-family:'Tiro Bangla',serif;">Tiro Bangla (বইয়ের সেরিফ)</button>
+            <button type="button" class="pqb-btn ${fontPrefs.family === 'noto' ? 'is-on' : ''}" data-ff="noto" style="justify-content:flex-start;font-family:'Noto Sans Bengali',sans-serif;">Noto Sans Bengali</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+          <span>প্রশ্ন (${fontPrefs.stemPx}px)</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="pqb-btn" data-sz="stem:-1" style="height:26px;padding:0 9px;">A−</button>
+            <button type="button" class="pqb-btn" data-sz="stem:+1" style="height:26px;padding:0 9px;">A+</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+          <span>অপশন (${fontPrefs.optPx}px)</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="pqb-btn" data-sz="opt:-0.5" style="height:26px;padding:0 9px;">A−</button>
+            <button type="button" class="pqb-btn" data-sz="opt:+0.5" style="height:26px;padding:0 9px;">A+</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
+          <span>লাইন স্পেসিং</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="pqb-btn ${fontPrefs.lh <= 1.6 ? 'is-on' : ''}" data-lh="1.55" style="height:26px;">স্বাভাবিক</button>
+            <button type="button" class="pqb-btn ${fontPrefs.lh > 1.6 ? 'is-on' : ''}" data-lh="1.76" style="height:26px;">আরামদায়ক</button>
+          </div>
+        </div>
+        <div style="font-size:10px;color:#94a3b8;line-height:1.4;">ইংরেজি, সংখ্যা ও সমীকরণ সবসময় <strong>KaTeX_Main</strong> LaTeX ফন্টেই পরিষ্কার থাকবে।</div>
+      `;
+      pop.querySelector('[data-close]')?.addEventListener('click', closePopovers);
+      pop.querySelectorAll('[data-ff]').forEach((b) => b.addEventListener('click', () => { fontPrefs.family = b.dataset.ff; applyFontPrefs(); render(); }));
+      pop.querySelectorAll('[data-lh]').forEach((b) => b.addEventListener('click', () => { fontPrefs.lh = Number(b.dataset.lh); applyFontPrefs(); render(); }));
+      pop.querySelectorAll('[data-sz]').forEach((b) => b.addEventListener('click', () => {
+        const [k, d] = b.dataset.sz.split(':');
+        const delta = Number(d);
+        if (k === 'stem') fontPrefs.stemPx = Math.min(22, Math.max(12.5, +(fontPrefs.stemPx + delta).toFixed(1)));
+        if (k === 'opt') {
+          fontPrefs.optPx = Math.min(18, Math.max(11.5, +(fontPrefs.optPx + delta).toFixed(1)));
+          fontPrefs.ratPx = Math.min(16, Math.max(10.5, +(fontPrefs.optPx - 1.3).toFixed(1)));
+        }
+        applyFontPrefs(); render();
+      }));
+    };
+    render();
+    placePopover(pop, anchor);
+  }
+
+  /* ---- Offline Question Topic Analyzer Trigger ---- */
+  function runTopicAnalysis(overwrite) {
+    const api = getApi();
+    const C = window.PallaTopicClassifier;
+    if (!api || !C) { toast('টপিক ক্লাসিফায়ার লোড হয়নি।', 'error'); return; }
+    const all = api.getAll();
+    if (!all.length) { toast('প্রশ্ন ব্যাংকে কোনো প্রশ্ন নেই।', 'info'); return; }
+    const res = C.classifyBatch(all, { overwrite: Boolean(overwrite) });
+    api.replaceAll(res.questions);
+    toast(`টপিক অ্যানালাইসিস সম্পন্ন! ${bn(res.classified)}টি নতুন টপিক শনাক্ত${res.untagged ? ` (${bn(res.untagged)}টি অনির্ধারিত)` : ''}।`, 'success');
   }
 
   /* ---- Dry-Run Diagnostic, JSON Backup & Safe Repair Modal ---- */
@@ -1638,6 +1852,7 @@
           ${hasPreBackup ? `<div style="font-size:10.5px;color:#6ee7b7;">✓ স্বয়ংক্রিয় প্রি-মাইগ্রেশন ব্যাকআপ localStorage-এ সংরক্ষিত আছে।</div>` : ''}
           <div style="display:flex;flex-direction:column;gap:7px;">
             <button type="button" class="pqb-btn pqb-btn-sky" style="height:36px;justify-content:center;" id="pqb-diag-backup">📥 ১) JSON ব্যাকআপ ডাউনলোড করো</button>
+            <button type="button" class="pqb-btn pqb-btn-violet" style="height:36px;justify-content:center;" id="pqb-diag-classify">🧠 সব প্রশ্নে টপিক অ্যানালাইসিস চালাও</button>
             <button type="button" class="pqb-btn pqb-btn-emerald" style="height:36px;justify-content:center;" id="pqb-diag-repair">✨ ২) নিরাপদ মেরামত করো (স্পয়লার SVG + Bleed ক্লিন)</button>
             <button type="button" class="pqb-btn pqb-btn-danger" style="height:36px;justify-content:center;" id="pqb-diag-purge">🗑 ৩) ব্যাকআপ রেখে খালি ও রি-ইমপোর্ট করো</button>
           </div>
@@ -1647,6 +1862,7 @@
       document.getElementById('qbank-export-json-btn')?.click();
     };
     bd.querySelector('#pqb-diag-backup').addEventListener('click', downloadBackup);
+    bd.querySelector('#pqb-diag-classify').addEventListener('click', () => { runTopicAnalysis(true); bd.remove(); });
     bd.querySelector('#pqb-diag-repair').addEventListener('click', () => {
       const res = E.cleanupLegacyPollutedQuestions(api.getAll());
       api.replaceAll(res.questions);
@@ -1684,6 +1900,7 @@
 
   function boot() {
     injectStyles();
+    applyFontPrefs();
     mountOfflineStatusPill();
     wireHeader();
     if (window.PallaQBankAPI && typeof window.PallaQBankAPI.render === 'function') {

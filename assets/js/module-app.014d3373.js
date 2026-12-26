@@ -17658,6 +17658,16 @@ function showView(viewId) {
                 }
                 return { ...normalizeQuestionObj(q), id: String(q.id || generateId('qb')), addedAt: Number(q.addedAt) || Date.now() };
               });
+            // Non-destructive auto-classification for questions missing topics[] (offline model!)
+            if (window.PallaTopicClassifier && typeof window.PallaTopicClassifier.classifyBatch === 'function') {
+              const cls = window.PallaTopicClassifier.classifyBatch(state.questionBank, { overwrite: false });
+              if (cls.classified > 0) {
+                state.questionBank = cls.questions;
+                saveQuestionBank();
+              } else {
+                state.questionBank = cls.questions;
+              }
+            }
             return;
           }
         }

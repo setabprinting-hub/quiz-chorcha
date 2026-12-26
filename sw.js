@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v51 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v51';
+// Palla Local-First Service Worker palla-pwa-v52 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v52';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./palla.html",
@@ -11,12 +11,13 @@ const PRECACHE_ASSETS = [
   "./assets/css/fonts.15b4e59c.css",
   "./assets/css/tailwind.ba07a97d.css",
   "./assets/css/app.900a3fa2.css",
+  "./assets/js/qb-topic-classifier.98de3c71.js",
   "./assets/js/qb-engine.1dc6b90a.js",
   "./assets/js/store.294042e6.js",
   "./assets/js/compute-worker.dd4c7f42.js",
-  "./assets/js/module-app.2c30e27b.js",
+  "./assets/js/module-app.014d3373.js",
   "./assets/js/chrome-ui.2fc6aabb.js",
-  "./assets/js/qbank-upgrade.1cea5414.js",
+  "./assets/js/qbank-upgrade.a9672439.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
@@ -55,7 +56,7 @@ const PRECACHE_ASSETS = [
   "./data/formulas/math-2.f42c77fc.json",
   "./data/formulas/physics-1.d623c57d.json",
   "./data/formulas/physics-2.0394c797.json",
-  "./data/manifest.28c05f6b.json"
+  "./data/manifest.1c242dc7.json"
 ];
 
 self.addEventListener('install', (event) => {
