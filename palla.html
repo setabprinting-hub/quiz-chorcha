@@ -8128,6 +8128,191 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       height: 44px !important;
       box-sizing: border-box !important;
     }
+
+    /* === PALLA v38: MERGED SINGLE-ROW #formula-fs-bar + TRUE 1:1 REAL-TIME SCROLL STACK === */
+    #formula-chrome-stack {
+      position: fixed !important;
+      top: 0;
+      left: var(--fcs-left, 0px);
+      right: 0;
+      z-index: 52 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      background-color: var(--chrome-bg, #0b0f17) !important;
+      transform: translate3d(0, calc(-1 * var(--chrome-offset-px, 0px)), 0);
+      opacity: 1 !important;
+      pointer-events: auto;
+      transition: none !important;
+      will-change: transform;
+      contain: layout style;
+      overflow: visible !important;
+    }
+    html.formula-fullscreen-mode #formula-chrome-stack {
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 52 !important;
+    }
+    html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #formula-chrome-stack {
+      top: 0 !important;
+      left: 0 !important;
+      z-index: 48 !important;
+    }
+    html:not(.formula-fullscreen-mode):not(.immersive-fullscreen) #formula-chrome-stack {
+      top: var(--fcs-top, 0px) !important;
+      z-index: 37 !important;
+    }
+    #formula-chrome-stack.hidden {
+      display: none !important;
+    }
+    /* Merged single-row #formula-fs-bar INSIDE #formula-chrome-stack */
+    html.formula-fullscreen-mode #formula-chrome-stack > #formula-fs-bar {
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      width: 100% !important;
+      flex: 0 0 auto;
+      display: grid !important;
+      grid-template-columns: auto minmax(0, 1fr) auto !important;
+      align-items: center !important;
+      gap: 8px !important;
+      height: calc(46px + env(safe-area-inset-top, 0px)) !important;
+      min-height: calc(46px + env(safe-area-inset-top, 0px)) !important;
+      padding: env(safe-area-inset-top, 0px) 8px 0 8px !important;
+      background-color: var(--chrome-bg, #0b0f17) !important;
+      border-bottom: 1px solid var(--chrome-border, #233048) !important;
+      box-sizing: border-box !important;
+      z-index: 4 !important;
+      overflow: visible !important;
+    }
+    html.light-mode.formula-fullscreen-mode #formula-chrome-stack > #formula-fs-bar {
+      background-color: #ffffff !important;
+      border-bottom-color: #cbd5e1 !important;
+    }
+    html.formula-fullscreen-mode #formula-fs-bar .fs-btn {
+      height: 36px !important;
+      min-height: 36px !important;
+      min-width: 36px !important;
+      padding: 0 9px !important;
+      border-radius: 9px !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+    }
+    html.formula-fullscreen-mode #formula-fs-bar .fs-actions {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+    }
+    html.formula-fullscreen-mode #formula-fs-title {
+      display: flex !important;
+      align-items: center !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      overflow: hidden !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    /* Inline horizontal Topic Jump chip strip inside #formula-fs-title */
+    #formula-topic-jump-track.fs-inline-jumper-track {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      white-space: nowrap !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-x !important;
+      scrollbar-width: none !important;
+      padding: 4px 14px !important;
+      box-sizing: border-box !important;
+      mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    }
+    #formula-topic-jump-track.fs-inline-jumper-track::-webkit-scrollbar {
+      display: none !important;
+    }
+    #formula-topic-jump-track.fs-inline-jumper-track .fdjh-chip,
+    #formula-topic-jump-track.fs-inline-jumper-track button {
+      flex: 0 0 auto !important;
+      white-space: nowrap !important;
+      height: 28px !important;
+      line-height: 26px !important;
+      padding: 0 10px !important;
+      font-size: 11px !important;
+      border-radius: 999px !important;
+    }
+    #formula-topic-jump-track.fs-inline-jumper-track .active {
+      background-color: #0284c7 !important;
+      color: #ffffff !important;
+      border-color: #38bdf8 !important;
+      font-weight: 800 !important;
+    }
+    html.light-mode #formula-topic-jump-track.fs-inline-jumper-track .active {
+      background-color: #0369a1 !important;
+      color: #ffffff !important;
+      border-color: #0284c7 !important;
+    }
+    /* In Formula Fullscreen, DO NOT render a separate second chip row */
+    html.formula-fullscreen-mode #formula-docked-jump-header {
+      display: none !important;
+      height: 0 !important;
+      border: 0 !important;
+      padding: 0 !important;
+    }
+    /* Mobile <= 640px: compact [বন্ধ] [চিপস] [কার্ডে] [⋮] with clean 6-8px gap */
+    @media (max-width: 640px) {
+      html.formula-fullscreen-mode #formula-chrome-stack > #formula-fs-bar {
+        gap: 6px !important;
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+      }
+      html.formula-fullscreen-mode #formula-fs-bar .fs-desk-only {
+        display: none !important;
+      }
+      html.formula-fullscreen-mode #formula-fs-bar .fs-mob-only {
+        display: inline-flex !important;
+      }
+      html.formula-fullscreen-mode #formula-fs-bar .fs-esc-lbl {
+        display: none !important;
+      }
+      html.formula-fullscreen-mode #formula-fs-view-toggle {
+        max-width: 66px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        padding: 0 7px !important;
+        font-size: 11px !important;
+      }
+      html.formula-fullscreen-mode #formula-fs-more-btn {
+        min-width: 34px !important;
+        padding: 0 6px !important;
+      }
+    }
+    @media (min-width: 641px) {
+      html.formula-fullscreen-mode #formula-fs-bar .fs-desk-only {
+        display: inline-flex !important;
+      }
+      html.formula-fullscreen-mode #formula-fs-bar .fs-mob-only {
+        display: none !important;
+      }
+    }
+    /* Top padding on #view-formulas in FS mode = exact merged stack height computed once */
+    html.formula-fullscreen-mode #view-formulas {
+      padding-top: var(--chrome-stack-h, 46px) !important;
+    }
+    /* Keep #formula-fs-more-menu visible & never clipped */
+    #formula-fs-more-menu {
+      position: absolute !important;
+      top: calc(100% + 4px) !important;
+      right: 6px !important;
+      z-index: 60 !important;
+    }
 </style>
   <style id="palla-v26-menu-fix-css">
     /* ===== AUTHORITATIVE STACKING-CONTEXT & MENU DRAWER LAYER MAP (v26) =====
@@ -10051,17 +10236,18 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           </button>
           <div id="formula-fs-title" class="fs-title">সূত্র ভান্ডার</div>
           <div class="fs-actions shrink-0">
-            <button id="formula-fs-view-toggle" type="button" class="btn-fx fs-btn fs-emerald fs-desk-only">বই শিট / কার্ড</button>
+            <button id="formula-fs-view-toggle" type="button" class="btn-fx fs-btn fs-emerald">বই শিট / কার্ড</button>
             <button id="formula-fs-opt-btn" type="button" class="btn-fx fs-btn fs-amber fs-desk-only">অপটিমাম মাপ</button>
             <button id="formula-fs-studio-btn" type="button" class="btn-fx fs-btn fs-fuchsia fs-desk-only">কলাম</button>
-            <button id="formula-fs-minus" type="button" class="btn-fx fs-btn fs-size" aria-label="ফন্ট ছোট">A−</button>
-            <button id="formula-fs-plus" type="button" class="btn-fx fs-btn fs-size" aria-label="ফন্ট বড়">A+</button>
+            <button id="formula-fs-minus" type="button" class="btn-fx fs-btn fs-size fs-desk-only" aria-label="ফন্ট ছোট">A−</button>
+            <button id="formula-fs-plus" type="button" class="btn-fx fs-btn fs-size fs-desk-only" aria-label="ফন্ট বড়">A+</button>
             <button id="formula-fs-more-btn" type="button" class="btn-fx fs-btn fs-more fs-mob-only" aria-haspopup="menu" aria-expanded="false" aria-label="আরো অপশন">⋮</button>
           </div>
           <div id="formula-fs-more-menu" class="fs-more-menu hidden" role="menu">
-            <button type="button" data-proxy-fs="formula-fs-view-toggle" role="menuitem">বই শিট / কার্ড বদলাও</button>
             <button type="button" data-proxy-fs="formula-fs-opt-btn" role="menuitem">অপটিমাম মাপ</button>
             <button type="button" data-proxy-fs="formula-fs-studio-btn" role="menuitem">কলাম কাস্টমাইজ</button>
+            <button type="button" data-proxy-fs="formula-fs-minus" role="menuitem">ফন্ট ছোট (A−)</button>
+            <button type="button" data-proxy-fs="formula-fs-plus" role="menuitem">ফন্ট বড় (A+)</button>
           </div>
         </div>
         <div id="formula-hero-header" class="flex items-center justify-between gap-3 flex-wrap">
@@ -38809,19 +38995,36 @@ function showView(viewId) {
         document.body.appendChild(stack);
       }
       const fsBarEl = document.getElementById('formula-fs-bar');
-      if (fsBarEl && fsBarEl.parentNode !== document.body) {
-        document.body.appendChild(fsBarEl);
-      }
       const chipBar = document.getElementById('formula-docked-jump-header');
       const tblBar = document.getElementById('formula-table-sticky-hdr');
       const shield = document.getElementById('immersive-fs-top-shield');
+      const track = document.getElementById('formula-topic-jump-track');
+      const fsTitle = document.getElementById('formula-fs-title');
       if (!portaled) {
         if (shield && shield.parentNode !== stack) stack.appendChild(shield);
+        if (fsBarEl && fsBarEl.parentNode !== stack) stack.appendChild(fsBarEl);
         if (chipBar && chipBar.parentNode !== stack) stack.appendChild(chipBar);
         if (tblBar && tblBar.parentNode !== stack) stack.appendChild(tblBar);
-        if (chipBar || tblBar) portaled = true;
+        if (chipBar || tblBar || fsBarEl) portaled = true;
       }
-      return { stack, chipBar, tblBar, shield };
+      // Single-node live re-parenting of #formula-topic-jump-track (ZERO duplicate IDs!)
+      const isFsNow = root.classList.contains('formula-fullscreen-mode');
+      if (track && fsTitle && chipBar) {
+        if (isFsNow) {
+          if (track.parentNode !== fsTitle) {
+            fsTitle.textContent = '';
+            fsTitle.appendChild(track);
+            track.classList.add('fs-inline-jumper-track');
+          }
+        } else {
+          if (track.parentNode !== chipBar) {
+            chipBar.appendChild(track);
+            track.classList.remove('fs-inline-jumper-track');
+            if (!fsTitle.textContent.trim()) fsTitle.textContent = 'সূত্র ভান্ডার';
+          }
+        }
+      }
+      return { stack, fsBarEl, chipBar, tblBar, shield, track };
     }
 
     function isFormulaOpen() {
@@ -38892,12 +39095,10 @@ function showView(viewId) {
       let noTopHdr = false;
 
       if (isFormulaFs) {
-        if (isShownEl(fsBar)) {
-          const r = fsBar.getBoundingClientRect();
-          topOffset = Math.max(0, Math.round(r.bottom > 0 ? r.bottom : r.height));
-        }
-        stackTop = topOffset;
-        root.style.setProperty('--fs-bar-h', topOffset + 'px');
+        const fsH = (fsBar && fsBar.offsetHeight > 0) ? Math.round(fsBar.offsetHeight) : 46;
+        stackTop = 0;
+        topOffset = fsH;
+        root.style.setProperty('--fs-bar-h', fsH + 'px');
       } else if (isImmersiveFs) {
         root.style.setProperty('--fs-bar-h', '0px');
         stackTop = 0;
@@ -38972,9 +39173,12 @@ function showView(viewId) {
       if (tblBar && !tblBar.classList.contains('hidden') && tblBar.offsetHeight > 0) {
         st.cachedTblH = Math.round(tblBar.offsetHeight);
       }
-      const stackH = stack && openNow ? Math.max(st.cachedChipH || 34, Math.round(stack.offsetHeight)) : (st.cachedChipH || 34);
+      const fsBarH = (isFormulaFs && fsBar && fsBar.offsetHeight > 0) ? Math.round(fsBar.offsetHeight) : 0;
+      const stackH = stack && openNow ? Math.max(isFormulaFs ? fsBarH : (st.cachedChipH || 34), Math.round(stack.offsetHeight)) : (st.cachedChipH || 34);
       st.cachedStackH = stackH;
-      const ribbonH = (st.chromeVisible && openNow) ? st.cachedChipH : 0;
+      st.cachedFsBarH = fsBarH;
+      root.style.setProperty('--chrome-stack-h', (isFormulaFs && openNow ? (fsBarH || 46) : 0) + 'px');
+      const ribbonH = (st.chromeVisible && openNow) ? (isFormulaFs ? fsBarH : st.cachedChipH) : 0;
       root.style.setProperty('--jump-header-h', ribbonH + 'px');
       root.style.setProperty('--jump-ribbon-h', ribbonH + 'px');
     }
@@ -39001,20 +39205,22 @@ function showView(viewId) {
       if (chipBar) {
         chipBar.classList.toggle('fdjh-visible', showChips);
       }
-      const H = st.cachedChipH || 34;
+      const isFsNow = root.classList.contains('formula-fullscreen-mode');
+      const rowH = isFsNow ? (st.cachedFsBarH || 46) : (st.cachedChipH || 34);
       const T = showTbl ? (st.cachedTblH || 34) : 0;
-      const topPad = (root.classList.contains('immersive-fullscreen') && !root.classList.contains('formula-fullscreen-mode')) ? (st.cachedTopPad || 0) : 0;
-      const stackH = Math.max(H, topPad + H + T);
+      const topPad = (root.classList.contains('immersive-fullscreen') && !isFsNow) ? (st.cachedTopPad || 0) : 0;
+      const stackH = Math.max(rowH, topPad + rowH + T);
       st.cachedStackH = stackH;
+      // 1:1 offsetPx convention: 0 = fully visible, stackH = fully hidden above top edge
+      st.offsetPx = showChips ? 0 : stackH;
       st.pullPx = showChips ? stackH : 0;
-      st.offsetPx = showChips ? 0 : -stackH;
 
       if (stack) {
         stack.classList.toggle('hidden', !open);
-        const yVal = showChips ? '0px' : (-stackH - 4) + 'px';
-        root.style.setProperty('--chrome-y', yVal);
-        stack.style.setProperty('--chrome-y', yVal);
-        stack.style.opacity = showChips ? '1' : '0';
+        stack.style.transition = 'none';
+        stack.style.setProperty('--chrome-offset-px', st.offsetPx + 'px');
+        stack.style.transform = `translate3d(0, ${-st.offsetPx}px, 0)`;
+        stack.style.opacity = '1';
         stack.classList.toggle('fcs-visible', showChips);
       }
       const ribbonH = showChips ? H : 0;
@@ -39142,81 +39348,64 @@ function showView(viewId) {
       }
       if (st.hoverActive) return;
 
-      const { scrollTop: y, scrollHeight, clientHeight } = getScrollMetrics(st.scroller);
-      const deltaY = y - st.lastY;
+      const { stack, chipBar, tblBar } = ensurePortaled();
+      const { scrollTop: rawY, scrollHeight, clientHeight } = getScrollMetrics(st.scroller);
+      const maxScrollY = Math.max(0, scrollHeight - clientHeight);
+      const y = Math.max(0, Math.min(maxScrollY || rawY, rawY));
+      const dy = y - st.lastY;
       st.lastY = y;
 
-      // Very top hero: keep clean with zero duplicate strip
-      if (y <= 16) {
-        st.downAccum = 0;
-        st.upAccum = 0;
-        applyChromeVisibility(false, false);
-        return;
-      }
-
-      // Guard against iOS/Android bottom rubber-band momentum bounce flipping direction
+      // Guard against bottom rubber-band bounce flipping direction on iOS/Android
       const nearBottomBounce = (scrollHeight > clientHeight) && (y + clientHeight >= scrollHeight - 6);
-      if (nearBottomBounce && deltaY < 0) return;
+      if (nearBottomBounce && dy < 0) return;
 
-      const { stack, chipBar, tblBar } = ensurePortaled();
-      const H = st.cachedChipH || 34;
+      const isFsNow = root.classList.contains('formula-fullscreen-mode');
+      const rowH = isFsNow ? (st.cachedFsBarH || 46) : (st.cachedChipH || 34);
       const T = st.cachedTblH || 34;
-      if (typeof st.pullPx !== 'number') st.pullPx = 0;
-      const prevPull = st.pullPx;
 
-      if (deltaY < 0) {
-        if (prevPull === 0) measureGeometryNow();
-        if (!st.activeBlock || typeof st.lastBlkProbeY !== 'number' || Math.abs(y - st.lastBlkProbeY) >= 120) {
-          st.lastBlkProbeY = y;
-          const blk = pickActiveTableBlock();
-          if (blk && blk !== st.activeBlock) {
-            st.activeBlock = blk;
-            st.lastSig = '';
-            syncColumnsFromBlock(blk);
-          } else if (!blk && prevPull === 0) {
-            st.activeBlock = null;
-          }
+      // Refresh active table block ONLY on coarse scroll interval (zero per-frame getBoundingClientRect thrash!)
+      if (y <= 2 || !st.activeBlock || typeof st.lastBlkProbeY !== 'number' || Math.abs(y - st.lastBlkProbeY) >= 160) {
+        st.lastBlkProbeY = y;
+        const blk = pickActiveTableBlock();
+        if (blk && blk !== st.activeBlock) {
+          st.activeBlock = blk;
+          st.lastSig = '';
+          syncColumnsFromBlock(blk);
+        } else if (!blk && st.activeBlock) {
+          st.activeBlock = null;
         }
-        st.upAccum += (-deltaY);
-        st.downAccum = 0;
-      } else if (deltaY > 0) {
-        st.downAccum += deltaY;
-        st.upAccum = 0;
-      } else {
-        return;
       }
 
       const hasTbl = Boolean(st.activeBlock);
-      const topPad = (root.classList.contains('immersive-fullscreen') && !root.classList.contains('formula-fullscreen-mode')) ? (st.cachedTopPad || 0) : 0;
-      const stackH = Math.max(H, topPad + H + (hasTbl ? T : 0));
-      const nextPull = Math.max(0, Math.min(stackH, prevPull - deltaY));
-      st.pullPx = nextPull;
-      st.cachedStackH = stackH;
+      const topPad = (root.classList.contains('immersive-fullscreen') && !isFsNow) ? (st.cachedTopPad || 0) : 0;
+      const maxHide = Math.max(rowH, topPad + rowH + (hasTbl ? T : 0));
+      st.cachedStackH = maxHide;
 
-      const showStack = nextPull > 0.5;
-      const chromeY = showStack ? Math.min(0, nextPull - stackH) : (-stackH - 4);
-      st.offsetPx = chromeY;
-      st.chromeVisible = showStack;
-      st.tblVisible = hasTbl && showStack;
+      if (typeof st.offsetPx !== 'number' || st.offsetPx < 0) st.offsetPx = 0;
+      if (y <= 2) {
+        st.offsetPx = 0;
+      } else if (dy !== 0) {
+        st.offsetPx = Math.max(0, Math.min(maxHide, st.offsetPx + dy));
+      }
+
+      const visible = st.offsetPx < maxHide - 0.5;
+      st.chromeVisible = visible;
+      st.tblVisible = hasTbl && visible;
 
       if (tblBar) {
         tblBar.classList.toggle('hidden', !hasTbl);
-        tblBar.classList.toggle('ftsh-visible', hasTbl && showStack);
+        tblBar.classList.toggle('ftsh-visible', hasTbl && visible);
       }
-      if (chipBar) {
-        chipBar.classList.toggle('fdjh-visible', showStack);
+      if (chipBar && !isFsNow) {
+        chipBar.classList.toggle('fdjh-visible', visible);
       }
       if (stack) {
-        const yStr = chromeY.toFixed(1) + 'px';
-        root.style.setProperty('--chrome-y', yStr);
-        stack.style.setProperty('--chrome-y', yStr);
-        stack.style.opacity = showStack ? '1' : '0';
-        stack.classList.toggle('fcs-visible', showStack);
-      }
-      if ((prevPull === 0) !== (nextPull === 0)) {
-        const effH = showStack ? H : 0;
-        root.style.setProperty('--jump-header-h', effH + 'px');
-        root.style.setProperty('--jump-ribbon-h', effH + 'px');
+        stack.classList.remove('hidden');
+        stack.style.transition = 'none';
+        stack.style.setProperty('--chrome-offset-px', st.offsetPx.toFixed(1) + 'px');
+        stack.style.transform = `translate3d(0, ${(-st.offsetPx).toFixed(1)}px, 0)`;
+        stack.style.opacity = '1';
+        stack.classList.toggle('fcs-visible', visible);
       }
     }
 
