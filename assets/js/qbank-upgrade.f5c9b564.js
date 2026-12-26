@@ -641,8 +641,8 @@
     if (ui.hasTwist) chips.push({ k: 'hasTwist', l: 'টুইস্ট' });
     if (ui.status !== 'all') chips.push({ k: 'status', l: ui.status === 'needsReview' ? 'রিভিউ' : (ui.status === 'draft' ? 'ড্রাফট' : 'প্রকাশিত') });
 
-    const diag = E ? E.diagnoseCorruptedQuestions(ui.allItems) : { bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0 };
-    const warnTotal = diag.bleedCount + diag.rawHeaderCount + diag.spoilerMediaCount;
+    const diag = E ? E.diagnoseCorruptedQuestions(ui.allItems) : { bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, ansMismatchCount: 0 };
+    const warnTotal = diag.bleedCount + diag.rawHeaderCount + diag.spoilerMediaCount + (diag.ansMismatchCount || 0);
     const extraCount = (ui.includeCrossTopic ? 1 : 0) + (ui.qType !== 'all' ? 1 : 0) + (ui.hasSvg ? 1 : 0) + (ui.hasOptImg ? 1 : 0) + (ui.hasAlt ? 1 : 0) + (ui.hasTwist ? 1 : 0) + (ui.status !== 'all' ? 1 : 0);
     const pSize = ui.pageSize > 0 ? ui.pageSize : Math.max(1, filtered.length);
     const pageSlice = filtered.slice((ui.page - 1) * pSize, ui.page * pSize);
@@ -1595,9 +1595,11 @@
       <div class="pqb-dbody" style="gap:9px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12px;">
           <div class="pqb-box">মোট: <strong>${bn(diag.total)}</strong></div>
+          <div class="pqb-box">উত্তর অমিল: <strong style="color:${diag.ansMismatchCount ? '#fb7185' : '#34d399'};">${bn(diag.ansMismatchCount || 0)}</strong></div>
           <div class="pqb-box">Bleed: <strong style="color:${diag.bleedCount ? '#fb7185' : '#34d399'};">${bn(diag.bleedCount)}</strong></div>
           <div class="pqb-box">কাঁচা হেডার: <strong style="color:${diag.rawHeaderCount ? '#fbbf24' : '#34d399'};">${bn(diag.rawHeaderCount)}</strong></div>
           <div class="pqb-box">স্পয়লার SVG: <strong style="color:${diag.spoilerMediaCount ? '#fbbf24' : '#34d399'};">${bn(diag.spoilerMediaCount)}</strong></div>
+          <div class="pqb-box">রিভিউ দরকার: <strong style="color:${diag.needsReviewCount ? '#fbbf24' : '#34d399'};">${bn(diag.needsReviewCount || 0)}</strong></div>
         </div>
         <button type="button" class="pqb-btn pqb-btn-sky" style="height:36px;justify-content:center;" id="pqb-diag-backup">📥 ১) JSON ব্যাকআপ ডাউনলোড করো</button>
         <button type="button" class="pqb-btn pqb-btn-violet" style="height:36px;justify-content:center;" id="pqb-diag-classify">🧠 সব প্রশ্নে টপিক অ্যানালাইসিস চালাও</button>

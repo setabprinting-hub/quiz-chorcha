@@ -17676,7 +17676,7 @@ function showView(viewId) {
             // One-time safety backup BEFORE non-destructive migration of corrupted/spoiler legacy records
             if (E && typeof E.diagnoseCorruptedQuestions === 'function') {
               const diag = E.diagnoseCorruptedQuestions(arr);
-              if ((diag.bleedCount || diag.rawHeaderCount || diag.spoilerMediaCount || diag.brokenUrlCount) && !localStorage.getItem('qc3x_qbank_backup_pre_v50')) {
+              if ((diag.bleedCount || diag.rawHeaderCount || diag.spoilerMediaCount || diag.brokenUrlCount || diag.ansMismatchCount) && !localStorage.getItem('qc3x_qbank_backup_pre_v50')) {
                 try { localStorage.setItem('qc3x_qbank_backup_pre_v50', raw); } catch (e) {}
               }
             }

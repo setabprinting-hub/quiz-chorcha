@@ -355,15 +355,37 @@
       correctIndex = src.correctIndex;
     } else if (src.answerKey != null && letterToIndex(src.answerKey) >= 0) {
       correctIndex = letterToIndex(src.answerKey);
-    } else if (src.answer != null && letterToIndex(src.answer) >= 0) {
-      correctIndex = letterToIndex(src.answer);
+    } else if (src.answer != null) {
+      const parsedAns = parseAnswerToken(src.answer, options);
+      if (parsedAns >= 0) correctIndex = parsedAns;
     } else if (inferredCorrect >= 0) {
       correctIndex = inferredCorrect;
     }
 
+    // Reconcile against explicit option rationales (`- সঠিক:` vs `- ভুল:`)!
+    const ratCorrectIdxs = [];
+    const ratWrongIdxs = [];
+    for (let i = 0; i < options.length; i++) {
+      const rTxt = String(options[i].rationale || '').trim();
+      if (/^(?:✓\s*)?(?:সঠিক(?:\s*উত্তর)?|correct|right)\s*[:：!—–\-]/i.test(rTxt) || /^(?:✓\s*)?(?:সঠিক\s*উত্তর|correct)\s*$/i.test(rTxt)) {
+        ratCorrectIdxs.push(i);
+      } else if (/^(?:✕\s*|×\s*)?(?:ভুল(?:\s*উত্তর)?|incorrect|wrong)\s*[:：!—–\-]/i.test(rTxt)) {
+        ratWrongIdxs.push(i);
+      }
+    }
+    if (correctIndex < 0 && ratCorrectIdxs.length === 1) {
+      correctIndex = ratCorrectIdxs[0];
+    }
+    const ansMismatch = Boolean(
+      correctIndex >= 0 &&
+      ratCorrectIdxs.length === 1 &&
+      ratCorrectIdxs[0] !== correctIndex &&
+      (ratWrongIdxs.indexOf(correctIndex) !== -1 || !src._manualAnsOverride)
+    );
+
     const explicitValidAns = correctIndex >= 0 && correctIndex < Math.max(1, options.length);
     const isWritten = src.type === 'written' || (Boolean(String(src.writtenAnswer || '').trim()) && options.length < 2);
-    const needsReview = !isWritten && (!explicitValidAns || options.length < 4 || !stem);
+    const needsReview = !isWritten && (!explicitValidAns || ansMismatch || options.length < 4 || !stem);
     if (!explicitValidAns) correctIndex = 0;
 
     // Explanation: accept string OR { mainFormula, warning, fullText }
@@ -603,6 +625,29 @@
     };
   }
 
+  function parseAnswerToken(rawVal, options) {
+    const s = toEnDigits(String(rawVal == null ? '' : rawVal)).trim();
+    if (!s) return -1;
+    // Direct letter / parenthesized letter / Option prefix: `গ`, `(B)`, `অপশন ঘ`, `Option C`, `গ) 10/9`
+    const prefM = s.match(/^(?:(?:সঠিক(?:\s*উত্তর)?|অপশন|option|ans(?:wer)?)\s*[:\-–—]?\s*)?\(?([কখগঘABCDabcd1-4])\)?(?:\s*[\)\.\:।\-–—]|\s|$)/i);
+    if (prefM) {
+      const idx = letterToIndex(prefM[1]);
+      if (idx >= 0) return idx;
+    }
+    // Fallback: match exact option text
+    if (Array.isArray(options) && options.length) {
+      const norm = (x) => String(x || '').replace(/\$+/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const target = norm(s);
+      if (target) {
+        for (let i = 0; i < options.length; i++) {
+          const ot = norm(typeof options[i] === 'string' ? options[i] : (options[i] && options[i].text));
+          if (ot && ot === target) return i;
+        }
+      }
+    }
+    return -1;
+  }
+
   /* ---- 6. Strict Deterministic State-Machine Parser (ZERO Bleed!) ---- */
   function parseQuestionsOffline(rawText, defaults) {
     const text = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
@@ -630,11 +675,13 @@
       const ln = lines[i];
       const prevBlank = i === 0 || !lines[i - 1].trim();
       const bracketMatch = ln.match(/^\s*([০-৯0-9]+)\.\s*(\[[\s\S]*)$/);
-      const looseNumMatch = !hasBracketHeaders && prevBlank && ln.match(/^\s*([০-৯0-9]+)\.\s+(?!\s*[-•*])(.+)$/);
+      const qWordMatch = ln.match(/^\s*(?:Q|প্রশ্ন)\s*([০-৯0-9]+)[\.\:\-]\s+(.+)$/i);
+      const looseNumMatch = !hasBracketHeaders && (prevBlank || (i > 0 && /^\s*(?:ব্যাখ্যা|বিকল্প|ঘোরানো|চিত্র\s*SVG|উত্তর|Ans)/i.test(lines[i - 1])) || (i > 0 && /^\s*[-•*]\s*(?:মূল\s*সূত্র|সতর্কতা)/i.test(lines[i - 1]))) && ln.match(/^\s*([০-৯0-9]+)\.\s+(?!\s*[-•*])(.+)$/);
+      const sepMatch = bracketMatch || qWordMatch || looseNumMatch;
 
-      if (bracketMatch || looseNumMatch) {
+      if (sepMatch) {
         if (curLines.length) blocks.push({ num: curNum, lines: curLines });
-        curNum = Number(toEnDigits((bracketMatch || looseNumMatch)[1])) || null;
+        curNum = Number(toEnDigits(sepMatch[1])) || null;
         curLines = [ln];
       } else {
         curLines.push(ln);
@@ -714,6 +761,15 @@
           section = 'header';
           continue;
         }
+        // 1B) Non-bracket numbered header line: `১. প্রশ্ন: ...` / `1. What is ...` / `Q1: ...`
+        if (li === 0 && !/^\s*[০-৯0-9]+\.\s*\[/.test(tr)) {
+          const inlineStem = tr.replace(/^(?:(?:Q|প্রশ্ন)\s*[০-৯0-9]+[\.\:\-]|[০-৯0-9]+\.)\s*(?:প্রশ্ন\s*:\s*)?/i, '').trim();
+          if (inlineStem && !/^(?:টপিক|কনসেপ্ট|সূত্র)\s*:/.test(inlineStem)) {
+            draft.stem = inlineStem;
+            section = 'stem';
+            continue;
+          }
+        }
 
         // 2) Section switchers (strictly separates সূত্র: from পরীক্ষা:!)
         if (/^টপিক\s*:/.test(tr)) {
@@ -741,10 +797,10 @@
           if (rest) draft.stem = rest;
           continue;
         }
-        if (/^(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*:/.test(tr)) {
+        if (/^(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*[:：\-–—]/i.test(tr)) {
           section = 'answer'; curOptIdx = -1;
-          const rest = tr.replace(/^(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*:\s*/i, '').trim();
-          if (rest) draft.answerKey = rest.charAt(0);
+          const rest = tr.replace(/^(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*[:：\-–—]\s*/i, '').trim();
+          if (rest) draft.answer = rest;
           continue;
         }
         if (/^(?:ব্যাখ্যা|Explanation)\s*:/.test(tr)) {
@@ -819,9 +875,9 @@
           continue;
         }
 
-        // 3) Option lines ক)/খ)/গ)/ঘ) or A)/B)/C)/D) — only before উত্তর:
+        // 3) Option lines ক)/খ)/গ)/ঘ), ক., (ক), or A)/B)/C)/D) — only before উত্তর:
         const optM = section !== 'explanation' && section !== 'alt' && section !== 'twist'
-          ? tr.match(/^([কখগঘABCDabcd])\)\s*(.+)$/)
+          ? tr.match(/^\(?([কখগঘABCDabcd])[\)\.]\s*(.+)$/)
           : null;
         if (optM && (section === 'stem' || section === 'options' || section === 'header')) {
           const idx = letterToIndex(optM[1]);
@@ -999,8 +1055,24 @@
   }
 
   /* ---- 8B. Dry-Run Corrupted Record Diagnostics & Safe Non-Destructive Repair ---- */
+  function detectAnsRationaleMismatch(raw) {
+    if (!raw || typeof raw !== 'object') return { mismatch: false, expectedIdx: -1 };
+    const opts = Array.isArray(raw.options) ? raw.options : [];
+    const exps = Array.isArray(raw.optionExplanations) ? raw.optionExplanations : [];
+    const ci = typeof raw.correctIndex === 'number' ? raw.correctIndex : (typeof raw.answerIndex === 'number' ? raw.answerIndex : -1);
+    const ratCorrect = [];
+    for (let i = 0; i < opts.length; i++) {
+      const r = typeof opts[i] === 'object' && opts[i] ? String(opts[i].rationale || opts[i].reason || '') : String(exps[i] || '');
+      if (/^\s*(?:✓\s*)?(?:সঠিক(?:\s*উত্তর)?|correct|right)\s*[:：!—–\-]/i.test(r)) ratCorrect.push(i);
+    }
+    if (ratCorrect.length === 1 && ci >= 0 && ratCorrect[0] !== ci) {
+      return { mismatch: true, expectedIdx: ratCorrect[0] };
+    }
+    return { mismatch: false, expectedIdx: ratCorrect.length === 1 ? ratCorrect[0] : -1 };
+  }
+
   function diagnoseCorruptedQuestions(list) {
-    const stats = { total: 0, bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, brokenUrlCount: 0, objLeakCount: 0, badRefCount: 0, needsReviewCount: 0, sampleIds: [] };
+    const stats = { total: 0, bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, brokenUrlCount: 0, objLeakCount: 0, badRefCount: 0, ansMismatchCount: 0, needsReviewCount: 0, sampleIds: [] };
     (list || []).forEach((raw) => {
       if (!raw || typeof raw !== 'object') return;
       stats.total++;
@@ -1018,6 +1090,7 @@
       const hasBrokenUrl = Boolean(rawImg && !isValidImageUrl(rawImg) && !/^data:image\/svg\+xml/i.test(rawImg));
       const hasObjLeak = JSON.stringify(raw).indexOf('[object Object]') !== -1;
       const hasBadRef = Boolean(raw.reference && (hasLatexNoise(raw.reference) || String(raw.reference).includes('=')));
+      const ansMis = detectAnsRationaleMismatch(raw);
       const isReview = raw.status === 'needsReview';
       if (isBleed) stats.bleedCount++;
       if (isRawHdr) stats.rawHeaderCount++;
@@ -1025,9 +1098,10 @@
       if (hasBrokenUrl) stats.brokenUrlCount++;
       if (hasObjLeak) stats.objLeakCount++;
       if (hasBadRef) stats.badRefCount++;
+      if (ansMis.mismatch) stats.ansMismatchCount++;
       if (isReview) stats.needsReviewCount++;
-      if ((isBleed || isRawHdr || hasLegacySpoiler || hasBrokenUrl || hasObjLeak) && stats.sampleIds.length < 10) {
-        stats.sampleIds.push({ id: raw.id || '', number: raw.number || null, issues: [...bleed, ...(hasLegacySpoiler ? ['spoiler_svg'] : []), ...(hasBrokenUrl ? ['broken_url'] : []), ...(hasObjLeak ? ['obj_leak'] : [])] });
+      if ((isBleed || isRawHdr || hasLegacySpoiler || hasBrokenUrl || hasObjLeak || ansMis.mismatch) && stats.sampleIds.length < 10) {
+        stats.sampleIds.push({ id: raw.id || '', number: raw.number || null, issues: [...bleed, ...(hasLegacySpoiler ? ['spoiler_svg'] : []), ...(hasBrokenUrl ? ['broken_url'] : []), ...(hasObjLeak ? ['obj_leak'] : []), ...(ansMis.mismatch ? ['ans_mismatch'] : [])] });
       }
     });
     return stats;
@@ -1054,11 +1128,14 @@
       });
       if (extraExams.length && (!Array.isArray(copy.exams) || !copy.exams.length)) copy.exams = extraExams;
     }
-    // Never keep legacy SVG in pre-answer `image` unless explicitly marked as question diagram
-    if (!copy.isQuestionDiagram) {
-      const norm = normalizeQuestion(copy);
-      return norm;
+    // Heal wrong/corrupted `correctIndex` when option rationale uniquely marks `সঠিক:`!
+    const ansMis = detectAnsRationaleMismatch(copy);
+    if (ansMis.mismatch && ansMis.expectedIdx >= 0) {
+      copy.correctIndex = ansMis.expectedIdx;
+      copy.answerIndex = ansMis.expectedIdx;
+      if (copy.status === 'needsReview') delete copy.status;
     }
+    // Never keep legacy SVG in pre-answer `image` unless explicitly marked as question diagram
     return normalizeQuestion(copy);
   }
 
@@ -1158,6 +1235,8 @@ ${CANONICAL_SAMPLE_TEXT}
     decodeSvgDataUrl,
     renderQuestionMediaHtml,
     detectStemBleed,
+    detectAnsRationaleMismatch,
+    parseAnswerToken,
     stripLeakedStemArtifacts,
     diagnoseCorruptedQuestions,
     repairLegacyQuestion,

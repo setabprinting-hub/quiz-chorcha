@@ -298,5 +298,32 @@ assert(primaryCounts['উচ্চতর গণিত'] === 34, 'Strict primary 
 assert(primaryCounts['পদার্থবিজ্ঞান'] === 33, 'Strict primary Physics count === 33, got ' + primaryCounts['পদার্থবিজ্ঞান']);
 assert(primaryCounts['রসায়ন'] === 33, 'Strict primary Chemistry count === 33, got ' + primaryCounts['রসায়ন']);
 
+// 14. Strict Answer/Rationale/Explanation Alignment & Legacy Mismatch Auto-Heal
+assert(E.parseAnswerToken('ans: c', ['1','2','3','4']) === 2, 'parseAnswerToken ans: c -> 2');
+assert(E.parseAnswerToken('(B)', ['1','2','3','4']) === 1, 'parseAnswerToken (B) -> 1');
+assert(E.parseAnswerToken('অপশন ঘ', ['1','2','3','4']) === 3, 'parseAnswerToken অপশন ঘ -> 3');
+assert(E.parseAnswerToken('Option C) x=2', ['1','2','x=2','4']) === 2, 'parseAnswerToken Option C) -> 2');
+assert(E.parseAnswerToken('14 m/s', ['10','12','14 m/s','16']) === 2, 'parseAnswerToken exact text match -> 2');
+
+var badAnsQ = {
+  id: 'legacy_bad_ans',
+  question: 'ত্বরণ কত?',
+  options: ['10', '12', '14', '16'],
+  optionExplanations: ['ভুল: কম', 'ভুল: বেগ', 'সঠিক: dv/dt = 14', 'ভুল: বেশি'],
+  correctIndex: 0
+};
+assert(E.diagnoseCorruptedQuestions([badAnsQ]).ansMismatchCount === 1, 'Diagnostic catches wrong correctIndex vs সঠিক: rationale');
+var healedAnsQ = E.repairLegacyQuestion(badAnsQ);
+assert(healedAnsQ.correctIndex === 2 && healedAnsQ.status === 'published', 'repairLegacyQuestion heals correctIndex from unique সঠিক: rationale');
+
+var noAnsWithRat = E.parseQuestionsOffline('১. প্রশ্ন: $2+2=?$\nক) ৩\n- ভুল: কম\nখ) ৪\n- সঠিক: $2+2=4$\nগ) ৫\nঘ) ৬');
+assert(noAnsWithRat.length === 1 && noAnsWithRat[0].correctIndex === 1 && noAnsWithRat[0].status === 'published', 'Missing উত্তর: derived strictly from unique সঠিক: rationale');
+
+var tightPairs = E.parseQuestionsOffline('১. প্রশ্ন: A?\nক) ১\nখ) ২\nগ) ৩\nঘ) ৪\nউত্তর: খ\nব্যাখ্যা:\n- মূল সূত্র: A_EXP\n২. প্রশ্ন: B?\nক) ৫\nখ) ৬\nগ) ৭\nঘ) ৮\nউত্তর: ঘ\nব্যাখ্যা:\n- মূল সূত্র: B_EXP');
+assert(tightPairs.length === 2 && tightPairs[0].explanation.mainFormula === 'A_EXP' && tightPairs[1].explanation.mainFormula === 'B_EXP' && tightPairs[0].correctIndex === 1 && tightPairs[1].correctIndex === 3, 'No-blank-line adjacent Qs keep exact answers and explanations separated');
+
+// Verify ZERO ans/rationale mismatches across ALL 100 real BUET questions!
+assert(E.diagnoseCorruptedQuestions(parsed100).ansMismatchCount === 0, 'Real 100 BUET Qs have 0 ansMismatch');
+
 print('=== TEST RESULT: passed=' + passed + ', failed=' + failed + ' ===');
 if (failed > 0) throw new Error('Tests failed: ' + failed);
