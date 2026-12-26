@@ -4523,17 +4523,12 @@
     /* ---- Cached Formula Dataset Reader (Lazy, Zero Duplicate Storage) ---- */
     let cachedFormulaData = null;
     function getAllFormulas() {
+      const store = window.PallaStore && typeof window.PallaStore.getAllFormulas === 'function' ? window.PallaStore.getAllFormulas() : [];
+      if (store && store.length) return store;
       const api = window.PallaQBankAPI;
       const live = (api && typeof api.getFormulas === 'function') ? api.getFormulas() : [];
       if (live && live.length) return live;
       if (cachedFormulaData) return cachedFormulaData;
-      try {
-        const el = document.getElementById('default-formulas');
-        if (el) {
-          const parsed = JSON.parse(el.textContent || '[]');
-          if (Array.isArray(parsed)) cachedFormulaData = parsed;
-        }
-      } catch (e) {}
       return cachedFormulaData || [];
     }
 
@@ -4856,6 +4851,12 @@ ${buildSampleJson()}
     }
 
     function ensureQBankUI() {
+      // Unified minimal Question-First UI is now owned by PallaQBankUI (src/qbank-upgrade.js).
+      if (window.PallaQBankUI) {
+        const oldBox = document.getElementById('qbe-extractor-box');
+        if (oldBox) oldBox.remove();
+        return;
+      }
       const listEl = document.getElementById('qbank-questions-list');
       if (!listEl || !listEl.parentNode) return;
       let box = document.getElementById('qbe-extractor-box');

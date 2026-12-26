@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v48'
+CACHE_VERSION = 'palla-pwa-v49'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -315,17 +315,19 @@ def main():
     chrome_js = '\n;\n'.join(classic_chunks)
     chrome_url, _, chrome_sz = write_hashed(ASSETS_JS, 'chrome-ui', 'js', chrome_js.encode('utf-8'))
 
-    # Write store.js, compute-worker.js, qbank-upgrade.js
+    # Write qb-engine.js, store.js, compute-worker.js, qbank-upgrade.js
+    qb_engine_url, _, qb_engine_sz = write_hashed(ASSETS_JS, 'qb-engine', 'js', open(os.path.join(ROOT, 'src', 'qb-engine.js'), 'rb').read())
     worker_url, _, worker_sz = write_hashed(ASSETS_JS, 'compute-worker', 'js', open(os.path.join(ROOT, 'src', 'compute-worker.js'), 'rb').read())
     store_url, _, store_sz = write_hashed(ASSETS_JS, 'store', 'js', open(os.path.join(ROOT, 'src', 'store.js'), 'rb').read())
     qb_url, _, qb_sz = write_hashed(ASSETS_JS, 'qbank-upgrade', 'js', open(os.path.join(ROOT, 'src', 'qbank-upgrade.js'), 'rb').read())
 
-    print(f"JS bundled: store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, qbank-upgrade={qb_sz:,}B")
+    print(f"JS bundled: qb-engine={qb_engine_sz:,}B, store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, qbank-upgrade={qb_sz:,}B")
 
-    # Inject manifest + store + module-app + chrome-ui + qbank-upgrade cleanly
+    # Inject manifest + qb-engine + store + module-app + chrome-ui + qbank-upgrade cleanly
     boot_block = (
         f'\n<script>window.__PALLA_MANIFEST__={json.dumps(manifest, ensure_ascii=False, separators=(",", ":"))};'
         f'window.__PALLA_WORKER_URL__={json.dumps(worker_url)};</script>'
+        f'\n<script src="{qb_engine_url}"></script>'
         f'\n<script src="{store_url}"></script>'
         f'\n<script type="module" src="{mod_url}"></script>'
         f'\n<script defer src="{chrome_url}"></script>'
@@ -352,6 +354,7 @@ def main():
         fonts_url,
         tw_url,
         app_css_url,
+        qb_engine_url,
         store_url,
         worker_url,
         mod_url,

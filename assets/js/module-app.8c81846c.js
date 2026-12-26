@@ -8212,12 +8212,15 @@
     ];
 
     function extractExamInst(rawRef) {
+      if (window.PallaQBEngine && typeof window.PallaQBEngine.extractInstitution === 'function') {
+        return window.PallaQBEngine.extractInstitution(rawRef);
+      }
       const s = String(rawRef || '').trim();
       if (!s) return '';
       for (const r of EXAM_ACRONYM_RULES) {
         if (r.re.test(s)) return r.code;
       }
-      return s.replace(/[\d০-৯\-\/'’•()]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 10) || 'অন্যান্য';
+      return '';
     }
 
     function extractExamYear(rawRef) {
@@ -8258,8 +8261,11 @@
       return Number(room?.settings?.timePerQuestion) || DEFAULT_QUESTION_TIME;
     }
 
-    function normalizeQuestionObj(raw) {
-      const opts = Array.isArray(raw?.options) ? raw.options.slice(0, 5).map((o) => String(o || '').trim()).filter((x, i) => Boolean(x) || Boolean(raw?.optionImages?.[i])) : [];
+      function normalizeQuestionObj(raw) {
+        if (window.PallaQBEngine && typeof window.PallaQBEngine.toLegacyQuizItem === 'function') {
+          return window.PallaQBEngine.toLegacyQuizItem(raw);
+        }
+        const opts = Array.isArray(raw?.options) ? raw.options.slice(0, 5).map((o) => String(o || '').trim()).filter((x, i) => Boolean(x) || Boolean(raw?.optionImages?.[i])) : [];
       const isWritten = raw?.type === 'written' || (Boolean(String(raw?.writtenAnswer || '').trim()) && opts.length < 2);
       const optExps = isWritten
         ? []
@@ -8479,6 +8485,10 @@
     }
 
     function parseExactBulkQuestions(rawText) {
+      if (window.PallaQBEngine && typeof window.PallaQBEngine.parseQuestionsOffline === 'function') {
+        const res = window.PallaQBEngine.parseQuestionsOffline(rawText);
+        if (res.length) return res.map((q) => window.PallaQBEngine.toLegacyQuizItem(q));
+      }
       const text = rawText.replace(/\r\n/g, '\n').trim();
       if (!text) return [];
 
@@ -8504,7 +8514,7 @@
       const hintSkipRegex = /^\s*(?:হিন্ট|ক্লু|Hint|Clue)\s*[:\-–—]\s*(.+)$/i;
       const writtenTypeRegex = /^\s*(?:ধরন|Type|ফরম্যাট)\s*[:\-–—]\s*(?:রিটেন|লিখিত|written|short)/i;
       const standardRegex = /^\s*(?:স্ট্যান্ডার্ড|Standard)\s*[:\-–—]\s*(.+)$/i;
-      const refRegex = /^\s*(?:রেফারেন্স|রেফ|সূত্র|পরীক্ষা|Ref|Reference|Source|Exam)\s*[:\-–—]\s*(.+)$/i;
+      const refRegex = /^\s*(?:রেফারেন্স|রেফ|পরীক্ষা|Ref|Reference|Source|Exam)\s*[:\-–—]\s*(.+)$/i;
       const timeRegex = /^\s*(?:সময়|সময়|বরাদ্দ\s*(?:সময়|সময়)|Time|Sec|Seconds)\s*[:\-–—]\s*([\d০-৯]+)\s*(?:s|sec|সেকেন্ড|সে\.?)?\s*$/i;
       const writtenStepsRegex = /^\s*(?:ধাপ|সমাধান|মূল্যায়ন|Steps?|Rubric)\s*[:\-–—]\s*(.+)$/i;
       const expRegex = /^\s*(?:ব্যাখ্যা|Explanation|Exp)\s*[:\-–—]\s*(.+)$/i;
@@ -17584,21 +17594,28 @@ function showView(viewId) {
     }
 
     function loadQuestionBank() {
+      const E = window.PallaQBEngine;
       try {
         const raw = localStorage.getItem(QBANK_STORAGE_KEY);
         if (raw) {
           const arr = JSON.parse(raw);
           if (Array.isArray(arr)) {
-            state.questionBank = arr.filter((q) => q && (q.question || q.image)).map((q) => ({
-              ...normalizeQuestionObj(q),
-              id: String(q.id || generateId('qb')),
-              addedAt: Number(q.addedAt) || Date.now()
-            }));
+            state.questionBank = arr
+              .filter((q) => q && (q.question || q.stem || q.image || (q.media && (q.media.svg || q.media.imageUrl))))
+              .map((q) => {
+                if (E && typeof E.normalizeQuestion === 'function') {
+                  return E.normalizeQuestion({ ...q, id: String(q.id || generateId('qb')), createdAt: Number(q.createdAt || q.addedAt) || Date.now() });
+                }
+                return { ...normalizeQuestionObj(q), id: String(q.id || generateId('qb')), addedAt: Number(q.addedAt) || Date.now() };
+              });
             return;
           }
         }
         if (!localStorage.getItem(QBANK_SEEDED_KEY)) {
-          state.questionBank = getStarterQBankItems();
+          const starters = getStarterQBankItems();
+          state.questionBank = E && typeof E.normalizeQuestion === 'function'
+            ? starters.map((q) => E.normalizeQuestion(q))
+            : starters;
           localStorage.setItem(QBANK_SEEDED_KEY, '1');
           saveQuestionBank();
         }
@@ -17615,32 +17632,65 @@ function showView(viewId) {
       }
     }
 
-    function addQuestionsToBank(items, defaultRef = '', defaultTimeSec = 0) {
-      if (!Array.isArray(items) || !items.length) return { added: 0, skipped: 0 };
-      const existingKeys = new Set(state.questionBank.map((q) => String(q.question || '').toLowerCase().replace(/\s+/g, ' ').trim()));
+    function addQuestionsToBank(items, defaultRef = '', defaultTimeSec = 0, opts = {}) {
+      if (!Array.isArray(items) || !items.length) return { added: 0, skipped: 0, updated: 0 };
+      const E = window.PallaQBEngine;
+      const overwrite = Boolean(opts && opts.overwrite);
+      const hashToIdx = new Map();
+      state.questionBank.forEach((q, idx) => {
+        const h = q.stemHash || (E ? E.computeStemHash(q.stem || q.question) : String(q.question || '').toLowerCase().replace(/\s+/g, ' ').trim());
+        if (h) hashToIdx.set(h, idx);
+      });
       let added = 0;
       let skipped = 0;
+      let updated = 0;
+      const defaults = {};
+      if (defaultRef) defaults.reference = defaultRef;
+      if (defaultTimeSec >= 5) defaults.timeSec = defaultTimeSec;
+      if (opts && Array.isArray(opts.topics) && opts.topics.length) defaults.topics = opts.topics;
+      if (opts && Array.isArray(opts.exams) && opts.exams.length) defaults.exams = opts.exams;
+      if (opts && Array.isArray(opts.questionTypes) && opts.questionTypes.length) defaults.questionTypes = opts.questionTypes;
+
       items.forEach((raw) => {
-        const norm = normalizeQuestionObj({
-          ...raw,
-          reference: String(raw?.reference || raw?.examRef || raw?.source || defaultRef || '').trim(),
-          timeSec: (Number(raw?.timeSec) >= 5 ? Number(raw.timeSec) : defaultTimeSec) || 0
-        });
-        if (!(norm.question || norm.image)) { skipped++; return; }
-        if (norm.type === 'mcq' && norm.options.length < 2) { skipped++; return; }
+        const norm = E && typeof E.normalizeQuestion === 'function'
+          ? E.normalizeQuestion(raw, defaults)
+          : normalizeQuestionObj({
+              ...raw,
+              reference: String(raw?.reference || raw?.examRef || raw?.source || defaultRef || '').trim(),
+              timeSec: (Number(raw?.timeSec) >= 5 ? Number(raw.timeSec) : defaultTimeSec) || 0
+            });
+        const hasStem = Boolean(norm.stem || norm.question || norm.image || (norm.media && (norm.media.svg || norm.media.imageUrl)));
+        if (!hasStem) { skipped++; return; }
+        if (norm.type === 'mcq' && (!Array.isArray(norm.options) || norm.options.length < 2)) { skipped++; return; }
         if (norm.type === 'written' && !norm.writtenAnswer) { skipped++; return; }
-        const fp = norm.question.toLowerCase().replace(/\s+/g, ' ').trim();
-        if (fp && existingKeys.has(fp)) { skipped++; return; }
-        if (fp) existingKeys.add(fp);
-        state.questionBank.unshift({ ...norm, id: generateId('qb'), addedAt: Date.now() });
+        const fp = norm.stemHash || (E ? E.computeStemHash(norm.stem || norm.question) : String(norm.question || '').toLowerCase().replace(/\s+/g, ' ').trim());
+        if (fp && hashToIdx.has(fp)) {
+          if (overwrite) {
+            const idx = hashToIdx.get(fp);
+            const prev = state.questionBank[idx];
+            state.questionBank[idx] = { ...norm, id: prev.id || generateId('qb'), createdAt: prev.createdAt || Date.now(), updatedAt: Date.now() };
+            updated++;
+          } else {
+            skipped++;
+          }
+          return;
+        }
+        const rec = { ...norm, id: (norm.id && !state.questionBank.some((x) => x.id === norm.id)) ? norm.id : generateId('qb'), createdAt: norm.createdAt || Date.now(), addedAt: Date.now() };
+        state.questionBank.unshift(rec);
         added++;
+        if (fp) {
+          hashToIdx.forEach((v, k) => hashToIdx.set(k, v + 1));
+          hashToIdx.set(fp, 0);
+        }
       });
-      if (added > 0) {
+      if (added > 0 || updated > 0) {
         saveQuestionBank();
-        if (typeof maybeAutoCollectFormulas === 'function') maybeAutoCollectFormulas(items);
+        if (typeof maybeAutoCollectFormulas === 'function' && E) {
+          maybeAutoCollectFormulas(items.map((x) => E.toLegacyQuizItem(x)));
+        }
       }
       renderQBankView();
-      return { added, skipped };
+      return { added, skipped, updated };
     }
 
     function getFilteredQBankItems() {
@@ -17673,12 +17723,13 @@ function showView(viewId) {
     function syncQBankAiKeyUI() {
       const hasKey = Boolean(getSavedGeminiApiKey());
       const pill = document.getElementById('qbank-ai-key-pill');
-      if (pill) {
-        pill.textContent = hasKey ? 'Gemini Key যুক্ত ✓' : 'Gemini Key নেই';
-        pill.className = hasKey
-          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 border border-emerald-400/40 text-emerald-300'
-          : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 border border-amber-500/35 text-amber-300';
+      const dot = document.getElementById('qbank-ai-key-dot');
+      if (pill) pill.textContent = hasKey ? 'API Key: সক্রিয়' : 'Key যোগ করো';
+      if (dot) {
+        dot.className = hasKey ? 'w-2 h-2 rounded-full bg-emerald-400 shrink-0' : 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
       }
+      const btn = document.getElementById('qbank-key-modal-btn');
+      if (btn) btn.setAttribute('data-active', hasKey ? '1' : '0');
       const keyInp = document.getElementById('qbank-gemini-key-input');
       if (keyInp && !keyInp.value && hasKey) keyInp.value = getSavedGeminiApiKey();
     }
@@ -17687,7 +17738,7 @@ function showView(viewId) {
       const sbBadge = document.getElementById('sidebar-qbank-count');
       if (sbBadge) sbBadge.textContent = toBnNum(state.questionBank.length);
       const totalBadge = document.getElementById('qbank-total-badge');
-      if (totalBadge) totalBadge.textContent = `${toBnNum(state.questionBank.length)}টি`;
+      if (totalBadge) totalBadge.textContent = `${toBnNum(state.questionBank.length)}টি প্রশ্ন`;
       syncQBankAiKeyUI();
 
       // Cleanup stale selected IDs
@@ -17726,6 +17777,95 @@ function showView(viewId) {
       const listEl = document.getElementById('qbank-questions-list');
       if (!listEl) return;
       const filtered = getFilteredQBankItems();
+      window.PallaQBankAPI = {
+        getAll: () => state.questionBank,
+        getFiltered: getFilteredQBankItems,
+        getSelectedIds: () => state.qbankSelectedIds,
+        setSelectedIds: (arr) => { state.qbankSelectedIds = new Set(arr || []); },
+        addItems: (items, defaults, opts) => addQuestionsToBank(items, defaults?.reference || '', defaults?.timeSec || 0, { ...opts, ...defaults }),
+        addItem: (raw) => {
+          const E = window.PallaQBEngine;
+          const norm = E ? E.normalizeQuestion(raw) : normalizeQuestionObj(raw);
+          const id = raw && raw.id ? String(raw.id) : generateId('qb');
+          const dupIdx = state.questionBank.findIndex((q) => q.id === id);
+          const rec = { ...norm, id, createdAt: norm.createdAt || Date.now(), updatedAt: Date.now() };
+          if (dupIdx >= 0) state.questionBank[dupIdx] = rec;
+          else state.questionBank.unshift(rec);
+          saveQuestionBank();
+          renderQBankView();
+          return rec;
+        },
+        updateById: (id, raw) => {
+          const E = window.PallaQBEngine;
+          const idx = state.questionBank.findIndex((q) => q.id === id);
+          if (idx < 0) return null;
+          const prev = state.questionBank[idx];
+          const norm = E ? E.normalizeQuestion({ ...prev, ...raw, id }) : normalizeQuestionObj({ ...prev, ...raw });
+          const rec = { ...norm, id, createdAt: prev.createdAt || Date.now(), updatedAt: Date.now() };
+          state.questionBank[idx] = rec;
+          saveQuestionBank();
+          renderQBankView();
+          return rec;
+        },
+        replaceAll: (arr) => {
+          state.questionBank = Array.isArray(arr) ? arr : [];
+          saveQuestionBank();
+          renderQBankView();
+        },
+        deleteById: (id) => {
+          const before = state.questionBank.length;
+          state.questionBank = state.questionBank.filter((q) => q.id !== id);
+          state.qbankSelectedIds.delete(id);
+          if (state.questionBank.length !== before) {
+            saveQuestionBank();
+            renderQBankView();
+            return true;
+          }
+          return false;
+        },
+        deleteMany: (ids) => {
+          const drop = new Set(ids || []);
+          const before = state.questionBank.length;
+          state.questionBank = state.questionBank.filter((q) => !drop.has(q.id));
+          drop.forEach((id) => state.qbankSelectedIds.delete(id));
+          if (state.questionBank.length !== before) {
+            saveQuestionBank();
+            renderQBankView();
+          }
+          return before - state.questionBank.length;
+        },
+        save: saveQuestionBank,
+        toDraftById: (id) => {
+          const q = state.questionBank.find((x) => x.id === id);
+          if (!q) return false;
+          state.draftQuestions.push(normalizeQuestionObj(q));
+          if (typeof renderDraftQuestions === 'function') renderDraftQuestions();
+          return true;
+        },
+        render: renderQBankView,
+        launchFilteredExam: (isLive = false, customPool = null) => launchQBankExam(isLive, customPool),
+        getFormulas: () => (typeof state !== 'undefined' && Array.isArray(state.formulas) ? state.formulas : []),
+        ensureFormulasLoaded: () => { if (typeof loadFormulas === 'function' && (!state.formulas || !state.formulas.length)) loadFormulas(); },
+        openFormulaView: () => { if (typeof showView === 'function') showView('formulas'); },
+        getCurrentQuestion: () => window.__pallaActiveBattleQuestion || null,
+        getBattleSnapshot: () => ({
+          viewId: state.currentViewId || 'battle',
+          scrollTop: window.scrollY || 0,
+          qIdx: state.offlineQuizIndex ?? state.currentQuestionIndex ?? 0
+        }),
+        restoreBattleSnapshot: (snap) => {
+          if (!snap) return;
+          if (typeof showView === 'function') showView(snap.viewId || 'battle');
+          setTimeout(() => { window.scrollTo({ top: snap.scrollTop || 0, behavior: 'auto' }); }, 80);
+        }
+      };
+
+      // Delegate rendering to minimal Question-First PallaQBankUI when loaded
+      if (window.PallaQBankUI && typeof window.PallaQBankUI.render === 'function') {
+        window.PallaQBankUI.render(state.questionBank, filtered);
+        return;
+      }
+
       if (!filtered.length) {
         listEl.innerHTML = `<div class="col-span-full rounded-2xl bg-[#0D0F17] border border-dashed border-[#252A3B] p-8 text-center text-xs sm:text-sm text-slate-400">এই ফিল্টারে কোনো প্রশ্ন নেই। উপরে AI দিয়ে প্রশ্ন তৈরি করো, পেস্ট করো, অথবা ড্রাফট/সেভ করা কুইজ থেকে "ব্যাংকে" চাপো।</div>`;
         return;
@@ -17779,51 +17919,6 @@ function showView(viewId) {
             </div>
           </div>`;
       }).join('');
-      window.PallaQBankAPI = {
-        getAll: () => state.questionBank,
-        getFiltered: getFilteredQBankItems,
-        addItem: (raw) => {
-          const norm = normalizeQuestionObj(raw);
-          const id = raw && raw.id ? String(raw.id) : generateId('qb');
-          const dupIdx = state.questionBank.findIndex((q) => q.id === id);
-          const rec = { ...norm, id, addedAt: Date.now() };
-          if (dupIdx >= 0) state.questionBank[dupIdx] = rec;
-          else state.questionBank.unshift(rec);
-          saveQuestionBank();
-          renderQBankView();
-          return rec;
-        },
-        deleteById: (id) => {
-          const before = state.questionBank.length;
-          state.questionBank = state.questionBank.filter((q) => q.id !== id);
-          state.qbankSelectedIds.delete(id);
-          if (state.questionBank.length !== before) {
-            saveQuestionBank();
-            renderQBankView();
-            return true;
-          }
-          return false;
-        },
-        render: renderQBankView,
-        launchFilteredExam: () => launchQBankExam(false),
-        getFormulas: () => (typeof state !== 'undefined' && Array.isArray(state.formulas) ? state.formulas : []),
-        ensureFormulasLoaded: () => { if (typeof loadFormulas === 'function' && (!state.formulas || !state.formulas.length)) loadFormulas(); },
-        openFormulaView: () => { if (typeof showView === 'function') showView('formulas'); },
-        getCurrentQuestion: () => window.__pallaActiveBattleQuestion || null,
-        getBattleSnapshot: () => ({
-          viewId: state.currentViewId || 'battle',
-          scrollTop: window.scrollY || 0,
-          qIdx: state.offlineQuizIndex ?? state.currentQuestionIndex ?? 0
-        }),
-        restoreBattleSnapshot: (snap) => {
-          if (!snap) return;
-          if (typeof showView === 'function') showView(snap.viewId || 'battle');
-          setTimeout(() => { window.scrollTo({ top: snap.scrollTop || 0, behavior: 'auto' }); }, 80);
-        }
-      };
-      if (window.PallaQBankExt && typeof window.PallaQBankExt.onRenderQBank === 'function') {
-        window.PallaQBankExt.onRenderQBank();
-      }
       renderMathAll(listEl);
     }
 
@@ -17836,15 +17931,24 @@ function showView(viewId) {
       return copy;
     }
 
-    function launchQBankExam(isLiveRoom = false) {
-      const pool = state.qbankSelectedIds.size > 0
-        ? state.questionBank.filter((q) => state.qbankSelectedIds.has(q.id))
-        : getFilteredQBankItems();
-      if (!pool.length) {
+    function launchQBankExam(isLiveRoom = false, customPool = null) {
+      const E = window.PallaQBEngine;
+      let rawPool = Array.isArray(customPool) && customPool.length
+        ? customPool
+        : (state.qbankSelectedIds.size > 0
+            ? state.questionBank.filter((q) => state.qbankSelectedIds.has(q.id))
+            : (window.PallaQBankUI && typeof window.PallaQBankUI.getFiltered === 'function' ? window.PallaQBankUI.getFiltered() : getFilteredQBankItems()));
+      if (!rawPool.length) {
         showToast('পরীক্ষার জন্য প্রশ্ন ব্যাংকে অন্তত ১টি প্রশ্ন বাছাই করুন!', 'error');
         return;
       }
-      let examQs = JSON.parse(JSON.stringify(pool));
+      const reviewSkipped = rawPool.filter((q) => q.status === 'needsReview').length;
+      const cleanPool = rawPool.filter((q) => q.status !== 'needsReview');
+      if (reviewSkipped > 0 && cleanPool.length > 0) {
+        rawPool = cleanPool;
+        showToast(`${toBnNum(reviewSkipped)}টি 'রিভিউ দরকার' প্রশ্ন পরীক্ষা থেকে বাদ রাখা হয়েছে।`, 'info');
+      }
+      let examQs = rawPool.map((q) => (E && typeof E.toLegacyQuizItem === 'function' ? E.toLegacyQuizItem(q) : JSON.parse(JSON.stringify(q))));
       if (document.getElementById('qbank-shuffle-q')?.checked) {
         examQs = shuffleArr(examQs);
       }
@@ -17928,6 +18032,10 @@ function showView(viewId) {
       ].join('\n');
       const arr = await callGeminiForQBank(prompt, btn, origHtml);
       if (!arr) return;
+      if (window.PallaQBankUI && typeof window.PallaQBankUI.openStaging === 'function') {
+        window.PallaQBankUI.openStaging(arr.map((q) => ({ ...q, reference: q.reference || defaultRef, timeSec: q.timeSec || 45 })), { sourceLabel: `AI জেনারেট (${exam})` });
+        return;
+      }
       const { added, skipped } = addQuestionsToBank(arr, defaultRef, 45);
       showToast(`${toBnNum(added)}টি প্রশ্ন প্রশ্ন ব্যাংকে সেভ হয়েছে${skipped ? ` (${toBnNum(skipped)}টি ডুপ্লিকেট বাদ)` : ''}!`, added > 0 ? 'success' : 'info');
     }
@@ -18125,8 +18233,12 @@ function showView(viewId) {
           try {
             const parsed = JSON.parse(String(reader.result || ''));
             const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
-            const { added, skipped } = addQuestionsToBank(arr);
-            showToast(`${toBnNum(added)}টি প্রশ্ন ইমপোর্ট হয়েছে${skipped ? ` (${toBnNum(skipped)}টি বাদ)` : ''}!`, added > 0 ? 'success' : 'info');
+            if (window.PallaQBankUI && typeof window.PallaQBankUI.openStaging === 'function' && arr.length) {
+              window.PallaQBankUI.openStaging(arr, { sourceLabel: `JSON ইমপোর্ট (${file.name})` });
+            } else {
+              const { added, skipped } = addQuestionsToBank(arr);
+              showToast(`${toBnNum(added)}টি প্রশ্ন ইমপোর্ট হয়েছে${skipped ? ` (${toBnNum(skipped)}টি বাদ)` : ''}!`, added > 0 ? 'success' : 'info');
+            }
           } catch (err) {
             showToast('অবৈধ JSON ফাইল!', 'error');
           }
@@ -22152,7 +22264,10 @@ function showView(viewId) {
         try { localStorage.setItem(FORMULAS_AUTOCOLLECT_KEY, state.autoCollectFormulas ? '1' : '0'); } catch (err) {}
       });
       document.getElementById('formula-scan-questions-btn')?.addEventListener('click', () => {
-        const added = extractFormulasFromQuestions([...state.draftQuestions, ...state.questionBank]);
+        const added = extractFormulasFromQuestions([
+          ...state.draftQuestions,
+          ...state.questionBank.map((q) => (window.PallaQBEngine ? window.PallaQBEngine.toLegacyQuizItem(q) : q))
+        ]);
         SoundFX.click();
         showToast(added > 0 ? `${toBnNum(added)}টি নতুন সিম্বলিক সূত্র সংগ্রহ হয়েছে!` : 'কোনো নতুন সিম্বলিক সূত্র পাওয়া যায়নি।', added > 0 ? 'success' : 'info');
       });

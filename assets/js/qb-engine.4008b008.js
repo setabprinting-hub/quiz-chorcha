@@ -1,0 +1,833 @@
+/* Palla Canonical Question Bank Engine (Zero-DOM Core — Browser, Worker & JSC Safe)
+ * Fixes:
+ *  1. Strict state-machine question boundary parser (ZERO explanation bleed, সূত্র: ≠ পরীক্ষা:)
+ *  2. Zero formula-fragment tag explosion (controlled exams[] / topics[] / questionTypes[])
+ *  3. Unified renderRichMathText() (inline $...$ + auto-inline legacy $$...$$ + safe **bold**)
+ *  4. Universal normalizeQuestion() schema adapter (kills [object Object] forever)
+ *  5. Safe SVG sanitizer + stemHash dedupe + legacy cleanup migration
+ */
+(function (root) {
+  'use strict';
+
+  const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+  const OPT_KEYS = ['A', 'B', 'C', 'D'];
+  const OPT_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+
+  function toEnDigits(s) {
+    return String(s == null ? '' : s).replace(/[০-৯]/g, (c) => {
+      const idx = BN_DIGITS.indexOf(c);
+      return idx >= 0 ? String(idx) : c;
+    });
+  }
+
+  function toBnDigits(s) {
+    return String(s == null ? '' : s).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function hasLatexNoise(s) {
+    return /\$|\\[a-zA-Z]+|[{}^_]|⇒|→|∝|≈|≤|≥/.test(String(s || ''));
+  }
+
+  /* ---- 1. Safe SVG Sanitizer ---- */
+  function sanitizeSvg(rawSvg) {
+    const s = String(rawSvg || '').trim();
+    const m = s.match(/<svg\b[\s\S]*?<\/svg>/i);
+    if (!m) return '';
+    let svg = m[0];
+    svg = svg.replace(/<(script|foreignObject|iframe|object|embed|link|meta|audio|video)\b[\s\S]*?<\/\1>/gi, '');
+    svg = svg.replace(/<(script|foreignObject|iframe|object|embed|link|meta)\b[^>]*\/?>/gi, '');
+    svg = svg.replace(/<style\b[\s\S]*?<\/style>/gi, (blk) => (/(@import|javascript:|expression\s*\()/i.test(blk) ? '' : blk));
+    svg = svg.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    svg = svg.replace(/\s+(?:xlink:)?href\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:text\/html)[^"]*"|'\s*(?:javascript:|vbscript:|data:text\/html)[^']*')/gi, '');
+    svg = svg.replace(/^<svg\b([^>]*)>/i, (_, attrs) => {
+      let a = attrs;
+      if (!/\bxmlns\s*=/i.test(a)) a += ' xmlns="http://www.w3.org/2000/svg"';
+      if (!/\bviewBox\s*=/i.test(a)) {
+        const wm = a.match(/\bwidth\s*=\s*["']?([\d.]+)/i);
+        const hm = a.match(/\bheight\s*=\s*["']?([\d.]+)/i);
+        const w = wm ? Math.max(1, Math.round(Number(wm[1]))) : 360;
+        const h = hm ? Math.max(1, Math.round(Number(hm[1]))) : 120;
+        a += ` viewBox="0 0 ${w} ${h}"`;
+      }
+      if (!/\bpreserveAspectRatio\s*=/i.test(a)) a += ' preserveAspectRatio="xMidYMid meet"';
+      a = a.replace(/\s+(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+      a += ' style="width:100%;height:auto;max-height:220px;display:block;"';
+      return `<svg${a}>`;
+    });
+    return svg;
+  }
+
+  function svgToDataUrl(rawSvg) {
+    const clean = sanitizeSvg(rawSvg);
+    if (!clean) return '';
+    try {
+      if (typeof btoa === 'function') {
+        return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(clean)));
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  /* ---- 2. Stable Stem Hash for Deduplication ---- */
+  function computeStemHash(stem) {
+    const norm = toEnDigits(String(stem || ''))
+      .toLowerCase()
+      .replace(/\$+/g, '')
+      .replace(/\\text\{([^}]*)\}/g, '$1')
+      .replace(/[\s,.;:?!'"`()[\]{}—–\-_/\\]+/g, '')
+      .trim();
+    if (!norm) return '';
+    let h = 2166136261;
+    for (let i = 0; i < norm.length; i++) {
+      h ^= norm.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'q_' + (h >>> 0).toString(36) + '_' + norm.length;
+  }
+
+  /* ---- 3. Controlled Exam Institution & Year Parsing (ZERO slice(0,10) garbage!) ---- */
+  const INST_RULES = [
+    { re: /বুয়েট|বুয়েট|\bbuet\b/i, code: 'BUET' },
+    { re: /কুয়েট|কুয়েট|\bkuet\b/i, code: 'KUET' },
+    { re: /রুয়েট|রুয়েট|\bruet\b/i, code: 'RUET' },
+    { re: /চুয়েট|চুয়েট|\bcuet\b/i, code: 'CUET' },
+    { re: /\bckruet\b|ইঞ্জি\.?\s*গুচ্ছ/i, code: 'CKRUET' },
+    { re: /বুটেক্স|\bbutex\b/i, code: 'BUTEX' },
+    { re: /আইইউটি|\biut\b/i, code: 'IUT' },
+    { re: /এমআইএসটি|\bmist\b/i, code: 'MIST' },
+    { re: /ঢাবি|ঢাকা\s*বিশ্ববিদ্যালয়|\bdu\b/i, code: 'DU' },
+    { re: /জাবি|জাহাঙ্গীরনগর|\bju\b/i, code: 'JU' },
+    { re: /রাবি|রাজশাহী\s*বিশ্ববিদ্যালয়|\bru\b/i, code: 'RU' },
+    { re: /চবি|চট্টগ্রাম\s*বিশ্ববিদ্যালয়|\bcu\b/i, code: 'CU' },
+    { re: /সাস্ট|শাহজালাল|\bsust\b/i, code: 'SUST' },
+    { re: /গুচ্ছ|\bgst\b/i, code: 'GST' },
+    { re: /মেডিকেল|mbbs|\bmat\b/i, code: 'MAT' },
+    { re: /ডেন্টাল|bds|\bdat\b/i, code: 'DAT' },
+    { re: /বিসিএস|\bbcs\b/i, code: 'BCS' },
+    { re: /এইচএসসি|\bhsc\b/i, code: 'HSC' },
+    { re: /এসএসসি|\bssc\b/i, code: 'SSC' }
+  ];
+
+  function extractYear(raw) {
+    const s = toEnDigits(String(raw || ''));
+    const r = s.match(/(?:20)?(\d{2})\s*[-–\/]\s*(?:20)?(\d{2})/);
+    if (r) return toBnDigits(`${r[1]}-${r[2]}`);
+    const f = s.match(/\b(19|20)(\d{2})\b/);
+    if (f) return toBnDigits(`${f[1]}${f[2]}`);
+    const sh = s.match(/['’](\d{2})\b/);
+    if (sh) return toBnDigits(sh[1]);
+    return '';
+  }
+
+  function extractInstitution(raw) {
+    const s = String(raw || '').trim();
+    if (!s || hasLatexNoise(s) || s.includes('=') || s.length > 48) return '';
+    for (let i = 0; i < INST_RULES.length; i++) {
+      if (INST_RULES[i].re.test(s)) return INST_RULES[i].code;
+    }
+    return '';
+  }
+
+  function parseExamList(rawStr) {
+    const out = [];
+    String(rawStr || '').split(/[;,]/).forEach((part) => {
+      const p = part.trim();
+      if (!p || hasLatexNoise(p) || p.includes('=')) return;
+      const inst = extractInstitution(p);
+      const yr = extractYear(p);
+      if (inst || yr) {
+        out.push({ institution: inst || 'অন্যান্য', year: yr, label: p });
+      }
+    });
+    return out;
+  }
+
+  function parseTopicPath(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'object') {
+      const subject = String(raw.subject || '').trim();
+      const paper = String(raw.paper || '').trim();
+      const chapter = String(raw.chapter || raw.topic || '').trim();
+      const subtopic = String(raw.subtopic || (raw.chapter && raw.topic && raw.topic !== raw.chapter ? raw.topic : '') || '').trim();
+      if (!subject && !paper && !chapter && !subtopic) return null;
+      const parts = [subject, paper, chapter, subtopic].filter(Boolean);
+      return { subject, paper, chapter, subtopic, canonicalPath: parts.join(' > ') };
+    }
+    const parts = String(raw).split(/\s*(?:>|›)\s*/).map((x) => x.trim()).filter(Boolean);
+    if (!parts.length) return null;
+    const subject = parts[0] || '';
+    const paper = parts[1] || '';
+    const chapter = parts[2] || parts[1] || '';
+    const subtopic = parts[3] || '';
+    return { subject, paper, chapter, subtopic, canonicalPath: parts.join(' > ') };
+  }
+
+  function cleanPhraseList(val, maxItems) {
+    const arr = Array.isArray(val) ? val : (typeof val === 'string' ? val.split(/\s*(?:,|\|\||\n)+\s*/) : []);
+    const out = [];
+    const seen = new Set();
+    for (let i = 0; i < arr.length; i++) {
+      const s = String(arr[i] == null ? '' : arr[i]).replace(/^\s*[-–—•*]+\s*/, '').trim();
+      if (!s) continue;
+      const k = s.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(s);
+      if (maxItems && out.length >= maxItems) break;
+    }
+    return out;
+  }
+
+  function letterToIndex(token) {
+    const t = String(token || '').trim().toLowerCase();
+    if (!t) return -1;
+    if (/^(?:ক|a|1|১)(?:[\)\.\s]|$)/.test(t)) return 0;
+    if (/^(?:খ|b|2|২)(?:[\)\.\s]|$)/.test(t)) return 1;
+    if (/^(?:গ|c|3|৩)(?:[\)\.\s]|$)/.test(t)) return 2;
+    if (/^(?:ঘ|d|4|৪)(?:[\)\.\s]|$)/.test(t)) return 3;
+    return -1;
+  }
+
+  /* ---- 4. Universal Canonical Schema Adapter (KILLS [object Object] FOREVER) ---- */
+  function normalizeQuestion(raw, defaults) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const def = defaults && typeof defaults === 'object' ? defaults : {};
+
+    const stem = String(src.stem != null ? src.stem : (src.question != null ? src.question : (src.q != null ? src.q : ''))).trim();
+
+    // Options: accept plain string array OR object array [{key, label, text, isCorrect, reason/rationale}]
+    const rawOpts = Array.isArray(src.options) ? src.options : [];
+    const rawOptExps = Array.isArray(src.optionExplanations) ? src.optionExplanations : [];
+    const options = [];
+    let inferredCorrect = -1;
+    for (let i = 0; i < Math.min(4, rawOpts.length); i++) {
+      const o = rawOpts[i];
+      if (o && typeof o === 'object') {
+        const text = String(o.text != null ? o.text : (o.value != null ? o.value : (o.labelText || ''))).trim();
+        const rationale = String(o.rationale != null ? o.rationale : (o.reason != null ? o.reason : (o.explanation || rawOptExps[i] || ''))).trim();
+        if (o.isCorrect === true || o.correct === true) inferredCorrect = i;
+        options.push({
+          key: OPT_KEYS[i],
+          label: OPT_LABELS[i],
+          text,
+          rationale
+        });
+      } else {
+        options.push({
+          key: OPT_KEYS[i],
+          label: OPT_LABELS[i],
+          text: String(o == null ? '' : o).trim(),
+          rationale: String(rawOptExps[i] == null ? '' : rawOptExps[i]).trim()
+        });
+      }
+    }
+
+    // Correct index fidelity: NEVER silently turn missing/invalid B/C/D into 0 without flagging needsReview!
+    let correctIndex = -1;
+    if (typeof src.answerIndex === 'number' && src.answerIndex >= 0 && src.answerIndex < options.length) {
+      correctIndex = src.answerIndex;
+    } else if (typeof src.correctIndex === 'number' && src.correctIndex >= 0 && src.correctIndex < options.length) {
+      correctIndex = src.correctIndex;
+    } else if (src.answerKey != null && letterToIndex(src.answerKey) >= 0) {
+      correctIndex = letterToIndex(src.answerKey);
+    } else if (src.answer != null && letterToIndex(src.answer) >= 0) {
+      correctIndex = letterToIndex(src.answer);
+    } else if (inferredCorrect >= 0) {
+      correctIndex = inferredCorrect;
+    }
+
+    const explicitValidAns = correctIndex >= 0 && correctIndex < Math.max(1, options.length);
+    const isWritten = src.type === 'written' || (Boolean(String(src.writtenAnswer || '').trim()) && options.length < 2);
+    const needsReview = !isWritten && (!explicitValidAns || options.length < 4 || !stem);
+    if (!explicitValidAns) correctIndex = 0;
+
+    // Explanation: accept string OR { mainFormula, warning, fullText }
+    let mainFormula = '';
+    let warning = '';
+    let fullText = '';
+    if (src.explanation && typeof src.explanation === 'object') {
+      mainFormula = String(src.explanation.mainFormula || src.explanation.formula || '').trim();
+      warning = String(src.explanation.warning || src.explanation.caution || '').trim();
+      fullText = String(src.explanation.fullText || src.explanation.text || '').trim();
+      if (!fullText) {
+        const parts = [];
+        if (mainFormula) parts.push(`মূল সূত্র: ${mainFormula}`);
+        if (warning) parts.push(`সতর্কতা: ${warning}`);
+        fullText = parts.join('\n');
+      }
+    } else {
+      fullText = String(src.explanation == null ? '' : src.explanation).trim();
+      const lines = fullText.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        const t = lines[i].replace(/^\s*[-–—•*]+\s*/, '').trim();
+        if (/^মূল\s*সূত্র\s*:/.test(t) && !mainFormula) mainFormula = t.replace(/^মূল\s*সূত্র\s*:\s*/, '').trim();
+        if (/^সতর্কতা\s*:/.test(t) && !warning) warning = t.replace(/^সতর্কতা\s*:\s*/, '').trim();
+      }
+      if (!warning && src.caution) warning = String(src.caution).trim();
+    }
+
+    // Topics
+    const rawTopics = Array.isArray(src.topics) && src.topics.length ? src.topics : (Array.isArray(def.topics) ? def.topics : []);
+    const topics = rawTopics.map(parseTopicPath).filter(Boolean);
+
+    // Exams (strictly from exams[] or clean reference/exam/ref — NEVER from সূত্র:!)
+    let exams = [];
+    if (Array.isArray(src.exams) && src.exams.length) {
+      exams = src.exams.map((ex) => {
+        if (!ex) return null;
+        if (typeof ex === 'string') return parseExamList(ex)[0] || null;
+        const instRaw = ex.institution || ex.university || ex.inst || '';
+        const inst = extractInstitution(instRaw) || (!hasLatexNoise(instRaw) && String(instRaw).length <= 32 ? String(instRaw).trim() : '');
+        const yr = extractYear(ex.year || ex.session || ex.label || '') || String(ex.year || '').trim();
+        if (!inst && !yr) return null;
+        return { institution: inst || 'অন্যান্য', year: yr, label: String(ex.label || [instRaw, yr].filter(Boolean).join(' ')).trim() };
+      }).filter(Boolean);
+    } else {
+      const refCandidate = String(src.exam || src.reference || src.ref || def.reference || '').trim();
+      if (refCandidate && !hasLatexNoise(refCandidate)) {
+        exams = parseExamList(refCandidate);
+      }
+      if (!exams.length && Array.isArray(def.exams)) {
+        exams = def.exams.slice();
+      }
+    }
+
+    // Question types / meta badges
+    const qTypes = cleanPhraseList(src.questionTypes || src.tags || (src.standard ? [src.standard] : []) || def.questionTypes || [], 6)
+      .filter((t) => !hasLatexNoise(t) && t.length <= 36);
+
+    // Concepts & formulas (kept strictly out of top filter chips!)
+    const concepts = cleanPhraseList(src.concepts, 10).filter((c) => !c.includes('$$'));
+    const formulas = cleanPhraseList(src.formulas || (src.formulaTitle ? [src.formulaTitle] : []), 8);
+    const formulaLatex = String(src.formulaLatex || '').trim();
+    const formulaIds = cleanPhraseList(src.formulaIds, 12);
+
+    const alternatives = cleanPhraseList(src.alternatives || src.altMethods, 6);
+    const twists = cleanPhraseList(src.twists, 6);
+
+    // Media (inline sanitized SVG + optional image URL)
+    let svg = '';
+    let imageUrl = '';
+    let caption = null;
+    if (src.media && typeof src.media === 'object') {
+      svg = sanitizeSvg(src.media.svg || '');
+      imageUrl = src.media.imageUrl ? String(src.media.imageUrl).trim() : '';
+      caption = src.media.caption ? String(src.media.caption).trim() : null;
+    }
+    if (!svg && (src.svgSlide || src.svg || src.svgDiagram)) {
+      svg = sanitizeSvg(src.svgSlide || src.svg || src.svgDiagram);
+    }
+    if (!imageUrl && src.image && typeof src.image === 'string') {
+      const im = src.image.trim();
+      if (im.startsWith('data:image/svg+xml;base64,') && !svg) {
+        try {
+          if (typeof atob === 'function') {
+            svg = sanitizeSvg(decodeURIComponent(escape(atob(im.split(',')[1]))));
+          }
+        } catch (e) {}
+      }
+      if (!svg || !im.startsWith('data:image/svg+xml')) imageUrl = im;
+    }
+
+    const rawTime = Number(src.timeSec || src.suggestedSec || def.timeSec || 30);
+    const timeSec = Number.isFinite(rawTime) && rawTime >= 5 ? Math.min(600, Math.round(rawTime)) : 30;
+    const status = src.status === 'draft' ? 'draft' : (needsReview ? 'needsReview' : (src.status === 'needsReview' ? 'needsReview' : 'published'));
+    const refLabel = exams.length ? exams.map((e) => e.label || `${e.institution} ${e.year}`.trim()).join('; ') : '';
+
+    return {
+      id: String(src.id || ''),
+      number: Number.isFinite(Number(src.number)) && Number(src.number) > 0 ? Number(src.number) : null,
+      type: isWritten ? 'written' : 'mcq',
+      stem,
+      question: stem, // backward-compat alias
+      options,
+      optionExplanations: options.map((o) => o.rationale), // backward-compat alias
+      correctIndex,
+      writtenAnswer: String(src.writtenAnswer || '').trim(),
+      writtenSteps: String(src.writtenSteps || '').trim(),
+      explanation: { mainFormula, warning, fullText },
+      alternatives,
+      altMethods: alternatives, // backward-compat alias
+      twists,
+      topics,
+      exams,
+      reference: refLabel, // clean exam-only reference (NEVER সূত্র:)
+      questionTypes: qTypes,
+      standard: qTypes[0] || '', // backward-compat alias
+      concepts,
+      formulas,
+      formulaLatex,
+      formulaIds,
+      timeSec,
+      media: { svg: svg || null, imageUrl: imageUrl || null, caption },
+      image: imageUrl || (svg ? svgToDataUrl(svg) : ''), // backward-compat alias
+      status,
+      note: src.note ? String(src.note).trim() : null,
+      needsReview,
+      stemHash: computeStemHash(stem),
+      createdAt: Number(src.createdAt || src.addedAt || Date.now()),
+      updatedAt: Number(src.updatedAt || Date.now())
+    };
+  }
+
+  /* ---- 5. Projection to Legacy Quiz/Battle Format (100% consumer compatibility!) ---- */
+  function toLegacyQuizItem(canonicalQ) {
+    const q = normalizeQuestion(canonicalQ);
+    const dataImg = q.media.imageUrl || (q.media.svg ? svgToDataUrl(q.media.svg) : '');
+    return {
+      id: q.id,
+      type: q.type,
+      standard: q.questionTypes[0] || '',
+      reference: q.reference,
+      timeSec: q.timeSec,
+      question: q.stem,
+      image: dataImg,
+      writtenAnswer: q.writtenAnswer,
+      writtenSteps: q.writtenSteps,
+      options: q.options.map((o) => o.text),
+      optionExplanations: q.options.map((o) => o.rationale),
+      optionImages: q.options.map(() => ''),
+      correctIndex: q.correctIndex,
+      explanation: q.explanation.fullText,
+      explanationImage: '',
+      twists: q.twists.slice(),
+      concepts: q.concepts.slice(),
+      altMethods: q.alternatives.slice(),
+      topics: q.topics.slice(),
+      exams: q.exams.slice(),
+      formulaIds: q.formulaIds.slice()
+    };
+  }
+
+  /* ---- 6. Strict Deterministic State-Machine Parser (ZERO Bleed!) ---- */
+  function parseQuestionsOffline(rawText, defaults) {
+    const text = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+    if (!text) return [];
+
+    // Direct JSON import
+    if (text.startsWith('[') || text.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(text);
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : [parsed]);
+        return arr.filter((x) => x && typeof x === 'object').map((x) => normalizeQuestion(x, defaults));
+      } catch (e) {}
+    }
+
+    const lines = text.split('\n');
+    // Strict question header splitter:
+    //  1) Primary: `^([০-৯0-9]+)\.\s*\[`  (canonical structured blocks)
+    //  2) Fallback: standalone blank-line-preceded numbered question `^([০-৯0-9]+)\.\s+\S`
+    const hasBracketHeaders = lines.some((l) => /^\s*[০-৯0-9]+\.\s*\[/.test(l));
+    const blocks = [];
+    let curLines = [];
+    let curNum = null;
+
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      const prevBlank = i === 0 || !lines[i - 1].trim();
+      const bracketMatch = ln.match(/^\s*([০-৯0-9]+)\.\s*(\[[\s\S]*)$/);
+      const looseNumMatch = !hasBracketHeaders && prevBlank && ln.match(/^\s*([০-৯0-9]+)\.\s+(?!\s*[-•*])(.+)$/);
+
+      if (bracketMatch || looseNumMatch) {
+        if (curLines.length) blocks.push({ num: curNum, lines: curLines });
+        curNum = Number(toEnDigits((bracketMatch || looseNumMatch)[1])) || null;
+        curLines = [ln];
+      } else {
+        curLines.push(ln);
+      }
+    }
+    if (curLines.length) blocks.push({ num: curNum, lines: curLines });
+
+    const results = [];
+    for (let bi = 0; bi < blocks.length; bi++) {
+      const blk = blocks[bi];
+      const blines = blk.lines;
+      // Ignore empty/prelude noise before first real question
+      const joined = blines.join('\n');
+      if (!/(?:প্রশ্ন\s*:|[কখগঘABCDabcd]\)|উত্তর\s*:)/.test(joined)) continue;
+
+      const draft = {
+        number: blk.num,
+        stem: '',
+        options: [],
+        answerKey: null,
+        explanation: { mainFormula: '', warning: '', fullText: '' },
+        alternatives: [],
+        twists: [],
+        topics: [],
+        exams: [],
+        questionTypes: [],
+        concepts: [],
+        formulas: [],
+        timeSec: defaults && defaults.timeSec ? Number(defaults.timeSec) : 30,
+        media: { svg: null, imageUrl: null, caption: null },
+        note: null
+      };
+
+      let section = 'header';
+      let curOptIdx = -1;
+      let svgBuf = null;
+      const expLines = [];
+
+      for (let li = 0; li < blines.length; li++) {
+        const rawLine = blines[li];
+        const tr = rawLine.trim();
+
+        // Multi-line SVG capture mode
+        if (svgBuf !== null) {
+          svgBuf.push(rawLine);
+          if (/<\/svg>/i.test(rawLine)) {
+            draft.media.svg = sanitizeSvg(svgBuf.join('\n'));
+            svgBuf = null;
+            section = 'done';
+          }
+          continue;
+        }
+        if (!tr) continue;
+
+        // 1) Question header line with [...] metadata
+        if (li === 0 && /^\s*[০-৯0-9]+\.\s*\[/.test(tr)) {
+          const brackets = tr.match(/\[([^\]]+)\]/g) || [];
+          for (let k = 0; k < brackets.length; k++) {
+            const inner = brackets[k].slice(1, -1).trim();
+            // Split pipe-delimited meta chunks: পরীক্ষা: ... | সময়: 25s | ধরন: ...
+            const parts = inner.split('|');
+            for (let p = 0; p < parts.length; p++) {
+              const part = parts[p].trim();
+              const exM = part.match(/^(?:পরীক্ষা|রেফারেন্স|Exam|Ref)\s*:\s*(.+)$/i);
+              const tM = part.match(/^(?:সময়|সময়|Time)\s*:\s*([০-৯0-9]+)\s*s?$/i) || part.match(/^([০-৯0-9]+)\s*s$/i);
+              const dM = part.match(/^(?:ধরন|Type|ট্যাগ)\s*:\s*(.+)$/i);
+              if (exM) draft.exams.push(...parseExamList(exM[1]));
+              else if (tM) draft.timeSec = Math.max(5, Math.min(600, Number(toEnDigits(tM[1])) || 30));
+              else if (dM) draft.questionTypes.push(...cleanPhraseList(dM[1], 6));
+              else if (extractInstitution(part) || extractYear(part)) draft.exams.push(...parseExamList(part));
+            }
+          }
+          section = 'header';
+          continue;
+        }
+
+        // 2) Section switchers (strictly separates সূত্র: from পরীক্ষা:!)
+        if (/^টপিক\s*:/.test(tr)) {
+          section = 'topic'; curOptIdx = -1;
+          const rest = tr.replace(/^টপিক\s*:\s*/, '').trim();
+          if (rest) rest.split(/[;]/).forEach((x) => { const tp = parseTopicPath(x); if (tp) draft.topics.push(tp); });
+          continue;
+        }
+        if (/^কনসেপ্ট\s*:/.test(tr)) {
+          section = 'concept'; curOptIdx = -1;
+          const rest = tr.replace(/^কনসেপ্ট\s*:\s*/, '').trim();
+          if (rest) draft.concepts.push(...cleanPhraseList(rest, 10));
+          continue;
+        }
+        if (/^সূত্র\s*:/.test(tr)) {
+          // CRITICAL: সূত্র: goes STRICTLY into formulas[], NEVER into exams/reference!
+          section = 'formula'; curOptIdx = -1;
+          const rest = tr.replace(/^সূত্র\s*:\s*/, '').trim();
+          if (rest) draft.formulas.push(rest);
+          continue;
+        }
+        if (/^প্রশ্ন\s*:/.test(tr)) {
+          section = 'stem'; curOptIdx = -1;
+          const rest = tr.replace(/^প্রশ্ন\s*:\s*/, '').trim();
+          if (rest) draft.stem = rest;
+          continue;
+        }
+        if (/^(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*:/.test(tr)) {
+          section = 'answer'; curOptIdx = -1;
+          const rest = tr.replace(/^(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*:\s*/i, '').trim();
+          if (rest) draft.answerKey = rest.charAt(0);
+          continue;
+        }
+        if (/^(?:ব্যাখ্যা|Explanation)\s*:/.test(tr)) {
+          section = 'explanation'; curOptIdx = -1;
+          const rest = tr.replace(/^(?:ব্যাখ্যা|Explanation)\s*:\s*/i, '').trim();
+          if (rest) expLines.push(rest);
+          continue;
+        }
+        if (/^(?:বিকল্প|Alt(?:ernative)?)\s*:/.test(tr)) {
+          section = 'alt'; curOptIdx = -1;
+          const rest = tr.replace(/^(?:বিকল্প|Alt(?:ernative)?)\s*:\s*/i, '').trim();
+          if (rest) draft.alternatives.push(rest);
+          continue;
+        }
+        if (/^(?:ঘোরানো|ভ্যারিয়েশন|ভ্যারিয়েশন|Twist)\s*:/.test(tr)) {
+          section = 'twist'; curOptIdx = -1;
+          const rest = tr.replace(/^(?:ঘোরানো|ভ্যারিয়েশন|ভ্যারিয়েশন|Twist)\s*:\s*/i, '').trim();
+          if (rest) draft.twists.push(rest);
+          continue;
+        }
+        if (/^নোট\s*:/.test(tr)) {
+          draft.note = tr.replace(/^নোট\s*:\s*/, '').trim();
+          section = 'note'; curOptIdx = -1;
+          continue;
+        }
+        if (/^(?:চিত্র\s*SVG|SVG\s*চিত্র|Svg|DiagramSVG)\s*:/i.test(tr)) {
+          const rest = rawLine.replace(/^\s*(?:চিত্র\s*SVG|SVG\s*চিত্র|Svg|DiagramSVG)\s*:\s*/i, '');
+          if (/<svg\b/i.test(rest)) {
+            if (/<\/svg>/i.test(rest)) {
+              draft.media.svg = sanitizeSvg(rest);
+              section = 'done';
+            } else {
+              svgBuf = [rest];
+            }
+          }
+          continue;
+        }
+
+        // 3) Option lines ক)/খ)/গ)/ঘ) or A)/B)/C)/D) — only before উত্তর:
+        const optM = section !== 'explanation' && section !== 'alt' && section !== 'twist'
+          ? tr.match(/^([কখগঘABCDabcd])\)\s*(.+)$/)
+          : null;
+        if (optM && (section === 'stem' || section === 'options' || section === 'header')) {
+          const idx = letterToIndex(optM[1]);
+          if (idx >= 0) {
+            while (draft.options.length <= idx) {
+              draft.options.push({ key: OPT_KEYS[draft.options.length], label: OPT_LABELS[draft.options.length], text: '', rationale: '' });
+            }
+            draft.options[idx].text = optM[2].trim();
+            curOptIdx = idx;
+            section = 'options';
+            continue;
+          }
+        }
+
+        // 4) Strict section-scoped continuation lines (ZERO bleed!)
+        if (section === 'topic' && /^[-•*]\s*/.test(tr)) {
+          const tp = parseTopicPath(tr.replace(/^[-•*]\s*/, ''));
+          if (tp) draft.topics.push(tp);
+        } else if (section === 'options' && curOptIdx >= 0 && /^[-•*]\s*/.test(tr)) {
+          const rat = tr.replace(/^[-•*]\s*/, '').trim();
+          const prev = draft.options[curOptIdx].rationale;
+          draft.options[curOptIdx].rationale = prev ? `${prev} ${rat}` : rat;
+        } else if (section === 'stem') {
+          draft.stem = draft.stem ? `${draft.stem}\n${tr}` : tr;
+        } else if (section === 'explanation') {
+          const clean = tr.replace(/^[-•*]\s*/, '').trim();
+          if (/^মূল\s*সূত্র\s*:/.test(clean)) draft.explanation.mainFormula = clean.replace(/^মূল\s*সূত্র\s*:\s*/, '').trim();
+          else if (/^সতর্কতা\s*:/.test(clean)) draft.explanation.warning = clean.replace(/^সতর্কতা\s*:\s*/, '').trim();
+          expLines.push(clean);
+        } else if (section === 'alt') {
+          draft.alternatives.push(tr.replace(/^[-•*]\s*/, '').trim());
+        } else if (section === 'twist') {
+          draft.twists.push(tr.replace(/^[-•*]\s*/, '').trim());
+        } else if (section === 'note') {
+          draft.note = draft.note ? `${draft.note} ${tr}` : tr;
+        } else if (section === 'header' && !draft.stem && !/^[০-৯0-9]+\.\s*/.test(tr)) {
+          draft.stem = tr;
+          section = 'stem';
+        }
+      }
+
+      if (expLines.length) draft.explanation.fullText = expLines.join('\n');
+      if (draft.stem || draft.media.svg) {
+        results.push(normalizeQuestion(draft, defaults));
+      }
+    }
+    return results;
+  }
+
+  /* ---- 7. Unified KaTeX Inline vs Block Math + Safe Lightweight Markdown Renderer ---- */
+  function renderKatexExpr(expr, displayMode) {
+    const clean = String(expr || '').trim();
+    if (!clean) return '';
+    if (root.katex && typeof root.katex.renderToString === 'function') {
+      try {
+        return root.katex.renderToString(clean, {
+          displayMode: Boolean(displayMode),
+          output: 'html',
+          throwOnError: false,
+          strict: false,
+          trust: false
+        });
+      } catch (e) {
+        return `<span class="pqb-math-fallback">${escapeHtml(clean)}</span>`;
+      }
+    }
+    return `<span class="pqb-math-fallback">${escapeHtml(clean)}</span>`;
+  }
+
+  function formatInlineMarkdown(escapedText) {
+    // Only safe lightweight markdown AFTER HTML escaping!
+    let s = escapedText;
+    s = s.replace(/`([^`\n]+)`/g, '<code class="pqb-inline-code">$1</code>');
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    return s;
+  }
+
+  function renderRichMathText(rawText) {
+    const src = String(rawText == null ? '' : rawText).replace(/\r\n/g, '\n');
+    if (!src) return '';
+    const lines = src.split('\n');
+    const outLines = [];
+
+    for (let li = 0; li < lines.length; li++) {
+      const ln = lines[li];
+      // Standalone $$...$$ on its own line -> true centered block displayMode: true
+      const soloM = ln.match(/^\s*\$\$([^$]+)\$\$\s*$/);
+      if (soloM) {
+        outLines.push(`<div class="pqb-math-block">${renderKatexExpr(soloM[1], true)}</div>`);
+        continue;
+      }
+      // Inline line: parse $$...$$ (SMART AUTO-FIX: displayMode: false!) AND $...$ AND \(...\)
+      const tokens = [];
+      let work = ln;
+      const stash = (html) => {
+        const idx = tokens.length;
+        tokens.push(html);
+        return `\u0000M${idx}\u0000`;
+      };
+      work = work.replace(/\$\$([^$\n]+)\$\$/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
+      work = work.replace(/\$([^$\n]+)\$/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
+      work = work.replace(/\\\(([^)\n]+)\\\)/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
+      let safe = formatInlineMarkdown(escapeHtml(work));
+      safe = safe.replace(/\u0000M(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || '');
+      outLines.push(safe);
+    }
+
+    // Join lines cleanly without extra <br> right around block math divs
+    let html = '';
+    for (let i = 0; i < outLines.length; i++) {
+      const cur = outLines[i];
+      if (i > 0 && !cur.startsWith('<div class="pqb-math-block">') && !outLines[i - 1].endsWith('</div>')) {
+        html += '<br>';
+      }
+      html += cur;
+    }
+    return html;
+  }
+
+  /* ---- 8. Clean Exam Facet Extractor + Legacy Tag Pollution Cleanup ---- */
+  function extractCleanExamFacets(list) {
+    const instCounts = {};
+    const yearSet = new Set();
+    (list || []).forEach((raw) => {
+      const q = normalizeQuestion(raw);
+      const seenInst = new Set();
+      q.exams.forEach((ex) => {
+        if (ex.institution && !hasLatexNoise(ex.institution) && !seenInst.has(ex.institution)) {
+          seenInst.add(ex.institution);
+          instCounts[ex.institution] = (instCounts[ex.institution] || 0) + 1;
+        }
+        if (ex.year) yearSet.add(ex.year);
+      });
+    });
+    return { instCounts, years: Array.from(yearSet).sort().reverse() };
+  }
+
+  function cleanupLegacyPollutedQuestions(list) {
+    let cleanedCount = 0;
+    const result = (list || []).map((raw) => {
+      const q = normalizeQuestion(raw);
+      const badRef = raw && raw.reference && (hasLatexNoise(raw.reference) || String(raw.reference).includes('='));
+      const badOpt = Array.isArray(raw?.options) && raw.options.some((o) => String(o) === '[object Object]' || (o && typeof o === 'object'));
+      if (badRef || badOpt || (typeof raw?.explanation === 'object' && raw.explanation !== null)) {
+        cleanedCount++;
+      }
+      return q;
+    });
+    return { questions: result, cleanedCount };
+  }
+
+  /* ---- 9. Canonical Sample Text & AI Tagging Prompt (In-App Guide!) ---- */
+  const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120"><rect width="360" height="120" rx="14" fill="#111827" stroke="#0891b2"/><line x1="36" y1="96" x2="332" y2="96" stroke="#64748B" stroke-width="2"/><line x1="36" y1="96" x2="36" y2="18" stroke="#64748B" stroke-width="2"/><polyline fill="none" stroke="#34D399" stroke-width="3.5" points="36,92 100,82 170,64 240,42 320,22"/><text x="156" y="28" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="700">v = 3t² + 2t → a = dv/dt = 6t + 2</text></svg>`;
+
+  const CANONICAL_SAMPLE_TEXT = `১. [পরীক্ষা: বুয়েট প্রিলি ২৪-২৫ | সময়: 40s | ধরন: কনসেপ্টচুয়াল, ইঞ্জিনিয়ারিং (বিকল্প)]
+টপিক:
+  - পদার্থবিজ্ঞান > ১ম পত্র > গতিবিদ্যা > তাৎক্ষণিক বেগ ও ত্বরণ
+  - উচ্চতর গণিত > ১ম পত্র > অন্তরীকরণ > পরিবর্তনের হার
+কনসেপ্ট: অন্তরীকরণ, তাৎক্ষণিক ত্বরণ, v-t গ্রাফের ঢাল
+সূত্র: তাৎক্ষণিক ত্বরণ (a = dv/dt)
+
+প্রশ্ন: বেগ $v = 3t^2 + 2t$ হলে $t = 2\\text{ s}$ সময়ে ত্বরণ কত?
+ক) $10\\text{ m s}^{-2}$
+  - ভুল: চিহ্ন ভুল করে $6(2) - 2 = 10$ ধরলে আসে
+খ) $12\\text{ m s}^{-2}$
+  - ভুল: $2t$-এর অন্তরজ $+2$ বাদ দিলে $6(2) = 12$ হয়
+গ) $14\\text{ m s}^{-2}$
+  - সঠিক: $a = \\frac{dv}{dt} = 6t + 2 \\Rightarrow a(2) = 6(2) + 2 = 14\\text{ m s}^{-2}$
+ঘ) $16\\text{ m s}^{-2}$
+  - ভুল: এটি $t = 2\\text{ s}$ সময়ে বেগ $v(2) = 16$, ত্বরণ নয়
+
+উত্তর: গ
+ব্যাখ্যা:
+  - মূল সূত্র: $a = \\frac{dv}{dt} = 6t + 2 \\Rightarrow a(2) = 14\\text{ m s}^{-2}$
+  - সতর্কতা: প্রশ্নে বেগ নাকি ত্বরণ চাওয়া হয়েছে খেয়াল করো; $v(2) = 16$ একটি ফাঁদ।
+বিকল্প:
+  - ক্ষুদ্র ব্যবধান শর্টকাট: $t = 1.99, 2.01$ নিয়ে $\\frac{\\Delta v}{\\Delta t} \\approx 14\\text{ m s}^{-2}$
+  - গ্রাফ পদ্ধতি: $v$-$t$ রেখার $t = 2$ বিন্দুতে স্পর্শকের ঢাল = $14$
+ঘোরানো:
+  - সমাকলন করে সরণ ($s = \\int v\\,dt$) চাইতে পারে
+  - $v = 0$ ধরে বস্তু স্থির হওয়ার সময় চাইতে পারে
+চিত্রSVG: ${SAMPLE_SVG}`;
+
+  const FORMAT_RULES_BN = [
+    '১) প্রতিটি প্রশ্ন শুরু হবে নতুন লাইনে: `১. [পরীক্ষা: BUET ২৪-২৫ | সময়: 30s | ধরন: কনসেপ্টচুয়াল]`',
+    '২) `সূত্র:` লাইনটি কখনো `পরীক্ষা:` বা ট্যাগ হিসেবে ব্যবহার করবেন না — এটি আলাদা সার্চযোগ্য মেটাডেটা।',
+    '৩) লাইনের ভেতরের গণিতে **একক `$...$`** দিন (যেমন `$x^2 + 1$`)। আলাদা লাইনের বড় সমীকরণেই কেবল `$$...$$` ব্যবহার করুন।',
+    '৪) `টপিক:`-এ `বিষয় > পত্র > অধ্যায় > সাব-টপিক` (একাধিক হলে আলাদা `- ` বুলেট) লিখুন।',
+    '৫) প্রতিটি অপশন `ক)`, `খ)`, `গ)`, `ঘ)` দিয়ে শুরু করে নিচে `- সঠিক:` বা `- ভুল:` কারণ লিখুন।',
+    '৬) `উত্তর: গ` — বাংলা বর্ণ (`ক/খ/গ/ঘ`) বা ইংরেজি (`A/B/C/D`) দিন।',
+    '৭) `চিত্রSVG:` এ পরিষ্কার `<svg viewBox="0 0 360 120">...</svg>` দিন (`<script>` ছাড়া)।'
+  ];
+
+  function buildAiPrompt(taxonomyList) {
+    const taxLines = (taxonomyList || []).slice(0, 60).map((t) => {
+      const s = t.subject === 'physics' ? 'পদার্থবিজ্ঞান' : (t.subject === 'chemistry' ? 'রসায়ন' : (t.subject === 'math' ? 'উচ্চতর গণিত' : t.subject));
+      const p = t.paper === '2' ? '২য় পত্র' : '১ম পত্র';
+      return `- ${s} > ${p} > ${t.chapter}`;
+    }).join('\n');
+    return `তুমি বাংলাদেশের HSC ও ভর্তি পরীক্ষার প্রশ্ন বিশ্লেষক। নিচের প্রশ্নগুলো ঠিক এই ক্যানোনিকাল ফরম্যাটে সাজিয়ে দাও।
+
+কঠোর নিয়ম (অবশ্যই মানবে):
+- প্রতিটি প্রশ্ন শুরু হবে \`১. [পরীক্ষা: বুয়েট প্রিলি ২৪-২৫ | সময়: 30s | ধরন: কনসেপ্টচুয়াল]\` আকারে।
+- লাইনের ভেতরের সব গণিতে **শুধু একক \`$...$\`** ব্যবহার করবে (কখনো ইনলাইনে \`$$...$$\` দেবে না)।
+- শুধু আলাদা লাইনের বড় সমীকরণে \`$$...$$\` ব্যবহার করবে।
+- \`সূত্র:\` লাইনে কেবল পরিষ্কার সমীকরণ/নাম লিখবে — পরীক্ষা বা ট্যাগের সাথে মেশাবে না।
+- \`কনসেপ্ট:\` লাইনে পূর্ণ বাংলা/ইংরেজি টার্ম (কমা দিয়ে) লিখবে, LaTeX ব্যাকস্ল্যাশ ছাড়া।
+- প্রতিটি অপশনের নিচে \`- সঠিক:\` বা \`- ভুল:\` কারণ লিখবে।
+- \`উত্তর:\` লাইনে শুধু \`ক\`, \`খ\`, \`গ\`, বা \`ঘ\` লিখবে।
+- \`চিত্রSVG:\` এ নিরাপদ এক-লাইন \`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120">...</svg>\` দেবে (কোনো \`<script>\` নয়)।
+- কোনো markdown code fence (\`\`\`) দেবে না, সরাসরি প্রশ্নগুলো শুরু করবে।
+
+${taxLines ? `উপলব্ধ ক্যানোনিকাল টপিক তালিকা:\n${taxLines}\n\n` : ''}নমুনা আউটপুট ফরম্যাট:
+${CANONICAL_SAMPLE_TEXT}
+
+এখন আমার প্রশ্নগুলো নিচে পেস্ট করছি:
+`;
+  }
+
+  const API = {
+    toEnDigits,
+    toBnDigits,
+    escapeHtml,
+    sanitizeSvg,
+    svgToDataUrl,
+    computeStemHash,
+    extractInstitution,
+    extractYear,
+    parseExamList,
+    parseTopicPath,
+    normalizeQuestion,
+    toLegacyQuizItem,
+    parseQuestionsOffline,
+    renderRichMathText,
+    extractCleanExamFacets,
+    cleanupLegacyPollutedQuestions,
+    SAMPLE_SVG,
+    CANONICAL_SAMPLE_TEXT,
+    FORMAT_RULES_BN,
+    buildAiPrompt
+  };
+
+  root.PallaQBEngine = API;
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this));
