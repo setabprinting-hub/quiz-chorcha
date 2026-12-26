@@ -10411,7 +10411,13 @@
             const charsPerExpLine = (gridMode === 'grid' && vw >= 1024) ? 40 : (isMobile ? 42 : 80);
             const preFontUsed = isMobile ? Math.max(14, Math.round(qFontPx * 0.82)) : qFontPx;
             const postFontUsed = isMobile ? Math.max(12.5, Math.min(14, Math.round(rFontPx * 0.92 * 2) / 2)) : rFontPx;
-            const anyOptHasImg = (question.options || []).some((_, idx) => Boolean(sanitizeImageSrc(question.optionImages?.[idx] || '')));
+            const hasOptMedia = (idx) => {
+              const om = question.optionMedia?.[idx];
+              if (om && (om.svg || om.imageUrl)) return true;
+              if (question.optionSvgs?.[idx]) return true;
+              return Boolean(sanitizeImageSrc(question.optionImages?.[idx] || ''));
+            };
+            const anyOptHasImg = (question.options || []).some((_, idx) => hasOptMedia(idx));
 
             let maxCardH = styleFloor;
             (question.options || []).forEach((optText, idx) => {
@@ -10427,7 +10433,7 @@
               const expBreaks = (expTxt.match(/\n/g) || []).length;
               const expLines = expTxt ? Math.min(4, Math.max(1, Math.ceil(expTxt.length / charsPerExpLine) + expBreaks)) : 0;
               const expH = expLines > 0 ? (expLines * (isMobile ? 14 : 16) + 6) : 0;
-              const imgH = (anyOptHasImg && (gridMode === 'grid' || sanitizeImageSrc(question.optionImages?.[idx] || ''))) ? (isMobile ? 96 : 120) : 0;
+              const imgH = (anyOptHasImg && (gridMode === 'grid' || hasOptMedia(idx))) ? (isMobile ? 96 : 120) : 0;
 
               const preRevealTotal = basePad + Math.max(isMobile ? 24 : 30, preOptH) + imgH;
               const postRevealTotal = basePad + Math.max(isMobile ? 22 : 24, postOptH) + imgH + (expH ? 16 : 0) + expH;
@@ -10449,7 +10455,18 @@
             const isMyPick = myAnswer?.optionIndex === optIdx;
             const isCorrectOpt = optIdx === question.correctIndex;
             const perOptionExp = question.optionExplanations?.[optIdx] || '';
+            const optMediaObj = question.optionMedia?.[optIdx] || (question.optionSvgs?.[optIdx] ? { svg: question.optionSvgs[optIdx], imageUrl: null, alt: `অপশন ${OPTION_LABELS[optIdx]} চিত্র` } : null);
             const optImgSrc = sanitizeImageSrc(question.optionImages?.[optIdx] || '');
+            const optMediaHtml = (() => {
+              const _Em = window.PallaQBEngine;
+              if (_Em && typeof _Em.renderQuestionMediaHtml === 'function') {
+                const m = optMediaObj || (optImgSrc ? { svg: null, imageUrl: optImgSrc, alt: `অপশন ${OPTION_LABELS[optIdx]} চিত্র` } : null);
+                if (m && (m.svg || m.imageUrl)) {
+                  return _Em.renderQuestionMediaHtml(m, { alt: `অপশন ${OPTION_LABELS[optIdx]} চিত্র`, className: 'pqb-battle-opt-media' });
+                }
+              }
+              return optImgSrc ? `<div class="pqb-battle-opt-media"><img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" loading="lazy" decoding="async" onerror="this.parentElement.remove()" class="mt-1.5 max-h-20 sm:max-h-24 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" /></div>` : '';
+            })();
 
             let cardClass = 'bg-[#151823] border-[#252A3B] hover:border-violet-400/70 hover:bg-[#191D2C] hover:shadow-[0_8px_22px_-8px_rgba(8,145,178,0.28)] text-slate-100';
             let pollBarClass = 'bg-slate-600/20';
@@ -10535,7 +10552,7 @@
                     </span>
                     <div class="min-w-0 flex-1">
                       <div class="math-render option-math-text option-main-label font-semibold leading-snug">${escapeHtml(opt)}</div>
-                      ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" loading="lazy" decoding="async" onerror="this.remove()" class="mt-1.5 max-h-20 sm:max-h-24 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
+                      ${optMediaHtml}
                     </div>
                   </div>
                   ${voterBadges
@@ -13387,6 +13404,14 @@
           const pickers = players.filter((p) => qAnsMap[p.id]?.optionIndex === optIdx);
           const optExp = q.optionExplanations?.[optIdx] || '';
           const optImg = sanitizeImageSrc(q.optionImages?.[optIdx] || '');
+          const optRevMediaHtml = (() => {
+            const _Em = window.PallaQBEngine;
+            const om = q.optionMedia?.[optIdx] || (q.optionSvgs?.[optIdx] ? { svg: q.optionSvgs[optIdx], imageUrl: null } : null) || (optImg ? { svg: null, imageUrl: optImg } : null);
+            if (om && (om.svg || om.imageUrl) && _Em && typeof _Em.renderQuestionMediaHtml === 'function') {
+              return _Em.renderQuestionMediaHtml(om, { alt: `অপশন ${OPTION_LABELS[optIdx]} চিত্র`, className: 'pqb-battle-opt-media' });
+            }
+            return optImg ? `<img src="${optImg}" alt="অপশন চিত্র" loading="lazy" decoding="async" onerror="this.remove()" class="mt-2 max-h-28 rounded-lg bg-white/95 p-1 object-contain" />` : '';
+          })();
 
           const optBoxClass = isCorrectOpt
             ? 'bg-[#102922] border-emerald-500 text-emerald-100'
@@ -13414,7 +13439,7 @@
                   <div class="text-xs sm:text-sm font-semibold math-render option-math-text">
                     <span class="font-bold mr-1.5">${OPTION_LABELS[optIdx]}.</span>${escapeHtml(opt)}
                   </div>
-                  ${optImg ? `<img src="${optImg}" alt="অপশন চিত্র" loading="lazy" decoding="async" onerror="this.remove()" class="mt-2 max-h-28 rounded-lg bg-white/95 p-1 object-contain" />` : ''}
+                  ${optRevMediaHtml}
                 </div>
                 ${isCorrectOpt ? '<span class="text-xs font-bold text-emerald-400 shrink-0">✓ সঠিক উত্তর</span>' : ''}
               </div>
@@ -17190,6 +17215,14 @@ function showView(viewId) {
           return;
         }
 
+        const zoomMediaEl = e.target.closest('.pqb-battle-opt-media, .pqb-battle-q-media');
+        if (zoomMediaEl && window.PallaQBankUI && typeof window.PallaQBankUI.openMediaLightbox === 'function') {
+          e.stopPropagation();
+          e.preventDefault();
+          window.PallaQBankUI.openMediaLightbox(zoomMediaEl);
+          return;
+        }
+
         const optBtn = e.target.closest('.battle-option-btn');
         if (optBtn && !optBtn.disabled) {
           if (!ensureProfileSelected()) return;
@@ -18021,6 +18054,8 @@ function showView(viewId) {
             options: idxs.map((i) => q.options[i]),
             optionExplanations: idxs.map((i) => q.optionExplanations?.[i] || ''),
             optionImages: idxs.map((i) => q.optionImages?.[i] || ''),
+            optionSvgs: idxs.map((i) => q.optionSvgs?.[i] || ''),
+            optionMedia: idxs.map((i) => q.optionMedia?.[i] || { svg: null, imageUrl: null, alt: null }),
             correctIndex: idxs.indexOf(q.correctIndex)
           };
         });

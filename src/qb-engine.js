@@ -293,9 +293,32 @@
 
     const stem = String(src.stem != null ? src.stem : (src.question != null ? src.question : (src.q != null ? src.q : ''))).trim();
 
-    // Options: accept plain string array OR object array [{key, label, text, isCorrect, reason/rationale}]
+    // Helper to normalize option media ({ svg, imageUrl, alt })
+    function normMediaField(mObj, legacyStr, altText) {
+      let svg = '';
+      let imageUrl = '';
+      let alt = altText || null;
+      if (mObj && typeof mObj === 'object') {
+        if (mObj.svg) svg = sanitizeSvg(mObj.svg);
+        if (mObj.imageUrl && isValidImageUrl(mObj.imageUrl)) imageUrl = String(mObj.imageUrl).trim();
+        else if (mObj.imageUrl && /<svg\b/i.test(String(mObj.imageUrl)) && !svg) svg = sanitizeSvg(mObj.imageUrl);
+        if (mObj.alt) alt = String(mObj.alt).trim();
+      }
+      if (legacyStr && typeof legacyStr === 'string') {
+        const s = legacyStr.trim();
+        if (/^data:image\/svg\+xml;base64,/i.test(s) && !svg) svg = decodeSvgDataUrl(s);
+        else if (/<svg\b/i.test(s) && !svg) svg = sanitizeSvg(s);
+        else if (isValidImageUrl(s) && !imageUrl) imageUrl = s;
+      }
+      return { svg: svg || null, imageUrl: imageUrl || null, alt };
+    }
+
+    // Options: accept plain string array OR object array [{key, label, text, isCorrect, reason/rationale, media/svg/image}]
     const rawOpts = Array.isArray(src.options) ? src.options : [];
     const rawOptExps = Array.isArray(src.optionExplanations) ? src.optionExplanations : [];
+    const rawOptImgs = Array.isArray(src.optionImages) ? src.optionImages : [];
+    const rawOptSvgs = Array.isArray(src.optionSvgs) ? src.optionSvgs : [];
+    const rawOptMedia = Array.isArray(src.optionMedia) ? src.optionMedia : [];
     const options = [];
     let inferredCorrect = -1;
     for (let i = 0; i < Math.min(4, rawOpts.length); i++) {
@@ -304,18 +327,22 @@
         const text = String(o.text != null ? o.text : (o.value != null ? o.value : (o.labelText || ''))).trim();
         const rationale = String(o.rationale != null ? o.rationale : (o.reason != null ? o.reason : (o.explanation || rawOptExps[i] || ''))).trim();
         if (o.isCorrect === true || o.correct === true) inferredCorrect = i;
+        const optMedia = normMediaField(o.media || rawOptMedia[i], o.svg || o.imageUrl || o.image || rawOptSvgs[i] || rawOptImgs[i], `অপশন ${OPT_LABELS[i]} চিত্র`);
         options.push({
           key: OPT_KEYS[i],
           label: OPT_LABELS[i],
           text,
-          rationale
+          rationale,
+          media: optMedia
         });
       } else {
+        const optMedia = normMediaField(rawOptMedia[i], rawOptSvgs[i] || rawOptImgs[i], `অপশন ${OPT_LABELS[i]} চিত্র`);
         options.push({
           key: OPT_KEYS[i],
           label: OPT_LABELS[i],
           text: String(o == null ? '' : o).trim(),
-          rationale: String(rawOptExps[i] == null ? '' : rawOptExps[i]).trim()
+          rationale: String(rawOptExps[i] == null ? '' : rawOptExps[i]).trim(),
+          media: optMedia
         });
       }
     }
@@ -557,7 +584,9 @@
       writtenSteps: q.writtenSteps,
       options: q.options.map((o) => o.text),
       optionExplanations: q.options.map((o) => o.rationale),
-      optionImages: q.options.map(() => ''),
+      optionImages: q.options.map((o) => (o.media && o.media.imageUrl) ? o.media.imageUrl : ((o.media && o.media.svg) ? svgToDataUrl(o.media.svg) : '')),
+      optionSvgs: q.options.map((o) => (o.media && o.media.svg) ? o.media.svg : ''),
+      optionMedia: q.options.map((o) => o.media || { svg: null, imageUrl: null, alt: null }),
       correctIndex: q.correctIndex,
       explanation: q.explanation.fullText,
       explanationMainFormula: q.explanation.mainFormula,
@@ -754,6 +783,27 @@
           }
           continue;
         }
+        // Option media attachment (inline SVG or image URL inside an option!)
+        const optNamedImgM = tr.match(/^([কখগঘABCDabcd])_(?:চিত্র|img|image|svg)\s*:\s*(.+)$/i);
+        if (optNamedImgM) {
+          const oIdx = letterToIndex(optNamedImgM[1]);
+          const val = optNamedImgM[2].trim();
+          if (oIdx >= 0 && val) {
+            while (draft.options.length <= oIdx) {
+              draft.options.push({ key: OPT_KEYS[draft.options.length], label: OPT_LABELS[draft.options.length], text: '', rationale: '', media: { svg: null, imageUrl: null, alt: null } });
+            }
+            if (/<svg\b/i.test(val)) draft.options[oIdx].media.svg = sanitizeSvg(val);
+            else if (isValidImageUrl(val)) draft.options[oIdx].media.imageUrl = val;
+          }
+          continue;
+        }
+        if (section === 'options' && curOptIdx >= 0 && /^(?:অপশন\s*চিত্র(?:SVG)?|চিত্র(?:SVG)?|OptionSVG|OptionImg)\s*:/i.test(tr)) {
+          const val = rawLine.replace(/^\s*(?:অপশন\s*চিত্র(?:SVG)?|চিত্র(?:SVG)?|OptionSVG|OptionImg)\s*:\s*/i, '').trim();
+          if (!draft.options[curOptIdx].media) draft.options[curOptIdx].media = { svg: null, imageUrl: null, alt: null };
+          if (/<svg\b/i.test(val)) draft.options[curOptIdx].media.svg = sanitizeSvg(val);
+          else if (isValidImageUrl(val)) draft.options[curOptIdx].media.imageUrl = val;
+          continue;
+        }
         if (/^(?:চিত্র\s*SVG|SVG\s*চিত্র|Svg|DiagramSVG|ব্যাখ্যা\s*SVG|ExpSVG)\s*:/i.test(tr)) {
           // ANTI-SPOILER: Default `চিত্রSVG:` ALWAYS routes to explanationMedia (post-answer ONLY)!
           const rest = rawLine.replace(/^\s*(?:চিত্র\s*SVG|SVG\s*চিত্র|Svg|DiagramSVG|ব্যাখ্যা\s*SVG|ExpSVG)\s*:\s*/i, '');
@@ -777,7 +827,7 @@
           const idx = letterToIndex(optM[1]);
           if (idx >= 0) {
             while (draft.options.length <= idx) {
-              draft.options.push({ key: OPT_KEYS[draft.options.length], label: OPT_LABELS[draft.options.length], text: '', rationale: '' });
+              draft.options.push({ key: OPT_KEYS[draft.options.length], label: OPT_LABELS[draft.options.length], text: '', rationale: '', media: { svg: null, imageUrl: null, alt: null } });
             }
             draft.options[idx].text = optM[2].trim();
             curOptIdx = idx;
@@ -878,6 +928,9 @@
       const tex = isChem ? unicodeChemToLatex(tok).replace(/([A-Z][a-z]?)/g, '\\text{$1}') : unicodeChemToLatex(tok);
       return stash(`<span class="pqb-math-inline">${renderKatexExpr(tex, false)}</span>`);
     });
+    // 4) Bare Unicode math comparison/operator symbols missing from some Bengali fonts (fixes ≠ tofu box!)
+    const symMap = { '≠': '\\neq', '≤': '\\le', '≥': '\\ge', '≈': '\\approx', '∈': '\\in', '∉': '\\notin', '⇒': '\\Rightarrow', '→': '\\to', '±': '\\pm', '∞': '\\infty' };
+    s = s.replace(/[≠≤≥≈∈∉⇒→±∞]/g, (ch) => stash(`<span class="pqb-math-inline">${renderKatexExpr(symMap[ch], false)}</span>`));
     return s;
   }
 
@@ -1064,7 +1117,8 @@
     '৪) `টপিক:`-এ `বিষয় > পত্র > অধ্যায় > সাব-টপিক` (একাধিক হলে আলাদা `- ` বুলেট) লিখুন।',
     '৫) প্রতিটি অপশন `ক)`, `খ)`, `গ)`, `ঘ)` দিয়ে শুরু করে নিচে `- সঠিক:` বা `- ভুল:` কারণ লিখুন।',
     '৬) `উত্তর: গ` — বাংলা বর্ণ (`ক/খ/গ/ঘ`) বা ইংরেজি (`A/B/C/D`) দিন।',
-    '৭) `চিত্রSVG:` সবসময় **উত্তরের পরে** ব্যাখ্যায় দেখাবে (স্পয়লার-মুক্ত)। উত্তরের আগে প্রশ্নচিত্র দিতে চাইলে `প্রশ্নচিত্রSVG:` লিখুন (`<script>` ছাড়া)।'
+    '৭) `চিত্রSVG:` সবসময় **উত্তরের পরে** ব্যাখ্যায় দেখাবে (স্পয়লার-মুক্ত)। উত্তরের আগে প্রশ্নচিত্র দিতে চাইলে `প্রশ্নচিত্রSVG:` লিখুন (`<script>` ছাড়া)।',
+    '৮) **অপশনে ছবি/SVG দিতে চাইলে:** অপশন লাইনের নিচে `ক_চিত্র: https://...` (বা `A_img:`) অথবা `অপশনচিত্রSVG: <svg ...>...</svg>` দিন — কার্ড ও লাইভ ব্যাটেল উভয়েই জুমসহ দেখাবে।'
   ];
 
   function buildAiPrompt(taxonomyList) {
@@ -1084,6 +1138,7 @@
 - প্রতিটি অপশনের নিচে \`- সঠিক:\` বা \`- ভুল:\` কারণ লিখবে।
 - \`উত্তর:\` লাইনে শুধু \`ক\`, \`খ\`, \`গ\`, বা \`ঘ\` লিখবে।
 - \`চিত্রSVG:\` এ নিরাপদ এক-লাইন \`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120">...</svg>\` দেবে (এটি উত্তরের পরে ব্যাখ্যায় দেখাবে)। প্রশ্ন সমাধানের জন্য উত্তরের আগেই চিত্র লাগলে \`প্রশ্নচিত্রSVG:\` লিখবে (কোনো \`<script>\` নয়)।
+- কোনো অপশনে ছবি বা চিত্র থাকলে সেই অপশন লাইনের ঠিক নিচে \`ক_চিত্র: https://...\` (বা \`A_img:\`) অথবা \`অপশনচিত্রSVG: <svg xmlns="http://www.w3.org/2000/svg" width="200" height="90" viewBox="0 0 200 90">...</svg>\` লিখবে।
 - কোনো markdown code fence (\`\`\`) দেবে না, সরাসরি প্রশ্নগুলো শুরু করবে।
 
 ${taxLines ? `উপলব্ধ ক্যানোনিকাল টপিক তালিকা:\n${taxLines}\n\n` : ''}নমুনা আউটপুট ফরম্যাট:

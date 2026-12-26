@@ -220,12 +220,13 @@ var multiSvgTxt = `১. [পরীক্ষা: BUET ২৪-২৫ | সময�
 var multiParsed = E.parseQuestionsOffline(multiSvgTxt);
 assert(multiParsed.length === 1 && multiParsed[0].explanationMedia && multiParsed[0].explanationMedia.svg && multiParsed[0].explanationMedia.svg.indexOf('<circle') !== -1 && !multiParsed[0].questionMedia.svg, 'Multi-line চিত্রSVG preserved in explanationMedia ONLY');
 
-// 10. Auto-LaTeX wrapping for bare units, °C, and Unicode chem/ions (0 katex-error!)
-var autoHtml = E.renderRichMathText('বিভব 1.108 V, তাপমাত্রা 25°C, ত্বরণ 10 m/s², এসিড H₂SO₄, আয়ন Ar⁺ ও Al³⁺');
+// 10. Auto-LaTeX wrapping for bare units, °C, Unicode chem/ions, and math comparison symbols (0 katex-error!)
+var autoHtml = E.renderRichMathText('বিভব 1.108 V, তাপমাত্রা 25°C, ত্বরণ 10 m/s², এসিড H₂SO₄, আয়ন Ar⁺ ও Al³⁺, −13 ≠ 5');
 assert(autoHtml.indexOf('katex-error') === -1, 'Auto-LaTeX must have 0 katex-error');
-assert((autoHtml.match(/pqb-math-inline/g) || []).length >= 5, 'Auto-LaTeX wraps units, °C, chem ions');
+assert((autoHtml.match(/pqb-math-inline/g) || []).length >= 6, 'Auto-LaTeX wraps units, °C, chem ions, and ≠');
 assert(autoHtml.indexOf('katex-display') === -1, 'Auto-LaTeX stays inline');
 assert(autoHtml.indexOf('^2') === -1, 'm/s² superscript rendered cleanly as KaTeX (no raw ^2 text)');
+assert(autoHtml.indexOf('≠') === -1, 'Bare ≠ converted to crisp KaTeX (prevents Bengali font tofu box!)');
 
 // 11. Offline Question Topic Analyzer & Canonical Normalization
 var C = globalThis.PallaTopicClassifier;
@@ -246,6 +247,41 @@ print('Topic Classifier blind accuracy on real 100 BUET Qs: Subject=' + sOk + '%
 assert(sOk >= 85, 'Expected blind Subject accuracy >= 85%, got ' + sOk + '%');
 var batchRes = C.classifyBatch([{ id: 'u1', stem: 'নিউটনের দ্বিতীয় সূত্র $F=ma$ হলে ত্বরণ কত?', options: ['1','2','3','4'] }]);
 assert(batchRes.classified === 1 && batchRes.questions[0].topics[0].subject === 'পদার্থবিজ্ঞান', 'classifyBatch tags untagged Physics question');
+
+// 12. Option Images / SVG Support (parse + normalize + toLegacyQuizItem)
+var optMediaTxt = [
+  '১. [পরীক্ষা: BUET ২৪-২৫ | সময়: 30s]',
+  'টপিক: উচ্চতর গণিত > ১ম পত্র > সরলরেখা',
+  'প্রশ্ন: কোন লেখচিত্রটি মূলবিন্দুগামী?',
+  'ক) সরলরেখা ১',
+  'ক_চিত্র: https://example.com/opt-a.png',
+  'খ) সরলরেখা ২',
+  'অপশনচিত্রSVG: <svg xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60"><line x1="0" y1="60" x2="120" y2="0" stroke="#34d399" stroke-width="2"/></svg>',
+  'গ) পরাবৃত্ত',
+  'ঘ) বৃত্ত',
+  'উত্তর: খ'
+].join('\n');
+var optMediaParsed = E.parseQuestionsOffline(optMediaTxt);
+assert(optMediaParsed.length === 1, 'Option media sample parsed as 1 question');
+assert(optMediaParsed[0].options[0].media && optMediaParsed[0].options[0].media.imageUrl === 'https://example.com/opt-a.png', 'ক_চিত্র URL attached to option A');
+assert(optMediaParsed[0].options[1].media && optMediaParsed[0].options[1].media.svg && optMediaParsed[0].options[1].media.svg.indexOf('<line') !== -1, 'অপশনচিত্রSVG attached to option B');
+assert(!optMediaParsed[0].questionMedia.svg && !optMediaParsed[0].explanationMedia.svg, 'Option SVG does not leak into questionMedia or explanationMedia');
+var optLeg = E.toLegacyQuizItem(optMediaParsed[0]);
+assert(optLeg.optionImages[0] === 'https://example.com/opt-a.png', 'toLegacyQuizItem exports optionImages[0]');
+assert(optLeg.optionImages[1].indexOf('data:image/svg+xml;base64,') === 0, 'toLegacyQuizItem exports SVG optionImages[1] data URL');
+assert(optLeg.optionSvgs[1].indexOf('<line') !== -1, 'toLegacyQuizItem exports optionSvgs[1]');
+assert(optLeg.optionMedia[1] && optLeg.optionMedia[1].svg.indexOf('<line') !== -1, 'toLegacyQuizItem exports optionMedia[1]');
+
+// 13. Strict primary-subject counts on real 100 BUET Preli 24-25 dataset
+var primaryCounts = {};
+for (var pi = 0; pi < parsed100.length; pi++) {
+  var pt0 = (parsed100[pi].topics && parsed100[pi].topics[0]) ? parsed100[pi].topics[0].subject : 'UNKNOWN';
+  primaryCounts[pt0] = (primaryCounts[pt0] || 0) + 1;
+}
+print('Primary subject counts on BUET 100: ' + JSON.stringify(primaryCounts));
+assert(primaryCounts['উচ্চতর গণিত'] === 34, 'Strict primary Math count === 34, got ' + primaryCounts['উচ্চতর গণিত']);
+assert(primaryCounts['পদার্থবিজ্ঞান'] === 33, 'Strict primary Physics count === 33, got ' + primaryCounts['পদার্থবিজ্ঞান']);
+assert(primaryCounts['রসায়ন'] === 33, 'Strict primary Chemistry count === 33, got ' + primaryCounts['রসায়ন']);
 
 print('=== TEST RESULT: passed=' + passed + ', failed=' + failed + ' ===');
 if (failed > 0) throw new Error('Tests failed: ' + failed);
