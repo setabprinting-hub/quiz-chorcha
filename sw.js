@@ -1,19 +1,66 @@
-// Palla Mobile App Service Worker v46 — Network-First HTML + Instant Controller Update
-const CACHE_NAME = 'palla-pwa-v46';
-const CORE_ASSETS = [
-  './index.html',
-  './palla.html',
-  './manifest.webmanifest',
-  './favicon.svg',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png'
+// Palla Local-First Service Worker palla-pwa-v47 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v47';
+const PRECACHE_ASSETS = [
+  "./index.html",
+  "./palla.html",
+  "./manifest.webmanifest",
+  "./favicon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-512.png",
+  "./assets/css/fonts.6fa5aa6a.css",
+  "./assets/css/tailwind.ba07a97d.css",
+  "./assets/css/app.456490f7.css",
+  "./assets/js/store.da6094ae.js",
+  "./assets/js/compute-worker.32f51781.js",
+  "./assets/js/module-app.675e92ad.js",
+  "./assets/js/chrome-ui.3d046b9a.js",
+  "./assets/js/qbank-upgrade.74475dee.js",
+  "./assets/vendor/katex/katex.min.css",
+  "./assets/vendor/katex/katex.min.js",
+  "./assets/vendor/katex/auto-render.min.js",
+  "./assets/fonts/hind-siliguri-400-bengali.woff2",
+  "./assets/fonts/hind-siliguri-400-latin.woff2",
+  "./assets/fonts/hind-siliguri-500-bengali.woff2",
+  "./assets/fonts/hind-siliguri-500-latin.woff2",
+  "./assets/fonts/hind-siliguri-600-bengali.woff2",
+  "./assets/fonts/hind-siliguri-600-latin.woff2",
+  "./assets/fonts/hind-siliguri-700-bengali.woff2",
+  "./assets/fonts/hind-siliguri-700-latin.woff2",
+  "./assets/fonts/sora-800-latin.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Main-Bold.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Main-Italic.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Math-Italic.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Script-Regular.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Size1-Regular.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
+  "./assets/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
+  "./data/formulas/chemistry-1.09ca9b7b.json",
+  "./data/formulas/chemistry-2.eb926b47.json",
+  "./data/formulas/math-1.12740655.json",
+  "./data/formulas/math-2.f42c77fc.json",
+  "./data/formulas/physics-1.d623c57d.json",
+  "./data/formulas/physics-2.0394c797.json",
+  "./data/manifest.31829f4f.json"
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => cache.add(new Request(u, { cache: 'reload' })))))
+      .then((cache) => Promise.allSettled(PRECACHE_ASSETS.map((u) => cache.add(new Request(u, { cache: 'reload' })))))
       .then(() => self.skipWaiting())
   );
 });
@@ -32,8 +79,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/';
-
+  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/sw.js') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/');
   if (isHtml) {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
@@ -44,23 +90,22 @@ self.addEventListener('fetch', (event) => {
           }
           return resp;
         })
-        .catch(() => caches.match(req).then((m) => m || caches.match('./palla.html')))
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((m) => m || caches.match('./palla.html')))
     );
     return;
   }
 
+  // Cache-First for immutable content-hashed assets, fonts, KaTeX, and formula JSON chunks
   event.respondWith(
     caches.match(req).then((cached) => {
-      const net = fetch(req)
-        .then((resp) => {
-          if (resp && resp.status === 200) {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || net;
+      if (cached) return cached;
+      return fetch(req).then((resp) => {
+        if (resp && resp.status === 200) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return resp;
+      }).catch(() => cached);
     })
   );
 });

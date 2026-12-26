@@ -5,7 +5,8 @@ All future changes in `~/Projects/palla-site` must run **directly on the `main` 
 ## Permanent Rules
 
 1. **Sync before editing:** Always start with `git checkout main && git pull`.
-2. **Verify locally before pushing (Visible Mobile + Desktop + 4× CPU Throttle):**
+2. **Local-first build pipeline (no Node required):** Edit source files under `src/` (`src/palla.source.html`, `src/store.js`, `src/compute-worker.js`, `src/qbank-upgrade.js`) and rebuild output via `python3 scripts/build-app.py` (pre-renders KaTeX `0.16.11` `output:'html'` via `jsc`, emits content-hashed `assets/` & `data/formulas/` chunks, tiny `palla.html` shell, and full-precache `sw.js`). Rollback tag: `pre-local-first-v1`.
+3. **Verify locally before pushing (Visible Mobile + Desktop + 4× CPU Throttle):**
    - Run inline JS syntax checks across all `<script>` tags in `palla.html`.
    - Always launch a **VISIBLE (`headless: false`)** Chromium mobile window (`360x800`, `deviceScaleFactor: 2`, `isMobile: true`, `hasTouch: true`) alongside desktop (`1280x800`) in **both dark and light modes** — keep the window visible for a few seconds per step (Dashboard → Formula Sheet → Fullscreen → Breadcrumb jump → Drawer swipe) so the user can watch it live.
    - Apply **`4x` CPU throttling** (CDP `Emulation.setCPUThrottlingRate({ rate: 4 })`) during mobile lag profiling so real phone slowdowns show up on MacBook.
