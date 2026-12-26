@@ -36,7 +36,11 @@ for (var i = 0; i < parsed100.length; i++) {
     print('  badOpts Q' + (i + 1) + ' len=' + (q.options ? q.options.length : 0));
   }
   if (q.correctIndex >= 0 && q.correctIndex < 4) ansDist[q.correctIndex]++;
-  if (q.media && q.media.svg) svgCount++;
+  if (q.explanationMedia && q.explanationMedia.svg) svgCount++;
+  if (q.questionMedia && q.questionMedia.svg) {
+    print('  SPOILER LEAK Q' + (i + 1) + ': চিত্রSVG leaked into questionMedia!');
+    explanationBleedCount++;
+  }
   var refStr = (q.reference || '') + ' ' + (q.exams || []).map(function (e) { return e.institution + ' ' + e.label; }).join(' ');
   if (/Area\s*=|Eₖ|x²|hc\s*\/|অধিবৃত্তের|চাপ\s*বাড়াল|নিরপেক্ষ\s*ব|\$|\^2/.test(refStr)) {
     badRefCount++;
@@ -79,11 +83,58 @@ assert(katexErrCount === 0, 'Expected 0 katex-error in BUET 100, got ' + katexEr
 var q99 = parsed100[98];
 var q100 = parsed100[99];
 if (q99 && q100) {
-  print('Q99 num=' + q99.number + ' ans=' + q99.correctIndex + ' topics=' + q99.topics.length + ' hasExp=' + Boolean(q99.explanation && q99.explanation.fullText) + ' hasSvg=' + Boolean(q99.media && q99.media.svg));
+  print('Q99 num=' + q99.number + ' ans=' + q99.correctIndex + ' topics=' + q99.topics.length + ' hasExp=' + Boolean(q99.explanation && q99.explanation.fullText) + ' hasExpSvg=' + Boolean(q99.explanationMedia && q99.explanationMedia.svg) + ' hasQSvg=' + Boolean(q99.questionMedia && q99.questionMedia.svg));
   print('Q100 num=' + q100.number + ' ans=' + q100.correctIndex + ' topics=' + q100.topics.length + ' stem=' + q100.stem.slice(0, 70));
   assert(q99.number === 99 && q100.number === 100, 'Q99/Q100 numbers intact');
   assert(q100.stem.indexOf('ব্যাখ্যা') === -1 && q100.stem.indexOf('মূল সূত্র') === -1, 'Q100 has NO bleed from Q99');
+  assert(!q99.questionMedia.svg && Boolean(q99.explanationMedia.svg), 'Q99 চিত্রSVG strictly in explanationMedia');
 }
+
+// Explicitly test Q71 -> Q72 (exact screenshot pair!)
+var q71 = parsed100[70];
+var q72 = parsed100[71];
+if (q71 && q72) {
+  assert(q72.number === 72, 'Q72 number is 72');
+  assert(q72.stem.indexOf('ব্যাখ্যা') === -1 && q72.stem.indexOf('ফেনলফথ্যালিন') === -1 && q72.stem.indexOf('72.') === -1 && q72.stem.indexOf('টপিক:') === -1, 'Q72 stem has ZERO bleed from Q71 or raw header');
+  assert(!q72.questionMedia.svg, 'Q72 spoiler SVG (Ar⁺ = 17 e⁻ ✓) is NOT in pre-answer questionMedia');
+  assert(Boolean(q72.explanationMedia.svg) && q72.explanationMedia.svg.indexOf('Ar⁺ = 17 e⁻') !== -1, 'Q72 SVG safely routed to post-answer explanationMedia');
+  var leg72 = E.toLegacyQuizItem(q72);
+  assert(leg72.image === '', 'toLegacyQuizItem(Q72).image MUST be empty (anti-spoiler!)');
+  assert(Boolean(leg72.explanationSvg) && Boolean(leg72.explanationImage), 'toLegacyQuizItem(Q72) keeps explanationSvg & explanationImage');
+  assert(leg72.explanationImage.indexOf('data:image/svg+xml;base64,') === 0, 'explanationImage is valid SVG data-URL');
+  var decoded72 = E.decodeSvgDataUrl(leg72.explanationImage);
+  assert(/<svg[^>]*\swidth="\d+"/.test(decoded72) === false, 'inline decodeSvgDataUrl strips root width attr');
+  var imgUrlSvg = E.sanitizeSvg(q72.explanationMedia.svg, { forImgTag: true });
+  assert(/width="360"/.test(imgUrlSvg) && /height="120"/.test(imgUrlSvg), 'forImgTag preserves explicit numeric width/height');
+}
+
+// Test explicit প্রশ্নচিত্রSVG: routes to questionMedia (pre-answer!)
+var qDiagTxt = '১. [পরীক্ষা: BUET ২৪-২৫ | সময়: 30s]\nপ্রশ্ন: চিত্রের কোণ কত?\nপ্রশ্নচিত্রSVG: <svg width="200" height="80" viewBox="0 0 200 80"><circle cx="40" cy="40" r="15"/></svg>\nক) 30°\nখ) 45°\nগ) 60°\nঘ) 90°\nউত্তর: গ';
+var qDiagParsed = E.parseQuestionsOffline(qDiagTxt);
+assert(qDiagParsed.length === 1 && Boolean(qDiagParsed[0].questionMedia.svg) && !qDiagParsed[0].explanationMedia.svg, 'প্রশ্নচিত্রSVG routes strictly to questionMedia');
+
+// Test renderQuestionMediaHtml() contract: NEVER raw <svg> in <img src>, NEVER broken placeholder!
+assert(E.renderQuestionMediaHtml({ svg: null, imageUrl: null }) === '', 'Empty media renders nothing');
+assert(E.renderQuestionMediaHtml({ svg: null, imageUrl: 'not-a-valid-url' }) === '', 'Invalid URL renders nothing');
+var rawSvgHtml = E.renderQuestionMediaHtml({ svg: null, imageUrl: '<svg width="10" height="10"><circle cx="5" cy="5" r="3"/></svg>' });
+assert(rawSvgHtml.indexOf('<img') === -1 && rawSvgHtml.indexOf('<svg') !== -1, 'Raw SVG in imageUrl renders inline <svg>, NEVER <img src>');
+var validImgHtml = E.renderQuestionMediaHtml({ svg: null, imageUrl: 'https://example.com/fig.png', alt: 'fig' });
+assert(validImgHtml.indexOf('onerror=') !== -1, 'External <img> includes onerror auto-hide fallback');
+
+// Test diagnoseCorruptedQuestions() & repairLegacyQuestion() on exact screenshot corruption!
+var corruptedQ72 = {
+  id: 'legacy_72',
+  question: 'ব্যাখ্যা:\n- মূল সূত্র: দুর্বল এসিড ও তীব্র ক্ষারের লবণ...\n- সতর্কতা: মিথাইল অরেঞ্জ...\n72. [পরীক্ষা: বুয়েট প্রিলি 24-25 | সময়: 15s | ধরন: গুণগত রসায়ন]\nটপিক:\n- রসায়ন > ১ম পত্র > গুণগত রসায়ন > আয়নের ইলেকট্রন বিন্যাস\nপ্রশ্ন: $3s^2 3p^5$ কোনটির ইলেকট্রন বিন্যাস?',
+  options: ['$Ar^+$', '$Cl^+$', '$Ar$', '$K^+$'],
+  correctIndex: 0,
+  image: E.svgToDataUrl(q72.explanationMedia.svg)
+};
+var diagRes = E.diagnoseCorruptedQuestions([corruptedQ72]);
+assert(diagRes.bleedCount === 1 && diagRes.rawHeaderCount === 1 && diagRes.spoilerMediaCount === 1, 'Diagnostic detects bleed + raw header + spoiler SVG');
+var repaired72 = E.repairLegacyQuestion(corruptedQ72);
+assert(repaired72.stem === '$3s^2 3p^5$ কোনটির ইলেকট্রন বিন্যাস?', 'repairLegacyQuestion extracts pure stem: got ' + repaired72.stem);
+assert(!repaired72.questionMedia.svg && !repaired72.image && Boolean(repaired72.explanationMedia.svg), 'repairLegacyQuestion moves spoiler SVG from image -> explanationMedia');
+assert(E.detectStemBleed(repaired72.stem).length === 0, 'Repaired Q72 stem passes bleed validator');
 
 // Check clean facets (must only contain BUET, zero formula fragments!)
 var facets = E.extractCleanExamFacets(parsed100);
@@ -121,8 +172,8 @@ assert(normObj.correctIndex === 1, 'isCorrect on option B must set correctIndex=
 assert(normObj.options[1].text === '$2$' && normObj.options[1].rationale === 'সঠিক!', 'Object option normalized cleanly');
 assert(normObj.explanation.mainFormula === '$x = 2$' && normObj.explanation.warning === 'চিহ্ন দেখো', 'Object explanation normalized cleanly');
 assert(JSON.stringify(normObj).indexOf('[object Object]') === -1, 'No [object Object] in normalized object');
-assert(normObj.media.svg.indexOf('<script') === -1 && normObj.media.svg.indexOf('onload=') === -1 && normObj.media.svg.indexOf('foreignObject') === -1 && normObj.media.svg.indexOf('javascript:') === -1, 'SVG XSS stripped');
-assert(normObj.media.svg.indexOf('viewBox="0 0 100 50"') !== -1, 'SVG viewBox added');
+assert(normObj.explanationMedia.svg.indexOf('<script') === -1 && normObj.explanationMedia.svg.indexOf('onload=') === -1 && normObj.explanationMedia.svg.indexOf('foreignObject') === -1 && normObj.explanationMedia.svg.indexOf('javascript:') === -1, 'SVG XSS stripped');
+assert(normObj.explanationMedia.svg.indexOf('viewBox="0 0 100 50"') !== -1, 'SVG viewBox added');
 
 // 4. Ambiguous / missing answer -> needsReview: true
 var normAmbig = E.normalizeQuestion({
@@ -166,7 +217,7 @@ var multiSvgTxt = `১. [পরীক্ষা: BUET ২৪-২৫ | সময�
   <circle cx="40" cy="40" r="15" fill="#34D399"/>
 </svg>`;
 var multiParsed = E.parseQuestionsOffline(multiSvgTxt);
-assert(multiParsed.length === 1 && multiParsed[0].media && multiParsed[0].media.svg && multiParsed[0].media.svg.indexOf('<circle') !== -1, 'Multi-line SVG preserved');
+assert(multiParsed.length === 1 && multiParsed[0].explanationMedia && multiParsed[0].explanationMedia.svg && multiParsed[0].explanationMedia.svg.indexOf('<circle') !== -1 && !multiParsed[0].questionMedia.svg, 'Multi-line চিত্রSVG preserved in explanationMedia ONLY');
 
 print('=== TEST RESULT: passed=' + passed + ', failed=' + failed + ' ===');
 if (failed > 0) throw new Error('Tests failed: ' + failed);

@@ -37,8 +37,15 @@
     return /\$|\\[a-zA-Z]+|[{}^_]|⇒|→|∝|≈|≤|≥/.test(String(s || ''));
   }
 
-  /* ---- 1. Safe SVG Sanitizer ---- */
-  function sanitizeSvg(rawSvg) {
+  /* ---- 1. Safe SVG Sanitizer & Media Contract (Anti-Broken-Img & Anti-XSS) ---- */
+  function isValidImageUrl(url) {
+    const s = String(url || '').trim();
+    if (!s || /<svg\b/i.test(s)) return false;
+    return /^(?:https?:\/\/|\/|data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml);base64,)/i.test(s);
+  }
+
+  function sanitizeSvg(rawSvg, opts) {
+    const forImgTag = Boolean(opts && opts.forImgTag);
     const s = String(rawSvg || '').trim();
     const m = s.match(/<svg\b[\s\S]*?<\/svg>/i);
     if (!m) return '';
@@ -51,23 +58,30 @@
     svg = svg.replace(/^<svg\b([^>]*)>/i, (_, attrs) => {
       let a = attrs;
       if (!/\bxmlns\s*=/i.test(a)) a += ' xmlns="http://www.w3.org/2000/svg"';
-      if (!/\bviewBox\s*=/i.test(a)) {
-        const wm = a.match(/\bwidth\s*=\s*["']?([\d.]+)/i);
-        const hm = a.match(/\bheight\s*=\s*["']?([\d.]+)/i);
-        const w = wm ? Math.max(1, Math.round(Number(wm[1]))) : 360;
-        const h = hm ? Math.max(1, Math.round(Number(hm[1]))) : 120;
-        a += ` viewBox="0 0 ${w} ${h}"`;
-      }
+      const vbM = a.match(/\bviewBox\s*=\s*["']\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)\s*["']/i);
+      const wm = a.match(/\bwidth\s*=\s*["']?([\d.]+)/i);
+      const hm = a.match(/\bheight\s*=\s*["']?([\d.]+)/i);
+      const w = vbM ? Math.max(1, Math.round(Number(vbM[1]))) : (wm ? Math.max(1, Math.round(Number(wm[1]))) : 360);
+      const h = vbM ? Math.max(1, Math.round(Number(vbM[2]))) : (hm ? Math.max(1, Math.round(Number(hm[1]))) : 120);
+      if (!vbM) a += ` viewBox="0 0 ${w} ${h}"`;
       if (!/\bpreserveAspectRatio\s*=/i.test(a)) a += ' preserveAspectRatio="xMidYMid meet"';
-      a = a.replace(/\s+(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-      a += ' style="width:100%;height:auto;max-height:220px;display:block;"';
+      // Strip inline style when generating data-URL for <img>, keep numeric width/height so browsers never fail intrinsic sizing!
+      if (forImgTag) {
+        a = a.replace(/\s+style\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+        a = a.replace(/\s+(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        a += ` width="${w}" height="${h}"`;
+      } else {
+        a = a.replace(/\s+(?:width|height)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+        a = a.replace(/\s+style\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+        a += ' style="width:100%;height:auto;max-height:220px;display:block;"';
+      }
       return `<svg${a}>`;
     });
     return svg;
   }
 
   function svgToDataUrl(rawSvg) {
-    const clean = sanitizeSvg(rawSvg);
+    const clean = sanitizeSvg(rawSvg, { forImgTag: true });
     if (!clean) return '';
     try {
       if (typeof btoa === 'function') {
@@ -75,6 +89,81 @@
       }
     } catch (e) {}
     return '';
+  }
+
+  function decodeSvgDataUrl(dataUrl) {
+    const s = String(dataUrl || '').trim();
+    if (!/^data:image\/svg\+xml;base64,/i.test(s)) return '';
+    try {
+      if (typeof atob === 'function') {
+        return sanitizeSvg(decodeURIComponent(escape(atob(s.split(',')[1]))));
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function renderQuestionMediaHtml(mediaObj, opts) {
+    const m = mediaObj && typeof mediaObj === 'object' ? mediaObj : {};
+    const alt = escapeHtml((opts && opts.alt) || m.alt || 'চিত্র');
+    const extraCls = escapeHtml((opts && opts.className) || '');
+    const zoomAttr = (opts && opts.zoomAttr) ? ` ${opts.zoomAttr}` : '';
+    const svg = m.svg ? sanitizeSvg(m.svg, { forImgTag: false }) : '';
+    if (svg) {
+      return `<div class="pqb-media-wrap pqb-svg-frame ${extraCls}"${zoomAttr} role="img" aria-label="${alt}" title="বড় করে দেখতে ক্লিক করো">${svg}</div>`;
+    }
+    const rawUrl = String(m.imageUrl || '').trim();
+    if (!rawUrl) return '';
+    // Never pass raw <svg>...</svg> into <img src>
+    if (/<svg\b/i.test(rawUrl)) {
+      const cleanInline = sanitizeSvg(rawUrl, { forImgTag: false });
+      return cleanInline
+        ? `<div class="pqb-media-wrap pqb-svg-frame ${extraCls}"${zoomAttr} role="img" aria-label="${alt}" title="বড় করে দেখতে ক্লিক করো">${cleanInline}</div>`
+        : '';
+    }
+    if (!isValidImageUrl(rawUrl)) return '';
+    return `<div class="pqb-media-wrap pqb-svg-frame ${extraCls}"${zoomAttr} title="বড় করে দেখতে ক্লিক করো"><img src="${escapeHtml(rawUrl)}" alt="${alt}" loading="lazy" decoding="async" onerror="var w=this.closest('.pqb-media-wrap');if(w)w.remove();else this.remove();" style="max-height:220px;width:auto;max-width:100%;display:block;margin:0 auto;border-radius:8px;object-fit:contain;" /></div>`;
+  }
+
+  /* ---- 1B. Stem Bleed Detector & Safe Legacy Cleaner ---- */
+  function detectStemBleed(stem) {
+    const s = String(stem || '');
+    const issues = [];
+    if (/(?:^|\n)\s*ব্যাখ্যা\s*:/.test(s)) issues.push('ব্যাখ্যা_bleed');
+    if (/(?:^|\n)\s*[-•*]?\s*মূল\s*সূত্র\s*:/.test(s)) issues.push('মূল_সূত্র_bleed');
+    if (/(?:^|\n)\s*[-•*]?\s*সতর্কতা\s*:/.test(s)) issues.push('সতর্কতা_bleed');
+    if (/(?:^|\n)\s*টপিক\s*:/.test(s)) issues.push('টপিক_bleed');
+    if (/(?:^|\n)\s*[০-৯0-9]+\.\s*\[(?:পরীক্ষা|রেফারেন্স|সময়|সময়|ধরন|Exam|Ref)?/i.test(s)) issues.push('raw_header_bleed');
+    if (/(?:^|\n)\s*প্রশ্ন\s*:/.test(s)) issues.push('প্রশ্ন_prefix_leak');
+    if (/(?:^|\n)\s*উত্তর\s*:/.test(s)) issues.push('উত্তর_bleed');
+    return issues;
+  }
+
+  function stripLeakedStemArtifacts(rawStem) {
+    let s = String(rawStem || '').replace(/\r\n/g, '\n').trim();
+    if (!s) return { stem: '', leakedExp: '', leakedHeader: '' };
+    let leakedExp = '';
+    let leakedHeader = '';
+    // If a numbered header `72. [পরীক্ষা: ...]` appears AFTER leaked Q71 `ব্যাখ্যা:`, split cleanly!
+    const hdrM = s.match(/(?:^|\n)([০-৯0-9]+\.\s*\[[\s\S]*?\])\s*\n([\s\S]*)$/);
+    if (hdrM && hdrM.index > 0) {
+      leakedExp = s.slice(0, hdrM.index).trim();
+      leakedHeader = hdrM[1].trim();
+      s = hdrM[2].trim();
+    } else if (/^[০-৯0-9]+\.\s*\[/.test(s)) {
+      const mFirst = s.match(/^([০-৯0-9]+\.\s*\[[^\]]*\])\s*\n?([\s\S]*)$/);
+      if (mFirst) { leakedHeader = mFirst[1]; s = mFirst[2].trim(); }
+    }
+    // Strip leaked টপিক / কনসেপ্ট / সূত্র block before প্রশ্ন:
+    const pIdx = s.search(/(?:^|\n)\s*প্রশ্ন\s*:\s*/);
+    if (pIdx >= 0) {
+      s = s.slice(pIdx).replace(/^\s*প্রশ্ন\s*:\s*/, '').trim();
+    } else {
+      // Remove standalone metadata lines safely
+      s = s.split('\n').filter((ln) => !/^\s*(?:টপিক\s*:|কনসেপ্ট\s*:|সূত্র\s*:|[-•*]\s*(?:পদার্থবিজ্ঞান|রসায়ন|উচ্চতর গণিত|জীববিজ্ঞান)\s*>)/.test(ln)).join('\n').trim();
+    }
+    // Strip leading `প্রশ্ন:` prefix if still present
+    s = s.replace(/^\s*প্রশ্ন\s*:\s*/, '').trim();
+    return { stem: s, leakedExp, leakedHeader };
   }
 
   /* ---- 2. Stable Stem Hash for Deduplication ---- */
@@ -314,29 +403,92 @@
     const alternatives = cleanPhraseList(src.alternatives || src.altMethods, 6);
     const twists = cleanPhraseList(src.twists, 6);
 
-    // Media (inline sanitized SVG + optional image URL)
-    let svg = '';
-    let imageUrl = '';
-    let caption = null;
+    // Separate Pre-Answer questionMedia vs Post-Answer explanationMedia (ANTI-SPOILER!)
+    // Rule: Default imported `চিত্রSVG:` / legacy `media.svg` / `svgSlide` -> explanationMedia (post-answer ONLY)
+    //       unless explicitly tagged as questionMedia / `প্রশ্নচিত্রSVG:` / `isQuestionDiagram: true`.
+    const isExplicitQuestionDiag = Boolean(src.isQuestionDiagram);
+    let qSvg = '';
+    let qImageUrl = '';
+    let qAlt = null;
+    let eSvg = '';
+    let eImageUrl = '';
+    let eAlt = null;
+
+    if (src.questionMedia && typeof src.questionMedia === 'object') {
+      qSvg = sanitizeSvg(src.questionMedia.svg || '');
+      qImageUrl = isValidImageUrl(src.questionMedia.imageUrl) ? String(src.questionMedia.imageUrl).trim() : '';
+      qAlt = src.questionMedia.alt ? String(src.questionMedia.alt).trim() : null;
+    }
+    if (src.explanationMedia && typeof src.explanationMedia === 'object') {
+      eSvg = sanitizeSvg(src.explanationMedia.svg || '');
+      eImageUrl = isValidImageUrl(src.explanationMedia.imageUrl) ? String(src.explanationMedia.imageUrl).trim() : '';
+      eAlt = src.explanationMedia.alt ? String(src.explanationMedia.alt).trim() : null;
+    }
+
+    // Legacy `media` field: route to questionMedia ONLY if explicitly flagged, otherwise explanationMedia!
     if (src.media && typeof src.media === 'object') {
-      svg = sanitizeSvg(src.media.svg || '');
-      imageUrl = src.media.imageUrl ? String(src.media.imageUrl).trim() : '';
-      caption = src.media.caption ? String(src.media.caption).trim() : null;
-    }
-    if (!svg && (src.svgSlide || src.svg || src.svgDiagram)) {
-      svg = sanitizeSvg(src.svgSlide || src.svg || src.svgDiagram);
-    }
-    if (!imageUrl && src.image && typeof src.image === 'string') {
-      const im = src.image.trim();
-      if (im.startsWith('data:image/svg+xml;base64,') && !svg) {
-        try {
-          if (typeof atob === 'function') {
-            svg = sanitizeSvg(decodeURIComponent(escape(atob(im.split(',')[1]))));
-          }
-        } catch (e) {}
+      const mSvg = sanitizeSvg(src.media.svg || '');
+      const mUrl = isValidImageUrl(src.media.imageUrl) ? String(src.media.imageUrl).trim() : '';
+      const mCap = src.media.caption ? String(src.media.caption).trim() : null;
+      if (isExplicitQuestionDiag) {
+        if (!qSvg && mSvg) qSvg = mSvg;
+        if (!qImageUrl && mUrl) qImageUrl = mUrl;
+        if (!qAlt && mCap) qAlt = mCap;
+      } else {
+        if (!eSvg && mSvg) eSvg = mSvg;
+        if (!eImageUrl && mUrl) eImageUrl = mUrl;
+        if (!eAlt && mCap) eAlt = mCap;
       }
-      if (!svg || !im.startsWith('data:image/svg+xml')) imageUrl = im;
     }
+
+    // Explicit `svgSlide` / `explanationImage` / `expImage` -> ALWAYS explanationMedia
+    if (!eSvg && (src.svgSlide || src.explanationSvg)) {
+      eSvg = sanitizeSvg(src.svgSlide || src.explanationSvg);
+    }
+    if (!eSvg && src.svg && !isExplicitQuestionDiag) {
+      eSvg = sanitizeSvg(src.svg);
+    }
+    if (!eImageUrl && (src.explanationImage || src.expImage)) {
+      const rawExpIm = String(src.explanationImage || src.expImage || '').trim();
+      if (/^data:image\/svg\+xml;base64,/i.test(rawExpIm)) {
+        if (!eSvg) eSvg = decodeSvgDataUrl(rawExpIm);
+      } else if (/<svg\b/i.test(rawExpIm)) {
+        if (!eSvg) eSvg = sanitizeSvg(rawExpIm);
+      } else if (isValidImageUrl(rawExpIm)) {
+        eImageUrl = rawExpIm;
+      }
+    }
+
+    // Explicit `questionSvg` / `svgDiagram` (when marked) -> questionMedia
+    if (!qSvg && src.questionSvg) qSvg = sanitizeSvg(src.questionSvg);
+    if (src.svgDiagram && isExplicitQuestionDiag && !qSvg) qSvg = sanitizeSvg(src.svgDiagram);
+    else if (src.svgDiagram && !isExplicitQuestionDiag && !eSvg) eSvg = sanitizeSvg(src.svgDiagram);
+
+    // Legacy `image`: if it's an SVG data-URL or raw SVG string and NOT explicitly a question diagram,
+    // move it safely into explanationMedia (anti-spoiler!). Real raster URLs stay in questionMedia.
+    if (src.image && typeof src.image === 'string') {
+      const im = src.image.trim();
+      if (/^data:image\/svg\+xml;base64,/i.test(im)) {
+        const decoded = decodeSvgDataUrl(im);
+        if (isExplicitQuestionDiag) {
+          if (!qSvg && decoded) qSvg = decoded;
+        } else {
+          if (!eSvg && decoded) eSvg = decoded;
+        }
+      } else if (/<svg\b/i.test(im)) {
+        if (isExplicitQuestionDiag) {
+          if (!qSvg) qSvg = sanitizeSvg(im);
+        } else {
+          if (!eSvg) eSvg = sanitizeSvg(im);
+        }
+      } else if (isValidImageUrl(im) && !qImageUrl) {
+        qImageUrl = im;
+      }
+    }
+
+    // Detect stem bleed (flag needsReview if contaminated — NEVER silently hide without flagging!)
+    const bleedIssues = detectStemBleed(stem);
+    if (bleedIssues.length) needsReview = true;
 
     const rawTime = Number(src.timeSec || src.suggestedSec || def.timeSec || 30);
     const timeSec = Number.isFinite(rawTime) && rawTime >= 5 ? Math.min(600, Math.round(rawTime)) : 30;
@@ -368,8 +520,14 @@
       formulaLatex,
       formulaIds,
       timeSec,
-      media: { svg: svg || null, imageUrl: imageUrl || null, caption },
-      image: imageUrl || (svg ? svgToDataUrl(svg) : ''), // backward-compat alias
+      questionMedia: { svg: qSvg || null, imageUrl: qImageUrl || null, alt: qAlt },
+      explanationMedia: { svg: eSvg || null, imageUrl: eImageUrl || null, alt: eAlt },
+      // Keep media pointing to questionMedia (NO spoiler!) for any legacy reader
+      media: { svg: qSvg || null, imageUrl: qImageUrl || null, caption: qAlt },
+      image: qImageUrl || (qSvg ? svgToDataUrl(qSvg) : ''), // STRICTLY pre-answer questionMedia only!
+      explanationImage: eImageUrl || (eSvg ? svgToDataUrl(eSvg) : ''), // STRICTLY post-answer explanationMedia only!
+      isQuestionDiagram: isExplicitQuestionDiag,
+      bleedIssues,
       status,
       note: src.note ? String(src.note).trim() : null,
       needsReview,
@@ -379,18 +537,22 @@
     };
   }
 
-  /* ---- 5. Projection to Legacy Quiz/Battle Format (100% consumer compatibility!) ---- */
+  /* ---- 5. Projection to Legacy Quiz/Battle Format (ANTI-SPOILER & 100% COMPATIBLE!) ---- */
   function toLegacyQuizItem(canonicalQ) {
     const q = normalizeQuestion(canonicalQ);
-    const dataImg = q.media.imageUrl || (q.media.svg ? svgToDataUrl(q.media.svg) : '');
+    const qUrl = q.questionMedia.imageUrl || (q.questionMedia.svg ? svgToDataUrl(q.questionMedia.svg) : '');
+    const eUrl = q.explanationMedia.imageUrl || (q.explanationMedia.svg ? svgToDataUrl(q.explanationMedia.svg) : '');
     return {
       id: q.id,
+      number: q.number,
       type: q.type,
       standard: q.questionTypes[0] || '',
       reference: q.reference,
       timeSec: q.timeSec,
       question: q.stem,
-      image: dataImg,
+      image: qUrl, // STRICTLY pre-answer questionMedia ONLY
+      questionSvg: q.questionMedia.svg || '',
+      questionMedia: q.questionMedia,
       writtenAnswer: q.writtenAnswer,
       writtenSteps: q.writtenSteps,
       options: q.options.map((o) => o.text),
@@ -398,7 +560,11 @@
       optionImages: q.options.map(() => ''),
       correctIndex: q.correctIndex,
       explanation: q.explanation.fullText,
-      explanationImage: '',
+      explanationMainFormula: q.explanation.mainFormula,
+      explanationWarning: q.explanation.warning,
+      explanationImage: eUrl, // STRICTLY post-answer explanationMedia ONLY
+      explanationSvg: q.explanationMedia.svg || '',
+      explanationMedia: q.explanationMedia,
       twists: q.twists.slice(),
       concepts: q.concepts.slice(),
       altMethods: q.alternatives.slice(),
@@ -469,13 +635,15 @@
         concepts: [],
         formulas: [],
         timeSec: defaults && defaults.timeSec ? Number(defaults.timeSec) : 30,
-        media: { svg: null, imageUrl: null, caption: null },
+        questionMedia: { svg: null, imageUrl: null, alt: null },
+        explanationMedia: { svg: null, imageUrl: null, alt: null },
         note: null
       };
 
       let section = 'header';
       let curOptIdx = -1;
       let svgBuf = null;
+      let svgTarget = 'explanation';
       const expLines = [];
 
       for (let li = 0; li < blines.length; li++) {
@@ -486,7 +654,9 @@
         if (svgBuf !== null) {
           svgBuf.push(rawLine);
           if (/<\/svg>/i.test(rawLine)) {
-            draft.media.svg = sanitizeSvg(svgBuf.join('\n'));
+            const cleanSvg = sanitizeSvg(svgBuf.join('\n'));
+            if (svgTarget === 'question') draft.questionMedia.svg = cleanSvg;
+            else draft.explanationMedia.svg = cleanSvg;
             svgBuf = null;
             section = 'done';
           }
@@ -571,13 +741,28 @@
           section = 'note'; curOptIdx = -1;
           continue;
         }
-        if (/^(?:চিত্র\s*SVG|SVG\s*চিত্র|Svg|DiagramSVG)\s*:/i.test(tr)) {
-          const rest = rawLine.replace(/^\s*(?:চিত্র\s*SVG|SVG\s*চিত্র|Svg|DiagramSVG)\s*:\s*/i, '');
+        if (/^(?:প্রশ্ন\s*চিত্র\s*SVG|QuestionSVG|StemSVG)\s*:/i.test(tr)) {
+          const rest = rawLine.replace(/^\s*(?:প্রশ্ন\s*চিত্র\s*SVG|QuestionSVG|StemSVG)\s*:\s*/i, '');
           if (/<svg\b/i.test(rest)) {
             if (/<\/svg>/i.test(rest)) {
-              draft.media.svg = sanitizeSvg(rest);
+              draft.questionMedia.svg = sanitizeSvg(rest);
               section = 'done';
             } else {
+              svgTarget = 'question';
+              svgBuf = [rest];
+            }
+          }
+          continue;
+        }
+        if (/^(?:চিত্র\s*SVG|SVG\s*চিত্র|Svg|DiagramSVG|ব্যাখ্যা\s*SVG|ExpSVG)\s*:/i.test(tr)) {
+          // ANTI-SPOILER: Default `চিত্রSVG:` ALWAYS routes to explanationMedia (post-answer ONLY)!
+          const rest = rawLine.replace(/^\s*(?:চিত্র\s*SVG|SVG\s*চিত্র|Svg|DiagramSVG|ব্যাখ্যা\s*SVG|ExpSVG)\s*:\s*/i, '');
+          if (/<svg\b/i.test(rest)) {
+            if (/<\/svg>/i.test(rest)) {
+              draft.explanationMedia.svg = sanitizeSvg(rest);
+              section = 'done';
+            } else {
+              svgTarget = 'explanation';
               svgBuf = [rest];
             }
           }
@@ -629,7 +814,7 @@
       }
 
       if (expLines.length) draft.explanation.fullText = expLines.join('\n');
-      if (draft.stem || draft.media.svg) {
+      if (draft.stem || draft.questionMedia.svg || draft.explanationMedia.svg) {
         results.push(normalizeQuestion(draft, defaults));
       }
     }
@@ -724,13 +909,79 @@
     return { instCounts, years: Array.from(yearSet).sort().reverse() };
   }
 
+  /* ---- 8B. Dry-Run Corrupted Record Diagnostics & Safe Non-Destructive Repair ---- */
+  function diagnoseCorruptedQuestions(list) {
+    const stats = { total: 0, bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, brokenUrlCount: 0, objLeakCount: 0, badRefCount: 0, needsReviewCount: 0, sampleIds: [] };
+    (list || []).forEach((raw) => {
+      if (!raw || typeof raw !== 'object') return;
+      stats.total++;
+      const stemStr = String(raw.stem || raw.question || '');
+      const bleed = detectStemBleed(stemStr);
+      const isBleed = bleed.some((b) => b !== 'raw_header_bleed');
+      const isRawHdr = bleed.includes('raw_header_bleed');
+      const hasLegacySpoiler = Boolean(
+        !raw.isQuestionDiagram && (
+          (raw.image && (/^data:image\/svg\+xml/i.test(String(raw.image)) || /<svg\b/i.test(String(raw.image)))) ||
+          (raw.media && raw.media.svg)
+        )
+      );
+      const rawImg = String(raw.image || (raw.questionMedia && raw.questionMedia.imageUrl) || '').trim();
+      const hasBrokenUrl = Boolean(rawImg && !isValidImageUrl(rawImg) && !/^data:image\/svg\+xml/i.test(rawImg));
+      const hasObjLeak = JSON.stringify(raw).indexOf('[object Object]') !== -1;
+      const hasBadRef = Boolean(raw.reference && (hasLatexNoise(raw.reference) || String(raw.reference).includes('=')));
+      const isReview = raw.status === 'needsReview';
+      if (isBleed) stats.bleedCount++;
+      if (isRawHdr) stats.rawHeaderCount++;
+      if (hasLegacySpoiler) stats.spoilerMediaCount++;
+      if (hasBrokenUrl) stats.brokenUrlCount++;
+      if (hasObjLeak) stats.objLeakCount++;
+      if (hasBadRef) stats.badRefCount++;
+      if (isReview) stats.needsReviewCount++;
+      if ((isBleed || isRawHdr || hasLegacySpoiler || hasBrokenUrl || hasObjLeak) && stats.sampleIds.length < 10) {
+        stats.sampleIds.push({ id: raw.id || '', number: raw.number || null, issues: [...bleed, ...(hasLegacySpoiler ? ['spoiler_svg'] : []), ...(hasBrokenUrl ? ['broken_url'] : []), ...(hasObjLeak ? ['obj_leak'] : [])] });
+      }
+    });
+    return stats;
+  }
+
+  function repairLegacyQuestion(raw) {
+    if (!raw || typeof raw !== 'object') return normalizeQuestion({});
+    const copy = Object.assign({}, raw);
+    const cleaned = stripLeakedStemArtifacts(copy.stem || copy.question || '');
+    if (cleaned.stem) {
+      copy.stem = cleaned.stem;
+      copy.question = cleaned.stem;
+    }
+    if (cleaned.leakedHeader) {
+      const brackets = cleaned.leakedHeader.match(/\[([^\]]+)\]/g) || [];
+      const extraExams = [];
+      brackets.forEach((br) => {
+        br.slice(1, -1).split('|').forEach((pt) => {
+          const p = pt.trim();
+          const exM = p.match(/^(?:পরীক্ষা|রেফারেন্স|Exam|Ref)\s*:\s*(.+)$/i);
+          if (exM) extraExams.push(...parseExamList(exM[1]));
+          else if (extractInstitution(p) || extractYear(p)) extraExams.push(...parseExamList(p));
+        });
+      });
+      if (extraExams.length && (!Array.isArray(copy.exams) || !copy.exams.length)) copy.exams = extraExams;
+    }
+    // Never keep legacy SVG in pre-answer `image` unless explicitly marked as question diagram
+    if (!copy.isQuestionDiagram) {
+      const norm = normalizeQuestion(copy);
+      return norm;
+    }
+    return normalizeQuestion(copy);
+  }
+
   function cleanupLegacyPollutedQuestions(list) {
     let cleanedCount = 0;
     const result = (list || []).map((raw) => {
-      const q = normalizeQuestion(raw);
+      const bleed = detectStemBleed(raw && (raw.stem || raw.question || ''));
       const badRef = raw && raw.reference && (hasLatexNoise(raw.reference) || String(raw.reference).includes('='));
       const badOpt = Array.isArray(raw?.options) && raw.options.some((o) => String(o) === '[object Object]' || (o && typeof o === 'object'));
-      if (badRef || badOpt || (typeof raw?.explanation === 'object' && raw.explanation !== null)) {
+      const hasLegacySpoiler = Boolean(raw && !raw.isQuestionDiagram && ((raw.image && /^data:image\/svg\+xml/i.test(String(raw.image))) || (raw.media && raw.media.svg)));
+      const q = repairLegacyQuestion(raw);
+      if (bleed.length || badRef || badOpt || hasLegacySpoiler || (typeof raw?.explanation === 'object' && raw.explanation !== null)) {
         cleanedCount++;
       }
       return q;
@@ -777,7 +1028,7 @@
     '৪) `টপিক:`-এ `বিষয় > পত্র > অধ্যায় > সাব-টপিক` (একাধিক হলে আলাদা `- ` বুলেট) লিখুন।',
     '৫) প্রতিটি অপশন `ক)`, `খ)`, `গ)`, `ঘ)` দিয়ে শুরু করে নিচে `- সঠিক:` বা `- ভুল:` কারণ লিখুন।',
     '৬) `উত্তর: গ` — বাংলা বর্ণ (`ক/খ/গ/ঘ`) বা ইংরেজি (`A/B/C/D`) দিন।',
-    '৭) `চিত্রSVG:` এ পরিষ্কার `<svg viewBox="0 0 360 120">...</svg>` দিন (`<script>` ছাড়া)।'
+    '৭) `চিত্রSVG:` সবসময় **উত্তরের পরে** ব্যাখ্যায় দেখাবে (স্পয়লার-মুক্ত)। উত্তরের আগে প্রশ্নচিত্র দিতে চাইলে `প্রশ্নচিত্রSVG:` লিখুন (`<script>` ছাড়া)।'
   ];
 
   function buildAiPrompt(taxonomyList) {
@@ -796,7 +1047,7 @@
 - \`কনসেপ্ট:\` লাইনে পূর্ণ বাংলা/ইংরেজি টার্ম (কমা দিয়ে) লিখবে, LaTeX ব্যাকস্ল্যাশ ছাড়া।
 - প্রতিটি অপশনের নিচে \`- সঠিক:\` বা \`- ভুল:\` কারণ লিখবে।
 - \`উত্তর:\` লাইনে শুধু \`ক\`, \`খ\`, \`গ\`, বা \`ঘ\` লিখবে।
-- \`চিত্রSVG:\` এ নিরাপদ এক-লাইন \`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120">...</svg>\` দেবে (কোনো \`<script>\` নয়)।
+- \`চিত্রSVG:\` এ নিরাপদ এক-লাইন \`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120">...</svg>\` দেবে (এটি উত্তরের পরে ব্যাখ্যায় দেখাবে)। প্রশ্ন সমাধানের জন্য উত্তরের আগেই চিত্র লাগলে \`প্রশ্নচিত্রSVG:\` লিখবে (কোনো \`<script>\` নয়)।
 - কোনো markdown code fence (\`\`\`) দেবে না, সরাসরি প্রশ্নগুলো শুরু করবে।
 
 ${taxLines ? `উপলব্ধ ক্যানোনিকাল টপিক তালিকা:\n${taxLines}\n\n` : ''}নমুনা আউটপুট ফরম্যাট:
@@ -810,8 +1061,15 @@ ${CANONICAL_SAMPLE_TEXT}
     toEnDigits,
     toBnDigits,
     escapeHtml,
+    isValidImageUrl,
     sanitizeSvg,
     svgToDataUrl,
+    decodeSvgDataUrl,
+    renderQuestionMediaHtml,
+    detectStemBleed,
+    stripLeakedStemArtifacts,
+    diagnoseCorruptedQuestions,
+    repairLegacyQuestion,
     computeStemHash,
     extractInstitution,
     extractYear,

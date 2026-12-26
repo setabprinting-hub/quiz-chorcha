@@ -405,7 +405,7 @@
       if (ui.exam !== 'all' && !(q.exams || []).some((ex) => ex.institution === ui.exam)) return false;
       if (ui.year !== 'all' && !(q.exams || []).some((ex) => ex.year === ui.year)) return false;
       if (ui.qType !== 'all' && !(q.questionTypes || []).includes(ui.qType)) return false;
-      if (ui.hasSvg && !(q.media && (q.media.svg || q.media.imageUrl))) return false;
+      if (ui.hasSvg && !((q.questionMedia && (q.questionMedia.svg || q.questionMedia.imageUrl)) || (q.explanationMedia && (q.explanationMedia.svg || q.explanationMedia.imageUrl)))) return false;
       if (ui.hasAlt && !(q.alternatives && q.alternatives.length)) return false;
       if (ui.hasTwist && !(q.twists && q.twists.length)) return false;
       if (ui.status !== 'all' && q.status !== ui.status) return false;
@@ -743,12 +743,14 @@
     const examLbl = q.exams && q.exams[0] ? (q.exams[0].label || `${q.exams[0].institution} ${q.exams[0].year}`.trim()) : (q.reference || '');
     const t0 = q.topics && q.topics[0];
     const topicShort = t0 ? [t0.subject, t0.chapter, t0.subtopic].filter(Boolean).slice(0, 3).join(' › ') : '';
-    const svgMarkup = q.media && q.media.svg ? q.media.svg : '';
-    const imgUrl = !svgMarkup && q.media && q.media.imageUrl ? q.media.imageUrl : '';
+    const qMedia = q.questionMedia || { svg: null, imageUrl: null };
+    const eMedia = q.explanationMedia || { svg: null, imageUrl: null };
+    const hasQMedia = Boolean(qMedia.svg || qMedia.imageUrl);
+    const hasEMedia = Boolean(eMedia.svg || eMedia.imageUrl);
     const tapped = ui.revealedOpts.has(raw.id) ? ui.revealedOpts.get(raw.id) : null;
     const showAns = ui.showAnswers || tapped !== null;
     const footOpen = ui.openFooters.has(raw.id) || ui.showExplanations;
-    const hasStudy = Boolean((q.explanation && (q.explanation.mainFormula || q.explanation.warning || q.explanation.fullText)) || (q.alternatives && q.alternatives.length) || (q.twists && q.twists.length) || (q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) || q.note);
+    const hasStudy = Boolean(hasEMedia || (q.explanation && (q.explanation.mainFormula || q.explanation.warning || q.explanation.fullText)) || (q.alternatives && q.alternatives.length) || (q.twists && q.twists.length) || (q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) || q.note);
 
     return `
       <article class="pqb-card ${isSel ? 'is-selected' : ''} ${q.status === 'needsReview' ? 'is-review' : ''}" data-pqb-card="${esc(raw.id)}">
@@ -760,7 +762,8 @@
             ${q.timeSec ? `<span class="pqb-pill pqb-pill-time">${bn(q.timeSec)}s</span>` : ''}
             ${topicShort ? `<span class="pqb-pill pqb-pill-topic" title="${esc(t0.canonicalPath || topicShort)}">${esc(topicShort)}</span>` : ''}
             ${(q.questionTypes || []).slice(0, 2).map((tp) => `<span class="pqb-pill pqb-pill-type">${esc(tp)}</span>`).join('')}
-            ${svgMarkup || imgUrl ? `<span class="pqb-pill pqb-pill-svg">SVG</span>` : ''}
+            ${hasQMedia ? `<span class="pqb-pill pqb-pill-svg">প্রশ্নচিত্র</span>` : ''}
+            ${hasEMedia ? `<span class="pqb-pill pqb-pill-svg">SVG ব্যাখ্যা</span>` : ''}
             ${q.status === 'needsReview' ? `<span class="pqb-pill pqb-pill-warn">⚠ রিভিউ</span>` : (q.status === 'draft' ? `<span class="pqb-pill">ড্রাফট</span>` : '')}
           </div>
           <div class="pqb-card-acts">
@@ -772,7 +775,7 @@
 
         <div class="pqb-stem">${richMath(q.stem)}</div>
 
-        ${svgMarkup ? `<div class="pqb-svg-frame" data-pqb-zoom-svg="${esc(raw.id)}" title="বড় করে দেখতে ক্লিক করো">${svgMarkup}</div>` : (imgUrl ? `<div class="pqb-svg-frame" data-pqb-zoom-img="${esc(imgUrl)}" title="বড় করে দেখতে ক্লিক করো"><img src="${esc(imgUrl)}" alt="চিত্র" loading="lazy" decoding="async" /></div>` : '')}
+        ${hasQMedia && E ? E.renderQuestionMediaHtml(qMedia, { alt: 'প্রশ্ন চিত্র', zoomAttr: `data-pqb-zoom-media="q:${esc(raw.id)}"` }) : ''}
 
         ${q.type === 'written' ? `
           <div class="pqb-study-box">
@@ -813,6 +816,7 @@
               <div class="pqb-study-box">
                 ${q.explanation && q.explanation.mainFormula ? `<div><div class="pqb-study-lbl">মূল সূত্র ও ব্যাখ্যা</div>${richMath(q.explanation.mainFormula)}</div>` : (q.explanation && q.explanation.fullText ? `<div><div class="pqb-study-lbl">ব্যাখ্যা</div>${richMath(q.explanation.fullText)}</div>` : '')}
                 ${q.explanation && q.explanation.warning ? `<div class="pqb-warn-box"><strong>⚠ সতর্কতা:</strong> ${richMath(q.explanation.warning)}</div>` : ''}
+                ${hasEMedia && E ? `<div><div class="pqb-study-lbl">ভিজ্যুয়াল ব্যাখ্যা (SVG)</div>${E.renderQuestionMediaHtml(eMedia, { alt: 'ব্যাখ্যার চিত্র', zoomAttr: `data-pqb-zoom-media="e:${esc(raw.id)}"` })}</div>` : ''}
                 ${q.alternatives && q.alternatives.length ? `<div><div class="pqb-study-lbl">বিকল্প শর্টকাট</div>${q.alternatives.map((a) => `<div>• ${richMath(a)}</div>`).join('')}</div>` : ''}
                 ${q.twists && q.twists.length ? `<div><div class="pqb-study-lbl">ঘোরানো / ভ্যারিয়েশন</div>${q.twists.map((t) => `<div>• ${richMath(t)}</div>`).join('')}</div>` : ''}
                 ${(q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) ? `
@@ -888,15 +892,17 @@
         toast('প্রশ্ন মুছে ফেলা হয়েছে।', 'info');
       });
     });
-    listEl.querySelectorAll('[data-pqb-zoom-svg]').forEach((el) => {
+    listEl.querySelectorAll('[data-pqb-zoom-media]').forEach((el) => {
       el.addEventListener('click', () => {
-        const rec = ui.allItems.find((x) => x.id === el.dataset.pqbZoomSvg);
-        const svg = rec && rec.media && rec.media.svg ? rec.media.svg : el.innerHTML;
-        openLightboxSvg(svg);
+        const spec = String(el.dataset.pqbZoomMedia || '');
+        const isExp = spec.startsWith('e:');
+        const id = spec.slice(2);
+        const rec = ui.allItems.find((x) => x.id === id);
+        const m = rec ? (isExp ? rec.explanationMedia : rec.questionMedia) : null;
+        if (m && m.svg) openLightboxSvg(m.svg);
+        else if (m && m.imageUrl) openLightboxImg(m.imageUrl);
+        else if (el.querySelector('svg')) openLightboxSvg(el.innerHTML);
       });
-    });
-    listEl.querySelectorAll('[data-pqb-zoom-img]').forEach((el) => {
-      el.addEventListener('click', () => openLightboxImg(el.dataset.pqbZoomImg));
     });
     listEl.querySelectorAll('[data-pqb-goto-formula]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -1361,10 +1367,17 @@
               <textarea id="pqb-m-twist" rows="2" class="pqb-ta">${esc(q ? (q.twists || []).join('\n') : '')}</textarea>
             </div>
           </div>
-          <div>
-            <div style="font-size:10.5px;color:#94a3b8;font-weight:700;margin-bottom:3px;">চিত্রSVG কোড (ঐচ্ছিক, স্যানিটাইজড হবে)</div>
-            <textarea id="pqb-m-svg" rows="2" class="pqb-ta" placeholder="<svg viewBox='0 0 360 120'>...</svg>">${esc(q && q.media && q.media.svg ? q.media.svg : '')}</textarea>
-            <div id="pqb-m-svg-prev" style="margin-top:6px;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <div>
+              <div style="font-size:10.5px;color:#94a3b8;font-weight:700;margin-bottom:3px;">প্রশ্নচিত্র SVG (উত্তরের আগে দেখাবে)</div>
+              <textarea id="pqb-m-qsvg" rows="2" class="pqb-ta" placeholder="<svg viewBox='0 0 360 120'>...</svg>">${esc(q && q.questionMedia && q.questionMedia.svg ? q.questionMedia.svg : '')}</textarea>
+              <div id="pqb-m-qsvg-prev" style="margin-top:4px;"></div>
+            </div>
+            <div>
+              <div style="font-size:10.5px;color:#94a3b8;font-weight:700;margin-bottom:3px;">ব্যাখ্যার চিত্র SVG (উত্তরের পরে দেখাবে)</div>
+              <textarea id="pqb-m-svg" rows="2" class="pqb-ta" placeholder="<svg viewBox='0 0 360 120'>...</svg>">${esc(q && q.explanationMedia && q.explanationMedia.svg ? q.explanationMedia.svg : '')}</textarea>
+              <div id="pqb-m-svg-prev" style="margin-top:4px;"></div>
+            </div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <select id="pqb-m-status" class="pqb-sel">
@@ -1376,14 +1389,20 @@
           </div>
         </div>`;
 
+      const qSvgTa = body.querySelector('#pqb-m-qsvg');
+      const qSvgPrev = body.querySelector('#pqb-m-qsvg-prev');
       const svgTa = body.querySelector('#pqb-m-svg');
       const svgPrev = body.querySelector('#pqb-m-svg-prev');
-      const updateSvgPrev = () => {
-        const s = E ? E.sanitizeSvg(svgTa.value) : '';
-        svgPrev.innerHTML = s ? `<div class="pqb-svg-frame">${s}</div>` : '';
+      const bindPrev = (ta, box) => {
+        const up = () => {
+          const s = E ? E.sanitizeSvg(ta.value) : '';
+          box.innerHTML = s ? `<div class="pqb-svg-frame">${s}</div>` : '';
+        };
+        up();
+        ta.addEventListener('input', up);
       };
-      updateSvgPrev();
-      svgTa.addEventListener('input', updateSvgPrev);
+      bindPrev(qSvgTa, qSvgPrev);
+      bindPrev(svgTa, svgPrev);
 
       body.querySelector('#pqb-m-save').addEventListener('click', () => {
         const stem = body.querySelector('#pqb-m-stem').value.trim();
@@ -1418,7 +1437,9 @@
           topics: (subj || ch || sub) ? [{ subject: subj, paper, chapter: ch, subtopic: sub, canonicalPath: [subj, paper, ch, sub].filter(Boolean).join(' > ') }] : [],
           exams: inst ? [{ institution: inst, year: yr, label: `${inst} ${yr}`.trim() }] : [],
           timeSec: Number(body.querySelector('#pqb-m-time').value || 30),
-          media: { svg: E ? E.sanitizeSvg(svgTa.value) : null, imageUrl: null, caption: null },
+          questionMedia: { svg: E ? E.sanitizeSvg(qSvgTa.value) : null, imageUrl: null, alt: 'প্রশ্ন চিত্র' },
+          explanationMedia: { svg: E ? E.sanitizeSvg(svgTa.value) : null, imageUrl: null, alt: 'ব্যাখ্যার চিত্র' },
+          isQuestionDiagram: Boolean(qSvgTa.value.trim()),
           status: body.querySelector('#pqb-m-status').value
         };
         if (ui.editId && getApi()?.updateById) {
@@ -1486,12 +1507,13 @@
                 <div class="pqb-meta-line">
                   <span class="pqb-num">#${it.q.number ? bn(it.q.number) : bn(i + 1)}</span>
                   ${it.q.exams?.[0] ? `<span class="pqb-pill pqb-pill-exam">${esc(it.q.exams[0].label || it.q.exams[0].institution)}</span>` : ''}
-                  ${it.q.media?.svg ? `<span class="pqb-pill pqb-pill-svg">SVG</span>` : ''}
+                  ${it.q.questionMedia?.svg ? `<span class="pqb-pill pqb-pill-svg">প্রশ্নচিত্র</span>` : ''}
+                  ${it.q.explanationMedia?.svg ? `<span class="pqb-pill pqb-pill-svg">SVG ব্যাখ্যা (উত্তরের পরে)</span>` : ''}
                   ${it.isDupe ? `<span class="pqb-pill">ডুপ্লিকেট</span>` : ''}
-                  ${it.q.status === 'needsReview' ? `<span class="pqb-pill pqb-pill-warn">⚠ উত্তর যাচাই করো</span>` : `<span class="pqb-pill pqb-pill-exam">উত্তর: ${esc(OPT_LBL[it.q.correctIndex] || 'ক')}</span>`}
+                  ${it.q.status === 'needsReview' ? `<span class="pqb-pill pqb-pill-warn">⚠ ${it.q.bleedIssues?.length ? 'Bleed/লিক' : 'উত্তর যাচাই করো'}</span>` : `<span class="pqb-pill pqb-pill-exam">উত্তর: ${esc(OPT_LBL[it.q.correctIndex] || 'ক')}</span>`}
                 </div>
                 <div class="pqb-stem" style="font-size:12.5px;">${richMath(it.q.stem)}</div>
-                ${it.q.media?.svg ? `<div class="pqb-svg-frame" style="max-width:300px;padding:5px;">${it.q.media.svg}</div>` : ''}
+                ${it.q.explanationMedia?.svg && E ? `<div style="font-size:10px;color:#94a3b8;font-weight:700;">ব্যাখ্যার SVG (লুকানো থাকবে উত্তরের আগে):</div>${E.renderQuestionMediaHtml(it.q.explanationMedia, { alt: 'ব্যাখ্যার চিত্র', className: 'pqb-st-mini-svg' })}` : (it.q.questionMedia?.svg && E ? E.renderQuestionMediaHtml(it.q.questionMedia, { alt: 'প্রশ্ন চিত্র', className: 'pqb-st-mini-svg' }) : '')}
               </div>`).join('')}
             ${visible.length > 40 ? `<div style="text-align:center;font-size:11.5px;color:#94a3b8;padding:6px;">আরও ${bn(visible.length - 40)}টি প্রশ্ন সেভ হওয়ার জন্য প্রস্তুত...</div>` : ''}
           </div>
@@ -1533,6 +1555,8 @@
       });
     }
 
+    document.getElementById('qbank-diag-btn')?.addEventListener('click', openDiagnosticModal);
+
     document.getElementById('qbank-clean-legacy-btn')?.addEventListener('click', () => {
       const api = getApi();
       if (!api || !E) return;
@@ -1561,6 +1585,13 @@
     });
 
     document.addEventListener('click', (e) => {
+      const battleMedia = e.target.closest('.pqb-battle-q-media, .pqb-exp-media-box');
+      if (battleMedia) {
+        const svgEl = battleMedia.querySelector('svg');
+        const imgEl = battleMedia.querySelector('img');
+        if (svgEl) { openLightboxSvg(svgEl.outerHTML); return; }
+        if (imgEl && imgEl.src) { openLightboxImg(imgEl.src); return; }
+      }
       if (moreMenu && !moreMenu.classList.contains('hidden') && !e.target.closest('#palla-qb-more-wrap')) {
         moreMenu.classList.add('hidden');
       }
@@ -1574,6 +1605,63 @@
         if (moreMenu) moreMenu.classList.add('hidden');
       }
     });
+  }
+
+  /* ---- Dry-Run Diagnostic, JSON Backup & Safe Repair Modal ---- */
+  function openDiagnosticModal() {
+    document.getElementById('pqb-diag-bd')?.remove();
+    const api = getApi();
+    if (!api || !E) return;
+    const all = api.getAll();
+    const diag = E.diagnoseCorruptedQuestions(all);
+    const hasPreBackup = Boolean(localStorage.getItem('qc3x_qbank_backup_pre_v50'));
+
+    const bd = document.createElement('div');
+    bd.id = 'pqb-diag-bd';
+    bd.className = 'pqb-backdrop is-center';
+    bd.innerHTML = `
+      <div class="pqb-modal pqb-modal-sm" role="dialog" aria-modal="true" aria-label="প্রশ্ন ব্যাংক ডায়াগনস্টিক ও মেরামত">
+        <div class="pqb-dhdr">
+          <strong style="font-size:14px;">🩺 ডায়াগনস্টিক ও নিরাপদ মেরামত</strong>
+          <button type="button" class="pqb-ico-btn" data-close="1">×</button>
+        </div>
+        <div class="pqb-dbody" style="gap:10px;">
+          <div style="font-size:11.5px;color:#94a3b8;line-height:1.5;">কোনো প্রশ্ন না মুছেই আগে পুরো ব্যাংকের সমস্যা গণনা করা হলো। মেরামত বা খালি করার আগে JSON ব্যাকআপ ডাউনলোড করে রাখুন।</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12px;">
+            <div class="pqb-box">মোট প্রশ্ন: <strong>${bn(diag.total)}</strong></div>
+            <div class="pqb-box">ব্যাখ্যা/টপিক Bleed: <strong style="color:${diag.bleedCount ? '#fb7185' : '#34d399'};">${bn(diag.bleedCount)}</strong></div>
+            <div class="pqb-box">কাঁচা হেডার লিক: <strong style="color:${diag.rawHeaderCount ? '#fbbf24' : '#34d399'};">${bn(diag.rawHeaderCount)}</strong></div>
+            <div class="pqb-box">স্পয়লার SVG (আগে): <strong style="color:${diag.spoilerMediaCount ? '#fbbf24' : '#34d399'};">${bn(diag.spoilerMediaCount)}</strong></div>
+            <div class="pqb-box">ভাঙা ছবি URL: <strong style="color:${diag.brokenUrlCount ? '#fb7185' : '#34d399'};">${bn(diag.brokenUrlCount)}</strong></div>
+            <div class="pqb-box">[object Object]: <strong style="color:${diag.objLeakCount ? '#fb7185' : '#34d399'};">${bn(diag.objLeakCount)}</strong></div>
+          </div>
+          ${hasPreBackup ? `<div style="font-size:10.5px;color:#6ee7b7;">✓ স্বয়ংক্রিয় প্রি-মাইগ্রেশন ব্যাকআপ localStorage-এ সংরক্ষিত আছে।</div>` : ''}
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <button type="button" class="pqb-btn pqb-btn-sky" style="height:36px;justify-content:center;" id="pqb-diag-backup">📥 ১) JSON ব্যাকআপ ডাউনলোড করো</button>
+            <button type="button" class="pqb-btn pqb-btn-emerald" style="height:36px;justify-content:center;" id="pqb-diag-repair">✨ ২) নিরাপদ মেরামত করো (স্পয়লার SVG + Bleed ক্লিন)</button>
+            <button type="button" class="pqb-btn pqb-btn-danger" style="height:36px;justify-content:center;" id="pqb-diag-purge">🗑 ৩) ব্যাকআপ রেখে খালি ও রি-ইমপোর্ট করো</button>
+          </div>
+        </div>
+      </div>`;
+    const downloadBackup = () => {
+      document.getElementById('qbank-export-json-btn')?.click();
+    };
+    bd.querySelector('#pqb-diag-backup').addEventListener('click', downloadBackup);
+    bd.querySelector('#pqb-diag-repair').addEventListener('click', () => {
+      const res = E.cleanupLegacyPollutedQuestions(api.getAll());
+      api.replaceAll(res.questions);
+      toast(`মেরামত সম্পন্ন! ${bn(res.cleanedCount)}টি প্রশ্ন ক্লিন ও স্পয়লার-মুক্ত হয়েছে।`, 'success');
+      bd.remove();
+    });
+    bd.querySelector('#pqb-diag-purge').addEventListener('click', () => {
+      downloadBackup();
+      api.replaceAll([]);
+      bd.remove();
+      toast('ব্যাকআপ ডাউনলোড শেষে ব্যাংক খালি করা হয়েছে — এখন পরিষ্কার ফাইল পেস্ট করো!', 'info');
+      openDrawer('paste');
+    });
+    bd.addEventListener('click', (e) => { if (e.target === bd || e.target.closest('[data-close]')) bd.remove(); });
+    document.body.appendChild(bd);
   }
 
   /* ---- Public Controller ---- */
@@ -1590,6 +1678,7 @@
     openDrawer,
     openStaging: openStagingModal,
     openKeyModal,
+    openDiagnosticModal,
     resetFilters
   };
 

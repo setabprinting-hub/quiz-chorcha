@@ -10029,6 +10029,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
                 <label for="qbank-import-json-input" class="pqb-menu-item" role="menuitem">📥 ইমপোর্ট JSON</label>
                 <button id="qbank-export-json-btn" type="button" class="pqb-menu-item" role="menuitem">📤 এক্সপোর্ট JSON</button>
                 <button id="qbank-dedupe-btn" type="button" class="pqb-menu-item" role="menuitem">🧹 ডুপ্লিকেট চেক</button>
+                <button id="qbank-diag-btn" type="button" class="pqb-menu-item" role="menuitem">🩺 ডায়াগনস্টিক ও ব্যাকআপ মেরামত</button>
                 <button id="qbank-clean-legacy-btn" type="button" class="pqb-menu-item" role="menuitem">✨ পুরোনো ভাঙা ট্যাগ ক্লিন করো</button>
                 <div class="pqb-menu-sep"></div>
                 <button id="qbank-clear-all-btn" type="button" class="pqb-menu-item pqb-menu-danger" role="menuitem">🗑 সব মুছো</button>
@@ -14473,7 +14474,16 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
     }
 
     function renderEnrichedExpHtml(q) {
-      const expImg = sanitizeImageSrc(q?.explanationImage || '');
+      const E = window.PallaQBEngine;
+      const expMedia = (q && q.explanationMedia && typeof q.explanationMedia === 'object')
+        ? q.explanationMedia
+        : { svg: (q && q.explanationSvg) || null, imageUrl: (q && q.explanationImage) || null, alt: 'ব্যাখ্যার স্লাইড/চিত্র' };
+      const safeExpMediaHtml = (E && typeof E.renderQuestionMediaHtml === 'function')
+        ? E.renderQuestionMediaHtml(expMedia, { alt: 'ব্যাখ্যার স্লাইড/চিত্র', className: 'pqb-exp-media-box' })
+        : (() => {
+            const expImg = sanitizeImageSrc(expMedia.imageUrl || '');
+            return expImg ? `<img src="${expImg}" alt="ব্যাখ্যার স্লাইড/চিত্র" loading="lazy" decoding="async" onerror="this.remove();" class="zoomable-media-img cursor-zoom-in max-h-56 w-auto max-w-full rounded-xl border border-white/15 bg-[#0D0F17] p-1 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" />` : '';
+          })();
       const twists = Array.isArray(q?.twists) ? q.twists.filter(Boolean) : [];
       const concepts = Array.isArray(q?.concepts) ? q.concepts.filter(Boolean) : [];
       const altMethods = Array.isArray(q?.altMethods) ? q.altMethods.filter(Boolean) : [];
@@ -14494,8 +14504,8 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             </ul>
           </div>`
         : '';
-      const imgHtml = expImg
-        ? `<div class="mt-2.5 whitespace-normal"><img src="${expImg}" alt="ব্যাখ্যার স্লাইড/চিত্র" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-56 w-auto max-w-full rounded-xl border border-white/15 bg-[#0D0F17] p-1 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" /></div>`
+      const imgHtml = safeExpMediaHtml
+        ? `<div class="mt-2.5 whitespace-normal">${safeExpMediaHtml}</div>`
         : '';
       const twistHtml = twists.length
         ? `<div class="mt-2.5 whitespace-normal rounded-xl bg-amber-500/10 border border-amber-400/35 p-2.5 space-y-1.5">
@@ -22344,8 +22354,9 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         if (svgLineM && current) {
           current.inTwists = false;
           current.inAlt = false;
+          // ANTI-SPOILER: Default `চিত্রSVG:` ALWAYS routes to explanationImage (post-answer ONLY)!
           const dUrl = svgToDataUrl(svgLineM[1]);
-          if (dUrl) current.image = dUrl;
+          if (dUrl) current.explanationImage = dUrl;
           continue;
         }
 
@@ -22597,7 +22608,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
               <button type="button" data-del-q="${idx}" class="del-q-btn btn-fx p-1 rounded-md bg-[#151823] hover:bg-rose-500/25 text-rose-400 text-xs" title="মুছো">✕</button>
             </div>
           </div>
-          ${qImg ? `<div class="mb-2"><img src="${qImg}" alt="প্রশ্ন চিত্র" loading="lazy" decoding="async" class="max-h-28 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" /></div>` : ''}
+          ${qImg ? `<div class="mb-2"><img src="${qImg}" alt="প্রশ্ন চিত্র" loading="lazy" decoding="async" onerror="this.parentElement.remove()" class="max-h-28 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" /></div>` : ''}
           ${isW ? `
             <div class="px-3 py-2 rounded-lg bg-[#102922] border border-emerald-500/50 text-xs text-emerald-200 math-render">
               <span class="font-bold">✓ সঠিক উত্তর:</span> ${escapeHtml(q.writtenAnswer || '')}
@@ -22610,7 +22621,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
               return `
                 <div class="px-2.5 py-1.5 rounded-lg text-xs border ${oIdx === q.correctIndex ? 'bg-[#102922] border-emerald-500/60 text-emerald-200' : 'bg-[#151823] border-[#252A3B] text-slate-300'}">
                   <div class="font-semibold math-render"><span class="font-bold mr-1">${OPTION_LABELS[oIdx]})</span> ${escapeHtml(opt)} ${oIdx === q.correctIndex ? '<span class="text-emerald-400 ml-1">✓</span>' : ''}</div>
-                  ${optImg ? `<img src="${optImg}" alt="অপশন চিত্র" loading="lazy" decoding="async" class="mt-1 max-h-20 rounded bg-white/95 p-0.5 object-contain" />` : ''}
+                  ${optImg ? `<img src="${optImg}" alt="অপশন চিত্র" loading="lazy" decoding="async" onerror="this.remove()" class="mt-1 max-h-20 rounded bg-white/95 p-0.5 object-contain" />` : ''}
                   ${optExp ? `<div class="text-[11px] text-slate-400 mt-0.5 leading-snug math-render">↳ ${escapeHtml(optExp)}</div>` : ''}
                 </div>`;
             }).join('')}
@@ -23837,8 +23848,19 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         if (expBodyReset) expBodyReset.classList.remove('hidden');
         if (expChevReset) expChevReset.classList.remove('rotate-180');
 
-        qTextEl.textContent = question.question || '';
-        renderMath(qTextEl);
+        const _E = window.PallaQBEngine;
+        let _stemText = String(question.question || question.stem || '');
+        if (_E && typeof _E.detectStemBleed === 'function' && _E.detectStemBleed(_stemText).length) {
+          // Defend live battle card against already-corrupted legacy records!
+          const _cleaned = _E.stripLeakedStemArtifacts(_stemText);
+          if (_cleaned.stem) _stemText = _cleaned.stem;
+        }
+        if (_E && typeof _E.renderRichMathText === 'function') {
+          qTextEl.innerHTML = _E.renderRichMathText(_stemText);
+        } else {
+          qTextEl.textContent = _stemText;
+          renderMath(qTextEl);
+        }
 
         const qRefCorner = document.getElementById('battle-q-ref-corner');
         const qRefNote = document.getElementById('battle-q-ref-note');
@@ -23861,9 +23883,24 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           }
         }
 
-        const qImgSrc = sanitizeImageSrc(question.image);
-        if (qImgSrc) {
-          qImgWrap.innerHTML = `<img src="${qImgSrc}" alt="প্রশ্নের গ্রাফ/চিত্র" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-60 w-auto max-w-full rounded-xl bg-[#0D0F17] p-1.5 border border-white/20 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" />`;
+        // ANTI-SPOILER & SAFE MEDIA CONTRACT:
+        // Pre-answer stem renders ONLY genuine `questionMedia` (inline sanitized SVG or validated <img> w/ onerror auto-hide).
+        // `explanationMedia` / `চিত্রSVG:` is STRICTLY post-answer inside the explanation drawer!
+        const _Em = window.PallaQBEngine;
+        const _qMedia = (question.questionMedia && (question.questionMedia.svg || question.questionMedia.imageUrl))
+          ? question.questionMedia
+          : (question.questionSvg
+              ? { svg: question.questionSvg, imageUrl: null, alt: 'প্রশ্ন চিত্র' }
+              : (question.isQuestionDiagram && question.image
+                  ? { svg: null, imageUrl: sanitizeImageSrc(question.image), alt: 'প্রশ্ন চিত্র' }
+                  : (question.image && !/^data:image\/svg\+xml/i.test(String(question.image)) && !/<svg\b/i.test(String(question.image))
+                      ? { svg: null, imageUrl: sanitizeImageSrc(question.image), alt: 'প্রশ্ন চিত্র' }
+                      : null)));
+        const _qMediaHtml = (_qMedia && _Em && typeof _Em.renderQuestionMediaHtml === 'function')
+          ? _Em.renderQuestionMediaHtml(_qMedia, { alt: 'প্রশ্ন চিত্র', className: 'pqb-battle-q-media' })
+          : '';
+        if (_qMediaHtml) {
+          qImgWrap.innerHTML = _qMediaHtml;
           qImgWrap.classList.remove('hidden');
         } else {
           qImgWrap.innerHTML = '';
@@ -24194,7 +24231,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
                     </span>
                     <div class="min-w-0 flex-1">
                       <div class="math-render option-math-text option-main-label font-semibold leading-snug">${escapeHtml(opt)}</div>
-                      ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" loading="lazy" decoding="async" class="mt-1.5 max-h-20 sm:max-h-24 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
+                      ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" loading="lazy" decoding="async" onerror="this.remove()" class="mt-1.5 max-h-20 sm:max-h-24 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
                     </div>
                   </div>
                   ${voterBadges
@@ -24236,8 +24273,12 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         if (window.PallaFormulaBridge && typeof window.PallaFormulaBridge.renderForQuestion === 'function') {
           setTimeout(() => window.PallaFormulaBridge.renderForQuestion(question), 40);
         }
-        const expSig = `${qAnimKey}_${combinedExpText}_${Boolean(question.explanationImage)}_${(question.twists || []).length}_${(question.concepts || []).length}_${(question.altMethods || []).length}`;
-        const buildFullExpInner = () => `${combinedExpText ? `<div>${escapeHtml(combinedExpText)}</div>` : ''}${expConceptsHtml}${expAltHtml}${expSlideHtml}${expTwistHtml}`;
+        const _Eexp = window.PallaQBEngine;
+        const _expTextHtml = combinedExpText
+          ? (_Eexp && typeof _Eexp.renderRichMathText === 'function' ? `<div>${_Eexp.renderRichMathText(combinedExpText)}</div>` : `<div>${escapeHtml(combinedExpText)}</div>`)
+          : '';
+        const expSig = `${qAnimKey}_${combinedExpText}_${Boolean(question.explanationImage || question.explanationSvg)}_${(question.twists || []).length}_${(question.concepts || []).length}_${(question.altMethods || []).length}`;
+        const buildFullExpInner = () => `${_expTextHtml}${expConceptsHtml}${expAltHtml}${expSlideHtml}${expTwistHtml}`;
         if (expBody && expBody.dataset.expSig !== expSig) {
           expBody.dataset.expSig = expSig;
           delete expBody.dataset.mathSig;
@@ -27069,7 +27110,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
                   <div class="text-xs sm:text-sm font-semibold math-render option-math-text">
                     <span class="font-bold mr-1.5">${OPTION_LABELS[optIdx]}.</span>${escapeHtml(opt)}
                   </div>
-                  ${optImg ? `<img src="${optImg}" alt="অপশন চিত্র" loading="lazy" decoding="async" class="mt-2 max-h-28 rounded-lg bg-white/95 p-1 object-contain" />` : ''}
+                  ${optImg ? `<img src="${optImg}" alt="অপশন চিত্র" loading="lazy" decoding="async" onerror="this.remove()" class="mt-2 max-h-28 rounded-lg bg-white/95 p-1 object-contain" />` : ''}
                 </div>
                 ${isCorrectOpt ? '<span class="text-xs font-bold text-emerald-400 shrink-0">✓ সঠিক উত্তর</span>' : ''}
               </div>
@@ -27107,7 +27148,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             </div>
 
             <div class="text-sm sm:text-base font-bold text-white leading-relaxed whitespace-pre-wrap math-render">${escapeHtml(q.question)}</div>
-            ${qImg ? `<div><img src="${qImg}" alt="প্রশ্ন চিত্র" loading="lazy" decoding="async" class="max-h-52 rounded-xl bg-white/95 p-1.5 border border-white/15 object-contain" /></div>` : ''}
+            ${qImg ? `<div><img src="${qImg}" alt="প্রশ্ন চিত্র" loading="lazy" decoding="async" onerror="this.parentElement.remove()" class="max-h-52 rounded-xl bg-white/95 p-1.5 border border-white/15 object-contain" /></div>` : ''}
 
             <div class="space-y-2">
               ${optionsHtml}
@@ -31295,9 +31336,19 @@ function showView(viewId) {
         if (raw) {
           const arr = JSON.parse(raw);
           if (Array.isArray(arr)) {
+            // One-time safety backup BEFORE non-destructive migration of corrupted/spoiler legacy records
+            if (E && typeof E.diagnoseCorruptedQuestions === 'function') {
+              const diag = E.diagnoseCorruptedQuestions(arr);
+              if ((diag.bleedCount || diag.rawHeaderCount || diag.spoilerMediaCount || diag.brokenUrlCount) && !localStorage.getItem('qc3x_qbank_backup_pre_v50')) {
+                try { localStorage.setItem('qc3x_qbank_backup_pre_v50', raw); } catch (e) {}
+              }
+            }
             state.questionBank = arr
-              .filter((q) => q && (q.question || q.stem || q.image || (q.media && (q.media.svg || q.media.imageUrl))))
+              .filter((q) => q && (q.question || q.stem || q.image || (q.media && (q.media.svg || q.media.imageUrl)) || (q.questionMedia && (q.questionMedia.svg || q.questionMedia.imageUrl)) || (q.explanationMedia && (q.explanationMedia.svg || q.explanationMedia.imageUrl))))
               .map((q) => {
+                if (E && typeof E.repairLegacyQuestion === 'function') {
+                  return E.repairLegacyQuestion({ ...q, id: String(q.id || generateId('qb')), createdAt: Number(q.createdAt || q.addedAt) || Date.now() });
+                }
                 if (E && typeof E.normalizeQuestion === 'function') {
                   return E.normalizeQuestion({ ...q, id: String(q.id || generateId('qb')), createdAt: Number(q.createdAt || q.addedAt) || Date.now() });
                 }

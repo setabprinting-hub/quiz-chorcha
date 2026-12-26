@@ -33,3 +33,18 @@ All future changes in `~/Projects/palla-site` must run **directly on the `main` 
 - Keep `v26` menu drawer portal (`#sidebar` `z-index: 9995`, `#sidebar-overlay` `z-index: 9990`) and `PallaResetOverlays()`.
 - Keep `shanto-mode` and `prefers-reduced-motion: reduce` support.
 - Keep dark/light themes, Bengali fonts (`Hind Siliguri` / `Noto Sans Bengali`), KaTeX equations, and scoring rules (`+1 / -0.25 / 0`).
+
+## Question Bank, Parser & Anti-Spoiler Contracts (Mandatory)
+
+1. **Single Canonical Question Schema (`src/qb-engine.js`):** Every question from offline paste, AI cleanup, JSON import, or storage load must pass through `normalizeQuestion(raw)`:
+   - `stem` contains ONLY the pure question prompt (never `72. [...]`, `টপিক:`, `কনসেপ্ট:`, `সূত্র:`, `প্রশ্ন:`, `উত্তর:`, or another question's `ব্যাখ্যা:`).
+   - `options` holds `{ key: 'A'..'D', label: 'ক'..'ঘ', text, rationale }`; `correctIndex` is `0..3` (never silently default invalid/missing answers to `0` — flag `status: 'needsReview'`).
+   - Separate media strictly:
+     - `questionMedia: { svg, imageUrl, alt }` — genuine pre-answer stem diagrams ONLY (explicit `প্রশ্নচিত্রSVG:` or `isQuestionDiagram: true`).
+     - `explanationMedia: { svg, imageUrl, alt }` — solution/explanation diagrams (default destination for ALL imported `চিত্রSVG:`, shown **strictly AFTER answering**).
+2. **Deterministic Parser Contract:** Split pasted question banks strictly via state machine keyed on `^([০-৯0-9]+)\.\s*\[` (never split on `উত্তর:`, `ব্যাখ্যা:`, or blank lines). Assert `stem` fails `detectStemBleed()` on validation.
+3. **Safe Media & SVG Rendering Contract:** NEVER pass a raw `<svg>...</svg>` string into `<img src="...">`. Always render via `PallaQBEngine.renderQuestionMediaHtml()` (inline sanitized SVG with click-to-zoom lightbox, or validated `https://`/`http://`/`/`/`data:image/` URL with `onerror` auto-hide; preserve numeric `width`/`height` whenever generating `data:image/svg+xml;base64,...`). Render nothing if media is absent.
+4. **Live Battle / Quiz Anti-Spoiler Rule:** Pre-answer cards show ONLY compact metadata, clean `stem`, optional `questionMedia`, and 2×2 options. `explanation`, option rationales, `explanationMedia`, shortcuts, and twists render strictly post-answer.
+5. **KaTeX & Markdown Safety:** `$...$` inline (`displayMode: false`), standalone `$$...$$` block (`displayMode: true`), auto-downgrade legacy inline `$$...$$` to `displayMode: false`, HTML-escape before `**bold**`.
+6. **Zero Filter-Chip Pollution:** Never slice `সূত্র:` or `কনসেপ্ট:` into truncated filter chips. Filter bar exposes only clean canonical dropdowns (`বিষয়`, `পত্র`, `অধ্যায়`, `পরীক্ষা`, `সাল`), active user chips, and Search.
+7. **Safe Migration & Mandatory Backup:** Never silently wipe stored questions or Firestore. Always run dry-run `diagnoseCorruptedQuestions()` and offer JSON backup download before purging or repairing records; keep Pre-Save Staging Preview mandatory before saving imports.
