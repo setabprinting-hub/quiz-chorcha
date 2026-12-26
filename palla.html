@@ -132,6 +132,52 @@
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
   <link rel="dns-prefetch" href="https://www.gstatic.com" />
 
+  <!-- Critical Above-the-Fold Base CSS (Prevents FOUC / vertical wrap before Tailwind CDN & Fonts load) -->
+  <style id="palla-critical-above-fold">
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0f17;
+      color: #f1f5f9;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      writing-mode: horizontal-tb;
+      overflow-x: clip;
+      -webkit-text-size-adjust: 100%;
+    }
+    html.light-mode, html.light-mode body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    #view-dashboard {
+      display: block;
+      width: 100%;
+      max-width: 72rem;
+      margin: 0 auto;
+      box-sizing: border-box;
+      writing-mode: horizontal-tb;
+      overflow-wrap: break-word;
+      line-height: 1.45;
+    }
+    #view-dashboard.hidden { display: none; }
+    #view-dashboard .pv-kpi,
+    #view-dashboard .db-card {
+      box-sizing: border-box;
+      min-height: 112px;
+      writing-mode: horizontal-tb;
+      overflow-wrap: break-word;
+    }
+    #view-dashboard h1, #view-dashboard h2, #view-dashboard h3,
+    #view-dashboard p, #view-dashboard span, #view-dashboard button {
+      writing-mode: horizontal-tb;
+      text-orientation: mixed;
+    }
+    #formula-chrome-stack.fcs-pe-none { pointer-events: none; }
+    #formula-list-grid > .formula-topic-block {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 900px;
+    }
+  </style>
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -7331,10 +7377,14 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       color: #0369a1;
     }
 
-    /* Active scroll / gesture fast-path: kill hover & tooltip repaints */
+    /* Active scroll / gesture fast-path: kill hover & tooltip repaints (never block jumper chips!) */
     html.is-scrolling #formula-list-grid tbody,
     html.is-scrolling #formula-list-grid .formula-card {
       pointer-events: none;
+    }
+    html.is-scrolling #formula-topic-jump-track,
+    html.is-scrolling #formula-topic-jump-track .ftjb-chip {
+      pointer-events: auto;
     }
     html.is-scrolling #formula-hover-tooltip {
       opacity: 0;
@@ -7560,6 +7610,10 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       text-align: center;
       padding: 0;
       margin: 0;
+      position: relative;
+      z-index: 1;
+      isolation: isolate;
+      contain: paint layout;
     }
     html.light-mode #formula-fs-bar .fs-title { color: #0369a1; }
     #formula-fs-bar .fs-actions {
@@ -7568,6 +7622,8 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       gap: 6px;
       flex-wrap: nowrap;
       flex-shrink: 0;
+      position: relative;
+      z-index: 2;
     }
     #formula-fs-bar .fs-mob-only { display: none; }
     #formula-fs-bar .fs-desk-only { display: inline-flex; }
@@ -7679,9 +7735,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     }
     #formula-topic-jump-track.fdjh-chips-row::-webkit-scrollbar { display: none; }
     #formula-topic-jump-track.fs-inline-jumper-track {
-      padding: 4px 12px;
-      mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
-      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+      padding: 4px 6px;
     }
     .ftjb-chip {
       flex: 0 0 auto;
@@ -14286,7 +14340,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           </div>`
         : '';
       const imgHtml = expImg
-        ? `<div class="mt-2.5 whitespace-normal"><img src="${expImg}" alt="ব্যাখ্যার স্লাইড/চিত্র" class="zoomable-media-img cursor-zoom-in max-h-56 w-auto max-w-full rounded-xl border border-white/15 bg-[#0D0F17] p-1 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" /></div>`
+        ? `<div class="mt-2.5 whitespace-normal"><img src="${expImg}" alt="ব্যাখ্যার স্লাইড/চিত্র" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-56 w-auto max-w-full rounded-xl border border-white/15 bg-[#0D0F17] p-1 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" /></div>`
         : '';
       const twistHtml = twists.length
         ? `<div class="mt-2.5 whitespace-normal rounded-xl bg-amber-500/10 border border-amber-400/35 p-2.5 space-y-1.5">
@@ -22348,7 +22402,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
               <button type="button" data-del-q="${idx}" class="del-q-btn btn-fx p-1 rounded-md bg-[#151823] hover:bg-rose-500/25 text-rose-400 text-xs" title="মুছো">✕</button>
             </div>
           </div>
-          ${qImg ? `<div class="mb-2"><img src="${qImg}" alt="প্রশ্ন চিত্র" class="max-h-28 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" /></div>` : ''}
+          ${qImg ? `<div class="mb-2"><img src="${qImg}" alt="প্রশ্ন চিত্র" loading="lazy" decoding="async" class="max-h-28 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" /></div>` : ''}
           ${isW ? `
             <div class="px-3 py-2 rounded-lg bg-[#102922] border border-emerald-500/50 text-xs text-emerald-200 math-render">
               <span class="font-bold">✓ সঠিক উত্তর:</span> ${escapeHtml(q.writtenAnswer || '')}
@@ -22361,7 +22415,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
               return `
                 <div class="px-2.5 py-1.5 rounded-lg text-xs border ${oIdx === q.correctIndex ? 'bg-[#102922] border-emerald-500/60 text-emerald-200' : 'bg-[#151823] border-[#252A3B] text-slate-300'}">
                   <div class="font-semibold math-render"><span class="font-bold mr-1">${OPTION_LABELS[oIdx]})</span> ${escapeHtml(opt)} ${oIdx === q.correctIndex ? '<span class="text-emerald-400 ml-1">✓</span>' : ''}</div>
-                  ${optImg ? `<img src="${optImg}" alt="অপশন চিত্র" class="mt-1 max-h-20 rounded bg-white/95 p-0.5 object-contain" />` : ''}
+                  ${optImg ? `<img src="${optImg}" alt="অপশন চিত্র" loading="lazy" decoding="async" class="mt-1 max-h-20 rounded bg-white/95 p-0.5 object-contain" />` : ''}
                   ${optExp ? `<div class="text-[11px] text-slate-400 mt-0.5 leading-snug math-render">↳ ${escapeHtml(optExp)}</div>` : ''}
                 </div>`;
             }).join('')}
@@ -23615,7 +23669,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
 
         const qImgSrc = sanitizeImageSrc(question.image);
         if (qImgSrc) {
-          qImgWrap.innerHTML = `<img src="${qImgSrc}" alt="প্রশ্নের গ্রাফ/চিত্র" class="zoomable-media-img cursor-zoom-in max-h-60 w-auto max-w-full rounded-xl bg-[#0D0F17] p-1.5 border border-white/20 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" />`;
+          qImgWrap.innerHTML = `<img src="${qImgSrc}" alt="প্রশ্নের গ্রাফ/চিত্র" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-60 w-auto max-w-full rounded-xl bg-[#0D0F17] p-1.5 border border-white/20 shadow-lg object-contain" title="বড় করে দেখতে ক্লিক করো" />`;
           qImgWrap.classList.remove('hidden');
         } else {
           qImgWrap.innerHTML = '';
@@ -23946,7 +24000,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
                     </span>
                     <div class="min-w-0 flex-1">
                       <div class="math-render option-math-text option-main-label font-semibold leading-snug">${escapeHtml(opt)}</div>
-                      ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" class="mt-1.5 max-h-20 sm:max-h-24 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
+                      ${optImgSrc ? `<img src="${optImgSrc}" alt="অপশন ${OPTION_LABELS[optIdx]} চিত্র" loading="lazy" decoding="async" class="mt-1.5 max-h-20 sm:max-h-24 rounded-lg bg-white/95 p-1 border border-white/15 object-contain" />` : ''}
                     </div>
                   </div>
                   ${voterBadges
@@ -26817,7 +26871,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
                   <div class="text-xs sm:text-sm font-semibold math-render option-math-text">
                     <span class="font-bold mr-1.5">${OPTION_LABELS[optIdx]}.</span>${escapeHtml(opt)}
                   </div>
-                  ${optImg ? `<img src="${optImg}" alt="অপশন চিত্র" class="mt-2 max-h-28 rounded-lg bg-white/95 p-1 object-contain" />` : ''}
+                  ${optImg ? `<img src="${optImg}" alt="অপশন চিত্র" loading="lazy" decoding="async" class="mt-2 max-h-28 rounded-lg bg-white/95 p-1 object-contain" />` : ''}
                 </div>
                 ${isCorrectOpt ? '<span class="text-xs font-bold text-emerald-400 shrink-0">✓ সঠিক উত্তর</span>' : ''}
               </div>
@@ -26855,7 +26909,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             </div>
 
             <div class="text-sm sm:text-base font-bold text-white leading-relaxed whitespace-pre-wrap math-render">${escapeHtml(q.question)}</div>
-            ${qImg ? `<div><img src="${qImg}" alt="প্রশ্ন চিত্র" class="max-h-52 rounded-xl bg-white/95 p-1.5 border border-white/15 object-contain" /></div>` : ''}
+            ${qImg ? `<div><img src="${qImg}" alt="প্রশ্ন চিত্র" loading="lazy" decoding="async" class="max-h-52 rounded-xl bg-white/95 p-1.5 border border-white/15 object-contain" /></div>` : ''}
 
             <div class="space-y-2">
               ${optionsHtml}
@@ -38223,12 +38277,16 @@ function showView(viewId) {
       }
     };
 
-    document.addEventListener('click', (ev) => {
+    function handleJumpChipClick(ev) {
       const chip = ev.target && ev.target.closest ? ev.target.closest('#formula-topic-jump-track .ftjb-chip') : null;
       if (!chip) return;
       const key = chip.dataset.jumpKey;
       if (!key) return;
-      if (window.__pallaLockScrollSpy) window.__pallaLockScrollSpy(950, key);
+      if (window.PallaJumpToTopic) {
+        window.PallaJumpToTopic(key);
+        return;
+      }
+      if (window.__pallaLockScrollSpy) window.__pallaLockScrollSpy(1200, key);
       setActiveChip(key);
       const targetEl = mountTopicByKey(key);
       if (window.PallaJumpBarEngine) {
@@ -38236,7 +38294,9 @@ function showView(viewId) {
       } else if (targetEl) {
         targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
       }
-    });
+    }
+    window.__pallaSetActiveJumpChip = setActiveChip;
+    document.addEventListener('click', handleJumpChipClick, true);
 
     /* =================================================================
        4. Settings Toggles: শান্ত মোড & লোকাল/অফলাইন CPU মোড + Manual Sync
@@ -38419,13 +38479,7 @@ function showView(viewId) {
       }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
 
       blocks.forEach((b) => spyObserver.observe(b));
-
-      if (!spyResizeObserver && typeof ResizeObserver === 'function') {
-        spyResizeObserver = new ResizeObserver(() => {
-          if (typeof window.__pallaUpdateJumpBarTop === 'function') window.__pallaUpdateJumpBarTop();
-        });
-        spyResizeObserver.observe(grid);
-      }
+      /* Duplicate ResizeObserver removed: palla-v33-chrome-controller-js owns debounced resize sync */
     }
 
     function applySpyEntries(entries, track) {
@@ -39279,20 +39333,84 @@ function showView(viewId) {
       inner.style.transform = `translate3d(${(-(st.activeTableScroll.scrollLeft || 0)).toFixed(1)}px, 0, 0)`;
     }
 
+    function rebuildBlockCache() {
+      const grid = document.getElementById('formula-list-grid');
+      if (!grid || !isFormulaOpen()) { st.blockCache = []; return; }
+      const sc = st.scroller;
+      const baseScroll = (!sc || sc === window) ? (window.pageYOffset || root.scrollTop || 0) : (sc.scrollTop || 0);
+      const srTop = (!sc || sc === window) ? 0 : sc.getBoundingClientRect().top;
+      const blocks = grid.querySelectorAll('.formula-topic-block');
+      const next = [];
+      blocks.forEach((b, idx) => {
+        const hasTable = Boolean(b.querySelector('.formula-book-table'));
+        const r = b.getBoundingClientRect();
+        next.push({
+          el: b,
+          key: b.dataset.topicKey || '',
+          idx,
+          hasTable,
+          top: (r.top - srTop) + baseScroll,
+          bottom: (r.bottom - srTop) + baseScroll
+        });
+      });
+      st.blockCache = next;
+    }
+
+    function pickActiveTableBlockFromCache(rawY) {
+      const cache = st.blockCache || [];
+      if (!cache.length) return null;
+      const isFsNow = root.classList.contains('formula-fullscreen-mode');
+      const rowH = isFsNow ? (st.cachedFsBarH || 46) : (st.cachedChipH || 36);
+      const probeY = rawY + (isFsNow ? 0 : (st.cachedTopOffset || 0)) + rowH + 10;
+      for (let i = 0; i < cache.length; i++) {
+        const c = cache[i];
+        if (!c.hasTable) continue;
+        // Skip sticking tblBar over the very top of block 0 (avoids double header & -34px overlap)
+        if (c.idx === 0 && rawY <= 6) return null;
+        if (c.top <= probeY && c.bottom > probeY + 42) return c.el;
+      }
+      return null;
+    }
+
     function pickActiveTableBlock() {
       const grid = document.getElementById('formula-list-grid');
       if (!grid || !isFormulaOpen()) return null;
       const blocks = grid.querySelectorAll('.formula-topic-block');
-      const probeY = st.cachedTopOffset + st.cachedChipH + 14;
-      for (const b of blocks) {
+      const probeY = (root.classList.contains('formula-fullscreen-mode') ? 0 : st.cachedTopOffset) + st.cachedChipH + 14;
+      for (let idx = 0; idx < blocks.length; idx++) {
+        const b = blocks[idx];
         if (!b.querySelector('.formula-book-table')) continue;
         const r = b.getBoundingClientRect();
+        if (idx === 0 && (window.pageYOffset || 0) <= 6) return null;
         if (r.top <= probeY && r.bottom > probeY + 42) return b;
       }
       return null;
     }
 
-    /* ---- E. Strict Direction-Aware Scroll Step (Down = Show Both, Up = Hide Both) ---- */
+    function scheduleIdleBlockSync() {
+      clearTimeout(st.idleSyncTimer);
+      st.idleSyncTimer = setTimeout(() => {
+        st.idleSyncTimer = 0;
+        if (!isFormulaOpen() || st.isProgrammaticJump || st.resizing) return;
+        rebuildBlockCache();
+        const sm = getScrollMetrics(st.scroller);
+        st.cachedMaxScrollY = Math.max(0, (sm.scrollHeight || 0) - (sm.clientHeight || 0));
+        const blk = pickActiveTableBlockFromCache(sm.scrollTop || 0);
+        if (blk && blk !== st.activeBlock) {
+          st.activeBlock = blk;
+          st.lastSig = '';
+          syncColumnsFromBlock(blk);
+        } else if (!blk && st.activeBlock) {
+          st.activeBlock = null;
+        }
+        if (st.pendingRoSync) {
+          st.pendingRoSync = false;
+          measureGeometryNow();
+        }
+      }, 150);
+    }
+
+    /* ---- E. Strict Direction-Aware Scroll Step (ZERO getBoundingClientRect() in scroll/touchmove!) ---- */
     function markScrollingActive() {
       root.classList.add('is-scrolling');
       root.setAttribute('data-gesturing', 'true');
@@ -39302,6 +39420,7 @@ function showView(viewId) {
         root.classList.remove('is-scrolling');
         root.removeAttribute('data-gesturing');
         if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
+        scheduleIdleBlockSync();
       }, 140);
     }
 
@@ -39366,16 +39485,14 @@ function showView(viewId) {
       const rowH = isFsNow ? (st.cachedFsBarH || 46) : (st.cachedChipH || 34);
       const T = st.cachedTblH || 34;
 
-      // Coarse-only active table lookup (zero per-frame getBoundingClientRect() during trackpad/touch scroll!)
-      if (rawY <= 2 || !st.activeBlock || typeof st.lastBlkProbeY !== 'number' || Math.abs(rawY - st.lastBlkProbeY) >= 180) {
-        st.lastBlkProbeY = rawY;
-        const blk = pickActiveTableBlock();
-        if (blk && blk !== st.activeBlock) {
-          st.activeBlock = blk;
-          st.lastSig = '';
-          syncColumnsFromBlock(blk);
-        } else if (!blk && st.activeBlock) {
-          st.activeBlock = null;
+      // ZERO getBoundingClientRect() during active scroll — use cached block offset bounds only!
+      if (!st.blockCache || !st.blockCache.length) {
+        if (st.activeBlock && rawY <= 6) st.activeBlock = null;
+      } else {
+        const nextBlk = pickActiveTableBlockFromCache(rawY);
+        if (nextBlk !== st.activeBlock) {
+          st.activeBlock = nextBlk;
+          // Column measurement deferred cleanly to scheduleIdleBlockSync() when scroll pauses
         }
       }
 
@@ -39407,6 +39524,7 @@ function showView(viewId) {
       }
       if (stack) {
         stack.classList.remove('hidden');
+        stack.classList.toggle('fcs-pe-none', st.offsetPx > rowH * 0.5);
         stack.style.transition = 'none';
         stack.style.setProperty('--chrome-offset-px', st.offsetPx + 'px');
         stack.style.transform = `translate3d(0, ${-st.offsetPx}px, 0)`;
@@ -39418,6 +39536,10 @@ function showView(viewId) {
 
     function cancelProgrammaticJump() {
       if (st.jumpRafId) { cancelAnimationFrame(st.jumpRafId); st.jumpRafId = 0; }
+      if (Array.isArray(st.jumpTimers)) {
+        st.jumpTimers.forEach((id) => clearTimeout(id));
+        st.jumpTimers = [];
+      }
       if (st.jumpCheckTimer) { clearTimeout(st.jumpCheckTimer); st.jumpCheckTimer = 0; }
       if (st.isProgrammaticJump) {
         st.isProgrammaticJump = false;
@@ -39503,15 +39625,25 @@ function showView(viewId) {
     }
 
     function jumpTo(targetEl, topicKey) {
+      if (!targetEl && topicKey && window.PallaFormulaVirtual) {
+        targetEl = window.PallaFormulaVirtual.mountTopicByKey(topicKey);
+      }
       if (!targetEl) return;
       cancelProgrammaticJump();
       cancelSettle();
+      clearTimeout(st.idleSyncTimer);
       bindScroller();
       measureGeometryNow();
       const isFsNow = root.classList.contains('formula-fullscreen-mode');
-      const blk = targetEl.querySelector?.('.formula-book-table') ? targetEl : null;
-      if (blk) { st.activeBlock = blk; st.lastSig = ''; syncColumnsFromBlock(blk); }
+      const grid = document.getElementById('formula-list-grid');
+      const firstBlock = grid ? grid.querySelector('.formula-topic-block') : null;
+      const isFirstBlock = Boolean(firstBlock && (targetEl === firstBlock || (topicKey && firstBlock.dataset?.topicKey === topicKey)));
+      const blk = (!isFirstBlock && targetEl.querySelector?.('.formula-book-table')) ? targetEl : null;
+      st.activeBlock = blk;
+      if (blk) { st.lastSig = ''; syncColumnsFromBlock(blk); }
       applyChromeVisibility(true, Boolean(blk));
+      const { stack } = ensurePortaled();
+      if (stack) stack.classList.remove('fcs-pe-none');
 
       const reduced = root.classList.contains('shanto-mode') ||
         Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -39522,7 +39654,8 @@ function showView(viewId) {
       const clearance = topOff + rowH + tblH;
 
       st.isProgrammaticJump = true;
-      if (window.__pallaLockScrollSpy) window.__pallaLockScrollSpy(reduced ? 320 : 950, key);
+      st.jumpTimers = [];
+      if (window.__pallaLockScrollSpy) window.__pallaLockScrollSpy(reduced ? 750 : 1800, key);
 
       const resolveTarget = () => {
         if (targetEl && targetEl.isConnected) return targetEl;
@@ -39533,13 +39666,13 @@ function showView(viewId) {
         return null;
       };
 
-      const postSettleVerify = () => {
+      const postSettleVerify = (isFinal) => {
         const curEl = resolveTarget();
         if (!curEl || st.isTouchActive) {
           cancelProgrammaticJump();
           return;
         }
-        const desiredY = computeTargetScrollY(curEl, clearance);
+        const desiredY = Math.max(0, computeTargetScrollY(curEl, clearance));
         const curY = getScrollMetrics(st.scroller).scrollTop;
         const delta = desiredY - curY;
         if (Math.abs(delta) > 2) {
@@ -39548,6 +39681,18 @@ function showView(viewId) {
         st.lastY = getScrollMetrics(st.scroller).scrollTop;
         st.offsetPx = 0;
         applyChromeVisibility(true, Boolean(blk));
+        if (isFinal) {
+          rebuildBlockCache();
+          cancelProgrammaticJump();
+        }
+      };
+
+      const schedulePostSettlePasses = () => {
+        const delays = [90, 280, 600, 950];
+        delays.forEach((d, idx) => {
+          const tid = setTimeout(() => postSettleVerify(idx === delays.length - 1), d);
+          st.jumpTimers.push(tid);
+        });
       };
 
       requestAnimationFrame(() => {
@@ -39560,16 +39705,13 @@ function showView(viewId) {
         if (reduced || Math.abs(delta) < 2) {
           scrollActiveTo(targetY);
           st.lastY = getScrollMetrics(st.scroller).scrollTop;
-          st.jumpCheckTimer = setTimeout(() => {
-            postSettleVerify();
-            cancelProgrammaticJump();
-          }, 120);
+          schedulePostSettlePasses();
           return;
         }
 
         const dur = Math.max(320, Math.min(420, 320 + Math.min(100, Math.abs(delta) * 0.04)));
         const t0 = performance.now();
-        if (window.__pallaLockScrollSpy) window.__pallaLockScrollSpy(dur + 420, key);
+        if (window.__pallaLockScrollSpy) window.__pallaLockScrollSpy(dur + 750, key);
 
         const tick = (now) => {
           if (!st.isProgrammaticJump) return;
@@ -39577,23 +39719,31 @@ function showView(viewId) {
           if (!liveEl) { cancelProgrammaticJump(); return; }
           const p = Math.max(0, Math.min(1, (now - t0) / dur));
           const eased = 1 - Math.pow(1 - p, 3);
-          const curTarget = computeTargetScrollY(liveEl, clearance);
+          const curTarget = Math.max(0, computeTargetScrollY(liveEl, clearance));
           scrollActiveTo(startY + (curTarget - startY) * eased);
           st.lastY = getScrollMetrics(st.scroller).scrollTop;
           if (p < 1) {
             st.jumpRafId = requestAnimationFrame(tick);
           } else {
             st.jumpRafId = 0;
-            postSettleVerify();
-            st.jumpCheckTimer = setTimeout(() => {
-              postSettleVerify();
-              cancelProgrammaticJump();
-            }, 120);
+            postSettleVerify(false);
+            schedulePostSettlePasses();
           }
         };
         st.jumpRafId = requestAnimationFrame(tick);
       });
     }
+
+    function jumpToTopic(topicKey) {
+      if (!topicKey) return;
+      if (window.__pallaLockScrollSpy) window.__pallaLockScrollSpy(1800, topicKey);
+      if (window.__pallaSetActiveJumpChip) window.__pallaSetActiveJumpChip(topicKey);
+      const targetEl = window.PallaFormulaVirtual ? window.PallaFormulaVirtual.mountTopicByKey(topicKey) : null;
+      if (targetEl) {
+        jumpTo(targetEl, topicKey);
+      }
+    }
+    window.PallaJumpToTopic = jumpToTopic;
 
     /* ---- F. 14px Column Resize Pointer Events & Hide/Restore Delegation ---- */
     document.addEventListener('pointerdown', (e) => {
@@ -39766,10 +39916,15 @@ function showView(viewId) {
 
     const ro = (typeof ResizeObserver === 'function')
       ? new ResizeObserver(() => {
+          if (root.classList.contains('is-scrolling') || st.isProgrammaticJump) {
+            st.pendingRoSync = true;
+            return;
+          }
           if (st.activeBlock && st.tblVisible && !st.resizing) {
             st.lastSig = '';
             syncColumnsFromBlock(st.activeBlock);
           }
+          rebuildBlockCache();
           syncGeometry();
         })
       : null;
@@ -39881,6 +40036,7 @@ function showView(viewId) {
     const api = {
       sync: syncAll,
       jumpTo,
+      jumpToTopic,
       step: stepFrame,
       reveal: () => {
         measureGeometryNow();
