@@ -219,5 +219,12 @@ var multiSvgTxt = `১. [পরীক্ষা: BUET ২৪-২৫ | সময�
 var multiParsed = E.parseQuestionsOffline(multiSvgTxt);
 assert(multiParsed.length === 1 && multiParsed[0].explanationMedia && multiParsed[0].explanationMedia.svg && multiParsed[0].explanationMedia.svg.indexOf('<circle') !== -1 && !multiParsed[0].questionMedia.svg, 'Multi-line চিত্রSVG preserved in explanationMedia ONLY');
 
+// 10. Auto-LaTeX wrapping for bare units, °C, and Unicode chem/ions (0 katex-error!)
+var autoHtml = E.renderRichMathText('বিভব 1.108 V, তাপমাত্রা 25°C, ত্বরণ 10 m/s², এসিড H₂SO₄, আয়ন Ar⁺ ও Al³⁺');
+assert(autoHtml.indexOf('katex-error') === -1, 'Auto-LaTeX must have 0 katex-error');
+assert((autoHtml.match(/pqb-math-inline/g) || []).length >= 5, 'Auto-LaTeX wraps units, °C, chem ions');
+assert(autoHtml.indexOf('katex-display') === -1, 'Auto-LaTeX stays inline');
+assert(autoHtml.indexOf('^2') === -1, 'm/s² superscript rendered cleanly as KaTeX (no raw ^2 text)');
+
 print('=== TEST RESULT: passed=' + passed + ', failed=' + failed + ' ===');
 if (failed > 0) throw new Error('Tests failed: ' + failed);

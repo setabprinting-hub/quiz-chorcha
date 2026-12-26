@@ -849,6 +849,38 @@
     return s;
   }
 
+  function unicodeChemToLatex(str) {
+    const subMap = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-' };
+    const supMap = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'-' };
+    let out = String(str || '');
+    out = out.replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]+/g, (m) => '_{' + m.split('').map((c) => subMap[c] || c).join('') + '}');
+    out = out.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, (m) => '^{' + m.split('').map((c) => supMap[c] || c).join('') + '}');
+    out = out.replace(/°C/g, '^{\\circ}\\text{C}').replace(/°F/g, '^{\\circ}\\text{F}').replace(/°/g, '^{\\circ}');
+    out = out.replace(/×/g, '\\times ').replace(/÷/g, '\\div ').replace(/≈/g, '\\approx ').replace(/≤/g, '\\le ').replace(/≥/g, '\\ge ').replace(/≠/g, '\\ne ').replace(/±/g, '\\pm ').replace(/⇒/g, '\\Rightarrow ').replace(/→/g, '\\to ');
+    return out;
+  }
+
+  function autoWrapInlineLatex(plainLine, stash) {
+    let s = plainLine;
+    // 1) Temperature values like 25°C, 0°C, 30°
+    s = s.replace(/\b(\d+(?:\.\d+)?)\s*°\s*([CFK])?\b/g, (_, n, u) =>
+      stash(`<span class="pqb-math-inline">${renderKatexExpr(u ? `${n}^{\\circ}\\text{${u}}` : `${n}^{\\circ}`, false)}</span>`)
+    );
+    // 2) Numbers with common scientific units (1.108 V, 500 mL, 10 m/s², 12 Ω, 15 s, etc.)
+    s = s.replace(/\b(\d+(?:\.\d+)?)\s*(m\/s²|m\/s2|m\/s|cm\/s|km\/h|mL|L|kg|gm|g|mg|cm|mm|km|m|mol|atm|Pa|kPa|MPa|Hz|kHz|MHz|eV|MeV|GeV|kJ|J|kW|W|mA|A|mV|V|Ω|N|K|s|C|F|H|T|M)\b(?![\u0980-\u09FFa-zA-Z0-9])/g, (_, num, unit) => {
+      const uTex = (unit === 'm/s²' || unit === 'm/s2') ? '\\text{ m/s}^2' : `\\text{ ${unit}}`;
+      return stash(`<span class="pqb-math-inline">${renderKatexExpr(`${num}${uTex}`, false)}</span>`);
+    });
+    // 3) Tokens carrying Unicode subscripts/superscripts (H₂SO₄, Ar⁺, Al³⁺, 3s², e⁻, 10⁻⁵)
+    s = s.replace(/[A-Za-z0-9]+(?:[₀₁₂₃₄₅₆₇₈₉₊₋⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+[A-Za-z0-9]*)+/g, (tok) => {
+      // Avoid wrapping pure digits+bangla; keep chemical symbols upright via \text where helpful
+      const isChem = /^[A-Z][a-z]?(?:[₀₁₂₃₄₅₆₇₈₉]+|[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻])/.test(tok);
+      const tex = isChem ? unicodeChemToLatex(tok).replace(/([A-Z][a-z]?)/g, '\\text{$1}') : unicodeChemToLatex(tok);
+      return stash(`<span class="pqb-math-inline">${renderKatexExpr(tex, false)}</span>`);
+    });
+    return s;
+  }
+
   function renderRichMathText(rawText) {
     const src = String(rawText == null ? '' : rawText).replace(/\r\n/g, '\n');
     if (!src) return '';
@@ -874,6 +906,10 @@
       work = work.replace(/\$\$([^$\n]+)\$\$/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
       work = work.replace(/\$([^$\n]+)\$/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
       work = work.replace(/\\\(([^)\n]+)\\\)/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
+      // Protect inline code before auto-LaTeX wrapping
+      work = work.replace(/`([^`\n]+)`/g, (_, code) => stash(`<code class="pqb-inline-code">${escapeHtml(code)}</code>`));
+      // Auto-wrap bare complex scientific tokens (units, °C, chemical ions, subscripts/superscripts) in KaTeX!
+      work = autoWrapInlineLatex(work, stash);
       let safe = formatInlineMarkdown(escapeHtml(work));
       safe = safe.replace(/\u0000M(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || '');
       outLines.push(safe);
@@ -1024,7 +1060,7 @@
   const FORMAT_RULES_BN = [
     '১) প্রতিটি প্রশ্ন শুরু হবে নতুন লাইনে: `১. [পরীক্ষা: BUET ২৪-২৫ | সময়: 30s | ধরন: কনসেপ্টচুয়াল]`',
     '২) `সূত্র:` লাইনটি কখনো `পরীক্ষা:` বা ট্যাগ হিসেবে ব্যবহার করবেন না — এটি আলাদা সার্চযোগ্য মেটাডেটা।',
-    '৩) লাইনের ভেতরের গণিতে **একক `$...$`** দিন (যেমন `$x^2 + 1$`)। আলাদা লাইনের বড় সমীকরণেই কেবল `$$...$$` ব্যবহার করুন।',
+    '৩) **প্রশ্ন, অপশন (ক–ঘ), উত্তর, ও ব্যাখ্যায়** সব ইংরেজি প্রতীক, সংখ্যা+একক, রাসায়নিক সংকেত, আয়ন ও সমীকরণে **একক `$...$`** দিন (যেমন `$1.108\\text{ V}$`, `$25^{\\circ}\\text{C}$`, `$\\text{Al}^{3+}$`)। আলাদা লাইনের বড় সমীকরণেই কেবল `$$...$$` ব্যবহার করুন।',
     '৪) `টপিক:`-এ `বিষয় > পত্র > অধ্যায় > সাব-টপিক` (একাধিক হলে আলাদা `- ` বুলেট) লিখুন।',
     '৫) প্রতিটি অপশন `ক)`, `খ)`, `গ)`, `ঘ)` দিয়ে শুরু করে নিচে `- সঠিক:` বা `- ভুল:` কারণ লিখুন।',
     '৬) `উত্তর: গ` — বাংলা বর্ণ (`ক/খ/গ/ঘ`) বা ইংরেজি (`A/B/C/D`) দিন।',
@@ -1041,7 +1077,7 @@
 
 কঠোর নিয়ম (অবশ্যই মানবে):
 - প্রতিটি প্রশ্ন শুরু হবে \`১. [পরীক্ষা: বুয়েট প্রিলি ২৪-২৫ | সময়: 30s | ধরন: কনসেপ্টচুয়াল]\` আকারে।
-- লাইনের ভেতরের সব গণিতে **শুধু একক \`$...$\`** ব্যবহার করবে (কখনো ইনলাইনে \`$$...$$\` দেবে না)।
+- **প্রশ্ন, অপশন (ক–ঘ), উত্তর, অপশন কারণ, ব্যাখ্যা, বিকল্প ও ঘোরানো প্রশ্ন — সব জায়গাতে** সব ইংরেজি প্রতীক, সংখ্যা+একক, রাসায়নিক সংকেত, আয়ন, ও সমীকরণে **শুধু একক \`$...$\`** ব্যবহার করবে (যেমন \`$1.108\\text{ V}$\`, \`$25^{\\circ}\\text{C}$\`, \`$\\text{Ar}^+$\`; কখনো ইনলাইনে \`$$...$$\` দেবে না)।
 - শুধু আলাদা লাইনের বড় সমীকরণে \`$$...$$\` ব্যবহার করবে।
 - \`সূত্র:\` লাইনে কেবল পরিষ্কার সমীকরণ/নাম লিখবে — পরীক্ষা বা ট্যাগের সাথে মেশাবে না।
 - \`কনসেপ্ট:\` লাইনে পূর্ণ বাংলা/ইংরেজি টার্ম (কমা দিয়ে) লিখবে, LaTeX ব্যাকস্ল্যাশ ছাড়া।

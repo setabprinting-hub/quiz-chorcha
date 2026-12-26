@@ -242,10 +242,10 @@
       html.light-mode .pqb-ico-btn { background:#f1f5f9; border-color:#cbd5e1; color:#475569; }
       html.light-mode .pqb-ico-btn:hover { background:#e2e8f0; color:#0f172a; }
 
-      /* Stem & Rich KaTeX Typography */
-      .pqb-stem { font-size:13.5px; font-weight:600; color:#f8fafc; line-height:1.65; word-break:break-word; overflow-x:auto; }
+      /* Stem & Rich KaTeX Typography (balanced KaTeX_Main + Hind Siliguri, NO tiny chunky bold!) */
+      .pqb-stem { font-family:PallaLatin,'Hind Siliguri','Noto Sans Bengali',serif; font-size:15px; font-weight:500; color:#f8fafc; line-height:1.68; word-break:break-word; overflow-x:auto; }
       html.light-mode .pqb-stem { color:#0f172a; }
-      .pqb-stem .katex, .pqb-opt-txt .katex, .pqb-study-box .katex { font-size:1.03em; vertical-align:-0.05em; }
+      .pqb-stem .katex, .pqb-opt-txt .katex, .pqb-opt-rat .katex, .pqb-study-box .katex { font-size:1.07em; font-weight:400; vertical-align:-0.04em; }
       .pqb-math-block { margin:6px 0; overflow-x:auto; padding:4px 0; }
       .pqb-math-block .katex-display { margin:0.25em 0 !important; }
 
@@ -255,26 +255,26 @@
       .pqb-svg-frame svg { width:100%; height:auto; max-height:190px; display:block; }
       .pqb-svg-frame img { width:100%; height:auto; max-height:190px; object-fit:contain; display:block; border-radius:6px; }
 
-      /* 2x2 Options Grid */
-      .pqb-opts-grid { display:grid; grid-template-columns:1fr; gap:6px; }
+      /* 2x2 Options Grid — explicit regular/medium weights to block global button bold inheritance! */
+      .pqb-opts-grid { display:grid; grid-template-columns:1fr; gap:7px; }
       @media (min-width:540px) {
         .pqb-opts-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
       }
-      .pqb-opt { text-align:left; border-radius:10px; border:1px solid #223047; background:#111927; padding:7px 9px; color:#e2e8f0; font-size:12px; line-height:1.5; cursor:pointer; display:flex; flex-direction:column; gap:3px; transition:border-color 130ms ease, background 130ms ease; min-width:0; }
+      .pqb-opt { font-family:PallaLatin,'Hind Siliguri','Noto Sans Bengali',serif !important; font-weight:400 !important; text-align:left; border-radius:10px; border:1px solid #223047; background:#111927; padding:9px 11px; color:#e2e8f0; font-size:13.5px; line-height:1.55; cursor:pointer; display:flex; flex-direction:column; gap:4px; transition:border-color 130ms ease, background 130ms ease; min-width:0; }
       .pqb-opt:hover { border-color:#38bdf8; }
       .pqb-opt.is-correct { border-color:rgba(16,185,129,0.7); background:rgba(16,185,129,0.12); color:#ecfdf5; }
       .pqb-opt.is-wrong-pick { border-color:rgba(244,63,94,0.7); background:rgba(244,63,94,0.12); color:#ffe4e6; }
       html.light-mode .pqb-opt { background:#f8fafc; border-color:#cbd5e1; color:#0f172a; }
       html.light-mode .pqb-opt.is-correct { background:#ecfdf5; border-color:#10b981; color:#064e3b; }
       html.light-mode .pqb-opt.is-wrong-pick { background:#fff1f2; border-color:#f43f5e; color:#881337; }
-      .pqb-opt-head { display:flex; align-items:flex-start; gap:6px; min-width:0; }
-      .pqb-opt-key { width:20px; height:20px; border-radius:6px; background:#1e293b; color:#cbd5e1; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+      .pqb-opt-head { display:flex; align-items:flex-start; gap:7px; min-width:0; }
+      .pqb-opt-key { width:22px; height:22px; border-radius:6px; background:#1e293b; color:#cbd5e1; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
       .pqb-opt.is-correct .pqb-opt-key { background:#10b981; color:#052e16; }
       .pqb-opt.is-wrong-pick .pqb-opt-key { background:#f43f5e; color:#fff; }
       html.light-mode .pqb-opt-key { background:#e2e8f0; color:#334155; }
-      .pqb-opt-txt { flex:1; min-width:0; overflow-x:auto; }
-      .pqb-opt-rat { font-size:10.5px; color:#94a3b8; line-height:1.45; padding-left:26px; }
-      .pqb-opt.is-correct .pqb-opt-rat { color:#6ee7b7; }
+      .pqb-opt-txt { flex:1; min-width:0; font-size:14px; font-weight:500; line-height:1.52; overflow-x:auto; }
+      .pqb-opt-rat { font-size:12.2px; font-weight:400 !important; color:#cbd5e1; line-height:1.55; padding-left:29px; }
+      .pqb-opt.is-correct .pqb-opt-rat { color:#86efac; }
       html.light-mode .pqb-opt-rat { color:#475569; }
       html.light-mode .pqb-opt.is-correct .pqb-opt-rat { color:#047857; }
 
@@ -282,11 +282,11 @@
       .pqb-card-foot { border-top:1px solid #1b2638; padding-top:7px; display:flex; flex-direction:column; gap:6px; }
       html.light-mode .pqb-card-foot { border-top-color:#e2e8f0; }
       .pqb-foot-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
-      .pqb-study-box { border-radius:10px; border:1px solid #1e293b; background:#0b1120; padding:9px 10px; font-size:11.5px; color:#cbd5e1; line-height:1.58; display:flex; flex-direction:column; gap:6px; }
+      .pqb-study-box { font-family:PallaLatin,'Hind Siliguri','Noto Sans Bengali',serif; border-radius:10px; border:1px solid #1e293b; background:#0b1120; padding:10px 12px; font-size:12.8px; font-weight:400; color:#cbd5e1; line-height:1.62; display:flex; flex-direction:column; gap:7px; }
       html.light-mode .pqb-study-box { background:#f8fafc; border-color:#cbd5e1; color:#1e293b; }
-      .pqb-study-lbl { font-size:10.5px; font-weight:800; color:#7dd3fc; margin-bottom:2px; }
+      .pqb-study-lbl { font-size:11px; font-weight:700; color:#7dd3fc; margin-bottom:2px; }
       html.light-mode .pqb-study-lbl { color:#0369a1; }
-      .pqb-warn-box { padding:6px 8px; border-radius:8px; border-left:3px solid #f59e0b; background:rgba(245,158,11,0.1); color:#fde68a; font-size:11px; }
+      .pqb-warn-box { padding:7px 9px; border-radius:8px; border-left:3px solid #f59e0b; background:rgba(245,158,11,0.1); color:#fde68a; font-size:12px; font-weight:400; line-height:1.55; }
       html.light-mode .pqb-warn-box { background:#fef3c7; color:#92400e; }
 
       /* Pagination */
