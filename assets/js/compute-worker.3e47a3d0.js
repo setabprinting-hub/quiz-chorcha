@@ -44,24 +44,31 @@ function buildQbIndex(questions) {
 
 function filterQb(filters) {
   let ids = null;
-  const intersect = (map, val) => {
-    if (!val || val === 'all') return;
-    const set = map.get(String(val).trim().toLowerCase()) || new Set();
-    if (ids === null) ids = new Set(set);
+  const intersectMulti = (map, valOrArr) => {
+    const vals = (Array.isArray(valOrArr) ? valOrArr : (valOrArr && valOrArr !== 'all' ? [valOrArr] : []))
+      .map((x) => String(x || '').trim().toLowerCase())
+      .filter((x) => x && x !== 'all');
+    if (!vals.length) return;
+    const union = new Set();
+    for (let i = 0; i < vals.length; i++) {
+      const s = map.get(vals[i]);
+      if (s) s.forEach((id) => union.add(id));
+    }
+    if (ids === null) ids = union;
     else {
       for (const id of Array.from(ids)) {
-        if (!set.has(id)) ids.delete(id);
+        if (!union.has(id)) ids.delete(id);
       }
     }
   };
-  intersect(qbIndex.bySubject, filters.subject);
-  intersect(qbIndex.byPaper, filters.paper);
-  intersect(qbIndex.byChapter, filters.chapter);
-  intersect(qbIndex.bySubtopic, filters.topic || filters.subtopic);
-  intersect(qbIndex.byInst, filters.institution || filters.university);
-  intersect(qbIndex.byYear, filters.year);
-  intersect(qbIndex.byType, filters.type);
-  intersect(qbIndex.byOptionCount, filters.optionCount);
+  intersectMulti(qbIndex.bySubject, filters.subjects || filters.subject);
+  intersectMulti(qbIndex.byPaper, filters.papers || filters.paper);
+  intersectMulti(qbIndex.byChapter, filters.chapters || filters.chapter);
+  intersectMulti(qbIndex.bySubtopic, filters.subtopics || filters.topics || filters.topic || filters.subtopic);
+  intersectMulti(qbIndex.byInst, filters.institutions || filters.exams || filters.institution || filters.university);
+  intersectMulti(qbIndex.byYear, filters.years || filters.year);
+  intersectMulti(qbIndex.byType, filters.types || filters.type);
+  intersectMulti(qbIndex.byOptionCount, filters.optionCounts || filters.optionCount);
   let list = ids === null ? Array.from(qbIndex.items.values()) : Array.from(ids).map((id) => qbIndex.items.get(id)).filter(Boolean);
   const q = String(filters.search || '').trim().toLowerCase();
   if (q) {

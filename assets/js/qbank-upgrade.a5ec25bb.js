@@ -94,7 +94,16 @@
     exam: 'all',
     year: 'all',
     qType: 'all',
-    kindFilter: 'all', // 'all' | 'mcq4' | 'mcq5' | 'written'
+    kindFilter: 'all', // legacy alias synced to formats Set
+    subjects: new Set(),
+    papers: new Set(),
+    chapters: new Set(),
+    subtopics: new Set(),
+    exams: new Set(),
+    years: new Set(),
+    formats: new Set(), // 'mcq4' | 'mcq5' | 'written'
+    qTypes: new Set(),
+    statuses: new Set(),
     hasSvg: false,
     hasOptImg: false,
     hasAlt: false,
@@ -318,7 +327,9 @@
       .pqb-line2-left { display:flex; align-items:center; gap:5px; flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
       .pqb-line2-left::-webkit-scrollbar { display:none; }
       .pqb-line2-right { display:flex; align-items:center; gap:4px; flex-shrink:0; flex-wrap:nowrap; }
-      .pqb-search-wrap { position:relative; flex:1 1 130px; min-width:110px; max-width:220px; }
+      .pqb-search-wrap { position:relative; flex:0 1 140px; min-width:96px; max-width:200px; }
+      @media (max-width:1360px) { .pqb-facet-pill.pqb-xl-only { display:none; } }
+      @media (max-width:1023px) { .pqb-facet-pill.pqb-desk-only { display:none !important; } }
       .pqb-search-wrap svg { position:absolute; left:9px; top:50%; transform:translateY(-50%); width:13px; height:13px; color:#64748b; pointer-events:none; }
       .pqb-inp, .pqb-sel, .pqb-ta { border-radius:8px; border:1px solid #253349; background:#111827; color:#f1f5f9; font-size:11.5px; line-height:1.4; outline:none; transition:border-color 140ms ease; }
       .pqb-inp, .pqb-sel { height:30px; padding:0 6px; }
@@ -342,8 +353,9 @@
         .pqb-line1-right { gap:4px; }
         .pqb-hdr-pill, .pqb-hdr-primary { height:28px; padding:0 8px; font-size:10.5px; }
         .pqb-hdr-btn { height:28px; width:28px; }
-        .pqb-search-wrap { flex:1 1 110px; min-width:95px; }
-        #pqb-pagesize-sel, #pqb-toggle-exp-btn, #pqb-launch-room-btn { display:none; }
+        .pqb-search-wrap { flex:1 1 88px; min-width:74px; }
+        #pqb-pagesize-sel, #pqb-toggle-exp-btn, #pqb-launch-room-btn, #pqb-select-page-lbl, #pqb-exam-settings-btn { display:none; }
+        #pqb-launch-self-btn { padding:0 8px; font-size:10.5px; }
         .pqb-cards-grid { padding-bottom:92px; }
       }
 
@@ -363,10 +375,77 @@
       html.light-mode .pqb-btn.is-on { background:#ccfbf1; border-color:#14b8a6; color:#0f766e; }
       html.light-mode .pqb-btn-room { background:#ede9fe; border-color:#8b5cf6; color:#5b21b6; }
 
-      .pqb-chip { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:700; line-height:1.45; border:1px solid rgba(45,212,191,0.4); background:rgba(20,184,166,0.12); color:#5eead4; }
+      .pqb-chip { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:700; line-height:1.45; border:1px solid rgba(45,212,191,0.4); background:rgba(20,184,166,0.12); color:#5eead4; animation:pqbChipIn 170ms cubic-bezier(0.22,1,0.36,1); white-space:nowrap; flex-shrink:0; }
       .pqb-chip-ex { border-color:rgba(251,191,36,0.4); background:rgba(245,158,11,0.12); color:#fde68a; }
-      .pqb-chip button { background:none; border:0; color:inherit; cursor:pointer; font-weight:800; padding:0 1px; line-height:1; }
+      .pqb-chip-yr { border-color:rgba(167,139,250,0.42); background:rgba(139,92,246,0.14); color:#ddd6fe; }
+      .pqb-chip-fmt { border-color:rgba(56,189,248,0.42); background:rgba(14,165,233,0.13); color:#bae6fd; }
+      .pqb-chip button { background:none; border:0; color:inherit; cursor:pointer; font-weight:800; padding:0 2px; line-height:1; opacity:0.85; }
+      .pqb-chip button:hover { opacity:1; }
       html.light-mode .pqb-chip { background:#ccfbf1; border-color:#14b8a6; color:#0f766e; }
+      html.light-mode .pqb-chip-ex { background:#fef3c7; border-color:#f59e0b; color:#92400e; }
+      html.light-mode .pqb-chip-yr { background:#ede9fe; border-color:#8b5cf6; color:#5b21b6; }
+      html.light-mode .pqb-chip-fmt { background:#e0f2fe; border-color:#0ea5e9; color:#0369a1; }
+
+      /* Filter 3.0: Modern Multi-Select Facet Pills + Token Strip + Popover + Mobile Bottom Sheet */
+      .pqb-facet-pill { height:29px; padding:0 9px; border-radius:8px; border:1px solid #253349; background:#111827; color:#cbd5e1; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:border-color 140ms ease, background 140ms ease, color 140ms ease; }
+      .pqb-facet-pill:hover { border-color:#3b5274; color:#f8fafc; background:#172235; }
+      .pqb-facet-pill.is-active { border-color:rgba(45,212,191,0.6); background:rgba(20,184,166,0.16); color:#5eead4; }
+      .pqb-facet-badge { min-width:16px; height:16px; padding:0 4px; border-radius:999px; background:#14b8a6; color:#042f2e; font-size:9.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; font-variant-numeric:tabular-nums; }
+      .pqb-facet-chev { font-size:9px; opacity:0.7; }
+      html.light-mode .pqb-facet-pill { background:#f8fafc; border-color:#cbd5e1; color:#334155; }
+      html.light-mode .pqb-facet-pill.is-active { background:#ccfbf1; border-color:#14b8a6; color:#0f766e; }
+
+      .pqb-active-strip { display:flex; align-items:center; gap:5px; padding:5px 2px 1px; border-top:1px dashed #1e293b; overflow-x:auto; scrollbar-width:none; flex-wrap:nowrap; }
+      .pqb-active-strip::-webkit-scrollbar { display:none; }
+      html.light-mode .pqb-active-strip { border-top-color:#e2e8f0; }
+
+      .pqb-ms-pop { position:fixed; z-index:9150; border-radius:14px; border:1px solid #26344a; background:#0f172a; padding:10px; box-shadow:0 22px 54px rgba(0,0,0,0.62); width:min(300px, calc(100vw - 24px)); display:flex; flex-direction:column; gap:8px; transform-origin:top left; animation:pqbPopIn 160ms cubic-bezier(0.22,1,0.36,1); }
+      html.light-mode .pqb-ms-pop { background:#ffffff; border-color:#cbd5e1; box-shadow:0 16px 40px rgba(15,23,42,0.16); color:#0f172a; }
+      .pqb-ms-search { width:100%; height:30px; padding:0 9px; border-radius:8px; border:1px solid #26344a; background:#0b1120; color:#f1f5f9; font-size:11.5px; outline:none; }
+      .pqb-ms-search:focus { border-color:#14b8a6; }
+      html.light-mode .pqb-ms-search { background:#f8fafc; border-color:#cbd5e1; color:#0f172a; }
+      .pqb-ms-list { max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:2px; padding-right:2px; }
+      .pqb-ms-opt { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border-radius:8px; font-size:12px; font-weight:600; color:#e2e8f0; cursor:pointer; user-select:none; transition:background 110ms ease, opacity 140ms ease; }
+      .pqb-ms-opt:hover { background:#1a2538; }
+      .pqb-ms-opt.is-checked { background:rgba(20,184,166,0.14); color:#5eead4; }
+      .pqb-ms-opt.is-zero { opacity:0.42; }
+      .pqb-ms-opt-l { display:flex; align-items:center; gap:7px; min-width:0; flex:1; }
+      .pqb-ms-opt-l span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .pqb-ms-opt input[type="checkbox"] { accent-color:#14b8a6; width:14px; height:14px; margin:0; flex-shrink:0; }
+      .pqb-ms-cnt { font-size:10.5px; font-variant-numeric:tabular-nums; opacity:0.78; padding:1px 6px; border-radius:999px; background:rgba(148,163,184,0.12); flex-shrink:0; }
+      html.light-mode .pqb-ms-opt { color:#0f172a; }
+      html.light-mode .pqb-ms-opt:hover { background:#f1f5f9; }
+      html.light-mode .pqb-ms-opt.is-checked { background:#ccfbf1; color:#0f766e; }
+
+      /* Mobile Airbnb-Style Bottom Sheet / Desktop All-Filters Drawer */
+      .pqb-fs-backdrop { position:fixed; inset:0; z-index:9200; background:rgba(2,6,23,0.68); display:flex; align-items:flex-end; justify-content:center; animation:pqbFadeIn 180ms ease; }
+      .pqb-fs-sheet { width:100%; max-width:560px; max-height:88vh; background:#0f172a; border:1px solid #26344a; border-bottom:0; border-radius:20px 20px 0 0; display:flex; flex-direction:column; overflow:hidden; animation:pqbSheetUp 260ms cubic-bezier(0.16,1,0.36,1); }
+      @media (min-width:1024px) {
+        .pqb-fs-backdrop { align-items:center; padding:20px; }
+        .pqb-fs-sheet { max-width:720px; max-height:84vh; border-radius:18px; border-bottom:1px solid #26344a; animation:pqbPopIn 180ms cubic-bezier(0.22,1,0.36,1); }
+      }
+      html.light-mode .pqb-fs-sheet { background:#ffffff; border-color:#cbd5e1; color:#0f172a; }
+      .pqb-fs-handle { width:38px; height:4px; border-radius:999px; background:#334155; margin:8px auto 0; flex-shrink:0; }
+      @media (min-width:1024px) { .pqb-fs-handle { display:none; } }
+      .pqb-fs-hdr { display:flex; align-items:center; justify-content:space-between; padding:10px 16px; border-bottom:1px solid #1e293b; flex-shrink:0; }
+      html.light-mode .pqb-fs-hdr { border-bottom-color:#e2e8f0; }
+      .pqb-fs-body { flex:1; overflow-y:auto; padding:12px 16px; display:flex; flex-direction:column; gap:14px; }
+      .pqb-fs-sec-lbl { font-size:11px; font-weight:800; color:#94a3b8; display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; letter-spacing:0.01em; }
+      .pqb-fs-pills { display:flex; flex-wrap:wrap; gap:6px; }
+      .pqb-fs-pill { padding:5px 10px; border-radius:999px; border:1px solid #26344a; background:#111827; color:#cbd5e1; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 130ms ease; }
+      .pqb-fs-pill:hover { border-color:#475569; color:#fff; }
+      .pqb-fs-pill.is-on { border-color:#14b8a6; background:rgba(20,184,166,0.18); color:#5eead4; }
+      .pqb-fs-pill.is-zero { opacity:0.4; }
+      html.light-mode .pqb-fs-pill { background:#f8fafc; border-color:#cbd5e1; color:#334155; }
+      html.light-mode .pqb-fs-pill.is-on { background:#ccfbf1; border-color:#14b8a6; color:#0f766e; }
+      .pqb-fs-foot { padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top:1px solid #1e293b; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-shrink:0; background:#0b1120; }
+      html.light-mode .pqb-fs-foot { border-top-color:#e2e8f0; background:#f8fafc; }
+
+      @keyframes pqbChipIn { from { opacity:0; transform:scale(0.88); } to { opacity:1; transform:scale(1); } }
+      @keyframes pqbFadeIn { from { opacity:0; } to { opacity:1; } }
+      @keyframes pqbSheetUp { from { opacity:0.7; transform:translate3d(0,100%,0); } to { opacity:1; transform:translate3d(0,0,0); } }
+      html.shanto-mode .pqb-chip, html.shanto-mode .pqb-ms-pop, html.shanto-mode .pqb-fs-backdrop, html.shanto-mode .pqb-fs-sheet { animation:none !important; transition:none !important; }
+      @media (prefers-reduced-motion: reduce) { .pqb-chip, .pqb-ms-pop, .pqb-fs-backdrop, .pqb-fs-sheet { animation:none !important; transition:none !important; } }
 
       .pqb-popover { position:fixed; z-index:9100; border-radius:14px; border:1px solid #26344a; background:#0f172a; padding:12px; box-shadow:0 20px 50px rgba(0,0,0,0.58); width:min(320px,calc(100vw - 24px)); animation:pqbPopIn 150ms cubic-bezier(0.22,1,0.36,1); }
       html.light-mode .pqb-popover { background:#fff; border-color:#cbd5e1; color:#0f172a; box-shadow:0 16px 36px rgba(15,23,42,0.16); }
@@ -537,126 +616,253 @@
     footer.insertBefore(pill, footer.firstChild);
   }
 
-  /* ---- STRICT Primary-Subject Matching (ZERO Physics/Chem leaks inside Higher Math!) ---- */
-  function topicMatchSubject(topics, targetSubj) {
-    if (targetSubj === 'all') return true;
-    if (targetSubj === '__untagged__') return topics.length === 0;
-    if (!topics.length) return false;
-    if (ui.includeCrossTopic) return topics.some((t) => t.subject === targetSubj);
-    return topics[0].subject === targetSubj;
+  const FILTER_PRESETS_KEY = 'palla_qb_filter_presets_v1';
+  const FORMAT_LBL = { mcq4: 'MCQ ৪ অপশন', mcq5: 'MCQ ৫ অপশন', written: 'লিখিত' };
+  const STATUS_LBL = { published: 'প্রকাশিত', needsReview: 'রিভিউ', draft: 'ড্রাফট' };
+
+  function loadFilterPresets() {
+    try {
+      const a = JSON.parse(localStorage.getItem(FILTER_PRESETS_KEY) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function saveFilterPresets(list) {
+    try { localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify((list || []).slice(0, 12))); } catch (e) {}
+  }
+  function serializeFilterState() {
+    return {
+      subjects: Array.from(ui.subjects),
+      papers: Array.from(ui.papers),
+      chapters: Array.from(ui.chapters),
+      subtopics: Array.from(ui.subtopics),
+      exams: Array.from(ui.exams),
+      years: Array.from(ui.years),
+      formats: Array.from(ui.formats),
+      qTypes: Array.from(ui.qTypes),
+      statuses: Array.from(ui.statuses),
+      includeCrossTopic: Boolean(ui.includeCrossTopic),
+      hasSvg: Boolean(ui.hasSvg),
+      hasOptImg: Boolean(ui.hasOptImg),
+      hasAlt: Boolean(ui.hasAlt),
+      hasTwist: Boolean(ui.hasTwist),
+      search: String(ui.search || '')
+    };
+  }
+  function applyPresetObject(p) {
+    if (!p) return;
+    ui.subjects = new Set(p.subjects || []);
+    ui.papers = new Set(p.papers || []);
+    ui.chapters = new Set(p.chapters || []);
+    ui.subtopics = new Set(p.subtopics || []);
+    ui.exams = new Set(p.exams || []);
+    ui.years = new Set(p.years || []);
+    ui.formats = new Set(p.formats || []);
+    ui.qTypes = new Set(p.qTypes || []);
+    ui.statuses = new Set(p.statuses || []);
+    ui.includeCrossTopic = Boolean(p.includeCrossTopic);
+    ui.hasSvg = Boolean(p.hasSvg);
+    ui.hasOptImg = Boolean(p.hasOptImg);
+    ui.hasAlt = Boolean(p.hasAlt);
+    ui.hasTwist = Boolean(p.hasTwist);
+    if (typeof p.search === 'string') ui.search = p.search;
+    syncLegacyFilterAliases();
+    ui.page = 1;
+    refreshView();
+  }
+  function syncLegacyFilterAliases() {
+    ui.subject = ui.subjects.size === 1 ? Array.from(ui.subjects)[0] : 'all';
+    ui.paper = ui.papers.size === 1 ? Array.from(ui.papers)[0] : 'all';
+    ui.chapter = ui.chapters.size === 1 ? Array.from(ui.chapters)[0] : 'all';
+    ui.subtopic = ui.subtopics.size === 1 ? Array.from(ui.subtopics)[0] : 'all';
+    ui.exam = ui.exams.size === 1 ? Array.from(ui.exams)[0] : 'all';
+    ui.year = ui.years.size === 1 ? Array.from(ui.years)[0] : 'all';
+    ui.qType = ui.qTypes.size === 1 ? Array.from(ui.qTypes)[0] : 'all';
+    ui.kindFilter = ui.formats.size === 1 ? Array.from(ui.formats)[0] : 'all';
+    ui.status = ui.statuses.size === 1 ? Array.from(ui.statuses)[0] : 'all';
+  }
+  function getFormatCode(q) {
+    if (q.type === 'written') return 'written';
+    return (q.options || []).length === 5 ? 'mcq5' : 'mcq4';
   }
 
+  /* ---- STRICT Primary-Subject Matching (Multi-Select OR within facet, AND across facets!) ---- */
+  function topicMatchSubjects(topics, subjSet) {
+    if (!subjSet || subjSet.size === 0) return true;
+    if (subjSet.has('__untagged__') && topics.length === 0) return true;
+    if (!topics.length) return false;
+    if (ui.includeCrossTopic) return topics.some((t) => subjSet.has(t.subject));
+    return subjSet.has(topics[0].subject);
+  }
+  function getScopedTopics(topics, subjSet) {
+    if (!subjSet || subjSet.size === 0 || (subjSet.size === 1 && subjSet.has('__untagged__'))) return topics;
+    return ui.includeCrossTopic ? topics.filter((t) => subjSet.has(t.subject)) : (topics[0] ? [topics[0]] : []);
+  }
+  function matchesExcluding(raw, excludeKey) {
+    const q = getNorm(raw);
+    const topics = getNormTopics(q);
+    if (excludeKey !== 'subjects' && !topicMatchSubjects(topics, ui.subjects)) return false;
+    const scope = excludeKey === 'subjects' ? topics : getScopedTopics(topics, ui.subjects);
+    if (excludeKey !== 'papers' && ui.papers.size > 0 && !scope.some((t) => ui.papers.has(t.paper))) return false;
+    if (excludeKey !== 'chapters' && ui.chapters.size > 0 && !scope.some((t) => (ui.papers.size === 0 || ui.papers.has(t.paper)) && ui.chapters.has(t.chapter))) return false;
+    if (excludeKey !== 'subtopics' && ui.subtopics.size > 0 && !scope.some((t) => (ui.papers.size === 0 || ui.papers.has(t.paper)) && (ui.chapters.size === 0 || ui.chapters.has(t.chapter)) && ui.subtopics.has(t.subtopic))) return false;
+    if (excludeKey !== 'exams' && ui.exams.size > 0 && !(q.exams || []).some((ex) => ui.exams.has(ex.institution))) return false;
+    if (excludeKey !== 'years' && ui.years.size > 0 && !(q.exams || []).some((ex) => ui.years.has(ex.year))) return false;
+    if (excludeKey !== 'qTypes' && ui.qTypes.size > 0 && !(q.questionTypes || []).some((tp) => ui.qTypes.has(tp))) return false;
+    if (excludeKey !== 'formats' && ui.formats.size > 0 && !ui.formats.has(getFormatCode(q))) return false;
+    if (excludeKey !== 'statuses' && ui.statuses.size > 0 && !ui.statuses.has(q.status)) return false;
+    if (ui.hasSvg && !((q.questionMedia && (q.questionMedia.svg || q.questionMedia.imageUrl)) || (q.explanationMedia && (q.explanationMedia.svg || q.explanationMedia.imageUrl)))) return false;
+    if (ui.hasOptImg && !(q.options || []).some((o) => o && o.media && (o.media.svg || o.media.imageUrl))) return false;
+    if (ui.hasAlt && !(q.alternatives && q.alternatives.length)) return false;
+    if (ui.hasTwist && !(q.twists && q.twists.length)) return false;
+    const term = ui.search.trim().toLowerCase();
+    if (term) {
+      const hay = [q.stem || '', q.reference || '', topics.map((t) => t.canonicalPath).join(' '), (q.exams || []).map((e) => `${e.institution} ${e.year} ${e.label}`).join(' '), (q.concepts || []).join(' '), (q.formulas || []).join(' '), (q.options || []).map((o) => o.text || '').join(' ')].join(' ').toLowerCase();
+      if (!hay.includes(term)) return false;
+    }
+    return true;
+  }
+
+  /* ---- Disjunctive Cross-Filtered Facet Counts (Airbnb / Stripe Standard!) ---- */
   function computeFacets(items) {
-    const subjCounts = new Map();
-    const paperCounts = new Map();
-    const chapterCounts = new Map();
-    const subtopicCounts = new Map();
-    const exams = new Map();
-    const years = new Set();
-    const types = new Set();
+    const allSubjs = new Set(), allPapers = new Set(), allChapters = new Set(), allSubtopics = new Set();
+    const allExams = new Set(), allYears = new Set(), allTypes = new Set();
+    const subjCounts = new Map(), paperCounts = new Map(), chapterCounts = new Map(), subtopicCounts = new Map();
+    const examCounts = new Map(), yearCounts = new Map(), formatCounts = new Map([['mcq4', 0], ['mcq5', 0], ['written', 0]]);
+    const typeCounts = new Map(), statusCounts = new Map([['published', 0], ['needsReview', 0], ['draft', 0]]);
     let untaggedCount = 0;
 
     for (let i = 0; i < items.length; i++) {
-      const q = getNorm(items[i]);
+      const raw = items[i];
+      const q = getNorm(raw);
       const topics = getNormTopics(q);
       if (!topics.length) untaggedCount++;
-      else {
-        const list = ui.includeCrossTopic ? Array.from(new Set(topics.map((t) => t.subject).filter(Boolean))) : (topics[0].subject ? [topics[0].subject] : []);
+      topics.forEach((t) => {
+        if (t.subject) allSubjs.add(t.subject);
+        if (t.paper) allPapers.add(t.paper);
+        if (t.chapter) allChapters.add(t.chapter);
+        if (t.subtopic) allSubtopics.add(t.subtopic);
+      });
+      (q.exams || []).forEach((ex) => { if (ex.institution) allExams.add(ex.institution); if (ex.year) allYears.add(ex.year); });
+      (q.questionTypes || []).forEach((tp) => { if (tp) allTypes.add(tp); });
+
+      if (matchesExcluding(raw, 'subjects')) {
+        const list = ui.includeCrossTopic ? Array.from(new Set(topics.map((t) => t.subject).filter(Boolean))) : (topics[0]?.subject ? [topics[0].subject] : []);
         list.forEach((s) => subjCounts.set(s, (subjCounts.get(s) || 0) + 1));
       }
-
-      if (topicMatchSubject(topics, ui.subject)) {
-        const scopeTopics = (ui.subject === 'all' || ui.subject === '__untagged__') ? topics : (ui.includeCrossTopic ? topics.filter((t) => t.subject === ui.subject) : [topics[0]]);
-        const sp = new Set(), sc = new Set(), ss = new Set();
-        scopeTopics.forEach((t) => {
-          if (t && t.paper && !sp.has(t.paper)) { sp.add(t.paper); paperCounts.set(t.paper, (paperCounts.get(t.paper) || 0) + 1); }
-          if (t && (ui.paper === 'all' || t.paper === ui.paper) && t.chapter && !sc.has(t.chapter)) { sc.add(t.chapter); chapterCounts.set(t.chapter, (chapterCounts.get(t.chapter) || 0) + 1); }
-          if (t && (ui.paper === 'all' || t.paper === ui.paper) && (ui.chapter === 'all' || t.chapter === ui.chapter) && t.subtopic && !ss.has(t.subtopic)) { ss.add(t.subtopic); subtopicCounts.set(t.subtopic, (subtopicCounts.get(t.subtopic) || 0) + 1); }
-        });
+      if (matchesExcluding(raw, 'papers')) {
+        const sp = new Set();
+        getScopedTopics(topics, ui.subjects).forEach((t) => { if (t.paper && !sp.has(t.paper)) { sp.add(t.paper); paperCounts.set(t.paper, (paperCounts.get(t.paper) || 0) + 1); } });
       }
-
-      (q.exams || []).forEach((ex) => { if (ex.institution) exams.set(ex.institution, (exams.get(ex.institution) || 0) + 1); if (ex.year) years.add(ex.year); });
-      (q.questionTypes || []).forEach((tp) => { if (tp) types.add(tp); });
+      if (matchesExcluding(raw, 'chapters')) {
+        const sc = new Set();
+        getScopedTopics(topics, ui.subjects).forEach((t) => { if ((ui.papers.size === 0 || ui.papers.has(t.paper)) && t.chapter && !sc.has(t.chapter)) { sc.add(t.chapter); chapterCounts.set(t.chapter, (chapterCounts.get(t.chapter) || 0) + 1); } });
+      }
+      if (matchesExcluding(raw, 'subtopics')) {
+        const ss = new Set();
+        getScopedTopics(topics, ui.subjects).forEach((t) => { if ((ui.papers.size === 0 || ui.papers.has(t.paper)) && (ui.chapters.size === 0 || ui.chapters.has(t.chapter)) && t.subtopic && !ss.has(t.subtopic)) { ss.add(t.subtopic); subtopicCounts.set(t.subtopic, (subtopicCounts.get(t.subtopic) || 0) + 1); } });
+      }
+      if (matchesExcluding(raw, 'exams')) {
+        const se = new Set();
+        (q.exams || []).forEach((ex) => { if (ex.institution && !se.has(ex.institution)) { se.add(ex.institution); examCounts.set(ex.institution, (examCounts.get(ex.institution) || 0) + 1); } });
+      }
+      if (matchesExcluding(raw, 'years')) {
+        const sy = new Set();
+        (q.exams || []).forEach((ex) => { if (ex.year && !sy.has(ex.year)) { sy.add(ex.year); yearCounts.set(ex.year, (yearCounts.get(ex.year) || 0) + 1); } });
+      }
+      if (matchesExcluding(raw, 'formats')) {
+        const fc = getFormatCode(q);
+        formatCounts.set(fc, (formatCounts.get(fc) || 0) + 1);
+      }
+      if (matchesExcluding(raw, 'qTypes')) {
+        const st = new Set();
+        (q.questionTypes || []).forEach((tp) => { if (tp && !st.has(tp)) { st.add(tp); typeCounts.set(tp, (typeCounts.get(tp) || 0) + 1); } });
+      }
+      if (matchesExcluding(raw, 'statuses')) {
+        statusCounts.set(q.status, (statusCounts.get(q.status) || 0) + 1);
+      }
     }
 
-    const byCnt = (m) => Array.from(m.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    // Include any known values with 0 count so multi-select users never lose visibility
+    allSubjs.forEach((k) => { if (!subjCounts.has(k)) subjCounts.set(k, 0); });
+    allPapers.forEach((k) => { if (!paperCounts.has(k)) paperCounts.set(k, 0); });
+    allExams.forEach((k) => { if (!examCounts.has(k)) examCounts.set(k, 0); });
+    allYears.forEach((k) => { if (!yearCounts.has(k)) yearCounts.set(k, 0); });
+    allTypes.forEach((k) => { if (!typeCounts.has(k)) typeCounts.set(k, 0); });
+
+    const byCnt = (m) => Array.from(m.entries()).sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
     return {
       subjEntries: byCnt(subjCounts),
       paperEntries: Array.from(paperCounts.entries()).sort((a, b) => a[0].localeCompare(b[0])),
       chapterEntries: byCnt(chapterCounts),
       subtopicEntries: byCnt(subtopicCounts),
-      examEntries: byCnt(exams),
-      years: Array.from(years).sort().reverse(),
-      types: Array.from(types).sort(),
+      examEntries: byCnt(examCounts),
+      yearEntries: Array.from(yearCounts.entries()).sort((a, b) => b[0].localeCompare(a[0])),
+      years: Array.from(allYears).sort().reverse(),
+      formatEntries: [['mcq4', formatCounts.get('mcq4') || 0], ['mcq5', formatCounts.get('mcq5') || 0], ['written', formatCounts.get('written') || 0]],
+      typeEntries: byCnt(typeCounts),
+      types: Array.from(allTypes).sort(),
+      statusEntries: [['published', statusCounts.get('published') || 0], ['needsReview', statusCounts.get('needsReview') || 0], ['draft', statusCounts.get('draft') || 0]],
       untaggedCount
     };
   }
 
   function applyFilters(allItems) {
-    const term = ui.search.trim().toLowerCase();
-    return allItems.filter((raw) => {
-      const q = getNorm(raw);
-      const topics = getNormTopics(q);
-      if (!topicMatchSubject(topics, ui.subject)) return false;
-      const scope = (ui.subject === 'all' || ui.subject === '__untagged__') ? topics : (ui.includeCrossTopic ? topics.filter((t) => t.subject === ui.subject) : (topics[0] ? [topics[0]] : []));
-      if (ui.paper !== 'all' && !scope.some((t) => t.paper === ui.paper)) return false;
-      if (ui.chapter !== 'all' && !scope.some((t) => (ui.paper === 'all' || t.paper === ui.paper) && t.chapter === ui.chapter)) return false;
-      if (ui.subtopic !== 'all' && !scope.some((t) => (ui.paper === 'all' || t.paper === ui.paper) && (ui.chapter === 'all' || t.chapter === ui.chapter) && t.subtopic === ui.subtopic)) return false;
-      if (ui.exam !== 'all' && !(q.exams || []).some((ex) => ex.institution === ui.exam)) return false;
-      if (ui.year !== 'all' && !(q.exams || []).some((ex) => ex.year === ui.year)) return false;
-      if (ui.qType !== 'all' && !(q.questionTypes || []).includes(ui.qType)) return false;
-      if (ui.kindFilter === 'written' && q.type !== 'written') return false;
-      if (ui.kindFilter === 'mcq4' && (q.type === 'written' || (q.options || []).length !== 4)) return false;
-      if (ui.kindFilter === 'mcq5' && (q.type === 'written' || (q.options || []).length !== 5)) return false;
-      if (ui.hasSvg && !((q.questionMedia && (q.questionMedia.svg || q.questionMedia.imageUrl)) || (q.explanationMedia && (q.explanationMedia.svg || q.explanationMedia.imageUrl)))) return false;
-      if (ui.hasOptImg && !(q.options || []).some((o) => o && o.media && (o.media.svg || o.media.imageUrl))) return false;
-      if (ui.hasAlt && !(q.alternatives && q.alternatives.length)) return false;
-      if (ui.hasTwist && !(q.twists && q.twists.length)) return false;
-      if (ui.status !== 'all' && q.status !== ui.status) return false;
-      if (term) {
-        const hay = [q.stem || '', q.reference || '', topics.map((t) => t.canonicalPath).join(' '), (q.exams || []).map((e) => `${e.institution} ${e.year} ${e.label}`).join(' '), (q.concepts || []).join(' '), (q.formulas || []).join(' '), (q.options || []).map((o) => o.text || '').join(' ')].join(' ').toLowerCase();
-        if (!hay.includes(term)) return false;
-      }
-      return true;
-    });
+    return allItems.filter((raw) => matchesExcluding(raw, ''));
   }
 
+  function getActiveFilterCount() {
+    return ui.subjects.size + ui.papers.size + ui.chapters.size + ui.subtopics.size +
+      ui.exams.size + ui.years.size + ui.formats.size + ui.qTypes.size + ui.statuses.size +
+      (ui.includeCrossTopic ? 1 : 0) + (ui.hasSvg ? 1 : 0) + (ui.hasOptImg ? 1 : 0) +
+      (ui.hasAlt ? 1 : 0) + (ui.hasTwist ? 1 : 0);
+  }
   function hasActiveFilters() {
-    return Boolean(ui.search.trim() || ui.subject !== 'all' || ui.paper !== 'all' || ui.chapter !== 'all' || ui.subtopic !== 'all' || ui.exam !== 'all' || ui.year !== 'all' || ui.qType !== 'all' || ui.kindFilter !== 'all' || ui.hasSvg || ui.hasOptImg || ui.hasAlt || ui.hasTwist || ui.status !== 'all');
+    return Boolean(ui.search.trim() || getActiveFilterCount() > 0);
   }
   function resetFilters() {
-    ui.search = ''; ui.subject = 'all'; ui.paper = 'all'; ui.chapter = 'all'; ui.subtopic = 'all';
-    ui.exam = 'all'; ui.year = 'all'; ui.qType = 'all'; ui.kindFilter = 'all'; ui.hasSvg = false; ui.hasOptImg = false;
-    ui.hasAlt = false; ui.hasTwist = false; ui.status = 'all'; ui.page = 1;
+    ui.search = '';
+    ui.subjects.clear(); ui.papers.clear(); ui.chapters.clear(); ui.subtopics.clear();
+    ui.exams.clear(); ui.years.clear(); ui.formats.clear(); ui.qTypes.clear(); ui.statuses.clear();
+    ui.includeCrossTopic = false; ui.hasSvg = false; ui.hasOptImg = false;
+    ui.hasAlt = false; ui.hasTwist = false; ui.page = 1;
+    syncLegacyFilterAliases();
     refreshView();
   }
 
-  /* ---- Render Sticky Filter Bar ---- */
+  /* ---- Render Modern Filter 3.0 Command Bar + Conditional Token Strip ---- */
   function renderStickyBar(facets, filtered) {
     const bar = document.getElementById('palla-qb-sticky-bar');
     if (!bar) return;
     const selIds = getSelectedIds();
     const selCount = selIds.size;
+
     const chips = [];
-    if (ui.subject !== 'all') chips.push({ k: 'subject', l: ui.subject === '__untagged__' ? 'টপিক নেই' : ui.subject });
-    if (ui.paper !== 'all') chips.push({ k: 'paper', l: ui.paper });
-    if (ui.chapter !== 'all') chips.push({ k: 'chapter', l: ui.chapter });
-    if (ui.subtopic !== 'all') chips.push({ k: 'subtopic', l: ui.subtopic });
-    if (ui.exam !== 'all') chips.push({ k: 'exam', l: ui.exam, ex: true });
-    if (ui.year !== 'all') chips.push({ k: 'year', l: ui.year, ex: true });
-    if (ui.qType !== 'all') chips.push({ k: 'qType', l: ui.qType });
-    if (ui.hasSvg) chips.push({ k: 'hasSvg', l: 'SVG আছে' });
-    if (ui.hasOptImg) chips.push({ k: 'hasOptImg', l: 'অপশন চিত্র' });
-    if (ui.hasAlt) chips.push({ k: 'hasAlt', l: 'বিকল্প' });
-    if (ui.hasTwist) chips.push({ k: 'hasTwist', l: 'টুইস্ট' });
-    if (ui.status !== 'all') chips.push({ k: 'status', l: ui.status === 'needsReview' ? 'রিভিউ' : (ui.status === 'draft' ? 'ড্রাফট' : 'প্রকাশিত') });
+    ui.subjects.forEach((v) => chips.push({ group: 'subjects', v, l: v === '__untagged__' ? 'টপিক নেই' : v, cls: '' }));
+    ui.papers.forEach((v) => chips.push({ group: 'papers', v, l: v, cls: '' }));
+    ui.chapters.forEach((v) => chips.push({ group: 'chapters', v, l: v, cls: '' }));
+    ui.subtopics.forEach((v) => chips.push({ group: 'subtopics', v, l: v, cls: '' }));
+    ui.exams.forEach((v) => chips.push({ group: 'exams', v, l: v, cls: 'pqb-chip-ex' }));
+    ui.years.forEach((v) => chips.push({ group: 'years', v, l: v, cls: 'pqb-chip-yr' }));
+    ui.formats.forEach((v) => chips.push({ group: 'formats', v, l: FORMAT_LBL[v] || v, cls: 'pqb-chip-fmt' }));
+    ui.qTypes.forEach((v) => chips.push({ group: 'qTypes', v, l: v, cls: '' }));
+    ui.statuses.forEach((v) => chips.push({ group: 'statuses', v, l: STATUS_LBL[v] || v, cls: '' }));
+    if (ui.includeCrossTopic) chips.push({ group: 'flag', v: 'includeCrossTopic', l: 'ক্রস-টপিক', cls: 'pqb-chip-yr' });
+    if (ui.hasSvg) chips.push({ group: 'flag', v: 'hasSvg', l: 'SVG আছে', cls: 'pqb-chip-fmt' });
+    if (ui.hasOptImg) chips.push({ group: 'flag', v: 'hasOptImg', l: 'অপশন চিত্র', cls: 'pqb-chip-fmt' });
+    if (ui.hasAlt) chips.push({ group: 'flag', v: 'hasAlt', l: 'বিকল্প', cls: '' });
+    if (ui.hasTwist) chips.push({ group: 'flag', v: 'hasTwist', l: 'টুইস্ট', cls: '' });
 
     const diag = E ? E.diagnoseCorruptedQuestions(ui.allItems) : { bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, ansMismatchCount: 0 };
     const warnTotal = diag.bleedCount + diag.rawHeaderCount + diag.spoilerMediaCount + (diag.ansMismatchCount || 0);
-    const extraCount = (ui.includeCrossTopic ? 1 : 0) + (ui.qType !== 'all' ? 1 : 0) + (ui.kindFilter !== 'all' ? 1 : 0) + (ui.hasSvg ? 1 : 0) + (ui.hasOptImg ? 1 : 0) + (ui.hasAlt ? 1 : 0) + (ui.hasTwist ? 1 : 0) + (ui.status !== 'all' ? 1 : 0);
+    const totalActive = getActiveFilterCount();
     const pSize = ui.pageSize > 0 ? ui.pageSize : Math.max(1, filtered.length);
     const pageSlice = filtered.slice((ui.page - 1) * pSize, ui.page * pSize);
     const allPageSelected = pageSlice.length > 0 && pageSlice.every((q) => selIds.has(q.id));
+
+    const mkPill = (key, label, count, clsExtra) => `
+      <button type="button" class="pqb-facet-pill ${clsExtra || ''} ${count > 0 ? 'is-active' : ''}" data-pqb-ms-btn="${key}">
+        <span>${label}</span>${count > 0 ? `<span class="pqb-facet-badge">${bn(count)}</span>` : ''}<span class="pqb-facet-chev">▾</span>
+      </button>`;
 
     bar.innerHTML = `
       ${warnTotal > 0 ? `
@@ -669,27 +875,16 @@
         <div class="pqb-line2-left">
           <div class="pqb-search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="pqb-ui-search" type="search" class="pqb-inp pqb-search-inp" placeholder="খুঁজো... প্রশ্ন, টপিক, সূত্র" value="${esc(ui.search)}" />
+            <input id="pqb-ui-search" type="search" class="pqb-inp pqb-search-inp" placeholder="খুঁজো... (প্রেস /)" value="${esc(ui.search)}" />
           </div>
-          <select id="pqb-f-paper" class="pqb-sel pqb-desk-only" aria-label="পত্র">
-            <option value="all">সব পত্র</option>
-            ${facets.paperEntries.map(([p, c]) => `<option value="${esc(p)}" ${ui.paper === p ? 'selected' : ''}>${esc(p)} (${bn(c)})</option>`).join('')}
-          </select>
-          <select id="pqb-f-chapter" class="pqb-sel pqb-desk-only" aria-label="অধ্যায়" style="max-width:155px;">
-            <option value="all">সব অধ্যায় (${bn(facets.chapterEntries.length)})</option>
-            ${facets.chapterEntries.map(([c, n]) => `<option value="${esc(c)}" ${ui.chapter === c ? 'selected' : ''}>${esc(c)} (${bn(n)})</option>`).join('')}
-          </select>
-          <select id="pqb-f-exam" class="pqb-sel pqb-desk-only pqb-xl-only" aria-label="পরীক্ষা" style="max-width:108px;">
-            <option value="all">সব পরীক্ষা</option>
-            ${facets.examEntries.map(([k, v]) => `<option value="${esc(k)}" ${ui.exam === k ? 'selected' : ''}>${esc(k)} (${bn(v)})</option>`).join('')}
-          </select>
-          <select id="pqb-f-year" class="pqb-sel pqb-desk-only pqb-xl-only" aria-label="সাল" style="max-width:82px;">
-            <option value="all">সব সাল</option>
-            ${facets.years.map((y) => `<option value="${esc(y)}" ${ui.year === y ? 'selected' : ''}>${esc(y)}</option>`).join('')}
-          </select>
-          <button id="pqb-more-filter-btn" type="button" class="pqb-btn ${extraCount ? 'is-on' : ''}">ফিল্টার +${extraCount ? ` (${bn(extraCount)})` : ''}</button>
+          ${mkPill('papers', 'পত্র', ui.papers.size, 'pqb-desk-only')}
+          ${mkPill('chapters', 'অধ্যায়', ui.chapters.size, 'pqb-desk-only')}
+          ${mkPill('exams', 'পরীক্ষা', ui.exams.size, 'pqb-desk-only')}
+          ${mkPill('years', 'সাল', ui.years.size, 'pqb-desk-only')}
+          ${mkPill('formats', 'ফরম্যাট', ui.formats.size, 'pqb-desk-only pqb-xl-only')}
+          <button id="pqb-more-filter-btn" type="button" class="pqb-btn ${totalActive ? 'is-on' : ''}">ফিল্টার +${totalActive ? ` (${bn(totalActive)})` : ''}</button>
           ${hasActiveFilters() ? `<button id="pqb-reset-filter-btn" type="button" class="pqb-btn" title="সব রিসেট">↺</button>` : ''}
-          <label class="pqb-btn" style="cursor:pointer;" title="এই পেজের সব নির্বাচন">
+          <label id="pqb-select-page-lbl" class="pqb-btn" style="cursor:pointer;" title="এই পেজের সব নির্বাচন">
             <input id="pqb-select-page-chk" type="checkbox" ${allPageSelected ? 'checked' : ''} style="accent-color:#10b981;margin:0;" />
             <span>সব</span>
           </label>
@@ -709,6 +904,14 @@
         </div>
       </div>
 
+      ${chips.length > 0 ? `
+      <div class="pqb-active-strip" id="pqb-active-chip-strip">
+        <span style="font-size:10.5px;font-weight:800;color:#94a3b8;flex-shrink:0;">ফলাফল: ${bn(filtered.length)}</span>
+        ${chips.map((c) => `<span class="pqb-chip ${c.cls}">${esc(c.l)} <button type="button" data-pqb-rmgroup="${c.group}" data-pqb-rmval="${esc(c.v)}" aria-label="${esc(c.l)} সরাও">×</button></span>`).join('')}
+        <button type="button" id="pqb-save-preset-inline" class="pqb-btn" style="height:22px;padding:0 7px;font-size:10px;border-style:dashed;color:#7dd3fc;">+ প্রিসেট</button>
+        <button type="button" id="pqb-clear-all-chips" class="pqb-btn pqb-btn-danger" style="height:22px;padding:0 7px;font-size:10px;">সব রিসেট</button>
+      </div>` : ''}
+
       ${selCount > 0 ? `
       <div class="pqb-bulk-bar">
         <strong>${bn(selCount)}টি নির্বাচিত</strong>
@@ -726,14 +929,14 @@
       tabsMount.innerHTML = `
         <div class="pqb-subj-pills" role="tablist" aria-label="বিষয় দ্রুত বাছাই">
           <span class="pqb-subj-glider" id="pqb-subj-glider" aria-hidden="true"></span>
-          <button type="button" class="pqb-subj-pill ${ui.subject === 'all' ? 'is-active' : ''}" data-pqb-subj-pill="all" style="--pill-accent:#2dd4bf;">
+          <button type="button" class="pqb-subj-pill ${ui.subjects.size === 0 ? 'is-active' : ''}" data-pqb-subj-pill="all" style="--pill-accent:#2dd4bf;">
             সব <span class="pqb-cnt">(${bn(ui.allItems.length)})</span>
           </button>
           ${facets.subjEntries.map(([s, c]) => `
-            <button type="button" class="pqb-subj-pill ${ui.subject === s ? 'is-active' : ''}" data-pqb-subj-pill="${esc(s)}" style="--pill-accent:${SUBJ_ACCENT[s] || '#38bdf8'};">
+            <button type="button" class="pqb-subj-pill ${ui.subjects.has(s) ? 'is-active' : ''}" data-pqb-subj-pill="${esc(s)}" style="--pill-accent:${SUBJ_ACCENT[s] || '#38bdf8'};">
               <span class="pqb-subj-dot"></span>${esc(s)} <span class="pqb-cnt">(${bn(c)})</span>
             </button>`).join('')}
-          ${facets.untaggedCount > 0 ? `<button type="button" class="pqb-subj-pill ${ui.subject === '__untagged__' ? 'is-active' : ''}" data-pqb-subj-pill="__untagged__" style="--pill-accent:#94a3b8;">টপিক নেই <span class="pqb-cnt">(${bn(facets.untaggedCount)})</span></button>` : ''}
+          ${facets.untaggedCount > 0 ? `<button type="button" class="pqb-subj-pill ${ui.subjects.has('__untagged__') ? 'is-active' : ''}" data-pqb-subj-pill="__untagged__" style="--pill-accent:#94a3b8;">টপিক নেই <span class="pqb-cnt">(${bn(facets.untaggedCount)})</span></button>` : ''}
         </div>`;
       const positionGlider = () => {
         const glider = document.getElementById('pqb-subj-glider');
@@ -746,9 +949,19 @@
       };
       requestAnimationFrame(positionGlider);
       tabsMount.querySelectorAll('[data-pqb-subj-pill]').forEach((b) => {
-        b.addEventListener('click', () => {
-          ui.subject = b.dataset.pqbSubjPill || 'all';
-          ui.paper = 'all'; ui.chapter = 'all'; ui.subtopic = 'all'; ui.page = 1;
+        b.addEventListener('click', (ev) => {
+          const val = b.dataset.pqbSubjPill || 'all';
+          if (val === 'all') {
+            ui.subjects.clear();
+          } else if (ev.shiftKey || ev.ctrlKey || ev.metaKey) {
+            if (ui.subjects.has(val)) ui.subjects.delete(val);
+            else ui.subjects.add(val);
+          } else {
+            ui.subjects.clear();
+            ui.subjects.add(val);
+          }
+          ui.papers.clear(); ui.chapters.clear(); ui.subtopics.clear(); ui.page = 1;
+          syncLegacyFilterAliases();
           refreshView();
         });
       });
@@ -764,28 +977,38 @@
         tid = setTimeout(() => refreshView({ keepFocusSearch: true, caret: searchEl.selectionStart }), 110);
       });
     }
-    const bindSel = (id, key) => {
-      document.getElementById(id)?.addEventListener('change', (e) => {
-        ui[key] = e.target.value || 'all';
-        if (key === 'subject') { ui.paper = 'all'; ui.chapter = 'all'; ui.subtopic = 'all'; }
-        else if (key === 'paper') { ui.chapter = 'all'; ui.subtopic = 'all'; }
-        else if (key === 'chapter') { ui.subtopic = 'all'; }
+    bar.querySelectorAll('[data-pqb-ms-btn]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openMultiFacetPopover(btn, btn.dataset.pqbMsBtn, facets);
+      });
+    });
+    bar.querySelectorAll('[data-pqb-rmgroup]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const g = b.dataset.pqbRmgroup, v = b.dataset.pqbRmval;
+        if (g === 'flag') ui[v] = false;
+        else if (ui[g] instanceof Set) ui[g].delete(v);
+        syncLegacyFilterAliases();
         ui.page = 1;
         refreshView();
       });
-    };
-    bindSel('pqb-f-subject', 'subject');
-    bindSel('pqb-f-paper', 'paper');
-    bindSel('pqb-f-chapter', 'chapter');
-    bindSel('pqb-f-subtopic', 'subtopic');
-    bindSel('pqb-f-exam', 'exam');
-    bindSel('pqb-f-year', 'year');
+    });
+    document.getElementById('pqb-clear-all-chips')?.addEventListener('click', resetFilters);
+    document.getElementById('pqb-save-preset-inline')?.addEventListener('click', () => {
+      const defName = chips.slice(0, 2).map((c) => c.l).join(' + ') || 'কাস্টম ফিল্টার';
+      const name = typeof window.prompt === 'function' ? window.prompt('এই ফিল্টার প্রিসেটের নাম দাও:', defName) : defName;
+      if (!name || !name.trim()) return;
+      const list = loadFilterPresets();
+      list.unshift({ id: 'fp_' + Date.now(), name: name.trim().slice(0, 32), state: serializeFilterState() });
+      saveFilterPresets(list);
+      toast(`⭐ "${name.trim()}" প্রিসেট সেভ হয়েছে!`, 'success');
+    });
 
     document.getElementById('pqb-pagesize-sel')?.addEventListener('change', (e) => {
       ui.pageSize = Number(e.target.value || 0); ui.page = 1; refreshView();
     });
     document.getElementById('pqb-reset-filter-btn')?.addEventListener('click', resetFilters);
-    document.getElementById('pqb-more-filter-btn')?.addEventListener('click', (e) => openExtraFilterPopover(e.currentTarget, facets));
+    document.getElementById('pqb-more-filter-btn')?.addEventListener('click', (e) => openFilterSheet(e.currentTarget));
     document.getElementById('pqb-exam-settings-btn')?.addEventListener('click', (e) => openExamSettingsPopover(e.currentTarget));
     document.getElementById('pqb-toggle-ans-btn')?.addEventListener('click', () => { ui.showAnswers = !ui.showAnswers; refreshView(); });
     document.getElementById('pqb-toggle-exp-btn')?.addEventListener('click', () => {
@@ -814,25 +1037,251 @@
     });
     document.getElementById('pqb-launch-self-btn')?.addEventListener('click', () => getApi()?.launchFilteredExam?.(false, filtered));
     document.getElementById('pqb-launch-room-btn')?.addEventListener('click', () => getApi()?.launchFilteredExam?.(true, filtered));
-    bar.querySelectorAll('[data-pqb-rmchip]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const k = b.dataset.pqbRmchip;
-        if (['hasSvg', 'hasOptImg', 'hasAlt', 'hasTwist'].includes(k)) ui[k] = false;
-        else ui[k] = 'all';
-        ui.page = 1; refreshView();
-      });
-    });
   }
 
-  /* ---- Popovers: Extra Filters, Exam Settings & Real Self-Hosted Bengali Font Picker ---- */
-  function closePopovers() { document.querySelectorAll('.pqb-popover').forEach((el) => el.remove()); }
+  /* ---- Popovers: Multi-Select Facet Dropdown + Airbnb Bottom Sheet + Real Font Picker ---- */
+  function closePopovers() { document.querySelectorAll('.pqb-popover, .pqb-ms-pop').forEach((el) => el.remove()); }
+  function closeFilterSheet() { document.getElementById('pqb-fs-backdrop')?.remove(); }
   function placePopover(pop, anchor) {
     document.body.appendChild(pop);
     const r = anchor.getBoundingClientRect(), pr = pop.getBoundingClientRect();
-    let left = Math.min(window.innerWidth - pr.width - 12, Math.max(12, r.right - pr.width));
+    let left = Math.min(window.innerWidth - pr.width - 12, Math.max(12, r.left));
+    if (r.right > window.innerWidth - 200) left = Math.min(window.innerWidth - pr.width - 12, Math.max(12, r.right - pr.width));
     let top = r.bottom + 6;
     if (top + pr.height > window.innerHeight - 12) top = Math.max(12, r.top - pr.height - 6);
     pop.style.left = `${Math.round(left)}px`; pop.style.top = `${Math.round(top)}px`;
+  }
+
+  const FACET_META = {
+    papers:   { title: 'পত্র (একাধিক বাছাই)',       get: (f) => f.paperEntries,   fmt: (k) => k },
+    chapters: { title: 'অধ্যায় (একাধিক বাছাই)',    get: (f) => f.chapterEntries, fmt: (k) => k },
+    exams:    { title: 'বিশ্ববিদ্যালয় / পরীক্ষা',   get: (f) => f.examEntries,    fmt: (k) => k },
+    years:    { title: 'সাল / সেশন (একাধিক বাছাই)', get: (f) => f.yearEntries,    fmt: (k) => k },
+    formats:  { title: 'প্রশ্নের ফরম্যাট',            get: (f) => f.formatEntries,  fmt: (k) => FORMAT_LBL[k] || k },
+    subjects: { title: 'বিষয় (একাধিক বাছাই)',      get: (f) => f.subjEntries,    fmt: (k) => k },
+    qTypes:   { title: 'প্রশ্নের ধরন',               get: (f) => f.typeEntries,    fmt: (k) => k }
+  };
+
+  function openMultiFacetPopover(anchor, groupKey) {
+    const existing = document.getElementById('pqb-ms-pop-' + groupKey);
+    closePopovers();
+    if (existing) return;
+    const meta = FACET_META[groupKey];
+    if (!meta || !(ui[groupKey] instanceof Set)) return;
+    const pop = document.createElement('div');
+    pop.id = 'pqb-ms-pop-' + groupKey;
+    pop.className = 'pqb-ms-pop';
+    let qTerm = '';
+
+    const draw = () => {
+      const facets = computeFacets(ui.allItems);
+      const entries = meta.get(facets) || [];
+      const shown = qTerm ? entries.filter(([k]) => String(meta.fmt(k)).toLowerCase().includes(qTerm.toLowerCase())) : entries;
+      const selSet = ui[groupKey];
+      pop.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <strong style="font-size:12.5px;">${meta.title}${selSet.size ? ` (${bn(selSet.size)})` : ''}</strong>
+          <div style="display:flex;gap:4px;align-items:center;">
+            ${selSet.size ? `<button type="button" class="pqb-btn" data-ms-clear="1" style="height:22px;padding:0 7px;font-size:10px;">ক্লিয়ার</button>` : ''}
+            <button type="button" class="pqb-ico-btn" style="width:24px;height:24px;" data-close="1">×</button>
+          </div>
+        </div>
+        ${entries.length >= 6 ? `<input type="search" class="pqb-ms-search" data-ms-q="1" placeholder="তালিকায় খুঁজো..." value="${esc(qTerm)}" />` : ''}
+        <div class="pqb-ms-list">
+          ${shown.length === 0 ? `<div style="padding:12px;text-align:center;font-size:11.5px;color:#94a3b8;">কোনো আইটেম পাওয়া যায়নি</div>` : shown.map(([k, cnt]) => {
+            const chk = selSet.has(k);
+            return `<label class="pqb-ms-opt ${chk ? 'is-checked' : ''} ${cnt === 0 && !chk ? 'is-zero' : ''}">
+              <span class="pqb-ms-opt-l"><input type="checkbox" data-ms-val="${esc(k)}" ${chk ? 'checked' : ''} /><span>${esc(meta.fmt(k))}</span></span>
+              <span class="pqb-ms-cnt">${bn(cnt)}</span>
+            </label>`;
+          }).join('')}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;border-top:1px solid #1e293b;font-size:11px;">
+          <span style="color:#94a3b8;">মোট ফলাফল: <strong style="color:#5eead4;">${bn(ui.filtered.length)}</strong></span>
+          <button type="button" class="pqb-btn pqb-btn-emerald" style="height:25px;padding:0 10px;font-size:10.5px;" data-close="1">সম্পন্ন</button>
+        </div>
+      `;
+      pop.querySelector('[data-close]')?.addEventListener('click', closePopovers);
+      pop.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closePopovers));
+      pop.querySelector('[data-ms-clear]')?.addEventListener('click', () => {
+        selSet.clear(); syncLegacyFilterAliases(); ui.page = 1; refreshView(); draw();
+      });
+      const sInp = pop.querySelector('[data-ms-q]');
+      if (sInp) {
+        sInp.addEventListener('input', (e) => {
+          qTerm = e.target.value || '';
+          const pos = sInp.selectionStart;
+          draw();
+          const nInp = pop.querySelector('[data-ms-q]');
+          if (nInp) { nInp.focus(); try { nInp.setSelectionRange(pos, pos); } catch (er) {} }
+        });
+      }
+      pop.querySelectorAll('[data-ms-val]').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const val = chk.dataset.msVal;
+          if (chk.checked) selSet.add(val);
+          else selSet.delete(val);
+          syncLegacyFilterAliases();
+          ui.page = 1;
+          refreshView();
+          draw();
+        });
+      });
+    };
+    pop.addEventListener('click', (e) => e.stopPropagation());
+    draw();
+    placePopover(pop, anchor);
+  }
+
+  /* ---- Airbnb-Style Mobile Bottom Sheet / Desktop All-Filters Studio ---- */
+  function openFilterSheet() {
+    closePopovers();
+    closeFilterSheet();
+    const bd = document.createElement('div');
+    bd.id = 'pqb-fs-backdrop';
+    bd.className = 'pqb-fs-backdrop';
+    let chSearch = '';
+
+    const draw = () => {
+      const facets = computeFacets(ui.allItems);
+      const filteredNow = applyFilters(ui.allItems);
+      const presets = loadFilterPresets();
+      const chShown = chSearch ? facets.chapterEntries.filter(([c]) => c.toLowerCase().includes(chSearch.toLowerCase())) : facets.chapterEntries;
+      const renderPills = (group, entries, fmtFn) => entries.map(([k, cnt]) => {
+        const on = ui[group] instanceof Set && ui[group].has(k);
+        return `<button type="button" class="pqb-fs-pill ${on ? 'is-on' : ''} ${cnt === 0 && !on ? 'is-zero' : ''}" data-fs-grp="${group}" data-fs-val="${esc(k)}"><span>${esc(fmtFn ? fmtFn(k) : k)}</span><span style="opacity:0.72;font-variant-numeric:tabular-nums;">${bn(cnt)}</span></button>`;
+      }).join('');
+
+      bd.innerHTML = `<div class="pqb-fs-sheet" role="dialog" aria-modal="true" aria-label="সব ফিল্টার">
+        <div class="pqb-fs-handle"></div>
+        <div class="pqb-fs-hdr">
+          <strong style="font-size:14.5px;">ফিল্টার ও মাল্টি-সিলেক্ট বাছাই</strong>
+          <div style="display:flex;gap:6px;align-items:center;">
+            ${hasActiveFilters() ? `<button type="button" class="pqb-btn" id="pqb-fs-reset-top" style="height:26px;font-size:11px;">সব রিসেট</button>` : ''}
+            <button type="button" class="pqb-ico-btn" data-fs-close="1">×</button>
+          </div>
+        </div>
+        <div class="pqb-fs-body">
+          <div>
+            <div class="pqb-fs-sec-lbl"><span>দ্রুত প্রিসেট</span><button type="button" class="pqb-btn" id="pqb-fs-save-preset" style="height:22px;padding:0 7px;font-size:10px;border-style:dashed;color:#7dd3fc;">+ বর্তমান ফিল্টার সেভ</button></div>
+            <div class="pqb-fs-pills">
+              <button type="button" class="pqb-fs-pill ${ui.hasSvg ? 'is-on' : ''}" data-fs-flag="hasSvg">SVG চিত্র</button>
+              <button type="button" class="pqb-fs-pill ${ui.hasOptImg ? 'is-on' : ''}" data-fs-flag="hasOptImg">অপশন চিত্র</button>
+              <button type="button" class="pqb-fs-pill ${ui.hasAlt ? 'is-on' : ''}" data-fs-flag="hasAlt">বিকল্প শর্টকাট</button>
+              <button type="button" class="pqb-fs-pill ${ui.hasTwist ? 'is-on' : ''}" data-fs-flag="hasTwist">টুইস্ট প্রশ্ন</button>
+              <button type="button" class="pqb-fs-pill ${ui.includeCrossTopic ? 'is-on' : ''}" data-fs-flag="includeCrossTopic">ক্রস-টপিক সহ</button>
+              ${presets.map((pr) => `<span class="pqb-fs-pill" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe;" data-fs-preset="${esc(pr.id)}">⭐ ${esc(pr.name)} <b data-fs-del-preset="${esc(pr.id)}" style="margin-left:3px;opacity:0.75;">×</b></span>`).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div class="pqb-fs-sec-lbl"><span>বিষয় (একাধিক বাছাই করা যাবে)</span><span style="color:#5eead4;">${ui.subjects.size ? bn(ui.subjects.size) + ' নির্বাচিত' : 'সব'}</span></div>
+            <div class="pqb-fs-pills">${renderPills('subjects', facets.subjEntries)}</div>
+          </div>
+
+          <div>
+            <div class="pqb-fs-sec-lbl"><span>পত্র</span></div>
+            <div class="pqb-fs-pills">${renderPills('papers', facets.paperEntries)}</div>
+          </div>
+
+          <div>
+            <div class="pqb-fs-sec-lbl"><span>বিশ্ববিদ্যালয় / পরীক্ষা (একাধিক বাছাই)</span><span style="color:#fde68a;">${ui.exams.size ? bn(ui.exams.size) + ' নির্বাচিত' : 'সব'}</span></div>
+            <div class="pqb-fs-pills">${renderPills('exams', facets.examEntries)}</div>
+          </div>
+
+          <div>
+            <div class="pqb-fs-sec-lbl"><span>সাল / সেশন (একাধিক বাছাই)</span><span style="color:#ddd6fe;">${ui.years.size ? bn(ui.years.size) + ' নির্বাচিত' : 'সব'}</span></div>
+            <div class="pqb-fs-pills">${renderPills('years', facets.yearEntries)}</div>
+          </div>
+
+          <div>
+            <div class="pqb-fs-sec-lbl"><span>প্রশ্নের ফরম্যাট</span></div>
+            <div class="pqb-fs-pills">${renderPills('formats', facets.formatEntries, (k) => FORMAT_LBL[k] || k)}</div>
+          </div>
+
+          ${facets.chapterEntries.length ? `
+          <div>
+            <div class="pqb-fs-sec-lbl"><span>অধ্যায় (${bn(facets.chapterEntries.length)})</span><span style="color:#5eead4;">${ui.chapters.size ? bn(ui.chapters.size) + ' নির্বাচিত' : 'সব'}</span></div>
+            ${facets.chapterEntries.length >= 8 ? `<input id="pqb-fs-ch-search" type="search" class="pqb-ms-search" style="margin-bottom:7px;" placeholder="অধ্যায় খুঁজো..." value="${esc(chSearch)}" />` : ''}
+            <div class="pqb-fs-pills" style="max-height:165px;overflow-y:auto;">${renderPills('chapters', chShown)}</div>
+          </div>` : ''}
+
+          ${facets.typeEntries.length ? `
+          <div>
+            <div class="pqb-fs-sec-lbl"><span>প্রশ্নের ধরন / ট্যাগ</span></div>
+            <div class="pqb-fs-pills">${renderPills('qTypes', facets.typeEntries)}</div>
+          </div>` : ''}
+
+          <div>
+            <div class="pqb-fs-sec-lbl"><span>স্ট্যাটাস</span></div>
+            <div class="pqb-fs-pills">${renderPills('statuses', facets.statusEntries, (k) => STATUS_LBL[k] || k)}</div>
+          </div>
+        </div>
+        <div class="pqb-fs-foot">
+          <button type="button" class="pqb-btn" id="pqb-fs-reset-bot">সব ক্লিয়ার</button>
+          <button type="button" class="pqb-btn pqb-btn-exam" id="pqb-fs-apply-btn" style="height:36px;padding:0 18px;font-size:12.5px;">✓ ${bn(filteredNow.length)}টি প্রশ্ন দেখাও</button>
+        </div>
+      </div>`;
+
+      bd.querySelectorAll('[data-fs-close]').forEach((b) => b.addEventListener('click', closeFilterSheet));
+      bd.querySelector('#pqb-fs-apply-btn')?.addEventListener('click', closeFilterSheet);
+      bd.querySelector('#pqb-fs-reset-top')?.addEventListener('click', () => { resetFilters(); draw(); });
+      bd.querySelector('#pqb-fs-reset-bot')?.addEventListener('click', () => { resetFilters(); draw(); });
+      bd.querySelectorAll('[data-fs-grp]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const g = b.dataset.fsGrp, v = b.dataset.fsVal;
+          if (ui[g] instanceof Set) {
+            if (ui[g].has(v)) ui[g].delete(v);
+            else ui[g].add(v);
+          }
+          syncLegacyFilterAliases(); ui.page = 1; refreshView(); draw();
+        });
+      });
+      bd.querySelectorAll('[data-fs-flag]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const fk = b.dataset.fsFlag;
+          ui[fk] = !ui[fk];
+          ui.page = 1; refreshView(); draw();
+        });
+      });
+      bd.querySelector('#pqb-fs-save-preset')?.addEventListener('click', () => {
+        if (!hasActiveFilters()) { toast('আগে অন্তত ১টি ফিল্টার বাছাই করো!', 'info'); return; }
+        const name = typeof window.prompt === 'function' ? window.prompt('প্রিসেটের নাম দাও:', 'আমার ফিল্টার') : 'আমার ফিল্টার';
+        if (!name || !name.trim()) return;
+        const list = loadFilterPresets();
+        list.unshift({ id: 'fp_' + Date.now(), name: name.trim().slice(0, 32), state: serializeFilterState() });
+        saveFilterPresets(list);
+        toast(`⭐ "${name.trim()}" প্রিসেট সেভ হয়েছে!`, 'success');
+        draw();
+      });
+      bd.querySelectorAll('[data-fs-del-preset]').forEach((del) => {
+        del.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const pid = del.dataset.fsDelPreset;
+          saveFilterPresets(loadFilterPresets().filter((p) => p.id !== pid));
+          draw();
+        });
+      });
+      bd.querySelectorAll('[data-fs-preset]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const pr = loadFilterPresets().find((p) => p.id === el.dataset.fsPreset);
+          if (pr) { applyPresetObject(pr.state); draw(); toast(`প্রিসেট "${pr.name}" চালু হয়েছে!`, 'success'); }
+        });
+      });
+      const cs = bd.querySelector('#pqb-fs-ch-search');
+      if (cs) {
+        cs.addEventListener('input', (e) => {
+          chSearch = e.target.value || '';
+          const pos = cs.selectionStart;
+          draw();
+          const n = bd.querySelector('#pqb-fs-ch-search');
+          if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} }
+        });
+      }
+    };
+    bd.addEventListener('click', (e) => { if (e.target === bd) closeFilterSheet(); });
+    document.body.appendChild(bd);
+    draw();
   }
 
   function openFontPopover(anchor) {
@@ -1905,9 +2354,20 @@
         if (img && img.src) { openLightboxImg(img.src); return; }
       }
       if (moreMenu && !moreMenu.classList.contains('hidden') && !e.target.closest('#palla-qb-more-wrap')) moreMenu.classList.add('hidden');
-      if (!e.target.closest('.pqb-popover') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#formula-fs-font-btn') && !e.target.closest('#formula-hero-font-btn')) closePopovers();
+      if (!e.target.closest('.pqb-popover') && !e.target.closest('.pqb-ms-pop') && !e.target.closest('[data-pqb-ms-btn]') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#formula-fs-font-btn') && !e.target.closest('#formula-hero-font-btn')) closePopovers();
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePopovers(); if (moreMenu) moreMenu.classList.add('hidden'); } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closePopovers(); closeFilterSheet(); if (moreMenu) moreMenu.classList.add('hidden'); return; }
+      // Linear-style "/" hotkey focuses Question Bank search when viewing #view-qbank!
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (e.key === '/' && tag !== 'input' && tag !== 'textarea' && tag !== 'select' && !(e.target && e.target.isContentEditable)) {
+        const vb = document.getElementById('view-qbank');
+        if (vb && !vb.classList.contains('hidden')) {
+          const sInp = document.getElementById('pqb-ui-search');
+          if (sInp) { e.preventDefault(); sInp.focus(); sInp.select?.(); }
+        }
+      }
+    });
   }
 
   function openMediaLightboxFromEl(el) {
@@ -1936,7 +2396,7 @@
       renderCardsAndPager(ui.filtered);
     },
     getFiltered: () => ui.filtered,
-    openDrawer, openStaging: openStagingModal, openKeyModal, openDiagnosticModal, openTopicAutofixModal, openFontPopover, openUpdatesModal, runTopicAnalysis, resetFilters,
+    openDrawer, openStaging: openStagingModal, openKeyModal, openDiagnosticModal, openTopicAutofixModal, openFontPopover, openUpdatesModal, openFilterSheet, openMultiFacetPopover, runTopicAnalysis, resetFilters, applyPreset: applyPresetObject,
     highlightCard: (qId) => {
       if (!qId) return false;
       const card = document.querySelector(`.pqb-card [data-pqb-sel="${CSS && CSS.escape ? CSS.escape(qId) : qId}"]`)?.closest('.pqb-card')
