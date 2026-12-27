@@ -359,8 +359,7 @@
         .pqb-cards-grid { padding-bottom:92px; }
       }
 
-      .hidden { display:none !important; }
-      .pqb-opt-edit-card.hidden, #pqb-m-add-opt5.hidden { display:none !important; }
+      #palla-qb-more-menu.hidden, .pqb-opt-edit-card.hidden, #pqb-m-add-opt5.hidden, #pqb-d-guide-body.hidden, #pqb-d-sample-wrap.hidden { display:none !important; }
       .pqb-btn { height:29px; padding:0 10px; border-radius:8px; border:1px solid #253349; background:#151e30; color:#cbd5e1; font-size:11px; font-weight:700; line-height:1.3; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; transition:background 130ms ease, border-color 130ms ease, color 130ms ease; }
       .pqb-btn:hover { background:#1e2b42; color:#f8fafc; }
       .pqb-btn.is-on { border-color:rgba(45,212,191,0.55); background:rgba(20,184,166,0.16); color:#5eead4; }
