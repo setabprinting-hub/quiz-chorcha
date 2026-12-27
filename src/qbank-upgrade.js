@@ -443,8 +443,60 @@
       @keyframes pqbChipIn { from { opacity:0; transform:scale(0.88); } to { opacity:1; transform:scale(1); } }
       @keyframes pqbFadeIn { from { opacity:0; } to { opacity:1; } }
       @keyframes pqbSheetUp { from { opacity:0.7; transform:translate3d(0,100%,0); } to { opacity:1; transform:translate3d(0,0,0); } }
-      html.shanto-mode .pqb-chip, html.shanto-mode .pqb-ms-pop, html.shanto-mode .pqb-fs-backdrop, html.shanto-mode .pqb-fs-sheet { animation:none !important; transition:none !important; }
-      @media (prefers-reduced-motion: reduce) { .pqb-chip, .pqb-ms-pop, .pqb-fs-backdrop, .pqb-fs-sheet { animation:none !important; transition:none !important; } }
+      html.shanto-mode .pqb-chip, html.shanto-mode .pqb-ms-pop, html.shanto-mode .pqb-fs-backdrop, html.shanto-mode .pqb-fs-sheet, html.shanto-mode #pqb-formula-peek { animation:none !important; transition:none !important; }
+      @media (prefers-reduced-motion: reduce) { .pqb-chip, .pqb-ms-pop, .pqb-fs-backdrop, .pqb-fs-sheet, #pqb-formula-peek { animation:none !important; transition:none !important; } }
+
+      /* ---- Formula Quick-Preview Card (Hover on Desktop, Tap Card on Mobile!) ---- */
+      #pqb-formula-peek { position:fixed; z-index:9350; width:min(368px, calc(100vw - 24px)); border-radius:16px; border:1px solid rgba(56,189,248,0.45); background:rgba(11,18,32,0.98); padding:12px 13px; box-shadow:0 24px 60px rgba(0,0,0,0.68), 0 0 0 1px rgba(14,165,233,0.12) inset; color:#f1f5f9; display:flex; flex-direction:column; gap:8px; transform-origin:bottom center; animation:pqbPeekIn 170ms cubic-bezier(0.22,1,0.36,1); }
+      #pqb-formula-peek.is-mobile-modal { left:50% !important; top:50% !important; transform:translate(-50%,-50%) !important; animation:pqbFadeIn 150ms ease; }
+      #pqb-formula-peek-scrim { position:fixed; inset:0; z-index:9340; background:rgba(2,6,23,0.6); animation:pqbFadeIn 140ms ease; }
+      html.light-mode #pqb-formula-peek { background:#ffffff; border-color:#0ea5e9; color:#0f172a; box-shadow:0 20px 48px rgba(15,23,42,0.2); }
+      .pqb-fp-hdr { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+      .pqb-fp-crumb { font-size:10px; font-weight:800; color:#7dd3fc; display:inline-flex; align-items:center; gap:4px; padding:2px 7px; border-radius:999px; background:rgba(14,165,233,0.14); border:1px solid rgba(56,189,248,0.35); }
+      html.light-mode .pqb-fp-crumb { color:#0369a1; background:#e0f2fe; border-color:#38bdf8; }
+      .pqb-fp-title { font-size:13.5px; font-weight:800; line-height:1.38; color:#f8fafc; margin-top:2px; }
+      html.light-mode .pqb-fp-title { color:#0f172a; }
+      .pqb-fp-eq { padding:8px 10px; border-radius:10px; border:1px solid rgba(56,189,248,0.22); background:#070c17; overflow-x:auto; font-size:13px; color:#e0f2fe; }
+      .pqb-fp-eq .katex-display { margin:0.1em 0 !important; }
+      html.light-mode .pqb-fp-eq { background:#f1f5f9; border-color:#cbd5e1; color:#0f172a; }
+      .pqb-fp-vars { display:flex; flex-direction:column; gap:2px; font-size:11px; color:#cbd5e1; line-height:1.45; }
+      html.light-mode .pqb-fp-vars { color:#334155; }
+      .pqb-fp-tip { font-size:11px; color:#fde68a; background:rgba(245,158,11,0.1); border:1px solid rgba(251,191,36,0.3); padding:5px 8px; border-radius:8px; line-height:1.42; }
+      html.light-mode .pqb-fp-tip { color:#92400e; background:#fef3c7; border-color:#f59e0b; }
+      .pqb-fp-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; padding-top:4px; border-top:1px solid rgba(148,163,184,0.16); }
+      .pqb-fp-open-btn { flex:1; height:32px; border-radius:9px; border:1px solid rgba(56,189,248,0.5); background:linear-gradient(135deg,#0284c7,#6366f1); color:#fff; font-size:11.5px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:filter 140ms ease; }
+      .pqb-fp-open-btn:hover { filter:brightness(1.1); }
+      @keyframes pqbPeekIn { from { opacity:0; transform:translate3d(0,6px,0) scale(0.96); } to { opacity:1; transform:translate3d(0,0,0) scale(1); } }
+
+      /* ---- Desktop 3D Custom Cursor + Ambient Fluid Wave Glow + Click Shockwave ---- */
+      @media (hover: hover) and (pointer: fine) {
+        html.palla-cursor-on:not(.shanto-mode),
+        html.palla-cursor-on:not(.shanto-mode) * { cursor: none !important; }
+        html.palla-cursor-on:not(.shanto-mode) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+        html.palla-cursor-on:not(.shanto-mode) textarea,
+        html.palla-cursor-on:not(.shanto-mode) [contenteditable="true"] { cursor: text !important; }
+      }
+      #palla-custom-cursor { position:fixed; top:0; left:0; width:30px; height:30px; z-index:99999; pointer-events:none; transform:translate3d(-120px,-120px,0); transform-origin:4px 3px; will-change:transform; opacity:0; transition:opacity 180ms ease; filter:drop-shadow(0 6px 12px rgba(14,165,233,0.45)); }
+      #palla-custom-cursor.is-visible { opacity:1; }
+      #palla-custom-cursor .pc-svg { width:100%; height:100%; display:block; transform-origin:4px 3px; transition:transform 140ms cubic-bezier(0.22,1,0.36,1); }
+      #palla-custom-cursor.is-hover .pc-svg { transform:scale(1.16) rotate(-5deg); }
+      #palla-custom-cursor.is-press .pc-svg { transform:scale(0.84) rotate(-11deg); }
+      html.light-mode #palla-custom-cursor { filter:drop-shadow(0 6px 10px rgba(15,23,42,0.32)); }
+      #palla-cursor-wave { position:fixed; top:0; left:0; width:260px; height:260px; margin:-130px 0 0 -130px; border-radius:999px; z-index:99990; pointer-events:none; opacity:0; background:radial-gradient(circle, rgba(56,189,248,0.16) 0%, rgba(139,92,246,0.09) 38%, rgba(56,189,248,0) 72%); transform:translate3d(-300px,-300px,0); will-change:transform, opacity; transition:opacity 240ms ease; }
+      #palla-cursor-wave.is-visible { opacity:1; }
+      #palla-cursor-wave.is-hover { background:radial-gradient(circle, rgba(45,212,191,0.22) 0%, rgba(56,189,248,0.13) 42%, rgba(56,189,248,0) 74%); }
+      html.light-mode #palla-cursor-wave { background:radial-gradient(circle, rgba(14,165,233,0.13) 0%, rgba(99,102,241,0.07) 40%, rgba(14,165,233,0) 72%); }
+      .palla-click-ring { position:fixed; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:999px; border:2px solid rgba(56,189,248,0.85); box-shadow:0 0 18px rgba(56,189,248,0.45); pointer-events:none; z-index:99995; transform:translate3d(0,0,0) scale(0.25); opacity:0.88; animation:pallaWaveRing 440ms cubic-bezier(0.22,1,0.36,1) forwards; }
+      .palla-click-ring.is-alt { border-color:rgba(167,139,250,0.8); animation-duration:560ms; }
+      @keyframes pallaWaveRing { from { transform:scale(0.22); opacity:0.88; } to { transform:scale(2.55); opacity:0; } }
+      /* Subtle liquid wave border shimmer on cards touched by cursor */
+      .pqb-card { --mx:50%; --my:50%; position:relative; }
+      @media (hover: hover) and (pointer: fine) {
+        html.palla-cursor-on:not(.shanto-mode) .pqb-card:hover { background-image:radial-gradient(320px circle at var(--mx) var(--my), rgba(56,189,248,0.085), transparent 62%); }
+        html.light-mode.palla-cursor-on:not(.shanto-mode) .pqb-card:hover { background-image:radial-gradient(320px circle at var(--mx) var(--my), rgba(14,165,233,0.07), transparent 62%); }
+      }
+      html.shanto-mode #palla-custom-cursor, html.shanto-mode #palla-cursor-wave, html.shanto-mode .palla-click-ring { display:none !important; }
+      @media (prefers-reduced-motion: reduce) { #palla-custom-cursor, #palla-cursor-wave, .palla-click-ring { display:none !important; } }
 
       .pqb-popover { position:fixed; z-index:9100; border-radius:14px; border:1px solid #26344a; background:#0f172a; padding:12px; box-shadow:0 20px 50px rgba(0,0,0,0.58); width:min(320px,calc(100vw - 24px)); animation:pqbPopIn 150ms cubic-bezier(0.22,1,0.36,1); }
       html.light-mode .pqb-popover { background:#fff; border-color:#cbd5e1; color:#0f172a; box-shadow:0 16px 36px rgba(15,23,42,0.16); }
@@ -1634,20 +1686,44 @@
         else if (el.querySelector('svg')) openLightboxSvg(el.innerHTML);
       });
     });
-    listEl.querySelectorAll('[data-pqb-goto-formula]').forEach((el) => el.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const qid = el.dataset.pqbGotoFormula;
-      const expr = el.dataset.pqbGotoExpr || '';
-      const rec = ui.allItems.find((x) => x.id === qid);
-      if (rec && window.PallaFormulaBridge && typeof window.PallaFormulaBridge.openForQuestion === 'function') {
+    listEl.querySelectorAll('[data-pqb-goto-formula]').forEach((el) => {
+      const getMatchForBtn = () => {
+        const qid = el.dataset.pqbGotoFormula;
+        const expr = el.dataset.pqbGotoExpr || '';
+        const rec = ui.allItems.find((x) => x.id === qid);
+        if (!rec) return null;
         const norm = getNorm(rec);
         const qForMatch = expr ? { ...norm, formulas: [expr, ...(norm.formulas || [])] } : norm;
-        const lbl = norm.number ? `প্রশ্ন #${bn(norm.number)}` : 'প্রশ্ন ব্যাংক';
-        window.PallaFormulaBridge.openForQuestion(qForMatch, { label: lbl, qId: rec.id, fromView: 'qbank', scrollTop: window.scrollY || document.documentElement.scrollTop || 0 });
-      } else {
-        getApi()?.openFormulaView?.({ returnLabel: 'প্রশ্ন ব্যাংক', returnQId: qid, returnScrollTop: window.scrollY || 0 });
-      }
-    }));
+        return { rec, norm, qForMatch };
+      };
+      // Desktop hover -> show floating Formula Quick-Preview Card smoothly!
+      el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        clearTimeout(fpHideTimer);
+        const hit = getMatchForBtn();
+        if (!hit) return;
+        clearTimeout(fpShowTimer);
+        fpShowTimer = setTimeout(() => showFormulaPeekCard(el, hit.rec, hit.norm, hit.qForMatch, { pinned: false }), 120);
+      });
+      el.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(fpShowTimer);
+        scheduleHideFormulaPeek(240);
+      });
+      // Click / Tap -> ALWAYS open compact Formula Preview Card FIRST (with "বিস্তারিত" button to jump to সূত্র ভান্ডার!)
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearTimeout(fpShowTimer);
+        clearTimeout(fpHideTimer);
+        const hit = getMatchForBtn();
+        if (!hit) {
+          getApi()?.openFormulaView?.({ returnLabel: 'প্রশ্ন ব্যাংক', returnQId: el.dataset.pqbGotoFormula, returnScrollTop: window.scrollY || 0 });
+          return;
+        }
+        showFormulaPeekCard(el, hit.rec, hit.norm, hit.qForMatch, { pinned: true });
+      });
+    });
 
     if (pagerEl) {
       if (totalPages <= 1) {
@@ -2325,6 +2401,7 @@
       openUpdatesModal();
     });
     document.getElementById('qbank-updates-btn')?.addEventListener('click', openUpdatesModal);
+    document.getElementById('qbank-cursor-toggle-btn')?.addEventListener('click', () => window.PallaCursor?.cycle?.());
     document.getElementById('qbank-topic-autofix-btn')?.addEventListener('click', openTopicAutofixModal);
     document.getElementById('qbank-topic-analyze-btn')?.addEventListener('click', () => runTopicAnalysis(false));
     document.getElementById('qbank-diag-btn')?.addEventListener('click', openDiagnosticModal);
@@ -2354,9 +2431,10 @@
       }
       if (moreMenu && !moreMenu.classList.contains('hidden') && !e.target.closest('#palla-qb-more-wrap')) moreMenu.classList.add('hidden');
       if (!e.target.closest('.pqb-popover') && !e.target.closest('.pqb-ms-pop') && !e.target.closest('[data-pqb-ms-btn]') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#formula-fs-font-btn') && !e.target.closest('#formula-hero-font-btn')) closePopovers();
+      if (!e.target.closest('#pqb-formula-peek') && !e.target.closest('[data-pqb-goto-formula]')) closeFormulaPeek();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closePopovers(); closeFilterSheet(); if (moreMenu) moreMenu.classList.add('hidden'); return; }
+      if (e.key === 'Escape') { closePopovers(); closeFilterSheet(); closeFormulaPeek(); if (moreMenu) moreMenu.classList.add('hidden'); return; }
       // Linear-style "/" hotkey focuses Question Bank search when viewing #view-qbank!
       const tag = (e.target && e.target.tagName || '').toLowerCase();
       if (e.key === '/' && tag !== 'input' && tag !== 'textarea' && tag !== 'select' && !(e.target && e.target.isContentEditable)) {
@@ -2413,12 +2491,244 @@
     setItalic: (on) => { fontPrefs.italic = Boolean(on); applyFontPrefs(); }
   };
 
+  /* ---- Formula Quick-Preview Card (Hover on PC, Tap Card on Mobile -> "বিস্তারিত" jumps to সূত্র ভান্ডার!) ---- */
+  let fpShowTimer = 0;
+  let fpHideTimer = 0;
+  const SUBJ_BN_MAP = { physics: 'পদার্থবিজ্ঞান', chemistry: 'রসায়ন', math: 'উচ্চতর গণিত' };
+  const PAPER_BN_MAP = { '1': '১ম পত্র', '2': '২য় পত্র' };
+
+  function closeFormulaPeek() {
+    clearTimeout(fpShowTimer);
+    clearTimeout(fpHideTimer);
+    document.getElementById('pqb-formula-peek')?.remove();
+    document.getElementById('pqb-formula-peek-scrim')?.remove();
+  }
+  function scheduleHideFormulaPeek(ms) {
+    clearTimeout(fpHideTimer);
+    fpHideTimer = setTimeout(() => {
+      const card = document.getElementById('pqb-formula-peek');
+      if (card && card.dataset.pinned === '1') return;
+      closeFormulaPeek();
+    }, ms || 200);
+  }
+  function showFormulaPeekCard(anchorEl, rec, norm, qForMatch, opts) {
+    const pinned = Boolean(opts && opts.pinned);
+    const isMobileModal = window.innerWidth <= 640 && pinned;
+    const bridge = window.PallaFormulaBridge;
+    const resolved = (bridge && typeof bridge.resolveFormulasForQuestion === 'function')
+      ? bridge.resolveFormulasForQuestion(qForMatch, 3)
+      : { mode: 'none', formulas: [] };
+    const list = resolved.formulas || [];
+    if (!list.length) {
+      if (pinned) {
+        const lbl = norm.number ? `প্রশ্ন #${bn(norm.number)}` : 'প্রশ্ন ব্যাংক';
+        bridge?.openForQuestion?.(qForMatch, { label: lbl, qId: rec.id, fromView: 'qbank', scrollTop: window.scrollY || 0 });
+      }
+      return;
+    }
+
+    closeFormulaPeek();
+    let activeIdx = 0;
+    const card = document.createElement('div');
+    card.id = 'pqb-formula-peek';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', 'সংশ্লিষ্ট সূত্র প্রিভিউ');
+    card.dataset.pinned = pinned ? '1' : '0';
+    if (isMobileModal) {
+      const scrim = document.createElement('div');
+      scrim.id = 'pqb-formula-peek-scrim';
+      scrim.addEventListener('click', closeFormulaPeek);
+      document.body.appendChild(scrim);
+      card.classList.add('is-mobile-modal');
+    }
+
+    const drawCard = () => {
+      const f = list[activeIdx] || list[0];
+      const crumb = [SUBJ_BN_MAP[f.subject] || f.subject, PAPER_BN_MAP[String(f.paper || '1')] || '', String(f.topic || '').replace(/\(T-[^)]*\)/gi, '').trim()].filter(Boolean).join(' • ');
+      const eqHtml = f.rLatex ? f.rLatex : richMath(`$$${String(f.latex || '').replace(/^\$\$|\$\$$/g, '')}$$`);
+      const varsArr = Array.isArray(f.vars) ? f.vars.filter((v) => v && (v[0] || v[1])).slice(0, 3) : [];
+      const fmtVarSym = (sym) => {
+        const s = String(sym || '').trim();
+        if (!s) return '';
+        if (/[\\^_{}]/.test(s) && !s.includes('$')) return richMath(`$${s}$`);
+        return s.includes('$') ? richMath(s) : esc(s);
+      };
+      const varsHtml = varsArr.length
+        ? `<div class="pqb-fp-vars">${varsArr.map((v) => `<div>• <strong>${fmtVarSym(v[0])}</strong>${v[1] ? ` = ${esc(v[1])}` : ''}${v[2] && v[2] !== '—' ? ` <span style="opacity:0.7;">(${esc(v[2])})</span>` : ''}</div>`).join('')}</div>`
+        : '';
+      const tipClean = f.tip ? String(f.tip).trim().slice(0, 140) : '';
+      const relBtns = list.length > 1
+        ? `<div style="display:flex;gap:4px;flex-wrap:wrap;">${list.map((rf, i) => `<button type="button" class="pqb-btn ${i === activeIdx ? 'is-on' : ''}" data-fp-pick="${i}" style="height:22px;padding:0 7px;font-size:10px;">সূত্র ${bn(i + 1)}</button>`).join('')}</div>`
+        : '';
+      card.innerHTML = `
+        <div class="pqb-fp-hdr">
+          <div style="min-width:0;">
+            <span class="pqb-fp-crumb">∑ ${esc(crumb || 'সূত্র ভান্ডার')}</span>
+            <div class="pqb-fp-title">${esc(f.title || 'সংশ্লিষ্ট সূত্র')}</div>
+          </div>
+          <button type="button" class="pqb-ico-btn" data-fp-close="1" style="width:24px;height:24px;flex-shrink:0;" aria-label="বন্ধ করো">×</button>
+        </div>
+        ${relBtns}
+        <div class="pqb-fp-eq">${eqHtml}</div>
+        ${varsHtml}
+        ${tipClean ? `<div class="pqb-fp-tip">💡 ${esc(tipClean)}</div>` : ''}
+        <div class="pqb-fp-foot">
+          <button type="button" class="pqb-fp-open-btn" id="pqb-fp-detail-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span>বিস্তারিত • সূত্র ভান্ডারে খোলো</span>
+          </button>
+        </div>
+      `;
+      card.querySelector('[data-fp-close]')?.addEventListener('click', (e) => { e.stopPropagation(); closeFormulaPeek(); });
+      card.querySelectorAll('[data-fp-pick]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        activeIdx = Number(b.dataset.fpPick || 0);
+        drawCard();
+      }));
+      card.querySelector('#pqb-fp-detail-btn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const chKey = `${f.subject || 'physics'}__${f.paper || '1'}__${String(f.topic || '').replace(/\(T-[^)]*\)/gi, '').trim()}`;
+        const lbl = norm.number ? `প্রশ্ন #${bn(norm.number)}` : 'প্রশ্ন ব্যাংক';
+        const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        closeFormulaPeek();
+        if (bridge && typeof bridge.deepLinkToFormula === 'function') {
+          bridge.deepLinkToFormula(f.id, chKey, { label: lbl, qId: rec.id, fromView: 'qbank', scrollTop: scrollY });
+        } else {
+          getApi()?.openFormulaView?.({ returnLabel: lbl, returnQId: rec.id, returnScrollTop: scrollY });
+        }
+      });
+    };
+
+    card.addEventListener('pointerenter', () => clearTimeout(fpHideTimer));
+    card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && card.dataset.pinned !== '1') scheduleHideFormulaPeek(200); });
+    card.addEventListener('click', (e) => e.stopPropagation());
+    document.body.appendChild(card);
+    drawCard();
+
+    if (!isMobileModal && anchorEl) {
+      const ar = anchorEl.getBoundingClientRect();
+      const cr = card.getBoundingClientRect();
+      let left = Math.min(window.innerWidth - cr.width - 12, Math.max(12, ar.right - cr.width));
+      let top = ar.top - cr.height - 10;
+      if (top < 12) top = Math.min(window.innerHeight - cr.height - 12, ar.bottom + 10);
+      card.style.left = `${Math.round(left)}px`;
+      card.style.top = `${Math.round(top)}px`;
+    }
+  }
+
+  /* ---- Desktop 3D Custom Cursor + Ambient Liquid Wave Aura + Click Shockwave ---- */
+  function initDesktopCursorWave() {
+    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (document.getElementById('palla-custom-cursor')) return;
+    const PREF_KEY = 'palla_cursor_mode_v1';
+    let mode = 'blue'; // 'blue' (3D cyan arrow) | 'dark' (3D matte dark white-rim arrow) | 'off'
+    try { mode = localStorage.getItem(PREF_KEY) || 'blue'; } catch (e) {}
+
+    const BLUE_SVG = `<svg class="pc-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pcurB1" x1="4" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#67e8f9"/><stop offset="52%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2563eb"/>
+        </linearGradient>
+        <linearGradient id="pcurBEdge" x1="4" y1="28" x2="28" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#0ea5e9"/>
+        </linearGradient>
+      </defs>
+      <path d="M5.5 3.5L26 13.8L16.4 17.1L12.6 26.8L5.5 3.5Z" fill="url(#pcurBEdge)" transform="translate(1.4,2.1)"/>
+      <path d="M5 3L25.5 13.2L15.9 16.5L12.1 26.2L5 3Z" fill="url(#pcurB1)" stroke="#e0f2fe" stroke-width="1.25" stroke-linejoin="round"/>
+      <path d="M6.8 5.2L22.2 13L15.2 15.2L6.8 5.2Z" fill="rgba(255,255,255,0.28)"/>
+    </svg>`;
+    const DARK_SVG = `<svg class="pc-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M5.5 3.5L26 13.8L16.4 17.1L12.6 26.8L5.5 3.5Z" fill="#0f172a" opacity="0.55" transform="translate(1.5,2.2)"/>
+      <path d="M5 3L25.5 13.2L15.9 16.5L12.1 26.2L5 3Z" fill="#1e293b" stroke="#f8fafc" stroke-width="1.65" stroke-linejoin="round"/>
+      <path d="M6.8 5.2L22.2 13L15.2 15.2L6.8 5.2Z" fill="rgba(255,255,255,0.12)"/>
+    </svg>`;
+
+    const cur = document.createElement('div');
+    cur.id = 'palla-custom-cursor';
+    cur.setAttribute('aria-hidden', 'true');
+    const wave = document.createElement('div');
+    wave.id = 'palla-cursor-wave';
+    wave.setAttribute('aria-hidden', 'true');
+    const applySvg = () => {
+      const isLight = document.documentElement.classList.contains('light-mode');
+      cur.innerHTML = (mode === 'dark' || (mode === 'auto' && isLight)) ? DARK_SVG : BLUE_SVG;
+      const enabled = mode !== 'off';
+      document.documentElement.classList.toggle('palla-cursor-on', enabled);
+      if (!enabled) { cur.classList.remove('is-visible'); wave.classList.remove('is-visible'); }
+    };
+    document.body.appendChild(wave);
+    document.body.appendChild(cur);
+    applySvg();
+
+    let tx = -120, ty = -120, wx = -120, wy = -120, raf = 0, lastCard = null;
+    const isReduced = () => document.documentElement.classList.contains('shanto-mode') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    const step = () => {
+      wx += (tx - wx) * 0.16;
+      wy += (ty - wy) * 0.16;
+      wave.style.transform = `translate3d(${wx.toFixed(1)}px, ${wy.toFixed(1)}px, 0)`;
+      if (Math.abs(tx - wx) > 0.35 || Math.abs(ty - wy) > 0.35) {
+        raf = requestAnimationFrame(step);
+      } else {
+        raf = 0;
+      }
+    };
+
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || mode === 'off' || isReduced()) return;
+      tx = e.clientX;
+      ty = e.clientY;
+      cur.style.transform = `translate3d(${(tx - 4).toFixed(1)}px, ${(ty - 3).toFixed(1)}px, 0)`;
+      if (!cur.classList.contains('is-visible')) { cur.classList.add('is-visible'); wave.classList.add('is-visible'); }
+      const hitInt = e.target && e.target.closest ? e.target.closest('button, a, label, [role="button"], select, .pqb-subj-pill, .pqb-facet-pill, .pqb-fs-pill') : null;
+      cur.classList.toggle('is-hover', Boolean(hitInt));
+      wave.classList.toggle('is-hover', Boolean(hitInt));
+      const card = e.target && e.target.closest ? e.target.closest('.pqb-card') : null;
+      if (card) {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${Math.round(tx - r.left)}px`);
+        card.style.setProperty('--my', `${Math.round(ty - r.top)}px`);
+        lastCard = card;
+      } else if (lastCard) {
+        lastCard = null;
+      }
+      if (!raf) raf = requestAnimationFrame(step);
+    }, { passive: true });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || mode === 'off' || isReduced()) return;
+      cur.classList.add('is-press');
+      const r1 = document.createElement('span');
+      r1.className = 'palla-click-ring';
+      r1.style.left = `${e.clientX}px`; r1.style.top = `${e.clientY}px`;
+      const r2 = document.createElement('span');
+      r2.className = 'palla-click-ring is-alt';
+      r2.style.left = `${e.clientX}px`; r2.style.top = `${e.clientY}px`;
+      document.body.appendChild(r1);
+      document.body.appendChild(r2);
+      setTimeout(() => { r1.remove(); r2.remove(); }, 600);
+    }, { passive: true });
+    document.addEventListener('pointerup', () => cur.classList.remove('is-press'), { passive: true });
+    document.addEventListener('pointerleave', () => { cur.classList.remove('is-visible'); wave.classList.remove('is-visible'); });
+
+    window.PallaCursor = {
+      setMode: (m) => { mode = ['blue', 'dark', 'off'].includes(m) ? m : 'blue'; try { localStorage.setItem(PREF_KEY, mode); } catch (e) {} applySvg(); },
+      getMode: () => mode,
+      cycle: () => {
+        const next = mode === 'blue' ? 'dark' : (mode === 'dark' ? 'off' : 'blue');
+        window.PallaCursor.setMode(next);
+        toast(next === 'blue' ? 'কার্সর: 3D নীল অ্যারো' : (next === 'dark' ? 'কার্সর: 3D ডার্ক অ্যারো' : 'কার্সর: ডিফল্ট সিস্টেম'), 'info');
+      }
+    };
+  }
+
   function boot() {
     injectStyles();
     applyFontPrefs();
     warmupAllFonts();
     mountOfflineStatusPill();
     wireHeader();
+    initDesktopCursorWave();
     if (window.PallaQBankAPI && typeof window.PallaQBankAPI.render === 'function') window.PallaQBankAPI.render();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
