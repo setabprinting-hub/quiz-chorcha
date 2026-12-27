@@ -23,8 +23,8 @@
     return hit;
   }
 
-  const OPT_LBL = ['ক', 'খ', 'গ', 'ঘ'];
-  const OPT_KEYS = ['A', 'B', 'C', 'D'];
+  const OPT_LBL = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
+  const OPT_KEYS = ['A', 'B', 'C', 'D', 'E'];
   const UNI_PRESETS = ['BUET', 'KUET', 'RUET', 'CUET', 'CKRUET', 'BUTEX', 'IUT', 'MIST', 'DU', 'JU', 'RU', 'CU', 'SUST', 'GST', 'MAT', 'DAT', 'HSC', 'BCS'];
   const SUBJ_ACCENT = {
     'পদার্থবিজ্ঞান': '#38bdf8',
@@ -94,6 +94,7 @@
     exam: 'all',
     year: 'all',
     qType: 'all',
+    kindFilter: 'all', // 'all' | 'mcq4' | 'mcq5' | 'written'
     hasSvg: false,
     hasOptImg: false,
     hasAlt: false,
@@ -109,6 +110,8 @@
     revealedOpts: new Map(),
     openFooters: new Set(),
     drawerTab: 'paste',
+    manualMode: 'mcq', // 'mcq' | 'written'
+    sampleTab: 'mcq4', // 'mcq4' | 'mcq5' | 'written'
     editId: null,
     stagingItems: [],
     stagingSource: '',
@@ -344,6 +347,8 @@
         .pqb-cards-grid { padding-bottom:92px; }
       }
 
+      .hidden { display:none !important; }
+      .pqb-opt-edit-card.hidden, #pqb-m-add-opt5.hidden { display:none !important; }
       .pqb-btn { height:29px; padding:0 10px; border-radius:8px; border:1px solid #253349; background:#151e30; color:#cbd5e1; font-size:11px; font-weight:700; line-height:1.3; cursor:pointer; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; transition:background 130ms ease, border-color 130ms ease, color 130ms ease; }
       .pqb-btn:hover { background:#1e2b42; color:#f8fafc; }
       .pqb-btn.is-on { border-color:rgba(45,212,191,0.55); background:rgba(20,184,166,0.16); color:#5eead4; }
@@ -600,6 +605,9 @@
       if (ui.exam !== 'all' && !(q.exams || []).some((ex) => ex.institution === ui.exam)) return false;
       if (ui.year !== 'all' && !(q.exams || []).some((ex) => ex.year === ui.year)) return false;
       if (ui.qType !== 'all' && !(q.questionTypes || []).includes(ui.qType)) return false;
+      if (ui.kindFilter === 'written' && q.type !== 'written') return false;
+      if (ui.kindFilter === 'mcq4' && (q.type === 'written' || (q.options || []).length !== 4)) return false;
+      if (ui.kindFilter === 'mcq5' && (q.type === 'written' || (q.options || []).length !== 5)) return false;
       if (ui.hasSvg && !((q.questionMedia && (q.questionMedia.svg || q.questionMedia.imageUrl)) || (q.explanationMedia && (q.explanationMedia.svg || q.explanationMedia.imageUrl)))) return false;
       if (ui.hasOptImg && !(q.options || []).some((o) => o && o.media && (o.media.svg || o.media.imageUrl))) return false;
       if (ui.hasAlt && !(q.alternatives && q.alternatives.length)) return false;
@@ -614,11 +622,11 @@
   }
 
   function hasActiveFilters() {
-    return Boolean(ui.search.trim() || ui.subject !== 'all' || ui.paper !== 'all' || ui.chapter !== 'all' || ui.subtopic !== 'all' || ui.exam !== 'all' || ui.year !== 'all' || ui.qType !== 'all' || ui.hasSvg || ui.hasOptImg || ui.hasAlt || ui.hasTwist || ui.status !== 'all');
+    return Boolean(ui.search.trim() || ui.subject !== 'all' || ui.paper !== 'all' || ui.chapter !== 'all' || ui.subtopic !== 'all' || ui.exam !== 'all' || ui.year !== 'all' || ui.qType !== 'all' || ui.kindFilter !== 'all' || ui.hasSvg || ui.hasOptImg || ui.hasAlt || ui.hasTwist || ui.status !== 'all');
   }
   function resetFilters() {
     ui.search = ''; ui.subject = 'all'; ui.paper = 'all'; ui.chapter = 'all'; ui.subtopic = 'all';
-    ui.exam = 'all'; ui.year = 'all'; ui.qType = 'all'; ui.hasSvg = false; ui.hasOptImg = false;
+    ui.exam = 'all'; ui.year = 'all'; ui.qType = 'all'; ui.kindFilter = 'all'; ui.hasSvg = false; ui.hasOptImg = false;
     ui.hasAlt = false; ui.hasTwist = false; ui.status = 'all'; ui.page = 1;
     refreshView();
   }
@@ -645,7 +653,7 @@
 
     const diag = E ? E.diagnoseCorruptedQuestions(ui.allItems) : { bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, ansMismatchCount: 0 };
     const warnTotal = diag.bleedCount + diag.rawHeaderCount + diag.spoilerMediaCount + (diag.ansMismatchCount || 0);
-    const extraCount = (ui.includeCrossTopic ? 1 : 0) + (ui.qType !== 'all' ? 1 : 0) + (ui.hasSvg ? 1 : 0) + (ui.hasOptImg ? 1 : 0) + (ui.hasAlt ? 1 : 0) + (ui.hasTwist ? 1 : 0) + (ui.status !== 'all' ? 1 : 0);
+    const extraCount = (ui.includeCrossTopic ? 1 : 0) + (ui.qType !== 'all' ? 1 : 0) + (ui.kindFilter !== 'all' ? 1 : 0) + (ui.hasSvg ? 1 : 0) + (ui.hasOptImg ? 1 : 0) + (ui.hasAlt ? 1 : 0) + (ui.hasTwist ? 1 : 0) + (ui.status !== 'all' ? 1 : 0);
     const pSize = ui.pageSize > 0 ? ui.pageSize : Math.max(1, filtered.length);
     const pageSlice = filtered.slice((ui.page - 1) * pSize, ui.page * pSize);
     const allPageSelected = pageSlice.length > 0 && pageSlice.every((q) => selIds.has(q.id));
@@ -933,6 +941,13 @@
         <select id="pqb-ep-sub" class="pqb-sel" style="width:100%;max-width:none;"><option value="all">সব টপিক (${bn(facets.subtopicEntries.length)})</option>${facets.subtopicEntries.map(([st, n]) => `<option value="${esc(st)}" ${ui.subtopic === st ? 'selected' : ''}>${esc(st)} (${bn(n)})</option>`).join('')}</select></div>` : ''}
       <div><div style="font-size:10px;color:#94a3b8;margin-bottom:2px;font-weight:700;">পরীক্ষা</div>
         <select id="pqb-ep-exam" class="pqb-sel" style="width:100%;max-width:none;"><option value="all">সব পরীক্ষা</option>${facets.examEntries.map(([k, v]) => `<option value="${esc(k)}" ${ui.exam === k ? 'selected' : ''}>${esc(k)} (${bn(v)})</option>`).join('')}</select></div>
+      <div><div style="font-size:10.5px;color:#94a3b8;margin-bottom:3px;font-weight:700;">প্রশ্নের ফরম্যাট</div>
+        <select id="pqb-ep-kind" class="pqb-sel" style="width:100%;max-width:none;">
+          <option value="all" ${ui.kindFilter === 'all' ? 'selected' : ''}>সব (৪/৫ অপশন + লিখিত)</option>
+          <option value="mcq4" ${ui.kindFilter === 'mcq4' ? 'selected' : ''}>MCQ (৪ অপশন)</option>
+          <option value="mcq5" ${ui.kindFilter === 'mcq5' ? 'selected' : ''}>MCQ (৫ অপশন • ঙ সহ)</option>
+          <option value="written" ${ui.kindFilter === 'written' ? 'selected' : ''}>লিখিত প্রশ্ন</option>
+        </select></div>
       <div><div style="font-size:10.5px;color:#94a3b8;margin-bottom:3px;font-weight:700;">প্রশ্নের ধরন</div>
         <select id="pqb-ep-qtype" class="pqb-sel" style="width:100%;max-width:none;"><option value="all">সব ধরন</option>${facets.types.map((t) => `<option value="${esc(t)}" ${ui.qType === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
       <div><div style="font-size:10.5px;color:#94a3b8;margin-bottom:3px;font-weight:700;">স্ট্যাটাস</div>
@@ -950,7 +965,7 @@
     pop.querySelector('[data-close]').addEventListener('click', closePopovers);
     pop.querySelector('#pqb-ep-reset').addEventListener('click', () => {
       ui.paper = 'all'; ui.chapter = 'all'; ui.subtopic = 'all'; ui.exam = 'all'; ui.year = 'all';
-      ui.includeCrossTopic = false; ui.qType = 'all'; ui.status = 'all'; ui.hasSvg = false; ui.hasOptImg = false; ui.hasAlt = false; ui.hasTwist = false;
+      ui.includeCrossTopic = false; ui.qType = 'all'; ui.kindFilter = 'all'; ui.status = 'all'; ui.hasSvg = false; ui.hasOptImg = false; ui.hasAlt = false; ui.hasTwist = false;
       closePopovers(); ui.page = 1; refreshView();
     });
     pop.querySelector('#pqb-ep-apply').addEventListener('click', () => {
@@ -960,6 +975,7 @@
       ui.exam = pop.querySelector('#pqb-ep-exam')?.value || 'all';
       ui.year = pop.querySelector('#pqb-ep-year')?.value || 'all';
       ui.includeCrossTopic = pop.querySelector('#pqb-ep-cross').checked;
+      ui.kindFilter = pop.querySelector('#pqb-ep-kind')?.value || 'all';
       ui.qType = pop.querySelector('#pqb-ep-qtype').value;
       ui.status = pop.querySelector('#pqb-ep-status').value;
       ui.hasSvg = pop.querySelector('#pqb-ep-svg').checked;
@@ -1014,7 +1030,9 @@
     const t0 = topics[0] || null;
     const accent = (t0 && SUBJ_ACCENT[t0.subject]) || '#2dd4bf';
     const numStr = q.number ? bn(String(q.number).padStart(2, '0')) : bn(String(idxGlobal + 1).padStart(2, '0'));
-    const examLbl = q.exams && q.exams[0] ? (q.exams[0].label || `${q.exams[0].institution} ${q.exams[0].year}`.trim()) : (q.reference || '');
+    const examLbl = q.exams && q.exams[0]
+      ? ((E && E.formatCompactExamLabel) ? E.formatCompactExamLabel(q.exams[0]) : (q.exams[0].label || `${q.exams[0].institution} ${q.exams[0].year}`.trim()))
+      : (q.reference || '');
     const topicShort = t0 ? [t0.subject, t0.chapter, t0.subtopic].filter(Boolean).slice(0, 3).join(' › ') : '';
     const qMedia = q.questionMedia || { svg: null, imageUrl: null };
     const eMedia = q.explanationMedia || { svg: null, imageUrl: null };
@@ -1034,6 +1052,7 @@
             <span class="pqb-num">#${numStr}</span>
             ${examLbl ? `<span class="pqb-pill pqb-pill-exam">${esc(examLbl)}</span>` : ''}
             ${q.timeSec ? `<span class="pqb-pill pqb-pill-time">${bn(q.timeSec)}s</span>` : ''}
+            ${q.type === 'written' ? `<span class="pqb-pill" style="border-color:rgba(217,70,239,0.45);background:rgba(192,38,211,0.14);color:#f0abfc;">লিখিত${q.marks ? ` • ${bn(q.marks)}` : ''}</span>` : ((q.options || []).length === 5 ? `<span class="pqb-pill" style="border-color:rgba(56,189,248,0.45);background:rgba(14,165,233,0.14);color:#bae6fd;">৫ অপশন</span>` : '')}
             ${topicShort ? `<span class="pqb-pill pqb-pill-topic" title="${esc(t0.canonicalPath || topicShort)}">${esc(topicShort)}</span>` : ''}
             ${hasQMedia ? `<span class="pqb-pill pqb-pill-svg">প্রশ্নচিত্র</span>` : ''}
             ${hasOptImg ? `<span class="pqb-pill pqb-pill-svg">অপশন চিত্র</span>` : ''}
@@ -1052,7 +1071,16 @@
         ${hasQMedia && E ? E.renderQuestionMediaHtml(qMedia, { alt: 'প্রশ্ন চিত্র', zoomAttr: `data-pqb-zoom-media="q:${esc(raw.id)}"` }) : ''}
 
         ${q.type === 'written' ? `
-          <div class="pqb-study-box"><div class="pqb-study-lbl">রিটেন উত্তর</div><div>${showAns ? richMath(q.writtenAnswer || '—') : '<em style="color:#64748b;">উত্তর দেখতে "উত্তর চালু" চাপো।</em>'}</div></div>
+          <div class="pqb-study-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <div class="pqb-study-lbl">লিখিত সমাধান${q.marks ? ` (পূর্ণমান: ${bn(q.marks)})` : ''}</div>
+              ${!ui.showAnswers ? `<button type="button" class="pqb-btn" style="height:22px;font-size:10px;padding:0 7px;" data-pqb-opt-q="${esc(raw.id)}" data-pqb-opt-i="0">${tapped !== null ? 'লুকাও' : 'উত্তর দেখো'}</button>` : ''}
+            </div>
+            ${showAns ? `
+              ${Array.isArray(q.solutionSteps) && q.solutionSteps.length ? `<div style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;">${q.solutionSteps.map((st, si) => `<div><strong>${bn(si + 1)}.</strong> ${richMath(st)}</div>`).join('')}</div>` : ''}
+              <div style="padding:6px 9px;border-radius:8px;border:1px solid rgba(52,211,153,0.38);background:rgba(16,185,129,0.1);color:#a7f3d0;font-weight:700;font-size:12.5px;">উত্তর: ${richMath(q.finalAnswer || q.writtenAnswer || '—')}</div>
+            ` : '<em style="color:#64748b;font-size:12px;">সমাধান দেখতে "উত্তর দেখো" বা উপরে "উত্তর" বাটন চাপো।</em>'}
+          </div>
         ` : `
           <div class="pqb-opts-grid">
             ${(q.options || []).map((opt, oi) => {
@@ -1257,7 +1285,13 @@
 
     if (ui.drawerTab === 'paste') {
       const tax = getFormulaTaxonomy();
-      const rulesHtml = (E?.FORMAT_RULES_BN || []).map((r) => `<li>${esc(r).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')}</li>`).join('') + '<li>৮) অপশনে ছবি/SVG দিতে চাইলে অপশনের নিচে <code>অপশনচিত্রSVG: &lt;svg...&gt;</code> অথবা <code>ক_চিত্র: https://...</code> লিখুন।</li>';
+      const getSampleText = () => {
+        if (!E) return '';
+        if (ui.sampleTab === 'mcq5') return E.CANONICAL_SAMPLE_5OPT_TEXT || E.CANONICAL_SAMPLE_TEXT;
+        if (ui.sampleTab === 'written') return E.CANONICAL_SAMPLE_WRITTEN_TEXT || E.CANONICAL_SAMPLE_TEXT;
+        return E.CANONICAL_SAMPLE_TEXT || '';
+      };
+      const rulesHtml = (E?.FORMAT_RULES_BN || []).map((r) => `<li>${esc(r).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')}</li>`).join('');
       body.innerHTML = `
         <div class="pqb-box space-y-2" style="border-color:rgba(20,184,166,0.38);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
@@ -1265,21 +1299,26 @@
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button type="button" id="pqb-d-insert-sample" class="pqb-btn pqb-btn-emerald">নমুনা বসাও</button>
               <button type="button" id="pqb-d-copy-sample" class="pqb-btn">নমুনা কপি</button>
-              <button type="button" id="pqb-d-copy-prompt" class="pqb-btn pqb-btn-violet">✨ AI প্রম্পট কপি</button>
+              <button type="button" id="pqb-d-copy-prompt" class="pqb-btn pqb-btn-violet">✨ AI ট্যাগিং প্রম্পট কপি</button>
             </div>
           </div>
           <div id="pqb-d-guide-body" class="${ui.formatGuideOpen ? '' : 'hidden'} space-y-2">
             <ul class="pqb-rule-list">${rulesHtml}</ul>
-            <button type="button" id="pqb-d-toggle-sample" class="pqb-btn" style="height:26px;font-size:10.5px;">${ui.sampleOpen ? '▾' : '▸'} নমুনা টেক্সট ও SVG প্রিভিউ</button>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+              <button type="button" class="pqb-btn ${ui.sampleTab === 'mcq4' ? 'is-on' : ''}" data-pqb-stab="mcq4" style="height:26px;font-size:10.5px;">MCQ (৪ অপশন • ডিফল্ট)</button>
+              <button type="button" class="pqb-btn ${ui.sampleTab === 'mcq5' ? 'is-on' : ''}" data-pqb-stab="mcq5" style="height:26px;font-size:10.5px;">MCQ (৫ অপশন • ঐচ্ছিক)</button>
+              <button type="button" class="pqb-btn ${ui.sampleTab === 'written' ? 'is-on' : ''}" data-pqb-stab="written" style="height:26px;font-size:10.5px;">লিখিত প্রশ্ন</button>
+              <button type="button" id="pqb-d-toggle-sample" class="pqb-btn" style="height:26px;font-size:10.5px;margin-left:auto;">${ui.sampleOpen ? '▾ লুকাও' : '▸ প্রিভিউ'}</button>
+            </div>
             <div id="pqb-d-sample-wrap" class="${ui.sampleOpen ? '' : 'hidden'} space-y-2">
-              <pre class="pqb-sample-pre">${esc(E?.CANONICAL_SAMPLE_TEXT || '')}</pre>
-              <div class="pqb-svg-frame" style="margin:0 auto;max-width:340px;">${E ? E.sanitizeSvg(E.SAMPLE_SVG) : ''}</div>
+              <pre id="pqb-d-sample-pre" class="pqb-sample-pre">${esc(getSampleText())}</pre>
+              ${ui.sampleTab !== 'written' ? `<div class="pqb-svg-frame" style="margin:0 auto;max-width:340px;">${E ? E.sanitizeSvg(E.SAMPLE_SVG) : ''}</div>` : ''}
             </div>
           </div>
         </div>
         <div class="pqb-box space-y-2">
-          <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:12px;">প্রশ্ন পেস্ট করো (এক বা ১০০+ একসাথে!)</strong><span id="pqb-d-paste-count" style="font-size:10.5px;color:#5eead4;font-weight:700;"></span></div>
-          <textarea id="pqb-d-paste-ta" rows="10" class="pqb-ta" placeholder="১. [পরীক্ষা: বুয়েট প্রিলি ২৪-২৫ | সময়: 30s | ধরন: কনসেপ্টচুয়াল]&#10;টপিক:&#10;  - উচ্চতর গণিত > ১ম পত্র > যোগজীকরণ&#10;প্রশ্ন: ...&#10;ক) ...&#10;খ) ...&#10;গ) ...&#10;ঘ) ...&#10;উত্তর: গ"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:12px;">প্রশ্ন পেস্ট করো (৪/৫ অপশন MCQ ও লিখিত একসাথে!)</strong><span id="pqb-d-paste-count" style="font-size:10.5px;color:#5eead4;font-weight:700;"></span></div>
+          <textarea id="pqb-d-paste-ta" rows="10" class="pqb-ta" placeholder="১. [পরীক্ষা: বুয়েট প্রিলি ২৪-২৫ | সময়: 30s | ধরন: কনসেপ্টচুয়াল]&#10;টপিক:&#10;  - উচ্চতর গণিত > ১ম পত্র > যোগজীকরণ&#10;প্রশ্ন: ...&#10;ক) ... খ) ... গ) ... ঘ) ... (ঐচ্ছিক ঙ) ...)&#10;উত্তর: গ&#10;&#10;অথবা লিখিত: ১. [পরীক্ষা: বুয়েট লিখিত ২৪-২৫ | ধরন: লিখিত | মার্কস: 10]"></textarea>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button type="button" id="pqb-d-preview-btn" class="pqb-btn pqb-btn-exam" style="flex:1;height:36px;justify-content:center;">👁 প্রিভিউ ও যাচাই করো</button>
             <button type="button" id="pqb-d-quick-save-btn" class="pqb-btn pqb-btn-emerald" style="height:36px;">দ্রুত সেভ</button>
@@ -1287,11 +1326,19 @@
         </div>`;
       const ta = body.querySelector('#pqb-d-paste-ta');
       body.querySelector('#pqb-d-toggle-guide').addEventListener('click', (e) => { ui.formatGuideOpen = !ui.formatGuideOpen; body.querySelector('#pqb-d-guide-body').classList.toggle('hidden', !ui.formatGuideOpen); e.currentTarget.textContent = `${ui.formatGuideOpen ? '▾' : '▸'} ফরম্যাট গাইড ও AI প্রম্পট`; });
-      body.querySelector('#pqb-d-toggle-sample').addEventListener('click', (e) => { ui.sampleOpen = !ui.sampleOpen; body.querySelector('#pqb-d-sample-wrap').classList.toggle('hidden', !ui.sampleOpen); e.currentTarget.textContent = `${ui.sampleOpen ? '▾' : '▸'} নমুনা টেক্সট ও SVG প্রিভিউ`; });
-      body.querySelector('#pqb-d-insert-sample').addEventListener('click', () => { ta.value = E?.CANONICAL_SAMPLE_TEXT || ''; ta.dispatchEvent(new Event('input')); toast('নমুনা বসানো হয়েছে!', 'success'); });
-      body.querySelector('#pqb-d-copy-sample').addEventListener('click', () => copyText(E?.CANONICAL_SAMPLE_TEXT || '', 'নমুনা কপি হয়েছে!'));
-      body.querySelector('#pqb-d-copy-prompt').addEventListener('click', () => copyText(E ? E.buildAiPrompt(tax) : '', 'AI প্রম্পট কপি হয়েছে!'));
-      ta.addEventListener('input', () => { const h = (ta.value.match(/^[ \t]*[০-৯0-9]+\.\s*\[/gm) || []).length; body.querySelector('#pqb-d-paste-count').textContent = h ? `~${bn(h)}টি প্রশ্ন শনাক্ত` : ''; });
+      body.querySelector('#pqb-d-toggle-sample').addEventListener('click', (e) => { ui.sampleOpen = !ui.sampleOpen; body.querySelector('#pqb-d-sample-wrap').classList.toggle('hidden', !ui.sampleOpen); e.currentTarget.textContent = `${ui.sampleOpen ? '▾ লুকাও' : '▸ প্রিভিউ'}`; });
+      body.querySelectorAll('[data-pqb-stab]').forEach((sb) => sb.addEventListener('click', () => {
+        ui.sampleTab = sb.dataset.pqbStab || 'mcq4';
+        ui.sampleOpen = true;
+        renderDrawerContent(bd, editRecord);
+      }));
+      body.querySelector('#pqb-d-insert-sample').addEventListener('click', () => { ta.value = getSampleText(); ta.dispatchEvent(new Event('input')); toast('নমুনা বসানো হয়েছে!', 'success'); });
+      body.querySelector('#pqb-d-copy-sample').addEventListener('click', () => copyText(getSampleText(), 'নমুনা কপি হয়েছে!'));
+      body.querySelector('#pqb-d-copy-prompt').addEventListener('click', () => {
+        const frms = (window.PallaStore && window.PallaStore.getAllFormulas && window.PallaStore.getAllFormulas()) || [];
+        copyText(E ? E.buildAiPrompt(tax, frms) : '', 'AI ট্যাগিং প্রম্পট কপি হয়েছে!');
+      });
+      ta.addEventListener('input', () => { const h = (ta.value.match(/^[ \t]*(?:[০-৯0-9]+\.\s*\[|(?:Q|প্রশ্ন)\s*[০-৯0-9]+[\.\:\-])/gim) || []).length; body.querySelector('#pqb-d-paste-count').textContent = h ? `~${bn(h)}টি প্রশ্ন শনাক্ত` : ''; });
       const parseWithAutoTopic = (raw) => {
         const parsed = E ? E.parseQuestionsOffline(raw) : [];
         return C ? C.classifyBatch(parsed, { overwrite: false }).questions : parsed;
@@ -1331,9 +1378,15 @@
     }
     else if (ui.drawerTab === 'manual') {
       const q = editRecord ? getNorm(editRecord) : null;
+      if (q && !bd.__modeInit) {
+        ui.manualMode = q.type === 'written' ? 'written' : 'mcq';
+        bd.__modeInit = true;
+      }
+      const isWrittenMode = ui.manualMode === 'written';
+      let hasOpt5 = Boolean(q && q.options && q.options.length >= 5);
       const t0 = q && q.topics && q.topics[0] ? q.topics[0] : { subject: 'উচ্চতর গণিত', paper: '১ম পত্র', chapter: '', subtopic: '' };
       const e0 = q && q.exams && q.exams[0] ? q.exams[0] : { institution: 'BUET', year: '24-25' };
-      const optMedias = [0, 1, 2, 3].map((i) => ({
+      const optMedias = [0, 1, 2, 3, 4].map((i) => ({
         svg: (q && q.options[i]?.media?.svg) || '',
         imageUrl: (q && q.options[i]?.media?.imageUrl) || ''
       }));
@@ -1342,10 +1395,14 @@
 
       body.innerHTML = `
         <div class="pqb-box space-y-2.5">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" class="pqb-btn ${!isWrittenMode ? 'is-on' : ''}" id="pqb-m-mode-mcq" style="height:32px;justify-content:center;font-weight:800;">MCQ প্রশ্ন যোগ</button>
+            <button type="button" class="pqb-btn ${isWrittenMode ? 'is-on' : ''}" id="pqb-m-mode-written" style="height:32px;justify-content:center;font-weight:800;">লিখিত প্রশ্ন যোগ</button>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
             <input id="pqb-m-inst" class="pqb-inp" placeholder="পরীক্ষা (BUET)" value="${esc(e0.institution)}" />
             <input id="pqb-m-year" class="pqb-inp" placeholder="সাল" value="${esc(e0.year)}" />
-            <input id="pqb-m-time" type="number" min="5" max="600" class="pqb-inp" placeholder="সময় (s)" value="${esc(q ? q.timeSec : 30)}" />
+            <input id="pqb-m-time" type="number" min="5" max="600" class="pqb-inp" placeholder="সময় (s)" value="${esc(q ? q.timeSec : (isWrittenMode ? 180 : 30))}" />
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
             <select id="pqb-m-subj" class="pqb-sel" style="max-width:none;">
@@ -1373,17 +1430,28 @@
             <div id="pqb-m-qimg-prev"></div>
           </div>
 
-          <!-- 4 Options EACH with Full Text + Rationale + IMAGE/SVG UPLOAD! -->
-          <div style="font-size:11px;font-weight:800;color:#5eead4;">অপশনসমূহ (প্রতিটি অপশনে ছবি বা SVG আপলোড করা যাবে!)</div>
-          <div class="space-y-2">
-            ${[0, 1, 2, 3].map((i) => `
-              <div class="pqb-opt-edit-card">
-                <div style="display:grid;grid-template-columns:34px 1fr 1fr;gap:5px;align-items:center;">
+          ${isWrittenMode ? `
+          <div class="pqb-opt-edit-card space-y-2" style="border-color:rgba(217,70,239,0.4);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:11px;font-weight:800;color:#f0abfc;">লিখিত উত্তর ও সমাধান</span>
+              <label style="font-size:11px;display:inline-flex;align-items:center;gap:5px;">পূর্ণমান <input id="pqb-m-marks" type="number" step="0.5" min="0.5" max="100" class="pqb-inp" style="width:68px;height:26px;" value="${esc(q && q.marks ? q.marks : 10)}" /></label>
+            </div>
+            <textarea id="pqb-m-wsteps" rows="4" class="pqb-ta" placeholder="ধাপে ধাপে সমাধান (প্রতি লাইনে ১টি ধাপ, LaTeX: $...$)">${esc(q ? (Array.isArray(q.solutionSteps) && q.solutionSteps.length ? q.solutionSteps.join('\n') : (q.writtenSteps || '')) : '')}</textarea>
+            <input id="pqb-m-wans" class="pqb-inp" style="width:100%;" placeholder="চূড়ান্ত উত্তর (যেমন: 14 m/s²)" value="${esc(q ? (q.finalAnswer || q.writtenAnswer || '') : '')}" />
+          </div>
+          ` : `
+          <!-- 4 Options DEFAULT (ক–ঘ) + OPTIONAL 5th Option (ঙ) Per Question! -->
+          <div style="font-size:11px;font-weight:800;color:#5eead4;">অপশনসমূহ (ডিফল্ট ৪টি • প্রয়োজনে ৫ম অপশন ঙ যোগ করো)</div>
+          <div class="space-y-2" id="pqb-m-opts-list">
+            ${[0, 1, 2, 3, 4].map((i) => `
+              <div class="pqb-opt-edit-card ${i === 4 && !hasOpt5 ? 'hidden' : ''}" id="pqb-m-opt-card-${i}">
+                <div style="display:grid;grid-template-columns:${i === 4 ? '38px 1fr 1fr 24px' : '34px 1fr 1fr'};gap:5px;align-items:center;">
                   <label style="display:flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;cursor:pointer;">
                     <input type="radio" name="pqb-m-ans" value="${i}" ${(!q && i === 0) || (q && q.correctIndex === i) ? 'checked' : ''} style="accent-color:#10b981;" />${OPT_LBL[i]}
                   </label>
                   <input id="pqb-m-opt-${i}" class="pqb-inp" style="height:30px;" placeholder="অপশন ${OPT_LBL[i]} টেক্সট/LaTeX" value="${esc(q && q.options[i] ? q.options[i].text : '')}" />
                   <input id="pqb-m-rat-${i}" class="pqb-inp" style="height:30px;" placeholder="সঠিক/ভুল কারণ" value="${esc(q && q.options[i] ? q.options[i].rationale : '')}" />
+                  ${i === 4 ? `<button type="button" id="pqb-m-rm-opt5" class="pqb-ico-btn pqb-ico-del" style="width:24px;height:24px;" title="৫ম অপশন (ঙ) সরাও">×</button>` : ''}
                 </div>
                 <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                   <label class="pqb-btn" style="height:24px;font-size:10px;padding:0 8px;cursor:pointer;">🖼 ছবি আপলোড<input type="file" accept="image/*,.svg" data-pqb-opt-file="${i}" class="hidden" /></label>
@@ -1393,6 +1461,8 @@
                 <div id="pqb-m-opt-prev-${i}"></div>
               </div>`).join('')}
           </div>
+          <button type="button" id="pqb-m-add-opt5" class="pqb-btn ${hasOpt5 ? 'hidden' : ''}" style="height:28px;font-size:11px;border-style:dashed;color:#7dd3fc;">+ ৫ম অপশন (ঙ) যোগ করো</button>
+          `}
 
           <!-- Post-Answer Explanation & Media -->
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
@@ -1450,13 +1520,43 @@
         eInp.value = m.svg ? '<svg...>' : m.imageUrl; drawPrev(ePrev, expMedia);
       });
 
-      // All 4 Option media bindings
-      [0, 1, 2, 3].forEach((i) => {
+      // Mode switcher (MCQ vs Written)
+      body.querySelector('#pqb-m-mode-mcq')?.addEventListener('click', () => { ui.manualMode = 'mcq'; renderDrawerContent(bd, editRecord); });
+      body.querySelector('#pqb-m-mode-written')?.addEventListener('click', () => { ui.manualMode = 'written'; renderDrawerContent(bd, editRecord); });
+
+      // Optional 5th option (ঙ) toggle + safe answer reset
+      const opt5Card = body.querySelector('#pqb-m-opt-card-4');
+      const addOpt5Btn = body.querySelector('#pqb-m-add-opt5');
+      addOpt5Btn?.addEventListener('click', () => {
+        hasOpt5 = true;
+        opt5Card?.classList.remove('hidden');
+        addOpt5Btn.classList.add('hidden');
+        body.querySelector('#pqb-m-opt-4')?.focus();
+      });
+      body.querySelector('#pqb-m-rm-opt5')?.addEventListener('click', () => {
+        hasOpt5 = false;
+        opt5Card?.classList.add('hidden');
+        addOpt5Btn?.classList.remove('hidden');
+        const o5 = body.querySelector('#pqb-m-opt-4'); if (o5) o5.value = '';
+        const r5 = body.querySelector('#pqb-m-rat-4'); if (r5) r5.value = '';
+        const i5 = body.querySelector('#pqb-m-opt-img-4'); if (i5) i5.value = '';
+        optMedias[4] = { svg: '', imageUrl: '' };
+        const ans5 = body.querySelector('input[name="pqb-m-ans"][value="4"]');
+        if (ans5 && ans5.checked) {
+          const ans0 = body.querySelector('input[name="pqb-m-ans"][value="0"]');
+          if (ans0) ans0.checked = true;
+          toast('৫ম অপশন (ঙ) সরানো হয়েছে — সঠিক উত্তর ক-তে রিসেট হলো, দয়া করে আবার যাচাই করো!', 'info');
+        }
+      });
+
+      // All Option media bindings (0..3 default, 4 optional)
+      [0, 1, 2, 3, 4].forEach((i) => {
         const inp = body.querySelector(`#pqb-m-opt-img-${i}`), prv = body.querySelector(`#pqb-m-opt-prev-${i}`);
+        if (!inp) return;
         drawPrev(prv, optMedias[i]);
         inp.addEventListener('input', () => { optMedias[i] = parseValToMedia(inp.value); drawPrev(prv, optMedias[i]); });
-        body.querySelector(`[data-pqb-opt-clr="${i}"]`).addEventListener('click', () => { optMedias[i] = { svg: '', imageUrl: '' }; inp.value = ''; drawPrev(prv, optMedias[i]); });
-        body.querySelector(`[data-pqb-opt-file="${i}"]`).addEventListener('change', async (e) => {
+        body.querySelector(`[data-pqb-opt-clr="${i}"]`)?.addEventListener('click', () => { optMedias[i] = { svg: '', imageUrl: '' }; inp.value = ''; drawPrev(prv, optMedias[i]); });
+        body.querySelector(`[data-pqb-opt-file="${i}"]`)?.addEventListener('change', async (e) => {
           const f = e.target.files?.[0]; if (!f) return;
           const m = await compressImageFile(f, 360, 0.78);
           optMedias[i] = { svg: m.svg || '', imageUrl: m.imageUrl || '' };
@@ -1468,30 +1568,54 @@
       body.querySelector('#pqb-m-save').addEventListener('click', () => {
         const stem = body.querySelector('#pqb-m-stem').value.trim();
         if (!stem) { toast('প্রশ্ন লিখো!', 'error'); return; }
-        const ansIdx = Number(body.querySelector('input[name="pqb-m-ans"]:checked')?.value || 0);
-        const options = [0, 1, 2, 3].map((i) => ({
-          key: OPT_KEYS[i], label: OPT_LBL[i],
-          text: body.querySelector(`#pqb-m-opt-${i}`).value.trim(),
-          rationale: body.querySelector(`#pqb-m-rat-${i}`).value.trim(),
-          media: { svg: optMedias[i].svg || null, imageUrl: optMedias[i].imageUrl || null, alt: `অপশন ${OPT_LBL[i]} চিত্র` }
-        })).filter((o) => o.text || o.media.svg || o.media.imageUrl);
-        if (options.length < 2) { toast('কমপক্ষে ২টি অপশন লিখো বা ছবি দাও!', 'error'); return; }
         const subj = body.querySelector('#pqb-m-subj').value, paper = body.querySelector('#pqb-m-paper').value;
         const ch = body.querySelector('#pqb-m-ch').value.trim(), sub = body.querySelector('#pqb-m-sub').value.trim();
         const inst = body.querySelector('#pqb-m-inst').value.trim(), yr = body.querySelector('#pqb-m-year').value.trim();
         const mf = body.querySelector('#pqb-m-mf').value.trim(), warn = body.querySelector('#pqb-m-warn').value.trim();
-        const payload = {
-          type: 'mcq', stem, options, correctIndex: Math.min(options.length - 1, Math.max(0, ansIdx)),
+        const basePayload = {
+          stem,
           explanation: { mainFormula: mf, warning: warn, fullText: [mf, warn].filter(Boolean).join('\n') },
           topics: [{ subject: subj, paper, chapter: ch, subtopic: sub, canonicalPath: [subj, paper, ch, sub].filter(Boolean).join(' > ') }],
           exams: inst ? [{ institution: inst, year: yr, label: `${inst} ${yr}`.trim() }] : [],
-          timeSec: Number(body.querySelector('#pqb-m-time').value || 30),
+          timeSec: Number(body.querySelector('#pqb-m-time').value || (isWrittenMode ? 180 : 30)),
           questionMedia: { svg: stemMedia.svg || null, imageUrl: stemMedia.imageUrl || null, alt: 'প্রশ্ন চিত্র' },
           explanationMedia: { svg: expMedia.svg || null, imageUrl: expMedia.imageUrl || null, alt: 'ব্যাখ্যার চিত্র' },
           isQuestionDiagram: Boolean(stemMedia.svg || stemMedia.imageUrl),
           status: body.querySelector('#pqb-m-status').value
         };
-        if (ui.editId && getApi()?.updateById) { getApi().updateById(ui.editId, payload); toast('প্রশ্ন ও ছবি আপডেট হয়েছে!', 'success'); }
+        let payload = null;
+        if (isWrittenMode) {
+          const stepsRaw = (body.querySelector('#pqb-m-wsteps')?.value || '').trim();
+          const finalAns = (body.querySelector('#pqb-m-wans')?.value || '').trim();
+          const marks = Number(body.querySelector('#pqb-m-marks')?.value || 10);
+          if (!stepsRaw && !finalAns) { toast('সমাধানের ধাপ বা চূড়ান্ত উত্তর লিখো!', 'error'); return; }
+          payload = {
+            ...basePayload,
+            type: 'written',
+            marks: Number.isFinite(marks) && marks > 0 ? marks : 10,
+            solutionSteps: stepsRaw ? stepsRaw.split('\n').map((s) => s.trim()).filter(Boolean) : [],
+            finalAnswer: finalAns,
+            writtenAnswer: finalAns,
+            writtenSteps: stepsRaw,
+            options: []
+          };
+        } else {
+          const maxOpt = hasOpt5 ? 5 : 4;
+          const ansRaw = Number(body.querySelector('input[name="pqb-m-ans"]:checked')?.value || 0);
+          const options = [];
+          for (let i = 0; i < maxOpt; i++) {
+            const text = (body.querySelector(`#pqb-m-opt-${i}`)?.value || '').trim();
+            const rationale = (body.querySelector(`#pqb-m-rat-${i}`)?.value || '').trim();
+            const m = { svg: optMedias[i].svg || null, imageUrl: optMedias[i].imageUrl || null, alt: `অপশন ${OPT_LBL[i]} চিত্র` };
+            if (text || m.svg || m.imageUrl) {
+              options.push({ key: OPT_KEYS[i], label: OPT_LBL[i], text, rationale, media: m });
+            }
+          }
+          if (options.length < 2) { toast('কমপক্ষে ২টি অপশন লিখো বা ছবি দাও!', 'error'); return; }
+          const safeAns = Math.min(options.length - 1, Math.max(0, ansRaw));
+          payload = { ...basePayload, type: 'mcq', options, correctIndex: safeAns };
+        }
+        if (ui.editId && getApi()?.updateById) { getApi().updateById(ui.editId, payload); toast('প্রশ্ন আপডেট হয়েছে!', 'success'); }
         else { getApi()?.addItem?.(payload); toast('নতুন প্রশ্ন সেভ হয়েছে!', 'success'); }
         closeDrawer();
       });

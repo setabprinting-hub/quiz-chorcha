@@ -325,5 +325,24 @@ assert(tightPairs.length === 2 && tightPairs[0].explanation.mainFormula === 'A_E
 // Verify ZERO ans/rationale mismatches across ALL 100 real BUET questions!
 assert(E.diagnoseCorruptedQuestions(parsed100).ansMismatchCount === 0, 'Real 100 BUET Qs have 0 ansMismatch');
 
+// 15. Question Bank 2.0: 4-Opt Default + Optional Per-Question 5th Option (ঙ/E) + Written + Mixed Bulk Paste
+var mixedPaste = E.CANONICAL_SAMPLE_TEXT + '\n\n' +
+  E.CANONICAL_SAMPLE_5OPT_TEXT.replace('১.', '২.').replace('উত্তর: গ', 'উত্তর: ঙ').replace('  - সঠিক:', '  - ভুল:').replace('  - ভুল: $$t = 2$$-এ', '  - সঠিক: $$t = 2$$-এ') + '\n\n' +
+  E.CANONICAL_SAMPLE_WRITTEN_TEXT.replace('১.', '৩.');
+var mixedRes = E.parseQuestionsOffline(mixedPaste);
+assert(mixedRes.length === 3, 'Mixed bulk paste splits 4-opt + 5-opt + written into exactly 3 Qs, got ' + mixedRes.length);
+assert(mixedRes[0].type === 'mcq' && mixedRes[0].options.length === 4 && mixedRes[0].optionCount === 4 && mixedRes[0].correctIndex === 2, 'Q1 is default 4-opt MCQ ans=গ(2)');
+assert(mixedRes[1].type === 'mcq' && mixedRes[1].options.length === 5 && mixedRes[1].optionCount === 5 && mixedRes[1].options[4].label === 'ঙ' && mixedRes[1].correctIndex === 4 && mixedRes[1].status === 'published', 'Q2 is optional 5-opt MCQ ans=ঙ(4) published');
+assert(mixedRes[2].type === 'written' && mixedRes[2].marks === 10 && mixedRes[2].solutionSteps.length === 3 && mixedRes[2].finalAnswer.indexOf('14') !== -1 && mixedRes[2].status === 'published', 'Q3 is written marks=10 with 3 solutionSteps & finalAnswer');
+
+var bad5on4 = E.normalizeQuestion({ stem: 'Test 4-opt bad ans 4', options: ['a','b','c','d'], answer: 'ঙ' });
+assert(bad5on4.status === 'needsReview' && bad5on4.needsReview === true, 'answer ঙ(4) on 4-opt MCQ flagged needsReview (never silently valid!)');
+
+var mdHtml = E.renderRichMathText('এটি **বোল্ড** এবং *ইটালিক* লেখা');
+assert(mdHtml.indexOf('<strong>বোল্ড</strong>') !== -1 && mdHtml.indexOf('<em>ইটালিক</em>') !== -1, 'Markdown bold & italic both render safely');
+
+var cmpLbl = E.formatCompactExamLabel({ institution: 'BUET', year: '25-26', label: 'BUET 25-26 Practice Set 1' });
+assert(cmpLbl === 'বুয়েট ২৫-২৬', 'Compact exam label formats BUET 25-26 as বুয়েট ২৫-২৬, got ' + cmpLbl);
+
 print('=== TEST RESULT: passed=' + passed + ', failed=' + failed + ' ===');
 if (failed > 0) throw new Error('Tests failed: ' + failed);

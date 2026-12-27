@@ -23486,6 +23486,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       state.roomData = roomPayload;
       SoundFX.click();
       showToast(`"${roomPayload.title}" অফলাইন কুইজ শুরু হলো! ✓`, 'success');
+      showView('battle');
       handleRoomUpdate(roomPayload);
       return true;
     }
@@ -23667,6 +23668,9 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           if (btEl) btEl.dataset.htmlSig = '';
         }
         state.lastVictoryKey = '';
+        if (state.currentViewId === 'formulas' || state.currentViewId === 'qbank' || state.currentViewId === 'graphs' || state.currentViewId === 'flow') {
+          return;
+        }
         showView('battle');
         renderBattle(room);
       } else if (room.status === 'finished') {
@@ -28250,6 +28254,7 @@ function showView(viewId, opts) {
       if (viewId === 'battle') {
         state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
       }
+      document.documentElement.classList.toggle('in-battle-view', viewId === 'battle');
       if (viewId === 'qbank' && _lazyRendered.has('qbank') && typeof renderQBankView === 'function') {
         renderQBankView();
       }
@@ -42058,6 +42063,10 @@ function showView(viewId, opts) {
     @media (min-width: 1024px) {
       #palla-return-to-exam-pill { left: auto; right: 20px; bottom: 20px; }
       html:not(.formula-fullscreen-mode) #palla-return-to-exam-pill { left: auto; right: 20px; bottom: 20px; }
+    }
+    html.in-battle-view #palla-mob-install-bar { display: none !important; }
+    @media (max-width: 640px) {
+      #battle-q-ref-corner { right: auto !important; left: 10px !important; top: 8px !important; max-width: 48% !important; }
     }
     .pfb-target-accent { outline: 2.5px solid #38bdf8 !important; outline-offset: -2px; background-color: rgba(56, 189, 248, 0.14) !important; transition: background-color 260ms ease, outline-color 260ms ease; }
     @media (prefers-reduced-motion: reduce) { #qbe-popover, .pfb-target-accent { transition: none !important; } }

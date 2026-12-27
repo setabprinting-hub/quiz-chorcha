@@ -9724,6 +9724,7 @@
       state.roomData = roomPayload;
       SoundFX.click();
       showToast(`"${roomPayload.title}" অফলাইন কুইজ শুরু হলো! ✓`, 'success');
+      showView('battle');
       handleRoomUpdate(roomPayload);
       return true;
     }
@@ -9905,6 +9906,9 @@
           if (btEl) btEl.dataset.htmlSig = '';
         }
         state.lastVictoryKey = '';
+        if (state.currentViewId === 'formulas' || state.currentViewId === 'qbank' || state.currentViewId === 'graphs' || state.currentViewId === 'flow') {
+          return;
+        }
         showView('battle');
         renderBattle(room);
       } else if (room.status === 'finished') {
@@ -14488,6 +14492,7 @@ function showView(viewId, opts) {
       if (viewId === 'battle') {
         state.battleDockCollapsed = Boolean(state.gamePrefs.autoHidePanel);
       }
+      document.documentElement.classList.toggle('in-battle-view', viewId === 'battle');
       if (viewId === 'qbank' && _lazyRendered.has('qbank') && typeof renderQBankView === 'function') {
         renderQBankView();
       }

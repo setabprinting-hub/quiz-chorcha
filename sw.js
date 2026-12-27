@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v57 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v57';
+// Palla Local-First Service Worker palla-pwa-v58 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v58';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./palla.html",
@@ -12,12 +12,12 @@ const PRECACHE_ASSETS = [
   "./assets/css/tailwind.ba07a97d.css",
   "./assets/css/app.ab63dd00.css",
   "./assets/js/qb-topic-classifier.26fada7e.js",
-  "./assets/js/qb-engine.196165e0.js",
+  "./assets/js/qb-engine.2b87d761.js",
   "./assets/js/store.294042e6.js",
-  "./assets/js/compute-worker.dd4c7f42.js",
-  "./assets/js/module-app.dc2d37c4.js",
+  "./assets/js/compute-worker.a4e3cf0b.js",
+  "./assets/js/module-app.0faea219.js",
   "./assets/js/chrome-ui.cd0e19a2.js",
-  "./assets/js/qbank-upgrade.c361db93.js",
+  "./assets/js/qbank-upgrade.b2d3ecca.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
@@ -67,7 +67,7 @@ const PRECACHE_ASSETS = [
   "./data/formulas/physics-1.d623c57d.json",
   "./data/formulas/physics-2.0394c797.json",
   "./data/default-qbank.6b6da7f1.json",
-  "./data/manifest.4d5ebb78.json"
+  "./data/manifest.ccd0678c.json"
 ];
 
 self.addEventListener('install', (event) => {
@@ -94,17 +94,24 @@ self.addEventListener('fetch', (event) => {
 
   const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/sw.js') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/');
   if (isHtml) {
-    event.respondWith(
-      fetch(req, { cache: 'no-cache' })
+    event.respondWith((() => {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 2500) : 0;
+      const fetchOpts = ctrl ? { cache: 'no-cache', signal: ctrl.signal } : { cache: 'no-cache' };
+      return fetch(req, fetchOpts)
         .then((resp) => {
+          if (tid) clearTimeout(tid);
           if (resp && resp.status === 200) {
             const copy = resp.clone();
             caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
           }
           return resp;
         })
-        .catch(() => caches.match(req, { ignoreSearch: true }).then((m) => m || caches.match('./palla.html')))
-    );
+        .catch(() => {
+          if (tid) clearTimeout(tid);
+          return caches.match(req, { ignoreSearch: true }).then((m) => m || caches.match('./palla.html'));
+        });
+    })());
     return;
   }
 

@@ -10,8 +10,8 @@
   'use strict';
 
   const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
-  const OPT_KEYS = ['A', 'B', 'C', 'D'];
-  const OPT_LABELS = ['ক', 'খ', 'গ', 'ঘ'];
+  const OPT_KEYS = ['A', 'B', 'C', 'D', 'E'];
+  const OPT_LABELS = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
 
   function toEnDigits(s) {
     return String(s == null ? '' : s).replace(/[০-৯]/g, (c) => {
@@ -276,6 +276,26 @@
     return out;
   }
 
+  const INST_BN = {
+    BUET: 'বুয়েট', KUET: 'কুয়েট', RUET: 'রুয়েট', CUET: 'চুয়েট',
+    CKRUET: 'ইঞ্জি. গুচ্ছ', BUTEX: 'বুটেক্স', IUT: 'আইইউটি', MIST: 'এমআইএসটি',
+    DU: 'ঢাবি', JU: 'জাবি', RU: 'রাবি', CU: 'চবি', SUST: 'সাস্ট',
+    GST: 'গুচ্ছ', MAT: 'মেডিকেল', DAT: 'ডেন্টাল', BCS: 'বিসিএস',
+    HSC: 'HSC', SSC: 'SSC'
+  };
+  function formatCompactExamLabel(ex) {
+    if (!ex) return '';
+    const inst = String(ex.institution || ex.university || '').trim();
+    const yr = extractYear(ex.year || ex.sessionBn || ex.sessionEn || ex.label || '');
+    const base = INST_BN[inst] || String(ex.label || inst || '').replace(/\b(practice|set\s*\d+|model\s*test\s*\d*)\b/gi, '').replace(/\s+/g, ' ').trim();
+    if (!base && !yr) return '';
+    if (yr && base) {
+      const baseNoYr = base.replace(/(?:20)?[0-9০-৯]{2}\s*[-–\/]\s*(?:20)?[0-9০-৯]{2}|\b(?:19|20)[0-9০-৯]{2}\b/g, '').replace(/\s+/g, ' ').trim();
+      return `${baseNoYr || base} ${yr}`.trim();
+    }
+    return toBnDigits(base || yr);
+  }
+
   function letterToIndex(token) {
     const t = String(token || '').trim().toLowerCase();
     if (!t) return -1;
@@ -283,6 +303,7 @@
     if (/^(?:খ|b|2|২)(?:[\)\.\s]|$)/.test(t)) return 1;
     if (/^(?:গ|c|3|৩)(?:[\)\.\s]|$)/.test(t)) return 2;
     if (/^(?:ঘ|d|4|৪)(?:[\)\.\s]|$)/.test(t)) return 3;
+    if (/^(?:ঙ|e|5|৫)(?:[\)\.\s]|$)/.test(t)) return 4;
     return -1;
   }
 
@@ -321,7 +342,7 @@
     const rawOptMedia = Array.isArray(src.optionMedia) ? src.optionMedia : [];
     const options = [];
     let inferredCorrect = -1;
-    for (let i = 0; i < Math.min(4, rawOpts.length); i++) {
+    for (let i = 0; i < Math.min(5, rawOpts.length); i++) {
       const o = rawOpts[i];
       if (o && typeof o === 'object') {
         const text = String(o.text != null ? o.text : (o.value != null ? o.value : (o.labelText || ''))).trim();
@@ -347,18 +368,24 @@
       }
     }
 
-    // Correct index fidelity: NEVER silently turn missing/invalid B/C/D into 0 without flagging needsReview!
+    // Correct index fidelity: 0..3 for 4-opt MCQs, 0..4 strictly when options.length === 5!
     let correctIndex = -1;
-    if (typeof src.answerIndex === 'number' && src.answerIndex >= 0 && src.answerIndex < options.length) {
-      correctIndex = src.answerIndex;
-    } else if (typeof src.correctIndex === 'number' && src.correctIndex >= 0 && src.correctIndex < options.length) {
-      correctIndex = src.correctIndex;
+    let outOfBoundsAns = false;
+    if (typeof src.answerIndex === 'number' && src.answerIndex >= 0) {
+      if (src.answerIndex < options.length) correctIndex = src.answerIndex;
+      else outOfBoundsAns = true;
+    } else if (typeof src.correctIndex === 'number' && src.correctIndex >= 0) {
+      if (src.correctIndex < options.length) correctIndex = src.correctIndex;
+      else outOfBoundsAns = true;
     } else if (src.answerKey != null && letterToIndex(src.answerKey) >= 0) {
-      correctIndex = letterToIndex(src.answerKey);
+      const li = letterToIndex(src.answerKey);
+      if (li < options.length) correctIndex = li;
+      else outOfBoundsAns = true;
     } else if (src.answer != null) {
       const parsedAns = parseAnswerToken(src.answer, options);
-      if (parsedAns >= 0) correctIndex = parsedAns;
-    } else if (inferredCorrect >= 0) {
+      if (parsedAns >= 0 && parsedAns < options.length) correctIndex = parsedAns;
+      else if (parsedAns >= options.length) outOfBoundsAns = true;
+    } else if (inferredCorrect >= 0 && inferredCorrect < options.length) {
       correctIndex = inferredCorrect;
     }
 
@@ -383,9 +410,20 @@
       (ratWrongIdxs.indexOf(correctIndex) !== -1 || !src._manualAnsOverride)
     );
 
-    const explicitValidAns = correctIndex >= 0 && correctIndex < Math.max(1, options.length);
-    const isWritten = src.type === 'written' || (Boolean(String(src.writtenAnswer || '').trim()) && options.length < 2);
-    const needsReview = !isWritten && (!explicitValidAns || ansMismatch || options.length < 4 || !stem);
+    const finalAnsStr = String(src.finalAnswer != null ? src.finalAnswer : (src.writtenAnswer || '')).trim();
+    const rawSteps = Array.isArray(src.solutionSteps)
+      ? src.solutionSteps.map((s) => String(s || '').trim()).filter(Boolean)
+      : (typeof src.writtenSteps === 'string' && src.writtenSteps.trim()
+          ? src.writtenSteps.split('\n').map((s) => s.replace(/^\s*[-–—•*]\s*/, '').trim()).filter(Boolean)
+          : (typeof src.solutionSteps === 'string' && src.solutionSteps.trim()
+              ? src.solutionSteps.split('\n').map((s) => s.replace(/^\s*[-–—•*]\s*/, '').trim()).filter(Boolean)
+              : []));
+    const writtenMarksNum = Number(toEnDigits(src.marks || src.fullMarks || 0));
+    const isWritten = src.type === 'written' || (Boolean(finalAnsStr || rawSteps.length) && options.length < 2);
+    const explicitValidAns = !outOfBoundsAns && correctIndex >= 0 && correctIndex < Math.max(1, options.length);
+    const needsReview = isWritten
+      ? (!stem || (!finalAnsStr && !rawSteps.length))
+      : (!explicitValidAns || ansMismatch || options.length < 4 || !stem);
     if (!explicitValidAns) correctIndex = 0;
 
     // Explanation: accept string OR { mainFormula, warning, fullText }
@@ -553,8 +591,12 @@
       options,
       optionExplanations: options.map((o) => o.rationale), // backward-compat alias
       correctIndex,
-      writtenAnswer: String(src.writtenAnswer || '').trim(),
-      writtenSteps: String(src.writtenSteps || '').trim(),
+      optionCount: isWritten ? 0 : options.length,
+      marks: isWritten ? (Number.isFinite(writtenMarksNum) && writtenMarksNum > 0 ? writtenMarksNum : 10) : null,
+      solutionSteps: isWritten ? rawSteps : [],
+      finalAnswer: isWritten ? finalAnsStr : '',
+      writtenAnswer: isWritten ? finalAnsStr : String(src.writtenAnswer || '').trim(),
+      writtenSteps: isWritten ? rawSteps.join('\n') : String(src.writtenSteps || '').trim(),
       explanation: { mainFormula, warning, fullText },
       alternatives,
       altMethods: alternatives, // backward-compat alias
@@ -602,8 +644,11 @@
       image: qUrl, // STRICTLY pre-answer questionMedia ONLY
       questionSvg: q.questionMedia.svg || '',
       questionMedia: q.questionMedia,
-      writtenAnswer: q.writtenAnswer,
-      writtenSteps: q.writtenSteps,
+      marks: q.marks,
+      solutionSteps: Array.isArray(q.solutionSteps) ? q.solutionSteps.slice() : [],
+      finalAnswer: q.finalAnswer || q.writtenAnswer || '',
+      writtenAnswer: q.writtenAnswer || q.finalAnswer || '',
+      writtenSteps: q.writtenSteps || (Array.isArray(q.solutionSteps) ? q.solutionSteps.join('\n') : ''),
       options: q.options.map((o) => o.text),
       optionExplanations: q.options.map((o) => o.rationale),
       optionImages: q.options.map((o) => (o.media && o.media.imageUrl) ? o.media.imageUrl : ((o.media && o.media.svg) ? svgToDataUrl(o.media.svg) : '')),
@@ -628,8 +673,8 @@
   function parseAnswerToken(rawVal, options) {
     const s = toEnDigits(String(rawVal == null ? '' : rawVal)).trim();
     if (!s) return -1;
-    // Direct letter / parenthesized letter / Option prefix: `গ`, `(B)`, `অপশন ঘ`, `Option C`, `গ) 10/9`
-    const prefM = s.match(/^(?:(?:সঠিক(?:\s*উত্তর)?|অপশন|option|ans(?:wer)?)\s*[:\-–—]?\s*)?\(?([কখগঘABCDabcd1-4])\)?(?:\s*[\)\.\:।\-–—]|\s|$)/i);
+    // Direct letter / parenthesized letter / Option prefix: `গ`, `ঙ`, `(E)`, `অপশন ঘ`, `Option C`, `গ) 10/9`
+    const prefM = s.match(/^(?:(?:সঠিক(?:\s*উত্তর)?|অপশন|option|ans(?:wer)?)\s*[:\-–—]?\s*)?\(?([কখগঘঙABCDEabcde1-5])\)?(?:\s*[\)\.\:।\-–—]|\s|$)/i);
     if (prefM) {
       const idx = letterToIndex(prefM[1]);
       if (idx >= 0) return idx;
@@ -695,10 +740,14 @@
       const blines = blk.lines;
       // Ignore empty/prelude noise before first real question
       const joined = blines.join('\n');
-      if (!/(?:প্রশ্ন\s*:|[কখগঘABCDabcd]\)|উত্তর\s*:)/.test(joined)) continue;
+      if (!/(?:প্রশ্ন\s*:|[কখগঘঙABCDEabcde]\)|উত্তর\s*:|সমাধান\s*:|চূড়ান্ত\s*উত্তর\s*:|মার্কস\s*:|পূর্ণমান\s*:|লিখিত)/i.test(joined)) continue;
 
       const draft = {
         number: blk.num,
+        type: 'mcq',
+        marks: 10,
+        solutionSteps: [],
+        finalAnswer: '',
         stem: '',
         options: [],
         answerKey: null,
@@ -721,6 +770,7 @@
       let svgBuf = null;
       let svgTarget = 'explanation';
       const expLines = [];
+      const solSteps = [];
 
       for (let li = 0; li < blines.length; li++) {
         const rawLine = blines[li];
@@ -745,16 +795,23 @@
           const brackets = tr.match(/\[([^\]]+)\]/g) || [];
           for (let k = 0; k < brackets.length; k++) {
             const inner = brackets[k].slice(1, -1).trim();
-            // Split pipe-delimited meta chunks: পরীক্ষা: ... | সময়: 25s | ধরন: ...
+            // Split pipe-delimited meta chunks: পরীক্ষা: ... | সময়: 25s | ধরন: লিখিত | মার্কস: 10
             const parts = inner.split('|');
             for (let p = 0; p < parts.length; p++) {
               const part = parts[p].trim();
               const exM = part.match(/^(?:পরীক্ষা|রেফারেন্স|Exam|Ref)\s*:\s*(.+)$/i);
               const tM = part.match(/^(?:সময়|সময়|Time)\s*:\s*([০-৯0-9]+)\s*s?$/i) || part.match(/^([০-৯0-9]+)\s*s$/i);
+              const mM = part.match(/^(?:মার্কস|নম্বর|পূর্ণমান|Marks)\s*:\s*([০-৯0-9\.]+)$/i);
               const dM = part.match(/^(?:ধরন|Type|ট্যাগ)\s*:\s*(.+)$/i);
               if (exM) draft.exams.push(...parseExamList(exM[1]));
               else if (tM) draft.timeSec = Math.max(5, Math.min(600, Number(toEnDigits(tM[1])) || 30));
-              else if (dM) draft.questionTypes.push(...cleanPhraseList(dM[1], 6));
+              else if (mM) { draft.marks = Number(toEnDigits(mM[1])) || 10; draft.type = 'written'; }
+              else if (dM) {
+                const tags = cleanPhraseList(dM[1], 6);
+                draft.questionTypes.push(...tags);
+                if (tags.some((tg) => /লিখিত|রিটেন|written/i.test(tg))) draft.type = 'written';
+              }
+              else if (/^(?:লিখিত|রিটেন|written)$/i.test(part)) draft.type = 'written';
               else if (extractInstitution(part) || extractYear(part)) draft.exams.push(...parseExamList(part));
             }
           }
@@ -797,10 +854,36 @@
           if (rest) draft.stem = rest;
           continue;
         }
+        if (/^(?:মার্কস|নম্বর|পূর্ণমান|Marks)\s*:/i.test(tr)) {
+          const mv = Number(toEnDigits(tr.replace(/^(?:মার্কস|নম্বর|পূর্ণমান|Marks)\s*:\s*/i, '').trim()));
+          if (Number.isFinite(mv) && mv > 0) { draft.marks = mv; draft.type = 'written'; }
+          continue;
+        }
+        if (/^(?:ধাপে\s*ধাপে\s*সমাধান|সমাধান|Solution(?:\s*Steps)?)\s*:/i.test(tr)) {
+          draft.type = 'written';
+          section = 'solution'; curOptIdx = -1;
+          const rest = tr.replace(/^(?:ধাপে\s*ধাপে\s*সমাধান|সমাধান|Solution(?:\s*Steps)?)\s*:\s*/i, '').trim();
+          if (rest) solSteps.push(rest);
+          continue;
+        }
+        if (/^(?:চূড়ান্ত\s*উত্তর|চূড়ান্ত\s*উত্তর|Final\s*Answer)\s*:/i.test(tr)) {
+          draft.type = 'written';
+          section = 'finalAnswer'; curOptIdx = -1;
+          const rest = tr.replace(/^(?:চূড়ান্ত\s*উত্তর|চূড়ান্ত\s*উত্তর|Final\s*Answer)\s*:\s*/i, '').trim();
+          if (rest) { draft.finalAnswer = rest; draft.writtenAnswer = rest; }
+          continue;
+        }
         if (/^(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*[:：\-–—]/i.test(tr)) {
           section = 'answer'; curOptIdx = -1;
           const rest = tr.replace(/^(?:উত্তর|সঠিক\s*উত্তর|Answer|Ans)\s*[:：\-–—]\s*/i, '').trim();
-          if (rest) draft.answer = rest;
+          if (rest) {
+            if (draft.type === 'written' && !draft.options.length) {
+              draft.finalAnswer = rest;
+              draft.writtenAnswer = rest;
+            } else {
+              draft.answer = rest;
+            }
+          }
           continue;
         }
         if (/^(?:ব্যাখ্যা|Explanation)\s*:/.test(tr)) {
@@ -839,8 +922,8 @@
           }
           continue;
         }
-        // Option media attachment (inline SVG or image URL inside an option!)
-        const optNamedImgM = tr.match(/^([কখগঘABCDabcd])_(?:চিত্র|img|image|svg)\s*:\s*(.+)$/i);
+        // Option media attachment (inline SVG or image URL inside an option — supports ক–ঙ / A–E!)
+        const optNamedImgM = tr.match(/^([কখগঘঙABCDEabcde])_(?:চিত্র|img|image|svg)\s*:\s*(.+)$/i);
         if (optNamedImgM) {
           const oIdx = letterToIndex(optNamedImgM[1]);
           const val = optNamedImgM[2].trim();
@@ -875,9 +958,9 @@
           continue;
         }
 
-        // 3) Option lines ক)/খ)/গ)/ঘ), ক., (ক), or A)/B)/C)/D) — only before উত্তর:
-        const optM = section !== 'explanation' && section !== 'alt' && section !== 'twist'
-          ? tr.match(/^\(?([কখগঘABCDabcd])[\)\.]\s*(.+)$/)
+        // 3) Option lines ক)/খ)/গ)/ঘ)/ঙ), ক., (ক), or A)/B)/C)/D)/E) — only before উত্তর:
+        const optM = section !== 'explanation' && section !== 'alt' && section !== 'twist' && section !== 'solution'
+          ? tr.match(/^\(?([কখগঘঙABCDEabcde])[\)\.]\s*(.+)$/)
           : null;
         if (optM && (section === 'stem' || section === 'options' || section === 'header')) {
           const idx = letterToIndex(optM[1]);
@@ -900,6 +983,11 @@
           const rat = tr.replace(/^[-•*]\s*/, '').trim();
           const prev = draft.options[curOptIdx].rationale;
           draft.options[curOptIdx].rationale = prev ? `${prev} ${rat}` : rat;
+        } else if (section === 'solution') {
+          solSteps.push(tr.replace(/^[-•*]\s*/, '').trim());
+        } else if (section === 'finalAnswer') {
+          draft.finalAnswer = draft.finalAnswer ? `${draft.finalAnswer} ${tr}` : tr;
+          draft.writtenAnswer = draft.finalAnswer;
         } else if (section === 'stem') {
           draft.stem = draft.stem ? `${draft.stem}\n${tr}` : tr;
         } else if (section === 'explanation') {
@@ -919,6 +1007,10 @@
         }
       }
 
+      if (solSteps.length) {
+        draft.solutionSteps = solSteps;
+        draft.writtenSteps = solSteps.join('\n');
+      }
       if (expLines.length) draft.explanation.fullText = expLines.join('\n');
       if (draft.stem || draft.questionMedia.svg || draft.explanationMedia.svg) {
         results.push(normalizeQuestion(draft, defaults));
@@ -952,6 +1044,7 @@
     let s = escapedText;
     s = s.replace(/`([^`\n]+)`/g, '<code class="pqb-inline-code">$1</code>');
     s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
     return s;
   }
 
@@ -1187,39 +1280,87 @@
   - $v = 0$ ধরে বস্তু স্থির হওয়ার সময় চাইতে পারে
 চিত্রSVG: ${SAMPLE_SVG}`;
 
+  const CANONICAL_SAMPLE_5OPT_TEXT = `১. [পরীক্ষা: বুয়েট ২৫-২৬; কুয়েট ২৪-২৫ | সময়: 60s | ধরন: কনসেপ্টচুয়াল, ইঞ্জিনিয়ারিং (বিকল্প)]
+টপিক:
+  - পদার্থবিজ্ঞান > ১ম পত্র > গতিবিদ্যা > তাৎক্ষণিক বেগ ও ত্বরণ
+  - উচ্চতর গণিত > ১ম পত্র > অন্তরীকরণ > পরিবর্তনের হার ও স্পর্শকের ঢাল
+কনসেপ্ট: অন্তরীকরণ, তাৎক্ষণিক ত্বরণ, v-t গ্রাফের ঢাল
+সূত্র: তাৎক্ষণিক ত্বরণ (a = dv/dt)
+
+প্রশ্ন: বেগ $$v = 3t^2 + 2t$$ হলে $$t = 2\\text{ s}$$ সময়ে ত্বরণ কত?
+ক) $$10\\text{ m s}^{-2}$$
+  - ভুল: চিহ্ন ভুল করে $$6(2) - 2 = 10$$ ধরলে আসে
+খ) $$12\\text{ m s}^{-2}$$
+  - ভুল: $$2t$$-এর অন্তরজ $$+2$$ বাদ দিলে $$6(2) = 12$$ হয়
+গ) $$14\\text{ m s}^{-2}$$
+  - সঠিক: $$a = \\frac{dv}{dt} = 6t + 2 \\Rightarrow a(2) = 6(2) + 2 = 14\\text{ m s}^{-2}$$
+ঘ) $$16\\text{ m s}^{-2}$$
+  - ভুল: এটি $$t = 2\\text{ s}$$ সময়ে বেগ $$v(2) = 16$$, ত্বরণ নয়
+ঙ) $$18\\text{ m s}^{-2}$$
+  - ভুল: $$t = 2$$-এ ভুল সহগ গুণ করলে আসে
+
+উত্তর: গ
+ব্যাখ্যা:
+  - মূল সূত্র: $$a = \\frac{dv}{dt} = 6t + 2 \\Rightarrow a(2) = 14\\text{ m s}^{-2}$$
+  - সতর্কতা: প্রশ্নে বেগ নাকি ত্বরণ চাওয়া হয়েছে খেয়াল করো।
+বিকল্প:
+  - ক্ষুদ্র ব্যবধান শর্টকাট: $$t = 1.99, 2.01$$ নিয়ে $$\\frac{\\Delta v}{\\Delta t} \\approx 14\\text{ m s}^{-2}$$
+ঘোরানো:
+  - সমাকলন করে সরণ ($$s = \\int v\\,dt$$) চাইতে পারে
+চিত্রSVG: ${SAMPLE_SVG}`;
+
+  const CANONICAL_SAMPLE_WRITTEN_TEXT = `১. [পরীক্ষা: বুয়েট লিখিত ২৪-২৫ | সময়: 180s | ধরন: লিখিত | মার্কস: 10]
+টপিক:
+  - পদার্থবিজ্ঞান > ১ম পত্র > গতিবিদ্যা > তাৎক্ষণিক বেগ ও ত্বরণ
+কনসেপ্ট: অন্তরীকরণ, সমাকলন, সরণ ও ত্বরণ
+সূত্র: a = dv/dt, s = ∫v dt
+
+প্রশ্ন: একটি বস্তুর বেগ $$v(t) = 3t^2 + 2t\\text{ m/s}$$ হলে $$t = 2\\text{ s}$$ সময়ে ত্বরণ এবং $$t = 0$$ থেকে $$t = 2\\text{ s}$$ পর্যন্ত অতিক্রান্ত সরণ নির্ণয় করো।
+ধাপে ধাপে সমাধান:
+  - ধাপ ১: ত্বরণ $$a(t) = \\frac{dv}{dt} = 6t + 2$$
+  - ধাপ ২: $$t = 2\\text{ s}$$ বসালে $$a(2) = 6(2) + 2 = 14\\text{ m/s}^2$$
+  - ধাপ ৩: সরণ $$s = \\int_0^2 (3t^2 + 2t)\\,dt = [t^3 + t^2]_0^2 = 8 + 4 = 12\\text{ m}$$
+চূড়ান্ত উত্তর: ত্বরণ $$14\\text{ m/s}^2$$ ও সরণ $$12\\text{ m}$$
+ব্যাখ্যা:
+  - মূল সূত্র: $$a = \\frac{dv}{dt}$$ এবং $$s = \\int v\\,dt$$
+  - সতর্কতা: এককসহ উভয় উত্তর স্পষ্টভাবে লিখতে হবে।`;
+
   const FORMAT_RULES_BN = [
-    '১) প্রতিটি প্রশ্ন শুরু হবে নতুন লাইনে: `১. [পরীক্ষা: BUET ২৪-২৫ | সময়: 30s | ধরন: কনসেপ্টচুয়াল]`',
+    '১) প্রতিটি প্রশ্ন শুরু হবে নতুন লাইনে: `১. [পরীক্ষা: BUET ২৪-২৫ | সময়: 30s | ধরন: কনসেপ্টচুয়াল]` (লিখিত হলে `| ধরন: লিখিত | মার্কস: 10`)।',
     '২) `সূত্র:` লাইনটি কখনো `পরীক্ষা:` বা ট্যাগ হিসেবে ব্যবহার করবেন না — এটি আলাদা সার্চযোগ্য মেটাডেটা।',
-    '৩) **প্রশ্ন, অপশন (ক–ঘ), উত্তর, ও ব্যাখ্যায়** সব ইংরেজি প্রতীক, সংখ্যা+একক, রাসায়নিক সংকেত, আয়ন ও সমীকরণে **একক `$...$`** দিন (যেমন `$1.108\\text{ V}$`, `$25^{\\circ}\\text{C}$`, `$\\text{Al}^{3+}$`)। আলাদা লাইনের বড় সমীকরণেই কেবল `$$...$$` ব্যবহার করুন।',
+    '৩) **প্রশ্ন, অপশন (ক–ঘ / ঐচ্ছিক ঙ), উত্তর, ও ব্যাখ্যায়** সব ইংরেজি প্রতীক, সংখ্যা+একক, রাসায়নিক সংকেত, আয়ন ও সমীকরণে `$...$` দিন (আলাদা লাইনে `$$...$$`)।',
     '৪) `টপিক:`-এ `বিষয় > পত্র > অধ্যায় > সাব-টপিক` (একাধিক হলে আলাদা `- ` বুলেট) লিখুন।',
-    '৫) প্রতিটি অপশন `ক)`, `খ)`, `গ)`, `ঘ)` দিয়ে শুরু করে নিচে `- সঠিক:` বা `- ভুল:` কারণ লিখুন।',
-    '৬) `উত্তর: গ` — বাংলা বর্ণ (`ক/খ/গ/ঘ`) বা ইংরেজি (`A/B/C/D`) দিন।',
-    '৭) `চিত্রSVG:` সবসময় **উত্তরের পরে** ব্যাখ্যায় দেখাবে (স্পয়লার-মুক্ত)। উত্তরের আগে প্রশ্নচিত্র দিতে চাইলে `প্রশ্নচিত্রSVG:` লিখুন (`<script>` ছাড়া)।',
-    '৮) **অপশনে ছবি/SVG দিতে চাইলে:** অপশন লাইনের নিচে `ক_চিত্র: https://...` (বা `A_img:`) অথবা `অপশনচিত্রSVG: <svg ...>...</svg>` দিন — কার্ড ও লাইভ ব্যাটেল উভয়েই জুমসহ দেখাবে।'
+    '৫) ডিফল্ট **৪ অপশন** (`ক)–ঘ)`); কেবল যে প্রশ্নে সত্যিই ৫ম অপশন আছে তাতেই `ঙ)` দিন — জোর করে সবার জন্য ৫ অপশন করবেন না।',
+    '৬) `উত্তর: গ` — বাংলা বর্ণ (`ক–ঘ` বা ৫-অপশনে `ঙ`) অথবা ইংরেজি (`A–E`) দিন। লিখিত প্রশ্নে `ধাপে ধাপে সমাধান:` ও `চূড়ান্ত উত্তর:` দিন।',
+    '৭) `চিত্রSVG:` সবসময় **উত্তরের পরে** ব্যাখ্যায় দেখাবে (স্পয়লার-মুক্ত)। উত্তরের আগে প্রশ্নচিত্র দিতে চাইলে `প্রশ্নচিত্রSVG:` লিখুন।',
+    '৮) **অপশনে ছবি/SVG:** অপশনের নিচে `ক_চিত্র: https://...` (বা `ঙ_চিত্র:` / `E_img:`) অথবা `অপশনচিত্রSVG: <svg ...>...</svg>` দিন।'
   ];
 
-  function buildAiPrompt(taxonomyList) {
+  function buildAiPrompt(taxonomyList, formulasList) {
     const taxLines = (taxonomyList || []).slice(0, 60).map((t) => {
       const s = t.subject === 'physics' ? 'পদার্থবিজ্ঞান' : (t.subject === 'chemistry' ? 'রসায়ন' : (t.subject === 'math' ? 'উচ্চতর গণিত' : t.subject));
       const p = t.paper === '2' ? '২য় পত্র' : '১ম পত্র';
       return `- ${s} > ${p} > ${t.chapter}`;
     }).join('\n');
+    const frmLines = (formulasList || []).slice(0, 40).map((f) => `- ${f.title || ''}`).filter((x) => x.length > 2).join('\n');
     return `তুমি বাংলাদেশের HSC ও ভর্তি পরীক্ষার প্রশ্ন বিশ্লেষক। নিচের প্রশ্নগুলো ঠিক এই ক্যানোনিকাল ফরম্যাটে সাজিয়ে দাও।
 
 কঠোর নিয়ম (অবশ্যই মানবে):
-- প্রতিটি প্রশ্ন শুরু হবে \`১. [পরীক্ষা: বুয়েট প্রিলি ২৪-২৫ | সময়: 30s | ধরন: কনসেপ্টচুয়াল]\` আকারে।
-- **প্রশ্ন, অপশন (ক–ঘ), উত্তর, অপশন কারণ, ব্যাখ্যা, বিকল্প ও ঘোরানো প্রশ্ন — সব জায়গাতে** সব ইংরেজি প্রতীক, সংখ্যা+একক, রাসায়নিক সংকেত, আয়ন, ও সমীকরণে **শুধু একক \`$...$\`** ব্যবহার করবে (যেমন \`$1.108\\text{ V}$\`, \`$25^{\\circ}\\text{C}$\`, \`$\\text{Ar}^+$\`; কখনো ইনলাইনে \`$$...$$\` দেবে না)।
-- শুধু আলাদা লাইনের বড় সমীকরণে \`$$...$$\` ব্যবহার করবে।
+- প্রতিটি প্রশ্ন শুরু হবে \`১. [পরীক্ষা: বুয়েট প্রিলি ২৪-২৫ | সময়: 30s | ধরন: কনসেপ্টচুয়াল]\` আকারে। লিখিত প্রশ্ন হলে \`| ধরন: লিখিত | মার্কস: 10\` লেখো।
+- **ডিফল্ট ৪ অপশন (\`ক)–ঘ)\`)** ব্যবহার করবে। কেবল কোনো নির্দিষ্ট প্রশ্নে সত্যিই ৫টি অপশন থাকলে \`ঙ)\` যোগ করবে — কখনো জোর করে ৪-অপশন প্রশ্নে ৫ম অপশন বানাবে না।
+- **প্রশ্ন, অপশন, উত্তর, অপশন কারণ, ব্যাখ্যা, বিকল্প ও ঘোরানো প্রশ্ন — সব জায়গাতে** ইংরেজি প্রতীক, সংখ্যা+একক, রাসায়নিক সংকেত, আয়ন ও সমীকরণে \`$...$\` ব্যবহার করবে (আলাদা লাইনের বড় সমীকরণে \`$$...$$\`)।
 - \`সূত্র:\` লাইনে কেবল পরিষ্কার সমীকরণ/নাম লিখবে — পরীক্ষা বা ট্যাগের সাথে মেশাবে না।
-- \`কনসেপ্ট:\` লাইনে পূর্ণ বাংলা/ইংরেজি টার্ম (কমা দিয়ে) লিখবে, LaTeX ব্যাকস্ল্যাশ ছাড়া।
-- প্রতিটি অপশনের নিচে \`- সঠিক:\` বা \`- ভুল:\` কারণ লিখবে।
-- \`উত্তর:\` লাইনে শুধু \`ক\`, \`খ\`, \`গ\`, বা \`ঘ\` লিখবে।
-- \`চিত্রSVG:\` এ নিরাপদ এক-লাইন \`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120">...</svg>\` দেবে (এটি উত্তরের পরে ব্যাখ্যায় দেখাবে)। প্রশ্ন সমাধানের জন্য উত্তরের আগেই চিত্র লাগলে \`প্রশ্নচিত্রSVG:\` লিখবে (কোনো \`<script>\` নয়)।
-- কোনো অপশনে ছবি বা চিত্র থাকলে সেই অপশন লাইনের ঠিক নিচে \`ক_চিত্র: https://...\` (বা \`A_img:\`) অথবা \`অপশনচিত্রSVG: <svg xmlns="http://www.w3.org/2000/svg" width="200" height="90" viewBox="0 0 200 90">...</svg>\` লিখবে।
+- \`কনসেপ্ট:\` লাইনে পূর্ণ বাংলা/ইংরেজি টার্ম (কমা দিয়ে) লিখবে, LaTeX ব্যাকস্ল্যাশ ছাড়া।
+- প্রতিটি অপশনের নিচে \`- সঠিক:\` বা \`- ভুল:\` কারণ লিখবে। লিখিত হলে \`ধাপে ধাপে সমাধান:\` ও \`চূড়ান্ত উত্তর:\` লিখবে।
+- \`চিত্রSVG:\` এ নিরাপদ এক-লাইন \`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="120" viewBox="0 0 360 120">...</svg>\` দেবে (উত্তরের পরে দেখাবে)। উত্তরের আগে চিত্র লাগলে \`প্রশ্নচিত্রSVG:\` লিখবে।
+- অপশনে ছবি/SVG থাকলে অপশন লাইনের নিচে \`ক_চিত্র: https://...\` বা \`অপশনচিত্রSVG: <svg...>...</svg>\` লিখবে।
 - কোনো markdown code fence (\`\`\`) দেবে না, সরাসরি প্রশ্নগুলো শুরু করবে।
 
-${taxLines ? `উপলব্ধ ক্যানোনিকাল টপিক তালিকা:\n${taxLines}\n\n` : ''}নমুনা আউটপুট ফরম্যাট:
+${taxLines ? `উপলব্ধ ক্যানোনিকাল টপিক তালিকা:\n${taxLines}\n\n` : ''}${frmLines ? `সূত্র ভান্ডারের কিছু সূত্র শিরোনাম (সম্ভব হলে হুবহু মিলিয়ে লেখো):\n${frmLines}\n\n` : ''}নমুনা ১ — MCQ (৪ অপশন • ডিফল্ট):
 ${CANONICAL_SAMPLE_TEXT}
+
+নমুনা ২ — লিখিত প্রশ্ন:
+${CANONICAL_SAMPLE_WRITTEN_TEXT}
 
 এখন আমার প্রশ্নগুলো নিচে পেস্ট করছি:
 `;
@@ -1251,8 +1392,13 @@ ${CANONICAL_SAMPLE_TEXT}
     renderRichMathText,
     extractCleanExamFacets,
     cleanupLegacyPollutedQuestions,
+    formatCompactExamLabel,
+    OPT_KEYS,
+    OPT_LABELS,
     SAMPLE_SVG,
     CANONICAL_SAMPLE_TEXT,
+    CANONICAL_SAMPLE_5OPT_TEXT,
+    CANONICAL_SAMPLE_WRITTEN_TEXT,
     FORMAT_RULES_BN,
     buildAiPrompt
   };

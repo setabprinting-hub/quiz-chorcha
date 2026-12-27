@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v57'
+CACHE_VERSION = 'palla-pwa-v58'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -424,17 +424,24 @@ self.addEventListener('fetch', (event) => {{
 
   const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/sw.js') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/');
   if (isHtml) {{
-    event.respondWith(
-      fetch(req, {{ cache: 'no-cache' }})
+    event.respondWith((() => {{
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), 2500) : 0;
+      const fetchOpts = ctrl ? {{ cache: 'no-cache', signal: ctrl.signal }} : {{ cache: 'no-cache' }};
+      return fetch(req, fetchOpts)
         .then((resp) => {{
+          if (tid) clearTimeout(tid);
           if (resp && resp.status === 200) {{
             const copy = resp.clone();
             caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {{}});
           }}
           return resp;
         }})
-        .catch(() => caches.match(req, {{ ignoreSearch: true }}).then((m) => m || caches.match('./palla.html')))
-    );
+        .catch(() => {{
+          if (tid) clearTimeout(tid);
+          return caches.match(req, {{ ignoreSearch: true }}).then((m) => m || caches.match('./palla.html'));
+        }});
+    }})());
     return;
   }}
 

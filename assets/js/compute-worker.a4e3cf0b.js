@@ -10,7 +10,7 @@ function toEnDigits(s) {
 }
 
 let formulaIdx = [];
-let qbIndex = { bySubject: new Map(), byPaper: new Map(), byChapter: new Map(), bySubtopic: new Map(), byInst: new Map(), byYear: new Map(), byFormula: new Map(), items: new Map() };
+let qbIndex = { bySubject: new Map(), byPaper: new Map(), byChapter: new Map(), bySubtopic: new Map(), byInst: new Map(), byYear: new Map(), byType: new Map(), byOptionCount: new Map(), byFormula: new Map(), items: new Map() };
 
 function addIdx(map, key, id) {
   const k = String(key || '').trim().toLowerCase();
@@ -20,10 +20,13 @@ function addIdx(map, key, id) {
 }
 
 function buildQbIndex(questions) {
-  qbIndex = { bySubject: new Map(), byPaper: new Map(), byChapter: new Map(), bySubtopic: new Map(), byInst: new Map(), byYear: new Map(), byFormula: new Map(), items: new Map() };
+  qbIndex = { bySubject: new Map(), byPaper: new Map(), byChapter: new Map(), bySubtopic: new Map(), byInst: new Map(), byYear: new Map(), byType: new Map(), byOptionCount: new Map(), byFormula: new Map(), items: new Map() };
   (questions || []).forEach((q) => {
     if (!q || !q.id) return;
     qbIndex.items.set(q.id, q);
+    const qType = q.type === 'written' ? 'written' : 'mcq';
+    addIdx(qbIndex.byType, qType, q.id);
+    if (qType === 'mcq' && Array.isArray(q.options)) addIdx(qbIndex.byOptionCount, String(q.options.length), q.id);
     (q.topics || []).forEach((t) => {
       addIdx(qbIndex.bySubject, t.subject, q.id);
       addIdx(qbIndex.byPaper, t.paper, q.id);
@@ -57,6 +60,8 @@ function filterQb(filters) {
   intersect(qbIndex.bySubtopic, filters.topic || filters.subtopic);
   intersect(qbIndex.byInst, filters.institution || filters.university);
   intersect(qbIndex.byYear, filters.year);
+  intersect(qbIndex.byType, filters.type);
+  intersect(qbIndex.byOptionCount, filters.optionCount);
   let list = ids === null ? Array.from(qbIndex.items.values()) : Array.from(ids).map((id) => qbIndex.items.get(id)).filter(Boolean);
   const q = String(filters.search || '').trim().toLowerCase();
   if (q) {

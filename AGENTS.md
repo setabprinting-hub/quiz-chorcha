@@ -5,7 +5,7 @@ All future changes in `~/Projects/palla-site` must run **directly on the `main` 
 ## Permanent Rules
 
 1. **Sync before editing:** Always start with `git checkout main && git pull`.
-2. **Local-first build pipeline (no Node required):** Edit source files under `src/` (`src/palla.source.html`, `src/store.js`, `src/compute-worker.js`, `src/qbank-upgrade.js`) and rebuild output via `python3 scripts/build-app.py` (pre-renders KaTeX `0.16.11` `output:'html'` via `jsc`, emits content-hashed `assets/` & `data/formulas/` chunks, tiny `palla.html` shell, and full-precache `sw.js`). Rollback tag: `pre-local-first-v1`.
+2. **Local-first build pipeline (no Node required):** Edit source files under `src/` (`src/palla.source.html`, `src/store.js`, `src/compute-worker.js`, `src/qb-engine.js`, `src/qb-topic-classifier.js`, `src/qbank-upgrade.js`, `src/default-qbank.json`) and rebuild output via `python3 scripts/build-app.py` (pre-renders KaTeX `0.16.11` `output:'html'` via `jsc`, emits content-hashed `assets/` & `data/` chunks, lean `palla.html` shell, and full-precache `sw.js` with `<= 2.5s` HTML Network-First timeout + instant offline cache fallback). Rollback tags: `pre-local-first-v1`, `pre-qb-v3-master`. **Zero secrets:** NEVER commit API keys or tokens into this public repo (`Gemini API Key` lives strictly in browser `localStorage`).
 3. **Verify locally before pushing (Visible Mobile + Desktop + 4× CPU Throttle):**
    - Run inline JS syntax checks across all `<script>` tags in `palla.html`.
    - Always launch a **VISIBLE (`headless: false`)** Chromium mobile window (`360x800`, `deviceScaleFactor: 2`, `isMobile: true`, `hasTouch: true`) alongside desktop (`1280x800`) in **both dark and light modes** — keep the window visible for a few seconds per step (Dashboard → Formula Sheet → Fullscreen → Breadcrumb jump → Drawer swipe) so the user can watch it live.
@@ -38,7 +38,8 @@ All future changes in `~/Projects/palla-site` must run **directly on the `main` 
 
 1. **Single Canonical Question Schema (`src/qb-engine.js`):** Every question from offline paste, AI cleanup, JSON import, or storage load must pass through `normalizeQuestion(raw)`:
    - `stem` contains ONLY the pure question prompt (never `72. [...]`, `টপিক:`, `কনসেপ্ট:`, `সূত্র:`, `প্রশ্ন:`, `উত্তর:`, or another question's `ব্যাখ্যা:`).
-   - `options` holds `{ key: 'A'..'D', label: 'ক'..'ঘ', text, rationale }`; `correctIndex` is `0..3` (never silently default invalid/missing answers to `0` — flag `status: 'needsReview'`).
+   - `options` holds **4 items by default** (`key: 'A'..'D', label: 'ক'..'ঘ'`), and optionally **5 items** (`'E'` / `'ঙ'`) **per question only** when that specific question has 5 options (never force 5 options on 4-option MCQs!). `correctIndex` must satisfy `0 <= correctIndex < options.length` (`4` valid ONLY when `options.length === 5`; never silently default invalid/missing answers to `0` — flag `status: 'needsReview'`).
+   - Supports `type: 'mcq' | 'written'`; written records carry `marks`, `solutionSteps[]`, and `finalAnswer` (synced with `writtenSteps`/`writtenAnswer`).
    - Separate media strictly:
      - `questionMedia: { svg, imageUrl, alt }` — genuine pre-answer stem diagrams ONLY (explicit `প্রশ্নচিত্রSVG:` or `isQuestionDiagram: true`).
      - `explanationMedia: { svg, imageUrl, alt }` — solution/explanation diagrams (default destination for ALL imported `চিত্রSVG:`, shown **strictly AFTER answering**).
