@@ -8920,17 +8920,17 @@
             </div>
           ` : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             ${q.options.map((opt, oIdx) => {
-              const optExp = q.optionExplanations?.[oIdx] || '';
+              const optExp = safeOptRationale(q, oIdx);
               const optImg = sanitizeImageSrc(q.optionImages?.[oIdx] || '');
               return `
                 <div class="px-2.5 py-1.5 rounded-lg text-xs border ${oIdx === q.correctIndex ? 'bg-[#102922] border-emerald-500/60 text-emerald-200' : 'bg-[#151823] border-[#252A3B] text-slate-300'}">
-                  <div class="font-semibold math-render"><span class="font-bold mr-1">${OPTION_LABELS[oIdx]})</span> ${escapeHtml(opt)} ${oIdx === q.correctIndex ? '<span class="text-emerald-400 ml-1">✓</span>' : ''}</div>
+                  <div class="font-semibold math-render"><span class="font-bold mr-1">${OPTION_LABELS[oIdx]})</span> ${escapeHtml(safeOptText(opt))} ${oIdx === q.correctIndex ? '<span class="text-emerald-400 ml-1">✓</span>' : ''}</div>
                   ${optImg ? `<img src="${optImg}" alt="অপশন চিত্র" loading="lazy" decoding="async" onerror="this.remove()" class="mt-1 max-h-20 rounded bg-white/95 p-0.5 object-contain" />` : ''}
                   ${optExp ? `<div class="text-[11px] text-slate-400 mt-0.5 leading-snug math-render">↳ ${escapeHtml(optExp)}</div>` : ''}
                 </div>`;
             }).join('')}
           </div>`}
-          ${q.explanation ? `<div class="mt-1.5 text-[11px] text-emerald-300/85 bg-[#102922]/50 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 whitespace-pre-wrap math-render">ব্যাখ্যা: ${escapeHtml(q.explanation)}</div>` : ''}
+          ${safeExpText(q) ? `<div class="mt-1.5 text-[11px] text-emerald-300/85 bg-[#102922]/50 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 whitespace-pre-wrap math-render">ব্যাখ্যা: ${escapeHtml(safeExpText(q))}</div>` : ''}
           ${(() => { const r = renderEnrichedExpHtml(q); return r.allHtml; })()}
         </div>`;
       }).join('');
@@ -9102,20 +9102,58 @@
       return Object.values(map).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
     }
 
+    /* ---- Canonical Unwrap Helpers (NEVER render [object Object] in Quiz/Battle!) ---- */
+    function safeOptText(opt) {
+      if (opt == null) return '';
+      if (typeof opt === 'string' || typeof opt === 'number') return String(opt);
+      if (typeof opt === 'object') {
+        if (opt.text != null && typeof opt.text !== 'object') return String(opt.text);
+        if (opt.value != null && typeof opt.value !== 'object') return String(opt.value);
+        if (opt.label != null && typeof opt.label !== 'object') return String(opt.label);
+      }
+      return '';
+    }
+    function safeOptRationale(q, idx) {
+      const arrExp = q?.optionExplanations?.[idx];
+      if (arrExp != null && typeof arrExp === 'string' && arrExp.trim()) return arrExp;
+      const o = q?.options?.[idx];
+      if (o && typeof o === 'object') {
+        if (typeof o.rationale === 'string' && o.rationale.trim()) return o.rationale;
+        if (typeof o.explanation === 'string' && o.explanation.trim()) return o.explanation;
+      }
+      return '';
+    }
+    function safeExpText(q) {
+      const raw = q?.explanation;
+      if (raw == null) return '';
+      if (typeof raw === 'string') return raw;
+      if (typeof raw === 'object') {
+        const parts = [];
+        if (raw.mainFormula) parts.push(`মূল সূত্র: ${raw.mainFormula}`);
+        if (raw.fullText && raw.fullText !== raw.mainFormula) parts.push(String(raw.fullText));
+        if (raw.text && raw.text !== raw.mainFormula) parts.push(String(raw.text));
+        if (raw.warning) parts.push(`সতর্কতা: ${raw.warning}`);
+        return parts.filter(Boolean).join('\n');
+      }
+      return String(raw);
+    }
+
     function getAnswerPoints(ans, question = null, room = null) {
       if (!ans) return SCORE_UNANSWERED;
+      const posSetting = room?.settings?.positiveMark;
+      const posPts = (typeof posSetting === 'number' && Number.isFinite(posSetting) && posSetting > 0) ? posSetting : SCORE_CORRECT;
       if (question?.type === 'written' || ans.isWritten) {
         if (typeof ans.pointsEarned === 'number' && Number.isFinite(ans.pointsEarned)) {
           return roundScore(ans.pointsEarned);
         }
-        return ans.isCorrect ? SCORE_CORRECT : 0;
+        return ans.isCorrect ? posPts : 0;
       }
       const isRight = question && typeof ans.optionIndex === 'number'
         ? ans.optionIndex === question.correctIndex
         : Boolean(ans.isCorrect);
       const negSetting = room?.settings?.negativeMark;
       const wrongPts = (typeof negSetting === 'number' && Number.isFinite(negSetting)) ? negSetting : ((typeof ans.pointsEarned === 'number' && ans.pointsEarned <= 0) ? ans.pointsEarned : SCORE_WRONG);
-      return isRight ? SCORE_CORRECT : wrongPts;
+      return isRight ? posPts : wrongPts;
     }
 
     function normalizeWrittenMathText(str) {
@@ -9636,6 +9674,7 @@
           timePerQuestion: settings?.timePerQuestion || DEFAULT_QUESTION_TIME,
           autoNextSec: settings?.autoNextSec || DEFAULT_AUTONEXT_TIME,
           totalExamTimeSec: Number(settings?.totalExamTimeSec) > 0 ? Math.round(Number(settings.totalExamTimeSec)) : 0,
+          positiveMark: (typeof settings?.positiveMark === 'number' && Number.isFinite(settings.positiveMark) && settings.positiveMark > 0) ? settings.positiveMark : SCORE_CORRECT,
           negativeMark: (typeof settings?.negativeMark === 'number' && Number.isFinite(settings.negativeMark)) ? settings.negativeMark : SCORE_WRONG,
           privacy: settings?.privacy || 'public',
           botDifficulty: botDiff
@@ -9654,22 +9693,25 @@
       };
 
       state.roomData = roomPayload;
-
-      if (!state.isOfflineMode && firebaseReady && currentUser) {
-        try {
-          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', code);
-          await setDoc(roomRef, roomPayload);
-          subscribeToRoom(code);
-          showToast(`রুম ${code} তৈরি হয়েছে! বন্ধুদের কোডটি শেয়ার করুন।`, 'success');
-          return;
-        } catch (e) {
-          state.isOfflineMode = true;
-          showToast(`অনলাইন রুম তৈরি ব্যর্থ — অফলাইন লবি (${code}) চালু হলো ✓`, 'info');
-        }
-      }
+      // Local-first instant lobby render (ZERO network blocking / jitter!)
       state.openRoomsCache.unshift(roomPayload);
       renderOpenRooms(state.openRoomsCache);
       handleRoomUpdate(roomPayload);
+      if (!state.isOfflineMode && firebaseReady && currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', code);
+          setDoc(roomRef, roomPayload).then(() => {
+            subscribeToRoom(code);
+            showToast(`রুম ${code} তৈরি হয়েছে! বন্ধুদের কোডটি শেয়ার করুন।`, 'success');
+          }).catch(() => {
+            state.isOfflineMode = true;
+            showToast(`অফলাইন লবি (${code}) চালু আছে ✓`, 'info');
+          });
+          return;
+        } catch (e) {
+          state.isOfflineMode = true;
+        }
+      }
     }
     window.__pallaCreateUnifiedRoom = createLiveRoom;
 
@@ -9741,6 +9783,7 @@
           timePerQuestion: Number(settings?.timePerQuestion) || DEFAULT_QUESTION_TIME,
           autoNextSec: Number(settings?.autoNextSec) || DEFAULT_AUTONEXT_TIME,
           totalExamTimeSec: Number(settings?.totalExamTimeSec) > 0 ? Math.round(Number(settings.totalExamTimeSec)) : 0,
+          positiveMark: (typeof settings?.positiveMark === 'number' && Number.isFinite(settings.positiveMark) && settings.positiveMark > 0) ? settings.positiveMark : SCORE_CORRECT,
           negativeMark: (typeof settings?.negativeMark === 'number' && Number.isFinite(settings.negativeMark)) ? settings.negativeMark : SCORE_WRONG
         },
         examStartedAt: Date.now(),
@@ -10460,7 +10503,7 @@
 
             let maxCardH = styleFloor;
             (question.options || []).forEach((optText, idx) => {
-              const txt = String(optText || '');
+              const txt = safeOptText(optText);
               const txtBreaks = (txt.match(/\n/g) || []).length;
               const plainLen = txt.replace(/\\[a-zA-Z]+/g, 'x').replace(/[${}]/g, '').length;
               const preLines = Math.max(1, Math.ceil(plainLen / charsPerPreOptLine) + txtBreaks);
@@ -10468,7 +10511,7 @@
               const postLines = Math.max(1, Math.ceil(plainLen / charsPerPostOptLine) + txtBreaks);
               const postOptH = postLines * Math.round(postFontUsed * 1.25);
 
-              const expTxt = String(question.optionExplanations?.[idx] || '');
+              const expTxt = safeOptRationale(question, idx);
               const expBreaks = (expTxt.match(/\n/g) || []).length;
               const expLines = expTxt ? Math.min(4, Math.max(1, Math.ceil(expTxt.length / charsPerExpLine) + expBreaks)) : 0;
               const expH = expLines > 0 ? (expLines * (isMobile ? 14 : 16) + 6) : 0;
@@ -10493,7 +10536,8 @@
             const voters = players.filter((p) => qAnswers[p.id]?.optionIndex === optIdx);
             const isMyPick = myAnswer?.optionIndex === optIdx;
             const isCorrectOpt = optIdx === question.correctIndex;
-            const perOptionExp = question.optionExplanations?.[optIdx] || '';
+            const perOptionExp = safeOptRationale(question, optIdx);
+            const optTextClean = safeOptText(opt);
             const optMediaObj = question.optionMedia?.[optIdx] || (question.optionSvgs?.[optIdx] ? { svg: question.optionSvgs[optIdx], imageUrl: null, alt: `অপশন ${OPTION_LABELS[optIdx]} চিত্র` } : null);
             const optImgSrc = sanitizeImageSrc(question.optionImages?.[optIdx] || '');
             const optMediaHtml = (() => {
@@ -10557,10 +10601,12 @@
             let feedbackBlockHtml = '';
             if (isRevealedForMe) {
               let statusLine = '';
+              const posMarkNow = (typeof room?.settings?.positiveMark === 'number' && room.settings.positiveMark > 0) ? room.settings.positiveMark : SCORE_CORRECT;
+              const negMarkNow = (typeof room?.settings?.negativeMark === 'number' && Number.isFinite(room.settings.negativeMark)) ? room.settings.negativeMark : SCORE_WRONG;
               if (isCorrectOpt) {
-                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1"><span>✓</span><span>সঠিক উত্তর${isMyPick ? ' • +১ পয়েন্ট' : ''}</span></div>`;
+                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1"><span>✓</span><span>সঠিক উত্তর${isMyPick ? ` (+${toBnNum(posMarkNow)} পয়েন্ট)` : ''}</span></div>`;
               } else if (isMyPick) {
-                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1"><span>✕</span><span>ভুল উত্তর! সঠিক নয় • -০.২৫ পয়েন্ট</span></div>`;
+                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1"><span>✕</span><span>ভুল উত্তর! (${toBnNum(negMarkNow)} পয়েন্ট)</span></div>`;
               }
 
               const expLine = perOptionExp
@@ -10590,7 +10636,7 @@
                       ${OPTION_LABELS[optIdx]}
                     </span>
                     <div class="min-w-0 flex-1">
-                      <div class="math-render option-math-text option-main-label font-semibold leading-snug">${escapeHtml(opt)}</div>
+                      <div class="math-render option-math-text option-main-label font-semibold leading-snug">${escapeHtml(optTextClean)}</div>
                       ${optMediaHtml}
                     </div>
                   </div>
@@ -10619,9 +10665,10 @@
       const sideExpTitle = document.getElementById('side-explanation-title');
       const sideExpTools = document.getElementById('side-exp-tools');
       const sideExpBody = document.getElementById('side-explanation-body');
+      const rawExpStr = safeExpText(question);
       const combinedExpText = isWrittenQ
-        ? [question.writtenSteps ? `মূল্যায়ন ও সমাধান ধাপ:\n${question.writtenSteps}` : '', question.explanation || ''].filter(Boolean).join('\n\n')
-        : (question.explanation || '');
+        ? [question.writtenSteps ? `মূল্যায়ন ও সমাধান ধাপ:\n${question.writtenSteps}` : '', rawExpStr].filter(Boolean).join('\n\n')
+        : rawExpStr;
       const { imgHtml: expSlideHtml, conceptsHtml: expConceptsHtml, altHtml: expAltHtml, twistHtml: expTwistHtml, allHtml: expAllExtraHtml } = renderEnrichedExpHtml(question);
       const questionHasExp = Boolean(combinedExpText || expAllExtraHtml);
       const hasExp = Boolean(isRevealedForMe && questionHasExp);
@@ -13143,7 +13190,7 @@
       const qAnsMap = room.answers?.[String(qIdx)] || {};
       const isWrittenQ = q.type === 'written';
       const correctLetter = isWrittenQ ? 'লিখিত' : (OPTION_LABELS[q.correctIndex] || 'ক');
-      const correctText = isWrittenQ ? (q.writtenAnswer || '—') : (q.options?.[q.correctIndex] || '');
+      const correctText = isWrittenQ ? (q.writtenAnswer || '—') : safeOptText(q.options?.[q.correctIndex]);
 
       let focusBannerHtml = '';
       if (focusPlayerId) {
@@ -13158,7 +13205,7 @@
               </div>`;
           } else {
             const pLetter = isWrittenQ ? 'লিখিত' : (OPTION_LABELS[fa.optionIndex] || '?');
-            const pOptText = isWrittenQ ? (fa.writtenText || '—') : (q.options?.[fa.optionIndex] || '');
+            const pOptText = isWrittenQ ? (fa.writtenText || '—') : safeOptText(q.options?.[fa.optionIndex]);
             const pts = formatScore(getAnswerPoints(fa, q), true);
             focusBannerHtml = `
               <div class="px-2.5 py-1.5 rounded-lg ${fa.isCorrect ? 'bg-[#102922] border-emerald-500/50 text-emerald-200' : 'bg-[#2D161D] border-rose-500/50 text-rose-200'} border text-[11px] math-render">
@@ -13186,7 +13233,7 @@
           </div>`;
       }).join('');
 
-      const correctExp = isWrittenQ ? (q.writtenSteps || q.explanation || '') : (q.optionExplanations?.[q.correctIndex] || q.explanation || '');
+      const correctExp = isWrittenQ ? (q.writtenSteps || safeExpText(q) || '') : (safeOptRationale(q, q.correctIndex) || safeExpText(q) || '');
 
       return `
         <div class="flex items-center justify-between gap-2">
@@ -13441,7 +13488,7 @@
           : q.options.map((opt, optIdx) => {
           const isCorrectOpt = optIdx === q.correctIndex;
           const pickers = players.filter((p) => qAnsMap[p.id]?.optionIndex === optIdx);
-          const optExp = q.optionExplanations?.[optIdx] || '';
+          const optExp = safeOptRationale(q, optIdx);
           const optImg = sanitizeImageSrc(q.optionImages?.[optIdx] || '');
           const optRevMediaHtml = (() => {
             const _Em = window.PallaQBEngine;
@@ -13476,7 +13523,7 @@
               <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="text-xs sm:text-sm font-semibold math-render option-math-text">
-                    <span class="font-bold mr-1.5">${OPTION_LABELS[optIdx]}.</span>${escapeHtml(opt)}
+                    <span class="font-bold mr-1.5">${OPTION_LABELS[optIdx]}.</span>${escapeHtml(safeOptText(opt))}
                   </div>
                   ${optRevMediaHtml}
                 </div>
@@ -13526,7 +13573,7 @@
               ${playerSummaryBar}
             </div>
 
-            ${(q.explanation || q.explanationImage || (q.twists && q.twists.length) || (q.concepts && q.concepts.length) || (q.altMethods && q.altMethods.length)) ? `<div class="text-xs sm:text-sm text-emerald-100/90 bg-[#102922]/70 p-3 rounded-xl border border-emerald-500/30 leading-relaxed whitespace-pre-wrap math-render">${q.explanation ? `<div><strong>সামগ্রিক ব্যাখ্যা:</strong> ${escapeHtml(q.explanation)}</div>` : ''}${(() => { const r = renderEnrichedExpHtml(q); return r.allHtml; })()}</div>` : ''}
+            ${(safeExpText(q) || q.explanationImage || (q.twists && q.twists.length) || (q.concepts && q.concepts.length) || (q.altMethods && q.altMethods.length)) ? `<div class="text-xs sm:text-sm text-emerald-100/90 bg-[#102922]/70 p-3 rounded-xl border border-emerald-500/30 leading-relaxed whitespace-pre-wrap math-render">${safeExpText(q) ? `<div><strong>সামগ্রিক ব্যাখ্যা:</strong> ${escapeHtml(safeExpText(q))}</div>` : ''}${(() => { const r = renderEnrichedExpHtml(q); return r.allHtml; })()}</div>` : ''}
           </div>`;
       }).join('');
       renderMathAll(listEl);
@@ -16386,14 +16433,22 @@ function showView(viewId, opts) {
         const title = document.getElementById('quiz-title-input').value.trim() || 'অফলাইন প্র্যাকটিস কুইজ';
         const timePerQuestion = Number(document.getElementById('setting-time').value) || DEFAULT_QUESTION_TIME;
         const autoNextSec = Number(document.getElementById('setting-autonext').value) || DEFAULT_AUTONEXT_TIME;
-        startOfflineQuiz(title, state.draftQuestions, { timePerQuestion, autoNextSec }, true);
+        const posVal = Number(document.getElementById('setting-posmark')?.value);
+        const negVal = Number(document.getElementById('setting-negmark')?.value);
+        const positiveMark = Number.isFinite(posVal) && posVal > 0 ? posVal : SCORE_CORRECT;
+        const negativeMark = Number.isFinite(negVal) && negVal >= 0 ? -Math.abs(negVal) : SCORE_WRONG;
+        startOfflineQuiz(title, state.draftQuestions, { timePerQuestion, autoNextSec, positiveMark, negativeMark }, true);
       });
       document.getElementById('create-room-btn').addEventListener('click', () => {
         SoundFX.click();
         const title = document.getElementById('quiz-title-input').value.trim() || 'কাস্টম ৩-জন লাইভ কুইজ';
         const timePerQuestion = Number(document.getElementById('setting-time').value) || DEFAULT_QUESTION_TIME;
         const autoNextSec = Number(document.getElementById('setting-autonext').value) || DEFAULT_AUTONEXT_TIME;
-        createLiveRoom(title, state.draftQuestions, { timePerQuestion, autoNextSec });
+        const posVal = Number(document.getElementById('setting-posmark')?.value);
+        const negVal = Number(document.getElementById('setting-negmark')?.value);
+        const positiveMark = Number.isFinite(posVal) && posVal > 0 ? posVal : SCORE_CORRECT;
+        const negativeMark = Number.isFinite(negVal) && negVal >= 0 ? -Math.abs(negVal) : SCORE_WRONG;
+        createLiveRoom(title, state.draftQuestions, { timePerQuestion, autoNextSec, positiveMark, negativeMark });
       });
 
       document.getElementById('go-create-new-quiz-btn').addEventListener('click', () => showView('home'));
@@ -18306,7 +18361,7 @@ function showView(viewId, opts) {
               <div class="qbank-ans-box text-[11px] rounded-lg px-2.5 py-1.5 math-render">
                 <strong>উত্তর:</strong> ${escapeHtml(ansPreview)}
               </div>
-              ${q.explanation ? `<div class="text-[10.5px] text-slate-400 leading-snug math-render line-clamp-2">${escapeHtml(q.explanation)}</div>` : ''}
+              ${safeExpText(q) ? `<div class="text-[10.5px] text-slate-400 leading-snug math-render line-clamp-2">${escapeHtml(safeExpText(q))}</div>` : ''}
               ${(() => {
                 const tTags = Array.isArray(q.topics) ? q.topics : [];
                 const eTags = Array.isArray(q.exams) ? q.exams : [];

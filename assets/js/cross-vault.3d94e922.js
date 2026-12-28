@@ -763,12 +763,9 @@
     return { addedF, addedG, addedFc };
   }
 
-  /* ---- Admin-Only Unified Topic Bundle Import / Repo Sync Studio ---- */
+  /* ---- Unified Topic Bundle Import / AI Prompt Studio (Local Import for ALL Users; Repo Sync Admin-Only) ---- */
   function openAdminBundleStudio() {
-    if (!isAdmin()) {
-      window.showToast?.('টপিক বান্ডেল ইম্পোর্ট ও ডিফল্ট সিঙ্ক শুধুমাত্র অ্যাডমিনের জন্য।', 'error');
-      return;
-    }
+    const adminNow = isAdmin();
     document.getElementById('palla-bundle-studio-bd')?.remove();
     const bd = document.createElement('div');
     bd.id = 'palla-bundle-studio-bd';
@@ -780,28 +777,28 @@
     const card = document.createElement('div');
     card.className = 'palla-modal-card is-wide';
     card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-label', 'টপিক বান্ডেল ইম্পোর্ট ও সিঙ্ক');
+    card.setAttribute('aria-label', 'টপিক বান্ডেল ইম্পোর্ট ও AI প্রম্পট');
     bd.appendChild(card);
 
     card.innerHTML = `
       <div class="palla-modal-hdr">
-        <strong style="font-size:15px;">অ্যাডমিন টপিক বান্ডেল ইম্পোর্ট / সিঙ্ক</strong>
+        <strong style="font-size:15px;">টপিক বান্ডেল ইম্পোর্ট ও AI প্রম্পট (palla-topic-bundle-v1)</strong>
         <button type="button" class="palla-peek-close" id="pab-close" aria-label="বন্ধ করো">✕</button>
       </div>
       <div class="palla-modal-body">
         <div class="pab-grid">
           <select id="pab-subj" class="pab-sel"><option value="physics">পদার্থবিজ্ঞান</option><option value="chemistry">রসায়ন</option><option value="math">উচ্চতর গণিত</option></select>
           <select id="pab-paper" class="pab-sel"><option value="1">১ম পত্র</option><option value="2">২য় পত্র</option></select>
-          <input id="pab-topic" class="pab-inp" type="text" placeholder="টপিক / অধ্যায়ের নাম (যেমন: ভেক্টর)" />
+          <input id="pab-topic" class="pab-inp" type="text" placeholder="টপিক / অধ্যায়ের নাম (যেমন: ফ্যারাডের সূত্র)" />
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <label class="pcs-seg-btn" style="cursor:pointer;">JSON / SVG ফাইল বাছাই করুন<input id="pab-file" type="file" accept=".json,.svg,application/json,image/svg+xml" multiple class="hidden" /></label>
           <button type="button" class="pcs-seg-btn" id="pab-parse-btn">প্রিভিউ ও যাচাই করো</button>
           <button type="button" class="pcs-seg-btn" id="pab-sample-btn">নমুনা JSON দেখো / ডাউনলোড</button>
-          <button type="button" class="pcs-seg-btn" id="pab-prompt-btn">AI প্রম্পট কপি করো</button>
-          <button type="button" class="pcs-seg-btn" id="pab-export-btn">ডিফল্ট বান্ডেল এক্সপোর্ট (Repo Sync)</button>
+          <button type="button" class="pcs-seg-btn is-active" id="pab-prompt-btn">AI প্রম্পট কপি করো</button>
+          ${adminNow ? '<button type="button" class="pcs-seg-btn" id="pab-export-btn">ডিফল্ট বান্ডেল এক্সপোর্ট (Repo Sync)</button>' : ''}
         </div>
-        <textarea id="pab-ta" class="pab-ta" placeholder='{"topic":"গতিবিদ্যা","questions":[...],"formulas":[...],"graphs":[...],"flowcharts":[...]}'></textarea>
+        <textarea id="pab-ta" class="pab-ta" placeholder='{"schemaVersion":"palla-topic-bundle-v1","topicMeta":{...},"formulas":[...],"graphs":[...],"flowcharts":[...],"questions":[...]}'></textarea>
         <div class="pab-stat-row">
           <div class="pab-stat"><strong id="pab-c-q">০</strong><span>প্রশ্ন</span></div>
           <div class="pab-stat"><strong id="pab-c-f">০</strong><span>সূত্র</span></div>
@@ -812,7 +809,7 @@
           <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pab-sync-f" checked /> সূত্র ভাণ্ডারে স্বয়ংক্রিয় যোগ</label>
           <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pab-sync-g" checked /> গ্রাফ ভাণ্ডারে স্বয়ংক্রিয় যোগ</label>
           <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pab-sync-fc" checked /> ফ্লোচার্ট ভাণ্ডারে স্বয়ংক্রিয় যোগ</label>
-          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pab-set-def" checked /> লোকাল ডিফল্ট স্ন্যাপশট আপডেট</label>
+          ${adminNow ? '<label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pab-set-def" checked /> লোকাল ডিফল্ট স্ন্যাপশট আপডেট</label>' : ''}
         </div>
         <div id="pab-msg" style="font-size:12px;color:var(--pt-text-muted);line-height:1.45;"></div>
         <details style="font-size:11.5px;border:1px solid var(--pt-border);border-radius:10px;padding:8px 10px;">
@@ -853,14 +850,98 @@
           else parsedBundle.graphs.push({ id: 'grp_b_' + hashStr(clean), subject: subj, paper, topic, title: `${topic} গ্রাফ`, rawSvg: clean });
         } else {
           const obj = JSON.parse(raw);
-          const qArr = Array.isArray(obj) ? obj : (Array.isArray(obj.questions) ? obj.questions : []);
-          const fArr = Array.isArray(obj.formulas) ? obj.formulas : [];
+          const meta = obj.topicMeta || {};
+          const mSubj = normSubj(meta.subject || subj) || subj;
+          const mPaper = normPaper(meta.paper || paper) || paper;
+          const mChapter = String(meta.chapter || obj.topic || topic).trim();
+          const mTopic = String(meta.topic || mChapter).trim();
+          if (meta.subject && card.querySelector('#pab-subj')) card.querySelector('#pab-subj').value = mSubj;
+          if (meta.paper && card.querySelector('#pab-paper')) card.querySelector('#pab-paper').value = mPaper;
+          if (meta.topic && card.querySelector('#pab-topic')) card.querySelector('#pab-topic').value = mTopic;
+
           const gArr = Array.isArray(obj.graphs) ? obj.graphs : [];
+          const graphById = new Map();
+          parsedBundle.graphs = gArr.map((g) => {
+            const cleanSvg = sanitizeSvg(g.rawSvg || g.svg || '');
+            const norm = {
+              subject: normSubj(g.subject || mSubj) || mSubj,
+              paper: normPaper(g.paper || mPaper) || mPaper,
+              topic: g.topic || mTopic,
+              ...g,
+              rawSvg: cleanSvg,
+              latex: g.latex || (g.xLabel || g.yLabel ? `${g.yLabel || 'y'} \\text{ vs } ${g.xLabel || 'x'}` : '')
+            };
+            if (norm.id) graphById.set(norm.id, norm);
+            return norm;
+          });
+
+          const fArr = Array.isArray(obj.formulas) ? obj.formulas : [];
+          parsedBundle.formulas = fArr.map((f) => {
+            const vars = Array.isArray(f.vars) ? f.vars
+              : (Array.isArray(f.variables) ? f.variables.map((v) => [v.symbol || '', v.meaning || '', v.unit || '']) : []);
+            return {
+              subject: normSubj(f.subject || mSubj) || mSubj,
+              paper: normPaper(f.paper || mPaper) || mPaper,
+              topic: f.topic || mChapter,
+              title: f.title || mTopic,
+              latex: String(f.latex || '').replace(/^\$\$|\$\$$/g, '').trim(),
+              vars,
+              tip: f.tip || f.shortcut || '',
+              ...f
+            };
+          });
+
           const fcArr = Array.isArray(obj.flowcharts) ? obj.flowcharts : [];
-          parsedBundle.questions = qArr;
-          parsedBundle.formulas = fArr.map((f) => ({ subject: subj, paper, topic, ...f }));
-          parsedBundle.graphs = gArr.map((g) => ({ subject: subj, paper, topic, ...g, rawSvg: g.rawSvg ? sanitizeSvg(g.rawSvg) : '' }));
-          parsedBundle.flowcharts = fcArr;
+          parsedBundle.flowcharts = fcArr.map((fc) => {
+            if (Array.isArray(fc.groups)) return fc;
+            const groups = (Array.isArray(fc.branches) ? fc.branches : []).map((br) => ({
+              label: br.label || 'ধাপ',
+              subs: [((Array.isArray(br.steps) ? br.steps : []).map((s) => ({ r: s.reagent || s.r || '', p: s.product || s.p || '', n: s.name || s.n || '' })))]
+            }));
+            return { id: fc.id, title: fc.title || mTopic, root: fc.root || mTopic, groups, formulaIds: fc.formulaIds || [], questionIds: fc.questionIds || [] };
+          });
+
+          const qArr = Array.isArray(obj) ? obj : (Array.isArray(obj.questions) ? obj.questions : []);
+          const BN_LBL = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
+          const KEY_LBL = ['A', 'B', 'C', 'D', 'E'];
+          parsedBundle.questions = qArr.map((q, qi) => {
+            const rawOpts = Array.isArray(q.options) ? q.options : [];
+            const opts = rawOpts.map((o, oi) => {
+              if (typeof o === 'string') return { key: KEY_LBL[oi] || 'A', label: BN_LBL[oi] || 'ক', text: o, rationale: '' };
+              const gRef = o?.graphId ? graphById.get(o.graphId) : null;
+              return {
+                key: o?.key || KEY_LBL[oi] || 'A',
+                label: o?.label || BN_LBL[oi] || 'ক',
+                text: String(o?.text ?? o?.label ?? ''),
+                rationale: String(o?.rationale ?? o?.explanation ?? ''),
+                ...(gRef?.rawSvg ? { media: { svg: gRef.rawSvg, imageUrl: null, alt: gRef.title || `অপশন ${BN_LBL[oi]}` } } : {})
+              };
+            });
+            const qSubj = SUBJ_BN[normSubj(q.subject || mSubj)] || q.subject || SUBJ_BN[mSubj];
+            const qPaper = PAPER_BN[normPaper(q.paper || mPaper)] || q.paper || PAPER_BN[mPaper];
+            const linkedSvg = (Array.isArray(q.graphIds) && q.graphIds.map((gid) => graphById.get(gid)?.rawSvg).find(Boolean)) || '';
+            const expObj = (typeof q.explanation === 'object' && q.explanation)
+              ? q.explanation
+              : { mainFormula: '', warning: '', fullText: String(q.explanation || '') };
+            return {
+              id: q.id || ('q_bundle_' + hashStr(JSON.stringify(q.stem || qi))),
+              number: q.number || qi + 1,
+              stem: String(q.stem || q.question || ''),
+              options: opts,
+              correctIndex: Number.isInteger(Number(q.correctIndex)) ? Number(q.correctIndex) : 0,
+              explanation: expObj,
+              twists: Array.isArray(q.twists) ? q.twists : (q.twist ? [String(q.twist)] : []),
+              alternatives: Array.isArray(q.alternatives) ? q.alternatives : [],
+              reference: q.examSource || q.reference || '',
+              exams: Array.isArray(q.exams) ? q.exams : (q.examSource ? [{ institution: String(q.examSource).split(/\s+/)[0] || '', year: (String(q.examSource).match(/\d{2}-\d{2}/) || [''])[0], label: String(q.examSource) }] : []),
+              topics: Array.isArray(q.topics) ? q.topics : [{ subject: qSubj, paper: qPaper, chapter: q.chapter || mChapter, subtopic: q.topic || mTopic }],
+              timeSec: Number(q.timeSec) || 20,
+              formulaIds: Array.isArray(q.formulaIds) ? q.formulaIds : [],
+              graphIds: Array.isArray(q.graphIds) ? q.graphIds : [],
+              flowchartIds: Array.isArray(q.flowchartIds) ? q.flowchartIds : [],
+              ...(linkedSvg ? { explanationMedia: { svg: linkedSvg, imageUrl: null, alt: 'ব্যাখ্যা চিত্র' } } : {})
+            };
+          });
         }
       } catch (e) {
         parsedBundle.errors.push('JSON পার্স ত্রুটি: ' + (e.message || 'অবৈধ ফরম্যাট'));
@@ -910,7 +991,8 @@
     };
     card.querySelector('#pab-close').onclick = close;
     card.querySelector('#pab-cancel').onclick = close;
-    card.querySelector('#pab-export-btn').onclick = () => {
+    const expBtn = card.querySelector('#pab-export-btn');
+    if (expBtn) expBtn.onclick = () => {
       const bundle = {
         app: 'palla-admin-bundle',
         exportedAt: Date.now(),
@@ -954,7 +1036,7 @@
         });
         aF += auto.addedF; aG += auto.addedG; aFc += auto.addedFc;
       }
-      if (card.querySelector('#pab-set-def').checked && window.PallaQBankAPI?.setAdminDefault) {
+      if (card.querySelector('#pab-set-def')?.checked && window.PallaQBankAPI?.setAdminDefault) {
         window.PallaQBankAPI.setAdminDefault(`অ্যাডমিন বান্ডেল • ${topic}`);
         try { localStorage.setItem(BUNDLE_SNAPSHOT_KEY, JSON.stringify({ topic, updatedAt: Date.now(), aQ, aF, aG, aFc })); } catch (e) {}
       }
@@ -1179,56 +1261,109 @@
     window.addEventListener('palla:formulas-ready', () => { idxCache.sig = ''; scheduleDecorate(); });
   }
 
-  /* ---- Sample JSON Template & Battle-Tested AI Prompt ---- */
+  /* ---- Exact Canonical Sample Bundle (palla-topic-bundle-v1) & Verbatim AI Prompt ---- */
   function getSampleBundleJson() {
     return {
-      app: 'palla-admin-bundle',
-      topicMeta: { subject: 'physics', paper: '1', chapter: 'গতিবিদ্যা', tags: ['BUET', 'DU', 'HSC'] },
-      questions: [{
-        id: 'q_sample_proj_01',
-        number: 1,
-        stem: 'একটি প্রক্ষেপককে $u = 20\\text{ m/s}$ বেগে $45^\\circ$ কোণে নিক্ষেপ করলে আনুভূমিক পাল্লা কত?',
-        options: [
-          { key: 'A', label: 'ক', text: '$40.8\\text{ m}$', rationale: 'সঠিক: $R = u^2\\sin 2\\theta/g = 400/9.8 \\approx 40.8\\text{ m}$' },
-          { key: 'B', label: 'খ', text: '$20.4\\text{ m}$', rationale: 'ভুল: এটি অর্ধেক পাল্লা' },
-          { key: 'C', label: 'গ', text: '$10.2\\text{ m}$', rationale: 'ভুল: এটি সর্বোচ্চ উচ্চতা $H$' },
-          { key: 'D', label: 'ঘ', text: '$81.6\\text{ m}$', rationale: 'ভুল: দ্বিগুণ মান' }
-        ],
-        correctIndex: 0,
-        explanation: { mainFormula: '$$R = \\frac{u^2 \\sin 2\\theta}{g}$$', warning: '$\\theta = 45^\\circ$ হলে পাল্লা সর্বোচ্চ হয়।' },
-        alternatives: ['শর্টকাট: $R_{\\max} = u^2/g$'],
-        twists: ['সর্বোচ্চ উচ্চতা $H = R/4$ হতে পারে'],
-        exams: [{ institution: 'BUET', year: '24-25', label: 'বুয়েট ২৪-২৫' }],
-        timeSec: 30,
-        formulaIds: ['f_sample_proj_r'],
-        graphIds: ['g_sample_proj']
-      }],
-      formulas: [{
-        id: 'f_sample_proj_r', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা',
-        title: 'প্রক্ষেপকের আনুভূমিক পাল্লা',
-        latex: 'R = \\frac{u^2 \\sin 2\\theta}{g} \\\\ H_{\\max} = \\frac{u^2 \\sin^2\\theta}{2g}',
-        vars: [['u', 'নিক্ষেপণ বেগ', 'm/s'], ['\\theta', 'নিক্ষেপণ কোণ', 'deg']],
-        tip: '৪৫° কোণে পাল্লা সর্বোচ্চ।', graphIds: ['g_sample_proj']
-      }],
-      graphs: [{
-        id: 'g_sample_proj', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা',
-        title: 'প্রক্ষেপকের গতিপথ (y–x)', latex: 'y = x\\tan\\theta(1-x/R)',
-        rawSvg: '<svg viewBox="0 0 280 150" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="130" x2="265" y2="130" stroke="currentColor" stroke-opacity="0.5"/><line x1="20" y1="130" x2="20" y2="15" stroke="currentColor" stroke-opacity="0.5"/><path d="M 20 130 Q 140 10 250 130" fill="none" stroke="#38bdf8" stroke-width="2.5"/><text x="122" y="34" fill="currentColor" font-size="11">Hmax</text><text x="235" y="144" fill="currentColor" font-size="11">R</text></svg>'
-      }],
-      flowcharts: [{
-        id: 'fc_sample_kinematics', title: 'গতিবিদ্যার সমীকরণ ধাপ', root: 'সমত্বরণ গতি',
-        groups: [{ label: 'প্রক্ষেপক', subs: [[{ r: 'u, θ', p: 'H, T, R', n: 'পাল্লা ও উচ্চতা' }]] }]
-      }]
+      schemaVersion: 'palla-topic-bundle-v1',
+      topicMeta: {
+        id: 'topic_chem_2_electrochem_faraday',
+        subject: 'chemistry',
+        paper: '2',
+        chapter: 'তড়িৎ রসায়ন',
+        topic: 'ফ্যারাডের সূত্র',
+        tags: ['বুয়েট', 'ইঞ্জিনিয়ারিং', 'তড়িৎ রসায়ন']
+      },
+      formulas: [
+        {
+          id: 'f_faraday_1',
+          title: 'ফ্যারাডের ১ম সূত্র ও তড়িৎ রাসায়নিক তুল্যাঙ্ক',
+          latex: '$$W = Z I t = \\frac{M I t}{n F}$$',
+          variables: [
+            { symbol: 'W', meaning: 'সঞ্চিত বা দ্রবীভূত পদার্থের ভর (g)' },
+            { symbol: 'M', meaning: 'মোলার ভর (g/mol)' },
+            { symbol: 'n', meaning: 'ইলেকট্রন বিনিময় সংখ্যা (তুল্য সংখ্যা)' },
+            { symbol: 'F', meaning: 'ফ্যারাডে ধ্রুবক (96500 C/mol)' }
+          ],
+          shortcut: '$$W = \\frac{M \\times Q}{n \\times 96500}$$ যেখানে $$Q = It$$',
+          graphIds: ['g_faraday_w_vs_q'],
+          questionIds: ['q_buet_22_23_76']
+        }
+      ],
+      graphs: [
+        {
+          id: 'g_faraday_w_vs_q',
+          title: 'সঞ্চিত ভর (W) বনাম চার্জ (Q) লেখচিত্র',
+          kind: 'svg',
+          xLabel: 'চার্জ, Q (C)',
+          yLabel: 'সঞ্চিত ভর, W (g)',
+          note: 'মূলবিন্দুগামী সরলরেখা; ঢাল = Z = M / (nF)',
+          svg: '<svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg"><line x1="36" y1="148" x2="260" y2="148" stroke="currentColor" stroke-width="1.6"/><line x1="36" y1="148" x2="36" y2="20" stroke="currentColor" stroke-width="1.6"/><line x1="36" y1="148" x2="230" y2="34" stroke="#e11d48" stroke-width="2.2"/><text x="236" y="164" fill="currentColor" font-size="11">Q</text><text x="16" y="28" fill="currentColor" font-size="11">W</text><text x="135" y="72" fill="#e11d48" font-size="11">ঢাল = Z</text></svg>',
+          formulaIds: ['f_faraday_1'],
+          questionIds: ['q_buet_22_23_76']
+        }
+      ],
+      flowcharts: [
+        {
+          id: 'fc_faraday_steps',
+          title: 'ফ্যারাডে ম্যাথ সমাধানের ধাপ',
+          root: 'প্রদত্ত I ও t',
+          branches: [
+            {
+              label: 'ধাপ ১: চার্জ',
+              steps: [{ reagent: 'Q = I × t', product: 'কুলম্ব (C)', name: 'মোট চার্জ' }]
+            },
+            {
+              label: 'ধাপ ২: ভর নির্ণয়',
+              steps: [{ reagent: 'W = (M × Q)/(n × 96500)', product: 'ভর (g)', name: 'সঞ্চিত পদার্থ' }]
+            }
+          ],
+          formulaIds: ['f_faraday_1'],
+          questionIds: ['q_buet_22_23_76']
+        }
+      ],
+      questions: [
+        {
+          id: 'q_buet_22_23_76',
+          examSource: 'বুয়েট 22-23',
+          timeSec: 20,
+          subject: 'chemistry',
+          paper: '2',
+          chapter: 'তড়িৎ রসায়ন',
+          topic: 'ফ্যারাডের সূত্র',
+          stem: '$$Cr_2(SO_4)_3$$ দ্রবণে $$5\\text{ A}$$ তড়িৎ $$20\\text{ min}$$ ধরে প্রবাহিত করলে ক্যাথোডে কী পরিমাণ $$Cr$$ সঞ্চিত হবে?',
+          options: [
+            { text: '$$3.077\\text{ g}$$', graphId: null },
+            { text: '$$1.077\\text{ g}$$', graphId: null },
+            { text: '$$0.77\\text{ g}$$', graphId: null },
+            { text: '$$2.077\\text{ g}$$', graphId: null }
+          ],
+          correctIndex: 1,
+          explanation: 'ধাপ ১: $$Q = It = 5 \\times (20 \\times 60) = 6000\\text{ C}$$\nধাপ ২: $$Cr^{3+} + 3e^- \\rightarrow Cr$$, তাই $$n = 3$$ এবং $$M = 52\\text{ g/mol}$$\nধাপ ৩: $$W = \\frac{52 \\times 6000}{3 \\times 96500} \\approx 1.077\\text{ g}$$',
+          twist: 'একই প্রশ্নে সময় মিনিটের বদলে সেকেন্ডে ও তুল্য সংখ্যা $$n=3$$ নিতে ভুল করা যাবে না।',
+          formulaIds: ['f_faraday_1'],
+          graphIds: ['g_faraday_w_vs_q'],
+          flowchartIds: ['fc_faraday_steps']
+        }
+      ]
     };
   }
 
   function getAiBundlePrompt() {
-    return `তুমি একজন বাংলাদেশের HSC/BUET/DU/CKRUET মানের এডটেক কনটেন্ট ইঞ্জিনিয়ার। নিচের টপিক/প্রশ্ন/ছবি থেকে শুধু VALID JSON (কোনো markdown ব্যাখ্যা ছাড়া) দাও যা Palla অ্যাপে সরাসরি ইমপোর্ট করা যাবে।
-বাধ্যতামূলক নিয়ম:
-1. সব গণিত LaTeX অবশ্যই $$...$$ অথবা $...$ এর ভেতর লিখবে (কখনো \\( \\) বা \\[ \\] ব্যবহার করবে না)।
-2. JSON কাঠামো: { "app":"palla-admin-bundle", "topicMeta":{"subject":"physics|chemistry|math","paper":"1|2","chapter":"..."}, "questions":[...], "formulas":[...], "graphs":[...], "flowcharts":[...] }।
-3. প্রতিটি প্রশ্নে অবশ্যই stem, options (A–D, প্রতিটি {key,label,text,rationale} এবং দরকার হলে option media SVG), correctIndex (0–3), explanation:{mainFormula,warning}, exams:[{institution,year,label}], timeSec, formulaIds, graphIds থাকবে।
-4. প্রতিটি গ্রাফের SVG অবশ্যই ডার্ক/লাইট অ্যাডাপ্টিভ (currentColor ব্যবহার করবে, viewBox="0 0 320 180", অক্ষ-লেবেল ও মূল বিন্দুসহ)।`;
+    return `তুমি বাংলাদেশের HSC ও ইঞ্জিনিয়ারিং/ভার্সিটি ভর্তি পরীক্ষার (BUET/RUET/CKRUET/DU) জন্য একটি এক্সপার্ট কনটেন্ট ইঞ্জিনিয়ার।
+আমি নিচে একটি টপিক বা নোট/ছবি দেব। সেটির ওপর ভিত্তি করে Palla অ্যাপে সরাসরি ইম্পোর্ট করার উপযোগী STRICT বৈধ JSON তৈরি করো (কোনো অতিরিক্ত লেখা বা মার্কডাউন ব্যাখ্যা ছাড়া শুধু JSON)।
+
+নিয়মাবলি:
+1. সব গণিত/সমীকরণ কেবল \`$$...$$\` দিয়ে লেখো (\`\\[\`, \`\\]\`, \`\\(\`, \`\\)\` কখনোই ব্যবহার করবে না)।
+2. কোনো প্রশ্নের মূল অংশ বা অপশনে গ্রাফ/চিত্র থাকলে তার জন্য পরিষ্কার, লাইট ও ডার্ক থিমে পড়ার উপযোগী \`<svg>\` কোড দাও (\`stroke="currentColor"\`, অক্ষ, লেবেল ও মানসহ) এবং \`graphs\` অ্যারেতেও সেই গ্রাফটি আলাদাভাবে যুক্ত করে \`graphIds\` দিয়ে প্রশ্নের সাথে লিঙ্ক করো।
+3. প্রশ্নটির সাথে সম্পর্কিত গুরুত্বপূর্ণ বা এক্সট্রা-অর্ডিনারি সূত্রগুলো \`formulas\` অ্যারেতে আলাদা করে দাও এবং \`formulaIds\` দিয়ে প্রশ্নের সাথে ও \`graphIds\` দিয়ে গ্রাফের সাথে লিঙ্ক করো।
+4. কোনো বিক্রিয়া বা ধাপভিত্তিক সমাধান ফ্লোচার্ট হিসেবে বোঝানো গেলে \`flowcharts\` অ্যারেতে যোগ করো এবং \`flowchartIds\` দিয়ে লিঙ্ক করো।
+5. প্রতিটি প্রশ্নের \`correctIndex\` হবে \`0\` থেকে \`3\` এর মধ্যে (অপশন অবস্থান র‍্যান্ডম রাখো)। ব্যাখ্যা হবে স্পষ্ট, ধাপভিত্তিক, বহু-লাইনের ও ভর্তি পরীক্ষার উপযোগী।
+6. ঠিক নিচের স্কিমা অনুসরণ করো:
+
+${JSON.stringify(getSampleBundleJson(), null, 2)}
+
+আমার টপিক/নোট:
+[এখানে তোমার টপিক, প্রশ্ন বা ছবি দাও]`;
   }
 
   /* ---- Offline + AI Deep Graph Extractor (Populates Graph Vault from 0!) ---- */

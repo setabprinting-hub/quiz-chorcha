@@ -879,29 +879,82 @@ html.light-mode #pqb-formula-filter-chip {
 /* ============================================================================
    v64: Pinned Resizable Book-Sheet Sticky Column Header (#palla-sheet-sticky-bar)
    ============================================================================ */
-#palla-sheet-sticky-bar {
-  position: sticky;
-  top: 40px;
-  z-index: 42;
-  display: flex;
-  align-items: stretch;
-  gap: 4px;
-  background: var(--pt-surface-solid);
+/* Legacy duplicate floating sheet bar permanently retired — REAL table <thead> is sticky! */
+#palla-sheet-sticky-bar,
+#formula-table-sticky-hdr { display: none !important; }
+.formula-book-table thead th {
+  position: sticky !important;
+  top: var(--palla-bar-vis-h, 0px) !important;
+  z-index: 22 !important;
+  background: var(--pt-surface-solid) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: top 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.light-mode .formula-book-table thead th {
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+/* Clean equation wrapping/scroll inside Formula Cards (prevents right-edge clipping!) */
+#formula-list-grid .formula-card-eq,
+#formula-list-grid .formula-eq-line {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+#formula-list-grid .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0.35em 0 !important;
+}
+/* Smooth auto-hide transition on #formula-chrome-stack */
+#formula-chrome-stack.fcs-auto-anim {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+/* Minimal Sidebar Footer — keep ONLY the profile switcher card visible in sidebar! */
+#sidebar #open-auth-modal-btn,
+#sidebar #palla-offline-status-pill {
+  display: none !important;
+}
+#profile-modal-status-slot #palla-offline-status-pill {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
   border: 1px solid var(--pt-border-strong);
-  border-radius: 10px;
-  padding: 0 4px 0 0;
-  margin-bottom: 8px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-  min-height: 36px;
+  background: var(--pt-surface-elev);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pt-text-muted);
 }
-html.formula-fullscreen-mode #palla-sheet-sticky-bar {
-  top: 40px;
-  border-radius: 0;
-  border-left: 0;
-  border-right: 0;
-  margin-bottom: 0;
+/* Redesigned Clean Quiz / Battle Cards (spacious 2x2 grid, calm borders, zero clutter) */
+#battle-question-card {
+  border: 1px solid var(--pt-border-strong) !important;
+  background: var(--pt-surface-solid) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18) !important;
+  border-radius: 16px !important;
 }
-#palla-sheet-sticky-bar.hidden { display: none !important; }
+#battle-options-container .battle-option-btn {
+  border-width: 1.5px !important;
+  border-radius: 14px !important;
+  transition: border-color 140ms ease, background-color 140ms ease !important;
+  height: auto !important;
+  min-height: 62px !important;
+  padding: 12px 14px !important;
+}
+#battle-options-container .option-main-label {
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1024px) {
+  #battle-options-container:not(.space-y-2\.5) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
 .pbs-scroll {
   flex: 1 1 auto;
   min-width: 0;

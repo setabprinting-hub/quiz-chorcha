@@ -60,6 +60,7 @@
       qCount: Math.min(pool.length, pool.length >= 20 ? 20 : pool.length),
       timerSec: Number(opts?.settings?.timePerQuestion) || 20,
       negMark: Number.isFinite(Number(opts?.settings?.negativeMark)) ? Number(opts.settings.negativeMark) : -0.25,
+      posMark: Number.isFinite(Number(opts?.settings?.positiveMark)) && Number(opts.settings.positiveMark) > 0 ? Number(opts.settings.positiveMark) : 1,
       privacy: 'public',    // 'public' | 'private'
       shuffleQ: true,
       shuffleOpt: false
@@ -153,7 +154,8 @@
 
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
             <div>
-              <div style="font-size:11px;font-weight:700;color:var(--pt-text-muted);margin-bottom:4px;">স্কোরিং (+1 সঠিক)</div>
+              <div style="font-size:11px;font-weight:700;color:var(--pt-text-muted);margin-bottom:4px;">স্কোরিং (+${bn(cfg.posMark)} সঠিক)</div>
+              <div class="pcs-seg" style="margin-bottom:6px;">${seg('posMark', [[1, '+1'], [2, '+2'], [4, '+4']])}</div>
               <div class="pcs-seg">${seg('negMark', [[0, 'নেগেটিভ ০'], [-0.25, '-0.25'], [-0.5, '-0.50']])}</div>
             </div>
             <div style="display:flex;gap:12px;font-size:12px;flex-wrap:wrap;">
@@ -181,7 +183,7 @@
         b.onclick = () => {
           const k = b.dataset.lrSet;
           const v = b.dataset.lrVal;
-          cfg[k] = (k === 'botCount' || k === 'qCount' || k === 'timerSec' || k === 'negMark') ? Number(v) : v;
+          cfg[k] = (k === 'botCount' || k === 'qCount' || k === 'timerSec' || k === 'negMark' || k === 'posMark') ? Number(v) : v;
           if (k === 'mode' && v === 'friends_only') cfg.botCount = 0;
           if (k === 'mode' && v !== 'friends_only' && cfg.botCount === 0) cfg.botCount = 2;
           draw();
@@ -218,6 +220,7 @@
           timePerQuestion: cfg.timerSec,
           totalExamTimeSec: 0,
           autoNextSec: 4,
+          positiveMark: cfg.posMark,
           negativeMark: cfg.negMark,
           privacy: cfg.privacy,
           botCount: cfg.mode === 'friends_only' ? 0 : cfg.botCount,

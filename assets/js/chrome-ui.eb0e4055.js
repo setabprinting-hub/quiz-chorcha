@@ -3057,6 +3057,7 @@
         st.lastStackTrans = 'none';
       }
       const ribbonH = showChips ? rowH : 0;
+      root.style.setProperty('--palla-bar-vis-h', ribbonH + 'px');
       root.style.setProperty('--jump-header-h', ribbonH + 'px');
       root.style.setProperty('--jump-ribbon-h', ribbonH + 'px');
     }
@@ -3299,72 +3300,58 @@
         applyChromeVisibility(false, false);
         return;
       }
-      if (st.hoverActive || st.isProgrammaticJump) return;
+      if (st.isProgrammaticJump) return;
 
       const { stack, chipBar, tblBar } = st.els || ensurePortaled();
       const rawY = readRawScrollY(st.scroller);
-      const maxScrollY = typeof st.cachedMaxScrollY === 'number' && st.cachedMaxScrollY > 0 ? st.cachedMaxScrollY : Infinity;
+      // Ignore only negative iOS rubber-band overscroll (never stall on stale maxScrollY!)
+      if (rawY < 0) return;
 
-      // Ignore iOS/Safari rubber-band overscroll outside [0, maxScrollY]
-      if (rawY < 0 || rawY > maxScrollY) {
-        return;
-      }
-
-      const cfg = window.PallaChromeConfig || { sensitivity: 1.0, deadzonePx: 0 };
       const dyRaw = rawY - (typeof st.lastY === 'number' ? st.lastY : rawY);
       st.lastY = rawY;
 
       const isFsNow = st.cachedIsFs !== undefined ? st.cachedIsFs : root.classList.contains('formula-fullscreen-mode');
-      const rowH = isFsNow ? (st.cachedFsBarH || 46) : (st.cachedChipH || 34);
-      const T = st.cachedTblH || 34;
+      const rowH = isFsNow ? (st.cachedFsBarH || 46) : (st.cachedChipH || 40);
+      // Retire duplicate floating #formula-table-sticky-hdr — REAL table <thead> is sticky!
+      if (tblBar && !tblBar.classList.contains('hidden')) tblBar.classList.add('hidden');
+      st.activeBlock = null;
 
-      // ZERO getBoundingClientRect() during active scroll — use cached block offset bounds only!
-      if (!st.blockCache || !st.blockCache.length) {
-        if (st.activeBlock && rawY <= 6) st.activeBlock = null;
-      } else {
-        const nextBlk = pickActiveTableBlockFromCache(rawY);
-        if (nextBlk !== st.activeBlock) st.activeBlock = nextBlk;
+      // Clean, rock-solid auto-hide: SCROLL DOWN = HIDE flush off top; SCROLL UP = SHOW flush at top:0!
+      if (rawY <= 12) {
+        st.chromeVisible = true;
+        st.downAccum = 0;
+        st.upAccum = 0;
+      } else if (dyRaw > 0) {
+        st.downAccum = (st.downAccum || 0) + dyRaw;
+        st.upAccum = 0;
+        if (st.downAccum > 14 && rawY > 56) st.chromeVisible = false;
+      } else if (dyRaw < 0) {
+        st.upAccum = (st.upAccum || 0) + (-dyRaw);
+        st.downAccum = 0;
+        if (st.upAccum > 8) st.chromeVisible = true;
       }
 
-      const hasTbl = Boolean(st.activeBlock);
-      const topPad = (st.cachedIsImmFs && !isFsNow) ? (st.cachedTopPad || 0) : 0;
-      const maxHide = Math.max(rowH, topPad + rowH + (hasTbl ? T : 0));
-      st.cachedStackH = maxHide;
+      const visible = Boolean(st.chromeVisible);
+      st.offsetPx = visible ? 0 : (rowH + 12);
+      st.tblVisible = false;
 
-      if (typeof st.offsetPx !== 'number' || st.offsetPx < 0) st.offsetPx = 0;
-
-      // True sub-pixel float 1:1 tracking (zero Math.round, zero deadzone!)
-      if (rawY <= 2) {
-        st.offsetPx = 0;
-      } else if (Math.abs(dyRaw) > (cfg.deadzonePx || 0)) {
-        const scaled = dyRaw * (cfg.sensitivity || 1.0);
-        st.offsetPx = Math.max(0, Math.min(maxHide, st.offsetPx + scaled));
-      }
-
-      const visible = st.offsetPx < maxHide - 0.5;
-      // CRITICAL FIX: ONLY disable pointer-events when stack is TRULY hidden off-screen!
-      const peNone = st.offsetPx >= maxHide - 1;
-      st.chromeVisible = visible;
-      st.tblVisible = hasTbl && visible;
-
-      // Only mutate classList/styles when value ACTUALLY changes (zero redundant DOM writes!)
-      if (tblBar) {
-        if (st.lastHideTbl !== !hasTbl) { st.lastHideTbl = !hasTbl; tblBar.classList.toggle('hidden', !hasTbl); }
-        const showTbl = hasTbl && visible;
-        if (st.lastVisTbl !== showTbl) { st.lastVisTbl = showTbl; tblBar.classList.toggle('ftsh-visible', showTbl); }
-      }
       if (chipBar && !isFsNow && st.lastVisChip !== visible) {
         st.lastVisChip = visible;
         chipBar.classList.toggle('fdjh-visible', visible);
       }
-      if (stack && st.lastAppliedOffset !== st.offsetPx) {
-        st.lastAppliedOffset = st.offsetPx;
-        if (st.lastPeNone !== peNone) { st.lastPeNone = peNone; stack.classList.toggle('fcs-pe-none', peNone); }
-        if (st.lastStackVis !== visible) { st.lastStackVis = visible; stack.classList.toggle('fcs-visible', visible); }
-        if (st.lastStackTrans !== 'none') { st.lastStackTrans = 'none'; stack.style.transition = 'none'; }
-        stack.style.transform = `translate3d(0, ${-st.offsetPx}px, 0)`;
+      if (stack) {
+        const keySig = visible ? '1' : '0';
+        if (st.lastAppliedOffset !== keySig) {
+          st.lastAppliedOffset = keySig;
+          stack.classList.add('fcs-auto-anim');
+          stack.classList.toggle('fcs-pe-none', !visible);
+          stack.classList.toggle('fcs-visible', visible);
+          stack.style.transform = visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, -108%, 0)';
+          root.style.setProperty('--palla-bar-vis-h', visible ? `${rowH}px` : '0px');
+          root.style.setProperty('--jump-header-h', visible ? `${rowH}px` : '0px');
+          root.style.setProperty('--jump-ribbon-h', visible ? `${rowH}px` : '0px');
+        }
       }
-      scheduleSettle();
     }
 
     function cancelProgrammaticJump() {

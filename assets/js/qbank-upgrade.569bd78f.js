@@ -720,9 +720,9 @@
 
   function mountOfflineStatusPill() {
     if (document.getElementById('palla-offline-status-pill')) return;
-    const sb = document.getElementById('sidebar');
-    if (!sb) return;
-    const footer = sb.lastElementChild || sb;
+    // Place inside #profile-modal footer slot so #sidebar stays strictly minimal!
+    const host = document.getElementById('profile-modal-status-slot') || document.querySelector('#profile-modal .p-5.overflow-y-auto');
+    if (!host) return;
     const pill = document.createElement('div');
     pill.id = 'palla-offline-status-pill';
     pill.setAttribute('data-ready', window.PallaStore?.isReady() ? '1' : '0');
@@ -736,7 +736,7 @@
     btn.textContent = '↻';
     btn.addEventListener('click', () => { if (window.PallaStore?.refreshCache) window.PallaStore.refreshCache(); });
     pill.appendChild(txt); pill.appendChild(btn);
-    footer.insertBefore(pill, footer.firstChild);
+    host.appendChild(pill);
   }
 
   const FILTER_PRESETS_KEY = 'palla_qb_filter_presets_v1';

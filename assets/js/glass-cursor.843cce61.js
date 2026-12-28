@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const PREF_KEY = 'palla_glass_cursor_v2';
+  const PREF_KEY = 'palla_glass_cursor_v3';
   const PRESETS = [
     { id: 'vision-glass', name: 'Vision Glass', sub: 'Apple/VisionOS স্কোয়ার্কল', defRound: 11, defW: 26, defH: 26 },
     { id: 'linear-ring',  name: 'Linear Ring',  sub: 'Linear/Stripe হেয়ারলাইন রিং', defRound: 999, defW: 24, defH: 24 },
@@ -22,11 +22,11 @@
     { id: 'native',       name: 'সিস্টেম কার্সর', sub: 'ডিফল্ট OS কার্সর', defRound: 0, defW: 0, defH: 0 }
   ];
 
-  // Tuned snappy 2nd-order spring-damper physics (instant weighted feel — zero sluggish drag!)
+  // Critically damped zero-bounce physics (calm & precise — NO bubble/wobble!)
   const PHYSICS_MAP = {
-    tight:   { k: 1200, d: 68, m: 1.0 },
-    fluid:   { k: 620,  d: 44, m: 1.0 },
-    elastic: { k: 340,  d: 21, m: 1.0 }
+    tight:   { k: 1800, d: 88, m: 1.0 },
+    fluid:   { k: 1100, d: 68, m: 1.0 },
+    elastic: { k: 720,  d: 54, m: 1.0 }
   };
   const SIZE_MULT = { sm: 0.84, md: 1.0, lg: 1.24 };
   const TINT_MAP = {
@@ -35,19 +35,20 @@
     slate:   { darkBg: 'rgba(203,213,225,0.055)', lightBg: 'rgba(100,116,139,0.08)', darkRim: 'rgba(203,213,225,0.4)',  lightRim: 'rgba(51,65,85,0.3)',    dotDark: '#e2e8f0', dotLight: '#1e293b' },
     maroon:  { darkBg: 'rgba(244,63,94,0.04)',    lightBg: 'rgba(159,18,57,0.055)',  darkRim: 'rgba(253,164,175,0.44)', lightRim: 'rgba(159,18,57,0.34)',  dotDark: '#fda4af', dotLight: '#9f1239' }
   };
+  // DEFAULT = NORMAL OS CURSOR ('native') — zero jitter, zero bubble, zero CPU overhead!
   const DEFAULT_PREFS = {
-    preset: 'vision-glass', roundness: 11, depth: 58, frost: 'clear',
-    size: 'md', tint: 'crystal', physics: 'fluid',
-    hoverMorph: true, hoverTag: true, clickStyle: 'ring', touchRipple: true
+    preset: 'native', roundness: 10, depth: 28, frost: 'clear',
+    size: 'sm', tint: 'slate', physics: 'tight',
+    hoverMorph: false, hoverTag: false, clickStyle: 'off', touchRipple: false
   };
 
   let prefs = { ...DEFAULT_PREFS };
   function loadPrefs() {
     try {
-      ['palla_cursor_mode_v1', 'palla_cursor_prefs_v2', 'palla_glass_cursor_v1'].forEach((k) => {
-        if (k !== PREF_KEY && k !== 'palla_glass_cursor_v1') localStorage.removeItem(k);
+      ['palla_cursor_mode_v1', 'palla_cursor_prefs_v2', 'palla_glass_cursor_v1', 'palla_glass_cursor_v2'].forEach((k) => {
+        localStorage.removeItem(k);
       });
-      const s = JSON.parse(localStorage.getItem(PREF_KEY) || localStorage.getItem('palla_glass_cursor_v1') || 'null');
+      const s = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
       if (s && typeof s === 'object') {
         if (PRESETS.some((p) => p.id === s.preset)) prefs.preset = s.preset;
         if (Number.isFinite(Number(s.roundness))) prefs.roundness = Math.max(4, Math.min(999, Number(s.roundness)));

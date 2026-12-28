@@ -1,10 +1,13 @@
 /* ============================================================================
-   Palla Book-Sheet Resizable Sticky Header + Formula<->Exam Count Engine
-   + Compact 2-Row Formula Vault Header Mode
-   - Pinned resizable column header directly below Book Sheet toolbar (desktop + mobile!)
-   - Drag-to-resize grips (mouse/touch/pointer + double-click reset) via CSS vars (0 layout thrash!)
-   - Column Customizer popover (show/hide, reorder ▲/▼, density, font scale, wrap toggle, reset)
-   - Formula -> Varsity/Exam Question Count Badge (hover preview + click loads in QBank w/ Return Pill!)
+   Palla Book-Sheet Native Aligned Sticky Header & Resizable Columns
+   + Formula <-> Exam Question Count Badge Engine
+   - REMOVES duplicate floating #palla-sheet-sticky-bar overlay (which misaligned
+     & floated mid-screen cutting across rows!)
+   - Attaches pointer drag-to-resize grips directly onto REAL .formula-book-table
+     <thead> <th> cells — 100.0% pixel-aligned with actual table columns ALWAYS!
+   - Tracks --palla-bar-vis-h (0px when top bar hidden, barH when revealed) so
+     sticky <thead> hugs flush with ZERO gap!
+   - Persists custom widths/density/font/wrap in localStorage['palla_sheet_prefs_v1']
    ============================================================================ */
 (function () {
   'use strict';
@@ -16,31 +19,24 @@
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   const DEFAULT_COLS = [
-    { key: 'serial',  label: '#',                  w: 52,  min: 38,  vis: true },
-    { key: 'topic',   label: 'টপিক ও শিরোনাম',     w: 170, min: 100, vis: true },
-    { key: 'latex',   label: 'মূল সমীকরণ ও শর্ত',  w: 320, min: 190, vis: true },
-    { key: 'vars',    label: 'রাশি পরিচিতি ও শর্ত', w: 230, min: 120, vis: true },
-    { key: 'exam',    label: 'প্রশ্ন',             w: 84,  min: 62,  vis: true },
-    { key: 'links',   label: 'গ্রাফ/ফ্লো',         w: 92,  min: 68,  vis: true },
-    { key: 'actions', label: 'নোট/অ্যাকশন',        w: 112, min: 76,  vis: true }
+    { key: 'serial',  label: 'ক্রম',            w: 52,  min: 42,  vis: true },
+    { key: 'title',   label: 'বস্তু ও চিত্র',   w: 190, min: 110, vis: true },
+    { key: 'latex',   label: 'সূত্র (LaTeX)',   w: 360, min: 200, vis: true },
+    { key: 'vars',    label: 'পরিচিতি',         w: 240, min: 130, vis: true },
+    { key: 'unit',    label: 'একক',             w: 90,  min: 60,  vis: true },
+    { key: 'actions', label: 'অ্যাকশন',         w: 100, min: 70,  vis: true }
   ];
 
-  let prefs = { cols: DEFAULT_COLS.map((c) => ({ ...c })), density: 'std', wrapEq: true, fontScale: 100 };
+  let prefs = { colWidths: {}, density: 'std', wrapEq: true, fontScale: 100 };
   function loadPrefs() {
     try {
       const s = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
-      if (s && Array.isArray(s.cols) && s.cols.length) {
-        const merged = [];
-        s.cols.forEach((sc) => {
-          const def = DEFAULT_COLS.find((d) => d.key === sc.key);
-          if (def) merged.push({ ...def, w: Math.max(def.min, Number(sc.w) || def.w), vis: sc.vis !== false });
-        });
-        DEFAULT_COLS.forEach((d) => { if (!merged.some((m) => m.key === d.key)) merged.push({ ...d }); });
-        prefs.cols = merged;
+      if (s && typeof s === 'object') {
+        if (s.colWidths && typeof s.colWidths === 'object') prefs.colWidths = s.colWidths;
+        if (['compact', 'std', 'lg'].includes(s.density)) prefs.density = s.density;
+        if (typeof s.wrapEq === 'boolean') prefs.wrapEq = s.wrapEq;
+        if (Number.isFinite(Number(s.fontScale))) prefs.fontScale = Math.max(80, Math.min(135, Number(s.fontScale)));
       }
-      if (['compact', 'std', 'lg'].includes(s?.density)) prefs.density = s.density;
-      if (typeof s?.wrapEq === 'boolean') prefs.wrapEq = s.wrapEq;
-      if (Number.isFinite(Number(s?.fontScale))) prefs.fontScale = Math.max(80, Math.min(135, Number(s.fontScale)));
     } catch (e) {}
   }
   function savePrefs() {
@@ -48,33 +44,32 @@
   }
   function applyColVars() {
     const r = document.documentElement;
-    prefs.cols.forEach((c) => r.style.setProperty(`--bs-col-${c.key}`, `${Math.round(c.w)}px`));
     r.setAttribute('data-bs-density', prefs.density);
     r.setAttribute('data-bs-wrap-eq', prefs.wrapEq ? '1' : '0');
     r.style.setProperty('--bs-font-scale', (prefs.fontScale / 100).toFixed(2));
+    Object.entries(prefs.colWidths || {}).forEach(([k, w]) => {
+      if (Number.isFinite(Number(w)) && Number(w) >= 40) {
+        r.style.setProperty(`--bs-col-${k}`, `${Math.round(Number(w))}px`);
+      }
+    });
   }
 
-  /* ---- Formula <-> Exam Question Inverted Index (100% Offline, Fast & Strict!) ---- */
+  /* ---- Formula <-> Exam Question Inverted Index ---- */
   let examIndexCache = { sig: '', byFormula: new Map() };
   function buildExamIndex() {
     const qs = (window.PallaQBankAPI && window.PallaQBankAPI.getAll) ? window.PallaQBankAPI.getAll() : [];
     const fs = (window.PallaStore && window.PallaStore.getAllFormulas) ? window.PallaStore.getAllFormulas() : [];
     const sig = `${qs.length}_${fs.length}_${qs[0]?.id || ''}_${qs[qs.length - 1]?.id || ''}`;
     if (examIndexCache.sig === sig && sig !== '0_0__') return examIndexCache.byFormula;
-
     const map = new Map();
     const add = (fid, q) => {
       if (!fid || !q?.id) return;
       if (!map.has(fid)) map.set(fid, new Map());
       map.get(fid).set(q.id, q);
     };
-
-    // 1. Explicit formulaIds (highest precision — 374/400 pre-linked in v62+)
     qs.forEach((q) => {
       if (Array.isArray(q.formulaIds)) q.formulaIds.forEach((fid) => add(fid, q));
     });
-
-    // 2. Cross-vault overlay links
     fs.forEach((f) => {
       const cv = window.PallaCrossVault?.getLinksForFormula?.(f.id);
       if (cv?.questionIds?.length) {
@@ -84,17 +79,13 @@
         });
       }
     });
-
     examIndexCache = { sig, byFormula: map };
     return map;
   }
-
   function getExamsForFormula(fid) {
-    const idx = buildExamIndex();
-    const qMap = idx.get(fid);
+    const qMap = buildExamIndex().get(fid);
     return qMap ? Array.from(qMap.values()) : [];
   }
-
   function plainSnippet(s, maxLen) {
     const txt = String(s || '')
       .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
@@ -104,7 +95,6 @@
     const m = maxLen || 64;
     return txt.length > m ? txt.slice(0, m) + '…' : txt;
   }
-
   function getPracticeMark(qid) {
     try {
       const s = JSON.parse(localStorage.getItem('palla_qbank_practice_v1') || '{}');
@@ -119,14 +109,13 @@
     clearTimeout(popHideTimer);
     document.getElementById('palla-fex-pop')?.remove();
   }
-
   function showExamPopover(anchor, fid, formulaTitle, pinned) {
     const qs = getExamsForFormula(fid);
     closeExamPop();
     const pop = document.createElement('div');
     pop.id = 'palla-fex-pop';
     pop.setAttribute('role', 'dialog');
-    pop.style.cssText = 'position:fixed;z-index:9200;width:min(340px,calc(100vw - 24px));max-height:360px;overflow:auto;border-radius:14px;border:1px solid var(--pt-border-strong);background:var(--pt-surface-solid);color:var(--pt-text);box-shadow:var(--pt-glass-shadow);padding:12px;';
+    pop.style.cssText = 'position:fixed;z-index:9200;width:min(340px,calc(100vw - 24px));max-height:360px;overflow:auto;border-radius:14px;border:1px solid var(--pt-border-strong);background:var(--pt-surface-solid);color:var(--pt-text);box-shadow:0 12px 32px rgba(0,0,0,0.4);padding:12px;';
 
     const rows = qs.slice(0, 8).map((q) => {
       const ex = q.exams && q.exams[0] ? `${q.exams[0].institution || ''} ${q.exams[0].year || ''}`.trim() : (q.reference || 'পরীক্ষা');
@@ -153,7 +142,6 @@
         : '<div style="font-size:12px;color:var(--pt-text-muted);padding:8px 0;">এখনো কোনো প্রশ্ন এই সূত্রের সাথে যুক্ত হয়নি।</div>'
       }
     `;
-
     pop.addEventListener('pointerenter', () => clearTimeout(popHideTimer));
     pop.addEventListener('pointerleave', () => { if (!pinned) popHideTimer = setTimeout(closeExamPop, 220); });
     pop.querySelector('#fex-close').onclick = closeExamPop;
@@ -166,9 +154,7 @@
         setTimeout(() => {
           window.PallaQBankUI.filterByFormula(lbl, qs.map((q) => q.id), { fromView: 'formulas', scrollTop: prevY });
         }, 60);
-      } else {
-        window.showView?.('qbank');
-      }
+      } else window.showView?.('qbank');
     });
     document.body.appendChild(pop);
 
@@ -183,36 +169,25 @@
     }
   }
 
-  /* ---- Column Customizer Popover (Show/Hide, Reorder, Density, Font, Wrap, Reset) ---- */
-  function openColumnCustomizer(anchor) {
+  /* ---- Column Customizer Modal (Density, Font, Wrap, Width Reset) ---- */
+  function openColumnCustomizer() {
     document.getElementById('palla-bs-col-pop')?.remove();
     const pop = document.createElement('div');
     pop.id = 'palla-bs-col-pop';
     pop.className = 'palla-modal-bd';
-    const close = () => { pop.remove(); };
+    const close = () => pop.remove();
     const card = document.createElement('div');
     card.className = 'palla-modal-card';
-    card.style.maxWidth = '420px';
+    card.style.maxWidth = '400px';
     pop.appendChild(card);
 
     const draw = () => {
       card.innerHTML = `
         <div class="palla-modal-hdr">
-          <strong style="font-size:14px;">বই শিট কলাম কাস্টমাইজ</strong>
+          <strong style="font-size:14px;">বই শিট ভিউ ও কলাম মাপ</strong>
           <button type="button" class="palla-peek-close" id="bs-col-close">✕</button>
         </div>
-        <div class="palla-modal-body" style="gap:10px;">
-          <div style="display:flex;flex-direction:column;gap:6px;">
-            ${prefs.cols.map((c, i) => `
-              <div style="display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--pt-border);border-radius:10px;background:var(--pt-surface-elev);font-size:12px;">
-                <input type="checkbox" data-bs-vis="${c.key}" ${c.vis ? 'checked' : ''} style="accent-color:var(--pt-accent);" />
-                <span style="flex:1;font-weight:700;">${esc(c.label)}</span>
-                <span style="font-size:10.5px;color:var(--pt-text-muted);">${bn(Math.round(c.w))}px</span>
-                <button type="button" class="pcs-seg-btn" style="min-height:26px;padding:0 7px;" data-bs-up="${i}" ${i === 0 ? 'disabled' : ''}>▲</button>
-                <button type="button" class="pcs-seg-btn" style="min-height:26px;padding:0 7px;" data-bs-dn="${i}" ${i === prefs.cols.length - 1 ? 'disabled' : ''}>▼</button>
-              </div>
-            `).join('')}
-          </div>
+        <div class="palla-modal-body" style="gap:12px;">
           <div class="pcs-ctrl-row">
             <div class="pcs-ctrl-lbl"><span>ডেনসিটি</span></div>
             <div class="pcs-seg">
@@ -231,36 +206,25 @@
             <input type="checkbox" id="bs-wrap-chk" ${prefs.wrapEq ? 'checked' : ''} style="accent-color:var(--pt-accent);" />
             <span>সমীকরণ মাল্টি-লাইন র‍্যাপ চালু</span>
           </label>
+          <p style="margin:0;font-size:11px;color:var(--pt-text-muted);line-height:1.45;">কলামের প্রস্থ বদলাতে টেবিলের আসল হেডারের ডান প্রান্ত টেনে রিসাইজ করুন (ডাবল-ক্লিকে রিসেট)।</p>
         </div>
         <div class="palla-modal-foot">
-          <button type="button" class="pcs-seg-btn" id="bs-reset-all">সব কলাম ও প্রস্থ রিসেট</button>
+          <button type="button" class="pcs-seg-btn" id="bs-reset-all">সব মাপ রিসেট</button>
           <button type="button" class="pcs-seg-btn is-active" id="bs-done">সম্পন্ন</button>
         </div>
       `;
       card.querySelector('#bs-col-close').onclick = close;
       card.querySelector('#bs-done').onclick = close;
       card.querySelector('#bs-reset-all').onclick = () => {
-        prefs = { cols: DEFAULT_COLS.map((c) => ({ ...c })), density: 'std', wrapEq: true, fontScale: 100 };
-        savePrefs(); applyColVars(); renderStickyBookHeader(); draw();
+        prefs = { colWidths: {}, density: 'std', wrapEq: true, fontScale: 100 };
+        savePrefs();
+        DEFAULT_COLS.forEach((c) => document.documentElement.style.removeProperty(`--bs-col-${c.key}`));
+        applyColVars();
+        document.querySelectorAll('.formula-book-table th[data-bs-resized]').forEach((th) => {
+          th.style.width = ''; th.style.minWidth = ''; delete th.dataset.bsResized;
+        });
+        draw();
       };
-      card.querySelectorAll('[data-bs-vis]').forEach((inp) => {
-        inp.onchange = () => {
-          const c = prefs.cols.find((x) => x.key === inp.dataset.bsVis);
-          if (c) { c.vis = inp.checked; savePrefs(); applyColVars(); renderStickyBookHeader(); }
-        };
-      });
-      card.querySelectorAll('[data-bs-up]').forEach((b) => {
-        b.onclick = () => {
-          const i = Number(b.dataset.bsUp);
-          if (i > 0) { [prefs.cols[i - 1], prefs.cols[i]] = [prefs.cols[i], prefs.cols[i - 1]]; savePrefs(); renderStickyBookHeader(); draw(); }
-        };
-      });
-      card.querySelectorAll('[data-bs-dn]').forEach((b) => {
-        b.onclick = () => {
-          const i = Number(b.dataset.bsDn);
-          if (i < prefs.cols.length - 1) { [prefs.cols[i], prefs.cols[i + 1]] = [prefs.cols[i + 1], prefs.cols[i]]; savePrefs(); renderStickyBookHeader(); draw(); }
-        };
-      });
       card.querySelectorAll('[data-bs-den]').forEach((b) => {
         b.onclick = () => { prefs.density = b.dataset.bsDen; savePrefs(); applyColVars(); draw(); };
       });
@@ -269,119 +233,72 @@
       card.querySelector('#bs-fs-p').onclick = () => { prefs.fontScale = Math.min(135, prefs.fontScale + 5); savePrefs(); applyColVars(); draw(); };
       card.querySelector('#bs-wrap-chk').onchange = (e) => { prefs.wrapEq = e.target.checked; savePrefs(); applyColVars(); };
     };
-
     pop.onclick = (e) => { if (e.target === pop) close(); };
     draw();
     document.body.appendChild(pop);
   }
 
-  /* ---- Rock-Solid Pinned Resizable Sticky Book-Sheet Column Header ---- */
-  function renderStickyBookHeader() {
+  /* ---- Remove Legacy Duplicate Sticky Overlay & Enhance REAL Table <thead> ---- */
+  function attachRealTableHeaders() {
+    // Always remove legacy floating duplicate bar so columns NEVER misalign or float mid-screen!
+    document.getElementById('palla-sheet-sticky-bar')?.remove();
     const view = document.getElementById('view-formulas');
-    if (!view || view.classList.contains('hidden')) {
-      document.getElementById('palla-sheet-sticky-bar')?.classList.add('hidden');
-      return;
-    }
-    const hasTable = Boolean(view.querySelector('.formula-book-table'));
-    const isBookMode = hasTable || document.documentElement.classList.contains('formula-fullscreen-mode');
-    let bar = document.getElementById('palla-sheet-sticky-bar');
-    if (!isBookMode) {
-      bar?.classList.add('hidden');
-      return;
-    }
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'palla-sheet-sticky-bar';
-      bar.setAttribute('role', 'region');
-      bar.setAttribute('aria-label', 'বই শিট রিসাইজেবল কলাম হেডার');
-      const grid = document.getElementById('formula-list-grid');
-      if (grid && grid.parentElement) grid.parentElement.insertBefore(bar, grid);
-      else view.appendChild(bar);
-    }
-    bar.classList.remove('hidden');
+    if (!view || view.classList.contains('hidden')) return;
 
-    const visCols = prefs.cols.filter((c) => c.vis);
-    bar.innerHTML = `
-      <div class="pbs-scroll" id="pbs-scroll">
-        ${visCols.map((c) => `
-          <div class="pbs-th" data-bs-col="${c.key}" style="width:var(--bs-col-${c.key},${c.w}px);min-width:${c.min}px;">
-            <span class="pbs-lbl">${esc(c.label)}</span>
-            <span class="pbs-grip" data-bs-grip="${c.key}" title="টেনে প্রস্থ বদলাও • ডাবল-ক্লিক রিসেট" aria-label="${esc(c.label)} রিসাইজ"></span>
-          </div>
-        `).join('')}
-      </div>
-      <button type="button" class="pbs-col-btn" id="pbs-open-cols" title="কলাম কাস্টমাইজ">কলাম ▾</button>
-    `;
-    bar.querySelector('#pbs-open-cols')?.addEventListener('click', (e) => openColumnCustomizer(e.currentTarget));
-
-    // Bidirectional horizontal scroll sync between sticky header & Book-Sheet tables
-    const pbsScroll = bar.querySelector('#pbs-scroll');
-    if (pbsScroll) {
-      let syncing = false;
-      pbsScroll.addEventListener('scroll', () => {
-        if (syncing) return;
-        syncing = true;
-        const sl = pbsScroll.scrollLeft;
-        view.querySelectorAll('.formula-table-scroll').forEach((ts) => { ts.scrollLeft = sl; });
-        syncing = false;
-      }, { passive: true });
-      view.querySelectorAll('.formula-table-scroll').forEach((ts) => {
-        if (ts.dataset.bsScrollSynced) return;
-        ts.dataset.bsScrollSynced = '1';
-        ts.addEventListener('scroll', () => {
-          if (syncing) return;
-          syncing = true;
-          pbsScroll.scrollLeft = ts.scrollLeft;
-          syncing = false;
-        }, { passive: true });
-      });
-    }
-
-    // Interactive Drag-to-Resize (mouse + touch via Pointer Events, zero layout thrash!)
-    bar.querySelectorAll('[data-bs-grip]').forEach((grip) => {
-      const key = grip.dataset.bsGrip;
-      grip.addEventListener('dblclick', (e) => {
-        e.stopPropagation();
-        const def = DEFAULT_COLS.find((d) => d.key === key);
-        const col = prefs.cols.find((c) => c.key === key);
-        if (def && col) { col.w = def.w; savePrefs(); applyColVars(); }
-      });
-      grip.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const col = prefs.cols.find((c) => c.key === key);
-        if (!col) return;
-        const startX = e.clientX;
-        const startW = col.w;
-        grip.setPointerCapture?.(e.pointerId);
-        let raf = 0, pendingW = startW;
-        const onMove = (ev) => {
-          pendingW = Math.max(col.min, Math.min(720, startW + (ev.clientX - startX)));
-          if (!raf) raf = requestAnimationFrame(() => {
-            raf = 0;
-            col.w = pendingW;
-            document.documentElement.style.setProperty(`--bs-col-${key}`, `${Math.round(pendingW)}px`);
-          });
-        };
-        const onUp = () => {
-          grip.removeEventListener('pointermove', onMove);
-          grip.removeEventListener('pointerup', onUp);
-          grip.removeEventListener('pointercancel', onUp);
-          savePrefs();
-        };
-        grip.addEventListener('pointermove', onMove);
-        grip.addEventListener('pointerup', onUp);
-        grip.addEventListener('pointercancel', onUp);
-      });
+    view.querySelectorAll('.formula-book-table thead th').forEach((th) => {
+      if (th.dataset.bsGripReady === '1') return;
+      th.dataset.bsGripReady = '1';
+      th.style.position = 'sticky';
+      const key = th.dataset.colKey || '';
+      if (key && prefs.colWidths[key]) {
+        th.style.width = `${Math.round(prefs.colWidths[key])}px`;
+        th.dataset.bsResized = '1';
+      }
+      if (!th.querySelector('.pbs-grip')) {
+        const grip = document.createElement('span');
+        grip.className = 'pbs-grip';
+        grip.title = 'টেনে প্রস্থ বদলাও • ডাবল-ক্লিক রিসেট';
+        grip.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          th.style.width = '';
+          delete th.dataset.bsResized;
+          if (key) { delete prefs.colWidths[key]; savePrefs(); }
+        });
+        grip.addEventListener('pointerdown', (e) => {
+          e.preventDefault(); e.stopPropagation();
+          const startX = e.clientX;
+          const startW = Math.max(42, Math.round(th.getBoundingClientRect().width));
+          grip.setPointerCapture?.(e.pointerId);
+          let raf = 0, pendingW = startW;
+          const onMove = (ev) => {
+            pendingW = Math.max(42, Math.min(720, startW + (ev.clientX - startX)));
+            if (!raf) raf = requestAnimationFrame(() => {
+              raf = 0;
+              th.style.width = `${Math.round(pendingW)}px`;
+              th.dataset.bsResized = '1';
+              if (key) { prefs.colWidths[key] = pendingW; }
+            });
+          };
+          const onUp = () => {
+            grip.removeEventListener('pointermove', onMove);
+            grip.removeEventListener('pointerup', onUp);
+            grip.removeEventListener('pointercancel', onUp);
+            savePrefs();
+          };
+          grip.addEventListener('pointermove', onMove);
+          grip.addEventListener('pointerup', onUp);
+          grip.addEventListener('pointercancel', onUp);
+        });
+        th.appendChild(grip);
+      }
     });
   }
 
-  /* ---- Inject Formula -> Exam Question Count Badges onto Cards & Table Rows ---- */
+  /* ---- Inject Formula -> Exam Question Count Badges ---- */
   function decorateFormulaExamBadges() {
     const view = document.getElementById('view-formulas');
     if (!view || view.classList.contains('hidden')) return;
-    const nodes = view.querySelectorAll('[data-formula-id]');
-    nodes.forEach((el) => {
+    view.querySelectorAll('[data-formula-id]').forEach((el) => {
       if (el.dataset.fexDecorated === '1') return;
       el.dataset.fexDecorated = '1';
       const fid = el.dataset.formulaId;
@@ -414,24 +331,11 @@
     });
   }
 
-  /* ---- Compact 2-Row Formula Vault Header Mode ---- */
-  function enhanceFormulaHeaderCompact() {
-    document.documentElement.classList.add('fv-compact-mode');
-    const hero = document.getElementById('formula-hero-header');
-    if (hero && !document.getElementById('fv-fs-col-btn')) {
-      const fsBar = document.getElementById('formula-fs-bar');
-      const colBtn = fsBar?.querySelector('#formula-fs-studio-btn');
-      if (colBtn && !colBtn.dataset.bsBound) {
-        colBtn.dataset.bsBound = '1';
-        colBtn.addEventListener('click', () => setTimeout(() => openColumnCustomizer(colBtn), 10));
-      }
-    }
-  }
-
   function boot() {
     loadPrefs();
     applyColVars();
-    enhanceFormulaHeaderCompact();
+    document.documentElement.classList.add('fv-compact-mode');
+    document.getElementById('palla-sheet-sticky-bar')?.remove();
 
     let scheduled = false;
     const sync = () => {
@@ -439,7 +343,7 @@
       scheduled = true;
       requestAnimationFrame(() => {
         scheduled = false;
-        renderStickyBookHeader();
+        attachRealTableHeaders();
         decorateFormulaExamBadges();
       });
     };
@@ -449,12 +353,12 @@
       if (!e.target.closest?.('#palla-fex-pop') && !e.target.closest?.('.palla-fex-badge')) closeExamPop();
     });
     window.addEventListener('palla:formulas-ready', () => { examIndexCache.sig = ''; sync(); });
-    setTimeout(sync, 500);
+    setTimeout(sync, 450);
   }
 
   window.PallaBookSheet = {
     openColumnCustomizer,
-    renderHeader: renderStickyBookHeader,
+    renderHeader: attachRealTableHeaders,
     decorateBadges: decorateFormulaExamBadges,
     invalidateExamIndex: () => { examIndexCache.sig = ''; },
     getExamsForFormula
