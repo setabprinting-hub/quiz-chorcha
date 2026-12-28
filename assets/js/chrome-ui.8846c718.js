@@ -3312,11 +3312,29 @@
 
       const isFsNow = st.cachedIsFs !== undefined ? st.cachedIsFs : root.classList.contains('formula-fullscreen-mode');
       const rowH = isFsNow ? (st.cachedFsBarH || 46) : (st.cachedChipH || 40);
-      // Retire duplicate floating #formula-table-sticky-hdr — REAL table <thead> is sticky!
-      if (tblBar && !tblBar.classList.contains('hidden')) tblBar.classList.add('hidden');
-      st.activeBlock = null;
 
-      // Clean, rock-solid auto-hide: SCROLL DOWN = HIDE flush off top; SCROLL UP = SHOW flush at top:0!
+      // Sync active .formula-book-table column header INSIDE #formula-chrome-stack (edge-to-edge flush with Row 1!)
+      let hasTbl = false;
+      const vf = document.getElementById('view-formulas');
+      const activeTbl = vf ? vf.querySelector('.formula-book-table') : null;
+      if (activeTbl && tblBar) {
+        hasTbl = true;
+        const blk = activeTbl.closest('.formula-topic-block');
+        if (blk && blk !== st.activeBlock) {
+          st.activeBlock = blk;
+          st.lastSig = '';
+          try { syncColumnsFromBlock(blk); } catch (e) {}
+        }
+        const scWrap = blk?.querySelector('.formula-table-scroll');
+        const mask = document.getElementById('ftsh-scroll-mask');
+        if (scWrap && mask && mask.scrollLeft !== scWrap.scrollLeft) {
+          mask.scrollLeft = scWrap.scrollLeft;
+        }
+      } else {
+        st.activeBlock = null;
+      }
+
+      // Clean, rock-solid auto-hide: BOTH Row 1 + Synced Table Header glide UP/DOWN TOGETHER as ONE stack!
       if (rawY <= 12) {
         st.chromeVisible = true;
         st.downAccum = 0;
@@ -3332,22 +3350,29 @@
       }
 
       const visible = Boolean(st.chromeVisible);
-      st.offsetPx = visible ? 0 : (rowH + 12);
-      st.tblVisible = false;
+      const showTblNow = hasTbl && rawY > 140;
+      st.tblVisible = showTblNow && visible;
+      if (tblBar) {
+        tblBar.classList.toggle('hidden', !showTblNow);
+        tblBar.classList.toggle('ftsh-visible', showTblNow && visible);
+      }
+      const tblH = (tblBar && !tblBar.classList.contains('hidden')) ? (tblBar.offsetHeight || 34) : 0;
+      const totalH = rowH + tblH;
+      st.offsetPx = visible ? 0 : (totalH + 8);
 
       if (chipBar && !isFsNow && st.lastVisChip !== visible) {
         st.lastVisChip = visible;
         chipBar.classList.toggle('fdjh-visible', visible);
       }
       if (stack) {
-        const keySig = visible ? '1' : '0';
+        const keySig = `${visible ? 1 : 0}_${showTblNow ? 1 : 0}`;
         if (st.lastAppliedOffset !== keySig) {
           st.lastAppliedOffset = keySig;
           stack.classList.add('fcs-auto-anim');
           stack.classList.toggle('fcs-pe-none', !visible);
           stack.classList.toggle('fcs-visible', visible);
           stack.style.transform = visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, -108%, 0)';
-          root.style.setProperty('--palla-bar-vis-h', visible ? `${rowH}px` : '0px');
+          root.style.setProperty('--palla-bar-vis-h', visible ? `${totalH}px` : '0px');
           root.style.setProperty('--jump-header-h', visible ? `${rowH}px` : '0px');
           root.style.setProperty('--jump-ribbon-h', visible ? `${rowH}px` : '0px');
         }

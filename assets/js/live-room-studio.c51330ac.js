@@ -107,9 +107,9 @@
               <div id="lr-preview-code" style="font-size:24px;font-weight:900;letter-spacing:0.22em;font-variant-numeric:tabular-nums;color:var(--pt-text);">${esc(cfg.code)}</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="pcs-seg-btn" id="lr-regen-code" title="নতুন কোড">↻ নতুন</button>
-              <button type="button" class="pcs-seg-btn is-active" style="background:#059669;" id="lr-copy-code">কোড কপি</button>
-              <button type="button" class="pcs-seg-btn" id="lr-copy-link">লিংক কপি</button>
+              <button type="button" class="pcs-seg-btn" id="lr-regen-code" title="নতুন কোড" aria-label="নতুন কোড"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+              <button type="button" class="pcs-seg-btn is-active" style="background:#059669;display:inline-flex;align-items:center;gap:5px;" id="lr-copy-code" title="রুম কোড কপি"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>কপি</span></button>
+              <button type="button" class="pcs-seg-btn" style="display:inline-flex;align-items:center;gap:5px;" id="lr-copy-link" title="ইনভাইট লিংক কপি"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>লিংক</span></button>
             </div>
           </div>
 

@@ -19764,12 +19764,12 @@ function showView(viewId, opts) {
 
     // Format variable symbol(s) uniformly in KaTeX math notation, splitting top-level commas so narrow mobile cells wrap cleanly between symbols!
     function formatVarSymHtml(sym = '') {
-      let t = sanitizeDisplayGlyphs(String(sym || '').trim());
+      let t = sanitizeDisplayGlyphs(String(sym || '').trim()).replace(/\$\$\s*,?\s*/g, ', ').replace(/(?:^|,\s*),\s*/g, '').replace(/,\s*$/g, '').trim();
       if (!t) return '—';
       if (/[\u0980-\u09FF]/.test(t) && !/\\text\{[^}]*[\u0980-\u09FF]/.test(t)) {
         return renderCleanRichTextHtml(t);
       }
-      const cleaned = t.replace(/^\$|\$$/g, '').trim();
+      const cleaned = t.replace(/\\[,;! ]/g, ' ').replace(/\$/g, '').trim();
       if (!cleaned) return '—';
       // Split at top-level commas outside {...} so "m_1, m_2, m_3" or "P, Q" wraps gracefully at commas
       const parts = [];
@@ -19787,7 +19787,7 @@ function showView(viewId, opts) {
       }
       if (cur.trim()) parts.push(cur.trim());
       if (!parts.length) return '—';
-      return parts.map((p) => `<span class="math-render">$${escapeHtml(asciiMathToTex(p))}$</span>`).join(', ');
+      return parts.map((p) => p.replace(/\$+/g, '').trim()).filter(Boolean).map((p) => `<span class="math-render">$${escapeHtml(asciiMathToTex(p))}$</span>`).join(', ');
     }
 
     // Convert plain or LaTeX units (e.g. "kg·m²", "m·s⁻¹", "J·mol⁻¹·K⁻¹", "m/s^2", "Ω") into crisp upright LaTeX!
@@ -22154,7 +22154,7 @@ function showView(viewId, opts) {
           if (typeof window.__pallaUpdateJumpBarTop === 'function') window.__pallaUpdateJumpBarTop();
         }));
         const vtBtn = document.getElementById('formula-fs-view-toggle');
-        if (vtBtn) vtBtn.textContent = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';
+        if (vtBtn) vtBtn.title = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';
         try {
           if (next && !document.fullscreenElement && document.documentElement.requestFullscreen) {
             document.documentElement.requestFullscreen().catch(() => {});
@@ -22174,7 +22174,7 @@ function showView(viewId, opts) {
         SoundFX.click();
         state.formulaViewMode = (state.formulaViewMode === 'card') ? 'table' : 'card';
         const vtBtn = document.getElementById('formula-fs-view-toggle');
-        if (vtBtn) vtBtn.textContent = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';
+        if (vtBtn) vtBtn.title = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';
         renderFormulasView();
         requestAnimationFrame(() => {
           applyAllTopicOptimalWidths();
