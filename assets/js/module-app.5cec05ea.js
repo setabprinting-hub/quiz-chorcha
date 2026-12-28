@@ -14088,7 +14088,7 @@ document.getElementById('view-dashboard').dataset._dummy = '';
 
 const FLOW_DEFAULTS = [
   {
-    title: 'অ্যাসিটিক এসিডের গুরুত্বপূর্ণ বিক্রিয়াসমূহ',
+    id: 'fc_acetic', isDefault: true, title: 'অ্যাসিটিক এসিডের গুরুত্বপূর্ণ বিক্রিয়াসমূহ',
     root: 'CH₃COOH',
     sub: 'অ্যাসিটিক এসিড',
     groups: [
@@ -14139,7 +14139,7 @@ const FLOW_DEFAULTS = [
     ]
   },
   {
-    title: 'অ্যাসিটোনের গুরুত্বপূর্ণ বিক্রিয়াসমূহ',
+    id: 'fc_acetone', isDefault: true, title: 'অ্যাসিটোনের গুরুত্বপূর্ণ বিক্রিয়াসমূহ',
     root: 'CH₃COCH₃',
     sub: 'অ্যাসিটোন',
     groups: [
@@ -14175,7 +14175,7 @@ const FLOW_DEFAULTS = [
     ]
   },
   {
-    title: 'অ্যালডিহাইড ও কিটোনের যুত বিক্রিয়া',
+    id: 'fc_ald_ket', isDefault: true, title: 'অ্যালডিহাইড ও কিটোনের যুত বিক্রিয়া',
     root: 'R-C(=O)-R/H',
     sub: 'কার্বনিল যৌগ',
     groups: [
@@ -14206,7 +14206,7 @@ const FLOW_DEFAULTS = [
     ]
   },
   {
-    title: 'ডায়াজোনিয়াম লবণের বিক্রিয়া',
+    id: 'fc_diazonium', isDefault: true, title: 'ডায়াজোনিয়াম লবণের বিক্রিয়া',
     root: 'C₆H₅N₂⁺Cl⁻',
     sub: 'বেনজিন ডায়াজোনিয়াম',
     groups: [
@@ -14228,7 +14228,7 @@ const FLOW_DEFAULTS = [
     ]
   },
   {
-    title: 'ফেনলের প্রতিস্থাপন বিক্রিয়া',
+    id: 'fc_phenol', isDefault: true, title: 'ফেনলের প্রতিস্থাপন বিক্রিয়া',
     root: 'C₆H₅OH',
     sub: 'ফেনল',
     groups: [
@@ -14361,9 +14361,44 @@ function renderFlows() {
       </div>
     </div>`;
 
-    return `<article class="ft-board ${_flQuiz ? 'ft-quiz-on' : ''}">${header}${body}</article>`;
+    return `<article class="ft-board ${_flQuiz ? 'ft-quiz-on' : ''}" data-flow-id="${escapeHtml(c.id || ('fc_own_' + c.idx))}">${header}${body}</article>`;
   }).join('');
 }
+window.PallaFlowAPI = {
+  getAll: () => {
+    const ownRaw = flowCustom();
+    const ownParsed = ownRaw.map((item, i) => {
+      const obj = (typeof item === 'string') ? parseCustomFlowText(item) : item;
+      return { ...obj, id: obj.id || ('fc_own_' + i), idx: i, isOwn: true };
+    });
+    const defParsed = FLOW_DEFAULTS.map((obj, i) => ({ ...obj, idx: ownRaw.length + i, isOwn: false }));
+    return [...ownParsed, ...defParsed];
+  },
+  addFlows: (arr) => {
+    if (!Array.isArray(arr) || !arr.length) return 0;
+    const own = flowCustom();
+    const seen = new Set(own.map((x) => String(x?.title || '').toLowerCase()));
+    let added = 0;
+    arr.forEach((fc) => {
+      if (!fc || !fc.title || seen.has(String(fc.title).toLowerCase())) return;
+      own.push(fc); seen.add(String(fc.title).toLowerCase()); added++;
+    });
+    if (added) {
+      try { localStorage.setItem('palla_flows', JSON.stringify(own)); } catch (e) {}
+      renderFlows();
+    }
+    return added;
+  },
+  focusFlow: (id) => {
+    if (typeof showView === 'function') showView('flow');
+    setTimeout(() => {
+      renderFlows();
+      const el = document.querySelector(`.ft-board[data-flow-id="${CSS && CSS.escape ? CSS.escape(id) : id}"]`);
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.outline = '2px solid #10b981'; setTimeout(() => { el.style.outline = ''; }, 2400); }
+    }, 80);
+  },
+  render: renderFlows
+};
 
 document.getElementById('fl-mode-tabs')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-fl-mode]');
@@ -17878,11 +17913,14 @@ function showView(viewId, opts) {
                 state.questionBank = cls.questions;
               }
             }
-            // If user only has old 4 starter samples, upgrade seamlessly to verified 100-Q default JSON
+            // Upgrade old built-in 4-sample OR old 100-Q default seamlessly to new 400-Q default JSON
+            const curSeed = localStorage.getItem(QBANK_SEEDED_KEY) || '';
+            const targetVer = (window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.version) || 'buet-preli-400-v62';
             const isLegacyStarterOnly = state.questionBank.length > 0 && state.questionBank.length <= 4
               && state.questionBank.every((q) => String(q.reference || '').startsWith('নমুনা'));
-            if ((state.questionBank.length === 0 || isLegacyStarterOnly) && !localStorage.getItem(QBANK_USER_CLEARED_KEY)) {
-              if (window.__PALLA_DEFAULT_QBANK_URL__ || getAdminDefaultSnapshot()) {
+            const isOldBuiltin100 = curSeed === 'buet-preli-24-25-v56' && state.questionBank.length === 100 && !getAdminDefaultSnapshot();
+            if ((state.questionBank.length === 0 || isLegacyStarterOnly || isOldBuiltin100) && !localStorage.getItem(QBANK_USER_CLEARED_KEY)) {
+              if ((window.__PALLA_DEFAULT_QBANK_URL__ && curSeed !== targetVer) || getAdminDefaultSnapshot()) {
                 setTimeout(() => { applyDefaultQBank({ auto: true, silent: true }); }, 0);
               }
             }
@@ -21738,7 +21776,25 @@ function showView(viewId, opts) {
         const chapterKey = matchGrp ? matchGrp.key : `${target.subject}__${target.paper}__${canonT}`;
         return { ok: true, formulaId: target.id, chapterKey, formula: target, subject: target.subject, paper: String(target.paper || '1'), topic: canonT };
       },
-      getAll: () => (Array.isArray(state.formulas) ? state.formulas : [])
+      getAll: () => (Array.isArray(state.formulas) ? state.formulas : []),
+      addFormulas: (arr) => {
+        if (!Array.isArray(arr) || !arr.length) return 0;
+        if (!Array.isArray(state.formulas)) state.formulas = [];
+        const have = new Set(state.formulas.map((f) => f && f.id));
+        let added = 0;
+        arr.forEach((f) => {
+          if (!f || !f.latex) return;
+          const fid = f.id || generateId('frm');
+          if (have.has(fid)) return;
+          state.formulas.push({ ...f, id: fid });
+          have.add(fid); added++;
+        });
+        if (added) {
+          if (typeof saveFormulas === 'function') saveFormulas();
+          if (typeof renderFormulasView === 'function') renderFormulasView(false);
+        }
+        return added;
+      }
     };
 
     function initFormulaVaultEvents() {
@@ -22963,6 +23019,41 @@ function showView(viewId, opts) {
     function saveGraphs() {
       try { localStorage.setItem(GRAPHS_STORAGE_KEY, JSON.stringify(state.graphs)); } catch (e) {}
     }
+    window.PallaIsAdmin = () => Boolean(typeof isCurrentUserAdmin === 'function' && currentUser && isCurrentUserAdmin(currentUser));
+    window.PallaGraphsAPI = {
+      getAll: () => (Array.isArray(state.graphs) ? state.graphs : []),
+      getDataUrl: (g) => getGraphDataUrl(g),
+      addGraphs: (arr) => {
+        if (!Array.isArray(arr) || !arr.length) return 0;
+        if (!Array.isArray(state.graphs)) loadGraphs();
+        const have = new Set(state.graphs.map((g) => g && g.id));
+        let added = 0;
+        arr.forEach((g) => {
+          if (!g || !g.id || have.has(g.id)) return;
+          state.graphs.unshift(g); have.add(g.id); added++;
+        });
+        if (added) { saveGraphs(); renderGraphsView(); }
+        return added;
+      },
+      focusGraph: (gid) => {
+        const g = (state.graphs || []).find((x) => x && x.id === gid);
+        if (!g) return false;
+        state.graphSubject = 'all'; state.graphPaper = 'all'; state.graphTopic = 'all'; state.graphSearch = '';
+        if (typeof showView === 'function') showView('graphs');
+        setTimeout(() => {
+          renderGraphsView();
+          const btn = document.querySelector(`[data-graph-move="${CSS && CSS.escape ? CSS.escape(gid) : gid}"]`);
+          const card = btn?.closest('.graph-card');
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.outline = '2px solid #e879f9';
+            setTimeout(() => { card.style.outline = ''; }, 2400);
+          }
+        }, 90);
+        return true;
+      },
+      render: renderGraphsView
+    };
 
     async function publishSharedGraphsToCloud() {
       if (!firebaseReady || !db || !setDoc || !doc) { showToast('ক্লাউডে প্রকাশ করতে ইন্টারনেট প্রয়োজন।', 'error'); return; }

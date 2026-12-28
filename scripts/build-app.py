@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v61'
+CACHE_VERSION = 'palla-pwa-v63'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -223,17 +223,20 @@ def main():
     app_css_min = minify_css('\n'.join(extracted_css))
     app_css_url, _, app_css_sz = write_hashed(ASSETS_CSS, 'app', 'css', app_css_min.encode('utf-8'))
 
-    # Hash fonts.css + tailwind.css
+    # Hash fonts.css + tailwind.css + design-tokens.css
     fonts_raw = open(os.path.join(ASSETS_CSS, 'fonts.css'), 'r', encoding='utf-8').read()
     fonts_url, _, fonts_sz = write_hashed(ASSETS_CSS, 'fonts', 'css', minify_css(fonts_raw).encode('utf-8'))
     tw_raw = open(os.path.join(ASSETS_CSS, 'tailwind.css'), 'r', encoding='utf-8').read()
     tw_url, _, tw_sz = write_hashed(ASSETS_CSS, 'tailwind', 'css', minify_css(tw_raw).encode('utf-8'))
-    print(f"CSS bundled: fonts={fonts_sz:,}B, tailwind={tw_sz:,}B, app={app_css_sz:,}B")
+    dt_path = os.path.join(ROOT, 'src', 'design-tokens.css')
+    dt_raw = open(dt_path, 'r', encoding='utf-8').read() if os.path.exists(dt_path) else ''
+    dt_url, _, dt_sz = write_hashed(ASSETS_CSS, 'design-tokens', 'css', minify_css(dt_raw).encode('utf-8'))
+    print(f"CSS bundled: fonts={fonts_sz:,}B, tailwind={tw_sz:,}B, app={app_css_sz:,}B, tokens={dt_sz:,}B")
 
     # Remove runtime Tailwind CDN, remote Google Fonts <link>, and remote KaTeX CDN tags!
     head_part = re.sub(r'\s*<script[^>]*src="https://cdn\.tailwindcss\.com"[^>]*></script>', '', head_part)
     head_part = re.sub(r'\s*<script[^>]*src="https://cdn\.jsdelivr\.net/npm/katex@[^"]*"[^>]*></script>', '', head_part)
-    head_part = re.sub(r'\s*<link[^>]*href="https://fonts\.googleapis\.com/[^"]*"[^>]*>', '', head_part)
+    head_part = re.sub(r'\s*<link[^>]*href="https://fonts\.googleapis\.com[^"]*"[^>]*>', '', head_part)
     head_part = re.sub(r'\s*<link[^>]*href="https://fonts\.gstatic\.com[^"]*"[^>]*>', '', head_part)
     head_part = re.sub(r'\s*<link[^>]*href="https://cdn\.jsdelivr\.net/npm/katex@[^"]*katex\.min\.css"[^>]*>', '', head_part)
     # Remove inline tailwind.config block safely (no tailwind global anymore)
@@ -246,6 +249,7 @@ def main():
         f'\n  <link rel="stylesheet" href="{tw_url}" />'
         f'\n  <link rel="stylesheet" href="./assets/vendor/katex/katex.min.css" />'
         f'\n  <link rel="stylesheet" href="{app_css_url}" />'
+        f'\n  <link rel="stylesheet" href="{dt_url}" />'
         f'\n  <script defer src="./assets/vendor/katex/katex.min.js"></script>'
         f'\n  <script defer src="./assets/vendor/katex/auto-render.min.js"></script>\n'
     )
@@ -339,16 +343,18 @@ def main():
     chrome_js = '\n;\n'.join(classic_chunks)
     chrome_url, _, chrome_sz = write_hashed(ASSETS_JS, 'chrome-ui', 'js', chrome_js.encode('utf-8'))
 
-    # Write qb-topic-classifier.js, qb-engine.js, store.js, compute-worker.js, qbank-upgrade.js
+    # Write qb-topic-classifier.js, qb-engine.js, store.js, compute-worker.js, qbank-upgrade.js, glass-cursor.js, cross-vault.js
     clf_url, _, clf_sz = write_hashed(ASSETS_JS, 'qb-topic-classifier', 'js', open(os.path.join(ROOT, 'src', 'qb-topic-classifier.js'), 'rb').read())
     qb_engine_url, _, qb_engine_sz = write_hashed(ASSETS_JS, 'qb-engine', 'js', open(os.path.join(ROOT, 'src', 'qb-engine.js'), 'rb').read())
     worker_url, _, worker_sz = write_hashed(ASSETS_JS, 'compute-worker', 'js', open(os.path.join(ROOT, 'src', 'compute-worker.js'), 'rb').read())
     store_url, _, store_sz = write_hashed(ASSETS_JS, 'store', 'js', open(os.path.join(ROOT, 'src', 'store.js'), 'rb').read())
+    gc_url, _, gc_sz = write_hashed(ASSETS_JS, 'glass-cursor', 'js', open(os.path.join(ROOT, 'src', 'glass-cursor.js'), 'rb').read())
+    cv_url, _, cv_sz = write_hashed(ASSETS_JS, 'cross-vault', 'js', open(os.path.join(ROOT, 'src', 'cross-vault.js'), 'rb').read())
     qb_url, _, qb_sz = write_hashed(ASSETS_JS, 'qbank-upgrade', 'js', open(os.path.join(ROOT, 'src', 'qbank-upgrade.js'), 'rb').read())
 
-    print(f"JS bundled: clf={clf_sz:,}B, qb-engine={qb_engine_sz:,}B, store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, qbank-upgrade={qb_sz:,}B")
+    print(f"JS bundled: clf={clf_sz:,}B, qb-engine={qb_engine_sz:,}B, store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, glass-cursor={gc_sz:,}B, cross-vault={cv_sz:,}B, qbank-upgrade={qb_sz:,}B")
 
-    # Inject manifest + qb-topic-classifier + qb-engine + store + module-app + chrome-ui + qbank-upgrade cleanly
+    # Inject manifest + qb-topic-classifier + qb-engine + store + module-app + chrome-ui + glass-cursor + cross-vault + qbank-upgrade cleanly
     boot_block = (
         f'\n<script>window.__PALLA_MANIFEST__={json.dumps(manifest, ensure_ascii=False, separators=(",", ":"))};'
         f'window.__PALLA_WORKER_URL__={json.dumps(worker_url)};'
@@ -359,6 +365,8 @@ def main():
         f'\n<script src="{store_url}"></script>'
         f'\n<script type="module" src="{mod_url}"></script>'
         f'\n<script defer src="{chrome_url}"></script>'
+        f'\n<script defer src="{gc_url}"></script>'
+        f'\n<script defer src="{cv_url}"></script>'
         f'\n<script defer src="{qb_url}"></script>\n'
     )
     out_html = head_part + body_part[:mod_m.start()] + boot_block + after_mod_clean
@@ -382,12 +390,15 @@ def main():
         fonts_url,
         tw_url,
         app_css_url,
+        dt_url,
         clf_url,
         qb_engine_url,
         store_url,
         worker_url,
         mod_url,
         chrome_url,
+        gc_url,
+        cv_url,
         qb_url,
         './assets/vendor/katex/katex.min.css',
         './assets/vendor/katex/katex.min.js',

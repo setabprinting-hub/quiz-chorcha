@@ -83,6 +83,39 @@
     return out;
   }
 
+  /* ---- Single-Source-of-Truth Persistent Practice Store (localStorage offline-first) ---- */
+  const PRACTICE_KEY = 'palla_qbank_practice_v1';
+  function loadPracticeState() {
+    const marks = new Map();
+    const bookmarks = new Set();
+    let repracticeMode = false;
+    try {
+      const s = JSON.parse(localStorage.getItem(PRACTICE_KEY) || 'null');
+      if (s && typeof s === 'object') {
+        if (s.marks && typeof s.marks === 'object') {
+          Object.entries(s.marks).forEach(([k, v]) => {
+            if (Number.isFinite(Number(v))) marks.set(k, Number(v));
+          });
+        }
+        if (Array.isArray(s.bookmarks)) s.bookmarks.forEach((id) => { if (id) bookmarks.add(String(id)); });
+        repracticeMode = Boolean(s.repracticeMode);
+      }
+    } catch (e) {}
+    return { marks, bookmarks, repracticeMode };
+  }
+  const _practiceBoot = loadPracticeState();
+  function savePracticeState() {
+    try {
+      const marksObj = {};
+      ui.revealedOpts.forEach((v, k) => { marksObj[k] = v; });
+      localStorage.setItem(PRACTICE_KEY, JSON.stringify({
+        marks: marksObj,
+        bookmarks: Array.from(ui.bookmarks),
+        repracticeMode: Boolean(ui.repracticeMode)
+      }));
+    } catch (e) {}
+  }
+
   /* ---- UI State ---- */
   const ui = {
     search: '',
@@ -104,19 +137,22 @@
     formats: new Set(), // 'mcq4' | 'mcq5' | 'written'
     qTypes: new Set(),
     statuses: new Set(),
+    quickQueue: 'all', // 'all' | 'unanswered' | 'wrong' | 'bookmarked' | 'hasGraph' | 'hasFormula' | 'hasFlow'
     hasSvg: false,
     hasOptImg: false,
     hasAlt: false,
     hasTwist: false,
     status: 'all',
-    showAnswers: true,
+    showAnswers: !_practiceBoot.repracticeMode,
+    repracticeMode: _practiceBoot.repracticeMode,
     showExplanations: false,
     cols: 2,
-    pageSize: 50, // 20 | 50 | 0 (all) — lets all 34 Higher Math Qs show at once!
+    pageSize: (typeof window !== 'undefined' && window.innerWidth <= 640) ? 20 : 50,
     page: 1,
     filtered: [],
     allItems: [],
-    revealedOpts: new Map(),
+    revealedOpts: _practiceBoot.marks,
+    bookmarks: _practiceBoot.bookmarks,
     openFooters: new Set(),
     drawerTab: 'paste',
     manualMode: 'mcq', // 'mcq' | 'written'
@@ -190,6 +226,33 @@
   }
 
   function toast(msg, kind) { if (typeof window.showToast === 'function') window.showToast(msg, kind || 'info'); }
+
+  /* ---- Safe "Reset All" Undo Banner (Undo toast with restore action) ---- */
+  function showResetUndoBanner(snapshot) {
+    const sec = document.getElementById('view-qbank');
+    if (!sec) return;
+    const old = document.getElementById('pqb-reset-undo-banner'); if (old) old.remove();
+    const banner = document.createElement('div');
+    banner.id = 'pqb-reset-undo-banner';
+    banner.className = 'pqb-reset-undo-banner';
+    banner.setAttribute('role', 'status');
+    banner.innerHTML = `
+      <span class="pqb-undo-msg">সব উত্তরের দাগ মুছে ফেলা হয়েছে — ${bn(snapshot.size)}টি প্রশ্ন</span>
+      <button type="button" class="pqb-undo-restore" id="pqb-undo-restore-btn" aria-label="পুনরায় সংবলিত করুন / Restore">পুনরায় করো</button>
+    `;
+    sec.insertBefore(banner, sec.firstChild);
+    const restore = banner.querySelector('#pqb-undo-restore-btn');
+    let to = null;
+    const cleanup = () => { if (to) clearTimeout(to); banner.remove(); };
+    restore.addEventListener('click', () => {
+      snapshot.forEach((oi, qid) => ui.revealedOpts.set(qid, oi));
+      refreshView();
+      cleanup();
+      toast('দাগ পুনরায় সংবলিত হয়েছে', 'success');
+    });
+    to = setTimeout(cleanup, 4000);
+    banner.addEventListener('click', (e) => e.stopPropagation());
+  }
   function getApi() { return window.PallaQBankAPI || null; }
   function getSelectedIds() { const a = getApi(); return a && a.getSelectedIds ? a.getSelectedIds() : new Set(); }
 
@@ -468,40 +531,32 @@
       .pqb-fp-open-btn:hover { filter:brightness(1.1); }
       @keyframes pqbPeekIn { from { opacity:0; transform:translate3d(0,6px,0) scale(0.96); } to { opacity:1; transform:translate3d(0,0,0) scale(1); } }
 
-      /* ---- Desktop 3D Custom Cursor + Ambient Fluid Wave Glow + Click Shockwave ---- */
-      @media (hover: hover) and (pointer: fine) {
-        html.palla-cursor-on:not(.shanto-mode),
-        html.palla-cursor-on:not(.shanto-mode) * { cursor: none !important; }
-        html.palla-cursor-on:not(.shanto-mode) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-        html.palla-cursor-on:not(.shanto-mode) textarea,
-        html.palla-cursor-on:not(.shanto-mode) [contenteditable="true"] { cursor: text !important; }
+      /* ---- Surgical Queue Strip, Reset Popover & Mobile 40px Reset Target ---- */
+      .pqb-queue-strip { display:flex; align-items:center; gap:5px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+      .pqb-queue-strip::-webkit-scrollbar { display:none; }
+      .pqb-q-pill { display:inline-flex; align-items:center; gap:4px; min-height:26px; padding:2px 9px; border-radius:999px; border:1px solid rgba(148,163,184,0.22); background:rgba(15,23,42,0.55); color:#cbd5e1; font-size:10.5px; font-weight:700; cursor:pointer; white-space:nowrap; transition:background 150ms cubic-bezier(0.22,1,0.36,1), border-color 150ms cubic-bezier(0.22,1,0.36,1); }
+      .pqb-q-pill.is-active { background:rgba(190,18,60,0.2); border-color:rgba(244,63,94,0.5); color:#fda4af; }
+      html.light-mode .pqb-q-pill { background:#f1f5f9; border-color:#cbd5e1; color:#334155; }
+      html.light-mode .pqb-q-pill.is-active { background:rgba(159,18,57,0.1); border-color:rgba(159,18,57,0.4); color:#9f1239; }
+      .pqb-acc-pill { margin-left:auto; flex-shrink:0; display:inline-flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800; padding:2px 9px; border-radius:999px; border:1px solid rgba(16,185,129,0.35); background:rgba(16,185,129,0.1); color:#6ee7b7; white-space:nowrap; }
+      html.light-mode .pqb-acc-pill { color:#047857; background:rgba(16,185,129,0.09); }
+      .pqb-ico-reset { width:28px; height:28px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; border-color:rgba(244,63,94,0.38); color:#fda4af; background:rgba(190,18,60,0.12); transition:transform 180ms cubic-bezier(0.22,1,0.36,1), background 140ms ease; }
+      .pqb-ico-reset:hover { background:rgba(190,18,60,0.22); }
+      .pqb-ico-reset.is-spinning svg { transform:rotate(-220deg); transition:transform 260ms cubic-bezier(0.22,1,0.36,1); }
+      .pqb-ico-bm.is-saved { color:#fbbf24; border-color:rgba(251,191,36,0.48); background:rgba(245,158,11,0.14); }
+      @media (max-width:640px) {
+        .pqb-card-hdr { flex-wrap:wrap !important; align-items:center !important; gap:6px !important; }
+        .pqb-card-hdr .pqb-meta-line { flex:1 1 100% !important; min-width:0 !important; flex-wrap:wrap !important; }
+        .pqb-card-hdr .pqb-card-acts { margin-left:auto !important; gap:6px !important; }
+        .pqb-ico-reset, .pqb-ico-bm { width:34px !important; height:34px !important; position:relative; }
+        .pqb-ico-reset::after, .pqb-ico-bm::after { content:""; position:absolute; inset:-5px; }
+        .pqb-q-pill { min-height:32px; padding:4px 10px; font-size:11px; }
       }
-      #palla-custom-cursor { position:fixed; top:0; left:0; width:30px; height:30px; z-index:99999; pointer-events:none; transform:translate3d(-120px,-120px,0); transform-origin:4px 3px; will-change:transform; opacity:0; transition:opacity 180ms ease; filter:drop-shadow(0 6px 12px rgba(14,165,233,0.45)); }
-      #palla-custom-cursor.is-visible { opacity:1; }
-      #palla-custom-cursor .pc-svg { width:100%; height:100%; display:block; transform-origin:4px 3px; transition:transform 140ms cubic-bezier(0.22,1,0.36,1); }
-      #palla-custom-cursor.is-hover .pc-svg { transform:scale(1.16) rotate(-5deg); }
-      #palla-custom-cursor.is-press .pc-svg { transform:scale(0.84) rotate(-11deg); }
-      html.light-mode #palla-custom-cursor { filter:drop-shadow(0 6px 10px rgba(15,23,42,0.32)); }
-      #palla-cursor-wave { position:fixed; top:0; left:0; width:260px; height:260px; margin:-130px 0 0 -130px; border-radius:999px; z-index:99990; pointer-events:none; opacity:0; background:radial-gradient(circle, rgba(56,189,248,0.16) 0%, rgba(139,92,246,0.09) 38%, rgba(56,189,248,0) 72%); transform:translate3d(-300px,-300px,0); will-change:transform, opacity; transition:opacity 240ms ease; }
-      #palla-cursor-wave.is-visible { opacity:1; }
-      #palla-cursor-wave.is-hover { background:radial-gradient(circle, rgba(45,212,191,0.22) 0%, rgba(56,189,248,0.13) 42%, rgba(56,189,248,0) 74%); }
-      html.light-mode #palla-cursor-wave { background:radial-gradient(circle, rgba(14,165,233,0.13) 0%, rgba(99,102,241,0.07) 40%, rgba(14,165,233,0) 72%); }
-      .palla-click-ring { position:fixed; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:999px; border:2px solid rgba(56,189,248,0.85); box-shadow:0 0 18px rgba(56,189,248,0.45); pointer-events:none; z-index:99995; transform:translate3d(0,0,0) scale(0.25); opacity:0.88; animation:pallaWaveRing 440ms cubic-bezier(0.22,1,0.36,1) forwards; }
-      .palla-click-ring.is-alt { border-color:rgba(167,139,250,0.8); animation-duration:560ms; }
-      @keyframes pallaWaveRing { from { transform:scale(0.22); opacity:0.88; } to { transform:scale(2.55); opacity:0; } }
-      /* Subtle liquid wave border shimmer on cards touched by cursor */
       .pqb-card { --mx:50%; --my:50%; position:relative; }
-      @media (hover: hover) and (pointer: fine) {
-        html.palla-cursor-on:not(.shanto-mode) .pqb-card:hover { background-image:radial-gradient(320px circle at var(--mx) var(--my), rgba(56,189,248,0.085), transparent 62%); }
-        html.light-mode.palla-cursor-on:not(.shanto-mode) .pqb-card:hover { background-image:radial-gradient(320px circle at var(--mx) var(--my), rgba(14,165,233,0.07), transparent 62%); }
-      }
-      html.shanto-mode #palla-custom-cursor, html.shanto-mode #palla-cursor-wave, html.shanto-mode .palla-click-ring { display:none !important; }
-      @media (prefers-reduced-motion: reduce) { #palla-custom-cursor, #palla-cursor-wave, .palla-click-ring { display:none !important; } }
-
       .pqb-popover { position:fixed; z-index:9100; border-radius:14px; border:1px solid #26344a; background:#0f172a; padding:12px; box-shadow:0 20px 50px rgba(0,0,0,0.58); width:min(320px,calc(100vw - 24px)); animation:pqbPopIn 150ms cubic-bezier(0.22,1,0.36,1); }
       html.light-mode .pqb-popover { background:#fff; border-color:#cbd5e1; color:#0f172a; box-shadow:0 16px 36px rgba(15,23,42,0.16); }
 
-      /* Buttery-Smooth Question Cards with content-visibility Windowing */
+      /* Buttery-Smooth Question Cards with content-visibility Windowing + GPU Containment */
       .pqb-cards-grid { display:grid; grid-template-columns:1fr; gap:12px; }
       @media (min-width:960px) {
         .pqb-cards-grid.pqb-cols-2 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
@@ -517,9 +572,16 @@
         gap:10px;
         min-width:0;
         scroll-margin-top:112px;
+        contain:layout style;
         content-visibility:auto;
         contain-intrinsic-size:0 290px;
         transition:border-color 140ms ease;
+      }
+      .pqb-btn, .pqb-subj-pill, .pqb-facet-pill, .pqb-fs-pill, .pqb-hdr-pill, .pqb-hdr-btn, .pqb-hdr-primary, .pqb-ico-btn { touch-action:manipulation; }
+      @media (max-width:640px) {
+        .pqb-card { padding:11px 11px; gap:8px; transition:none; }
+        .pqb-top-chrome { transform:translateZ(0); }
+        .pqb-chip, .pqb-ms-pop, .pqb-more-menu { animation:none !important; }
       }
       .pqb-card:hover { border-color:#33496a; border-left-color:var(--pqb-accent, #2dd4bf); }
       .pqb-card.is-selected { border-color:#10b981; box-shadow:inset 0 0 0 1px rgba(16,185,129,0.45); }
@@ -542,7 +604,14 @@
       .pqb-ico-btn { width:26px; height:26px; border-radius:7px; border:1px solid #223047; background:#141d2e; color:#94a3b8; font-size:12px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
       .pqb-ico-btn:hover { color:#f8fafc; background:#1f2c44; }
       .pqb-ico-del:hover { color:#fb7185; border-color:rgba(244,63,94,0.4); background:rgba(244,63,94,0.12); }
+      .pqb-ico-reset { border-radius:9999px; background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.4); color:#10b981; }
+      .pqb-ico-reset:hover { color:#052e16; background:rgba(16,185,129,0.1); border-color:rgba(16,185,129,0.6); }
       html.light-mode .pqb-ico-btn { background:#f1f5f9; border-color:#cbd5e1; color:#475569; }
+      .pqb-reset-undo-banner { position:sticky; top:0; z-index:9000; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:6px 0 10px; padding:8px 10px; border-radius:12px; border:1px solid rgba(16,185,129,0.4); background:rgba(6,78,59,0.35); color:#a7f3d0; font-size:11.5px; font-weight:700; animation:pqbUndoIn 220ms cubic-bezier(0.22,1,0.36,1) both; }
+      html.light-mode .pqb-reset-undo-banner { background:#ecfdf5; border-color:#10b981; color:#064e3b; }
+      .pqb-reset-undo-banner .pqb-undo-msg { flex:1 1 auto; min-width:0; }
+      .pqb-reset-undo-banner .pqb-undo-restore { flex-shrink:0; height:24px; padding:0 10px; border-radius:9999px; border:1px solid rgba(10,185,129,0.5); background:rgba(16,185,129,0.16); color:inherit; font-size:10.5px; font-weight:800; cursor:pointer; transition:color 130ms ease, background 130ms ease; }
+      @keyframes pqbUndoIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
 
       /* Typography: KaTeX_Main (PallaLatin) + Global User Bangla Font, Weight & Italic! */
       .pqb-stem { font-family:PallaLatin,var(--bn-font-family,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',sans-serif)); font-size:var(--pqb-stem-px,15px); font-weight:var(--bn-font-weight,500); font-style:var(--bn-font-style,normal); font-synthesis:weight style; color:#f8fafc; line-height:var(--pqb-lh,1.62); word-break:break-word; overflow-x:auto; }
@@ -765,6 +834,19 @@
     if (ui.hasOptImg && !(q.options || []).some((o) => o && o.media && (o.media.svg || o.media.imageUrl))) return false;
     if (ui.hasAlt && !(q.alternatives && q.alternatives.length)) return false;
     if (ui.hasTwist && !(q.twists && q.twists.length)) return false;
+    if (ui.quickQueue && ui.quickQueue !== 'all') {
+      const id = raw.id || q.id;
+      const marked = ui.revealedOpts.has(id);
+      if (ui.quickQueue === 'unanswered' && marked) return false;
+      if (ui.quickQueue === 'wrong' && !(marked && ui.revealedOpts.get(id) !== q.correctIndex)) return false;
+      if (ui.quickQueue === 'bookmarked' && !ui.bookmarks.has(id)) return false;
+      if (ui.quickQueue === 'hasGraph' || ui.quickQueue === 'hasFormula' || ui.quickQueue === 'hasFlow') {
+        const cv = window.PallaCrossVault?.getLinksForQuestion?.(q);
+        if (ui.quickQueue === 'hasGraph' && !((cv && cv.graphIds.length) || q.questionMedia?.svg || q.explanationMedia?.svg)) return false;
+        if (ui.quickQueue === 'hasFormula' && !((cv && cv.formulaIds.length) || (q.formulas && q.formulas.length))) return false;
+        if (ui.quickQueue === 'hasFlow' && !(cv && cv.flowchartIds.length)) return false;
+      }
+    }
     const term = ui.search.trim().toLowerCase();
     if (term) {
       const hay = [q.stem || '', q.reference || '', topics.map((t) => t.canonicalPath).join(' '), (q.exams || []).map((e) => `${e.institution} ${e.year} ${e.label}`).join(' '), (q.concepts || []).join(' '), (q.formulas || []).join(' '), (q.options || []).map((o) => o.text || '').join(' ')].join(' ').toLowerCase();
@@ -903,7 +985,13 @@
     if (ui.hasAlt) chips.push({ group: 'flag', v: 'hasAlt', l: 'বিকল্প', cls: '' });
     if (ui.hasTwist) chips.push({ group: 'flag', v: 'hasTwist', l: 'টুইস্ট', cls: '' });
 
-    const diag = E ? E.diagnoseCorruptedQuestions(ui.allItems) : { bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, ansMismatchCount: 0 };
+    // Memoized diagnostic check (NEVER run JSON.stringify across 400 Qs on every filter/keystroke!)
+    const diagSig = `${ui.allItems.length}_${ui.allItems[0]?.id || ''}_${ui.allItems[ui.allItems.length - 1]?.id || ''}`;
+    if (ui._diagSig !== diagSig) {
+      ui._diagSig = diagSig;
+      ui._diagCache = E ? E.diagnoseCorruptedQuestions(ui.allItems) : { bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, ansMismatchCount: 0 };
+    }
+    const diag = ui._diagCache || { bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, ansMismatchCount: 0 };
     const warnTotal = diag.bleedCount + diag.rawHeaderCount + diag.spoilerMediaCount + (diag.ansMismatchCount || 0);
     const totalActive = getActiveFilterCount();
     const pSize = ui.pageSize > 0 ? ui.pageSize : Math.max(1, filtered.length);
@@ -926,7 +1014,7 @@
         <div class="pqb-line2-left">
           <div class="pqb-search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="pqb-ui-search" type="search" class="pqb-inp pqb-search-inp" placeholder="খুঁজো... (প্রেস /)" value="${esc(ui.search)}" />
+            <input id="pqb-ui-search" type="search" class="pqb-inp pqb-search-inp" placeholder="${window.innerWidth <= 640 ? 'খুঁজো...' : 'খুঁজো... (প্রেস /)'}" value="${esc(ui.search)}" />
           </div>
           ${mkPill('papers', 'পত্র', ui.papers.size, 'pqb-desk-only')}
           ${mkPill('chapters', 'অধ্যায়', ui.chapters.size, 'pqb-desk-only')}
@@ -953,6 +1041,20 @@
           <button id="pqb-launch-self-btn" type="button" class="pqb-btn pqb-btn-exam">▶ সেলফ পরীক্ষা</button>
           <button id="pqb-launch-room-btn" type="button" class="pqb-btn pqb-btn-room">লাইভ রুম</button>
         </div>
+      </div>
+
+      <div class="pqb-queue-strip" id="pqb-queue-strip" role="tablist" aria-label="দ্রুত প্র্যাকটিস ফিল্টার">
+        ${[
+          ['all', 'সব'],
+          ['unanswered', 'অনুত্তরিত'],
+          ['wrong', 'ভুল'],
+          ['bookmarked', 'বুকমার্ক'],
+          ['hasGraph', 'গ্রাফযুক্ত'],
+          ['hasFormula', 'সূত্রযুক্ত'],
+          ['hasFlow', 'ফ্লোচার্টযুক্ত']
+        ].map(([k, lbl]) => `<button type="button" class="pqb-q-pill ${ui.quickQueue === k ? 'is-active' : ''}" data-pqb-queue="${k}">${lbl}</button>`).join('')}
+        <button type="button" id="pqb-repractice-btn" class="pqb-q-pill ${ui.repracticeMode ? 'is-active' : ''}" title="উত্তর লুকিয়ে পুনরায় অনুশীলন মোড">রি-প্র্যাকটিস</button>
+        <span class="pqb-acc-pill tabular-nums" id="pqb-live-acc-pill"></span>
       </div>
 
       ${chips.length > 0 ? `
@@ -1069,6 +1171,29 @@
       refreshView();
     });
     document.getElementById('pqb-toggle-cols-btn')?.addEventListener('click', () => { ui.cols = ui.cols === 2 ? 1 : 2; refreshView(); });
+    bar.querySelectorAll('[data-pqb-queue]').forEach((b) => {
+      b.addEventListener('click', () => {
+        ui.quickQueue = b.dataset.pqbQueue || 'all';
+        ui.page = 1;
+        refreshView();
+      });
+    });
+    document.getElementById('pqb-repractice-btn')?.addEventListener('click', () => {
+      ui.repracticeMode = !ui.repracticeMode;
+      ui.showAnswers = !ui.repracticeMode;
+      savePracticeState();
+      refreshView();
+      toast(ui.repracticeMode ? 'রি-প্র্যাকটিস মোড চালু — উত্তর লুকানো!' : 'স্বাভাবিক উত্তর প্রদর্শন মোড চালু', 'info');
+    });
+    updateLiveAccuracyUI();
+    const qbankResetMarksBtn = document.getElementById('qbank-reset-marks-btn');
+    if (qbankResetMarksBtn && !qbankResetMarksBtn.dataset.pallaResetBound) {
+      qbankResetMarksBtn.dataset.pallaResetBound = '1';
+      qbankResetMarksBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openResetMarksPopover(qbankResetMarksBtn);
+      });
+    }
     document.getElementById('pqb-select-page-chk')?.addEventListener('change', (e) => {
       const ids = getSelectedIds();
       pageSlice.forEach((q) => { if (e.target.checked) ids.add(q.id); else ids.delete(q.id); });
@@ -1522,13 +1647,230 @@
     placePopover(pop, anchor);
   }
 
+  function updateLiveAccuracyUI() {
+    let answered = 0, correct = 0;
+    const byId = new Map(ui.allItems.map((q) => [q.id, q]));
+    ui.revealedOpts.forEach((pickedIdx, qid) => {
+      const raw = byId.get(qid);
+      if (!raw) return;
+      answered++;
+      if (pickedIdx === getNorm(raw).correctIndex) correct++;
+    });
+    const wrong = answered - correct;
+    const pill = document.getElementById('pqb-live-acc-pill');
+    if (pill) {
+      if (answered > 0) {
+        const pct = Math.round((correct / answered) * 100);
+        pill.textContent = `✓ ${bn(correct)} • ✕ ${bn(wrong)} (${bn(pct)}%)`;
+        pill.hidden = false;
+      } else {
+        pill.textContent = `অনুশীলন: ০`;
+      }
+    }
+    const rmBtn = document.getElementById('qbank-reset-marks-btn');
+    if (rmBtn) {
+      rmBtn.hidden = false;
+      rmBtn.disabled = ui.revealedOpts.size === 0;
+      rmBtn.style.opacity = ui.revealedOpts.size === 0 ? '0.45' : '1';
+      rmBtn.title = ui.revealedOpts.size === 0 ? 'কোনো উত্তরের দাগ নেই' : `উত্তরের দাগ রিসেট (${bn(ui.revealedOpts.size)}টি)`;
+    }
+  }
+
+  function resetMarksWithUndo(idsToClear, label) {
+    const snapshot = new Map();
+    const targets = idsToClear ? new Set(idsToClear) : null;
+    ui.revealedOpts.forEach((v, k) => {
+      if (!targets || targets.has(k)) snapshot.set(k, v);
+    });
+    if (!snapshot.size) { toast('মুছে ফেলার মতো কোনো উত্তর নেই।', 'info'); return; }
+    snapshot.forEach((_, k) => { ui.revealedOpts.delete(k); });
+    savePracticeState();
+    // Surgical DOM patch for visible cards so scroll pixel stays locked!
+    snapshot.forEach((_, k) => patchCardInPlace(k));
+    updateLiveAccuracyUI();
+    const undoFn = () => {
+      snapshot.forEach((v, k) => { ui.revealedOpts.set(k, v); patchCardInPlace(k); });
+      savePracticeState();
+      updateLiveAccuracyUI();
+      toast('উত্তরের দাগ পুনরায় ফেরানো হয়েছে ✓', 'success');
+    };
+    if (window.PallaUndoToast?.show) {
+      window.PallaUndoToast.show(`${label} — ${bn(snapshot.size)}টি প্রশ্নের দাগ মোছা হয়েছে`, undoFn, 6000);
+    } else {
+      showResetUndoBanner(snapshot);
+    }
+  }
+
+  function openResetMarksPopover(anchor) {
+    closePopovers();
+    if (!ui.revealedOpts.size) { toast('কোনো উত্তরের দাগ নেই।', 'info'); return; }
+    const filteredIds = ui.filtered.map((q) => q.id);
+    const filteredMarked = filteredIds.filter((id) => ui.revealedOpts.has(id)).length;
+    const pop = document.createElement('div');
+    pop.className = 'pqb-popover';
+    pop.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <strong style="font-size:12.5px;">উত্তরের দাগ রিসেট (${bn(ui.revealedOpts.size)}টি)</strong>
+        <button type="button" class="pqb-btn" id="pqb-rst-filt" style="justify-content:center;min-height:36px;" ${filteredMarked ? '' : 'disabled style="opacity:.4;"'}>এই ফিল্টারের উত্তর রিসেট (${bn(filteredMarked)}টি)</button>
+        <button type="button" class="pqb-btn pqb-btn-danger" id="pqb-rst-all" style="justify-content:center;min-height:36px;">সব প্রশ্নের উত্তর রিসেট (${bn(ui.revealedOpts.size)}টি)</button>
+      </div>`;
+    document.body.appendChild(pop);
+    placePopover(pop, anchor);
+    pop.querySelector('#pqb-rst-filt')?.addEventListener('click', () => { closePopovers(); resetMarksWithUndo(filteredIds, 'ফিল্টার রিসেট'); });
+    pop.querySelector('#pqb-rst-all')?.addEventListener('click', () => { closePopovers(); resetMarksWithUndo(null, 'সব উত্তর রিসেট'); });
+  }
+
+  function bindCardEvents(scopeEl) {
+    if (!scopeEl) return;
+    scopeEl.querySelectorAll('[data-pqb-zoom-opt]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const [qid, ois] = String(el.dataset.pqbZoomOpt || '').split(':');
+        const rec = ui.allItems.find((x) => x.id === qid);
+        const opt = rec ? getNorm(rec).options[Number(ois)] : null;
+        if (opt && opt.media?.svg) openLightboxSvg(opt.media.svg);
+        else if (opt && opt.media?.imageUrl) openLightboxImg(opt.media.imageUrl);
+      });
+    });
+    // Surgical option click: ZERO navigation, ZERO full-list re-render, ZERO scroll jump!
+    scopeEl.querySelectorAll('[data-pqb-opt-q]').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const qid = b.dataset.pqbOptQ;
+        const oi = Number(b.dataset.pqbOptI);
+        ui.revealedOpts.set(qid, oi);
+        savePracticeState();
+        patchCardInPlace(qid);
+        updateLiveAccuracyUI();
+      });
+    });
+    // Dedicated circular per-question reset icon button (instant surgical clear!)
+    scopeEl.querySelectorAll('[data-pqb-reset]').forEach((b) => {
+      b.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const qid = b.dataset.pqbReset;
+        if (!ui.revealedOpts.has(qid)) return;
+        b.classList.add('is-spinning');
+        ui.revealedOpts.delete(qid);
+        savePracticeState();
+        setTimeout(() => {
+          patchCardInPlace(qid);
+          updateLiveAccuracyUI();
+        }, 90);
+      });
+    });
+    scopeEl.querySelectorAll('[data-pqb-bookmark]').forEach((b) => {
+      b.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const qid = b.dataset.pqbBookmark;
+        if (ui.bookmarks.has(qid)) ui.bookmarks.delete(qid);
+        else ui.bookmarks.add(qid);
+        savePracticeState();
+        patchCardInPlace(qid);
+      });
+    });
+    scopeEl.querySelectorAll('[data-pqb-foot-toggle]').forEach((b) => {
+      b.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const id = b.dataset.pqbFootToggle;
+        if (ui.openFooters.has(id)) ui.openFooters.delete(id);
+        else ui.openFooters.add(id);
+        patchCardInPlace(id);
+      });
+    });
+    scopeEl.querySelectorAll('[data-pqb-edit]').forEach((b) => {
+      b.addEventListener('click', (e) => { e.stopPropagation(); const rec = ui.allItems.find((x) => x.id === b.dataset.pqbEdit); if (rec) openDrawer('manual', rec); });
+    });
+    scopeEl.querySelectorAll('[data-pqb-draft]').forEach((b) => {
+      b.addEventListener('click', (e) => { e.stopPropagation(); if (getApi()?.toDraftById?.(b.dataset.pqbDraft)) toast('ড্রাফটে যোগ হয়েছে!', 'success'); });
+    });
+    scopeEl.querySelectorAll('[data-pqb-del]').forEach((b) => {
+      b.addEventListener('click', (e) => { e.stopPropagation(); getApi()?.deleteById?.(b.dataset.pqbDel); toast('প্রশ্ন মুছে ফেলা হয়েছে।', 'info'); });
+    });
+    scopeEl.querySelectorAll('[data-pqb-zoom-media]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const spec = String(el.dataset.pqbZoomMedia || ''), isExp = spec.startsWith('e:'), id = spec.slice(2);
+        const rec = ui.allItems.find((x) => x.id === id);
+        const m = rec ? (isExp ? getNorm(rec).explanationMedia : getNorm(rec).questionMedia) : null;
+        if (m && m.svg) openLightboxSvg(m.svg);
+        else if (m && m.imageUrl) openLightboxImg(m.imageUrl);
+        else if (el.querySelector('svg')) openLightboxSvg(el.innerHTML);
+      });
+    });
+    scopeEl.querySelectorAll('[data-pqb-goto-formula]').forEach((el) => {
+      const getMatchForBtn = () => {
+        const qid = el.dataset.pqbGotoFormula;
+        const expr = el.dataset.pqbGotoExpr || '';
+        const rec = ui.allItems.find((x) => x.id === qid);
+        if (!rec) return null;
+        const norm = getNorm(rec);
+        const qForMatch = expr ? { ...norm, formulas: [expr, ...(norm.formulas || [])] } : norm;
+        return { rec, norm, qForMatch };
+      };
+      el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        clearTimeout(fpHideTimer);
+        const hit = getMatchForBtn();
+        if (!hit) return;
+        clearTimeout(fpShowTimer);
+        fpShowTimer = setTimeout(() => showFormulaPeekCard(el, hit.rec, hit.norm, hit.qForMatch, { pinned: false }), 120);
+      });
+      el.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(fpShowTimer);
+        scheduleHideFormulaPeek(240);
+      });
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        clearTimeout(fpShowTimer);
+        clearTimeout(fpHideTimer);
+        const hit = getMatchForBtn();
+        if (!hit) {
+          getApi()?.openFormulaView?.({ returnLabel: 'প্রশ্ন ব্যাংক', returnQId: el.dataset.pqbGotoFormula, returnScrollTop: window.scrollY || 0 });
+          return;
+        }
+        showFormulaPeekCard(el, hit.rec, hit.norm, hit.qForMatch, { pinned: true });
+      });
+    });
+  }
+
+  function patchCardInPlace(qid) {
+    const listEl = document.getElementById('qbank-questions-list');
+    if (!listEl) return;
+    const escId = (typeof CSS !== 'undefined' && CSS.escape) ? CSS.escape(qid) : String(qid).replace(/"/g, '');
+    const oldCard = listEl.querySelector(`.pqb-card[data-pqb-card="${escId}"]`);
+    if (!oldCard) return;
+    const idx = ui.filtered.findIndex((x) => x.id === qid);
+    const raw = idx >= 0 ? ui.filtered[idx] : ui.allItems.find((x) => x.id === qid);
+    if (!raw) return;
+    // Lock exact scroll anchor relative to viewport top (0px jump!)
+    const prevTop = oldCard.getBoundingClientRect().top;
+    const tpl = document.createElement('div');
+    tpl.innerHTML = buildCardHtml(raw, Math.max(0, idx), getSelectedIds()).trim();
+    const newCard = tpl.firstElementChild;
+    if (!newCard) return;
+    oldCard.replaceWith(newCard);
+    bindCardEvents(newCard);
+    const nextTop = newCard.getBoundingClientRect().top;
+    if (Math.abs(nextTop - prevTop) > 1.5 && prevTop < 0) {
+      window.scrollBy({ top: nextTop - prevTop, behavior: 'auto' });
+    }
+  }
+
   /* ---- Render Clean Cards (Strict Primary Color Accent + Option Images + Anti-Spoiler!) ---- */
   function buildCardHtml(raw, idxGlobal, selIds) {
     const q = getNorm(raw);
     const isSel = selIds.has(raw.id);
     const topics = getNormTopics(q);
     const t0 = topics[0] || null;
-    const accent = (t0 && SUBJ_ACCENT[t0.subject]) || '#2dd4bf';
+    const accent = (t0 && SUBJ_ACCENT[t0.subject]) || '#be123c';
     const numStr = q.number ? bn(String(q.number).padStart(2, '0')) : bn(String(idxGlobal + 1).padStart(2, '0'));
     const examLbl = q.exams && q.exams[0]
       ? ((E && E.formatCompactExamLabel) ? E.formatCompactExamLabel(q.exams[0]) : (q.exams[0].label || `${q.exams[0].institution} ${q.exams[0].year}`.trim()))
@@ -1542,13 +1884,15 @@
     const tapped = ui.revealedOpts.has(raw.id) ? ui.revealedOpts.get(raw.id) : null;
     const showAns = ui.showAnswers || tapped !== null;
     const footOpen = ui.openFooters.has(raw.id) || ui.showExplanations;
-    const hasStudy = Boolean(hasEMedia || (q.explanation && (q.explanation.mainFormula || q.explanation.warning || q.explanation.fullText)) || (q.alternatives && q.alternatives.length) || (q.twists && q.twists.length) || (q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) || q.note);
+    const isBookmarked = ui.bookmarks.has(raw.id);
+    const cvLinks = window.PallaCrossVault?.getLinksForQuestion?.(q) || { graphIds: [], flowchartIds: [], formulaIds: [] };
+    const hasStudy = Boolean(hasEMedia || cvLinks.graphIds.length || cvLinks.flowchartIds.length || (q.explanation && (q.explanation.mainFormula || q.explanation.warning || q.explanation.fullText)) || (q.alternatives && q.alternatives.length) || (q.twists && q.twists.length) || (q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) || q.note);
 
     return `
       <article class="pqb-card ${isSel ? 'is-selected' : ''} ${q.status === 'needsReview' ? 'is-review' : ''}" style="--pqb-accent:${accent};" data-pqb-card="${esc(raw.id)}">
         <div class="pqb-card-hdr">
           <div class="pqb-meta-line">
-            <input type="checkbox" class="qbank-select-chk" data-qbank-sel="${esc(raw.id)}" ${isSel ? 'checked' : ''} style="accent-color:#10b981;margin:0;cursor:pointer;" />
+            <input type="checkbox" class="qbank-select-chk" data-qbank-sel="${esc(raw.id)}" ${isSel ? 'checked' : ''} style="accent-color:#be123c;margin:0;cursor:pointer;" />
             <span class="pqb-num">#${numStr}</span>
             ${examLbl ? `<span class="pqb-pill pqb-pill-exam">${esc(examLbl)}</span>` : ''}
             ${q.timeSec ? `<span class="pqb-pill pqb-pill-time">${bn(q.timeSec)}s</span>` : ''}
@@ -1560,9 +1904,11 @@
             ${q.status === 'needsReview' ? `<span class="pqb-pill pqb-pill-warn">⚠ রিভিউ</span>` : (q.status === 'draft' ? `<span class="pqb-pill">ড্রাফট</span>` : '')}
           </div>
           <div class="pqb-card-acts">
-            <button type="button" class="pqb-ico-btn" data-pqb-edit="${esc(raw.id)}" title="এডিট / ছবি যোগ করো">✎</button>
-            <button type="button" class="pqb-ico-btn" data-pqb-draft="${esc(raw.id)}" title="ড্রাফটে">＋</button>
-            <button type="button" class="pqb-ico-btn pqb-ico-del" data-pqb-del="${esc(raw.id)}" title="মুছো">×</button>
+            ${tapped !== null ? `<button type="button" class="pqb-ico-btn pqb-ico-reset" data-pqb-reset="${esc(raw.id)}" title="উত্তর রিসেট করো" aria-label="উত্তর রিসেট করো"><span class="palla-ico palla-ico-spin-tap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg></span></button>` : ''}
+            <button type="button" class="pqb-ico-btn pqb-ico-bm ${isBookmarked ? 'is-saved' : ''}" data-pqb-bookmark="${esc(raw.id)}" title="${isBookmarked ? 'বুকমার্ক সরাও' : 'বুকমার্ক করো'}" aria-label="বুকমার্ক"><svg width="13" height="13" viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" class="pqb-ico-btn" data-pqb-edit="${esc(raw.id)}" title="এডিট / ছবি যোগ করো" aria-label="এডিট">✎</button>
+            <button type="button" class="pqb-ico-btn" data-pqb-draft="${esc(raw.id)}" title="ড্রাফটে" aria-label="ড্রাফটে পাঠাও">＋</button>
+            <button type="button" class="pqb-ico-btn pqb-ico-del" data-pqb-del="${esc(raw.id)}" title="মুছো" aria-label="মুছো">×</button>
           </div>
         </div>
 
@@ -1574,7 +1920,7 @@
           <div class="pqb-study-box">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
               <div class="pqb-study-lbl">লিখিত সমাধান${q.marks ? ` (পূর্ণমান: ${bn(q.marks)})` : ''}</div>
-              ${!ui.showAnswers ? `<button type="button" class="pqb-btn" style="height:22px;font-size:10px;padding:0 7px;" data-pqb-opt-q="${esc(raw.id)}" data-pqb-opt-i="0">${tapped !== null ? 'লুকাও' : 'উত্তর দেখো'}</button>` : ''}
+              ${!ui.showAnswers ? `<button type="button" class="pqb-btn" style="height:26px;font-size:10.5px;padding:0 8px;" data-pqb-opt-q="${esc(raw.id)}" data-pqb-opt-i="0">${tapped !== null ? 'লুকাও' : 'উত্তর দেখো'}</button>` : ''}
             </div>
             ${showAns ? `
               ${Array.isArray(q.solutionSteps) && q.solutionSteps.length ? `<div style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;">${q.solutionSteps.map((st, si) => `<div><strong>${bn(si + 1)}.</strong> ${richMath(st)}</div>`).join('')}</div>` : ''}
@@ -1607,13 +1953,15 @@
         ${hasStudy ? `
           <div class="pqb-card-foot">
             <div class="pqb-foot-bar">
-              <button type="button" class="pqb-btn" style="height:26px;font-size:10.5px;" data-pqb-foot-toggle="${esc(raw.id)}">
-                ${footOpen ? '▾ ব্যাখ্যা লুকাও' : '▸ ব্যাখ্যা, শর্টকাট ও টুইস্ট'}
+              <button type="button" class="pqb-btn" style="height:28px;font-size:10.5px;" data-pqb-foot-toggle="${esc(raw.id)}">
+                ${footOpen ? '▾ ব্যাখ্যা লুকাও' : '▸ ব্যাখ্যা'}
               </button>
-              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
                 ${q.alternatives && q.alternatives.length ? `<span class="pqb-pill">${bn(q.alternatives.length)} বিকল্প</span>` : ''}
                 ${q.twists && q.twists.length ? `<span class="pqb-pill">${bn(q.twists.length)} টুইস্ট</span>` : ''}
-                ${(q.formulas && q.formulas.length) || (q.topics && q.topics.length) ? `<button type="button" class="pqb-pill pqb-pill-topic" style="cursor:pointer;" data-pqb-goto-formula="${esc(raw.id)}" title="সংশ্লিষ্ট ঠিক সূত্রটিতে যাও">∑ সূত্র দেখো</button>` : ''}
+                ${cvLinks.graphIds.length ? `<button type="button" class="palla-link-chip is-graph" data-cv-open="graph" data-cv-id="${esc(cvLinks.graphIds[0])}" data-cv-from-q="${esc(raw.id)}">∿ গ্রাফ</button>` : ''}
+                ${cvLinks.flowchartIds.length ? `<button type="button" class="palla-link-chip is-flow" data-cv-open="flow" data-cv-id="${esc(cvLinks.flowchartIds[0])}" data-cv-from-q="${esc(raw.id)}">ফ্লোচার্ট</button>` : ''}
+                ${(q.formulas && q.formulas.length) || (q.topics && q.topics.length) ? `<button type="button" class="palla-link-chip is-formula" data-pqb-goto-formula="${esc(raw.id)}" title="সংশ্লিষ্ট ঠিক সূত্রটি প্রিভিউ করো">∑ সূত্র</button>` : ''}
               </div>
             </div>
             ${footOpen ? `
@@ -1623,7 +1971,7 @@
                 ${hasEMedia && E ? `<div><div class="pqb-study-lbl">ভিজ্যুয়াল ব্যাখ্যা (SVG)</div>${E.renderQuestionMediaHtml(eMedia, { alt: 'ব্যাখ্যার চিত্র', zoomAttr: `data-pqb-zoom-media="e:${esc(raw.id)}"` })}</div>` : ''}
                 ${q.alternatives && q.alternatives.length ? `<div><div class="pqb-study-lbl">বিকল্প শর্টকাট</div>${q.alternatives.map((a) => `<div>• ${richMath(a)}</div>`).join('')}</div>` : ''}
                 ${q.twists && q.twists.length ? `<div><div class="pqb-study-lbl">ঘোরানো / ভ্যারিয়েশন</div>${q.twists.map((t) => `<div>• ${richMath(t)}</div>`).join('')}</div>` : ''}
-                ${(q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${(q.concepts || []).map((c) => `<span class="pqb-pill">${esc(c)}</span>`).join('')}${(q.formulas || []).map((f) => `<button type="button" class="pqb-pill pqb-pill-topic" style="cursor:pointer;" data-pqb-goto-formula="${esc(raw.id)}" data-pqb-goto-expr="${esc(f)}" title="এই সূত্রটি ভান্ডারে খোলো">∑ ${esc(f)}</button>`).join('')}</div>` : ''}
+                ${(q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${(q.concepts || []).map((c) => `<span class="pqb-pill">${esc(c)}</span>`).join('')}${(q.formulas || []).map((f) => `<button type="button" class="palla-link-chip is-formula" data-pqb-goto-formula="${esc(raw.id)}" data-pqb-goto-expr="${esc(f)}" title="এই সূত্রটি প্রিভিউ করো">∑ ${esc(f)}</button>`).join('')}</div>` : ''}
                 ${q.note ? `<div style="font-size:10.5px;color:#fbbf24;">নোট: ${esc(q.note)}</div>` : ''}
               </div>` : ''}
           </div>` : ''}
@@ -1640,9 +1988,9 @@
     if (ui.page > totalPages) ui.page = totalPages;
 
     if (!filtered.length) {
-      listEl.innerHTML = `<div style="grid-column:1/-1;border-radius:14px;border:1px dashed #253349;padding:34px 18px;text-align:center;color:#94a3b8;font-size:13px;"><div style="font-weight:800;margin-bottom:6px;">এই ফিল্টারে কোনো প্রশ্ন নেই</div>${hasActiveFilters() ? `<button type="button" class="pqb-btn pqb-btn-sky" id="pqb-empty-reset">ফিল্টার রিসেট করো</button>` : `<button type="button" class="pqb-btn pqb-btn-emerald" id="pqb-empty-add">+ প্রশ্ন যোগ করো</button>`}</div>`;
+      listEl.innerHTML = `<div style="grid-column:1/-1;border-radius:14px;border:1px dashed #253349;padding:34px 18px;text-align:center;color:#94a3b8;font-size:13px;"><div style="font-weight:800;margin-bottom:6px;">এই ফিল্টারে কোনো প্রশ্ন নেই</div>${hasActiveFilters() || ui.quickQueue !== 'all' ? `<button type="button" class="pqb-btn pqb-btn-sky" id="pqb-empty-reset">ফিল্টার রিসেট করো</button>` : `<button type="button" class="pqb-btn pqb-btn-emerald" id="pqb-empty-add">+ প্রশ্ন যোগ করো</button>`}</div>`;
       if (pagerEl) pagerEl.innerHTML = '';
-      document.getElementById('pqb-empty-reset')?.addEventListener('click', resetFilters);
+      document.getElementById('pqb-empty-reset')?.addEventListener('click', () => { ui.quickQueue = 'all'; resetFilters(); });
       document.getElementById('pqb-empty-add')?.addEventListener('click', () => openDrawer('paste'));
       return;
     }
@@ -1650,80 +1998,7 @@
     const start = (ui.page - 1) * pSize;
     const slice = filtered.slice(start, start + pSize);
     listEl.innerHTML = slice.map((q, i) => buildCardHtml(q, start + i, getSelectedIds())).join('');
-
-    listEl.querySelectorAll('[data-pqb-zoom-opt]').forEach((el) => {
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const [qid, ois] = String(el.dataset.pqbZoomOpt || '').split(':');
-        const rec = ui.allItems.find((x) => x.id === qid);
-        const opt = rec ? getNorm(rec).options[Number(ois)] : null;
-        if (opt && opt.media?.svg) openLightboxSvg(opt.media.svg);
-        else if (opt && opt.media?.imageUrl) openLightboxImg(opt.media.imageUrl);
-      });
-    });
-    listEl.querySelectorAll('[data-pqb-opt-q]').forEach((b) => {
-      b.addEventListener('click', () => { ui.revealedOpts.set(b.dataset.pqbOptQ, Number(b.dataset.pqbOptI)); refreshView(); });
-    });
-    listEl.querySelectorAll('[data-pqb-foot-toggle]').forEach((b) => {
-      b.addEventListener('click', () => { const id = b.dataset.pqbFootToggle; if (ui.openFooters.has(id)) ui.openFooters.delete(id); else ui.openFooters.add(id); refreshView(); });
-    });
-    listEl.querySelectorAll('[data-pqb-edit]').forEach((b) => {
-      b.addEventListener('click', () => { const rec = ui.allItems.find((x) => x.id === b.dataset.pqbEdit); if (rec) openDrawer('manual', rec); });
-    });
-    listEl.querySelectorAll('[data-pqb-draft]').forEach((b) => {
-      b.addEventListener('click', () => { if (getApi()?.toDraftById?.(b.dataset.pqbDraft)) toast('ড্রাফটে যোগ হয়েছে!', 'success'); });
-    });
-    listEl.querySelectorAll('[data-pqb-del]').forEach((b) => {
-      b.addEventListener('click', () => { getApi()?.deleteById?.(b.dataset.pqbDel); toast('প্রশ্ন মুছে ফেলা হয়েছে।', 'info'); });
-    });
-    listEl.querySelectorAll('[data-pqb-zoom-media]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const spec = String(el.dataset.pqbZoomMedia || ''), isExp = spec.startsWith('e:'), id = spec.slice(2);
-        const rec = ui.allItems.find((x) => x.id === id);
-        const m = rec ? (isExp ? getNorm(rec).explanationMedia : getNorm(rec).questionMedia) : null;
-        if (m && m.svg) openLightboxSvg(m.svg);
-        else if (m && m.imageUrl) openLightboxImg(m.imageUrl);
-        else if (el.querySelector('svg')) openLightboxSvg(el.innerHTML);
-      });
-    });
-    listEl.querySelectorAll('[data-pqb-goto-formula]').forEach((el) => {
-      const getMatchForBtn = () => {
-        const qid = el.dataset.pqbGotoFormula;
-        const expr = el.dataset.pqbGotoExpr || '';
-        const rec = ui.allItems.find((x) => x.id === qid);
-        if (!rec) return null;
-        const norm = getNorm(rec);
-        const qForMatch = expr ? { ...norm, formulas: [expr, ...(norm.formulas || [])] } : norm;
-        return { rec, norm, qForMatch };
-      };
-      // Desktop hover -> show floating Formula Quick-Preview Card smoothly!
-      el.addEventListener('pointerenter', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-        clearTimeout(fpHideTimer);
-        const hit = getMatchForBtn();
-        if (!hit) return;
-        clearTimeout(fpShowTimer);
-        fpShowTimer = setTimeout(() => showFormulaPeekCard(el, hit.rec, hit.norm, hit.qForMatch, { pinned: false }), 120);
-      });
-      el.addEventListener('pointerleave', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        clearTimeout(fpShowTimer);
-        scheduleHideFormulaPeek(240);
-      });
-      // Click / Tap -> ALWAYS open compact Formula Preview Card FIRST (with "বিস্তারিত" button to jump to সূত্র ভান্ডার!)
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        clearTimeout(fpShowTimer);
-        clearTimeout(fpHideTimer);
-        const hit = getMatchForBtn();
-        if (!hit) {
-          getApi()?.openFormulaView?.({ returnLabel: 'প্রশ্ন ব্যাংক', returnQId: el.dataset.pqbGotoFormula, returnScrollTop: window.scrollY || 0 });
-          return;
-        }
-        showFormulaPeekCard(el, hit.rec, hit.norm, hit.qForMatch, { pinned: true });
-      });
-    });
+    bindCardEvents(listEl);
 
     if (pagerEl) {
       if (totalPages <= 1) {
@@ -1748,22 +2023,25 @@
     ui.filtered = applyFilters(ui.allItems);
     renderStickyBar(facets, ui.filtered);
     renderCardsAndPager(ui.filtered);
+    updateLiveAccuracyUI();
     if (opts && opts.keepFocusSearch) {
       const sEl = document.getElementById('pqb-ui-search');
       if (sEl) { sEl.focus(); if (typeof opts.caret === 'number') try { sEl.setSelectionRange(opts.caret, opts.caret); } catch (e) {} }
     }
   }
 
-  /* ---- Lightboxes & Key Modal ---- */
+  /* ---- Lightboxes & Key Modal (delegates zoom/pan to PallaLightbox when available!) ---- */
   function openLightboxSvg(svgMarkup) {
     const clean = E ? E.sanitizeSvg(svgMarkup) : svgMarkup;
     if (!clean) return;
+    if (window.PallaLightbox?.open) { window.PallaLightbox.open({ svg: clean, title: 'চিত্র / SVG প্রিভিউ' }); return; }
     const bd = document.createElement('div'); bd.className = 'pqb-backdrop is-center';
     bd.innerHTML = `<div class="pqb-modal" style="max-width:760px;"><div class="pqb-dhdr"><strong style="font-size:13px;">চিত্র / SVG প্রিভিউ</strong><button type="button" class="pqb-ico-btn" data-close="1">×</button></div><div class="pqb-dbody" style="background:#080d18;align-items:center;justify-content:center;min-height:220px;"><div style="width:100%;max-width:680px;">${clean.replace(/max-height:\s*\d+px;?/gi, '')}</div></div></div>`;
     bd.addEventListener('click', (e) => { if (e.target === bd || e.target.closest('[data-close]')) bd.remove(); });
     document.body.appendChild(bd);
   }
   function openLightboxImg(src) {
+    if (window.PallaLightbox?.open) { window.PallaLightbox.open({ imageUrl: src, title: 'চিত্র প্রিভিউ' }); return; }
     const bd = document.createElement('div'); bd.className = 'pqb-backdrop is-center';
     bd.innerHTML = `<div class="pqb-modal" style="max-width:760px;"><div class="pqb-dhdr"><strong style="font-size:13px;">চিত্র প্রিভিউ</strong><button type="button" class="pqb-ico-btn" data-close="1">×</button></div><div class="pqb-dbody" style="background:#080d18;align-items:center;"><img src="${esc(src)}" style="max-width:100%;max-height:72vh;border-radius:10px;" /></div></div>`;
     bd.addEventListener('click', (e) => { if (e.target === bd || e.target.closest('[data-close]')) bd.remove(); });
@@ -2165,6 +2443,7 @@
       const dupeCnt = ui.stagingItems.filter((x) => x.isDupe).length;
       const visible = ui.stagingItems.filter((x) => ui.stagingFilter === 'review' ? x.q.status === 'needsReview' : (ui.stagingFilter === 'dupe' ? x.isDupe : true));
       const willSave = ui.stagingItems.filter((x) => ui.stagingOverwrite || !x.isDupe).length;
+      const det = window.PallaCrossVault?.detectAssetsInQuestions?.(ui.stagingItems.map((x) => x.q)) || { newFormulas: 0, newGraphs: 0, newFlowcharts: 0 };
       bd.innerHTML = `<div class="pqb-modal"><div class="pqb-dhdr"><strong style="font-size:14px;">প্রিভিউ ও যাচাই — ${esc(ui.stagingSource)}</strong><button type="button" class="pqb-ico-btn" data-close="1">×</button></div>
         <div style="padding:9px 16px;border-bottom:1px solid #1e293b;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;">
           <div style="display:flex;flex-wrap:wrap;gap:5px;">
@@ -2175,6 +2454,12 @@
           </div>
           <label style="font-size:11px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="pqb-st-overwrite" ${ui.stagingOverwrite ? 'checked' : ''} style="accent-color:#10b981;" />ডুপ্লিকেট ওভাররাইট</label>
         </div>
+        ${(det.newFormulas || det.newGraphs || det.newFlowcharts) ? `
+        <div style="padding:8px 16px;border-bottom:1px solid #1e293b;display:flex;flex-wrap:wrap;gap:10px;font-size:11px;background:rgba(14,165,233,0.06);">
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="pqb-sync-f" checked />সূত্র ভাণ্ডারে স্বয়ংক্রিয় যোগ (${bn(det.newFormulas)})</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="pqb-sync-g" checked />গ্রাফ ভাণ্ডারে স্বয়ংক্রিয় যোগ (${bn(det.newGraphs)})</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="pqb-sync-fc" checked />ফ্লোচার্ট ভাণ্ডারে স্বয়ংক্রিয় যোগ (${bn(det.newFlowcharts)})</label>
+        </div>` : ''}
         <div class="pqb-dbody" style="gap:8px;">
           ${visible.slice(0, 40).map((it, i) => `<div class="pqb-card ${it.q.status === 'needsReview' ? 'is-review' : ''}" style="padding:9px;content-visibility:visible;">
             <div class="pqb-meta-line"><span class="pqb-num">#${it.q.number ? bn(it.q.number) : bn(i + 1)}</span>
@@ -2194,8 +2479,18 @@
       bd.querySelectorAll('[data-sf]').forEach((el) => el.addEventListener('click', () => { ui.stagingFilter = el.dataset.sf; draw(); }));
       bd.querySelector('#pqb-st-overwrite')?.addEventListener('change', (e) => { ui.stagingOverwrite = e.target.checked; draw(); });
       bd.querySelector('#pqb-st-commit')?.addEventListener('click', () => {
-        const res = getApi()?.addItems?.(ui.stagingItems.map((x) => x.q), {}, { overwrite: ui.stagingOverwrite, logLabel: ui.stagingSource || 'ইমপোর্ট' }) || { added: 0, skipped: 0, updated: 0 };
-        toast(`${bn(res.added)}টি নতুন সেভ${res.updated ? `, ${bn(res.updated)}টি আপডেট` : ''}${res.skipped ? `, ${bn(res.skipped)}টি ডুপ্লিকেট বাদ` : ''}!`, 'success');
+        const qs = ui.stagingItems.map((x) => x.q);
+        const res = getApi()?.addItems?.(qs, {}, { overwrite: ui.stagingOverwrite, logLabel: ui.stagingSource || 'ইমপোর্ট' }) || { added: 0, skipped: 0, updated: 0 };
+        let autoMsg = '';
+        if (window.PallaCrossVault?.ingestFromQuestions && (bd.querySelector('#pqb-sync-f')?.checked || bd.querySelector('#pqb-sync-g')?.checked || bd.querySelector('#pqb-sync-fc')?.checked)) {
+          const auto = window.PallaCrossVault.ingestFromQuestions(qs, {
+            syncFormulas: Boolean(bd.querySelector('#pqb-sync-f')?.checked),
+            syncGraphs: Boolean(bd.querySelector('#pqb-sync-g')?.checked),
+            syncFlowcharts: Boolean(bd.querySelector('#pqb-sync-fc')?.checked)
+          });
+          if (auto.addedF || auto.addedG || auto.addedFc) autoMsg = ` • ভল্ট সিঙ্ক: +${bn(auto.addedF)} সূত্র, +${bn(auto.addedG)} গ্রাফ, +${bn(auto.addedFc)} ফ্লোচার্ট`;
+        }
+        toast(`${bn(res.added)}টি নতুন সেভ${res.updated ? `, ${bn(res.updated)}টি আপডেট` : ''}${res.skipped ? `, ${bn(res.skipped)}টি ডুপ্লিকেট বাদ` : ''}${autoMsg}!`, 'success');
         bd.remove(); if (opts && opts.onSaved) opts.onSaved();
       });
     };
@@ -2401,7 +2696,9 @@
       openUpdatesModal();
     });
     document.getElementById('qbank-updates-btn')?.addEventListener('click', openUpdatesModal);
-    document.getElementById('qbank-cursor-toggle-btn')?.addEventListener('click', () => window.PallaCursor?.cycle?.());
+    document.getElementById('qbank-cursor-toggle-btn')?.addEventListener('click', () => window.PallaCursor?.openSettings?.());
+    document.getElementById('qbank-bundle-import-btn')?.addEventListener('click', () => window.PallaCrossVault?.openAdminBundleStudio?.());
+    document.getElementById('sidebar-cursor-studio-btn')?.addEventListener('click', () => window.PallaCursor?.openSettings?.());
     document.getElementById('qbank-topic-autofix-btn')?.addEventListener('click', openTopicAutofixModal);
     document.getElementById('qbank-topic-analyze-btn')?.addEventListener('click', () => runTopicAnalysis(false));
     document.getElementById('qbank-diag-btn')?.addEventListener('click', openDiagnosticModal);
@@ -2616,110 +2913,9 @@
     }
   }
 
-  /* ---- Desktop 3D Custom Cursor + Ambient Liquid Wave Aura + Click Shockwave ---- */
+  /* ---- Legacy glowing cursor removed — owned cleanly by src/glass-cursor.js ---- */
   function initDesktopCursorWave() {
-    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    if (document.getElementById('palla-custom-cursor')) return;
-    const PREF_KEY = 'palla_cursor_mode_v1';
-    let mode = 'blue'; // 'blue' (3D cyan arrow) | 'dark' (3D matte dark white-rim arrow) | 'off'
-    try { mode = localStorage.getItem(PREF_KEY) || 'blue'; } catch (e) {}
-
-    const BLUE_SVG = `<svg class="pc-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="pcurB1" x1="4" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#67e8f9"/><stop offset="52%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#2563eb"/>
-        </linearGradient>
-        <linearGradient id="pcurBEdge" x1="4" y1="28" x2="28" y2="12" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#0ea5e9"/>
-        </linearGradient>
-      </defs>
-      <path d="M5.5 3.5L26 13.8L16.4 17.1L12.6 26.8L5.5 3.5Z" fill="url(#pcurBEdge)" transform="translate(1.4,2.1)"/>
-      <path d="M5 3L25.5 13.2L15.9 16.5L12.1 26.2L5 3Z" fill="url(#pcurB1)" stroke="#e0f2fe" stroke-width="1.25" stroke-linejoin="round"/>
-      <path d="M6.8 5.2L22.2 13L15.2 15.2L6.8 5.2Z" fill="rgba(255,255,255,0.28)"/>
-    </svg>`;
-    const DARK_SVG = `<svg class="pc-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M5.5 3.5L26 13.8L16.4 17.1L12.6 26.8L5.5 3.5Z" fill="#0f172a" opacity="0.55" transform="translate(1.5,2.2)"/>
-      <path d="M5 3L25.5 13.2L15.9 16.5L12.1 26.2L5 3Z" fill="#1e293b" stroke="#f8fafc" stroke-width="1.65" stroke-linejoin="round"/>
-      <path d="M6.8 5.2L22.2 13L15.2 15.2L6.8 5.2Z" fill="rgba(255,255,255,0.12)"/>
-    </svg>`;
-
-    const cur = document.createElement('div');
-    cur.id = 'palla-custom-cursor';
-    cur.setAttribute('aria-hidden', 'true');
-    const wave = document.createElement('div');
-    wave.id = 'palla-cursor-wave';
-    wave.setAttribute('aria-hidden', 'true');
-    const applySvg = () => {
-      const isLight = document.documentElement.classList.contains('light-mode');
-      cur.innerHTML = (mode === 'dark' || (mode === 'auto' && isLight)) ? DARK_SVG : BLUE_SVG;
-      const enabled = mode !== 'off';
-      document.documentElement.classList.toggle('palla-cursor-on', enabled);
-      if (!enabled) { cur.classList.remove('is-visible'); wave.classList.remove('is-visible'); }
-    };
-    document.body.appendChild(wave);
-    document.body.appendChild(cur);
-    applySvg();
-
-    let tx = -120, ty = -120, wx = -120, wy = -120, raf = 0, lastCard = null;
-    const isReduced = () => document.documentElement.classList.contains('shanto-mode') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-    const step = () => {
-      wx += (tx - wx) * 0.16;
-      wy += (ty - wy) * 0.16;
-      wave.style.transform = `translate3d(${wx.toFixed(1)}px, ${wy.toFixed(1)}px, 0)`;
-      if (Math.abs(tx - wx) > 0.35 || Math.abs(ty - wy) > 0.35) {
-        raf = requestAnimationFrame(step);
-      } else {
-        raf = 0;
-      }
-    };
-
-    document.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || mode === 'off' || isReduced()) return;
-      tx = e.clientX;
-      ty = e.clientY;
-      cur.style.transform = `translate3d(${(tx - 4).toFixed(1)}px, ${(ty - 3).toFixed(1)}px, 0)`;
-      if (!cur.classList.contains('is-visible')) { cur.classList.add('is-visible'); wave.classList.add('is-visible'); }
-      const hitInt = e.target && e.target.closest ? e.target.closest('button, a, label, [role="button"], select, .pqb-subj-pill, .pqb-facet-pill, .pqb-fs-pill') : null;
-      cur.classList.toggle('is-hover', Boolean(hitInt));
-      wave.classList.toggle('is-hover', Boolean(hitInt));
-      const card = e.target && e.target.closest ? e.target.closest('.pqb-card') : null;
-      if (card) {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${Math.round(tx - r.left)}px`);
-        card.style.setProperty('--my', `${Math.round(ty - r.top)}px`);
-        lastCard = card;
-      } else if (lastCard) {
-        lastCard = null;
-      }
-      if (!raf) raf = requestAnimationFrame(step);
-    }, { passive: true });
-
-    document.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' || mode === 'off' || isReduced()) return;
-      cur.classList.add('is-press');
-      const r1 = document.createElement('span');
-      r1.className = 'palla-click-ring';
-      r1.style.left = `${e.clientX}px`; r1.style.top = `${e.clientY}px`;
-      const r2 = document.createElement('span');
-      r2.className = 'palla-click-ring is-alt';
-      r2.style.left = `${e.clientX}px`; r2.style.top = `${e.clientY}px`;
-      document.body.appendChild(r1);
-      document.body.appendChild(r2);
-      setTimeout(() => { r1.remove(); r2.remove(); }, 600);
-    }, { passive: true });
-    document.addEventListener('pointerup', () => cur.classList.remove('is-press'), { passive: true });
-    document.addEventListener('pointerleave', () => { cur.classList.remove('is-visible'); wave.classList.remove('is-visible'); });
-
-    window.PallaCursor = {
-      setMode: (m) => { mode = ['blue', 'dark', 'off'].includes(m) ? m : 'blue'; try { localStorage.setItem(PREF_KEY, mode); } catch (e) {} applySvg(); },
-      getMode: () => mode,
-      cycle: () => {
-        const next = mode === 'blue' ? 'dark' : (mode === 'dark' ? 'off' : 'blue');
-        window.PallaCursor.setMode(next);
-        toast(next === 'blue' ? 'কার্সর: 3D নীল অ্যারো' : (next === 'dark' ? 'কার্সর: 3D ডার্ক অ্যারো' : 'কার্সর: ডিফল্ট সিস্টেম'), 'info');
-      }
-    };
+    // No-op: 3D Optical Rounded Glass Cursor Studio runs via glass-cursor.js (zero glow, zero blob!)
   }
 
   function boot() {
