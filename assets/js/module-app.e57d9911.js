@@ -9572,7 +9572,21 @@
     }
 
     async function createLiveRoom(title, questions, settings) {
-      if (!ensureProfileSelected()) return;
+      if (!state.activeProfile) {
+        const unlocked = state.savedProfiles.find((p) => !isProfileLockedForMe(p));
+        if (unlocked) selectActiveProfile(unlocked);
+        if (!state.activeProfile) {
+          const guestProf = {
+            id: generateId('p'), name: 'প্লেয়ার ১', avatar: 'putty:pebble',
+            profileColor: (PROFILE_THEME_COLORS && PROFILE_THEME_COLORS[0]?.hex) || '#be123c',
+            tag: 'সাধারণ', totalPoints: 0, matchesPlayed: 0, wins: 0, createdAt: Date.now()
+          };
+          state.ownedProfileIds.add(guestProf.id); saveOwnedProfileIdsToStorage();
+          state.savedProfiles.push(guestProf); saveOfflineProfilesToStorage();
+          selectActiveProfile(guestProf);
+          if (!state.activeProfile) state.activeProfile = guestProf;
+        }
+      }
       if (!questions || questions.length === 0) {
         showToast('রুম খোলার আগে অন্তত ১টি প্রশ্ন যোগ করুন!', 'error');
         return;
@@ -9581,10 +9595,11 @@
       cleanupRoomListeners();
       state.hasUpdatedStatsForMatch = false;
       state.localQuestionStartMap = {};
-      const code = generateRoomCode();
+      const code = (settings?.preferredCode && /^[A-Z0-9]{4,8}$/.test(String(settings.preferredCode).toUpperCase()))
+        ? String(settings.preferredCode).toUpperCase() : generateRoomCode();
       state.roomCode = code;
       state.joinedRoomAt = Date.now();
-      state.isOfflineMode = !firebaseReady;
+      state.isOfflineMode = !firebaseReady || !currentUser;
 
       const hostObj = {
         id: state.activeProfile.id,
@@ -9597,6 +9612,22 @@
         joinedAt: Date.now()
       };
 
+      const playersMap = { [hostObj.id]: hostObj };
+      const reqBots = Number.isFinite(Number(settings?.botCount)) ? Math.max(0, Math.min(2, Number(settings.botCount))) : 0;
+      const botDiff = String(settings?.botDifficulty || 'medium');
+      if (reqBots > 0 && Array.isArray(BOT_PROFILES)) {
+        for (let i = 0; i < reqBots && i < BOT_PROFILES.length; i++) {
+          const b = BOT_PROFILES[i];
+          const bName = (typeof GIRL_BOT_NAMES !== 'undefined' && GIRL_BOT_NAMES[i]) || b.name;
+          playersMap[b.id] = {
+            ...b, name: bName, difficulty: botDiff,
+            avatar: (typeof GIRL_BOT_AVATARS !== 'undefined' && GIRL_BOT_AVATARS[i]) || b.avatar,
+            profileColor: (typeof GIRL_BOT_COLORS !== 'undefined' && GIRL_BOT_COLORS[i]) || b.profileColor || '#EC4899',
+            joinedAt: Date.now() + i + 1
+          };
+        }
+      }
+
       const roomPayload = {
         code,
         hostId: state.activeProfile.id,
@@ -9605,11 +9636,13 @@
           timePerQuestion: settings?.timePerQuestion || DEFAULT_QUESTION_TIME,
           autoNextSec: settings?.autoNextSec || DEFAULT_AUTONEXT_TIME,
           totalExamTimeSec: Number(settings?.totalExamTimeSec) > 0 ? Math.round(Number(settings.totalExamTimeSec)) : 0,
-          negativeMark: (typeof settings?.negativeMark === 'number' && Number.isFinite(settings.negativeMark)) ? settings.negativeMark : SCORE_WRONG
+          negativeMark: (typeof settings?.negativeMark === 'number' && Number.isFinite(settings.negativeMark)) ? settings.negativeMark : SCORE_WRONG,
+          privacy: settings?.privacy || 'public',
+          botDifficulty: botDiff
         },
         examStartedAt: Date.now(),
         questions,
-        playersMap: { [hostObj.id]: hostObj },
+        playersMap,
         status: 'lobby',
         currentQuestionIndex: 0,
         phase: 'answering',
@@ -9628,15 +9661,17 @@
           await setDoc(roomRef, roomPayload);
           subscribeToRoom(code);
           showToast(`রুম ${code} তৈরি হয়েছে! বন্ধুদের কোডটি শেয়ার করুন।`, 'success');
+          return;
         } catch (e) {
-          showToast('রুম তৈরি করতে সমস্যা হয়েছে।', 'error');
+          state.isOfflineMode = true;
+          showToast(`অনলাইন রুম তৈরি ব্যর্থ — অফলাইন লবি (${code}) চালু হলো ✓`, 'info');
         }
-      } else {
-        state.openRoomsCache.unshift(roomPayload);
-        renderOpenRooms(state.openRoomsCache);
-        handleRoomUpdate(roomPayload);
       }
+      state.openRoomsCache.unshift(roomPayload);
+      renderOpenRooms(state.openRoomsCache);
+      handleRoomUpdate(roomPayload);
     }
+    window.__pallaCreateUnifiedRoom = createLiveRoom;
 
     function startOfflineQuiz(title, questions, settings = {}, includeAiBots = true) {
       if (!state.activeProfile) {
@@ -17176,10 +17211,15 @@ function showView(viewId, opts) {
           const qz = state.savedQuizzes.find((x) => x.id === launchQuizBtn.dataset.launchQuiz);
           if (qz) {
             SoundFX.click();
-            createLiveRoom(qz.title, qz.questions, {
+            const qOpts = {
               timePerQuestion: qz.timePerQuestion || DEFAULT_QUESTION_TIME,
               autoNextSec: qz.autoNextSec || DEFAULT_AUTONEXT_TIME
-            });
+            };
+            if (window.PallaLiveRoom?.openCreator) {
+              window.PallaLiveRoom.openCreator({ title: qz.title, questions: qz.questions || [], settings: qOpts, source: 'saved-quizzes' });
+            } else {
+              createLiveRoom(qz.title, qz.questions, qOpts);
+            }
           }
           return;
         }
@@ -18344,8 +18384,10 @@ function showView(viewId, opts) {
         autoNextSec: DEFAULT_AUTONEXT_TIME,
         negativeMark: Number.isFinite(negVal) ? negVal : SCORE_WRONG
       };
-      if (isLiveRoom) createLiveRoom(title, examQs, settings);
-      else startOfflineQuiz(title, examQs, settings, true);
+      if (isLiveRoom) {
+        if (window.PallaLiveRoom?.openCreator) window.PallaLiveRoom.openCreator({ title, questions: examQs, settings, source: 'qbank' });
+        else createLiveRoom(title, examQs, settings);
+      } else startOfflineQuiz(title, examQs, settings, true);
     }
 
     async function callGeminiForQBank(prompt, btnEl, origLabel) {
@@ -23406,7 +23448,16 @@ function showView(viewId, opts) {
     // Instant lightweight badge counts without parsing 2.6MB JSON on startup
     safeBootStep('fastBadges', () => {
       const fEl = document.getElementById('sidebar-formulas-count');
-      if (fEl && (!state.formulas || !state.formulas.length)) fEl.textContent = '1K+';
+      if (fEl) {
+        const mfCnt = Number(window.__PALLA_MANIFEST__?.totalFormulas || 0);
+        const fCnt = (state.formulas && state.formulas.length) ? state.formulas.length : mfCnt;
+        if (fCnt > 0) fEl.textContent = toBnNum(fCnt);
+      }
+      const gEl = document.getElementById('sidebar-graphs-count');
+      if (gEl) {
+        const gCnt = (state.graphs && state.graphs.length) ? state.graphs.length : (typeof DEFAULT_GRAPHS !== 'undefined' ? DEFAULT_GRAPHS.length : 0);
+        gEl.textContent = toBnNum(gCnt);
+      }
       const hEl = document.getElementById('sidebar-history-count');
       if (hEl) hEl.textContent = String((state.matchHistory || []).length);
       const pEl = document.getElementById('sidebar-profiles-count');

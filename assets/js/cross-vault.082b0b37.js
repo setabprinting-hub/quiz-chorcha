@@ -797,6 +797,8 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <label class="pcs-seg-btn" style="cursor:pointer;">JSON / SVG ফাইল বাছাই করুন<input id="pab-file" type="file" accept=".json,.svg,application/json,image/svg+xml" multiple class="hidden" /></label>
           <button type="button" class="pcs-seg-btn" id="pab-parse-btn">প্রিভিউ ও যাচাই করো</button>
+          <button type="button" class="pcs-seg-btn" id="pab-sample-btn">নমুনা JSON দেখো / ডাউনলোড</button>
+          <button type="button" class="pcs-seg-btn" id="pab-prompt-btn">AI প্রম্পট কপি করো</button>
           <button type="button" class="pcs-seg-btn" id="pab-export-btn">ডিফল্ট বান্ডেল এক্সপোর্ট (Repo Sync)</button>
         </div>
         <textarea id="pab-ta" class="pab-ta" placeholder='{"topic":"গতিবিদ্যা","questions":[...],"formulas":[...],"graphs":[...],"flowcharts":[...]}'></textarea>
@@ -890,6 +892,22 @@
     });
 
     card.querySelector('#pab-parse-btn').onclick = parseNow;
+    card.querySelector('#pab-sample-btn').onclick = () => {
+      const sample = getSampleBundleJson();
+      const sTxt = JSON.stringify(sample, null, 2);
+      card.querySelector('#pab-ta').value = sTxt;
+      parseNow();
+      const blob = new Blob([sTxt], { type: 'application/json' });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = u; a.download = 'palla-sample-bundle.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 1000);
+      window.showToast?.('নমুনা JSON বসানো ও ডাউনলোড হয়েছে ✓', 'success');
+    };
+    card.querySelector('#pab-prompt-btn').onclick = () => {
+      const prompt = getAiBundlePrompt();
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(prompt).then(() => window.showToast?.('AI প্রম্পট কপি হয়েছে ✓', 'success')).catch(() => {});
+      else window.showToast?.('AI প্রম্পট প্রস্তুত হয়েছে', 'info');
+    };
     card.querySelector('#pab-close').onclick = close;
     card.querySelector('#pab-cancel').onclick = close;
     card.querySelector('#pab-export-btn').onclick = () => {
@@ -1082,13 +1100,18 @@
         if (document.getElementById('palla-peek-drawer')) { closePeek(); return; }
         document.getElementById('palla-cursor-studio-bd')?.remove();
         document.getElementById('palla-bundle-studio-bd')?.remove();
+        document.getElementById('palla-cmdk-bd')?.remove();
         document.getElementById('palla-kbd-bd')?.remove();
         document.documentElement.classList.remove('palla-modal-open');
         return;
       }
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey) {
+        if (e.key === 'k' || e.key === 'K') { e.preventDefault(); openCommandPalette(); }
+        return;
+      }
+      if (e.altKey) return;
       if (e.key === '?') { openKbdHelp(); return; }
 
       const qbView = document.getElementById('view-qbank');
@@ -1156,11 +1179,240 @@
     window.addEventListener('palla:formulas-ready', () => { idxCache.sig = ''; scheduleDecorate(); });
   }
 
+  /* ---- Sample JSON Template & Battle-Tested AI Prompt ---- */
+  function getSampleBundleJson() {
+    return {
+      app: 'palla-admin-bundle',
+      topicMeta: { subject: 'physics', paper: '1', chapter: 'গতিবিদ্যা', tags: ['BUET', 'DU', 'HSC'] },
+      questions: [{
+        id: 'q_sample_proj_01',
+        number: 1,
+        stem: 'একটি প্রক্ষেপককে $u = 20\\text{ m/s}$ বেগে $45^\\circ$ কোণে নিক্ষেপ করলে আনুভূমিক পাল্লা কত?',
+        options: [
+          { key: 'A', label: 'ক', text: '$40.8\\text{ m}$', rationale: 'সঠিক: $R = u^2\\sin 2\\theta/g = 400/9.8 \\approx 40.8\\text{ m}$' },
+          { key: 'B', label: 'খ', text: '$20.4\\text{ m}$', rationale: 'ভুল: এটি অর্ধেক পাল্লা' },
+          { key: 'C', label: 'গ', text: '$10.2\\text{ m}$', rationale: 'ভুল: এটি সর্বোচ্চ উচ্চতা $H$' },
+          { key: 'D', label: 'ঘ', text: '$81.6\\text{ m}$', rationale: 'ভুল: দ্বিগুণ মান' }
+        ],
+        correctIndex: 0,
+        explanation: { mainFormula: '$$R = \\frac{u^2 \\sin 2\\theta}{g}$$', warning: '$\\theta = 45^\\circ$ হলে পাল্লা সর্বোচ্চ হয়।' },
+        alternatives: ['শর্টকাট: $R_{\\max} = u^2/g$'],
+        twists: ['সর্বোচ্চ উচ্চতা $H = R/4$ হতে পারে'],
+        exams: [{ institution: 'BUET', year: '24-25', label: 'বুয়েট ২৪-২৫' }],
+        timeSec: 30,
+        formulaIds: ['f_sample_proj_r'],
+        graphIds: ['g_sample_proj']
+      }],
+      formulas: [{
+        id: 'f_sample_proj_r', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা',
+        title: 'প্রক্ষেপকের আনুভূমিক পাল্লা',
+        latex: 'R = \\frac{u^2 \\sin 2\\theta}{g} \\\\ H_{\\max} = \\frac{u^2 \\sin^2\\theta}{2g}',
+        vars: [['u', 'নিক্ষেপণ বেগ', 'm/s'], ['\\theta', 'নিক্ষেপণ কোণ', 'deg']],
+        tip: '৪৫° কোণে পাল্লা সর্বোচ্চ।', graphIds: ['g_sample_proj']
+      }],
+      graphs: [{
+        id: 'g_sample_proj', subject: 'physics', paper: '1', topic: 'গতিবিদ্যা',
+        title: 'প্রক্ষেপকের গতিপথ (y–x)', latex: 'y = x\\tan\\theta(1-x/R)',
+        rawSvg: '<svg viewBox="0 0 280 150" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="130" x2="265" y2="130" stroke="currentColor" stroke-opacity="0.5"/><line x1="20" y1="130" x2="20" y2="15" stroke="currentColor" stroke-opacity="0.5"/><path d="M 20 130 Q 140 10 250 130" fill="none" stroke="#38bdf8" stroke-width="2.5"/><text x="122" y="34" fill="currentColor" font-size="11">Hmax</text><text x="235" y="144" fill="currentColor" font-size="11">R</text></svg>'
+      }],
+      flowcharts: [{
+        id: 'fc_sample_kinematics', title: 'গতিবিদ্যার সমীকরণ ধাপ', root: 'সমত্বরণ গতি',
+        groups: [{ label: 'প্রক্ষেপক', subs: [[{ r: 'u, θ', p: 'H, T, R', n: 'পাল্লা ও উচ্চতা' }]] }]
+      }]
+    };
+  }
+
+  function getAiBundlePrompt() {
+    return `তুমি একজন বাংলাদেশের HSC/BUET/DU/CKRUET মানের এডটেক কনটেন্ট ইঞ্জিনিয়ার। নিচের টপিক/প্রশ্ন/ছবি থেকে শুধু VALID JSON (কোনো markdown ব্যাখ্যা ছাড়া) দাও যা Palla অ্যাপে সরাসরি ইমপোর্ট করা যাবে।
+বাধ্যতামূলক নিয়ম:
+1. সব গণিত LaTeX অবশ্যই $$...$$ অথবা $...$ এর ভেতর লিখবে (কখনো \\( \\) বা \\[ \\] ব্যবহার করবে না)।
+2. JSON কাঠামো: { "app":"palla-admin-bundle", "topicMeta":{"subject":"physics|chemistry|math","paper":"1|2","chapter":"..."}, "questions":[...], "formulas":[...], "graphs":[...], "flowcharts":[...] }।
+3. প্রতিটি প্রশ্নে অবশ্যই stem, options (A–D, প্রতিটি {key,label,text,rationale} এবং দরকার হলে option media SVG), correctIndex (0–3), explanation:{mainFormula,warning}, exams:[{institution,year,label}], timeSec, formulaIds, graphIds থাকবে।
+4. প্রতিটি গ্রাফের SVG অবশ্যই ডার্ক/লাইট অ্যাডাপ্টিভ (currentColor ব্যবহার করবে, viewBox="0 0 320 180", অক্ষ-লেবেল ও মূল বিন্দুসহ)।`;
+  }
+
+  /* ---- Offline + AI Deep Graph Extractor (Populates Graph Vault from 0!) ---- */
+  function autoExtractAllGraphs(opts) {
+    const silent = Boolean(opts?.silent);
+    const api = window.PallaGraphsAPI;
+    if (!api?.addGraphs) return 0;
+    const exist = new Set((api.getAll() || []).map((g) => g.rawSvg ? hashStr(g.rawSvg) : (g.id || '')));
+    const found = [];
+
+    // 1. Scan Question stems, explanations & MCQ OPTIONS
+    getQuestions().forEach((raw) => {
+      const q = raw || {};
+      const t0 = (q.topics && q.topics[0]) || {};
+      const subj = normSubj(t0.subject || q.subject) || 'physics';
+      const paper = normPaper(t0.paper || q.paper) || '1';
+      const topic = String(t0.chapter || 'সাধারণ').trim();
+      const mediaItems = [
+        { m: q.questionMedia, label: 'প্রশ্নচিত্র' },
+        { m: q.explanationMedia, label: 'ব্যাখ্যা চিত্র' },
+        ...((q.options || []).map((o, oi) => ({ m: o?.media, label: `অপশন ${o?.label || oi + 1}` })))
+      ];
+      mediaItems.forEach(({ m, label }) => {
+        if (!m || !m.svg) return;
+        const clean = sanitizeSvg(m.svg);
+        if (!clean || clean.length < 40) return;
+        const h = hashStr(clean);
+        if (exist.has(h)) return;
+        exist.add(h);
+        found.push({
+          id: 'grp_q_' + h,
+          subject: subj, paper, topic,
+          title: (m.alt && m.alt.length > 3) ? m.alt : `#${bn(q.number || '')} ${t0.subtopic || topic} (${label})`,
+          latex: Array.isArray(q.formulas) && q.formulas[0] ? String(q.formulas[0]).replace(/^\$\$|\$\$$|^\$|\$$/g, '') : '',
+          rawSvg: clean,
+          note: `প্রশ্ন থেকে যুক্ত${q.reference ? ` • ${q.reference}` : ''}`,
+          sourceQuestionId: q.id
+        });
+      });
+    });
+
+    // 2. Scan Formula Vault rawSvg (first 40 high-quality unique diagrams to keep localStorage fast!)
+    let fAdded = 0;
+    getFormulas().forEach((f) => {
+      if (fAdded >= 40 || !f?.rawSvg) return;
+      const clean = sanitizeSvg(f.rawSvg);
+      if (!clean || clean.length < 50) return;
+      const h = hashStr(clean);
+      if (exist.has(h)) return;
+      exist.add(h);
+      fAdded++;
+      found.push({
+        id: 'grp_f_' + h,
+        subject: normSubj(f.subject) || 'physics',
+        paper: normPaper(f.paper) || '1',
+        topic: String(f.topic || 'সাধারণ').replace(/\(T-[^)]*\)/gi, '').trim(),
+        title: String(f.title || 'সূত্র চিত্র').trim(),
+        latex: String(f.latex || '').replace(/^\$\$|\$\$$|^\$|\$$/g, ''),
+        rawSvg: clean,
+        note: 'সূত্র ভান্ডার থেকে যুক্ত',
+        sourceFormulaId: f.id
+      });
+    });
+
+    if (found.length) {
+      const added = api.addGraphs(found);
+      const sb = document.getElementById('sidebar-graphs-count');
+      if (sb) sb.textContent = bn((api.getAll() || []).length);
+      idxCache.sig = '';
+      if (!silent) window.showToast?.(`✓ ${bn(added)}টি গ্রাফ/চিত্র গ্রাফ ভান্ডারে যুক্ত হয়েছে!`, 'success');
+      return added;
+    }
+    if (!silent) window.showToast?.('সব গ্রাফ আগেই গ্রাফ ভান্ডারে যুক্ত আছে ✓', 'info');
+    return 0;
+  }
+
+  async function extractGraphWithAI(q) {
+    const key = (typeof window.getSavedGeminiApiKey === 'function' ? window.getSavedGeminiApiKey() : localStorage.getItem('qc3x_gemini_api_key')) || '';
+    if (!key) {
+      window.showToast?.('AI গ্রাফ এক্সট্রাকশনের জন্য Gemini API Key সেট করো (Key বাটন)।', 'info');
+      autoExtractAllGraphs({ silent: false });
+      return null;
+    }
+    window.showToast?.('AI গ্রাফ বিশ্লেষণ করছে…', 'info');
+    try {
+      const prompt = `Create ONE clean, labeled, dark/light-adaptive inline SVG graph (viewBox="0 0 340 200", use currentColor for axes/text, clear curve colors like #38bdf8 or #f43f5e, axes ticks & labels) representing the math/physics/chemistry concept in this question:\nStem: ${q.stem || q.question || ''}\nOptions: ${(q.options || []).map((o) => o.text || o).join(' | ')}\nReturn ONLY raw <svg>...</svg>.`;
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2 } })
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const data = await resp.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const m = raw.match(/<svg[\s\S]*?<\/svg>/i);
+      const clean = m ? sanitizeSvg(m[0]) : '';
+      if (!clean) throw new Error('No valid SVG returned');
+      const gObj = {
+        id: 'grp_ai_' + hashStr(clean),
+        subject: normSubj(q.topics?.[0]?.subject) || 'physics',
+        paper: normPaper(q.topics?.[0]?.paper) || '1',
+        topic: q.topics?.[0]?.chapter || 'সাধারণ',
+        title: `AI গ্রাফ — #${bn(q.number || '')}`,
+        rawSvg: clean,
+        note: 'AI দ্বারা প্রশ্ন থেকে তৈরি',
+        sourceQuestionId: q.id
+      };
+      window.PallaGraphsAPI?.addGraphs?.([gObj]);
+      const sb = document.getElementById('sidebar-graphs-count');
+      if (sb) sb.textContent = bn((window.PallaGraphsAPI?.getAll?.() || []).length);
+      openGraphPeek(gObj.id);
+      window.showToast?.('AI গ্রাফ সেভ ও ওপেন হয়েছে ✓', 'success');
+      return gObj;
+    } catch (e) {
+      window.showToast?.('AI গ্রাফ তৈরি হয়নি — অফলাইন এক্সট্রাকশন চালানো হয়েছে।', 'info');
+      autoExtractAllGraphs({ silent: false });
+      return null;
+    }
+  }
+
+  /* ---- Quick Command Palette (Cmd/Ctrl + K) ---- */
+  function openCommandPalette() {
+    document.getElementById('palla-cmdk-bd')?.remove();
+    const bd = document.createElement('div');
+    bd.id = 'palla-cmdk-bd';
+    bd.className = 'palla-modal-bd';
+    bd.innerHTML = `<div class="palla-modal-card" role="dialog" aria-label="কুইক কমান্ড প্যালেট">
+      <input id="pck-search" class="pck-inp" type="search" placeholder="যান: প্রশ্ন, সূত্র, গ্রাফ, ফ্লোচার্ট, লাইভ রুম, কার্সর স্টুডিও..." autofocus />
+      <div class="pck-list" id="pck-list"></div>
+    </div>`;
+    document.body.appendChild(bd);
+    const close = () => bd.remove();
+    bd.onclick = (e) => { if (e.target === bd) close(); };
+
+    const actions = [
+      { label: 'ড্যাশবোর্ড', kind: 'পেজ', run: () => window.showView?.('dashboard') },
+      { label: 'প্রশ্ন ব্যাংক (AI)', kind: 'পেজ', run: () => window.showView?.('qbank') },
+      { label: 'সূত্র ভান্ডার', kind: 'পেজ', run: () => window.showView?.('formulas') },
+      { label: 'গ্রাফ ভান্ডার', kind: 'পেজ', run: () => window.showView?.('graphs') },
+      { label: 'ফ্লো চার্ট', kind: 'পেজ', run: () => window.showView?.('flow') },
+      { label: 'সেভ করা কুইজ', kind: 'পেজ', run: () => window.showView?.('saved-quizzes') },
+      { label: 'চলমান লাইভ রুম', kind: 'পেজ', run: () => window.showView?.('rooms') },
+      { label: 'নতুন লাইভ রুম তৈরি (বট সহ)', kind: 'অ্যাকশন', run: () => window.PallaLiveRoom?.openCreator?.({ questions: getQuestions().slice(0, 20), title: 'কুইক লাইভ রুম' }) },
+      { label: '3D গ্লাস কার্সর স্টুডিও', kind: 'সেটিংস', run: () => window.PallaCursor?.openSettings?.() },
+      { label: 'গ্রাফ ভান্ডারে সব চিত্র এক্সট্রাক্ট করো', kind: 'অ্যাকশন', run: () => autoExtractAllGraphs({ silent: false }) },
+      { label: 'বই শিট কলাম কাস্টমাইজ', kind: 'সূত্র', run: () => window.PallaBookSheet?.openColumnCustomizer?.() }
+    ];
+
+    const listEl = bd.querySelector('#pck-list');
+    const inp = bd.querySelector('#pck-search');
+    const render = () => {
+      const q = (inp.value || '').trim().toLowerCase();
+      const hits = actions.filter((a) => !q || a.label.toLowerCase().includes(q) || a.kind.toLowerCase().includes(q));
+      if (q.length >= 2) {
+        getFormulas().filter((f) => (f.title || '').toLowerCase().includes(q)).slice(0, 4).forEach((f) => {
+          hits.push({ label: f.title, kind: 'সূত্র', run: () => openFormulaPeek(f.id) });
+        });
+        getGraphs().filter((g) => (g.title || '').toLowerCase().includes(q)).slice(0, 4).forEach((g) => {
+          hits.push({ label: g.title, kind: 'গ্রাফ', run: () => openGraphPeek(g.id) });
+        });
+      }
+      listEl.innerHTML = hits.slice(0, 12).map((h, i) => `<button type="button" class="pck-item" data-pck-i="${i}"><span>${esc(h.label)}</span><span class="pck-kind">${esc(h.kind)}</span></button>`).join('') || '<div style="padding:14px;text-align:center;font-size:12px;color:var(--pt-text-muted);">কিছু পাওয়া যায়নি</div>';
+      listEl.querySelectorAll('[data-pck-i]').forEach((b) => {
+        b.onclick = () => { close(); hits[Number(b.dataset.pckI)]?.run?.(); };
+      });
+    };
+    inp.oninput = render;
+    render();
+    setTimeout(() => inp.focus(), 20);
+  }
+
   function boot() {
     mountTopJumper();
     mountKeyboardShortcuts();
     wireDelegation();
     setTimeout(() => { decorateFormulaView(); decorateGraphsView(); decorateFlowView(); }, 600);
+    // Non-blocking idle graph extraction so গ্রাফ ভান্ডার starts alive instead of 0!
+    const idleRun = () => {
+      try {
+        const gLen = (window.PallaGraphsAPI?.getAll?.() || []).length;
+        if (gLen <= 16) autoExtractAllGraphs({ silent: true });
+      } catch (e) {}
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(idleRun, { timeout: 2200 });
+    else setTimeout(idleRun, 1800);
   }
 
   window.PallaCrossVault = {
@@ -1171,9 +1423,13 @@
     detectAssetsInQuestions,
     ingestFromQuestions,
     openAdminBundleStudio,
+    getSampleBundleJson,
+    getAiBundlePrompt,
     invalidateIndex: () => { idxCache.sig = ''; },
     decorateNow: () => { decorateFormulaView(); decorateGraphsView(); decorateFlowView(); }
   };
+  window.PallaGraphExtractor = { autoExtractAll: autoExtractAllGraphs, extractWithAI: extractGraphWithAI };
+  window.PallaCommandPalette = { open: openCommandPalette };
   window.PallaPeek = {
     openGraph: openGraphPeek,
     openFormula: openFormulaPeek,

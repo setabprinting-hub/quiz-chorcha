@@ -475,13 +475,13 @@ html.formula-fullscreen-mode #palla-top-jumper {
 }
 #palla-glass-cursor.is-visible { opacity: 1; }
 
-/* Outer 3D Optical Glass Shell — NO colored glow, crystal-clear center */
+/* Outer 3D Optical Glass Shell — NO colored glow, ZERO CSS geometry transition (rAF owns 100%!) */
 .pgc-shell {
   position: absolute;
   top: 0;
   left: 0;
   box-sizing: border-box;
-  border-radius: var(--pgc-radius, 11px);
+  border-radius: 11px;
   background: var(--pgc-bg, rgba(255, 255, 255, 0.055));
   border: 1px solid var(--pgc-rim, rgba(255, 255, 255, 0.42));
   box-shadow:
@@ -492,8 +492,7 @@ html.formula-fullscreen-mode #palla-top-jumper {
     0 var(--pgc-elev-y, 4px) var(--pgc-elev-blur, 10px) rgba(0, 0, 0, var(--pgc-elev-a, 0.26));
   backdrop-filter: var(--pgc-frost, none);
   -webkit-backdrop-filter: var(--pgc-frost, none);
-  will-change: transform, width, height, border-radius;
-  transition: width 160ms var(--pt-ease), height 160ms var(--pt-ease), border-radius 160ms var(--pt-ease), background 160ms ease, border-color 160ms ease;
+  will-change: transform, width, height;
 }
 /* Specular corner highlight (physical glass edge glint, NOT a glow) */
 .pgc-shell::before {
@@ -741,16 +740,16 @@ html.shanto-mode .pgc-dot {
 .pab-stat strong { display: block; font-size: 16px; color: var(--pt-text); }
 .pab-stat span { font-size: 10px; color: var(--pt-text-muted); font-weight: 700; }
 
-/* Keyboard Shortcut Helper Popover */
+/* Keyboard Shortcut Helper Popover (bottom-right so it NEVER overlaps #sidebar avatar!) */
 #palla-kbd-fab {
   position: fixed;
-  left: max(14px, var(--pt-safe-left));
+  right: max(14px, var(--pt-safe-right));
   bottom: 20px;
   z-index: 48;
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  border: 1px solid var(--pt-border);
+  border: 1px solid var(--pt-border-strong);
   background: var(--pt-surface-solid);
   color: var(--pt-text-muted);
   font-size: 13px;
@@ -759,6 +758,7 @@ html.shanto-mode .pgc-dot {
   display: none;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 @media (min-width: 1024px) {
   #palla-kbd-fab { display: inline-flex; }
@@ -777,4 +777,309 @@ html.formula-fullscreen-mode #palla-kbd-fab { display: none !important; }
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* ============================================================================
+   v64: Strict Flex Sidebar Anti-Scroll-Trap (Pinned Header + Independent Nav Scroll + Pinned Footer)
+   ============================================================================ */
+#sidebar {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+#sidebar > #sidebar-pinned-hdr {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+  background: inherit;
+}
+#sidebar > #sidebar-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding-bottom: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+}
+#sidebar > #sidebar-bottom-section {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================================================
+   v64: Compact 2-Row Formula Vault Header Mode (reclaims huge vertical space!)
+   ============================================================================ */
+html.fv-compact-mode #formula-subject-tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 6px !important;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+html.fv-compact-mode #formula-subject-tabs::-webkit-scrollbar { display: none; }
+html.fv-compact-mode #formula-subject-tabs > button {
+  padding: 6px 11px !important;
+  border-radius: 10px !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+html.fv-compact-mode #formula-subject-tabs > button > div:nth-child(2) { display: none !important; }
+html.fv-compact-mode #formula-filter-card {
+  padding: 7px 9px !important;
+  gap: 5px !important;
+}
+html.fv-compact-mode #formula-filter-card > * + * { margin-top: 5px !important; }
+html.fv-compact-mode #formula-filter-card select,
+html.fv-compact-mode #formula-hover-quick-btn {
+  height: 29px !important;
+  font-size: 10px !important;
+  padding-inline: 6px !important;
+}
+@media (min-width: 1024px) {
+  html:not(.formula-fullscreen-mode) #view-formulas {
+    padding-top: 52px !important;
+  }
+}
+html.fv-compact-mode #formula-hero-header {
+  padding-block: 2px !important;
+  gap: 8px !important;
+}
+html.fv-compact-mode #formula-hero-header p { display: none !important; }
+html.fv-compact-mode #view-formulas { gap: 8px !important; }
+html.fv-compact-mode #view-formulas > * + * { margin-top: 8px !important; }
+
+/* High-contrast Dark/Light return-to-formula pill in QBank */
+#pqb-formula-ret-pill {
+  border: 1px solid rgba(14, 165, 233, 0.65) !important;
+  background: rgba(14, 165, 233, 0.18) !important;
+  color: #bae6fd !important;
+  font-weight: 800 !important;
+}
+html.light-mode #pqb-formula-ret-pill {
+  border-color: #0284c7 !important;
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+}
+html.light-mode #pqb-formula-filter-chip {
+  border-color: #e11d48 !important;
+  background: #ffe4e6 !important;
+  color: #9f1239 !important;
+}
+
+/* ============================================================================
+   v64: Pinned Resizable Book-Sheet Sticky Column Header (#palla-sheet-sticky-bar)
+   ============================================================================ */
+#palla-sheet-sticky-bar {
+  position: sticky;
+  top: 40px;
+  z-index: 42;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  background: var(--pt-surface-solid);
+  border: 1px solid var(--pt-border-strong);
+  border-radius: 10px;
+  padding: 0 4px 0 0;
+  margin-bottom: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  min-height: 36px;
+}
+html.formula-fullscreen-mode #palla-sheet-sticky-bar {
+  top: 40px;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  margin-bottom: 0;
+}
+#palla-sheet-sticky-bar.hidden { display: none !important; }
+.pbs-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pbs-scroll::-webkit-scrollbar { display: none; }
+.pbs-th {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--pt-text);
+  border-right: 1px solid var(--pt-border);
+  white-space: nowrap;
+  user-select: none;
+  box-sizing: border-box;
+}
+.pbs-lbl { overflow: hidden; text-overflow: ellipsis; }
+.pbs-grip {
+  position: absolute;
+  top: 0;
+  right: -6px;
+  width: 12px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 3;
+  touch-action: none;
+}
+.pbs-grip::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.28);
+  transition: background 120ms ease;
+}
+.pbs-grip:hover::after { background: var(--pt-accent); }
+.pbs-col-btn {
+  flex: 0 0 auto;
+  padding: 0 10px;
+  margin: 4px 2px;
+  border-radius: 7px;
+  border: 1px solid var(--pt-border-strong);
+  background: var(--pt-surface-elev);
+  color: var(--pt-text);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+/* Bind Book-Sheet table columns cleanly to resizable CSS vars + generous min equation width */
+.formula-book-table th[data-col-key="serial"],
+.formula-book-table td.fcol-serial-cell {
+  min-width: 44px;
+  padding-inline: 5px;
+  white-space: nowrap;
+}
+.formula-book-table th[data-col-key="latex"],
+.formula-book-table td.fcol-latex-cell {
+  min-width: 190px;
+}
+html[data-bs-wrap-eq="0"] .formula-book-table .formula-eq-line { white-space: nowrap; overflow-x: auto; }
+html[data-bs-density="compact"] .formula-book-table td { padding: 4px 6px !important; }
+html[data-bs-density="lg"] .formula-book-table td { padding: 11px 10px !important; }
+/* Ensure sticky never breaks inside view-formulas */
+#view-formulas { overflow-x: visible !important; }
+.formula-topic-block { overflow: visible !important; }
+.formula-table-scroll { overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+
+/* Formula -> Exam Question Count Badge */
+.palla-fex-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--pt-border);
+  background: rgba(148, 163, 184, 0.08);
+  color: var(--pt-text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.palla-fex-badge.has-qs {
+  border-color: rgba(244, 63, 94, 0.42);
+  background: rgba(190, 18, 60, 0.14);
+  color: #fda4af;
+}
+html.light-mode .palla-fex-badge.has-qs { color: #9f1239; background: rgba(159, 18, 57, 0.09); border-color: rgba(159, 18, 57, 0.34); }
+.palla-fex-badge.is-zero { opacity: 0.55; }
+
+/* Quick Command Palette (Cmd/Ctrl + K) */
+#palla-cmdk-bd .palla-modal-card { max-width: 520px; }
+.pck-inp {
+  width: 100%; padding: 12px 14px; font-size: 14px; border: 0; border-bottom: 1px solid var(--pt-border);
+  background: transparent; color: var(--pt-text); outline: none;
+}
+.pck-list { max-height: 360px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.pck-item {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; border-radius: 10px; border: 0; background: transparent;
+  color: var(--pt-text); font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer;
+}
+.pck-item:hover, .pck-item:focus { background: var(--pt-accent-soft); outline: none; }
+.pck-kind { font-size: 10px; font-weight: 800; color: var(--pt-text-muted); padding: 2px 7px; border-radius: 999px; border: 1px solid var(--pt-border); }
+
+/* Mobile touch-target polish for new controls */
+@media (max-width: 640px) {
+  .pbs-th { padding: 8px 10px; min-height: 40px; }
+  .pbs-col-btn { min-height: 36px; }
+  .palla-fex-badge { min-height: 28px; padding: 2px 8px; }
+}
+
+/* ============================================================================
+   v64: STRICT Max 2-Row Compact Question Bank Header on Desktop (>= 1024px)
+   ============================================================================ */
+@media (min-width: 1024px) {
+  #palla-qb-top-chrome {
+    padding: 6px 10px !important;
+    gap: 5px !important;
+  }
+  #palla-qb-sticky-bar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+  #palla-qb-sticky-bar .pqb-line2-row {
+    flex: 0 0 auto !important;
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+  }
+  #palla-qb-sticky-bar .pqb-line2-left {
+    flex-wrap: nowrap !important;
+    gap: 5px !important;
+  }
+  #palla-qb-sticky-bar .pqb-desk-only { display: none !important; }
+  #palla-qb-sticky-bar .pqb-line2-right { gap: 4px !important; }
+  #palla-qb-sticky-bar #pqb-pagesize-sel,
+  #palla-qb-sticky-bar #pqb-toggle-cols-btn { display: none !important; }
+  #palla-qb-sticky-bar .pqb-queue-strip {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding-bottom: 0 !important;
+    gap: 4px !important;
+    padding-right: 18px !important;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+  }
+  #palla-qb-sticky-bar .pqb-q-pill {
+    min-height: 26px !important;
+    padding: 2px 8px !important;
+    font-size: 10.5px !important;
+  }
+  #palla-qb-sticky-bar .pqb-health-banner,
+  #palla-qb-sticky-bar .pqb-active-strip,
+  #palla-qb-sticky-bar .pqb-bulk-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 35;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+  #palla-qb-top-chrome { position: sticky; top: 0; z-index: 32; }
 }

@@ -1044,16 +1044,17 @@
       schedule();
     };
 
-    const fit = (padding = 14) => {
+    const fit = (padding = 14, minReadable = 0) => {
       refreshBounds();
       const cw = cachedRect.width || 320;
       const ch = cachedRect.height || 220;
       const sw = stageBaseW || 1;
       const sh = stageBaseH || 1;
-      const ns = clampScale(Math.min(1, (cw - padding * 2) / sw, (ch - padding * 2) / sh));
+      const raw = Math.min(1, (cw - padding * 2) / sw, (ch - padding * 2) / sh);
+      const ns = clampScale(minReadable > 0 ? Math.max(minReadable, raw) : raw);
       state.scale = ns;
       state.x = Math.max(padding / 2, (cw - sw * ns) / 2);
-      state.y = Math.max(padding / 2, (ch - sh * ns) / 2);
+      state.y = raw < minReadable ? padding : Math.max(padding / 2, (ch - sh * ns) / 2);
       schedule();
     };
 
@@ -1337,7 +1338,7 @@
         onChange: (st) => { lbl.textContent = Math.round(st.scale * 100) + '%'; }
       });
 
-      setTimeout(() => ctrl.fit(12), 80);
+      setTimeout(() => ctrl.fit(12, window.innerWidth >= 768 ? 0.78 : 0), 80);
 
       bar.addEventListener('click', (e) => {
         const b = e.target.closest('[data-vz]');

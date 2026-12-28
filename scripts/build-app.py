@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v63'
+CACHE_VERSION = 'palla-pwa-v64'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -343,18 +343,20 @@ def main():
     chrome_js = '\n;\n'.join(classic_chunks)
     chrome_url, _, chrome_sz = write_hashed(ASSETS_JS, 'chrome-ui', 'js', chrome_js.encode('utf-8'))
 
-    # Write qb-topic-classifier.js, qb-engine.js, store.js, compute-worker.js, qbank-upgrade.js, glass-cursor.js, cross-vault.js
+    # Write qb-topic-classifier.js, qb-engine.js, store.js, compute-worker.js, glass-cursor.js, cross-vault.js, live-room-studio.js, book-sheet-engine.js, qbank-upgrade.js
     clf_url, _, clf_sz = write_hashed(ASSETS_JS, 'qb-topic-classifier', 'js', open(os.path.join(ROOT, 'src', 'qb-topic-classifier.js'), 'rb').read())
     qb_engine_url, _, qb_engine_sz = write_hashed(ASSETS_JS, 'qb-engine', 'js', open(os.path.join(ROOT, 'src', 'qb-engine.js'), 'rb').read())
     worker_url, _, worker_sz = write_hashed(ASSETS_JS, 'compute-worker', 'js', open(os.path.join(ROOT, 'src', 'compute-worker.js'), 'rb').read())
     store_url, _, store_sz = write_hashed(ASSETS_JS, 'store', 'js', open(os.path.join(ROOT, 'src', 'store.js'), 'rb').read())
     gc_url, _, gc_sz = write_hashed(ASSETS_JS, 'glass-cursor', 'js', open(os.path.join(ROOT, 'src', 'glass-cursor.js'), 'rb').read())
+    lr_url, _, lr_sz = write_hashed(ASSETS_JS, 'live-room-studio', 'js', open(os.path.join(ROOT, 'src', 'live-room-studio.js'), 'rb').read())
+    bs_url, _, bs_sz = write_hashed(ASSETS_JS, 'book-sheet-engine', 'js', open(os.path.join(ROOT, 'src', 'book-sheet-engine.js'), 'rb').read())
     cv_url, _, cv_sz = write_hashed(ASSETS_JS, 'cross-vault', 'js', open(os.path.join(ROOT, 'src', 'cross-vault.js'), 'rb').read())
     qb_url, _, qb_sz = write_hashed(ASSETS_JS, 'qbank-upgrade', 'js', open(os.path.join(ROOT, 'src', 'qbank-upgrade.js'), 'rb').read())
 
-    print(f"JS bundled: clf={clf_sz:,}B, qb-engine={qb_engine_sz:,}B, store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, glass-cursor={gc_sz:,}B, cross-vault={cv_sz:,}B, qbank-upgrade={qb_sz:,}B")
+    print(f"JS bundled: clf={clf_sz:,}B, qb-engine={qb_engine_sz:,}B, store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, glass-cursor={gc_sz:,}B, live-room={lr_sz:,}B, book-sheet={bs_sz:,}B, cross-vault={cv_sz:,}B, qbank-upgrade={qb_sz:,}B")
 
-    # Inject manifest + qb-topic-classifier + qb-engine + store + module-app + chrome-ui + glass-cursor + cross-vault + qbank-upgrade cleanly
+    # Inject manifest + modules cleanly
     boot_block = (
         f'\n<script>window.__PALLA_MANIFEST__={json.dumps(manifest, ensure_ascii=False, separators=(",", ":"))};'
         f'window.__PALLA_WORKER_URL__={json.dumps(worker_url)};'
@@ -366,6 +368,8 @@ def main():
         f'\n<script type="module" src="{mod_url}"></script>'
         f'\n<script defer src="{chrome_url}"></script>'
         f'\n<script defer src="{gc_url}"></script>'
+        f'\n<script defer src="{lr_url}"></script>'
+        f'\n<script defer src="{bs_url}"></script>'
         f'\n<script defer src="{cv_url}"></script>'
         f'\n<script defer src="{qb_url}"></script>\n'
     )
@@ -398,6 +402,8 @@ def main():
         mod_url,
         chrome_url,
         gc_url,
+        lr_url,
+        bs_url,
         cv_url,
         qb_url,
         './assets/vendor/katex/katex.min.css',

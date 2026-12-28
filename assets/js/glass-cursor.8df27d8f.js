@@ -1,0 +1,447 @@
+/* ============================================================================
+   Palla Silky Zero-Fight 120Hz 3D Optical Glass Cursor Studio
+   - ZERO CSS transitions on transform/left/top/width/height/radius (ZERO fight w/ rAF!)
+   - ZERO getBoundingClientRect() or elementFromPoint() inside pointermove!
+   - Caches hovered target rects on pointerover; invalidates on scroll/resize.
+   - 8 sculpted zero-glow optical presets (default: vision-glass)
+   - True 2nd-order spring-damper solver; auto-pauses when idle (0% CPU).
+   - Auto-disabled on touch devices w/ optional non-glowing hairline tap ripple.
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  const PREF_KEY = 'palla_glass_cursor_v2';
+  const PRESETS = [
+    { id: 'vision-glass', name: 'Vision Glass', sub: 'Apple/VisionOS স্কোয়ার্কল', defRound: 11, defW: 26, defH: 26 },
+    { id: 'linear-ring',  name: 'Linear Ring',  sub: 'Linear/Stripe হেয়ারলাইন রিং', defRound: 999, defW: 24, defH: 24 },
+    { id: 'arc-pill',     name: 'Arc Pill',     sub: 'Arc/Raycast ক্যাপসুল মরফ', defRound: 999, defW: 30, defH: 20 },
+    { id: 'framer-tag',   name: 'Framer Tag',   sub: 'Framer পয়েন্টার + মাইক্রো ট্যাগ', defRound: 8, defW: 20, defH: 20 },
+    { id: 'lusion-drop',  name: 'Lusion Drop',  sub: 'ফ্লুইড গ্লাস ড্রপ + ইনর্শিয়া', defRound: 999, defW: 26, defH: 26 },
+    { id: 'stripe-sheen', name: 'Stripe Sheen', sub: 'প্রিসিশন + নিউট্রাল এজ শীন', defRound: 10, defW: 24, defH: 24 },
+    { id: 'notion-beam',  name: 'Notion Beam',  sub: 'রিডিং বিম (সূত্র ও বাংলা)', defRound: 6, defW: 6, defH: 28 },
+    { id: 'native',       name: 'সিস্টেম কার্সর', sub: 'ডিফল্ট OS কার্সর', defRound: 0, defW: 0, defH: 0 }
+  ];
+
+  // Tuned snappy 2nd-order spring-damper physics (instant weighted feel — zero sluggish drag!)
+  const PHYSICS_MAP = {
+    tight:   { k: 1200, d: 68, m: 1.0 },
+    fluid:   { k: 620,  d: 44, m: 1.0 },
+    elastic: { k: 340,  d: 21, m: 1.0 }
+  };
+  const SIZE_MULT = { sm: 0.84, md: 1.0, lg: 1.24 };
+  const TINT_MAP = {
+    crystal: { darkBg: 'rgba(255,255,255,0.055)', lightBg: 'rgba(255,255,255,0.12)', darkRim: 'rgba(255,255,255,0.44)', lightRim: 'rgba(15,23,42,0.28)', dotDark: '#f8fafc', dotLight: '#0f172a' },
+    warm:    { darkBg: 'rgba(254,243,199,0.055)', lightBg: 'rgba(254,243,199,0.16)', darkRim: 'rgba(253,230,138,0.4)',  lightRim: 'rgba(120,53,15,0.26)',  dotDark: '#fef3c7', dotLight: '#451a03' },
+    slate:   { darkBg: 'rgba(203,213,225,0.055)', lightBg: 'rgba(100,116,139,0.08)', darkRim: 'rgba(203,213,225,0.4)',  lightRim: 'rgba(51,65,85,0.3)',    dotDark: '#e2e8f0', dotLight: '#1e293b' },
+    maroon:  { darkBg: 'rgba(244,63,94,0.04)',    lightBg: 'rgba(159,18,57,0.055)',  darkRim: 'rgba(253,164,175,0.44)', lightRim: 'rgba(159,18,57,0.34)',  dotDark: '#fda4af', dotLight: '#9f1239' }
+  };
+  const DEFAULT_PREFS = {
+    preset: 'vision-glass', roundness: 11, depth: 58, frost: 'clear',
+    size: 'md', tint: 'crystal', physics: 'fluid',
+    hoverMorph: true, hoverTag: true, clickStyle: 'ring', touchRipple: true
+  };
+
+  let prefs = { ...DEFAULT_PREFS };
+  function loadPrefs() {
+    try {
+      ['palla_cursor_mode_v1', 'palla_cursor_prefs_v2', 'palla_glass_cursor_v1'].forEach((k) => {
+        if (k !== PREF_KEY && k !== 'palla_glass_cursor_v1') localStorage.removeItem(k);
+      });
+      const s = JSON.parse(localStorage.getItem(PREF_KEY) || localStorage.getItem('palla_glass_cursor_v1') || 'null');
+      if (s && typeof s === 'object') {
+        if (PRESETS.some((p) => p.id === s.preset)) prefs.preset = s.preset;
+        if (Number.isFinite(Number(s.roundness))) prefs.roundness = Math.max(4, Math.min(999, Number(s.roundness)));
+        if (Number.isFinite(Number(s.depth))) prefs.depth = Math.max(0, Math.min(100, Number(s.depth)));
+        if (['clear', 'frost', 'lens'].includes(s.frost)) prefs.frost = s.frost;
+        if (['sm', 'md', 'lg'].includes(s.size)) prefs.size = s.size;
+        if (TINT_MAP[s.tint]) prefs.tint = s.tint;
+        if (PHYSICS_MAP[s.physics]) prefs.physics = s.physics;
+        if (typeof s.hoverMorph === 'boolean') prefs.hoverMorph = s.hoverMorph;
+        if (typeof s.hoverTag === 'boolean') prefs.hoverTag = s.hoverTag;
+        if (['tuck', 'ring', 'double', 'off'].includes(s.clickStyle)) prefs.clickStyle = s.clickStyle;
+        if (typeof s.touchRipple === 'boolean') prefs.touchRipple = s.touchRipple;
+      }
+    } catch (e) {}
+  }
+  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
+
+  const isFine = () => Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
+  const isReduced = () => document.documentElement.classList.contains('shanto-mode') || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+  let rootEl = null, shellEl = null, dotEl = null, tagEl = null, ptrSvgWrap = null;
+  const sim = {
+    x: -200, y: -200, vx: 0, vy: 0,
+    tx: -200, ty: -200,
+    w: 26, h: 26, vw: 0, vh: 0, tw: 26, th: 26,
+    r: 11, tr: 11,
+    ps: 1, tps: 1,
+    raf: 0, lastTs: 0,
+    vis: false, overText: false,
+    cachedMorph: null, // cached ONLY on pointerover — NEVER read in pointermove!
+    cachedEl: null
+  };
+
+  function resolveTag(el) {
+    if (!el?.closest) return '';
+    if (el.closest('[data-pqb-reset], #qbank-reset-marks-btn')) return 'রিসেট';
+    if (el.closest('[data-pqb-goto-graph], .formula-graph-link-btn, [data-cv-open="graph"]')) return 'গ্রাফ';
+    if (el.closest('[data-pqb-goto-formula], [data-cv-open="formula"], .palla-fex-badge')) return 'সূত্র';
+    if (el.closest('[data-pqb-goto-flow], [data-cv-open="flow"]')) return 'ফ্লো';
+    if (el.closest('[data-pqb-bookmark]')) return 'বুকমার্ক';
+    if (el.closest('.pqb-opt')) return 'উত্তর';
+    if (el.closest('button, a, [role="button"]')) return 'খোলো';
+    return '';
+  }
+
+  function buildDom() {
+    ['palla-custom-cursor', 'palla-cursor-wave', 'palla-cursor-modal'].forEach((id) => document.getElementById(id)?.remove());
+    if (rootEl) return;
+    rootEl = document.createElement('div');
+    rootEl.id = 'palla-glass-cursor';
+    rootEl.setAttribute('aria-hidden', 'true');
+    // Force zero CSS transitions on geometry so CSS NEVER fights rAF!
+    rootEl.style.transition = 'opacity 120ms ease';
+
+    shellEl = document.createElement('div');
+    shellEl.className = 'pgc-shell';
+    shellEl.style.transition = 'background 140ms ease, border-color 140ms ease';
+
+    ptrSvgWrap = document.createElement('div');
+    ptrSvgWrap.style.cssText = 'position:absolute;top:0;left:0;display:none;transform-origin:3px 2px;';
+    ptrSvgWrap.innerHTML = '<svg class="pgc-pointer-svg" viewBox="0 0 24 24" fill="none"><path d="M4 3L19 10.5L12.2 12.6L9.2 19.5L4 3Z" fill="rgba(255,255,255,0.14)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
+    tagEl = document.createElement('span');
+    tagEl.className = 'pgc-tag';
+
+    rootEl.appendChild(shellEl);
+    rootEl.appendChild(ptrSvgWrap);
+    rootEl.appendChild(tagEl);
+
+    dotEl = document.createElement('div');
+    dotEl.className = 'pgc-dot';
+    dotEl.style.transition = 'opacity 100ms ease';
+    dotEl.setAttribute('aria-hidden', 'true');
+
+    document.body.appendChild(rootEl);
+    document.body.appendChild(dotEl);
+  }
+
+  function baseGeom() {
+    const p = PRESETS.find((x) => x.id === prefs.preset) || PRESETS[0];
+    const m = SIZE_MULT[prefs.size] || 1;
+    const rad = (prefs.preset === 'linear-ring' || prefs.preset === 'arc-pill' || prefs.preset === 'lusion-drop')
+      ? 999 : (prefs.preset === 'notion-beam' ? 6 : prefs.roundness);
+    return { w: Math.round(p.defW * m), h: Math.round(p.defH * m), r: rad };
+  }
+
+  function applyTokens() {
+    if (!rootEl || !shellEl || !dotEl) return;
+    const on = isFine() && prefs.preset !== 'native' && !document.documentElement.classList.contains('shanto-mode');
+    document.documentElement.classList.toggle('palla-glass-cursor-active', on);
+    if (!on) {
+      rootEl.classList.remove('is-visible');
+      dotEl.classList.remove('is-visible');
+      if (sim.raf) { cancelAnimationFrame(sim.raf); sim.raf = 0; }
+      return;
+    }
+    const isLight = document.documentElement.classList.contains('light-mode');
+    const t = TINT_MAP[prefs.tint] || TINT_MAP.crystal;
+    const d = prefs.depth / 100;
+    const bg = prefs.frost === 'frost'
+      ? (isLight ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.085)')
+      : (isLight ? t.lightBg : t.darkBg);
+    shellEl.style.setProperty('--pgc-bg', bg);
+    shellEl.style.setProperty('--pgc-rim', isLight ? t.lightRim : t.darkRim);
+    shellEl.style.setProperty('--pgc-frost', prefs.frost === 'frost' ? 'blur(5px) saturate(1.12)' : (prefs.frost === 'lens' ? 'contrast(1.06) brightness(1.05)' : 'none'));
+    shellEl.style.setProperty('--pgc-glint', (0.1 + d * 0.28).toFixed(2));
+    shellEl.style.setProperty('--pgc-spec-top', isLight ? `rgba(255,255,255,${(0.62 + d * 0.34).toFixed(2)})` : `rgba(255,255,255,${(0.28 + d * 0.44).toFixed(2)})`);
+    shellEl.style.setProperty('--pgc-spec-left', isLight ? `rgba(255,255,255,${(0.38 + d * 0.28).toFixed(2)})` : `rgba(255,255,255,${(0.16 + d * 0.24).toFixed(2)})`);
+    shellEl.style.setProperty('--pgc-spec-bot', isLight ? `rgba(15,23,42,${(0.08 + d * 0.18).toFixed(2)})` : `rgba(0,0,0,${(0.2 + d * 0.3).toFixed(2)})`);
+    shellEl.style.setProperty('--pgc-spec-right', isLight ? `rgba(15,23,42,${(0.06 + d * 0.14).toFixed(2)})` : `rgba(0,0,0,${(0.14 + d * 0.22).toFixed(2)})`);
+    shellEl.style.setProperty('--pgc-elev-y', `${(1 + d * 6).toFixed(1)}px`);
+    shellEl.style.setProperty('--pgc-elev-blur', `${(3 + d * 10).toFixed(1)}px`);
+    shellEl.style.setProperty('--pgc-elev-a', isLight ? (0.08 + d * 0.12).toFixed(2) : (0.16 + d * 0.26).toFixed(2));
+    dotEl.style.setProperty('--pgc-dot', isLight ? t.dotLight : t.dotDark);
+    rootEl.style.color = isLight ? '#0f172a' : '#f8fafc';
+
+    const isFramer = prefs.preset === 'framer-tag';
+    shellEl.style.display = isFramer ? 'none' : 'block';
+    ptrSvgWrap.style.display = isFramer ? 'block' : 'none';
+    dotEl.style.display = (isFramer || prefs.preset === 'notion-beam') ? 'none' : 'block';
+    if (!sim.cachedMorph) {
+      const g = baseGeom();
+      sim.tw = g.w; sim.th = g.h; sim.tr = g.r;
+      sim.w = g.w; sim.h = g.h; sim.r = g.r;
+      shellEl.style.width = `${g.w}px`;
+      shellEl.style.height = `${g.h}px`;
+      shellEl.style.borderRadius = `${g.r}px`;
+    }
+    shellEl.style.borderWidth = (prefs.preset === 'linear-ring' || prefs.preset === 'stripe-sheen') ? '1.15px' : '1px';
+  }
+
+  function tick(ts) {
+    if (!sim.lastTs) sim.lastTs = ts;
+    const dt = Math.min(0.05, Math.max(0.001, (ts - sim.lastTs) / 1000));
+    sim.lastTs = ts;
+
+    const ph = isReduced() ? PHYSICS_MAP.tight : (PHYSICS_MAP[prefs.physics] || PHYSICS_MAP.fluid);
+    const m = sim.cachedMorph;
+    const tgtX = m ? m.cx : sim.tx;
+    const tgtY = m ? m.cy : sim.ty;
+
+    // 2nd-order spring-damper for position
+    sim.vx += ((ph.k * (tgtX - sim.x) - ph.d * sim.vx) / ph.m) * dt;
+    sim.vy += ((ph.k * (tgtY - sim.y) - ph.d * sim.vy) / ph.m) * dt;
+    sim.x += sim.vx * dt;
+    sim.y += sim.vy * dt;
+
+    // Spring interpolate width/height/radius in JS (ZERO CSS transition fight!)
+    const kw = 680, dw = 48;
+    sim.vw += (kw * (sim.tw - sim.w) - dw * sim.vw) * dt;
+    sim.vh += (kw * (sim.th - sim.h) - dw * sim.vh) * dt;
+    sim.w = Math.max(6, sim.w + sim.vw * dt);
+    sim.h = Math.max(6, sim.h + sim.vh * dt);
+    sim.r += (sim.tr - sim.r) * Math.min(1, dt * 20);
+    sim.ps += (sim.tps - sim.ps) * Math.min(1, dt * 26);
+
+    // Subtle capped velocity stretch (zero wild wobble) & specular tilt
+    let rot = 0, sx = sim.ps, sy = sim.ps;
+    if ((prefs.preset === 'lusion-drop' || prefs.preset === 'stripe-sheen') && !m && !isReduced()) {
+      const spd = Math.hypot(sim.vx, sim.vy);
+      if (spd > 65) {
+        const str = Math.min(prefs.preset === 'lusion-drop' ? 0.24 : 0.1, spd / 3400);
+        sx = sim.ps * (1 + str);
+        sy = sim.ps * (1 - str * 0.5);
+        rot = Math.atan2(sim.vy, sim.vx) * 57.2958;
+      }
+    }
+
+    if (prefs.preset === 'framer-tag') {
+      rootEl.style.transform = `translate3d(${(sim.x - 3).toFixed(2)}px, ${(sim.y - 2).toFixed(2)}px, 0)`;
+      ptrSvgWrap.style.transform = `scale(${sim.ps.toFixed(3)})`;
+    } else {
+      rootEl.style.transform = `translate3d(${sim.x.toFixed(2)}px, ${sim.y.toFixed(2)}px, 0)`;
+      shellEl.style.width = `${sim.w.toFixed(1)}px`;
+      shellEl.style.height = `${sim.h.toFixed(1)}px`;
+      shellEl.style.borderRadius = `${Math.round(sim.r)}px`;
+      shellEl.style.transform = `translate3d(${(-sim.w * 0.5).toFixed(1)}px, ${(-sim.h * 0.5).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scaleX(${sx.toFixed(3)}) scaleY(${sy.toFixed(3)})`;
+    }
+
+    const done = Math.abs(tgtX - sim.x) < 0.2 && Math.abs(tgtY - sim.y) < 0.2 &&
+                 Math.abs(sim.vx) < 0.5 && Math.abs(sim.vy) < 0.5 &&
+                 Math.abs(sim.tw - sim.w) < 0.3 && Math.abs(sim.th - sim.h) < 0.3 &&
+                 Math.abs(sim.tps - sim.ps) < 0.006;
+    if (done) { sim.raf = 0; sim.lastTs = 0; }
+    else { sim.raf = requestAnimationFrame(tick); }
+  }
+
+  function wake() {
+    if (!sim.raf && isFine() && prefs.preset !== 'native' && !document.documentElement.classList.contains('shanto-mode')) {
+      sim.lastTs = 0;
+      sim.raf = requestAnimationFrame(tick);
+    }
+  }
+
+  function spawnClick(x, y, isTouch) {
+    if (isReduced()) return;
+    if (isTouch) {
+      if (!prefs.touchRipple) return;
+      const el = document.createElement('span');
+      el.className = 'pgc-touch-ripple';
+      el.style.left = `${x}px`; el.style.top = `${y}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 380);
+      return;
+    }
+    if (prefs.clickStyle !== 'off') {
+      sim.tps = 0.86;
+      wake();
+    }
+    if (prefs.clickStyle === 'ring' || prefs.clickStyle === 'double') {
+      const r1 = document.createElement('span');
+      r1.className = 'pgc-ring';
+      r1.style.left = `${x}px`; r1.style.top = `${y}px`;
+      document.body.appendChild(r1);
+      setTimeout(() => r1.remove(), 410);
+      if (prefs.clickStyle === 'double') {
+        const r2 = document.createElement('span');
+        r2.className = 'pgc-ring is-second';
+        r2.style.left = `${x}px`; r2.style.top = `${y}px`;
+        document.body.appendChild(r2);
+        setTimeout(() => r2.remove(), 550);
+      }
+    }
+  }
+
+  function clearMorph() {
+    sim.cachedMorph = null;
+    sim.cachedEl = null;
+    const g = baseGeom();
+    sim.tw = g.w; sim.th = g.h; sim.tr = g.r;
+  }
+
+  function wire() {
+    // ZERO layout reads in pointermove! Only pure coordinate updates + dot 1:1 lock!
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || prefs.preset === 'native' || !isFine()) return;
+      sim.tx = e.clientX;
+      sim.ty = e.clientY;
+      dotEl.style.transform = `translate3d(${sim.tx.toFixed(1)}px, ${sim.ty.toFixed(1)}px, 0)`;
+      if (!sim.overText && !document.documentElement.classList.contains('shanto-mode')) {
+        if (!sim.vis) { sim.x = sim.tx; sim.y = sim.ty; sim.vx = 0; sim.vy = 0; sim.vis = true; }
+        rootEl.classList.add('is-visible');
+        dotEl.classList.add('is-visible');
+      }
+      wake();
+    }, { passive: true });
+
+    // Cache target rect ONLY on pointerover (never every frame!)
+    document.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse' || prefs.preset === 'native' || !isFine()) return;
+      const t = e.target;
+      const isText = Boolean(t?.closest?.('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]'));
+      sim.overText = isText;
+      document.documentElement.classList.toggle('palla-cursor-text-hover', isText);
+      if (isText) {
+        clearMorph();
+        rootEl.classList.remove('is-visible');
+        dotEl.classList.remove('is-visible');
+        return;
+      }
+      if (prefs.preset === 'framer-tag') {
+        const lbl = prefs.hoverTag ? resolveTag(t) : '';
+        tagEl.textContent = lbl;
+        tagEl.classList.toggle('is-shown', Boolean(lbl));
+        clearMorph();
+        return;
+      }
+      const el = prefs.hoverMorph ? t?.closest?.('button, a, [role="button"], .pqb-subj-pill, .pqb-facet-pill, .palla-link-chip, .palla-fex-badge, .pcs-preview-btn') : null;
+      if (el && (prefs.preset === 'linear-ring' || prefs.preset === 'arc-pill' || prefs.preset === 'vision-glass' || prefs.preset === 'stripe-sheen')) {
+        if (el !== sim.cachedEl) {
+          const r = el.getBoundingClientRect();
+          if (r.width >= 16 && r.width <= 260 && r.height >= 16 && r.height <= 90) {
+            const pad = prefs.preset === 'linear-ring' ? 3 : 2;
+            sim.cachedEl = el;
+            sim.cachedMorph = { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+            sim.tw = r.width + pad * 2;
+            sim.th = r.height + pad * 2;
+            const br = parseFloat(getComputedStyle(el).borderRadius) || 10;
+            sim.tr = Math.min(999, br + pad);
+            wake();
+            return;
+          }
+        } else return;
+      }
+      if (sim.cachedMorph) { clearMorph(); wake(); }
+    }, { passive: true });
+
+    const invalidate = () => { if (sim.cachedMorph) { clearMorph(); wake(); } };
+    window.addEventListener('scroll', invalidate, { passive: true, capture: true });
+    window.addEventListener('resize', invalidate, { passive: true });
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') { spawnClick(e.clientX, e.clientY, true); return; }
+      if (e.pointerType !== 'mouse' || prefs.preset === 'native' || !isFine()) return;
+      spawnClick(e.clientX, e.clientY, false);
+    }, { passive: true });
+    document.addEventListener('pointerup', () => { sim.tps = 1; wake(); }, { passive: true });
+    document.addEventListener('pointerleave', () => { sim.vis = false; clearMorph(); rootEl?.classList.remove('is-visible'); dotEl?.classList.remove('is-visible'); });
+    new MutationObserver(applyTokens).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function openStudio() {
+    document.getElementById('palla-cursor-studio-bd')?.remove();
+    const bd = document.createElement('div');
+    bd.id = 'palla-cursor-studio-bd';
+    bd.className = 'palla-modal-bd';
+    document.documentElement.classList.add('palla-modal-open');
+    const close = () => { bd.remove(); document.documentElement.classList.remove('palla-modal-open'); };
+    const card = document.createElement('div');
+    card.className = 'palla-modal-card';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', '3D গ্লাস কার্সর স্টুডিও');
+    bd.appendChild(card);
+
+    const draw = () => {
+      const seg = (k, arr) => arr.map(([v, l]) => `<button type="button" class="pcs-seg-btn ${prefs[k] === v ? 'is-active' : ''}" data-pcs-set="${k}" data-pcs-val="${v}">${l}</button>`).join('');
+      card.innerHTML = `
+        <div class="palla-modal-hdr">
+          <strong style="font-size:14.5px;">3D গ্লাস কার্সর স্টুডিও (Zero-Fight 120Hz)</strong>
+          <button type="button" class="palla-peek-close" data-pcs-close aria-label="বন্ধ করো">✕</button>
+        </div>
+        <div class="palla-modal-body">
+          ${!isFine() ? '<div style="font-size:11.5px;padding:8px 10px;border-radius:10px;border:1px solid var(--pt-border);background:var(--pt-surface-elev);color:var(--pt-text-muted);">মোবাইলে ফ্লোটিং কার্সর বন্ধ থাকে; নিচের <strong>টাচ গ্লাস রিপল</strong> কাজ করবে।</div>' : ''}
+          <div class="pcs-preview-pad">
+            <p>গ্লাসের ভেতর দিয়ে বাংলা ও সমীকরণ একদম পরিষ্কার দেখা যায় (E = mc², H₂O, ১/২)</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button type="button" class="pcs-preview-btn" data-pqb-goto-graph="1">গ্রাফ</button>
+              <button type="button" class="pcs-preview-btn" data-pqb-goto-formula="1">সূত্র</button>
+              <button type="button" class="pcs-preview-btn" data-pqb-reset="1">রিসেট</button>
+            </div>
+          </div>
+          <div class="pcs-ctrl-row">
+            <div class="pcs-ctrl-lbl"><span>প্রিসেট (৮টি)</span><span style="opacity:.75;">কোনো গ্লো নেই</span></div>
+            <div class="pcs-preset-grid">
+              ${PRESETS.map((p) => `<button type="button" class="pcs-preset-card ${prefs.preset === p.id ? 'is-active' : ''}" data-pcs-preset="${p.id}"><strong>${p.name}</strong><span>${p.sub}</span></button>`).join('')}
+            </div>
+          </div>
+          <div class="pcs-ctrl-row">
+            <div class="pcs-ctrl-lbl"><span>কর্নার রাউন্ডনেস</span><span>${prefs.roundness > 100 ? 'পিল' : `${prefs.roundness}px`}</span></div>
+            <input type="range" min="4" max="24" value="${Math.min(24, prefs.roundness)}" data-pcs-range="roundness" style="accent-color:var(--pt-accent);width:100%;" />
+          </div>
+          <div class="pcs-ctrl-row">
+            <div class="pcs-ctrl-lbl"><span>3D গ্লাস ডেপথ / বেভেল</span><span>${prefs.depth}%</span></div>
+            <input type="range" min="0" max="100" step="2" value="${prefs.depth}" data-pcs-range="depth" style="accent-color:var(--pt-accent);width:100%;" />
+          </div>
+          <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>গ্লাস ফ্রস্ট</span></div><div class="pcs-seg">${seg('frost', [['clear', 'ক্রিস্টাল ক্লিয়ার'], ['frost', 'হালকা ফ্রস্ট'], ['lens', 'অপটিক্যাল লেন্স']])}</div></div>
+          <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>সাইজ ও রিম টিন্ট</span></div><div class="pcs-seg">${seg('size', [['sm', 'ছোট'], ['md', 'স্ট্যান্ডার্ড'], ['lg', 'বড়']])}${seg('tint', [['crystal', 'ক্রিস্টাল'], ['warm', 'ওয়ার্ম'], ['slate', 'স্লেট'], ['maroon', 'মেরুন এজ']])}</div></div>
+          <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>ফিজিক্স / ইনর্শিয়া</span></div><div class="pcs-seg">${seg('physics', [['tight', 'Instant Snap'], ['fluid', 'Fluid Optical'], ['elastic', 'Elastic Wobble']])}</div></div>
+          <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>ক্লিক অ্যানিমেশন (জিরো গ্লো)</span></div><div class="pcs-seg">${seg('clickStyle', [['tuck', 'টাক'], ['ring', 'হেয়ারলাইন রিং'], ['double', 'ডাবল রিং'], ['off', 'বন্ধ']])}</div></div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-pcs-chk="hoverMorph" ${prefs.hoverMorph ? 'checked' : ''} style="accent-color:var(--pt-accent);" /> ম্যাগনেটিক আউটলাইন</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-pcs-chk="hoverTag" ${prefs.hoverTag ? 'checked' : ''} style="accent-color:var(--pt-accent);" /> মাইক্রো ট্যাগ</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-pcs-chk="touchRipple" ${prefs.touchRipple ? 'checked' : ''} style="accent-color:var(--pt-accent);" /> মোবাইল টাচ রিপল</label>
+          </div>
+        </div>
+        <div class="palla-modal-foot">
+          <button type="button" class="pcs-seg-btn" data-pcs-reset>ডিফল্ট</button>
+          <button type="button" class="pcs-seg-btn is-active" data-pcs-close>সম্পন্ন</button>
+        </div>`;
+      card.querySelectorAll('[data-pcs-close]').forEach((b) => { b.onclick = close; });
+      card.querySelectorAll('[data-pcs-preset]').forEach((b) => {
+        b.onclick = () => {
+          const p = PRESETS.find((x) => x.id === b.dataset.pcsPreset);
+          prefs.preset = b.dataset.pcsPreset;
+          if (p && p.defRound > 0 && p.defRound < 100) prefs.roundness = p.defRound;
+          savePrefs(); clearMorph(); applyTokens(); draw();
+        };
+      });
+      card.querySelectorAll('[data-pcs-set]').forEach((b) => { b.onclick = () => { prefs[b.dataset.pcsSet] = b.dataset.pcsVal; savePrefs(); applyTokens(); draw(); }; });
+      card.querySelectorAll('[data-pcs-range]').forEach((inp) => {
+        inp.oninput = () => {
+          prefs[inp.dataset.pcsRange] = Number(inp.value); savePrefs(); applyTokens();
+          const l = inp.previousElementSibling?.querySelector('span:last-child');
+          if (l) l.textContent = inp.dataset.pcsRange === 'roundness' ? `${inp.value}px` : `${inp.value}%`;
+        };
+      });
+      card.querySelectorAll('[data-pcs-chk]').forEach((c) => { c.onchange = () => { prefs[c.dataset.pcsChk] = Boolean(c.checked); savePrefs(); applyTokens(); }; });
+      card.querySelector('[data-pcs-reset]')?.addEventListener('click', () => { prefs = { ...DEFAULT_PREFS }; savePrefs(); clearMorph(); applyTokens(); draw(); });
+    };
+    bd.addEventListener('click', (e) => { if (e.target === bd) close(); });
+    draw();
+    document.body.appendChild(bd);
+  }
+
+  function boot() { loadPrefs(); buildDom(); applyTokens(); wire(); }
+  window.PallaCursor = {
+    openSettings: openStudio, cycle: openStudio,
+    setMode: (m) => { prefs.preset = PRESETS.some((p) => p.id === m) ? m : (m === 'off' ? 'native' : 'vision-glass'); savePrefs(); clearMorph(); applyTokens(); },
+    setPreset: (id) => { if (PRESETS.some((p) => p.id === id)) { prefs.preset = id; savePrefs(); clearMorph(); applyTokens(); } },
+    getPrefs: () => ({ ...prefs }),
+    getMode: () => prefs.preset,
+    getPresets: () => PRESETS.slice(),
+    reset: () => { prefs = { ...DEFAULT_PREFS }; savePrefs(); clearMorph(); applyTokens(); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

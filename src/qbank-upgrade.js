@@ -138,6 +138,9 @@
     qTypes: new Set(),
     statuses: new Set(),
     quickQueue: 'all', // 'all' | 'unanswered' | 'wrong' | 'bookmarked' | 'hasGraph' | 'hasFormula' | 'hasFlow'
+    formulaFilterIds: null, // Set<questionId> when jumped from a Formula Exam badge
+    formulaFilterLabel: '',
+    formulaReturnCtx: null,
     hasSvg: false,
     hasOptImg: false,
     hasAlt: false,
@@ -833,6 +836,7 @@
     if (ui.hasSvg && !((q.questionMedia && (q.questionMedia.svg || q.questionMedia.imageUrl)) || (q.explanationMedia && (q.explanationMedia.svg || q.explanationMedia.imageUrl)))) return false;
     if (ui.hasOptImg && !(q.options || []).some((o) => o && o.media && (o.media.svg || o.media.imageUrl))) return false;
     if (ui.hasAlt && !(q.alternatives && q.alternatives.length)) return false;
+    if (ui.formulaFilterIds && ui.formulaFilterIds.size > 0 && !ui.formulaFilterIds.has(raw.id || q.id)) return false;
     if (ui.hasTwist && !(q.twists && q.twists.length)) return false;
     if (ui.quickQueue && ui.quickQueue !== 'all') {
       const id = raw.id || q.id;
@@ -1044,6 +1048,7 @@
       </div>
 
       <div class="pqb-queue-strip" id="pqb-queue-strip" role="tablist" aria-label="দ্রুত প্র্যাকটিস ফিল্টার">
+        ${ui.formulaFilterIds ? `<button type="button" id="pqb-formula-ret-pill" class="pqb-q-pill is-active">← সূত্রে ফেরো</button><span class="pqb-q-pill is-active" id="pqb-formula-filter-chip">সূত্র: ${esc(ui.formulaFilterLabel)} · ${bn(ui.formulaFilterIds.size)}টি <button type="button" id="pqb-clear-formula-filter" style="background:transparent;border:0;color:inherit;font-weight:900;cursor:pointer;margin-left:3px;">×</button></span>` : ''}
         ${[
           ['all', 'সব'],
           ['unanswered', 'অনুত্তরিত'],
@@ -1211,8 +1216,28 @@
       if (typeof window.showConfirmDialog === 'function') window.showConfirmDialog('নির্বাচিত প্রশ্ন মুছুন', `${bn(ids.length)}টি প্রশ্ন মুছবেন?`, run);
       else run();
     });
+    document.getElementById('pqb-clear-formula-filter')?.addEventListener('click', () => {
+      ui.formulaFilterIds = null; ui.formulaFilterLabel = ''; ui.formulaReturnCtx = null; ui.page = 1; refreshView();
+    });
+    document.getElementById('pqb-formula-ret-pill')?.addEventListener('click', () => {
+      const ctx = ui.formulaReturnCtx;
+      ui.formulaFilterIds = null; ui.formulaFilterLabel = ''; ui.formulaReturnCtx = null;
+      refreshView();
+      window.showView?.(ctx?.fromView || 'formulas');
+      if (ctx?.scrollTop != null) requestAnimationFrame(() => setTimeout(() => window.scrollTo({ top: Number(ctx.scrollTop), behavior: 'auto' }), 80));
+    });
     document.getElementById('pqb-launch-self-btn')?.addEventListener('click', () => getApi()?.launchFilteredExam?.(false, filtered));
-    document.getElementById('pqb-launch-room-btn')?.addEventListener('click', () => getApi()?.launchFilteredExam?.(true, filtered));
+    document.getElementById('pqb-launch-room-btn')?.addEventListener('click', () => {
+      if (window.PallaLiveRoom?.openCreator) {
+        window.PallaLiveRoom.openCreator({
+          title: `প্রশ্ন ব্যাংক রুম (${bn(filtered.length)}টি)`,
+          questions: filtered,
+          source: 'qbank'
+        });
+      } else {
+        getApi()?.launchFilteredExam?.(true, filtered);
+      }
+    });
   }
 
   /* ---- Popovers: Multi-Select Facet Dropdown + Airbnb Bottom Sheet + Real Font Picker ---- */
@@ -1788,6 +1813,17 @@
     scopeEl.querySelectorAll('[data-pqb-draft]').forEach((b) => {
       b.addEventListener('click', (e) => { e.stopPropagation(); if (getApi()?.toDraftById?.(b.dataset.pqbDraft)) toast('ড্রাফটে যোগ হয়েছে!', 'success'); });
     });
+    scopeEl.querySelectorAll('[data-pqb-extract-graph]').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const rec = ui.allItems.find((x) => x.id === b.dataset.pqbExtractGraph);
+        if (!rec) return;
+        const norm = getNorm(rec);
+        const hasSvg = Boolean(norm.questionMedia?.svg || norm.explanationMedia?.svg || (norm.options || []).some((o) => o?.media?.svg));
+        if (hasSvg && window.PallaGraphExtractor?.autoExtractAll) window.PallaGraphExtractor.autoExtractAll({ silent: false });
+        else window.PallaGraphExtractor?.extractWithAI?.(norm);
+      });
+    });
     scopeEl.querySelectorAll('[data-pqb-del]').forEach((b) => {
       b.addEventListener('click', (e) => { e.stopPropagation(); getApi()?.deleteById?.(b.dataset.pqbDel); toast('প্রশ্ন মুছে ফেলা হয়েছে।', 'info'); });
     });
@@ -1959,7 +1995,7 @@
               <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
                 ${q.alternatives && q.alternatives.length ? `<span class="pqb-pill">${bn(q.alternatives.length)} বিকল্প</span>` : ''}
                 ${q.twists && q.twists.length ? `<span class="pqb-pill">${bn(q.twists.length)} টুইস্ট</span>` : ''}
-                ${cvLinks.graphIds.length ? `<button type="button" class="palla-link-chip is-graph" data-cv-open="graph" data-cv-id="${esc(cvLinks.graphIds[0])}" data-cv-from-q="${esc(raw.id)}">∿ গ্রাফ</button>` : ''}
+                ${cvLinks.graphIds.length ? `<button type="button" class="palla-link-chip is-graph" data-cv-open="graph" data-cv-id="${esc(cvLinks.graphIds[0])}" data-cv-from-q="${esc(raw.id)}">∿ গ্রাফ (${bn(cvLinks.graphIds.length)})</button>` : `<button type="button" class="palla-link-chip is-graph" data-pqb-extract-graph="${esc(raw.id)}" title="এই প্রশ্ন থেকে গ্রাফ ভান্ডারে এক্সট্রাক্ট/তৈরি করো">∿ গ্রাফ +</button>`}
                 ${cvLinks.flowchartIds.length ? `<button type="button" class="palla-link-chip is-flow" data-cv-open="flow" data-cv-id="${esc(cvLinks.flowchartIds[0])}" data-cv-from-q="${esc(raw.id)}">ফ্লোচার্ট</button>` : ''}
                 ${(q.formulas && q.formulas.length) || (q.topics && q.topics.length) ? `<button type="button" class="palla-link-chip is-formula" data-pqb-goto-formula="${esc(raw.id)}" title="সংশ্লিষ্ট ঠিক সূত্রটি প্রিভিউ করো">∑ সূত্র</button>` : ''}
               </div>
@@ -2783,6 +2819,13 @@
       return true;
     },
     openMediaLightbox: openMediaLightboxFromEl,
+    filterByFormula: (title, qIds, returnCtx) => {
+      ui.formulaFilterIds = new Set(qIds || []);
+      ui.formulaFilterLabel = String(title || 'সূত্র');
+      ui.formulaReturnCtx = returnCtx || { fromView: 'formulas', scrollTop: 0 };
+      ui.page = 1;
+      refreshView();
+    },
     setFont: (family) => { if (FONT_META[family]) { fontPrefs.family = family; applyFontPrefs(); } },
     setBold: (on) => { fontPrefs.weight = on ? 700 : 400; applyFontPrefs(); },
     setItalic: (on) => { fontPrefs.italic = Boolean(on); applyFontPrefs(); }
