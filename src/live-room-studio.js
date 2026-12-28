@@ -59,6 +59,7 @@
       botDiff: 'medium',    // 'easy' | 'medium' | 'pro'
       qCount: Math.min(pool.length, pool.length >= 20 ? 20 : pool.length),
       timerSec: Number(opts?.settings?.timePerQuestion) || 20,
+      totalExamMin: 0,
       negMark: Number.isFinite(Number(opts?.settings?.negativeMark)) ? Number(opts.settings.negativeMark) : -0.25,
       posMark: Number.isFinite(Number(opts?.settings?.positiveMark)) && Number(opts.settings.positiveMark) > 0 ? Number(opts.settings.positiveMark) : 1,
       privacy: 'public',    // 'public' | 'private'
@@ -128,10 +129,13 @@
             <div style="font-size:11.5px;font-weight:800;color:var(--pt-text);">প্লেয়ার ও বট সেটিংস</div>
             <div class="pcs-seg">${seg('mode', [['friends_bots', 'বন্ধু + বট'], ['solo_bots', 'সোলো বট'], ['friends_only', 'শুধু বন্ধু']])}</div>
             ${cfg.mode !== 'friends_only' ? `
-              <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+              <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
                 <div>
-                  <div style="font-size:10.5px;color:var(--pt-text-muted);font-weight:700;margin-bottom:4px;">বট সংখ্যা</div>
-                  <div class="pcs-seg">${seg('botCount', [[1, '১ বট'], [2, '২ বট']])}</div>
+                  <div style="font-size:10.5px;color:var(--pt-text-muted);font-weight:700;margin-bottom:4px;">বট সংখ্যা (০–২)</div>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <div class="pcs-seg">${seg('botCount', [[1, '১ বট'], [2, '২ বট']])}</div>
+                    <input id="lr-botcnt-inp" class="pab-inp" type="number" min="0" max="2" step="1" value="${cfg.botCount}" style="width:58px;text-align:center;font-weight:800;padding:6px;" aria-label="কাস্টম বট সংখ্যা" />
+                  </div>
                 </div>
                 <div>
                   <div style="font-size:10.5px;color:var(--pt-text-muted);font-weight:700;margin-bottom:4px;">বট লেভেল</div>
@@ -140,23 +144,37 @@
               </div>` : '<div style="font-size:11px;color:var(--pt-text-muted);">শুধু রিয়েল বন্ধুরা কোড/লিংক দিয়ে জয়েন করতে পারবে।</div>'}
           </div>
 
-          <!-- Question Count, Timer & Negative Mark -->
+          <!-- Question Count, Per-Q Timer & Total Exam Time (Presets + FULL Custom Numeric Inputs!) -->
           <div class="pab-grid">
             <div>
               <div style="font-size:11px;font-weight:700;color:var(--pt-text-muted);margin-bottom:4px;">প্রশ্ন সংখ্যা (উপলব্ধ: ${bn(pool.length)})</div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:5px;">
+                <input id="lr-qcount-inp" class="pab-inp" type="number" min="1" max="${pool.length}" step="1" value="${cfg.qCount}" style="width:82px;font-weight:800;font-variant-numeric:tabular-nums;" placeholder="যেমন ১৭" aria-label="কাস্টম প্রশ্ন সংখ্যা" />
+                <span style="font-size:10.5px;color:var(--pt-text-muted);">টি (কাস্টম বা প্রিসেট)</span>
+              </div>
               <div class="pcs-seg">${qOpts.map((v) => `<button type="button" class="pcs-seg-btn ${cfg.qCount === v ? 'is-active' : ''}" data-lr-set="qCount" data-lr-val="${v}">${v === pool.length ? `সব (${bn(v)})` : bn(v)}</button>`).join('')}</div>
             </div>
             <div>
-              <div style="font-size:11px;font-weight:700;color:var(--pt-text-muted);margin-bottom:4px;">প্রতি প্রশ্নের সময়</div>
+              <div style="font-size:11px;font-weight:700;color:var(--pt-text-muted);margin-bottom:4px;">প্রতি প্রশ্নের সময় (সেকেন্ড) & মোট মিনিট</div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:5px;">
+                <input id="lr-timer-inp" class="pab-inp" type="number" min="5" max="600" step="1" value="${cfg.timerSec}" style="width:78px;font-weight:800;font-variant-numeric:tabular-nums;" placeholder="সেকেন্ড" aria-label="কাস্টম প্রশ্নের সময় সেকেন্ড" />
+                <span style="font-size:10.5px;color:var(--pt-text-muted);">সে.</span>
+                <input id="lr-totalmin-inp" class="pab-inp" type="number" min="0" max="300" step="1" value="${cfg.totalExamMin}" style="width:78px;font-weight:800;font-variant-numeric:tabular-nums;" placeholder="মোট মি." aria-label="মোট পরীক্ষার সময় মিনিট" />
+                <span style="font-size:10.5px;color:var(--pt-text-muted);">মি. (০=অফ)</span>
+              </div>
               <div class="pcs-seg">${seg('timerSec', [[10, '10s'], [15, '15s'], [20, '20s'], [30, '30s'], [45, '45s']])}</div>
             </div>
           </div>
 
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-            <div>
-              <div style="font-size:11px;font-weight:700;color:var(--pt-text-muted);margin-bottom:4px;">স্কোরিং (+${bn(cfg.posMark)} সঠিক)</div>
-              <div class="pcs-seg" style="margin-bottom:6px;">${seg('posMark', [[1, '+1'], [2, '+2'], [4, '+4']])}</div>
-              <div class="pcs-seg">${seg('negMark', [[0, 'নেগেটিভ ০'], [-0.25, '-0.25'], [-0.5, '-0.50']])}</div>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
+            <div style="flex:1;min-width:240px;">
+              <div id="lr-score-summary" style="font-size:11px;font-weight:700;color:var(--pt-text-muted);margin-bottom:5px;">স্কোরিং: সঠিক +${bn(cfg.posMark)} / ভুল ${bn(cfg.negMark)} • মোট নম্বর: ${bn(Math.round(cfg.qCount * cfg.posMark * 100) / 100)}</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;align-items:center;">
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#34d399;">+<input id="lr-pos-inp" class="pab-inp" type="number" min="0.25" max="100" step="0.25" value="${cfg.posMark}" style="width:72px;font-weight:800;padding:5px 7px;" aria-label="কাস্টম সঠিক মার্ক" /></label>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#fb7185;">−<input id="lr-neg-inp" class="pab-inp" type="number" min="0" max="50" step="0.05" value="${Math.abs(cfg.negMark)}" style="width:72px;font-weight:800;padding:5px 7px;" aria-label="কাস্টম নেগেটিভ মার্ক" /></label>
+                <div class="pcs-seg">${seg('posMark', [[1, '+1'], [2, '+2'], [4, '+4']])}</div>
+                <div class="pcs-seg">${seg('negMark', [[0, '০'], [-0.25, '-0.25'], [-0.5, '-0.50']])}</div>
+              </div>
             </div>
             <div style="display:flex;gap:12px;font-size:12px;flex-wrap:wrap;">
               <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="lr-shuf-q" ${cfg.shuffleQ ? 'checked' : ''} style="accent-color:var(--pt-accent);" />প্রশ্ন এলোমেলো</label>
@@ -177,6 +195,32 @@
       card.querySelector('#lr-regen-code')?.addEventListener('click', () => { cfg.code = genCode(); draw(); });
       card.querySelector('#lr-copy-code')?.addEventListener('click', () => copyText(cfg.code, `রুম কোড ${cfg.code} কপি হয়েছে ✓`));
       card.querySelector('#lr-copy-link')?.addEventListener('click', () => copyText(inviteUrl(cfg.code), 'ইনভাইট লিংক কপি হয়েছে ✓'));
+      const syncSummary = () => {
+        const sEl = card.querySelector('#lr-score-summary');
+        if (sEl) sEl.textContent = `স্কোরিং: সঠিক +${bn(cfg.posMark)} / ভুল ${bn(cfg.negMark)} • মোট নম্বর: ${bn(Math.round(cfg.qCount * cfg.posMark * 100) / 100)}`;
+      };
+      card.querySelector('#lr-qcount-inp')?.addEventListener('input', (e) => {
+        const v = Math.max(1, Math.min(pool.length, Math.round(Number(e.target.value) || 1)));
+        cfg.qCount = v; syncSummary();
+      });
+      card.querySelector('#lr-timer-inp')?.addEventListener('input', (e) => {
+        const v = Math.max(5, Math.min(600, Math.round(Number(e.target.value) || 20)));
+        cfg.timerSec = v;
+      });
+      card.querySelector('#lr-totalmin-inp')?.addEventListener('input', (e) => {
+        cfg.totalExamMin = Math.max(0, Math.min(300, Math.round(Number(e.target.value) || 0)));
+      });
+      card.querySelector('#lr-botcnt-inp')?.addEventListener('input', (e) => {
+        cfg.botCount = Math.max(0, Math.min(2, Math.round(Number(e.target.value) || 0)));
+      });
+      card.querySelector('#lr-pos-inp')?.addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v > 0) { cfg.posMark = v; syncSummary(); }
+      });
+      card.querySelector('#lr-neg-inp')?.addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (Number.isFinite(v) && v >= 0) { cfg.negMark = v === 0 ? 0 : -Math.abs(v); syncSummary(); }
+      });
       card.querySelector('#lr-shuf-q')?.addEventListener('change', (e) => { cfg.shuffleQ = e.target.checked; });
       card.querySelector('#lr-shuf-opt')?.addEventListener('change', (e) => { cfg.shuffleOpt = e.target.checked; });
       card.querySelectorAll('[data-lr-set]').forEach((b) => {
@@ -218,7 +262,7 @@
         }
         const settings = {
           timePerQuestion: cfg.timerSec,
-          totalExamTimeSec: 0,
+          totalExamTimeSec: cfg.totalExamMin > 0 ? cfg.totalExamMin * 60 : 0,
           autoNextSec: 4,
           positiveMark: cfg.posMark,
           negativeMark: cfg.negMark,

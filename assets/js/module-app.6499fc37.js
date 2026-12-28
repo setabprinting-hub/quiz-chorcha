@@ -9897,29 +9897,25 @@
 
     async function updateRoomFields(dotPatch) {
       if (!state.roomData) return false;
+      // Apply locally FIRST (0ms zero server-connect jitter!)
+      const clone = JSON.parse(JSON.stringify(state.roomData));
+      Object.entries(dotPatch).forEach(([path, val]) => {
+        const keys = path.split('.');
+        let curr = clone;
+        for (let i = 0; i < keys.length - 1; i++) {
+          if (!curr[keys[i]] || typeof curr[keys[i]] !== 'object') curr[keys[i]] = {};
+          curr = curr[keys[i]];
+        }
+        curr[keys[keys.length - 1]] = val;
+      });
+      handleRoomUpdate(clone);
       if (!state.isOfflineMode && firebaseReady && currentUser && state.roomCode) {
         try {
           const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', state.roomCode);
-          await updateDoc(roomRef, dotPatch);
-          return true;
-        } catch (e) {
-          showToast('সার্ভারের সাথে সিঙ্ক করতে সমস্যা হয়েছে।', 'error');
-          return false;
-        }
-      } else {
-        const clone = JSON.parse(JSON.stringify(state.roomData));
-        Object.entries(dotPatch).forEach(([path, val]) => {
-          const keys = path.split('.');
-          let curr = clone;
-          for (let i = 0; i < keys.length - 1; i++) {
-            if (!curr[keys[i]] || typeof curr[keys[i]] !== 'object') curr[keys[i]] = {};
-            curr = curr[keys[i]];
-          }
-          curr[keys[keys.length - 1]] = val;
-        });
-        handleRoomUpdate(clone);
-        return true;
+          updateDoc(roomRef, dotPatch).catch(() => {});
+        } catch (e) {}
       }
+      return true;
     }
 
     function checkUrlRoomParam() {
@@ -10342,6 +10338,12 @@
       // Option Cards OR Written Solve/Check Workspace
       const optionsContainer = document.getElementById('battle-options-container');
       const isWrittenQ = question.type === 'written';
+      const _mpEl = document.getElementById('battle-marking-pill');
+      if (_mpEl) {
+        const _pm = (typeof room?.settings?.positiveMark === 'number' && room.settings.positiveMark > 0) ? room.settings.positiveMark : SCORE_CORRECT;
+        const _nm = (typeof room?.settings?.negativeMark === 'number' && Number.isFinite(room.settings.negativeMark)) ? room.settings.negativeMark : SCORE_WRONG;
+        _mpEl.textContent = `+${toBnNum(_pm)} / ${toBnNum(_nm)}`;
+      }
       const gridMode = (!isWrittenQ && state.gamePrefs.optionGridMode === 'grid') ? 'grid' : 'list';
       optionsContainer.className = isWrittenQ
         ? 'space-y-2.5'

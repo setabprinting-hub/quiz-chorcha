@@ -11385,6 +11385,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
               </span>
             </div>
             <div id="battle-stage-meta-right" class="flex items-center justify-end gap-1 sm:gap-1.5 flex-nowrap shrink-0">
+              <span id="battle-marking-pill" class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold border border-emerald-500/35 bg-emerald-500/12 text-emerald-300 whitespace-nowrap tabular-nums">+1 / -0.25</span>
               <span id="battle-mode-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap"></span>
               <button id="battle-stage-live-time-btn" type="button" class="open-live-time-btn hidden btn-fx inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-7 sm:h-auto sm:py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 whitespace-nowrap" title="চলমান প্রশ্ন ও পরীক্ষার সময় কাস্টমাইজ (হোস্ট)">
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
@@ -11821,16 +11822,16 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
 
       <div class="p-5 overflow-y-auto space-y-4">
         <!-- Relocated Account Login & Offline Status (keeps sidebar footer strictly minimal!) -->
-        <div class="space-y-2 pb-3 border-b border-slate-200 dark:border-[#252A3B]">
-          <button id="open-auth-modal-btn" type="button" class="open-auth-modal-trigger btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#0D0F17] hover:bg-slate-200 dark:hover:bg-[#1C2030] border border-slate-200 dark:border-[#252A3B] hover:border-emerald-500/45 text-[11px]">
+        <div class="space-y-2 pb-3" style="border-bottom:1px solid var(--pt-border);">
+          <button id="open-auth-modal-btn" type="button" class="open-auth-modal-trigger btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[11px]" style="background:var(--pt-surface-elev);border:1px solid var(--pt-border-strong);color:var(--pt-text);">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-6 h-6 rounded-lg bg-white text-slate-900 flex items-center justify-center shrink-0 font-black text-[11px] palla-word border border-slate-200">G</span>
+              <span class="w-6 h-6 rounded-lg bg-white text-slate-900 flex items-center justify-center shrink-0 font-black text-[11px] palla-word" style="border:1px solid var(--pt-border);">G</span>
               <div class="text-left min-w-0">
-                <div id="auth-sidebar-title" class="font-bold text-slate-900 dark:text-slate-100 truncate">গুগল / ফোন লগইন</div>
-                <div id="auth-sidebar-sub" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">অতিথি সেশন (ক্লাউড সিংক)</div>
+                <div id="auth-sidebar-title" class="font-bold truncate" style="color:var(--pt-text);">গুগল / ফোন লগইন</div>
+                <div id="auth-sidebar-sub" class="text-[10px] truncate" style="color:var(--pt-text-muted);">অতিথি সেশন (ক্লাউড সিংক)</div>
               </div>
             </div>
-            <span id="auth-sidebar-pill" class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[9.5px] font-bold shrink-0">লগইন</span>
+            <span id="auth-sidebar-pill" class="px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0" style="background:rgba(245,158,11,0.16);color:#fbbf24;">লগইন</span>
           </button>
           <div id="profile-modal-status-slot" class="flex items-center justify-between gap-2 flex-wrap"></div>
         </div>
@@ -23686,29 +23687,25 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
 
     async function updateRoomFields(dotPatch) {
       if (!state.roomData) return false;
+      // Apply locally FIRST (0ms zero server-connect jitter!)
+      const clone = JSON.parse(JSON.stringify(state.roomData));
+      Object.entries(dotPatch).forEach(([path, val]) => {
+        const keys = path.split('.');
+        let curr = clone;
+        for (let i = 0; i < keys.length - 1; i++) {
+          if (!curr[keys[i]] || typeof curr[keys[i]] !== 'object') curr[keys[i]] = {};
+          curr = curr[keys[i]];
+        }
+        curr[keys[keys.length - 1]] = val;
+      });
+      handleRoomUpdate(clone);
       if (!state.isOfflineMode && firebaseReady && currentUser && state.roomCode) {
         try {
           const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', state.roomCode);
-          await updateDoc(roomRef, dotPatch);
-          return true;
-        } catch (e) {
-          showToast('সার্ভারের সাথে সিঙ্ক করতে সমস্যা হয়েছে।', 'error');
-          return false;
-        }
-      } else {
-        const clone = JSON.parse(JSON.stringify(state.roomData));
-        Object.entries(dotPatch).forEach(([path, val]) => {
-          const keys = path.split('.');
-          let curr = clone;
-          for (let i = 0; i < keys.length - 1; i++) {
-            if (!curr[keys[i]] || typeof curr[keys[i]] !== 'object') curr[keys[i]] = {};
-            curr = curr[keys[i]];
-          }
-          curr[keys[keys.length - 1]] = val;
-        });
-        handleRoomUpdate(clone);
-        return true;
+          updateDoc(roomRef, dotPatch).catch(() => {});
+        } catch (e) {}
       }
+      return true;
     }
 
     function checkUrlRoomParam() {
@@ -24131,6 +24128,12 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       // Option Cards OR Written Solve/Check Workspace
       const optionsContainer = document.getElementById('battle-options-container');
       const isWrittenQ = question.type === 'written';
+      const _mpEl = document.getElementById('battle-marking-pill');
+      if (_mpEl) {
+        const _pm = (typeof room?.settings?.positiveMark === 'number' && room.settings.positiveMark > 0) ? room.settings.positiveMark : SCORE_CORRECT;
+        const _nm = (typeof room?.settings?.negativeMark === 'number' && Number.isFinite(room.settings.negativeMark)) ? room.settings.negativeMark : SCORE_WRONG;
+        _mpEl.textContent = `+${toBnNum(_pm)} / ${toBnNum(_nm)}`;
+      }
       const gridMode = (!isWrittenQ && state.gamePrefs.optionGridMode === 'grid') ? 'grid' : 'list';
       optionsContainer.className = isWrittenQ
         ? 'space-y-2.5'

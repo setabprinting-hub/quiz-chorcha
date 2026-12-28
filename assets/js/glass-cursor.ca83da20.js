@@ -22,11 +22,11 @@
     { id: 'native',       name: 'সিস্টেম কার্সর', sub: 'ডিফল্ট OS কার্সর', defRound: 0, defW: 0, defH: 0 }
   ];
 
-  // Critically damped zero-bounce physics (calm & precise — NO bubble/wobble!)
+  // Strictly monotonic exponential-lerp rates (MATHEMATICALLY IMPOSSIBLE to bounce or explode at any FPS!)
   const PHYSICS_MAP = {
-    tight:   { k: 1800, d: 88, m: 1.0 },
-    fluid:   { k: 1100, d: 68, m: 1.0 },
-    elastic: { k: 720,  d: 54, m: 1.0 }
+    tight:   { rate: 42 },
+    fluid:   { rate: 24 },
+    elastic: { rate: 16 }
   };
   const SIZE_MULT = { sm: 0.84, md: 1.0, lg: 1.24 };
   const TINT_MAP = {
@@ -142,9 +142,12 @@
     if (!on) {
       rootEl.classList.remove('is-visible');
       dotEl.classList.remove('is-visible');
+      rootEl.style.display = 'none';
+      dotEl.style.display = 'none';
       if (sim.raf) { cancelAnimationFrame(sim.raf); sim.raf = 0; }
       return;
     }
+    rootEl.style.display = '';
     const isLight = document.documentElement.classList.contains('light-mode');
     const t = TINT_MAP[prefs.tint] || TINT_MAP.crystal;
     const d = prefs.depth / 100;
@@ -182,7 +185,7 @@
 
   function tick(ts) {
     if (!sim.lastTs) sim.lastTs = ts;
-    const dt = Math.min(0.05, Math.max(0.001, (ts - sim.lastTs) / 1000));
+    const dt = Math.min(0.033, Math.max(0.001, (ts - sim.lastTs) / 1000));
     sim.lastTs = ts;
 
     const ph = isReduced() ? PHYSICS_MAP.tight : (PHYSICS_MAP[prefs.physics] || PHYSICS_MAP.fluid);
@@ -190,32 +193,15 @@
     const tgtX = m ? m.cx : sim.tx;
     const tgtY = m ? m.cy : sim.ty;
 
-    // 2nd-order spring-damper for position
-    sim.vx += ((ph.k * (tgtX - sim.x) - ph.d * sim.vx) / ph.m) * dt;
-    sim.vy += ((ph.k * (tgtY - sim.y) - ph.d * sim.vy) / ph.m) * dt;
-    sim.x += sim.vx * dt;
-    sim.y += sim.vy * dt;
-
-    // Spring interpolate width/height/radius in JS (ZERO CSS transition fight!)
-    const kw = 680, dw = 48;
-    sim.vw += (kw * (sim.tw - sim.w) - dw * sim.vw) * dt;
-    sim.vh += (kw * (sim.th - sim.h) - dw * sim.vh) * dt;
-    sim.w = Math.max(6, sim.w + sim.vw * dt);
-    sim.h = Math.max(6, sim.h + sim.vh * dt);
-    sim.r += (sim.tr - sim.r) * Math.min(1, dt * 20);
-    sim.ps += (sim.tps - sim.ps) * Math.min(1, dt * 26);
-
-    // Subtle capped velocity stretch (zero wild wobble) & specular tilt
-    let rot = 0, sx = sim.ps, sy = sim.ps;
-    if ((prefs.preset === 'lusion-drop' || prefs.preset === 'stripe-sheen') && !m && !isReduced()) {
-      const spd = Math.hypot(sim.vx, sim.vy);
-      if (spd > 65) {
-        const str = Math.min(prefs.preset === 'lusion-drop' ? 0.24 : 0.1, spd / 3400);
-        sx = sim.ps * (1 + str);
-        sy = sim.ps * (1 - str * 0.5);
-        rot = Math.atan2(sim.vy, sim.vx) * 57.2958;
-      }
-    }
+    // 100% overshoot-free, strictly monotonic exponential lerp (ZERO bounce/explosion at ANY framerate!)
+    const posA = isReduced() ? 1 : (1 - Math.exp(-(ph.rate || 24) * dt));
+    const dimA = isReduced() ? 1 : (1 - Math.exp(-26 * dt));
+    sim.x += (tgtX - sim.x) * posA;
+    sim.y += (tgtY - sim.y) * posA;
+    sim.w += (sim.tw - sim.w) * dimA;
+    sim.h += (sim.th - sim.h) * dimA;
+    sim.r += (sim.tr - sim.r) * dimA;
+    sim.ps += (sim.tps - sim.ps) * dimA;
 
     if (prefs.preset === 'framer-tag') {
       rootEl.style.transform = `translate3d(${(sim.x - 3).toFixed(2)}px, ${(sim.y - 2).toFixed(2)}px, 0)`;
@@ -225,15 +211,18 @@
       shellEl.style.width = `${sim.w.toFixed(1)}px`;
       shellEl.style.height = `${sim.h.toFixed(1)}px`;
       shellEl.style.borderRadius = `${Math.round(sim.r)}px`;
-      shellEl.style.transform = `translate3d(${(-sim.w * 0.5).toFixed(1)}px, ${(-sim.h * 0.5).toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scaleX(${sx.toFixed(3)}) scaleY(${sy.toFixed(3)})`;
+      shellEl.style.transform = `translate3d(${(-sim.w * 0.5).toFixed(1)}px, ${(-sim.h * 0.5).toFixed(1)}px, 0) scale(${sim.ps.toFixed(3)})`;
     }
 
-    const done = Math.abs(tgtX - sim.x) < 0.2 && Math.abs(tgtY - sim.y) < 0.2 &&
-                 Math.abs(sim.vx) < 0.5 && Math.abs(sim.vy) < 0.5 &&
-                 Math.abs(sim.tw - sim.w) < 0.3 && Math.abs(sim.th - sim.h) < 0.3 &&
-                 Math.abs(sim.tps - sim.ps) < 0.006;
-    if (done) { sim.raf = 0; sim.lastTs = 0; }
-    else { sim.raf = requestAnimationFrame(tick); }
+    const done = Math.abs(tgtX - sim.x) < 0.15 && Math.abs(tgtY - sim.y) < 0.15 &&
+                 Math.abs(sim.tw - sim.w) < 0.2 && Math.abs(sim.th - sim.h) < 0.2 &&
+                 Math.abs(sim.tps - sim.ps) < 0.004;
+    if (done) {
+      sim.x = tgtX; sim.y = tgtY; sim.w = sim.tw; sim.h = sim.th; sim.r = sim.tr; sim.ps = sim.tps;
+      sim.raf = 0; sim.lastTs = 0;
+    } else {
+      sim.raf = requestAnimationFrame(tick);
+    }
   }
 
   function wake() {

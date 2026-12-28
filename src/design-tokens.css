@@ -879,17 +879,19 @@ html.light-mode #pqb-formula-filter-chip {
 /* ============================================================================
    v64: Pinned Resizable Book-Sheet Sticky Column Header (#palla-sheet-sticky-bar)
    ============================================================================ */
-/* Legacy duplicate floating sheet bar permanently retired — REAL table <thead> is sticky! */
+/* Legacy duplicate floating sheet bar permanently retired — REAL table <thead> is sticky at top:0 (ZERO empty 40px gap!) */
 #palla-sheet-sticky-bar,
 #formula-table-sticky-hdr { display: none !important; }
 .formula-book-table thead th {
   position: sticky !important;
-  top: var(--palla-bar-vis-h, 0px) !important;
+  top: 0 !important;
   z-index: 22 !important;
   background: var(--pt-surface-solid) !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  transition: top 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* In Fullscreen Formula Mode, hide redundant subject tab row (already in top breadcrumb!) for maximum reading space */
+html.formula-fullscreen-mode #formula-subject-tabs { display: none !important; }
+html.formula-fullscreen-mode #view-formulas { padding-top: 46px !important; }
 html.light-mode .formula-book-table thead th {
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
