@@ -223,15 +223,16 @@
         document.querySelectorAll('.formula-book-table th[data-bs-resized]').forEach((th) => {
           th.style.width = ''; th.style.minWidth = ''; delete th.dataset.bsResized;
         });
+        window.PallaFormulaChrome?.syncHeader?.();
         draw();
       };
       card.querySelectorAll('[data-bs-den]').forEach((b) => {
-        b.onclick = () => { prefs.density = b.dataset.bsDen; savePrefs(); applyColVars(); draw(); };
+        b.onclick = () => { prefs.density = b.dataset.bsDen; savePrefs(); applyColVars(); requestAnimationFrame(() => window.PallaFormulaChrome?.syncHeader?.()); draw(); };
       });
-      card.querySelector('#bs-fs-m').onclick = () => { prefs.fontScale = Math.max(80, prefs.fontScale - 5); savePrefs(); applyColVars(); draw(); };
-      card.querySelector('#bs-fs-r').onclick = () => { prefs.fontScale = 100; savePrefs(); applyColVars(); draw(); };
-      card.querySelector('#bs-fs-p').onclick = () => { prefs.fontScale = Math.min(135, prefs.fontScale + 5); savePrefs(); applyColVars(); draw(); };
-      card.querySelector('#bs-wrap-chk').onchange = (e) => { prefs.wrapEq = e.target.checked; savePrefs(); applyColVars(); };
+      card.querySelector('#bs-fs-m').onclick = () => { prefs.fontScale = Math.max(80, prefs.fontScale - 5); savePrefs(); applyColVars(); requestAnimationFrame(() => window.PallaFormulaChrome?.syncHeader?.()); draw(); };
+      card.querySelector('#bs-fs-r').onclick = () => { prefs.fontScale = 100; savePrefs(); applyColVars(); requestAnimationFrame(() => window.PallaFormulaChrome?.syncHeader?.()); draw(); };
+      card.querySelector('#bs-fs-p').onclick = () => { prefs.fontScale = Math.min(135, prefs.fontScale + 5); savePrefs(); applyColVars(); requestAnimationFrame(() => window.PallaFormulaChrome?.syncHeader?.()); draw(); };
+      card.querySelector('#bs-wrap-chk').onchange = (e) => { prefs.wrapEq = e.target.checked; savePrefs(); applyColVars(); requestAnimationFrame(() => window.PallaFormulaChrome?.syncHeader?.()); };
     };
     pop.onclick = (e) => { if (e.target === pop) close(); };
     draw();
@@ -263,6 +264,7 @@
           th.style.width = '';
           delete th.dataset.bsResized;
           if (key) { delete prefs.colWidths[key]; savePrefs(); }
+          requestAnimationFrame(() => window.PallaFormulaChrome?.syncHeader?.());
         });
         grip.addEventListener('pointerdown', (e) => {
           e.preventDefault(); e.stopPropagation();
@@ -277,6 +279,7 @@
               th.style.width = `${Math.round(pendingW)}px`;
               th.dataset.bsResized = '1';
               if (key) { prefs.colWidths[key] = pendingW; }
+              window.PallaFormulaChrome?.syncHeader?.();
             });
           };
           const onUp = () => {
@@ -284,6 +287,7 @@
             grip.removeEventListener('pointerup', onUp);
             grip.removeEventListener('pointercancel', onUp);
             savePrefs();
+            requestAnimationFrame(() => window.PallaFormulaChrome?.syncHeader?.());
           };
           grip.addEventListener('pointermove', onMove);
           grip.addEventListener('pointerup', onUp);

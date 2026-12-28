@@ -22205,15 +22205,25 @@ function showView(viewId, opts) {
         })) : []),
         setVisible: (k, vis) => {
           if (typeof setFormulaColVisible === 'function') setFormulaColVisible(k, Boolean(vis));
-          if (window.PallaFormulaChromeController) window.PallaFormulaChromeController.sync();
+          requestAnimationFrame(() => {
+            if (window.PallaFormulaChromeController) {
+              window.PallaFormulaChromeController.sync();
+              window.PallaFormulaChromeController.syncHeader?.();
+            }
+          });
         },
         reset: () => {
           if (typeof resetFormulaColsToDefault === 'function') resetFormulaColsToDefault();
-          if (window.PallaFormulaChromeController) window.PallaFormulaChromeController.sync();
+          requestAnimationFrame(() => {
+            if (window.PallaFormulaChromeController) {
+              window.PallaFormulaChromeController.sync();
+              window.PallaFormulaChromeController.syncHeader?.();
+            }
+          });
         }
       };
-      document.getElementById('formula-fs-minus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) - 0.1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); });
-      document.getElementById('formula-fs-plus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) + 0.1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); });
+      document.getElementById('formula-fs-minus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) - 0.1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); requestAnimationFrame(() => window.PallaFormulaChromeController?.syncHeader?.()); });
+      document.getElementById('formula-fs-plus')?.addEventListener('click', () => { SoundFX.click(); applyFormulaFontScale((state.formulaFontScale || 1) + 0.1); fitFormulaEquationsToCells(document.getElementById('formula-list-grid')); requestAnimationFrame(() => window.PallaFormulaChromeController?.syncHeader?.()); });
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         if (window.PallaBreadcrumb?.state?.()?.openSeg) return;

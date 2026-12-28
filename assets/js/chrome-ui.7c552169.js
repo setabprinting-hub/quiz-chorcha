@@ -3075,8 +3075,9 @@
     function syncColumnsFromBlock(block) {
       const { tblBar } = ensurePortaled();
       const inner = document.getElementById('ftsh-inner');
+      const mask = document.getElementById('ftsh-scroll-mask');
       const restoreBtn = document.getElementById('ftsh-restore-cols-btn');
-      if (!tblBar || !inner || !block) return;
+      if (!tblBar || !inner || !mask || !block) return;
       const tbl = block.querySelector('.formula-book-table');
       const scrollWrap = block.querySelector('.formula-table-scroll');
       if (!tbl || !scrollWrap) {
@@ -3086,57 +3087,78 @@
       }
       const ths = Array.from(tbl.querySelectorAll('thead th'));
       if (!ths.length) return;
-      const sRect = scrollWrap.getBoundingClientRect();
-      const baseLeft = (root.classList.contains('formula-fullscreen-mode') || root.classList.contains('immersive-fullscreen')) ? 0 : (st.cachedLeftOffset || 0);
-      tblBar.style.setProperty('--ftsh-offset-x', Math.max(0, Math.round(sRect.left - baseLeft)) + 'px');
-      tblBar.style.setProperty('--ftsh-left', Math.max(0, Math.round(sRect.left)) + 'px');
-      tblBar.style.setProperty('--ftsh-w', Math.max(120, Math.round(sRect.width)) + 'px');
+      const thRects = ths.map((th) => th.getBoundingClientRect());
+      // Skip measuring zero-width hidden/unlaid-out tables
+      if (!thRects[0] || thRects[thRects.length - 1].right - thRects[0].left < 60) return;
 
-      const widths = ths.map((th) => Math.max(28, Math.round(th.getBoundingClientRect().width)));
+      const mRect = mask.getBoundingClientRect();
+      const scL = scrollWrap.scrollLeft || 0;
+      // Exact fractional X where col 0 begins inside #ftsh-scroll-mask when scrollLeft === 0
+      const baseOffsetX = (thRects[0].left - mRect.left) + scL;
+      st.activeTblBaseOffsetX = baseOffsetX;
+      // Keep mask.scrollLeft at 0 so GPU translate3d is the single source of horizontal sync (zero double-scroll!)
+      if (mask.scrollLeft !== 0) mask.scrollLeft = 0;
+
+      // Exact border-to-border widths (adjacent left edges prevent cumulative rounding drift!)
+      const widths = thRects.map((r, i) => {
+        const nextL = (i < thRects.length - 1) ? thRects[i + 1].left : r.right;
+        return Math.max(24, nextL - r.left);
+      });
       const keys = ths.map((th) => th.dataset.colKey || '');
       const labels = ths.map((th) => {
         const inn = th.querySelector('.th-inner');
         return (inn ? inn.textContent : th.textContent || '').replace(/×/g, '').trim();
       });
-      const sig = keys.join('|') + '::' + labels.join('|') + '::' + widths.join(',');
-      if (sig !== st.lastSig) {
-        st.lastSig = sig;
-        const frag = document.createDocumentFragment();
-        labels.forEach((lbl, i) => {
-          const key = keys[i];
-          const cell = document.createElement('div');
-          cell.className = 'ftsh-cell';
-          cell.dataset.colKey = key;
-          cell.style.width = widths[i] + 'px';
+      const structSig = keys.join('|') + '::' + labels.join('|');
+      const geomSig = structSig + '::' + baseOffsetX.toFixed(1) + '::' + widths.map((w) => w.toFixed(1)).join(',');
+      if (geomSig !== st.lastSig) {
+        const needRebuild = structSig !== st.lastStructSig || inner.children.length !== labels.length;
+        st.lastSig = geomSig;
+        st.lastStructSig = structSig;
+        if (needRebuild) {
+          const frag = document.createDocumentFragment();
+          labels.forEach((lbl, i) => {
+            const key = keys[i];
+            const cell = document.createElement('div');
+            cell.className = 'ftsh-cell';
+            cell.dataset.colKey = key;
+            cell.style.width = widths[i].toFixed(2) + 'px';
 
-          const span = document.createElement('span');
-          span.className = 'ftsh-lbl';
-          span.textContent = lbl;
-          cell.appendChild(span);
+            const span = document.createElement('span');
+            span.className = 'ftsh-lbl';
+            span.textContent = lbl;
+            cell.appendChild(span);
 
-          if (key) {
-            const hideBtn = document.createElement('button');
-            hideBtn.type = 'button';
-            hideBtn.className = 'ftsh-hide-btn';
-            hideBtn.dataset.ftshHide = key;
-            hideBtn.title = lbl + ' কলাম লুকাও';
-            hideBtn.setAttribute('aria-label', lbl + ' কলাম লুকাও');
-            hideBtn.textContent = '×';
-            cell.appendChild(hideBtn);
+            if (key) {
+              const hideBtn = document.createElement('button');
+              hideBtn.type = 'button';
+              hideBtn.className = 'ftsh-hide-btn';
+              hideBtn.dataset.ftshHide = key;
+              hideBtn.title = lbl + ' কলাম লুকাও';
+              hideBtn.setAttribute('aria-label', lbl + ' কলাম লুকাও');
+              hideBtn.textContent = '×';
+              cell.appendChild(hideBtn);
+            }
+
+            if (i < labels.length - 1 && key && keys[i + 1]) {
+              const resizer = document.createElement('div');
+              resizer.className = 'ftsh-resizer';
+              resizer.dataset.ftshResize = key;
+              resizer.dataset.ftshRight = keys[i + 1];
+              resizer.title = 'কলামের প্রস্থ বদলাও';
+              cell.appendChild(resizer);
+            }
+            frag.appendChild(cell);
+          });
+          inner.innerHTML = '';
+          inner.appendChild(frag);
+        } else {
+          // Fast in-place width update (zero DOM recreation!)
+          for (let i = 0; i < widths.length; i++) {
+            const cell = inner.children[i];
+            if (cell) cell.style.width = widths[i].toFixed(2) + 'px';
           }
-
-          if (i < labels.length - 1 && key && keys[i + 1]) {
-            const resizer = document.createElement('div');
-            resizer.className = 'ftsh-resizer';
-            resizer.dataset.ftshResize = key;
-            resizer.dataset.ftshRight = keys[i + 1];
-            resizer.title = 'কলামের প্রস্থ বদলাও';
-            cell.appendChild(resizer);
-          }
-          frag.appendChild(cell);
-        });
-        inner.innerHTML = '';
-        inner.appendChild(frag);
+        }
       }
 
       if (restoreBtn) {
@@ -3156,7 +3178,10 @@
     function onHorizScroll() {
       const inner = document.getElementById('ftsh-inner');
       if (!inner || !st.activeTableScroll) return;
-      inner.style.transform = `translate3d(${(-(st.activeTableScroll.scrollLeft || 0)).toFixed(1)}px, 0, 0)`;
+      const mask = document.getElementById('ftsh-scroll-mask');
+      if (mask && mask.scrollLeft !== 0) mask.scrollLeft = 0;
+      const x = (st.activeTblBaseOffsetX || 0) - (st.activeTableScroll.scrollLeft || 0);
+      inner.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
     }
 
     function rebuildBlockCache() {
@@ -3225,6 +3250,8 @@
         if (blk && blk !== st.activeBlock) {
           st.activeBlock = blk;
           st.lastSig = '';
+          syncColumnsFromBlock(blk);
+        } else if (blk && blk === st.activeBlock && st.tblVisible) {
           syncColumnsFromBlock(blk);
         } else if (!blk && st.activeBlock) {
           st.activeBlock = null;
@@ -3313,29 +3340,39 @@
       const isFsNow = st.cachedIsFs !== undefined ? st.cachedIsFs : root.classList.contains('formula-fullscreen-mode');
       const rowH = isFsNow ? (st.cachedFsBarH || 46) : (st.cachedChipH || 40);
 
-      // Sync active .formula-book-table column header INSIDE #formula-chrome-stack (edge-to-edge flush with Row 1!)
+      // Track the ACTUAL .formula-book-table currently scrolled under #formula-chrome-stack (from cached bounds — zero scroll reflow!)
       let hasTbl = false;
-      const vf = document.getElementById('view-formulas');
-      const activeTbl = vf ? vf.querySelector('.formula-book-table') : null;
-      if (activeTbl && tblBar) {
+      if (!st.blockCache || !st.blockCache.length) rebuildBlockCache();
+      let blk = pickActiveTableBlockFromCache(rawY);
+      if (!blk && rawY > 140) {
+        // Fallback: last cached table block whose top is above probeY
+        const probeY = rawY + (isFsNow ? 0 : (st.cachedTopOffset || 0)) + rowH + 12;
+        const cache = st.blockCache || [];
+        for (let i = cache.length - 1; i >= 0; i--) {
+          if (cache[i].hasTable && cache[i].top <= probeY) { blk = cache[i].el; break; }
+        }
+        if (!blk) {
+          const vf = document.getElementById('view-formulas');
+          const firstTbl = vf ? vf.querySelector('.formula-book-table') : null;
+          blk = firstTbl ? firstTbl.closest('.formula-topic-block') : null;
+        }
+      }
+      const zoomState = window.PallaZoomEngine ? window.PallaZoomEngine.state() : null;
+      const isZoomLocked = Boolean(zoomState && (zoomState.pinching || zoomState.scale > 1.02));
+
+      if (blk && tblBar) {
         hasTbl = true;
-        const blk = activeTbl.closest('.formula-topic-block');
-        if (blk && blk !== st.activeBlock) {
+        if (blk !== st.activeBlock) {
           st.activeBlock = blk;
           st.lastSig = '';
-          try { syncColumnsFromBlock(blk); } catch (e) {}
-        }
-        const scWrap = blk?.querySelector('.formula-table-scroll');
-        const mask = document.getElementById('ftsh-scroll-mask');
-        if (scWrap && mask && mask.scrollLeft !== scWrap.scrollLeft) {
-          mask.scrollLeft = scWrap.scrollLeft;
+          st.pendingTblSync = true;
         }
       } else {
         st.activeBlock = null;
       }
 
       // Clean, rock-solid auto-hide: BOTH Row 1 + Synced Table Header glide UP/DOWN TOGETHER as ONE stack!
-      if (rawY <= 12) {
+      if (isZoomLocked || rawY <= 12) {
         st.chromeVisible = true;
         st.downAccum = 0;
         st.upAccum = 0;
@@ -3352,30 +3389,35 @@
       const visible = Boolean(st.chromeVisible);
       const showTblNow = hasTbl && rawY > 140;
       st.tblVisible = showTblNow && visible;
-      if (tblBar) {
-        tblBar.classList.toggle('hidden', !showTblNow);
-        tblBar.classList.toggle('ftsh-visible', showTblNow && visible);
-      }
-      const tblH = (tblBar && !tblBar.classList.contains('hidden')) ? (tblBar.offsetHeight || 34) : 0;
+      const tblH = showTblNow ? (st.cachedTblH || 34) : 0;
       const totalH = rowH + tblH;
       st.offsetPx = visible ? 0 : (totalH + 8);
 
-      if (chipBar && !isFsNow && st.lastVisChip !== visible) {
-        st.lastVisChip = visible;
-        chipBar.classList.toggle('fdjh-visible', visible);
-      }
-      if (stack) {
-        const keySig = `${visible ? 1 : 0}_${showTblNow ? 1 : 0}`;
-        if (st.lastAppliedOffset !== keySig) {
-          st.lastAppliedOffset = keySig;
+      const keySig = `${visible ? 1 : 0}_${showTblNow ? 1 : 0}_${tblH}`;
+      if (keySig !== st.lastAppliedOffset) {
+        st.lastAppliedOffset = keySig;
+        if (tblBar) {
+          tblBar.classList.toggle('hidden', !showTblNow);
+          tblBar.classList.toggle('ftsh-visible', showTblNow && visible);
+        }
+        if (chipBar && !isFsNow && st.lastVisChip !== visible) {
+          st.lastVisChip = visible;
+          chipBar.classList.toggle('fdjh-visible', visible);
+        }
+        if (stack) {
           stack.classList.add('fcs-auto-anim');
           stack.classList.toggle('fcs-pe-none', !visible);
           stack.classList.toggle('fcs-visible', visible);
           stack.style.transform = visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, -108%, 0)';
-          root.style.setProperty('--palla-bar-vis-h', visible ? `${totalH}px` : '0px');
-          root.style.setProperty('--jump-header-h', visible ? `${rowH}px` : '0px');
-          root.style.setProperty('--jump-ribbon-h', visible ? `${rowH}px` : '0px');
         }
+        root.style.setProperty('--palla-bar-vis-h', visible ? `${totalH}px` : '0px');
+        root.style.setProperty('--jump-header-h', visible ? `${rowH}px` : '0px');
+        root.style.setProperty('--jump-ribbon-h', visible ? `${rowH}px` : '0px');
+      }
+      // Re-measure column divider positions ONLY when active block changed and bar is visible (zero thrash per scroll tick!)
+      if (st.pendingTblSync && showTblNow && st.activeBlock) {
+        st.pendingTblSync = false;
+        try { syncColumnsFromBlock(st.activeBlock); } catch (e) {}
       }
     }
 
@@ -3781,10 +3823,8 @@
       }, { passive: true });
     }
 
-    // Active touch/pinch sets data-gesturing="true" without calling preventDefault
-    document.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length) setGesturing(true); }, { passive: true });
-    document.addEventListener('touchend', () => setGesturing(false), { passive: true });
-    document.addEventListener('touchcancel', () => setGesturing(false), { passive: true });
+    // Do NOT trigger global data-gesturing style recalc on ordinary 1-finger taps/scrolls!
+    // (Only 2-finger pinch-zoom and column drag resizers opt into data-gesturing="true".)
 
     const ro = (typeof ResizeObserver === 'function')
       ? new ResizeObserver(() => {
@@ -3918,6 +3958,16 @@
         const blk = pickActiveTableBlock();
         if (blk) { st.activeBlock = blk; st.lastSig = ''; syncColumnsFromBlock(blk); }
         applyChromeVisibility(true, Boolean(blk));
+      },
+      syncHeader: () => {
+        rebuildBlockCache();
+        const sm = getScrollMetrics(st.scroller);
+        const blk = pickActiveTableBlockFromCache(sm.scrollTop || 0) || st.activeBlock || pickActiveTableBlock();
+        if (blk) {
+          st.activeBlock = blk;
+          st.lastSig = '';
+          syncColumnsFromBlock(blk);
+        }
       },
       hide: () => applyChromeVisibility(false, false),
       state: inspect,
@@ -4494,26 +4544,60 @@
       isOpen: () => colPop.open
     };
 
-    /* ---- 2. Live Compositor Pinch-Zoom & Pan Engine (Fullscreen Formula Sheet) ---- */
-    const MIN_S = 0.6, MAX_S = 3.0;
+    /* ---- 2. Ultra-Smooth 120Hz GPU Pinch-Zoom, Pan & Inertia Engine (Fullscreen Formula Sheet) ---- */
+    const MIN_S = 0.75, MAX_S = 3.0;
     const pz = {
       scale: 1, tx: 0, ty: 0,
       pinching: false, panning: false,
       startDist: 0, startScale: 1, startTx: 0, startTy: 0,
       startMidX: 0, startMidY: 0,
       panStartX: 0, panStartY: 0,
+      lastMoveX: 0, lastMoveY: 0, lastMoveT: 0,
+      vx: 0, vy: 0, inertiaRaf: 0,
       rafId: 0, lastTapT: 0, lastTapX: 0, lastTapY: 0,
-      resetTid: 0
+      resetTid: 0, willChangeTid: 0,
+      cachedW: 360, cachedH: 800
     };
     const clampS = (s) => Math.max(MIN_S, Math.min(MAX_S, s));
     const isFs = () => document.documentElement.classList.contains('formula-fullscreen-mode');
     const getGrid = () => document.getElementById('formula-list-grid');
     const getPill = () => document.getElementById('formula-zoom-pill');
 
+    function cacheViewportSize() {
+      pz.cachedW = window.innerWidth || document.documentElement.clientWidth || 360;
+      pz.cachedH = window.innerHeight || document.documentElement.clientHeight || 800;
+    }
+    cacheViewportSize();
+    window.addEventListener('resize', cacheViewportSize, { passive: true });
+    window.addEventListener('orientationchange', cacheViewportSize, { passive: true });
+
+    function clampPan(tx, ty, s) {
+      if (s <= 1.01) return { tx: 0, ty: 0 };
+      const vw = pz.cachedW;
+      const vh = pz.cachedH;
+      const maxRight = vw * 0.18;
+      const minLeft = -(vw * (s - 1)) - vw * 0.18;
+      const maxDown = vh * 0.35;
+      const minUp = -(vh * Math.min(s * 1.4, 4.0));
+      return {
+        tx: Math.max(minLeft, Math.min(maxRight, tx)),
+        ty: Math.max(minUp, Math.min(maxDown, ty))
+      };
+    }
+    function stopInertia() {
+      if (pz.inertiaRaf) { cancelAnimationFrame(pz.inertiaRaf); pz.inertiaRaf = 0; }
+      pz.vx = 0; pz.vy = 0;
+    }
+    function syncActivePanClass() {
+      const grid = getGrid();
+      if (!grid) return;
+      const active = pz.pinching || pz.panning || pz.scale > 1.01;
+      grid.classList.toggle('pz-active-pan', active);
+    }
     function syncPill() {
       const pill = getPill();
       if (!pill) return;
-      const zoomed = Math.abs(pz.scale - 1) > 0.01;
+      const zoomed = Math.abs(pz.scale - 1) > 0.015;
       pill.classList.toggle('hidden', !zoomed);
       if (zoomed) pill.textContent = Math.round(pz.scale * 100) + '%';
     }
@@ -4521,19 +4605,35 @@
       const grid = getGrid();
       if (!grid) return;
       clearTimeout(pz.resetTid);
-      if (Math.abs(pz.scale - 1) <= 0.01 && Math.abs(pz.tx) < 1 && Math.abs(pz.ty) < 1) {
+      clearTimeout(pz.willChangeTid);
+      if (Math.abs(pz.scale - 1) <= 0.015 && Math.abs(pz.tx) < 1 && Math.abs(pz.ty) < 1) {
         pz.scale = 1; pz.tx = 0; pz.ty = 0;
+      } else {
+        const clamped = clampPan(pz.tx, pz.ty, pz.scale);
+        pz.tx = clamped.tx; pz.ty = clamped.ty;
       }
-      grid.style.transition = (animate && !isInstant()) ? 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      grid.style.transformOrigin = '0 0';
+      grid.style.transition = (animate && !isInstant()) ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
       if (pz.scale === 1 && pz.tx === 0 && pz.ty === 0) {
         grid.style.transform = '';
+        grid.style.willChange = 'auto';
+        pz.willChangeTid = setTimeout(() => {
+          try { window.PallaFormulaChrome?.syncHeader?.(); } catch (e) {}
+        }, animate ? 240 : 40);
       } else {
+        grid.style.willChange = 'transform';
         grid.style.transform = `translate3d(${pz.tx.toFixed(2)}px, ${pz.ty.toFixed(2)}px, 0) scale(${pz.scale.toFixed(4)})`;
       }
       if (animate && !isInstant()) {
-        pz.resetTid = setTimeout(() => { grid.style.transition = 'none'; }, 260);
+        pz.resetTid = setTimeout(() => { grid.style.transition = 'none'; }, 240);
       }
+      syncActivePanClass();
       syncPill();
+      // Keep top bar + zoom pill visible whenever zoomed in so user always has 1-tap reset!
+      if (pz.scale > 1.02 && window.PallaFormulaChrome?.reveal) {
+        const stNow = window.PallaFormulaChrome.state?.();
+        if (stNow && !stNow.chromeVisible) window.PallaFormulaChrome.reveal();
+      }
     }
     function scheduleApply() {
       if (!pz.rafId) {
@@ -4541,17 +4641,40 @@
       }
     }
     function setZoomAt(nextScale, midX, midY, animate) {
+      stopInertia();
       const target = clampS(nextScale);
       const ratio = target / (pz.scale || 1);
       pz.tx = midX - (midX - pz.tx) * ratio;
       pz.ty = midY - (midY - pz.ty) * ratio;
       pz.scale = target;
-      if (target <= 1.01 && Math.abs(target - 1) <= 0.02) { pz.scale = 1; pz.tx = 0; pz.ty = 0; }
+      if (target <= 1.015 && Math.abs(target - 1) <= 0.03) { pz.scale = 1; pz.tx = 0; pz.ty = 0; }
       applyTransform(Boolean(animate));
     }
     function resetZoom(animate) {
+      stopInertia();
       pz.scale = 1; pz.tx = 0; pz.ty = 0;
       applyTransform(Boolean(animate));
+    }
+    function startInertia() {
+      if (isInstant() || pz.scale <= 1.01) return;
+      if (Math.hypot(pz.vx, pz.vy) < 0.08) return;
+      let prevT = performance.now();
+      const step = (now) => {
+        const dt = Math.min(40, Math.max(1, now - prevT));
+        prevT = now;
+        const decay = Math.exp(-0.0055 * dt);
+        pz.vx *= decay;
+        pz.vy *= decay;
+        pz.tx += pz.vx * dt;
+        pz.ty += pz.vy * dt;
+        applyTransform(false);
+        if (Math.hypot(pz.vx, pz.vy) >= 0.03 && !pz.pinching && !pz.panning) {
+          pz.inertiaRaf = requestAnimationFrame(step);
+        } else {
+          pz.inertiaRaf = 0;
+        }
+      };
+      pz.inertiaRaf = requestAnimationFrame(step);
     }
 
     function dist(t0, t1) { return Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY); }
@@ -4561,6 +4684,8 @@
 
     document.addEventListener('touchstart', (e) => {
       if (!isFs() || !isInsideGrid(e.target)) return;
+      stopInertia();
+      cacheViewportSize();
       if (e.touches.length === 2) {
         pz.pinching = true;
         pz.panning = false;
@@ -4569,17 +4694,24 @@
         pz.startMidX = m.x; pz.startMidY = m.y;
         pz.startScale = pz.scale; pz.startTx = pz.tx; pz.startTy = pz.ty;
         document.documentElement.setAttribute('data-gesturing', 'true');
-      } else if (e.touches.length === 1 && pz.scale > 1.01) {
+        syncActivePanClass();
+      } else if (e.touches.length === 1 && pz.scale > 1.01 && !isInteractive(e.target)) {
+        const t = e.touches[0];
         pz.panning = true;
-        pz.panStartX = e.touches[0].clientX - pz.tx;
-        pz.panStartY = e.touches[0].clientY - pz.ty;
+        pz.panStartX = t.clientX - pz.tx;
+        pz.panStartY = t.clientY - pz.ty;
+        pz.lastMoveX = t.clientX;
+        pz.lastMoveY = t.clientY;
+        pz.lastMoveT = performance.now();
+        pz.vx = 0; pz.vy = 0;
+        syncActivePanClass();
       } else if (e.touches.length === 1 && !isInteractive(e.target)) {
         const now = performance.now();
         const t = e.touches[0];
-        if (now - pz.lastTapT < 290 && Math.hypot(t.clientX - pz.lastTapX, t.clientY - pz.lastTapY) < 28) {
+        if (now - pz.lastTapT < 280 && Math.hypot(t.clientX - pz.lastTapX, t.clientY - pz.lastTapY) < 28) {
           pz.lastTapT = 0;
           if (pz.scale > 1.05) resetZoom(true);
-          else setZoomAt(1.6, t.clientX, t.clientY, true);
+          else setZoomAt(1.8, t.clientX, t.clientY, true);
         } else {
           pz.lastTapT = now; pz.lastTapX = t.clientX; pz.lastTapY = t.clientY;
         }
@@ -4589,7 +4721,7 @@
     document.addEventListener('touchmove', (e) => {
       if (!isFs()) return;
       if (pz.pinching && e.touches.length === 2) {
-        e.preventDefault(); // ONLY cancel default during active 2-finger pinch!
+        if (e.cancelable) e.preventDefault();
         const d = dist(e.touches[0], e.touches[1]);
         const m = mid(e.touches[0], e.touches[1]);
         const nextS = clampS(pz.startScale * (d / pz.startDist));
@@ -4599,22 +4731,39 @@
         pz.ty = m.y - (pz.startMidY - pz.startTy) * ratio;
         scheduleApply();
       } else if (pz.panning && e.touches.length === 1 && pz.scale > 1.01) {
-        pz.tx = e.touches[0].clientX - pz.panStartX;
-        pz.ty = e.touches[0].clientY - pz.panStartY;
+        if (e.cancelable) e.preventDefault(); // Prevent native page scroll fighting zoomed JS pan!
+        const t = e.touches[0];
+        const now = performance.now();
+        const dt = Math.max(1, now - pz.lastMoveT);
+        pz.vx = (t.clientX - pz.lastMoveX) / dt;
+        pz.vy = (t.clientY - pz.lastMoveY) / dt;
+        pz.lastMoveX = t.clientX;
+        pz.lastMoveY = t.clientY;
+        pz.lastMoveT = now;
+        pz.tx = t.clientX - pz.panStartX;
+        pz.ty = t.clientY - pz.panStartY;
         scheduleApply();
       }
     }, { passive: false });
 
     const endTouchZoom = () => {
+      const wasPanning = pz.panning;
       if (pz.pinching) {
         pz.pinching = false;
         document.documentElement.removeAttribute('data-gesturing');
-        if (Math.abs(pz.scale - 1) <= 0.04) resetZoom(true);
+        if (Math.abs(pz.scale - 1) <= 0.05) resetZoom(true);
+        else if (pz.scale < 1) resetZoom(true);
       }
       pz.panning = false;
+      syncActivePanClass();
+      if (wasPanning && pz.scale > 1.01) startInertia();
     };
     document.addEventListener('touchend', endTouchZoom, { passive: true });
     document.addEventListener('touchcancel', endTouchZoom, { passive: true });
+    window.addEventListener('blur', endTouchZoom, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') endTouchZoom();
+    }, { passive: true });
 
     // Desktop trackpad pinch (wheel + ctrlKey)
     window.addEventListener('wheel', (e) => {

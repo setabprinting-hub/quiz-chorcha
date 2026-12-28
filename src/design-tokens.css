@@ -897,7 +897,10 @@ html.formula-fullscreen-mode #formula-chrome-stack {
   right: 0 !important;
 }
 #formula-chrome-stack > #formula-table-sticky-hdr {
+  position: relative !important;
   width: 100% !important;
+  height: 34px !important;
+  min-height: 34px !important;
   margin: 0 !important;
   border-radius: 0 !important;
   border-left: 0 !important;
@@ -905,28 +908,80 @@ html.formula-fullscreen-mode #formula-chrome-stack {
   border-top: 1px solid var(--pt-border) !important;
   border-bottom: 1px solid var(--pt-border-strong) !important;
   background: var(--pt-surface-solid) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32) !important;
-  min-height: 32px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24) !important;
   display: flex;
   align-items: stretch;
   overflow: hidden;
+  box-sizing: border-box !important;
 }
 #formula-chrome-stack > #formula-table-sticky-hdr.hidden { display: none !important; }
 #formula-chrome-stack > #formula-table-sticky-hdr .ftsh-scroll-mask {
-  flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden !important;
+  position: relative;
 }
 #formula-chrome-stack > #formula-table-sticky-hdr .ftsh-scroll-mask::-webkit-scrollbar { display: none; }
 #formula-chrome-stack > #formula-table-sticky-hdr .ftsh-inner {
-  display: flex; align-items: stretch; height: 100%; width: max-content;
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  width: max-content;
+  min-width: 0;
+  will-change: transform;
+  transform-origin: 0 0;
 }
 #formula-chrome-stack > #formula-table-sticky-hdr .ftsh-cell {
-  position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
-  gap: 4px; padding: 5px 8px; font-size: 11px; font-weight: 800; color: var(--pt-text);
-  border-right: 1px solid var(--pt-border); white-space: nowrap; box-sizing: border-box;
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--pt-text);
+  border-right: 1px solid var(--pt-border);
+  white-space: nowrap;
+  box-sizing: border-box;
+  overflow: visible;
+}
+#formula-chrome-stack > #formula-table-sticky-hdr .ftsh-cell:last-child {
+  border-right: 0;
+}
+#formula-chrome-stack > #formula-table-sticky-hdr .ftsh-lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  max-width: 100%;
+}
+#formula-chrome-stack > #formula-table-sticky-hdr .ftsh-cell[data-col-key="serial"] {
+  padding: 0 13px 0 3px;
+  justify-content: center;
+}
+#formula-chrome-stack > #formula-table-sticky-hdr .ftsh-cell[data-col-key="serial"] .ftsh-hide-btn {
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  font-size: 9px;
+}
+@media (max-width: 640px) {
+  #formula-chrome-stack > #formula-table-sticky-hdr .ftsh-cell {
+    padding: 0 15px 0 4px;
+    font-size: 10.5px;
+  }
+  #formula-chrome-stack > #formula-table-sticky-hdr .ftsh-hide-btn {
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    font-size: 9px;
+  }
 }
 #formula-chrome-stack > #formula-table-sticky-hdr .ftsh-hide-btn {
-  width: 16px; height: 16px; border-radius: 99px; border: 0; background: transparent;
-  color: var(--pt-text-muted); font-size: 11px; line-height: 1; cursor: pointer; opacity: 0.7;
+  width: 14px; height: 14px; border-radius: 99px; border: 0; background: transparent;
+  color: var(--pt-text-muted); font-size: 10px; line-height: 1; cursor: pointer; opacity: 0.72;
 }
 #formula-chrome-stack > #formula-table-sticky-hdr .ftsh-hide-btn:hover { opacity: 1; color: #f43f5e; background: rgba(244,63,94,0.12); }
 #formula-chrome-stack > #formula-table-sticky-hdr .ftsh-restore-cols-btn {
@@ -972,6 +1027,45 @@ html.light-mode .formula-book-table thead th {
   overflow-x: auto;
   overflow-y: hidden;
   margin: 0.35em 0 !important;
+}
+/* Hide duplicate shadow on formula cards/tables while actively scrolling or pinching (no universal SVG recalc!) */
+html.is-scrolling #formula-chrome-stack.fcs-auto-anim,
+html.formula-fullscreen-mode #formula-list-grid {
+  contain: layout style;
+}
+html.formula-fullscreen-mode #formula-list-grid,
+html.formula-fullscreen-mode #formula-list-grid .formula-topic-block,
+html.formula-fullscreen-mode #formula-list-grid .formula-table-scroll,
+html.formula-fullscreen-mode #formula-list-grid .formula-card {
+  touch-action: pan-x pan-y !important;
+  transform-origin: 0 0;
+}
+html.formula-fullscreen-mode #formula-list-grid.pz-active-pan {
+  touch-action: none !important;
+  will-change: transform;
+}
+/* Ensure #formula-zoom-pill stays crisp & unclipped on desktop + mobile */
+#formula-zoom-pill {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: rgba(14, 165, 233, 0.18);
+  color: #7dd3fc;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#formula-zoom-pill.hidden { display: none !important; }
+html.light-mode #formula-zoom-pill {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0369a1;
 }
 /* Smooth auto-hide transition on #formula-chrome-stack */
 #formula-chrome-stack.fcs-auto-anim {
