@@ -28,6 +28,11 @@
       }
       @media (max-width:1023px) {
         .palla-ahh-sticky { top:var(--mob-top-h, 52px); border-radius:0 0 12px 12px; padding:6px 8px; }
+        .view-section { padding-bottom:136px; }
+      }
+      /* Prevent floating PWA install banner from occluding cards on ultra-narrow/short phones (320x568 / 844x390) */
+      @media (max-width:380px), (max-height:620px) {
+        #palla-mob-install-bar { display:none !important; }
       }
       html.light-mode .palla-ahh-sticky {
         background:rgba(255,255,255,0.97);

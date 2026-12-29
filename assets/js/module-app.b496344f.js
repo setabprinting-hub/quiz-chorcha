@@ -23906,8 +23906,8 @@ function showView(viewId, opts) {
       }
       const gEl = document.getElementById('sidebar-graphs-count');
       if (gEl) {
-        const gCnt = (state.graphs && state.graphs.length) ? state.graphs.length : (typeof DEFAULT_GRAPHS !== 'undefined' ? DEFAULT_GRAPHS.length : 0);
-        gEl.textContent = toBnNum(gCnt);
+        const gCnt = (state.graphs && state.graphs.length) ? state.graphs.length : Math.max(203, (typeof DEFAULT_GRAPHS !== 'undefined' ? DEFAULT_GRAPHS.length : 0));
+        if (gCnt > 0) gEl.textContent = toBnNum(gCnt);
       }
       const hEl = document.getElementById('sidebar-history-count');
       if (hEl) hEl.textContent = String((state.matchHistory || []).length);
@@ -23916,9 +23916,18 @@ function showView(viewId, opts) {
       const sEl = document.getElementById('sidebar-saved-quizzes-count');
       if (sEl) sEl.textContent = String((state.savedQuizzes || []).length);
       const qEl = document.getElementById('sidebar-qbank-count');
-      if (qEl) qEl.textContent = String((state.questionBank || []).length);
+      const qbMetaCnt = Number(window.__PALLA_DEFAULT_QBANK_META__?.total || 0);
+      if (qEl) {
+        const qCnt = (state.questionBank && state.questionBank.length) ? state.questionBank.length : qbMetaCnt;
+        if (qCnt > 0) qEl.textContent = toBnNum(qCnt);
+      }
+      const qbHdrBadge = document.getElementById('qbank-total-badge');
+      if (qbHdrBadge && (!state.questionBank || !state.questionBank.length) && qbMetaCnt > 0) qbHdrBadge.textContent = toBnNum(qbMetaCnt);
       const flEl = document.getElementById('sidebar-flow-count');
-      if (flEl) flEl.textContent = String(FLOW_DEFAULTS.length + flowCustom().length);
+      if (flEl) {
+        const fcCnt = (typeof getAllUnifiedFlows === 'function') ? getAllUnifiedFlows().length : (FLOW_DEFAULTS.length + flowCustom().length);
+        if (fcCnt > 0) flEl.textContent = String(fcCnt);
+      }
     });
     // Immediately hydrate graphs + default 1420-Q QBank (non-blocking local precached JSON fetch!)
     const _idlePrewarm = () => {
