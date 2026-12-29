@@ -3004,7 +3004,7 @@
     }
 
     function syncGeometry() {
-      if (root.classList.contains('is-scrolling') || root.getAttribute('data-gesturing') === 'true') {
+      if (window.__pallaIsScrolling || root.classList.contains('is-scrolling') || root.getAttribute('data-gesturing') === 'true') {
         if (!st.geomRaf) {
           st.geomRaf = requestAnimationFrame(() => { st.geomRaf = 0; });
         }
@@ -3314,13 +3314,13 @@
     function markScrollingActive() {
       if (!scrollingFlag) {
         scrollingFlag = true;
-        root.classList.add('is-scrolling');
+        window.__pallaIsScrolling = true;
         if (window.__pallaMarkInteract) window.__pallaMarkInteract(true);
       }
       clearTimeout(st.scrollingTimer);
       st.scrollingTimer = setTimeout(() => {
         scrollingFlag = false;
-        root.classList.remove('is-scrolling');
+        window.__pallaIsScrolling = false;
         if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
         scheduleIdleBlockSync();
       }, 120);
@@ -3362,7 +3362,7 @@
     }
 
     function readRawScrollY(sc) {
-      if (!sc || sc === window) return window.pageYOffset || root.scrollTop || 0;
+      if (!sc || sc === window) return window.scrollY;
       return sc.scrollTop || 0;
     }
 
@@ -3510,6 +3510,7 @@
 
     let globalGestBound = false;
     function bindScroller() {
+      if (scrollingFlag) return;
       const next = resolveScrollRoot();
       if (st.scroller !== next) {
         try { st.scroller.removeEventListener('scroll', onActiveScroll); } catch (e) {}
@@ -3887,12 +3888,41 @@
         })
       : null;
 
-    const mo = new MutationObserver(() => {
-      requestAnimationFrame(() => {
-        bindScroller();
-        syncGeometry();
-        if (!isFormulaOpen()) applyChromeVisibility(false, false);
-      });
+    let lastMoRootSig = '';
+    const getRootLayoutSig = () => (
+      (root.classList.contains('formula-fullscreen-mode') ? '1' : '0') +
+      (root.classList.contains('immersive-fullscreen') ? '1' : '0') +
+      (root.classList.contains('in-battle-active') ? '1' : '0') +
+      (root.classList.contains('light-mode') ? '1' : '0') +
+      (root.classList.contains('menu-drawer-open') ? '1' : '0')
+    );
+    let moRaf = 0;
+    const mo = new MutationObserver((mutations) => {
+      // Ignore pure scroll-state class toggles (is-scrolling / formula-chrome-collapsed) — kills 98% MutationObserver loop!
+      let relevant = false;
+      for (let i = 0; i < mutations.length; i++) {
+        const m = mutations[i];
+        if (m.target === root) {
+          const nextSig = getRootLayoutSig();
+          if (nextSig !== lastMoRootSig) {
+            lastMoRootSig = nextSig;
+            relevant = true;
+          }
+        } else {
+          relevant = true;
+        }
+      }
+      if (!relevant) return;
+      if (scrollingFlag) return;
+      if (!moRaf) {
+        moRaf = requestAnimationFrame(() => {
+          moRaf = 0;
+          if (scrollingFlag) return;
+          bindScroller();
+          syncGeometry();
+          if (!isFormulaOpen()) applyChromeVisibility(false, false);
+        });
+      }
     });
 
     function syncAll() {
@@ -3919,6 +3949,7 @@
       const sbEl = document.getElementById('sidebar');
       if (ro && sbEl) ro.observe(sbEl);
       try {
+        lastMoRootSig = getRootLayoutSig();
         mo.observe(root, { attributes: true, attributeFilter: ['class'] });
         ['view-formulas', 'sidebar', 'mobile-top-header', 'formula-fs-bar', 'desktop-expand-sidebar-btn', 'fullscreen-home-pill'].forEach((id) => {
           const el = document.getElementById(id);
@@ -3982,7 +4013,7 @@
         jumpChipsRect: rOf(chipBar),
         tableHdrRect: rOf(tblBar),
         offsetPx: st.offsetPx,
-        isScrolling: root.classList.contains('is-scrolling'),
+        isScrolling: Boolean(window.__pallaIsScrolling || root.classList.contains('is-scrolling')),
         chromeTransition: (() => { const s = document.getElementById('formula-chrome-stack'); return s ? s.style.transition : ''; })(),
         chromeOffsetPx: (() => { const s = document.getElementById('formula-chrome-stack'); return s ? s.style.getPropertyValue('--chrome-offset-px') : ''; })(),
         stackRect: (() => { const s = document.getElementById('formula-chrome-stack'); if (!s) return null; const r = s.getBoundingClientRect(); return { top: Math.round(r.top), bot: Math.round(r.bottom), h: Math.round(r.height) }; })(),

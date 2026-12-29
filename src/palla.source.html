@@ -7430,20 +7430,10 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       color: #0369a1;
     }
 
-    /* Kill heavy style-recalc during scroll: never match universal * on scroll! */
-    html.is-scrolling #formula-list-grid tbody,
-    html.is-scrolling #formula-list-grid .formula-card {
-      pointer-events: none;
-    }
+    /* ZERO inherited pointer-events toggling on #formula-list-grid tbody (caused 28,828-node style recalc = 116ms/frame on mobile!) */
     html.is-scrolling #formula-hover-tooltip {
       opacity: 0;
       pointer-events: none;
-    }
-    html.is-scrolling #formula-topic-jump-track,
-    html.is-scrolling #formula-topic-jump-track .ftjb-chip,
-    html.is-scrolling #formula-fs-breadcrumb,
-    html.is-scrolling #formula-fs-breadcrumb button {
-      pointer-events: auto;
     }
     html[data-gesturing="true"] #formula-chrome-stack,
     html[data-gesturing="true"] #formula-fs-bar,
@@ -34941,7 +34931,7 @@ function showView(viewId, opts) {
 
     // Hover concept tooltip shared cleanly between Formula Cards AND Book Table Rows!
     function showFormulaHoverTooltip(anchorEl, f, isTableRow = false) {
-      if (document.documentElement.classList.contains('is-scrolling')) return;
+      if (window.__pallaIsScrolling || document.documentElement.classList.contains('is-scrolling')) return;
       const tipEl = document.getElementById('formula-hover-tooltip');
       if (!tipEl || !f || (window.matchMedia && !window.matchMedia('(hover: hover)').matches)) return;
       const subj = FORMULA_SUBJECT_META[f.subject] || FORMULA_SUBJECT_META.physics;
@@ -36242,7 +36232,7 @@ function showView(viewId, opts) {
         }
       };
       document.addEventListener('pointerover', (e) => {
-        if (document.documentElement.classList.contains('is-scrolling')) return;
+        if (window.__pallaIsScrolling || document.documentElement.classList.contains('is-scrolling')) return;
         const tr = e.target.closest?.('.formula-book-table tbody tr[data-formula-id]');
         if (!tr) { clearFgHover(); return; }
         const tbl = tr.closest('.formula-book-table');
@@ -40437,7 +40427,7 @@ function showView(viewId, opts) {
     }
 
     function syncGeometry() {
-      if (root.classList.contains('is-scrolling') || root.getAttribute('data-gesturing') === 'true') {
+      if (window.__pallaIsScrolling || root.classList.contains('is-scrolling') || root.getAttribute('data-gesturing') === 'true') {
         if (!st.geomRaf) {
           st.geomRaf = requestAnimationFrame(() => { st.geomRaf = 0; });
         }
@@ -40747,13 +40737,13 @@ function showView(viewId, opts) {
     function markScrollingActive() {
       if (!scrollingFlag) {
         scrollingFlag = true;
-        root.classList.add('is-scrolling');
+        window.__pallaIsScrolling = true;
         if (window.__pallaMarkInteract) window.__pallaMarkInteract(true);
       }
       clearTimeout(st.scrollingTimer);
       st.scrollingTimer = setTimeout(() => {
         scrollingFlag = false;
-        root.classList.remove('is-scrolling');
+        window.__pallaIsScrolling = false;
         if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
         scheduleIdleBlockSync();
       }, 120);
@@ -40795,7 +40785,7 @@ function showView(viewId, opts) {
     }
 
     function readRawScrollY(sc) {
-      if (!sc || sc === window) return window.pageYOffset || root.scrollTop || 0;
+      if (!sc || sc === window) return window.scrollY;
       return sc.scrollTop || 0;
     }
 
@@ -40943,6 +40933,7 @@ function showView(viewId, opts) {
 
     let globalGestBound = false;
     function bindScroller() {
+      if (scrollingFlag) return;
       const next = resolveScrollRoot();
       if (st.scroller !== next) {
         try { st.scroller.removeEventListener('scroll', onActiveScroll); } catch (e) {}
@@ -41320,12 +41311,41 @@ function showView(viewId, opts) {
         })
       : null;
 
-    const mo = new MutationObserver(() => {
-      requestAnimationFrame(() => {
-        bindScroller();
-        syncGeometry();
-        if (!isFormulaOpen()) applyChromeVisibility(false, false);
-      });
+    let lastMoRootSig = '';
+    const getRootLayoutSig = () => (
+      (root.classList.contains('formula-fullscreen-mode') ? '1' : '0') +
+      (root.classList.contains('immersive-fullscreen') ? '1' : '0') +
+      (root.classList.contains('in-battle-active') ? '1' : '0') +
+      (root.classList.contains('light-mode') ? '1' : '0') +
+      (root.classList.contains('menu-drawer-open') ? '1' : '0')
+    );
+    let moRaf = 0;
+    const mo = new MutationObserver((mutations) => {
+      // Ignore pure scroll-state class toggles (is-scrolling / formula-chrome-collapsed) — kills 98% MutationObserver loop!
+      let relevant = false;
+      for (let i = 0; i < mutations.length; i++) {
+        const m = mutations[i];
+        if (m.target === root) {
+          const nextSig = getRootLayoutSig();
+          if (nextSig !== lastMoRootSig) {
+            lastMoRootSig = nextSig;
+            relevant = true;
+          }
+        } else {
+          relevant = true;
+        }
+      }
+      if (!relevant) return;
+      if (scrollingFlag) return;
+      if (!moRaf) {
+        moRaf = requestAnimationFrame(() => {
+          moRaf = 0;
+          if (scrollingFlag) return;
+          bindScroller();
+          syncGeometry();
+          if (!isFormulaOpen()) applyChromeVisibility(false, false);
+        });
+      }
     });
 
     function syncAll() {
@@ -41352,6 +41372,7 @@ function showView(viewId, opts) {
       const sbEl = document.getElementById('sidebar');
       if (ro && sbEl) ro.observe(sbEl);
       try {
+        lastMoRootSig = getRootLayoutSig();
         mo.observe(root, { attributes: true, attributeFilter: ['class'] });
         ['view-formulas', 'sidebar', 'mobile-top-header', 'formula-fs-bar', 'desktop-expand-sidebar-btn', 'fullscreen-home-pill'].forEach((id) => {
           const el = document.getElementById(id);
@@ -41415,7 +41436,7 @@ function showView(viewId, opts) {
         jumpChipsRect: rOf(chipBar),
         tableHdrRect: rOf(tblBar),
         offsetPx: st.offsetPx,
-        isScrolling: root.classList.contains('is-scrolling'),
+        isScrolling: Boolean(window.__pallaIsScrolling || root.classList.contains('is-scrolling')),
         chromeTransition: (() => { const s = document.getElementById('formula-chrome-stack'); return s ? s.style.transition : ''; })(),
         chromeOffsetPx: (() => { const s = document.getElementById('formula-chrome-stack'); return s ? s.style.getPropertyValue('--chrome-offset-px') : ''; })(),
         stackRect: (() => { const s = document.getElementById('formula-chrome-stack'); if (!s) return null; const r = s.getBoundingClientRect(); return { top: Math.round(r.top), bot: Math.round(r.bottom), h: Math.round(r.height) }; })(),

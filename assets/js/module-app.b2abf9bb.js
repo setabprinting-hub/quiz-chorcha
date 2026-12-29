@@ -21161,7 +21161,7 @@ function showView(viewId, opts) {
 
     // Hover concept tooltip shared cleanly between Formula Cards AND Book Table Rows!
     function showFormulaHoverTooltip(anchorEl, f, isTableRow = false) {
-      if (document.documentElement.classList.contains('is-scrolling')) return;
+      if (window.__pallaIsScrolling || document.documentElement.classList.contains('is-scrolling')) return;
       const tipEl = document.getElementById('formula-hover-tooltip');
       if (!tipEl || !f || (window.matchMedia && !window.matchMedia('(hover: hover)').matches)) return;
       const subj = FORMULA_SUBJECT_META[f.subject] || FORMULA_SUBJECT_META.physics;
@@ -22462,7 +22462,7 @@ function showView(viewId, opts) {
         }
       };
       document.addEventListener('pointerover', (e) => {
-        if (document.documentElement.classList.contains('is-scrolling')) return;
+        if (window.__pallaIsScrolling || document.documentElement.classList.contains('is-scrolling')) return;
         const tr = e.target.closest?.('.formula-book-table tbody tr[data-formula-id]');
         if (!tr) { clearFgHover(); return; }
         const tbl = tr.closest('.formula-book-table');
