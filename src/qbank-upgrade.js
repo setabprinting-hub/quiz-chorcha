@@ -665,10 +665,23 @@
       html.light-mode .pqb-font-prev { background:#f8fafc; border-color:#cbd5e1; color:#0f172a; }
       @media (prefers-reduced-motion: reduce) { .pqb-subj-glider, .pqb-top-chrome, .pqb-popover { transition:none !important; animation:none !important; } }
 
-      .pqb-card-foot { border-top:1px solid #1b2638; padding-top:7px; display:flex; flex-direction:column; gap:6px; }
+      #qbank-questions-list, .pqb-cards-grid, .pqb-card { overflow-anchor:none; }
+      .pqb-card-foot { border-top:1px solid #1b2638; padding-top:7px; display:flex; flex-direction:column; gap:6px; overflow-anchor:none; }
       html.light-mode .pqb-card-foot { border-top-color:#e2e8f0; }
       .pqb-foot-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
-      .pqb-study-box { font-family:PallaLatin,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',sans-serif); border-radius:10px; border:1px solid #1e293b; background:#0b1120; padding:10px 12px; font-size:var(--pqb-rat-px,12.8px); font-weight:400; color:#cbd5e1; line-height:var(--pqb-lh,1.62); display:flex; flex-direction:column; gap:7px; }
+      .pqb-study-wrap {
+        display:grid;
+        grid-template-rows:0fr;
+        opacity:0;
+        transition:grid-template-rows 220ms cubic-bezier(0.22,1,0.36,1), opacity 180ms ease;
+        overflow-anchor:none;
+        will-change:auto;
+      }
+      .pqb-study-wrap.is-open { grid-template-rows:1fr; opacity:1; }
+      .pqb-study-inner { overflow:hidden; min-height:0; }
+      html.shanto-mode .pqb-study-wrap { transition:none !important; }
+      @media (prefers-reduced-motion: reduce) { .pqb-study-wrap { transition:none !important; } }
+      .pqb-study-box { margin-top:2px; font-family:PallaLatin,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',sans-serif); border-radius:10px; border:1px solid #1e293b; background:#0b1120; padding:10px 12px; font-size:var(--pqb-rat-px,12.8px); font-weight:400; color:#cbd5e1; line-height:var(--pqb-lh,1.62); display:flex; flex-direction:column; gap:7px; }
       html.light-mode .pqb-study-box { background:#f8fafc; border-color:#cbd5e1; color:#1e293b; }
       .pqb-study-lbl { font-size:11px; font-weight:700; color:#7dd3fc; margin-bottom:2px; }
       html.light-mode .pqb-study-lbl { color:#0369a1; }
@@ -1802,9 +1815,7 @@
         ev.preventDefault();
         ev.stopPropagation();
         const id = b.dataset.pqbFootToggle;
-        if (ui.openFooters.has(id)) ui.openFooters.delete(id);
-        else ui.openFooters.add(id);
-        patchCardInPlace(id);
+        toggleExplanationInPlace(id, b);
       });
     });
     scopeEl.querySelectorAll('[data-pqb-edit]').forEach((b) => {
@@ -1877,6 +1888,65 @@
     });
   }
 
+  function buildStudyBoxInnerHtml(raw, q, eMedia, hasEMedia, E) {
+    return `
+      <div class="pqb-study-box">
+        ${q.explanation && q.explanation.mainFormula ? `<div><div class="pqb-study-lbl">মূল সূত্র ও ব্যাখ্যা</div>${richMath(q.explanation.mainFormula)}</div>` : (q.explanation && q.explanation.fullText ? `<div><div class="pqb-study-lbl">ব্যাখ্যা</div>${richMath(q.explanation.fullText)}</div>` : '')}
+        ${q.explanation && q.explanation.warning ? `<div class="pqb-warn-box"><strong>⚠ সতর্কতা:</strong> ${richMath(q.explanation.warning)}</div>` : ''}
+        ${hasEMedia && E ? `<div><div class="pqb-study-lbl">ভিজ্যুয়াল ব্যাখ্যা (SVG)</div>${E.renderQuestionMediaHtml(eMedia, { alt: 'ব্যাখ্যার চিত্র', zoomAttr: `data-pqb-zoom-media="e:${esc(raw.id)}"` })}</div>` : ''}
+        ${q.alternatives && q.alternatives.length ? `<div><div class="pqb-study-lbl">বিকল্প শর্টকাট</div>${q.alternatives.map((a) => `<div>• ${richMath(a)}</div>`).join('')}</div>` : ''}
+        ${q.twists && q.twists.length ? `<div><div class="pqb-study-lbl">ঘোরানো / ভ্যারিয়েশন</div>${q.twists.map((t) => `<div>• ${richMath(t)}</div>`).join('')}</div>` : ''}
+        ${(q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${(q.concepts || []).map((c) => `<span class="pqb-pill">${esc(c)}</span>`).join('')}${(q.formulas || []).map((f) => `<button type="button" class="palla-link-chip is-formula" data-pqb-goto-formula="${esc(raw.id)}" data-pqb-goto-expr="${esc(f)}" title="এই সূত্রটি প্রিভিউ করো">∑ ${esc(f)}</button>`).join('')}</div>` : ''}
+        ${q.note ? `<div style="font-size:10.5px;color:#fbbf24;">নোট: ${esc(q.note)}</div>` : ''}
+      </div>`;
+  }
+
+  function toggleExplanationInPlace(qid, btnEl) {
+    const card = btnEl?.closest('.pqb-card');
+    if (!card) return;
+    const wrap = card.querySelector('.pqb-study-wrap');
+    const inner = card.querySelector('.pqb-study-inner');
+    if (!wrap || !inner) {
+      if (ui.openFooters.has(qid)) ui.openFooters.delete(qid);
+      else ui.openFooters.add(qid);
+      patchCardInPlace(qid);
+      return;
+    }
+    const willOpen = !wrap.classList.contains('is-open');
+    const anchorTopBefore = btnEl.getBoundingClientRect().top;
+
+    if (willOpen) {
+      ui.openFooters.add(qid);
+      if (!inner.dataset.pqbLoaded) {
+        const raw = ui.allItems.find((x) => x.id === qid);
+        if (raw) {
+          const q = getNorm(raw);
+          const eMedia = q.explanationMedia || { svg: null, imageUrl: null };
+          const hasEMedia = Boolean(eMedia.svg || eMedia.imageUrl);
+          inner.innerHTML = buildStudyBoxInnerHtml(raw, q, eMedia, hasEMedia, E);
+          inner.dataset.pqbLoaded = '1';
+          bindCardEvents(inner);
+        }
+      }
+      wrap.setAttribute('aria-hidden', 'false');
+      wrap.classList.add('is-open');
+      btnEl.textContent = '▾ ব্যাখ্যা লুকাও';
+      btnEl.setAttribute('aria-expanded', 'true');
+    } else {
+      ui.openFooters.delete(qid);
+      wrap.setAttribute('aria-hidden', 'true');
+      wrap.classList.remove('is-open');
+      btnEl.textContent = '▸ ব্যাখ্যা';
+      btnEl.setAttribute('aria-expanded', 'false');
+    }
+
+    // Lock exact button Y relative to viewport — ZERO background scroll jump!
+    const anchorTopAfter = btnEl.getBoundingClientRect().top;
+    if (Math.abs(anchorTopAfter - anchorTopBefore) > 0.5) {
+      window.scrollBy({ top: anchorTopAfter - anchorTopBefore, behavior: 'auto' });
+    }
+  }
+
   function patchCardInPlace(qid) {
     const listEl = document.getElementById('qbank-questions-list');
     if (!listEl) return;
@@ -1886,7 +1956,7 @@
     const idx = ui.filtered.findIndex((x) => x.id === qid);
     const raw = idx >= 0 ? ui.filtered[idx] : ui.allItems.find((x) => x.id === qid);
     if (!raw) return;
-    // Lock exact scroll anchor relative to viewport top (0px jump!)
+    // Lock exact scroll anchor relative to viewport top (0px jump regardless of scroll position!)
     const prevTop = oldCard.getBoundingClientRect().top;
     const tpl = document.createElement('div');
     tpl.innerHTML = buildCardHtml(raw, Math.max(0, idx), getSelectedIds()).trim();
@@ -1895,7 +1965,7 @@
     oldCard.replaceWith(newCard);
     bindCardEvents(newCard);
     const nextTop = newCard.getBoundingClientRect().top;
-    if (Math.abs(nextTop - prevTop) > 1.5 && prevTop < 0) {
+    if (Math.abs(nextTop - prevTop) > 0.5) {
       window.scrollBy({ top: nextTop - prevTop, behavior: 'auto' });
     }
   }
@@ -1989,7 +2059,7 @@
         ${hasStudy ? `
           <div class="pqb-card-foot">
             <div class="pqb-foot-bar">
-              <button type="button" class="pqb-btn" style="height:28px;font-size:10.5px;" data-pqb-foot-toggle="${esc(raw.id)}">
+              <button type="button" class="pqb-btn" style="height:28px;font-size:10.5px;" data-pqb-foot-toggle="${esc(raw.id)}" aria-expanded="${footOpen ? 'true' : 'false'}">
                 ${footOpen ? '▾ ব্যাখ্যা লুকাও' : '▸ ব্যাখ্যা'}
               </button>
               <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
@@ -2000,16 +2070,11 @@
                 ${(q.formulas && q.formulas.length) || (q.topics && q.topics.length) ? `<button type="button" class="palla-link-chip is-formula" data-pqb-goto-formula="${esc(raw.id)}" title="সংশ্লিষ্ট ঠিক সূত্রটি প্রিভিউ করো">∑ সূত্র</button>` : ''}
               </div>
             </div>
-            ${footOpen ? `
-              <div class="pqb-study-box">
-                ${q.explanation && q.explanation.mainFormula ? `<div><div class="pqb-study-lbl">মূল সূত্র ও ব্যাখ্যা</div>${richMath(q.explanation.mainFormula)}</div>` : (q.explanation && q.explanation.fullText ? `<div><div class="pqb-study-lbl">ব্যাখ্যা</div>${richMath(q.explanation.fullText)}</div>` : '')}
-                ${q.explanation && q.explanation.warning ? `<div class="pqb-warn-box"><strong>⚠ সতর্কতা:</strong> ${richMath(q.explanation.warning)}</div>` : ''}
-                ${hasEMedia && E ? `<div><div class="pqb-study-lbl">ভিজ্যুয়াল ব্যাখ্যা (SVG)</div>${E.renderQuestionMediaHtml(eMedia, { alt: 'ব্যাখ্যার চিত্র', zoomAttr: `data-pqb-zoom-media="e:${esc(raw.id)}"` })}</div>` : ''}
-                ${q.alternatives && q.alternatives.length ? `<div><div class="pqb-study-lbl">বিকল্প শর্টকাট</div>${q.alternatives.map((a) => `<div>• ${richMath(a)}</div>`).join('')}</div>` : ''}
-                ${q.twists && q.twists.length ? `<div><div class="pqb-study-lbl">ঘোরানো / ভ্যারিয়েশন</div>${q.twists.map((t) => `<div>• ${richMath(t)}</div>`).join('')}</div>` : ''}
-                ${(q.concepts && q.concepts.length) || (q.formulas && q.formulas.length) ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${(q.concepts || []).map((c) => `<span class="pqb-pill">${esc(c)}</span>`).join('')}${(q.formulas || []).map((f) => `<button type="button" class="palla-link-chip is-formula" data-pqb-goto-formula="${esc(raw.id)}" data-pqb-goto-expr="${esc(f)}" title="এই সূত্রটি প্রিভিউ করো">∑ ${esc(f)}</button>`).join('')}</div>` : ''}
-                ${q.note ? `<div style="font-size:10.5px;color:#fbbf24;">নোট: ${esc(q.note)}</div>` : ''}
-              </div>` : ''}
+            <div class="pqb-study-wrap${footOpen ? ' is-open' : ''}" aria-hidden="${footOpen ? 'false' : 'true'}">
+              <div class="pqb-study-inner"${footOpen ? ' data-pqb-loaded="1"' : ''}>
+                ${footOpen ? buildStudyBoxInnerHtml(raw, q, eMedia, hasEMedia, E) : ''}
+              </div>
+            </div>
           </div>` : ''}
       </article>`;
   }

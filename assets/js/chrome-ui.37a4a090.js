@@ -3166,22 +3166,68 @@
       }
 
       if (st.activeTableScroll !== scrollWrap) {
-        if (st.activeTableScroll) {
-          try { st.activeTableScroll.removeEventListener('scroll', onHorizScroll); } catch (e) {}
-        }
         st.activeTableScroll = scrollWrap;
-        scrollWrap.addEventListener('scroll', onHorizScroll, { passive: true });
       }
-      onHorizScroll();
+      onHorizScroll(scrollWrap);
     }
 
-    function onHorizScroll() {
+    function onHorizScroll(targetWrap) {
       const inner = document.getElementById('ftsh-inner');
-      if (!inner || !st.activeTableScroll) return;
+      const sw = targetWrap && targetWrap.scrollLeft !== undefined ? targetWrap : st.activeTableScroll;
+      if (!inner || !sw) return;
       const mask = document.getElementById('ftsh-scroll-mask');
       if (mask && mask.scrollLeft !== 0) mask.scrollLeft = 0;
-      const x = (st.activeTblBaseOffsetX || 0) - (st.activeTableScroll.scrollLeft || 0);
+      const x = (st.activeTblBaseOffsetX || 0) - (sw.scrollLeft || 0);
       inner.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+    }
+
+    // Single capture-phase horizontal scroll listener catches EVERY .formula-table-scroll immediately (zero lag / frozen header!)
+    let anyHorizBound = false;
+    let lastTouchSw = null;
+    function bindGlobalHorizSync() {
+      if (anyHorizBound) return;
+      anyHorizBound = true;
+      const vf = document.getElementById('view-formulas') || document;
+      vf.addEventListener('scroll', (e) => {
+        const t = e.target;
+        if (!t || !t.classList || !t.classList.contains('formula-table-scroll')) return;
+        const inner = document.getElementById('ftsh-inner');
+        if (!inner) return;
+        const blk = t.closest('.formula-topic-block');
+        if (blk && blk !== st.activeBlock) {
+          st.activeBlock = blk;
+          st.activeTableScroll = t;
+          st.lastSig = '';
+          syncColumnsFromBlock(blk);
+          return;
+        }
+        st.activeTableScroll = t;
+        onHorizScroll(t);
+      }, { passive: true, capture: true });
+
+      // Instant frame-level tracking while a thumb drags horizontally inside a formula table on mobile
+      vf.addEventListener('touchstart', (e) => {
+        const t = e.target && e.target.closest ? e.target.closest('.formula-table-scroll') : null;
+        lastTouchSw = t || null;
+        if (t) {
+          const blk = t.closest('.formula-topic-block');
+          if (blk && blk !== st.activeBlock) {
+            st.activeBlock = blk;
+            st.activeTableScroll = t;
+            st.lastSig = '';
+            syncColumnsFromBlock(blk);
+          } else {
+            st.activeTableScroll = t;
+          }
+        }
+      }, { passive: true });
+      vf.addEventListener('touchmove', () => {
+        if (!lastTouchSw) return;
+        onHorizScroll(lastTouchSw);
+      }, { passive: true });
+      const clrTouchSw = () => { lastTouchSw = null; };
+      window.addEventListener('touchend', clrTouchSw, { passive: true });
+      window.addEventListener('touchcancel', clrTouchSw, { passive: true });
     }
 
     function rebuildBlockCache() {
@@ -3864,6 +3910,7 @@
     function boot() {
       ensurePortaled();
       bindScroller();
+      bindGlobalHorizSync();
       syncGeometry();
       initFsOverflowMenu();
       initSwUpdateGuard();

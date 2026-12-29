@@ -22155,13 +22155,19 @@ function showView(viewId, opts) {
         }));
         const vtBtn = document.getElementById('formula-fs-view-toggle');
         if (vtBtn) vtBtn.title = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';
-        try {
-          if (next && !document.fullscreenElement && document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          } else if (!next && document.fullscreenElement && document.exitFullscreen) {
-            document.exitFullscreen().catch(() => {});
-          }
-        } catch (e) {}
+        // On mobile/touch devices, skip OS requestFullscreen() which causes a 300-800ms solid BLACK flash!
+        // Our CSS formula-fullscreen-mode already fills 100dvh edge-to-edge smoothly on frame 0.
+        const isMobileTouch = (window.innerWidth || 0) <= 1023 ||
+          Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+        if (!isMobileTouch) {
+          try {
+            if (next && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+              document.documentElement.requestFullscreen().catch(() => {});
+            } else if (!next && document.fullscreenElement && document.exitFullscreen) {
+              document.exitFullscreen().catch(() => {});
+            }
+          } catch (e) {}
+        }
         // Recompute edge-to-edge optimum spacing after layout settles
         requestAnimationFrame(() => {
           applyAllTopicOptimalWidths();
