@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v84'
+CACHE_VERSION = 'palla-pwa-v85'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -231,6 +231,9 @@ def main():
     dt_path = os.path.join(ROOT, 'src', 'design-tokens.css')
     dt_raw = open(dt_path, 'r', encoding='utf-8').read() if os.path.exists(dt_path) else ''
     dt_url, _, dt_sz = write_hashed(ASSETS_CSS, 'design-tokens', 'css', minify_css(dt_raw).encode('utf-8'))
+    mt_path = os.path.join(ROOT, 'src', 'minimal-theme-v85.css')
+    mt_raw = open(mt_path, 'r', encoding='utf-8').read() if os.path.exists(mt_path) else ''
+    mt_url, _, mt_sz = write_hashed(ASSETS_CSS, 'minimal-theme-v85', 'css', minify_css(mt_raw).encode('utf-8'))
     print(f"CSS bundled: fonts={fonts_sz:,}B, tailwind={tw_sz:,}B, app={app_css_sz:,}B, tokens={dt_sz:,}B")
 
     # Remove runtime Tailwind CDN, remote Google Fonts <link>, and remote KaTeX CDN tags!
@@ -250,6 +253,7 @@ def main():
         f'\n  <link rel="stylesheet" href="./assets/vendor/katex/katex.min.css" />'
         f'\n  <link rel="stylesheet" href="{app_css_url}" />'
         f'\n  <link rel="stylesheet" href="{dt_url}" />'
+        f'\n  <link rel="stylesheet" href="{mt_url}" />'
         f'\n  <script defer src="./assets/vendor/katex/katex.min.js"></script>'
         f'\n  <script defer src="./assets/vendor/katex/auto-render.min.js"></script>\n'
     )
@@ -379,6 +383,7 @@ def main():
     dsb_url, _, dsb_sz = write_hashed(ASSETS_JS, 'desktop-sidebar-modes', 'js', open(os.path.join(ROOT, 'src', 'desktop-sidebar-modes.js'), 'rb').read())
     pro_url, _, pro_sz = write_hashed(ASSETS_JS, 'pro-features', 'js', open(os.path.join(ROOT, 'src', 'pro-features.js'), 'rb').read())
     uhu_url, _, uhu_sz = write_hashed(ASSETS_JS, 'unified-header-ux', 'js', open(os.path.join(ROOT, 'src', 'unified-header-ux.js'), 'rb').read())
+    ico_url, _, ico_sz = write_hashed(ASSETS_JS, 'icon-first-ui', 'js', open(os.path.join(ROOT, 'src', 'icon-first-ui.js'), 'rb').read())
     cv_url, _, cv_sz = write_hashed(ASSETS_JS, 'cross-vault', 'js', open(os.path.join(ROOT, 'src', 'cross-vault.js'), 'rb').read())
     qb_url, _, qb_sz = write_hashed(ASSETS_JS, 'qbank-upgrade', 'js', open(os.path.join(ROOT, 'src', 'qbank-upgrade.js'), 'rb').read())
 
@@ -405,6 +410,7 @@ def main():
         f'\n<script defer src="{dsb_url}"></script>'
         f'\n<script defer src="{pro_url}"></script>'
         f'\n<script defer src="{uhu_url}"></script>'
+        f'\n<script defer src="{ico_url}"></script>'
         f'\n<script defer src="{cv_url}"></script>'
         f'\n<script defer src="{qb_url}"></script>\n'
     )
@@ -430,6 +436,7 @@ def main():
         tw_url,
         app_css_url,
         dt_url,
+        mt_url,
         clf_url,
         qb_engine_url,
         store_url,
@@ -446,6 +453,7 @@ def main():
         dsb_url,
         pro_url,
         uhu_url,
+        ico_url,
         cv_url,
         qb_url,
         './assets/vendor/katex/katex.min.css',

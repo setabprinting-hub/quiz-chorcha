@@ -1,0 +1,610 @@
+/* ============================================================================
+   Palla v85 — Calm Minimalist Academic Design System (Scratch Theme Layer)
+   1–2 Color Discipline: Calm Teal (#14B8A6 Dark / #0F766E Light) + Neutral Slate
+   Optional Accents: Indigo (#6366F1) | Monochrome Slate
+   Concentric Radii: --r-card (16px) -> --r-panel (10px) -> --r-ctrl (8px) -> --r-pill (9999px)
+   ============================================================================ */
+
+:root {
+  /* Concentric Radius Scale */
+  --r-card: 16px;
+  --r-panel: 10px;
+  --r-ctrl: 8px;
+  --r-pill: 9999px;
+
+  /* Calm Academic Palette — Dark Default */
+  --mk-canvas: #0b0e14;
+  --mk-surface: #121721;
+  --mk-elev: #181f2c;
+  --mk-hover: #1e2636;
+  --mk-line: rgba(255, 255, 255, 0.08);
+  --mk-line-strong: rgba(255, 255, 255, 0.14);
+  --mk-ink: #e8ecf2;
+  --mk-muted: #8a94a6;
+  --mk-dim: #5e687a;
+
+  /* Primary Academic Focus Accent — Calm Teal */
+  --mk-acc: #14b8a6;
+  --mk-acc-soft: rgba(20, 184, 166, 0.14);
+  --mk-acc-border: rgba(20, 184, 166, 0.42);
+  --mk-acc-ink: #5eead4;
+  --mk-acc-btn-ink: #042f2e;
+
+  /* Semantic (sparingly used ONLY for right/wrong feedback & delete) */
+  --mk-ok: #22c55e;
+  --mk-bad: #ef4444;
+
+  /* Re-bind legacy design tokens to single calm language */
+  --pt-bg: var(--mk-canvas);
+  --pt-surface: var(--mk-surface);
+  --pt-surface-elev: var(--mk-elev);
+  --pt-surface-solid: var(--mk-surface);
+  --pt-border: var(--mk-line);
+  --pt-border-strong: var(--mk-line-strong);
+  --pt-text: var(--mk-ink);
+  --pt-text-muted: var(--mk-muted);
+  --pt-text-dim: var(--mk-dim);
+  --pt-accent: var(--mk-acc);
+  --pt-accent-soft: var(--mk-acc-soft);
+  --pt-accent-border: var(--mk-acc-border);
+  --pt-accent-grad: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  --pt-accent-text: var(--mk-acc-ink);
+  --pt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Optional User-Selectable Academic Accents (still 1 primary + neutral!) */
+html[data-palla-accent="indigo"] {
+  --mk-acc: #6366f1;
+  --mk-acc-soft: rgba(99, 102, 241, 0.15);
+  --mk-acc-border: rgba(99, 102, 241, 0.44);
+  --mk-acc-ink: #a5b4fc;
+  --mk-acc-btn-ink: #ffffff;
+  --pt-accent-grad: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+}
+html[data-palla-accent="mono"] {
+  --mk-acc: #cbd5e1;
+  --mk-acc-soft: rgba(203, 213, 225, 0.12);
+  --mk-acc-border: rgba(203, 213, 225, 0.36);
+  --mk-acc-ink: #f1f5f9;
+  --mk-acc-btn-ink: #0f172a;
+  --pt-accent-grad: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+}
+
+/* Light Mode Twin — Warm Paper + Deep Teal */
+html.light-mode {
+  --mk-canvas: #f7f8fa;
+  --mk-surface: #ffffff;
+  --mk-elev: #f1f3f7;
+  --mk-hover: #e7ebf2;
+  --mk-line: rgba(15, 23, 42, 0.08);
+  --mk-line-strong: rgba(15, 23, 42, 0.14);
+  --mk-ink: #111827;
+  --mk-muted: #64748b;
+  --mk-dim: #94a3b8;
+  --mk-acc: #0f766e;
+  --mk-acc-soft: rgba(15, 118, 110, 0.09);
+  --mk-acc-border: rgba(15, 118, 110, 0.34);
+  --mk-acc-ink: #0f766e;
+  --mk-acc-btn-ink: #ffffff;
+  --pt-accent-grad: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+}
+html.light-mode[data-palla-accent="indigo"] {
+  --mk-acc: #4338ca;
+  --mk-acc-soft: rgba(67, 56, 202, 0.09);
+  --mk-acc-border: rgba(67, 56, 202, 0.32);
+  --mk-acc-ink: #4338ca;
+  --mk-acc-btn-ink: #ffffff;
+  --pt-accent-grad: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+}
+html.light-mode[data-palla-accent="mono"] {
+  --mk-acc: #1e293b;
+  --mk-acc-soft: rgba(30, 41, 59, 0.08);
+  --mk-acc-border: rgba(30, 41, 59, 0.28);
+  --mk-acc-ink: #0f172a;
+  --mk-acc-btn-ink: #ffffff;
+  --pt-accent-grad: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+}
+
+/* ============================================================================
+   1. Calm Surface Hierarchy & Concentric Border Radii
+   ============================================================================ */
+html, body {
+  background-color: var(--mk-canvas) !important;
+  color: var(--mk-ink) !important;
+  letter-spacing: -0.005em;
+}
+#sidebar {
+  background: var(--mk-surface) !important;
+  border-right: 1px solid var(--mk-line) !important;
+}
+#sidebar-pinned-hdr,
+#sidebar-bottom-section {
+  background: var(--mk-surface) !important;
+  border-color: var(--mk-line) !important;
+}
+#mobile-top-header {
+  background: var(--mk-surface) !important;
+  border-bottom: 1px solid var(--mk-line) !important;
+}
+#palla-bottom-nav {
+  background: var(--mk-surface) !important;
+  border-top: 1px solid var(--mk-line) !important;
+}
+
+/* Concentric outer card -> inner panel -> control radius harmony */
+.glass-card,
+.dash-card-polish,
+.formula-card,
+.graph-card,
+.ft-board,
+.pqb-card {
+  background: var(--mk-surface) !important;
+  border: 1px solid var(--mk-line) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: none !important;
+}
+.formula-card:hover,
+.graph-card:hover,
+.ft-board:hover,
+.pqb-card:hover {
+  border-color: var(--mk-line-strong) !important;
+}
+.formula-eq-box,
+.graph-svg-inline,
+.ft-scroll.is-compact-peek,
+#palla-weak-queue-card,
+#palla-exam-preset-strip {
+  border-radius: var(--r-panel) !important;
+}
+.palla-uh-fs-btn,
+.puvf-trigger-btn,
+#desktop-expand-sidebar-btn,
+#mobile-menu-btn,
+.formula-card-actions > button,
+.fl-subj-tab,
+.palla-ep-btn,
+.palla-mp-btn,
+.pqb-btn,
+.puvf-btn {
+  border-radius: var(--r-ctrl) !important;
+}
+
+/* Circular avatars strictly rounded-full everywhere */
+#sidebar-avatar,
+#mobile-avatar-preview,
+#banner-profile-avatar,
+#profile-live-preview-badge,
+#putty-maker-preview,
+.avatar-frame-minimal,
+.avatar-frame-ring,
+.avatar-frame-double,
+.avatar-frame-glow,
+.avatar-frame-gradient {
+  border-radius: var(--r-pill) !important;
+}
+
+/* ============================================================================
+   2. Calm Teal Unified Active States (Replaces 8-Color Rainbow Soup!)
+   ============================================================================ */
+/* Sidebar Active Nav Item — single calm teal indicator */
+#sidebar .nav-item {
+  border-radius: var(--r-ctrl) !important;
+  color: var(--mk-muted) !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease !important;
+}
+#sidebar .nav-item:hover {
+  background: var(--mk-elev) !important;
+  color: var(--mk-ink) !important;
+}
+#sidebar .nav-item.active,
+#sidebar .nav-item[aria-current="page"],
+#sidebar .nav-item.bg-violet-600\/20,
+#sidebar .nav-item.border-violet-500\/30 {
+  background: var(--mk-acc-soft) !important;
+  border-color: var(--mk-acc-border) !important;
+  color: var(--mk-acc-ink) !important;
+}
+#sidebar .nav-icon {
+  background: var(--mk-elev) !important;
+  border-color: var(--mk-line) !important;
+  color: var(--mk-muted) !important;
+  border-radius: var(--r-ctrl) !important;
+}
+#sidebar .nav-item.active .nav-icon,
+#sidebar .nav-item[aria-current="page"] .nav-icon {
+  background: var(--mk-acc-soft) !important;
+  border-color: var(--mk-acc-border) !important;
+  color: var(--mk-acc-ink) !important;
+}
+/* Calm neutral sidebar count badges (active item gets Teal tint) */
+#sidebar .nav-item > span:last-child {
+  background: var(--mk-elev) !important;
+  color: var(--mk-muted) !important;
+  border: 1px solid var(--mk-line) !important;
+}
+#sidebar .nav-item.active > span:last-child {
+  background: var(--mk-acc-soft) !important;
+  color: var(--mk-acc-ink) !important;
+  border-color: var(--mk-acc-border) !important;
+}
+
+/* Primary Logo Tile — calm minimalist teal-slate */
+.palla-logo-badge {
+  background: linear-gradient(135deg, var(--mk-elev) 0%, var(--mk-acc-soft) 100%) !important;
+  border: 1px solid var(--mk-acc-border) !important;
+  border-radius: var(--r-panel) !important;
+  box-shadow: none !important;
+}
+
+/* Mobile Bottom Nav center button — calm Teal (no harsh purple neon!) */
+#palla-bottom-nav .pbn-center-fab,
+#palla-bottom-nav [data-pbn="home"] .pbn-ico {
+  background: var(--mk-acc) !important;
+  color: var(--mk-acc-btn-ink) !important;
+  border: 1px solid var(--mk-acc-border) !important;
+  box-shadow: 0 6px 20px rgba(20, 184, 166, 0.28) !important;
+}
+#palla-bottom-nav .is-active {
+  color: var(--mk-acc-ink) !important;
+}
+
+/* Active subject tabs, filter chips & buttons across ALL vaults */
+.fl-subj-tab,
+.formula-subj-btn,
+.graph-subj-btn,
+.graph-placement-btn,
+.puvf-chip {
+  background: var(--mk-elev) !important;
+  border: 1px solid var(--mk-line) !important;
+  color: var(--mk-muted) !important;
+  border-radius: var(--r-ctrl) !important;
+  box-shadow: none !important;
+}
+.fl-subj-tab.is-active,
+.formula-subj-btn.border-cyan-400,
+.graph-subj-btn.is-active,
+.graph-placement-btn.is-active,
+.puvf-chip.is-on,
+.palla-ep-btn.is-active,
+.dsb-seg-btn.is-active,
+.v85-seg-btn.is-active {
+  background: var(--mk-acc-soft) !important;
+  border-color: var(--mk-acc-border) !important;
+  color: var(--mk-acc-ink) !important;
+}
+
+/* Sticky Unified Headers across QBank / Flowchart / Graph Vault */
+.palla-ahh-sticky,
+#fl-top-chrome,
+#gr-top-chrome,
+#palla-qb-top-chrome {
+  background: var(--mk-surface) !important;
+  border-bottom: 1px solid var(--mk-line) !important;
+  border-radius: var(--r-card) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16) !important;
+}
+html.light-mode .palla-ahh-sticky,
+html.light-mode #fl-top-chrome,
+html.light-mode #gr-top-chrome,
+html.light-mode #palla-qb-top-chrome {
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Google Sheets Funnel Filter Trigger Button */
+.puvf-trigger-btn {
+  background: var(--mk-elev) !important;
+  border: 1px solid var(--mk-line-strong) !important;
+  color: var(--mk-ink) !important;
+  min-width: 32px !important;
+  height: 30px !important;
+  padding: 0 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  position: relative;
+}
+.puvf-trigger-btn:hover {
+  border-color: var(--mk-acc-border) !important;
+  color: var(--mk-acc-ink) !important;
+  background: var(--mk-acc-soft) !important;
+}
+.puvf-trigger-btn svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.puvf-trigger-btn.has-active-filter {
+  background: var(--mk-acc-soft) !important;
+  border-color: var(--mk-acc-border) !important;
+  color: var(--mk-acc-ink) !important;
+}
+
+/* Seamless Desktop 'hidden' Sidebar ≡ Button — aligned flush inside header row! */
+@media (min-width: 1024px) {
+  html[data-dsb-mode="hidden"]:not(.formula-fullscreen-mode):not(.in-battle-active) #desktop-expand-sidebar-btn {
+    top: 15px !important;
+    left: 11px !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: var(--r-ctrl) !important;
+    background: var(--mk-surface) !important;
+    border: 1px solid var(--mk-line-strong) !important;
+    color: var(--mk-ink) !important;
+    box-shadow: none !important;
+  }
+  html[data-dsb-mode="hidden"]:not(.formula-fullscreen-mode):not(.in-battle-active) #desktop-expand-sidebar-btn:hover {
+    border-color: var(--mk-acc-border) !important;
+    color: var(--mk-acc-ink) !important;
+    background: var(--mk-acc-soft) !important;
+  }
+}
+
+/* ============================================================================
+   3. Monochromatic Calm Teal Flowchart Trees + Right-Grouped Card Actions!
+   ============================================================================ */
+.ft-board {
+  padding: 14px 16px !important;
+}
+#fl-list .ft-root-box,
+.ft-tree .ft-root-box,
+.ft-tree.is-compact-peek .ft-root-box {
+  background: var(--mk-acc-soft) !important;
+  border: 1px solid var(--mk-acc-border) !important;
+  border-radius: var(--r-panel) !important;
+  color: var(--mk-ink) !important;
+  box-shadow: none !important;
+}
+#fl-list .ft-root-box strong,
+.ft-tree .ft-root-box strong {
+  color: var(--mk-ink) !important;
+}
+#fl-list .ft-root-box small,
+.ft-tree .ft-root-box small {
+  color: var(--mk-acc-ink) !important;
+}
+#fl-list .ft-grp-pill,
+.ft-tree .ft-grp-pill,
+.ft-tree .ft-grp-box {
+  background: var(--mk-elev) !important;
+  border: 1px solid var(--mk-line-strong) !important;
+  border-radius: var(--r-ctrl) !important;
+  color: var(--mk-ink) !important;
+}
+#fl-list .ft-reagent-txt,
+.ft-tree .ft-reagent-txt {
+  background: var(--mk-acc-soft) !important;
+  color: var(--mk-acc-ink) !important;
+  border: 1px solid var(--mk-acc-border) !important;
+  border-radius: var(--r-ctrl) !important;
+}
+#fl-list .ft-prod-chip,
+.ft-tree .ft-prod-chip,
+.ft-tree.is-compact-peek .ft-prod-chip {
+  background: var(--mk-elev) !important;
+  border: 1px solid var(--mk-line-strong) !important;
+  border-radius: var(--r-ctrl) !important;
+}
+#fl-list .ft-prod-formula,
+.ft-tree .ft-prod-formula {
+  color: var(--mk-ink) !important;
+}
+#fl-list .ft-prod-name,
+.ft-tree .ft-prod-name {
+  color: var(--mk-muted) !important;
+}
+#fl-list .ft-branch-line,
+.ft-tree .ft-conn,
+.ft-tree .ft-v-grp,
+.ft-tree .ft-stem-line {
+  background-color: var(--mk-acc-border) !important;
+  border-color: var(--mk-acc-border) !important;
+}
+/* Right-aligned compact Flowchart card header actions (fixes floating middle মুছো!) */
+.v85-fl-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.ft-board .v85-fl-del {
+  background: transparent !important;
+  border: 1px solid var(--mk-line-strong) !important;
+  color: var(--mk-muted) !important;
+  border-radius: var(--r-ctrl) !important;
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.ft-board .v85-fl-del:hover {
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.1) !important;
+}
+
+/* Primary CTA Buttons across Dashboard/Home/QBank — Calm Teal */
+.bg-gradient-to-r.from-violet-600.to-indigo-600,
+.bg-emerald-600,
+.puvf-btn.is-primary,
+.palla-wq-btn {
+  background: var(--mk-acc) !important;
+  color: var(--mk-acc-btn-ink) !important;
+  border: 1px solid var(--mk-acc-border) !important;
+  box-shadow: none !important;
+}
+.palla-ep-btn.is-active {
+  color: var(--mk-acc-ink) !important;
+}
+
+/* ============================================================================
+   4. Icon-First Label Mode (Default: 'icon-only' | 'hover-label' | 'always-label')
+   ============================================================================ */
+html[data-palla-labels="icon-only"] .v85-lbl-text,
+html[data-palla-labels="hover-label"] .v85-lbl-text {
+  display: none !important;
+}
+html[data-palla-labels="icon-only"] .puvf-trigger-btn,
+html[data-palla-labels="hover-label"] .puvf-trigger-btn {
+  width: 32px !important;
+  padding: 0 !important;
+}
+html[data-palla-labels="icon-only"] #formula-card-grid .formula-copy-btn .v85-lbl-text,
+html[data-palla-labels="hover-label"] #formula-card-grid .formula-copy-btn .v85-lbl-text {
+  display: none !important;
+}
+
+/* Floating GPU Tooltip for Icon Hover Mode */
+#palla-ico-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9980;
+  pointer-events: none;
+  padding: 4px 9px;
+  border-radius: var(--r-ctrl);
+  background: var(--mk-elev);
+  border: 1px solid var(--mk-line-strong);
+  color: var(--mk-ink);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(-999px, -999px, 0);
+  transition: opacity 120ms ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+#palla-ico-tip.is-shown {
+  opacity: 1;
+}
+
+/* Settings Switcher Card inside Sidebar */
+#v85-appearance-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: var(--r-panel);
+  background: var(--mk-elev);
+  border: 1px solid var(--mk-line);
+}
+.v85-app-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.v85-app-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--mk-muted);
+  white-space: nowrap;
+}
+.v85-seg-grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-ctrl);
+  background: var(--mk-surface);
+  border: 1px solid var(--mk-line);
+}
+.v85-seg-btn {
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--mk-muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.v85-acc-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.v85-acc-dot.is-active {
+  border-color: var(--mk-ink);
+  transform: scale(1.12);
+}
+#sidebar.dsb-rail #v85-appearance-card,
+#sidebar.dsb-rail #dsb-pref-card {
+  display: none !important;
+}
+/* Crisp subtle hover/tap icon animation — zero bounce/shake */
+svg.v85-ico {
+  transition: transform 140ms var(--pt-ease), opacity 140ms ease;
+}
+button:hover > svg.v85-ico {
+  transform: scale(1.06);
+}
+button:active > svg.v85-ico {
+  transform: scale(0.92);
+}
+
+/* ============================================================================
+   5. v85 Visual Screenshot Polish Pass
+      - Flush monochromatic Calm Teal flowchart branch pills (kills leftover violet)
+      - Right-flush trash icon next to প্রশ্ন (N) on Flowchart cards
+      - Scrollable mobile .fl-subj-bar with zero clipping behind funnel icon
+      - Solid opaque #palla-bottom-nav surface in Dark & Light modes
+   ============================================================================ */
+#fl-list .ft-step-node,
+#fl-list .ft-branch-label,
+#fl-list .ft-step-badge,
+.ft-tree .ft-step-node,
+.ft-tree .ft-branch-label,
+.ft-tree .ft-step-badge,
+.ft-board .ft-meta-pill,
+.ft-board .ft-badge {
+  background: var(--mk-elev) !important;
+  border-color: var(--mk-line-strong) !important;
+  color: var(--mk-ink) !important;
+}
+#fl-list .ft-v-line,
+#fl-list .ft-h-line,
+#fl-list .ft-stem,
+.ft-tree .ft-v-line,
+.ft-tree .ft-h-line {
+  background: var(--mk-acc-border) !important;
+  border-color: var(--mk-acc-border) !important;
+}
+.ft-board .v85-fl-del {
+  margin-left: auto !important;
+}
+#fl-top-chrome .fl-subj-bar {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  overflow-x: auto !important;
+  flex-wrap: nowrap !important;
+  scrollbar-width: none;
+}
+#fl-top-chrome .fl-subj-bar::-webkit-scrollbar {
+  display: none;
+}
+#palla-bottom-nav {
+  background: var(--mk-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+html.light-mode #palla-bottom-nav {
+  background: #ffffff !important;
+}
+html.light-mode #palla-bottom-nav .pbn-center-fab,
+html.light-mode #palla-bottom-nav [data-pbn="home"] .pbn-ico {
+  background: #0f766e !important;
+  color: #ffffff !important;
+}

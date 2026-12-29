@@ -180,36 +180,63 @@
     onBind && onBind(bd);
   }
 
+  const FUNNEL_ICON = '<svg class="v85-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>';
+
   function mountTriggers() {
     injectStyles();
-    // 1) Flowchart Vault unified Filter+ button
+    // 1) Flowchart Vault unified Filter button (Google Sheets funnel icon!)
     const flBar = document.querySelector('#fl-top-chrome .flex.items-center.gap-1\\.5.shrink-0');
     if (flBar && !document.getElementById('fl-unified-filter-btn')) {
       const b = document.createElement('button');
       b.id = 'fl-unified-filter-btn';
       b.type = 'button';
       b.className = 'puvf-trigger-btn';
-      b.textContent = 'ফিল্টার +';
+      b.setAttribute('title', 'ফ্লো চার্ট ফিল্টার ও বাছাই');
+      b.setAttribute('aria-label', 'ফ্লো চার্ট ফিল্টার ও বাছাই');
+      b.innerHTML = `${FUNNEL_ICON}<span class="v85-lbl-text">ফিল্টার</span>`;
       b.addEventListener('click', openFlowFilterModal);
       flBar.insertBefore(b, flBar.firstChild);
     }
-    // 2) Graph Vault unified Filter+ button
+    // 2) Graph Vault unified Filter button (Google Sheets funnel icon!)
     const grBar = document.querySelector('#gr-top-chrome .flex.items-center.gap-1\\.5');
     if (grBar && !document.getElementById('gr-unified-filter-btn')) {
       const b = document.createElement('button');
       b.id = 'gr-unified-filter-btn';
       b.type = 'button';
       b.className = 'puvf-trigger-btn';
-      b.textContent = 'ফিল্টার +';
+      b.setAttribute('title', 'গ্রাফ ভান্ডার ফিল্টার ও বাছাই');
+      b.setAttribute('aria-label', 'গ্রাফ ভান্ডার ফিল্টার ও বাছাই');
+      b.innerHTML = `${FUNNEL_ICON}<span class="v85-lbl-text">ফিল্টার</span>`;
       b.addEventListener('click', openGraphFilterModal);
       grBar.insertBefore(b, grBar.firstChild);
     }
+    // Highlight active filter indicator dot
+    const flBtn = document.getElementById('fl-unified-filter-btn');
+    if (flBtn) {
+      const subj = document.querySelector('#fl-subj-bar .fl-subj-tab.is-active')?.dataset?.flSubj || 'all';
+      const ch = document.getElementById('fl-chapter-select')?.value || 'all';
+      flBtn.classList.toggle('has-active-filter', subj !== 'all' || ch !== 'all');
+    }
+  }
+
+  // PERMANENT FIX: Re-mount funnel buttons whenever Flowchart or Graph header re-renders after selecting a filter!
+  function watchReRenders() {
+    let timer = 0;
+    const mo = new MutationObserver(() => {
+      if (document.getElementById('fl-unified-filter-btn') && document.getElementById('gr-unified-filter-btn')) return;
+      if (timer) return;
+      timer = setTimeout(() => { timer = 0; mountTriggers(); }, 100);
+    });
+    ['view-flow', 'view-graphs'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) mo.observe(el, { childList: true, subtree: true });
+    });
   }
 
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountTriggers);
-  else mountTriggers();
-  setTimeout(mountTriggers, 400);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { mountTriggers(); watchReRenders(); });
+  else { mountTriggers(); watchReRenders(); }
+  setTimeout(() => { mountTriggers(); watchReRenders(); }, 400);
 
   window.PallaVaultFilter = { openFlow: openFlowFilterModal, openGraph: openGraphFilterModal, close: closeModal, mountTriggers };
 })();
