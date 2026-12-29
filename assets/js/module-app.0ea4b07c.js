@@ -14367,6 +14367,7 @@ function parseCustomFlowText(txt) {
 }
 
 let _flSubjFilter = 'all';
+let _flChapterFilter = 'all';
 function getAllUnifiedFlows() {
   const FE = window.PallaFlowEngine;
   const ownRaw = flowCustom();
@@ -14430,11 +14431,30 @@ function renderFlows() {
     return c.subject === _flSubjFilter;
   });
 
+  const chSel = document.getElementById('fl-chapter-select');
+  if (chSel) {
+    const chSet = Array.from(new Set(bySubj.map((c) => String(c.chapter || c.sub || '').trim()).filter(Boolean)));
+    chSel.innerHTML = `<option value="all">সব অধ্যায় (${chSet.length})</option>` + chSet.map((ch) => `<option value="${escapeHtml(ch)}" ${_flChapterFilter === ch ? 'selected' : ''}>${escapeHtml(ch)}</option>`).join('');
+    if (!chSel.dataset.bound) {
+      chSel.dataset.bound = '1';
+      chSel.addEventListener('change', () => {
+        _flChapterFilter = chSel.value || 'all';
+        _flFilter = 'all';
+        renderFlows();
+      });
+    }
+  }
+
+  const byCh = bySubj.filter((c) => {
+    if (_flChapterFilter === 'all') return true;
+    return String(c.chapter || c.sub || '').trim() === _flChapterFilter;
+  });
+
   const pillsEl = document.getElementById('fl-chart-pills');
   if (pillsEl) {
     pillsEl.innerHTML = [
-      `<button type="button" data-fl-pick="all" class="fc-toolbar-pill ${_flFilter === 'all' ? 'active' : ''}">সব চার্ট (${bySubj.length})</button>`,
-      ...bySubj.map((c) => `<button type="button" data-fl-pick="${c.idx}" class="fc-toolbar-pill ${String(_flFilter) === String(c.idx) ? 'active' : ''}">${escapeHtml(c.title)}</button>`)
+      `<button type="button" data-fl-pick="all" class="fc-toolbar-pill ${_flFilter === 'all' ? 'active' : ''}">সব (${byCh.length})</button>`,
+      ...byCh.map((c) => `<button type="button" data-fl-pick="${c.idx}" class="fc-toolbar-pill ${String(_flFilter) === String(c.idx) ? 'active' : ''}">${escapeHtml(c.title)}</button>`)
     ].join('');
   }
 
@@ -14442,7 +14462,7 @@ function renderFlows() {
   const listEl = document.getElementById('fl-list');
   if (!listEl) return;
 
-  const shown = bySubj.filter((c) => {
+  const shown = byCh.filter((c) => {
     if (_flFilter !== 'all' && String(c.idx) !== String(_flFilter)) return false;
     if (!q) return true;
     return c.title.toLowerCase().includes(q) || c.root.toLowerCase().includes(q) ||

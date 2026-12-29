@@ -1297,6 +1297,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && activeFsSession) closeFlowFullscreen(); });
 
   function upgradeFlowBoardsV19() {
+    if (window.innerWidth <= 640) return; // Mobile uses crisp vertical card-tree (zero zoom-canvas cutoff!)
     document.querySelectorAll('#fl-list .ft-board').forEach((board) => {
       if (board.dataset.v19Ready === '1') return;
       const oldScroll = board.querySelector('.ft-scroll');

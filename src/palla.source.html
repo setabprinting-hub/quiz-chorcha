@@ -9365,25 +9365,30 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         </div>
       </section>
 <section id="view-flow" class="view-section hidden flex-1 p-4 pb-28 sm:p-6 lg:p-7 max-w-[1280px] mx-auto w-full space-y-4">
-        <div class="pv-hero flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="w-11 h-11 rounded-2xl bg-fuchsia-500/18 border border-fuchsia-400/35 text-fuchsia-400 inline-flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4"/><path d="M6.5 16v-2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/></svg>
+      <!-- ========================================================= -->
+      <!-- STICKY 2-LINE FLOWCHART HEADER (auto-hides smoothly on scroll!) -->
+      <!-- ========================================================= -->
+      <div id="fl-top-chrome" class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <div class="flex items-center gap-2 min-w-0 flex-1 overflow-x-auto" style="scrollbar-width:none">
+            <span class="w-8 h-8 rounded-xl bg-fuchsia-500/18 border border-fuchsia-400/35 text-fuchsia-400 inline-flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4"/><path d="M6.5 16v-2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/></svg>
             </span>
-            <div class="min-w-0">
-              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight truncate">ফ্লো চার্ট ও বিক্রিয়া ম্যাপ</h2>
-              <p class="text-xs text-slate-400 truncate">কেন্দ্রীয় যৌগ থেকে শাখা-প্রশাখায় দ্রুত রিভিশন ও প্র্যাকটিস</p>
-            </div>
+            <h2 class="text-sm sm:text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0">ফ্লো চার্ট</h2>
+            <div id="fl-subj-bar" class="fl-subj-bar min-w-0"></div>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <input id="fl-search" type="search" placeholder="যৌগ বা বিক্রিয়া খুঁজুন..." class="px-3.5 py-2 rounded-full bg-[var(--pv-card)] border border-[var(--pv-border)] text-xs text-[var(--pv-text)] placeholder-slate-400 focus:outline-none focus:border-violet-400/70 w-full sm:w-48" />
-            
-            <button type="button" id="fl-quiz-toggle" class="fc-toolbar-pill" title="উৎপাদ লুকিয়ে নিজের প্রস্তুতি যাচাই করো">প্র্যাকটিস (হাইড)</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="fl-quiz-toggle" class="fc-toolbar-pill whitespace-nowrap" title="উৎপাদ লুকিয়ে নিজের প্রস্তুতি যাচাই করো">হাইড</button>
           </div>
         </div>
-
-        <div id="fl-subj-bar" class="fl-subj-bar"></div>
-        <div class="flex items-center gap-2 overflow-x-auto pb-1" id="fl-chart-pills" style="scrollbar-width:none"></div>
+        <div class="flex items-center gap-2 overflow-x-auto" style="scrollbar-width:none">
+          <input id="fl-search" type="search" placeholder="যৌগ, অধ্যায় বা সূত্র..." class="h-8 px-3 rounded-full bg-[var(--pv-card)] border border-[var(--pv-border)] text-xs text-[var(--pv-text)] placeholder-slate-400 focus:outline-none focus:border-violet-400/70 w-36 sm:w-56 shrink-0" />
+          <select id="fl-chapter-select" class="h-8 px-2.5 rounded-full bg-[var(--pv-card)] border border-[var(--pv-border)] text-xs text-[var(--pv-text)] focus:outline-none shrink-0 max-w-[140px] sm:max-w-none" title="অধ্যায় ফিল্টার">
+            <option value="all">সব অধ্যায়</option>
+          </select>
+          <div class="flex items-center gap-1.5 overflow-x-auto min-w-0 flex-1" id="fl-chart-pills" style="scrollbar-width:none"></div>
+        </div>
+      </div>
 
         <details class="fc-board !p-4 group">
           <summary class="cursor-pointer font-bold text-sm flex items-center justify-between select-none text-violet-400 hover:text-violet-300 transition">
@@ -10711,7 +10716,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       <!-- VIEW 3D: DEDICATED GRAPH VAULT (গ্রাফ ভান্ডার)            -->
       <!-- ========================================================= -->
       <section id="view-graphs" class="view-section hidden flex-1 min-w-0 max-w-full px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 mx-auto w-full space-y-3.5" style="max-width:72rem;">
-        <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div id="gr-top-chrome" class="flex items-start justify-between gap-3 flex-wrap">
           <div class="min-w-0">
             <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2.5">
               <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-fuchsia-600/25 shrink-0">
@@ -28153,6 +28158,7 @@ function parseCustomFlowText(txt) {
 }
 
 let _flSubjFilter = 'all';
+let _flChapterFilter = 'all';
 function getAllUnifiedFlows() {
   const FE = window.PallaFlowEngine;
   const ownRaw = flowCustom();
@@ -28216,11 +28222,30 @@ function renderFlows() {
     return c.subject === _flSubjFilter;
   });
 
+  const chSel = document.getElementById('fl-chapter-select');
+  if (chSel) {
+    const chSet = Array.from(new Set(bySubj.map((c) => String(c.chapter || c.sub || '').trim()).filter(Boolean)));
+    chSel.innerHTML = `<option value="all">সব অধ্যায় (${chSet.length})</option>` + chSet.map((ch) => `<option value="${escapeHtml(ch)}" ${_flChapterFilter === ch ? 'selected' : ''}>${escapeHtml(ch)}</option>`).join('');
+    if (!chSel.dataset.bound) {
+      chSel.dataset.bound = '1';
+      chSel.addEventListener('change', () => {
+        _flChapterFilter = chSel.value || 'all';
+        _flFilter = 'all';
+        renderFlows();
+      });
+    }
+  }
+
+  const byCh = bySubj.filter((c) => {
+    if (_flChapterFilter === 'all') return true;
+    return String(c.chapter || c.sub || '').trim() === _flChapterFilter;
+  });
+
   const pillsEl = document.getElementById('fl-chart-pills');
   if (pillsEl) {
     pillsEl.innerHTML = [
-      `<button type="button" data-fl-pick="all" class="fc-toolbar-pill ${_flFilter === 'all' ? 'active' : ''}">সব চার্ট (${bySubj.length})</button>`,
-      ...bySubj.map((c) => `<button type="button" data-fl-pick="${c.idx}" class="fc-toolbar-pill ${String(_flFilter) === String(c.idx) ? 'active' : ''}">${escapeHtml(c.title)}</button>`)
+      `<button type="button" data-fl-pick="all" class="fc-toolbar-pill ${_flFilter === 'all' ? 'active' : ''}">সব (${byCh.length})</button>`,
+      ...byCh.map((c) => `<button type="button" data-fl-pick="${c.idx}" class="fc-toolbar-pill ${String(_flFilter) === String(c.idx) ? 'active' : ''}">${escapeHtml(c.title)}</button>`)
     ].join('');
   }
 
@@ -28228,7 +28253,7 @@ function renderFlows() {
   const listEl = document.getElementById('fl-list');
   if (!listEl) return;
 
-  const shown = bySubj.filter((c) => {
+  const shown = byCh.filter((c) => {
     if (_flFilter !== 'all' && String(c.idx) !== String(_flFilter)) return false;
     if (!q) return true;
     return c.title.toLowerCase().includes(q) || c.root.toLowerCase().includes(q) ||
@@ -38994,6 +39019,7 @@ function showView(viewId, opts) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && activeFsSession) closeFlowFullscreen(); });
 
   function upgradeFlowBoardsV19() {
+    if (window.innerWidth <= 640) return; // Mobile uses crisp vertical card-tree (zero zoom-canvas cutoff!)
     document.querySelectorAll('#fl-list .ft-board').forEach((board) => {
       if (board.dataset.v19Ready === '1') return;
       const oldScroll = board.querySelector('.ft-scroll');

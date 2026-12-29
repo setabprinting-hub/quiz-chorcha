@@ -1041,6 +1041,7 @@
         <span>${label}</span>${count > 0 ? `<span class="pqb-facet-badge">${bn(count)}</span>` : ''}<span class="pqb-facet-chev">▾</span>
       </button>`;
 
+    const qLblMap = { all: 'সব প্রশ্ন', unanswered: 'অনুত্তরিত', wrong: 'ভুল', bookmarked: 'বুকমার্ক', hasGraph: 'গ্রাফযুক্ত', hasFormula: 'সূত্রযুক্ত', hasFlow: 'ফ্লোচার্টযুক্ত' };
     bar.innerHTML = `
       ${warnTotal > 0 ? `
       <div class="pqb-health-banner">
@@ -1058,18 +1059,22 @@
           ${mkPill('chapters', 'অধ্যায়', ui.chapters.size, 'pqb-desk-only')}
           ${mkPill('exams', 'পরীক্ষা', ui.exams.size, 'pqb-desk-only')}
           ${mkPill('years', 'সাল', ui.years.size, 'pqb-desk-only')}
-          ${mkPill('formats', 'ফরম্যাট', ui.formats.size, 'pqb-desk-only pqb-xl-only')}
+          <button id="pqb-queue-menu-btn" type="button" class="pqb-facet-pill ${ui.quickQueue !== 'all' || ui.repracticeMode ? 'is-active' : ''}" title="কুইক প্র্যাকটিস ফিল্টার">
+            <span>${esc(ui.repracticeMode ? 'রি-প্র্যাকটিস' : (qLblMap[ui.quickQueue] || 'সব'))}</span><span class="pqb-facet-chev">▾</span>
+          </button>
           <button id="pqb-more-filter-btn" type="button" class="pqb-btn ${totalActive ? 'is-on' : ''}">ফিল্টার +${totalActive ? ` (${bn(totalActive)})` : ''}</button>
-          ${hasActiveFilters() ? `<button id="pqb-reset-filter-btn" type="button" class="pqb-btn" title="সব রিসেট">↺</button>` : ''}
+          ${hasActiveFilters() || chips.length > 0 || ui.quickQueue !== 'all' ? `<button id="pqb-reset-filter-btn" type="button" class="pqb-btn pqb-btn-danger" title="সব ফিল্টার রিসেট (${bn(filtered.length)}টি দেখাচ্ছে)">× ${bn(filtered.length)}</button>` : ''}
+          ${ui.formulaFilterIds ? `<button type="button" id="pqb-formula-ret-pill" class="pqb-btn is-on">← সূত্রে ফেরো</button>` : ''}
           <label id="pqb-select-page-lbl" class="pqb-btn" style="cursor:pointer;" title="এই পেজের সব নির্বাচন">
             <input id="pqb-select-page-chk" type="checkbox" ${allPageSelected ? 'checked' : ''} style="accent-color:#10b981;margin:0;" />
             <span>সব</span>
           </label>
         </div>
         <div class="pqb-line2-right">
+          <span class="pqb-acc-pill tabular-nums pqb-desk-only" id="pqb-live-acc-pill" style="height:26px;font-size:10.5px;"></span>
           <button id="pqb-toggle-ans-btn" type="button" class="pqb-btn ${ui.showAnswers ? 'is-on' : ''}">${ui.showAnswers ? 'উত্তর' : 'লুকানো'}</button>
           <button id="pqb-toggle-exp-btn" type="button" class="pqb-btn ${ui.showExplanations ? 'is-on' : ''}">ব্যাখ্যা</button>
-          <select id="pqb-pagesize-sel" class="pqb-sel" style="height:29px;font-size:11px;padding:0 5px;max-width:86px;" title="প্রতি পেজে প্রশ্ন">
+          <select id="pqb-pagesize-sel" class="pqb-sel" style="height:29px;font-size:11px;padding:0 5px;max-width:78px;" title="প্রতি পেজে প্রশ্ন">
             <option value="20" ${ui.pageSize === 20 ? 'selected' : ''}>20/পেজ</option>
             <option value="50" ${ui.pageSize === 50 ? 'selected' : ''}>50/পেজ</option>
             <option value="0" ${ui.pageSize === 0 ? 'selected' : ''}>সব (${bn(filtered.length)})</option>
@@ -1080,29 +1085,6 @@
           <button id="pqb-launch-room-btn" type="button" class="pqb-btn pqb-btn-room">লাইভ রুম</button>
         </div>
       </div>
-
-      <div class="pqb-queue-strip" id="pqb-queue-strip" role="tablist" aria-label="দ্রুত প্র্যাকটিস ফিল্টার">
-        ${ui.formulaFilterIds ? `<button type="button" id="pqb-formula-ret-pill" class="pqb-q-pill is-active">← সূত্রে ফেরো</button><span class="pqb-q-pill is-active" id="pqb-formula-filter-chip">সূত্র: ${esc(ui.formulaFilterLabel)} · ${bn(ui.formulaFilterIds.size)}টি <button type="button" id="pqb-clear-formula-filter" style="background:transparent;border:0;color:inherit;font-weight:900;cursor:pointer;margin-left:3px;">×</button></span>` : ''}
-        ${[
-          ['all', 'সব'],
-          ['unanswered', 'অনুত্তরিত'],
-          ['wrong', 'ভুল'],
-          ['bookmarked', 'বুকমার্ক'],
-          ['hasGraph', 'গ্রাফযুক্ত'],
-          ['hasFormula', 'সূত্রযুক্ত'],
-          ['hasFlow', 'ফ্লোচার্টযুক্ত']
-        ].map(([k, lbl]) => `<button type="button" class="pqb-q-pill ${ui.quickQueue === k ? 'is-active' : ''}" data-pqb-queue="${k}">${lbl}</button>`).join('')}
-        <button type="button" id="pqb-repractice-btn" class="pqb-q-pill ${ui.repracticeMode ? 'is-active' : ''}" title="উত্তর লুকিয়ে পুনরায় অনুশীলন মোড">রি-প্র্যাকটিস</button>
-        <span class="pqb-acc-pill tabular-nums" id="pqb-live-acc-pill"></span>
-      </div>
-
-      ${chips.length > 0 ? `
-      <div class="pqb-active-strip" id="pqb-active-chip-strip">
-        <span style="font-size:10.5px;font-weight:800;color:#94a3b8;flex-shrink:0;">ফলাফল: ${bn(filtered.length)}</span>
-        ${chips.map((c) => `<span class="pqb-chip ${c.cls}">${esc(c.l)} <button type="button" data-pqb-rmgroup="${c.group}" data-pqb-rmval="${esc(c.v)}" aria-label="${esc(c.l)} সরাও">×</button></span>`).join('')}
-        <button type="button" id="pqb-save-preset-inline" class="pqb-btn" style="height:22px;padding:0 7px;font-size:10px;border-style:dashed;color:#7dd3fc;">+ প্রিসেট</button>
-        <button type="button" id="pqb-clear-all-chips" class="pqb-btn pqb-btn-danger" style="height:22px;padding:0 7px;font-size:10px;">সব রিসেট</button>
-      </div>` : ''}
 
       ${selCount > 0 ? `
       <div class="pqb-bulk-bar">
@@ -1216,6 +1198,43 @@
         ui.page = 1;
         refreshView();
       });
+    });
+    document.getElementById('pqb-queue-menu-btn')?.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const anchor = ev.currentTarget;
+      closePopovers();
+      const pop = document.createElement('div');
+      pop.className = 'pqb-popover';
+      pop.style.minWidth = '210px';
+      const qOpts = [
+        ['all', 'সব প্রশ্ন'],
+        ['unanswered', 'অনুত্তরিত'],
+        ['wrong', 'ভুল উত্তর'],
+        ['bookmarked', 'বুকমার্ক'],
+        ['hasGraph', 'গ্রাফযুক্ত'],
+        ['hasFormula', 'সূত্রযুক্ত'],
+        ['hasFlow', 'ফ্লোচার্টযুক্ত']
+      ];
+      pop.innerHTML = `<div style="display:flex;flex-direction:column;gap:4px;">
+        <strong style="font-size:11.5px;opacity:.8;padding:0 2px 3px;">দ্রুত প্র্যাকটিস ফিল্টার</strong>
+        ${qOpts.map(([k, lbl]) => `<button type="button" class="pqb-btn ${ui.quickQueue === k && !ui.repracticeMode ? 'is-on' : ''}" data-pqb-qpick="${k}" style="justify-content:flex-start;min-height:32px;">${lbl}</button>`).join('')}
+        <button type="button" class="pqb-btn ${ui.repracticeMode ? 'is-on' : ''}" data-pqb-qpick="__repractice__" style="justify-content:flex-start;min-height:32px;">↻ রি-প্র্যাকটিস মোড</button>
+      </div>`;
+      document.body.appendChild(pop);
+      placePopover(pop, anchor);
+      pop.querySelectorAll('[data-pqb-qpick]').forEach((b) => b.addEventListener('click', () => {
+        const k = b.dataset.pqbQpick;
+        closePopovers();
+        if (k === '__repractice__') {
+          ui.repracticeMode = !ui.repracticeMode;
+          ui.showAnswers = !ui.repracticeMode;
+          savePracticeState();
+        } else {
+          ui.quickQueue = k;
+        }
+        ui.page = 1;
+        refreshView();
+      }));
     });
     document.getElementById('pqb-repractice-btn')?.addEventListener('click', () => {
       ui.repracticeMode = !ui.repracticeMode;
@@ -2963,7 +2982,7 @@
         if (img && img.src) { openLightboxImg(img.src); return; }
       }
       if (moreMenu && !moreMenu.classList.contains('hidden') && !e.target.closest('#palla-qb-more-wrap')) moreMenu.classList.add('hidden');
-      if (!e.target.closest('.pqb-popover') && !e.target.closest('.pqb-ms-pop') && !e.target.closest('[data-pqb-ms-btn]') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#qbank-reset-marks-btn') && !e.target.closest('#formula-fs-font-btn') && !e.target.closest('#formula-hero-font-btn')) closePopovers();
+      if (!e.target.closest('.pqb-popover') && !e.target.closest('.pqb-ms-pop') && !e.target.closest('[data-pqb-ms-btn]') && !e.target.closest('#pqb-queue-menu-btn') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#qbank-reset-marks-btn') && !e.target.closest('#formula-fs-font-btn') && !e.target.closest('#formula-hero-font-btn')) closePopovers();
       if (!e.target.closest('#pqb-formula-peek') && !e.target.closest('[data-pqb-goto-formula]')) closeFormulaPeek();
     });
     document.addEventListener('keydown', (e) => {

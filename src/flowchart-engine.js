@@ -29,7 +29,10 @@
     if (/ম্যাট্রিক্স|নির্ণায়ক|সরলরেখা|বৃত্ত|বিন্যাস|সমাবেশ|ত্রিকোণমিতি|লিমিট|অন্তরীকরণ|যোগজীকরণ|জটিল|বহুপদী|কনিক|পরাবৃত্ত|উপবৃত্ত|অধিবৃত্ত|ভেক্টর.*গুণন|সম্ভাবনা|sin|cos|tan|matrix|limit|integral|conic|prob|poly|complex/.test(hay) && !/টর্ক|বলবিদ্যা|গতিবিদ্যা|বেগ/.test(hay)) {
       return 'math';
     }
-    if (/গতিবিদ্যা|প্রক্ষেপক|বলবিদ্যা|ঘর্ষণ|ব্যাংকিং|কাজ|শক্তি|ক্ষমতা|মহাকর্ষ|উপগ্রহ|পর্যাবৃত্ত|দোলক|তরঙ্গ|ডপলার|তাপগতি|কার্নো|স্থির\s*তড়িৎ|ধারক|চল\s*তড়িৎ|কার্শফ|হুইটস্টোন|চৌম্বক|আবেশ|ট্রান্সফরমার|আলোক|লেন্স|ব্যতিচার|আধুনিক|বোর|তেজস্ক্রিয়|অর্ধায়ু|ফটোইলেকট্রিক|কুলম্ব|ohm|farad|carnot|lens|ydse|bohr|doppler|projectile|shm|kirchhoff/.test(hay)) {
+    if (/স্মগ|cfc|ওজোন|রাসায়নিক|ফ্যারাডে|প্রলেপন|ইলেকট্রো|তড়িৎ\s*রসায়ন|টাইট্রেশন|বাফার|দ্রাব্যতা|অধঃক্ষেপ|জারণ|বিজারণ|সাম্যাবস্থা|অ্যাসিড|এসিড|ক্ষার|অ্যালডিহাইড|কিটোন|ফেনল|ডায়াজোনিয়াম|বেনজিন|টলুইন|প্রোপিন|ভিনেগার|ওজোনোলাইসিস|ক্যানিজারো|গ্রিগনার্ড|সংকরায়ন|sn1|sn2|প্রোটিন|বজ্রপাত|বর্ষা/i.test(hay)) {
+      return 'chemistry';
+    }
+    if (/গতিবিদ্যা|প্রক্ষেপক|বলবিদ্যা|ঘর্ষণ|ব্যাংকিং|কাজ|শক্তি|ক্ষমতা|মহাকর্ষ|উপগ্রহ|পর্যাবৃত্ত|দোলক|তরঙ্গ|ডপলার|তাপগতি|কার্নো|স্থির\s*তড়িৎ|ধারক|চল\s*তড়িৎ|কার্শফ|হুইটস্টোন|চৌম্বক|আবেশ|ট্রান্সফরমার|আলোক|লেন্স|ব্যতিচার|আধুনিক|বোর|তেজস্ক্রিয়|অর্ধায়ু|ফটোইলেকট্রিক|কুলম্ব|ohm|carnot|lens|ydse|bohr|doppler|projectile|shm|kirchhoff/.test(hay)) {
       return 'physics';
     }
     return 'chemistry';
@@ -244,7 +247,7 @@
       title: 'তরঙ্গ, বীট ও তীব্রতা লেভেল (dB) ফ্লো',
       root: 'v = fλ',
       sub: 'অগ্রগামী • স্থির • শব্দ',
-      rx: /(?:তরঙ্গ|বীট|স্বরকম্প|স্থির\s*তরঙ্গ|ডেসিবেল|তীব্রতা\s*লেভেল|ডপলার|অগ্রগামী|দশা\s*পার্থক্য)/i,
+      rx: /(?:অগ্রগামী\s*তরঙ্গ|স্থির\s*তরঙ্গ|শব্দ\s*তরঙ্গ|বীট|স্বরকম্প|ডেসিবেল|তীব্রতা\s*লেভেল|ডপলার|দশা\s*পার্থক্য|পথ\s*পার্থক্য|তরঙ্গ(?!দৈর্ঘ্য|মুখ|বেগ.*আলো))/i,
       groups: [
         { label: 'দশা ও পথ পার্থক্য', subs: [[{ r: 'Δφ = (2π/λ)Δx', p: 'গঠনমূলক: Δx = nλ', n: 'ধ্বংসাত্মক: Δx = (2n+1)λ/2' }]] },
         { label: 'বীট ও সুরেলা', subs: [[{ r: 'বীট সংখ্যা', p: 'N = |f₁ − f₂|', n: 'মোম লাগালে f ↓ • ঘষলে f ↑' }]] },
@@ -521,22 +524,47 @@
     (Array.isArray(q.flowchartIds) ? q.flowchartIds : []).forEach(push);
     if (out.length) return out;
 
-    // 2) Strict subject-scoped matching on ONLY topic + chapter + stem (NEVER explanation bleed!)
+    // 2) WEIGHTED relevance scoring (Chapter +100, Topic +40, Stem +15) — ZERO cross-chapter hijack!
     const qSubj = normSubjStr((q.topics && q.topics[0] && q.topics[0].subject) || q.subject);
-    const topicHay = `${(q.topics || []).map((t) => `${t.chapter || ''} ${t.subtopic || ''}`).join(' ')} ${q.chapter || ''} ${q.topic || ''} ${q.stem || q.question || ''}`;
+    const chTxt = `${(q.topics || []).map((t) => t.chapter || '').join(' ')} ${q.chapter || ''}`.toLowerCase();
+    const tpTxt = `${(q.topics || []).map((t) => t.subtopic || '').join(' ')} ${q.topic || ''}`.toLowerCase();
+    const stTxt = `${q.stem || q.question || ''}`.toLowerCase();
 
-    // Check expanded curated rules first (exact titration, physics & math decision trees!)
+    const scored = [];
     EXPANDED_FLOWCHARTS.forEach((fc) => {
       if (!byId.has(fc.id)) return;
       if (qSubj && fc.subject && qSubj !== fc.subject) return;
-      if (fc.rx && fc.rx.test(topicHay)) push(fc.id);
+      let score = 0;
+      const fcCh = String(fc.chapter || '').toLowerCase().trim();
+      if (fcCh && chTxt) {
+        if (chTxt.includes(fcCh) || fcCh.includes(chTxt.trim())) score += 120;
+        else {
+          // Strong chapter keyword overlap (e.g. "আধুনিক পদার্থবিজ্ঞান" inside "আধুনিক পদার্থবিজ্ঞানের সূচনা")
+          const core = fcCh.replace(/এর\s*সূচনা|ও\s*.*$/g, '').trim();
+          if (core.length >= 4 && chTxt.includes(core)) score += 100;
+        }
+      }
+      if (fc.rx) {
+        if (fc.rx.test(chTxt)) score += 80;
+        if (fc.rx.test(tpTxt)) score += 45;
+        if (fc.rx.test(stTxt)) score += 15;
+      }
+      if (score > 0) scored.push({ id: fc.id, score });
     });
-    if (out.length) return out;
 
-    // Check legacy 5 organic rules with strict word boundary (so "ফেনলফথ্যালিন" NEVER matches "ফেনল"!)
+    if (scored.length) {
+      scored.sort((a, b) => b.score - a.score);
+      const topScore = scored[0].score;
+      scored.filter((s) => s.score >= Math.max(40, topScore - 20)).slice(0, 2).forEach((s) => push(s.id));
+      if (!out.length) push(scored[0].id);
+      return out;
+    }
+
+    // 3) Legacy 5 organic rules with strict word boundary (so "ফেনলফথ্যালিন" NEVER matches "ফেনল"!)
     if (!qSubj || qSubj === 'chemistry') {
+      const topicStem = `${chTxt} ${tpTxt} ${stTxt}`;
       LEGACY_STRICT_RULES.forEach((r) => {
-        if (byId.has(r.id) && r.rx.test(topicHay)) push(r.id);
+        if (byId.has(r.id) && r.rx.test(topicStem)) push(r.id);
       });
     }
     return out;
@@ -567,7 +595,85 @@
       .ft-tree.is-compact-peek .ft-prod-name { font-size:9.5px !important; line-height:1.3 !important; }
       .ft-tree.is-compact-peek .ft-reagent-txt { font-size:9.5px !important; white-space:nowrap !important; }
       .ft-tree.is-compact-peek .katex { font-family:KaTeX_Main,'Times New Roman',serif; font-size:0.98em; }
-      .fl-subj-bar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+      /* ---- Mobile Vertical Stacked Flowchart Tree (<= 640px: 100% readable, ZERO sideways cutoff!) ---- */
+      @media (max-width:640px) {
+        .ft-board .ft-zoom-bar, .ft-board .ft-zoom-toolbar, .ft-board .ft-zoom-hint { display:none !important; }
+        .ft-board .ft-viewport, .ft-board .ft-canvas-stage, .ft-board .ft-zoom-viewport, .ft-board .ft-zoom-stage {
+          display:block !important; position:static !important; width:100% !important; height:auto !important;
+          min-height:0 !important; max-height:none !important; overflow:visible !important;
+          padding:0 !important; margin:0 !important; transform:none !important;
+          background:transparent !important; border:0 !important;
+        }
+        .fl-subj-bar { flex-wrap:nowrap !important; overflow-x:auto !important; scrollbar-width:none; padding-bottom:2px; -webkit-overflow-scrolling:touch; }
+        .fl-subj-bar::-webkit-scrollbar { display:none; }
+        .fl-subj-tab { flex-shrink:0 !important; white-space:nowrap !important; height:28px; padding:0 10px; font-size:11px; }
+        #fl-list .ft-scroll, .ft-scroll, .ft-scroll.is-compact-peek { overflow-x:hidden !important; overflow-y:visible !important; width:100% !important; padding:6px 2px !important; }
+        #fl-list .ft-tree, .ft-tree, .ft-tree.is-compact-peek {
+          display:flex !important; flex-direction:column !important; align-items:stretch !important;
+          width:100% !important; min-width:0 !important; gap:10px !important; transform:none !important;
+        }
+        #fl-list .ft-root-wrap, .ft-tree .ft-root-wrap, .ft-tree.is-compact-peek .ft-root-wrap {
+          display:flex !important; flex-direction:column !important; align-items:center !important;
+          width:100% !important; margin:0 !important;
+        }
+        #fl-list .ft-root-box, .ft-tree .ft-root-box, .ft-tree.is-compact-peek .ft-root-box {
+          width:100% !important; max-width:100% !important; min-width:0 !important;
+          text-align:center !important; padding:9px 12px !important; border-radius:12px !important;
+        }
+        #fl-list .ft-stem-line, #fl-list .ft-v-grp, #fl-list .ft-v-sub,
+        .ft-tree .ft-stem-line, .ft-tree .ft-v-grp, .ft-tree .ft-v-sub { display:none !important; }
+        #fl-list .ft-groups, .ft-tree .ft-groups, .ft-tree.is-compact-peek .ft-groups {
+          display:flex !important; flex-direction:column !important; gap:8px !important;
+          width:100% !important; padding-left:10px !important;
+          border-left:2px solid rgba(168,85,247,0.55) !important; box-sizing:border-box !important;
+        }
+        #fl-list .ft-group-row, .ft-tree .ft-group-row, .ft-tree.is-compact-peek .ft-group-row {
+          display:flex !important; flex-direction:column !important; align-items:stretch !important;
+          gap:6px !important; padding:8px 10px !important; border-radius:11px !important;
+          background:rgba(15,23,42,0.68) !important; border:1px solid rgba(148,163,184,0.22) !important;
+          width:100% !important; box-sizing:border-box !important;
+        }
+        html.light-mode #fl-list .ft-group-row, html.light-mode .ft-tree .ft-group-row, html.light-mode .ft-tree.is-compact-peek .ft-group-row {
+          background:#ffffff !important; border-color:#cbd5e1 !important;
+        }
+        #fl-list .ft-cat-badge, .ft-tree .ft-cat-badge, .ft-tree.is-compact-peek .ft-cat-badge {
+          align-self:flex-start !important; width:auto !important; max-width:100% !important;
+          white-space:normal !important; text-align:left !important; font-size:11px !important;
+          padding:3px 9px !important; margin:0 !important;
+        }
+        #fl-list .ft-sub-list, .ft-tree .ft-sub-list, .ft-tree.is-compact-peek .ft-sub-list {
+          display:flex !important; flex-direction:column !important; gap:6px !important;
+          width:100% !important; padding:0 !important;
+        }
+        #fl-list .ft-sub-row, .ft-tree .ft-sub-row, .ft-tree.is-compact-peek .ft-sub-row {
+          display:flex !important; flex-direction:column !important; align-items:stretch !important;
+          gap:5px !important; width:100% !important;
+        }
+        #fl-list .ft-arrow-step, .ft-tree .ft-arrow-step, .ft-tree.is-compact-peek .ft-arrow-step {
+          display:flex !important; flex-direction:row !important; align-items:center !important;
+          gap:6px !important; padding:0 !important; min-width:0 !important; max-width:100% !important;
+          justify-content:flex-start !important;
+        }
+        #fl-list .ft-arrow-line, .ft-tree .ft-arrow-line { display:none !important; }
+        #fl-list .ft-reagent-txt, .ft-tree .ft-reagent-txt, .ft-tree.is-compact-peek .ft-reagent-txt {
+          position:static !important; white-space:normal !important; font-size:11px !important;
+          padding:2px 8px !important; border-radius:6px !important;
+          background:rgba(14,165,233,0.14) !important; color:#7dd3fc !important;
+        }
+        #fl-list .ft-reagent-txt::before, .ft-tree .ft-reagent-txt::before { content:'↳ '; font-weight:800; }
+        html.light-mode #fl-list .ft-reagent-txt, html.light-mode .ft-tree .ft-reagent-txt { background:#e0f2fe !important; color:#0369a1 !important; }
+        #fl-list .ft-prod-chip, .ft-tree .ft-prod-chip, .ft-tree.is-compact-peek .ft-prod-chip {
+          width:100% !important; max-width:100% !important; min-width:0 !important;
+          padding:7px 10px !important; box-sizing:border-box !important;
+        }
+        #fl-list .ft-prod-formula, .ft-tree .ft-prod-formula, .ft-tree.is-compact-peek .ft-prod-formula {
+          font-size:12px !important; white-space:normal !important; word-break:break-word !important;
+        }
+        #fl-list .ft-prod-name, .ft-tree .ft-prod-name, .ft-tree.is-compact-peek .ft-prod-name {
+          font-size:10.5px !important; white-space:normal !important; word-break:break-word !important;
+        }
+      }
+      .fl-subj-bar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:0; }
       .fl-subj-tab { height:30px; padding:0 12px; border-radius:999px; border:1px solid var(--pv-border,#243247); background:var(--pv-card,#0f172a); color:var(--pv-text,#cbd5e1); font-size:12px; font-weight:700; cursor:pointer; transition:background 130ms ease, border-color 130ms ease; }
       .fl-subj-tab.is-active { background:rgba(192,38,211,0.18); border-color:rgba(217,70,239,0.55); color:#f0abfc; }
       html.light-mode .fl-subj-tab.is-active { background:#fae8ff; border-color:#c026d3; color:#86198f; }
