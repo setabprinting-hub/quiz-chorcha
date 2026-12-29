@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v73'
+CACHE_VERSION = 'palla-pwa-v74'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -372,10 +372,12 @@ def main():
     gc_url, _, gc_sz = write_hashed(ASSETS_JS, 'glass-cursor', 'js', open(os.path.join(ROOT, 'src', 'glass-cursor.js'), 'rb').read())
     lr_url, _, lr_sz = write_hashed(ASSETS_JS, 'live-room-studio', 'js', open(os.path.join(ROOT, 'src', 'live-room-studio.js'), 'rb').read())
     bs_url, _, bs_sz = write_hashed(ASSETS_JS, 'book-sheet-engine', 'js', open(os.path.join(ROOT, 'src', 'book-sheet-engine.js'), 'rb').read())
+    fe_url, _, fe_sz = write_hashed(ASSETS_JS, 'flowchart-engine', 'js', open(os.path.join(ROOT, 'src', 'flowchart-engine.js'), 'rb').read())
+    qp_url, _, qp_sz = write_hashed(ASSETS_JS, 'quick-peek', 'js', open(os.path.join(ROOT, 'src', 'quick-peek.js'), 'rb').read())
     cv_url, _, cv_sz = write_hashed(ASSETS_JS, 'cross-vault', 'js', open(os.path.join(ROOT, 'src', 'cross-vault.js'), 'rb').read())
     qb_url, _, qb_sz = write_hashed(ASSETS_JS, 'qbank-upgrade', 'js', open(os.path.join(ROOT, 'src', 'qbank-upgrade.js'), 'rb').read())
 
-    print(f"JS bundled: clf={clf_sz:,}B, qb-engine={qb_engine_sz:,}B, store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, glass-cursor={gc_sz:,}B, live-room={lr_sz:,}B, book-sheet={bs_sz:,}B, cross-vault={cv_sz:,}B, qbank-upgrade={qb_sz:,}B")
+    print(f"JS bundled: clf={clf_sz:,}B, qb-engine={qb_engine_sz:,}B, store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, glass-cursor={gc_sz:,}B, live-room={lr_sz:,}B, book-sheet={bs_sz:,}B, flow-engine={fe_sz:,}B, quick-peek={qp_sz:,}B, cross-vault={cv_sz:,}B, qbank-upgrade={qb_sz:,}B")
 
     # Inject manifest + modules cleanly
     boot_block = (
@@ -391,6 +393,8 @@ def main():
         f'\n<script defer src="{gc_url}"></script>'
         f'\n<script defer src="{lr_url}"></script>'
         f'\n<script defer src="{bs_url}"></script>'
+        f'\n<script defer src="{fe_url}"></script>'
+        f'\n<script defer src="{qp_url}"></script>'
         f'\n<script defer src="{cv_url}"></script>'
         f'\n<script defer src="{qb_url}"></script>\n'
     )
@@ -425,6 +429,8 @@ def main():
         gc_url,
         lr_url,
         bs_url,
+        fe_url,
+        qp_url,
         cv_url,
         qb_url,
         './assets/vendor/katex/katex.min.css',

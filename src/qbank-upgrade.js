@@ -2103,11 +2103,14 @@
                 ${footOpen ? '▾ ব্যাখ্যা লুকাও' : '▸ ব্যাখ্যা'}
               </button>
               <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-                ${q.alternatives && q.alternatives.length ? `<span class="pqb-pill">${bn(q.alternatives.length)} বিকল্প</span>` : ''}
-                ${q.twists && q.twists.length ? `<span class="pqb-pill">${bn(q.twists.length)} টুইস্ট</span>` : ''}
-                ${cvLinks.graphIds.length ? `<button type="button" class="palla-link-chip is-graph" data-cv-open="graph" data-cv-id="${esc(cvLinks.graphIds[0])}" data-cv-from-q="${esc(raw.id)}">∿ গ্রাফ (${bn(cvLinks.graphIds.length)})</button>` : `<button type="button" class="palla-link-chip is-graph" data-pqb-extract-graph="${esc(raw.id)}" title="এই প্রশ্ন থেকে গ্রাফ ভান্ডারে এক্সট্রাক্ট/তৈরি করো">∿ গ্রাফ +</button>`}
-                ${cvLinks.flowchartIds.length ? `<button type="button" class="palla-link-chip is-flow" data-cv-open="flow" data-cv-id="${esc(cvLinks.flowchartIds[0])}" data-cv-from-q="${esc(raw.id)}">ফ্লোচার্ট</button>` : ''}
-                ${(q.formulas && q.formulas.length) || (q.topics && q.topics.length) ? `<button type="button" class="palla-link-chip is-formula" data-pqb-goto-formula="${esc(raw.id)}" title="সংশ্লিষ্ট ঠিক সূত্রটি প্রিভিউ করো">∑ সূত্র</button>` : ''}
+                ${(() => {
+                  const altCnt = (q.alternatives && q.alternatives.length) || (window.PallaQuickPeek?.extractAltText?.(raw)?.length || 0);
+                  return altCnt ? `<button type="button" class="pqb-pill pqp-btn-chip pqp-chip-alt" data-qp-kind="alt" data-qp-qid="${esc(raw.id)}" title="হোভার বা ক্লিক করে বিকল্প কৌশল দেখো">✦ ${bn(altCnt)} বিকল্প</button>` : '';
+                })()}
+                ${q.twists && q.twists.length ? `<button type="button" class="pqb-pill pqp-btn-chip pqp-chip-twist" data-qp-kind="twist" data-qp-qid="${esc(raw.id)}" title="হোভার বা ক্লিক করে টুইস্ট দেখো">⚡ ${bn(q.twists.length)} টুইস্ট</button>` : ''}
+                ${cvLinks.graphIds.length ? `<button type="button" class="palla-link-chip is-graph pqp-btn-chip" data-qp-kind="graph" data-qp-id="${esc(cvLinks.graphIds[0])}" data-qp-qid="${esc(raw.id)}" data-cv-open="graph" data-cv-id="${esc(cvLinks.graphIds[0])}" data-cv-from-q="${esc(raw.id)}" title="হোভার বা ক্লিক করে গ্রাফ দেখো">∿ গ্রাফ (${bn(cvLinks.graphIds.length)})</button>` : `<button type="button" class="palla-link-chip is-graph" data-pqb-extract-graph="${esc(raw.id)}" title="এই প্রশ্ন থেকে গ্রাফ ভান্ডারে এক্সট্রাক্ট/তৈরি করো">∿ গ্রাফ +</button>`}
+                ${cvLinks.flowchartIds.length ? `<button type="button" class="palla-link-chip is-flow pqp-btn-chip" data-qp-kind="flow" data-qp-id="${esc(cvLinks.flowchartIds[0])}" data-qp-qid="${esc(raw.id)}" data-cv-open="flow" data-cv-id="${esc(cvLinks.flowchartIds[0])}" data-cv-from-q="${esc(raw.id)}" title="হোভার বা ক্লিক করে ভিজ্যুয়াল ফ্লোচার্ট দেখো">ফ্লোচার্ট</button>` : ''}
+                ${(q.formulas && q.formulas.length) || (q.topics && q.topics.length) ? `<button type="button" class="palla-link-chip is-formula" data-pqb-goto-formula="${esc(raw.id)}" title="হোভার বা ক্লিক করে সংশ্লিষ্ট সূত্র দেখো">∑ সূত্র</button>` : ''}
               </div>
             </div>
             <div class="pqb-study-wrap${footOpen ? ' is-open' : ''}" aria-hidden="${footOpen ? 'false' : 'true'}">

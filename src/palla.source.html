@@ -9382,6 +9382,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           </div>
         </div>
 
+        <div id="fl-subj-bar" class="fl-subj-bar"></div>
         <div class="flex items-center gap-2 overflow-x-auto pb-1" id="fl-chart-pills" style="scrollbar-width:none"></div>
 
         <details class="fc-board !p-4 group">
@@ -28151,20 +28152,75 @@ function parseCustomFlowText(txt) {
   return { title, root, sub: 'কাস্টম', groups };
 }
 
-function renderFlows() {
+let _flSubjFilter = 'all';
+function getAllUnifiedFlows() {
+  const FE = window.PallaFlowEngine;
   const ownRaw = flowCustom();
-  const ownParsed = ownRaw.map((item, i) => {
+  const seen = new Set();
+  const out = [];
+  const pushFc = (raw, idx, isOwn) => {
+    const fc = FE?.normalizeFlowchart ? FE.normalizeFlowchart({ ...raw, isOwn, isDefault: !isOwn }, idx) : { ...raw, isOwn, isDefault: !isOwn };
+    if (!fc) return;
+    if (!fc.id) fc.id = isOwn ? ('fc_own_' + idx) : ('fc_def_' + idx);
+    if (seen.has(fc.id)) return;
+    seen.add(fc.id);
+    out.push({ ...fc, idx: out.length });
+  };
+  ownRaw.forEach((item, i) => {
     const obj = (typeof item === 'string') ? parseCustomFlowText(item) : item;
-    return { ...obj, idx: i, isOwn: true };
+    if (obj) pushFc(obj, i, true);
   });
-  const defParsed = FLOW_DEFAULTS.map((obj, i) => ({ ...obj, idx: ownRaw.length + i, isOwn: false }));
-  const all = [...ownParsed, ...defParsed];
+  FLOW_DEFAULTS.forEach((obj, i) => pushFc(obj, ownRaw.length + i, false));
+  if (FE?.getExpandedDefaults) {
+    FE.getExpandedDefaults().forEach((obj, i) => pushFc(obj, 500 + i, false));
+  }
+  return out;
+}
+function syncFlowSidebarBadge(cnt) {
+  const fc = document.getElementById('sidebar-flow-count');
+  if (fc) fc.textContent = String(cnt != null ? cnt : getAllUnifiedFlows().length);
+}
+function renderFlows() {
+  const all = getAllUnifiedFlows();
+  syncFlowSidebarBadge(all.length);
+
+  const subjBar = document.getElementById('fl-subj-bar');
+  if (subjBar) {
+    const cnts = {
+      all: all.length,
+      chemistry: all.filter((x) => x.subject === 'chemistry').length,
+      physics: all.filter((x) => x.subject === 'physics').length,
+      math: all.filter((x) => x.subject === 'math').length,
+      custom: all.filter((x) => x.isOwn).length
+    };
+    const tabs = [
+      ['all', `সব (${cnts.all})`],
+      ['chemistry', `রসায়ন (${cnts.chemistry})`],
+      ['physics', `পদার্থবিজ্ঞান (${cnts.physics})`],
+      ['math', `উচ্চতর গণিত (${cnts.math})`],
+      ['custom', `কাস্টম (${cnts.custom})`]
+    ];
+    subjBar.innerHTML = tabs.map(([k, lbl]) => `<button type="button" data-fl-subj="${k}" class="fl-subj-tab ${_flSubjFilter === k ? 'is-active' : ''}">${lbl}</button>`).join('');
+    subjBar.querySelectorAll('[data-fl-subj]').forEach((b) => {
+      b.addEventListener('click', () => {
+        _flSubjFilter = b.dataset.flSubj || 'all';
+        _flFilter = 'all';
+        renderFlows();
+      });
+    });
+  }
+
+  const bySubj = all.filter((c) => {
+    if (_flSubjFilter === 'all') return true;
+    if (_flSubjFilter === 'custom') return c.isOwn;
+    return c.subject === _flSubjFilter;
+  });
 
   const pillsEl = document.getElementById('fl-chart-pills');
   if (pillsEl) {
     pillsEl.innerHTML = [
-      `<button type="button" data-fl-pick="all" class="fc-toolbar-pill ${_flFilter === 'all' ? 'active' : ''}">সব চার্ট (${all.length})</button>`,
-      ...all.map((c) => `<button type="button" data-fl-pick="${c.idx}" class="fc-toolbar-pill ${String(_flFilter) === String(c.idx) ? 'active' : ''}">${escapeHtml(c.title)}</button>`)
+      `<button type="button" data-fl-pick="all" class="fc-toolbar-pill ${_flFilter === 'all' ? 'active' : ''}">সব চার্ট (${bySubj.length})</button>`,
+      ...bySubj.map((c) => `<button type="button" data-fl-pick="${c.idx}" class="fc-toolbar-pill ${String(_flFilter) === String(c.idx) ? 'active' : ''}">${escapeHtml(c.title)}</button>`)
     ].join('');
   }
 
@@ -28172,11 +28228,11 @@ function renderFlows() {
   const listEl = document.getElementById('fl-list');
   if (!listEl) return;
 
-  const shown = all.filter((c) => {
+  const shown = bySubj.filter((c) => {
     if (_flFilter !== 'all' && String(c.idx) !== String(_flFilter)) return false;
     if (!q) return true;
     return c.title.toLowerCase().includes(q) || c.root.toLowerCase().includes(q) ||
-      (c.groups || []).some((g) => g.label.toLowerCase().includes(q) || g.subs.some((ch) => ch.some((s) => `${s.r} ${s.p} ${s.n}`.toLowerCase().includes(q))));
+      (c.groups || []).some((g) => (g.label || '').toLowerCase().includes(q) || (g.subs || []).some((ch) => ch.some((s) => `${s.r} ${s.p} ${s.n}`.toLowerCase().includes(q))));
   });
 
   if (!shown.length) {
@@ -28184,87 +28240,56 @@ function renderFlows() {
     return;
   }
 
+  const subjBadgeMap = { chemistry: 'রসায়ন', physics: 'পদার্থবিজ্ঞান', math: 'উচ্চতর গণিত' };
   listEl.innerHTML = shown.map((c) => {
     const totalRx = (c.groups || []).reduce((acc, g) => acc + (g.subs?.length || 0), 0);
     const header = `<div class="flex items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-[var(--pv-border)]">
-      <div class="flex items-center gap-2 min-w-0">
+      <div class="flex items-center gap-2 min-w-0 flex-wrap">
+        <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 text-[10px] font-extrabold shrink-0">${subjBadgeMap[c.subject] || 'রসায়ন'}</span>
         <span class="px-2.5 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-400 border border-fuchsia-400/25 text-[10px] font-extrabold shrink-0">${(c.groups || []).length} শাখা • ${totalRx} ধাপ</span>
         <h3 class="text-sm sm:text-base font-extrabold truncate">${escapeHtml(c.title)}</h3>
       </div>
       ${c.isOwn ? `<button type="button" data-fl-del="${c.idx}" class="btn-fx px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-[11px] font-bold text-rose-400 shrink-0">মুছো</button>` : ''}
     </div>`;
 
-    const groupsHtml = (c.groups || []).map((g) => {
-      const single = g.subs.length <= 1;
-      const subsHtml = g.subs.map((chain) => {
-        const steps = chain.map((s) => `
-          <div class="ft-arrow-step">
-            <span class="ft-reagent-txt">${escapeHtml(s.r || '')}</span>
-            <span class="ft-arrow-line"></span>
-          </div>
-          <div class="ft-prod-chip" data-fl-node="1">
-            <div class="ft-prod-ans">
-              <div class="ft-prod-formula">${escapeHtml(s.p || '')}</div>
-              ${s.n ? `<div class="ft-prod-name">${escapeHtml(s.n)}</div>` : ''}
-            </div>
-          </div>`).join('');
-        return `<div class="ft-sub-row"><i class="ft-v-sub"></i>${steps}</div>`;
-      }).join('');
+    const body = window.PallaFlowEngine?.renderFlowTreeHtml
+      ? window.PallaFlowEngine.renderFlowTreeHtml(c, { compact: false })
+      : '';
 
-      return `<div class="ft-group-row"><i class="ft-v-grp"></i>
-        <div class="ft-cat-badge">${escapeHtml(g.label)}</div>
-        <div class="ft-sub-list ${single ? 'single-sub' : ''}">${subsHtml}</div>
-      </div>`;
-    }).join('');
-
-    const body = `<div class="ft-scroll">
-      <div class="ft-tree">
-        <div class="ft-root-wrap">
-          <div class="ft-root-box">
-            <strong>${escapeHtml(c.root)}</strong>
-            <small>${escapeHtml(c.sub || 'মূল যৌগ')}</small>
-          </div>
-          <div class="ft-stem-line"></div>
-        </div>
-        <div class="ft-groups">${groupsHtml}</div>
-      </div>
-    </div>`;
-
-    return `<article class="ft-board ${_flQuiz ? 'ft-quiz-on' : ''}" data-flow-id="${escapeHtml(c.id || ('fc_own_' + c.idx))}">${header}${body}</article>`;
+    return `<article class="ft-board ${_flQuiz ? 'ft-quiz-on' : ''}" data-flow-id="${escapeHtml(c.id)}">${header}${body}</article>`;
   }).join('');
 }
 window.PallaFlowAPI = {
-  getAll: () => {
-    const ownRaw = flowCustom();
-    const ownParsed = ownRaw.map((item, i) => {
-      const obj = (typeof item === 'string') ? parseCustomFlowText(item) : item;
-      return { ...obj, id: obj.id || ('fc_own_' + i), idx: i, isOwn: true };
-    });
-    const defParsed = FLOW_DEFAULTS.map((obj, i) => ({ ...obj, idx: ownRaw.length + i, isOwn: false }));
-    return [...ownParsed, ...defParsed];
-  },
+  getAll: () => getAllUnifiedFlows(),
   addFlows: (arr) => {
     if (!Array.isArray(arr) || !arr.length) return 0;
     const own = flowCustom();
-    const seen = new Set(own.map((x) => String(x?.title || '').toLowerCase()));
+    const seen = new Set(own.map((x) => String(x?.id || x?.title || '').toLowerCase()));
     let added = 0;
-    arr.forEach((fc) => {
-      if (!fc || !fc.title || seen.has(String(fc.title).toLowerCase())) return;
-      own.push(fc); seen.add(String(fc.title).toLowerCase()); added++;
+    arr.forEach((rawFc) => {
+      if (!rawFc || !rawFc.title) return;
+      const fc = window.PallaFlowEngine?.normalizeFlowchart ? window.PallaFlowEngine.normalizeFlowchart(rawFc) : rawFc;
+      const k = String(fc.id || fc.title).toLowerCase();
+      if (seen.has(k)) return;
+      own.push(fc); seen.add(k); added++;
     });
     if (added) {
       try { localStorage.setItem('palla_flows', JSON.stringify(own)); } catch (e) {}
       renderFlows();
+    } else {
+      syncFlowSidebarBadge();
     }
     return added;
   },
   focusFlow: (id) => {
+    _flSubjFilter = 'all';
+    _flFilter = 'all';
     if (typeof showView === 'function') showView('flow');
     setTimeout(() => {
       renderFlows();
       const el = document.querySelector(`.ft-board[data-flow-id="${CSS && CSS.escape ? CSS.escape(id) : id}"]`);
-      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.outline = '2px solid #10b981'; setTimeout(() => { el.style.outline = ''; }, 2400); }
-    }, 80);
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.outline = '2px solid #d946ef'; setTimeout(() => { el.style.outline = ''; }, 2600); }
+    }, 90);
   },
   render: renderFlows
 };

@@ -204,14 +204,22 @@
       (q.formulaIds || []).forEach((fid) => addMap(fToQ, fid, q.id));
       (overlay.q2f[q.id] || []).forEach((fid) => addMap(fToQ, fid, q.id));
 
-      // Deterministic auto-match against built-in graph & flowchart rules
+      // Deterministic auto-match against built-in graph & STRICT flowchart engine (zero "ফেনল" in "ফেনলফথ্যালিন" hijack!)
       GRAPH_RULES.forEach((r) => {
         if (gIds.has(r.id) && (!qSubj || qSubj === r.subj) && r.rx.test(hay)) {
           addMap(qToG, q.id, r.id);
           addMap(gToQ, r.id, q.id);
         }
       });
-      if (!qSubj || qSubj === 'chemistry') {
+      if (window.PallaFlowEngine && typeof window.PallaFlowEngine.matchFlowchartsForQuestion === 'function') {
+        const matchedFcs = window.PallaFlowEngine.matchFlowchartsForQuestion(q, fcs);
+        matchedFcs.forEach((fcid) => {
+          if (fcIds.has(fcid)) {
+            addMap(qToFc, q.id, fcid);
+            addMap(fcToQ, fcid, q.id);
+          }
+        });
+      } else if (!qSubj || qSubj === 'chemistry') {
         FLOW_RULES.forEach((r) => {
           if (fcIds.has(r.id) && r.rx.test(hay)) {
             addMap(qToFc, q.id, r.id);
@@ -521,16 +529,14 @@
   }
 
   function openFlowchartPeek(flowId, opts) {
-    const fc = getFlows().find((x) => x && x.id === flowId);
-    if (!fc) return false;
+    const fcRaw = getFlows().find((x) => x && x.id === flowId);
+    if (!fcRaw) return false;
+    const fc = window.PallaFlowEngine?.normalizeFlowchart ? window.PallaFlowEngine.normalizeFlowchart(fcRaw) : fcRaw;
     const links = getLinksForFlowchart(fc.id);
     const drawer = ensurePeekShell();
-    const groupsHtml = (fc.groups || []).map((g) => `
-      <div style="border:1px solid var(--pt-border);border-radius:12px;padding:9px 11px;background:var(--pt-surface-elev);">
-        <div style="font-size:11.5px;font-weight:800;color:var(--pt-accent-text);margin-bottom:5px;">${esc(g.label || '')}</div>
-        ${(g.subs || []).map((ch) => `<div style="font-size:12px;line-height:1.45;margin-top:3px;">${ch.map((s) => `<span style="opacity:.75;">[${esc(s.r || '')}]</span> → <strong>${esc(s.p || '')}</strong>${s.n ? ` <span style="opacity:.7;">(${esc(s.n)})</span>` : ''}`).join(' → ')}</div>`).join('')}
-      </div>
-    `).join('');
+    const treeHtml = window.PallaFlowEngine?.renderFlowTreeHtml
+      ? window.PallaFlowEngine.renderFlowTreeHtml(fc, { compact: true })
+      : (fc.groups || []).map((g) => `<div style="border:1px solid var(--pt-border);border-radius:12px;padding:9px 11px;background:var(--pt-surface-elev);"><div style="font-size:11.5px;font-weight:800;color:var(--pt-accent-text);margin-bottom:5px;">${esc(g.label || '')}</div></div>`).join('');
     drawer.innerHTML = `
       <div class="palla-peek-handle"></div>
       <div class="palla-peek-hdr">
@@ -545,7 +551,7 @@
       </div>
       <div class="palla-peek-body">
         ${fc.rawSvg ? `<div class="palla-peek-media" data-peek-zoom>${sanitizeSvg(fc.rawSvg)}</div>` : ''}
-        ${groupsHtml}
+        ${treeHtml}
         ${links.questionIds.length ? `<div><div style="font-size:11px;font-weight:800;color:var(--pt-text-muted);margin-bottom:6px;">সংশ্লিষ্ট প্রশ্ন (${bn(links.questionIds.length)})</div><div class="palla-peek-links">${links.questionIds.slice(0, 6).map((qid) => { const q = getQuestions().find((x) => x.id === qid); return q ? `<button type="button" class="palla-link-chip is-question" data-cv-open="question" data-cv-id="${esc(qid)}">#${bn(q.number || '')} ${esc(plainChipLabel(q.stem || q.question || '', 26))}</button>` : ''; }).join('')}</div></div>` : ''}
       </div>
       <div class="palla-peek-foot">
@@ -1248,7 +1254,9 @@
   function wireDelegation() {
     document.addEventListener('click', (e) => {
       const btn = e.target && e.target.closest ? e.target.closest('[data-cv-open]') : null;
-      if (!btn || btn.closest('#palla-peek-drawer')) return;
+      if (!btn || btn.closest('#palla-peek-drawer') || btn.closest('#palla-qp-card')) return;
+      // Let PallaQuickPeek handle QBank flow/graph chips with the real .ft-tree visual peek!
+      if (window.PallaQuickPeek && btn.hasAttribute('data-qp-kind')) return;
       e.preventDefault();
       e.stopPropagation();
       const kind = btn.dataset.cvOpen;

@@ -520,7 +520,14 @@
     const graphIds = cleanPhraseList(src.graphIds, 12);
     const flowchartIds = cleanPhraseList(src.flowchartIds, 12);
 
-    const alternatives = cleanPhraseList(src.alternatives || src.altMethods, 6);
+    let alternatives = cleanPhraseList(src.alternatives || src.altMethods, 6);
+    if (!alternatives.length) {
+      const rawExpTxt = typeof src.explanation === 'string'
+        ? src.explanation
+        : ((src.explanation && (src.explanation.fullText || src.explanation.mainFormula)) || '');
+      const altM = String(rawExpTxt).match(/বিকল্প(?:\s*কৌশল|\s*পদ্ধতি|\s*শর্টকাট)?\s*[:：]\s*([^\n]+)/i);
+      if (altM && altM[1]) alternatives = cleanPhraseList([altM[1]], 6);
+    }
     const twists = cleanPhraseList(Array.isArray(src.twists) ? src.twists : (src.twist ? [src.twist] : []), 6);
 
     // Separate Pre-Answer questionMedia vs Post-Answer explanationMedia (ANTI-SPOILER!)
