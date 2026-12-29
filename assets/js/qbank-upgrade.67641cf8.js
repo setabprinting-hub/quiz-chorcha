@@ -2339,7 +2339,8 @@
       body.innerHTML = `<div class="pqb-box space-y-2.5"><strong style="font-size:12.5px;">JSON ইমপোর্ট বা এক্সপোর্ট</strong><label for="qbank-import-json-input" class="pqb-btn pqb-btn-sky" style="height:36px;justify-content:center;cursor:pointer;">📥 JSON ফাইল নির্বাচন করো</label><textarea id="pqb-d-json-ta" rows="8" class="pqb-ta" placeholder='[{"question":"...","options":["..."],"correctIndex":0}]'></textarea><div style="display:flex;gap:6px;"><button type="button" id="pqb-d-json-preview" class="pqb-btn pqb-btn-exam" style="flex:1;height:36px;justify-content:center;">👁 প্রিভিউ</button><button type="button" id="pqb-d-json-export" class="pqb-btn pqb-btn-sky" style="height:36px;">📤 এক্সপোর্ট</button></div></div>`;
       body.querySelector('#pqb-d-json-preview').addEventListener('click', () => {
         try {
-          const parsed = JSON.parse(body.querySelector('#pqb-d-json-ta').value.trim());
+          const rawJson = body.querySelector('#pqb-d-json-ta').value.trim();
+          const parsed = (window.PallaQBEngine && window.PallaQBEngine.safeJsonParse) ? window.PallaQBEngine.safeJsonParse(rawJson) : JSON.parse(rawJson);
           const arr = Array.isArray(parsed) ? parsed : (parsed.questions || []);
           if (!arr.length) { toast('প্রশ্ন অ্যারে নেই!', 'error'); return; }
           openStagingModal(arr.map((x) => getNorm(x)), { sourceLabel: 'JSON পেস্ট', onSaved: closeDrawer });

@@ -1,0 +1,736 @@
+rules_version = '2';
+
+// ============================================================================
+// Palla / quiz-chorcha — Prototype Cloud Firestore Security Rules (v2)
+// ============================================================================
+//
+// IMPORTANT ADMIN SETUP:
+//   Privileged admin access checks ONLY the verified Firebase Auth custom claim:
+//     request.auth.token.admin == true
+//   It MUST be assigned server-side using the Firebase Admin SDK, e.g.:
+//     admin.auth().setCustomUserClaims('<UID>', { admin: true });
+//   Never trust client-written documents (e.g., app_settings/admin_config or
+//   isAdmin/role fields inside player_profiles) as an authority source.
+//
+// IMPORTANT SECURITY NOTE (Mixed Content / PII):
+//   The current client app writes `authEmail`, `authPhone`, and `pinHash` on
+//   `player_profiles` documents while reading the whole collection for the
+//   leaderboard/friends UI. Because Firestore rules apply at the document
+//   level, consider migrating those private fields to an owner-only private
+//   collection (e.g. `users_private/{uid}`) before broad public launch.
+//
+// CLIENT INTEGRATION NOTES:
+//   - Non-admin creates on `player_profiles`, `saved_quizzes`, `match_history`,
+//     and `quiz_rooms` require `ownerUid == request.auth.uid` (or `authUid` /
+//     `hostUid` matching `request.auth.uid`) to prevent ownership hijacking.
+//   - `voice_signals/{signalId}` is intentionally denied by the default
+//     catch-all until records include verified `ownerUid` / participant UIDs.
+//
+// ============================================================================
+// Assumed Data Model (under /artifacts/{appId}/public/data/)
+// ============================================================================
+//
+// Collection: students/{studentId}
+//   - id: string (optional, 1..128, matches studentId)
+//   - name: string (required, 1..120)
+//   - rollNo: string (optional, 0..64)
+//   - registration: string (optional, 0..64)
+//   - batch: string (optional, 0..64)
+//   - institution: string (optional, 0..160)
+//   - phone: string (optional, 0..32)
+//   - guardianPhone: string (optional, 0..32)
+//   - email: string (optional, valid email or '', <= 160)
+//   - status: string (optional, 'active' | 'regular' | 'inactive')
+//   - notes: string (optional, 0..2000)
+//   - linkedProfileId: string (optional, 0..128)
+//   - ownerUid: string (optional, 1..128, immutable)
+//   - createdByUid: string (optional, 1..128, immutable)
+//   - createdAt: timestamp | number (required, immutable)
+//   - updatedAt: timestamp | number (optional)
+//
+// Collection: player_profiles/{profileId}
+//   - id: string (optional, 1..128, matches profileId)
+//   - name: string (required, 1..60)
+//   - tag: string (optional, 0..60)
+//   - track: string (optional, 0..80)
+//   - bio: string (optional, 0..300)
+//   - avatar: string (optional, 0..256)
+//   - avatarFrame: string (optional, 0..40)
+//   - profileColor: string (optional, 0..32)
+//   - ownerUid: string (optional, 1..128, immutable once set)
+//   - ownerDeviceId: string (optional, 0..128)
+//   - authUid: string (optional, 0..128, bound to auth.uid)
+//   - authEmail: string (optional, valid email or '', <= 160)
+//   - authPhone: string (optional, 0..32)
+//   - authProvider: string (optional, 0..40)
+//   - pinHash: string (optional, 0..128)
+//   - friendCode: string (optional, 0..32)
+//   - friendIds: list (optional, <= 200)
+//   - totalPoints: number (optional, -100000..10000000)
+//   - matchesPlayed: int (optional, 0..1000000)
+//   - wins: int (optional, 0..1000000, <= matchesPlayed when both present)
+//   - customChats: list (optional, <= 100)
+//   - customEmojis: list (optional, <= 100)
+//   - customCommentary: map (optional, <= 10 keys)
+//   - savedPalettes: list (optional, <= 50)
+//   - onlineDeviceId: string (optional, 0..128)
+//   - lastSeenAt: timestamp | number (optional)
+//   - micOn: bool (optional)
+//   - voiceSignalOut: map (optional, <= 20 keys)
+//   - voiceAudio: map (optional, <= 16 keys)
+//   - isBot: bool (optional)
+//   - createdAt: timestamp | number (optional, immutable once set)
+//   - updatedAt: timestamp | number (optional)
+//   * Strictly forbids `isAdmin`, `role`, `roles`, `admin`, `permissions`.
+//
+// Collection: quiz_rooms/{roomCode}
+//   - code: string (required, 4..16, matches roomCode, immutable)
+//   - hostId: string (required, 1..128, immutable)
+//   - hostUid: string (optional, 1..128, immutable)
+//   - ownerUid: string (optional, 1..128, immutable)
+//   - title: string (required, 1..160)
+//   - settings: map (required, <= 20 keys; host/admin only on update)
+//   - examStartedAt: timestamp | number (optional)
+//   - questions: list (required, <= 500; host/admin only on update)
+//   - playersMap: map (required, <= 10 keys)
+//   - memberUids: list (optional, <= 10)
+//   - status: string (required, 'lobby'|'playing'|'active'|'finished'|'ended'|'closed')
+//   - currentQuestionIndex: int (optional, 0..500)
+//   - phase: string (optional, 0..40)
+//   - questionStartedAt: timestamp | number (optional)
+//   - answers: map (optional, <= 500 keys)
+//   - reviewTimes: map (optional, <= 500 keys)
+//   - lastReaction: map | null (optional, <= 20 keys)
+//   - statsRecorded: map (optional, <= 10 keys)
+//   - voiceSignals: map (optional, <= 30 keys)
+//   - voiceAudio: map (optional, <= 10 keys)
+//   - finishedAt: timestamp | number (optional)
+//   - createdAt: timestamp | number (required, immutable)
+//   - updatedAt: timestamp | number (optional)
+//
+// Collection: saved_quizzes/{quizId}
+//   - id: string (required, 1..128, matches quizId, immutable)
+//   - title: string (required, 1..160)
+//   - authorName: string (optional, 0..80)
+//   - authorAvatar: string (optional, 0..256)
+//   - ownerUid: string (optional, 1..128, immutable)
+//   - questions: list (required, 1..500)
+//   - timePerQuestion: number (optional, 1..3600)
+//   - autoNextSec: number (optional, 0..600)
+//   - localOnly: bool (optional)
+//   - offlineSavedAt: timestamp | number (optional)
+//   - syncedToCloud: bool (optional)
+//   - createdAt: timestamp | number (required, immutable)
+//   - updatedAt: timestamp | number (optional)
+//
+// Collection: match_history/{historyId}
+//   - id: string (required, 1..128, matches historyId, immutable)
+//   - historyId: string (optional, 1..128)
+//   - code: string (optional, 0..32)
+//   - title: string (required, 1..160)
+//   - status: string (optional, 'finished' | 'completed' | 'abandoned')
+//   - hostId: string (optional, 0..128)
+//   - ownerUid: string (optional, 1..128, immutable)
+//   - settings: map (optional, <= 20 keys)
+//   - questions: list (required, 1..500)
+//   - playersMap: map (optional, <= 10 keys)
+//   - answers: map (optional, <= 500 keys)
+//   - reviewTimes: map (optional, <= 500 keys)
+//   - summary: list (optional, <= 10)
+//   - createdAt: timestamp | number (required, immutable)
+//   - finishedAt: timestamp | number (optional)
+//   - updatedAt: timestamp | number (optional)
+//
+// Collection: app_settings/{settingId}
+//   - global_custom_chats: { messages: list<=200, updatedAt? }
+//   - global_custom_emojis: { emojis: list<=200, updatedAt? }
+//   - global_commentaries: { commentaries: map<=10, updatedAt? }
+//   - global_palettes: { palettes: list<=100, updatedAt? }
+//   - admin_config: { ownerUid?, ownerEmail?, ownerPhone?, ownerName?, adminUids?, adminEmails?, adminPhones?, updatedAt? } (admin read/write only)
+//   - dashboard_voice_signals: { audio?: map<=50, signals?: map<=100, updatedAt? }
+//
+// Collection: shared_formula_meta/{docId} & shared_formula_chunks/{chunkId}
+// Collection: shared_graph_meta/{docId} & shared_graph_chunks/{chunkId}
+//   - Meta: { version: int, totalChunks: int<=200, count: int<=50000, updatedAt, ... }
+//   - Chunks: { version: int, index: int<=200, data: string<=900000, updatedAt }
+//
+// Collection: user_sessions/{uid}
+//   - activeSessionId: string (required, 1..128)
+//   - deviceLabel: string (optional, 0..120)
+//   - email: string (optional, 0..160)
+//   - updatedAt: timestamp | number (required)
+//
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================================
+    // Core Auth & Ownership Helpers
+    // ========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified admin status from server-assigned Firebase Auth custom claim ONLY.
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.get('admin', false) == true;
+    }
+
+    // Ownership check against document data (never trusts empty strings).
+    function isOwner(data) {
+      return isSignedIn() && (
+        ('ownerUid' in data && data.ownerUid is string && data.ownerUid.size() > 0 && data.ownerUid == request.auth.uid) ||
+        (!('ownerUid' in data && data.ownerUid is string && data.ownerUid.size() > 0) &&
+          'createdByUid' in data && data.createdByUid is string && data.createdByUid.size() > 0 && data.createdByUid == request.auth.uid) ||
+        (!('ownerUid' in data && data.ownerUid is string && data.ownerUid.size() > 0) &&
+          !('createdByUid' in data && data.createdByUid is string && data.createdByUid.size() > 0) &&
+          'authUid' in data && data.authUid is string && data.authUid.size() > 0 && data.authUid == request.auth.uid)
+      );
+    }
+
+    // Safe ownership check for player_profiles:
+    //   1) If `ownerUid` is set, only that UID matches.
+    //   2) Else if `authUid` is set, only that UID matches.
+    //   3) Else only when document ID equals request.auth.uid (no arbitrary takeover).
+    function isProfileOwner(profileId, data) {
+      return isSignedIn() && (
+        ('ownerUid' in data && data.ownerUid is string && data.ownerUid.size() > 0 && data.ownerUid == request.auth.uid) ||
+        (!('ownerUid' in data && data.ownerUid is string && data.ownerUid.size() > 0) &&
+          'authUid' in data && data.authUid is string && data.authUid.size() > 0 && data.authUid == request.auth.uid) ||
+        (!('ownerUid' in data && data.ownerUid is string && data.ownerUid.size() > 0) &&
+          !('authUid' in data && data.authUid is string && data.authUid.size() > 0) &&
+          profileId == request.auth.uid)
+      );
+    }
+
+    // On non-admin create, every present ownership UID field must equal auth.uid
+    // and at least one trusted UID field must be provided.
+    function ownerFieldsMatchAuth(data) {
+      return (!('ownerUid' in data) || data.ownerUid == request.auth.uid) &&
+             (!('createdByUid' in data) || data.createdByUid == request.auth.uid) &&
+             (!('authUid' in data) || data.authUid == request.auth.uid) &&
+             (!('hostUid' in data) || data.hostUid == request.auth.uid);
+    }
+
+    function isOwnedOnCreate(data) {
+      return isSignedIn() && ownerFieldsMatchAuth(data) && (
+        ('ownerUid' in data && data.ownerUid == request.auth.uid) ||
+        ('createdByUid' in data && data.createdByUid == request.auth.uid) ||
+        ('authUid' in data && data.authUid == request.auth.uid)
+      );
+    }
+
+    // ========================================================================
+    // Generic Schema, Type, Range & Immutability Helpers
+    // ========================================================================
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Allows setting an ownership UID field to auth.uid ONLY if it was absent;
+    // otherwise it is strictly immutable.
+    function isImmutableOrSelfSet(field) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([field]) ||
+             (!(field in resource.data) &&
+              field in request.resource.data &&
+              request.resource.data[field] is string &&
+              request.resource.data[field] == request.auth.uid);
+    }
+
+    function isTimeValue(v) {
+      return v is timestamp || (v is number && v >= 0 && v <= 4102444800000);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 160 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidPhone(phone) {
+      return phone is string &&
+             phone.size() <= 32 &&
+             (phone == '' || phone.matches("^\\+?[0-9\\s\\-()]{6,20}$"));
+    }
+
+    function isValidString(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
+    }
+
+    function isOptString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isOptEmail(data, field) {
+      return !(field in data) || data[field] == '' || isValidEmail(data[field]);
+    }
+
+    function isOptPhone(data, field) {
+      return !(field in data) || isValidPhone(data[field]);
+    }
+
+    function isOptTime(data, field) {
+      return !(field in data) || isTimeValue(data[field]);
+    }
+
+    function isOptBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isOptInt(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is int && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isOptNumber(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isOptList(data, field, maxSize) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function isOptMap(data, field, maxKeys) {
+      return !(field in data) || (data[field] is map && data[field].size() <= maxKeys);
+    }
+
+    function isOptMapOrNull(data, field, maxKeys) {
+      return !(field in data) || data[field] == null || (data[field] is map && data[field].size() <= maxKeys);
+    }
+
+    // ========================================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // ========================================================================
+
+    function isValidStudent(studentId, data) {
+      let allowed = [
+        'id', 'name', 'rollNo', 'registration', 'batch', 'institution',
+        'phone', 'guardianPhone', 'email', 'status', 'notes',
+        'linkedProfileId', 'ownerUid', 'createdByUid', 'createdAt', 'updatedAt'
+      ];
+      return hasRequiredFields(data, ['name', 'createdAt']) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             (!('id' in data) || data.id == studentId) &&
+             isValidString(data.name, 1, 120) &&
+             isOptString(data, 'rollNo', 0, 64) &&
+             isOptString(data, 'registration', 0, 64) &&
+             isOptString(data, 'batch', 0, 64) &&
+             isOptString(data, 'institution', 0, 160) &&
+             isOptPhone(data, 'phone') &&
+             isOptPhone(data, 'guardianPhone') &&
+             isOptEmail(data, 'email') &&
+             (!('status' in data) || data.status in ['active', 'regular', 'inactive']) &&
+             isOptString(data, 'notes', 0, 2000) &&
+             isOptString(data, 'linkedProfileId', 0, 128) &&
+             isOptString(data, 'ownerUid', 1, 128) &&
+             isOptString(data, 'createdByUid', 1, 128) &&
+             isTimeValue(data.createdAt) &&
+             isOptTime(data, 'updatedAt');
+    }
+
+    function isValidPlayerProfile(profileId, data) {
+      let allowed = [
+        'id', 'name', 'tag', 'track', 'bio', 'avatar', 'avatarFrame',
+        'profileColor', 'ownerUid', 'ownerDeviceId', 'authUid', 'authEmail',
+        'authPhone', 'authProvider', 'pinHash', 'friendCode', 'friendIds',
+        'totalPoints', 'matchesPlayed', 'wins', 'customChats', 'customEmojis',
+        'customCommentary', 'savedPalettes', 'onlineDeviceId', 'lastSeenAt',
+        'micOn', 'voiceSignalOut', 'voiceAudio', 'isBot', 'createdAt', 'updatedAt'
+      ];
+      return hasRequiredFields(data, ['name']) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             !data.keys().hasAny(['isAdmin', 'role', 'roles', 'admin', 'permissions']) &&
+             (!('id' in data) || data.id == profileId) &&
+             isValidString(data.name, 1, 60) &&
+             isOptString(data, 'tag', 0, 60) &&
+             isOptString(data, 'track', 0, 80) &&
+             isOptString(data, 'bio', 0, 300) &&
+             isOptString(data, 'avatar', 0, 256) &&
+             isOptString(data, 'avatarFrame', 0, 40) &&
+             isOptString(data, 'profileColor', 0, 32) &&
+             isOptString(data, 'ownerUid', 1, 128) &&
+             isOptString(data, 'ownerDeviceId', 0, 128) &&
+             isOptString(data, 'authUid', 0, 128) &&
+             isOptEmail(data, 'authEmail') &&
+             isOptPhone(data, 'authPhone') &&
+             isOptString(data, 'authProvider', 0, 40) &&
+             isOptString(data, 'pinHash', 0, 128) &&
+             isOptString(data, 'friendCode', 0, 32) &&
+             isOptList(data, 'friendIds', 200) &&
+             isOptNumber(data, 'totalPoints', -100000, 10000000) &&
+             isOptInt(data, 'matchesPlayed', 0, 1000000) &&
+             isOptInt(data, 'wins', 0, 1000000) &&
+             (!('wins' in data && 'matchesPlayed' in data) || data.wins <= data.matchesPlayed) &&
+             isOptList(data, 'customChats', 100) &&
+             isOptList(data, 'customEmojis', 100) &&
+             isOptMap(data, 'customCommentary', 10) &&
+             isOptList(data, 'savedPalettes', 50) &&
+             isOptString(data, 'onlineDeviceId', 0, 128) &&
+             isOptTime(data, 'lastSeenAt') &&
+             isOptBool(data, 'micOn') &&
+             isOptMap(data, 'voiceSignalOut', 20) &&
+             isOptMap(data, 'voiceAudio', 16) &&
+             isOptBool(data, 'isBot') &&
+             isOptTime(data, 'createdAt') &&
+             isOptTime(data, 'updatedAt');
+    }
+
+    function isRoomHost(data) {
+      return isSignedIn() && (
+        ('ownerUid' in data && data.ownerUid is string && data.ownerUid.size() > 0 && data.ownerUid == request.auth.uid) ||
+        ('hostUid' in data && data.hostUid is string && data.hostUid.size() > 0 && data.hostUid == request.auth.uid) ||
+        ('hostId' in data && data.hostId is string && data.hostId.size() > 0 && data.hostId == request.auth.uid)
+      );
+    }
+
+    function isRoomMember(data) {
+      return isSignedIn() && (
+        isRoomHost(data) ||
+        ('memberUids' in data && data.memberUids is list && request.auth.uid in data.memberUids) ||
+        ('playersMap' in data && data.playersMap is map && request.auth.uid in data.playersMap.keys())
+      );
+    }
+
+    function isValidLobbyJoin(newData, oldData) {
+      return oldData.status == 'lobby' &&
+             oldData.playersMap is map &&
+             newData.playersMap is map &&
+             oldData.playersMap.size() < 3 &&
+             newData.diff(oldData).affectedKeys().hasOnly(['playersMap', 'memberUids', 'updatedAt']) &&
+             newData.playersMap.diff(oldData.playersMap).addedKeys().size() == 1 &&
+             newData.playersMap.diff(oldData.playersMap).removedKeys().size() == 0 &&
+             newData.playersMap.diff(oldData.playersMap).changedKeys().size() == 0 &&
+             (!newData.diff(oldData).affectedKeys().hasAny(['memberUids']) || (
+               newData.memberUids is list &&
+               newData.memberUids.size() <= 10 &&
+               request.auth.uid in newData.memberUids &&
+               (!('memberUids' in oldData) || (
+                 oldData.memberUids is list &&
+                 newData.memberUids.hasAll(oldData.memberUids) &&
+                 newData.memberUids.size() <= oldData.memberUids.size() + 1
+               ))
+             ));
+    }
+
+    function isValidQuizRoom(roomCode, data) {
+      let allowed = [
+        'code', 'hostId', 'hostUid', 'ownerUid', 'title', 'settings',
+        'examStartedAt', 'questions', 'playersMap', 'memberUids', 'status',
+        'currentQuestionIndex', 'phase', 'questionStartedAt', 'answers',
+        'reviewTimes', 'lastReaction', 'statsRecorded', 'voiceSignals',
+        'voiceAudio', 'finishedAt', 'createdAt', 'updatedAt'
+      ];
+      return hasRequiredFields(data, ['code', 'hostId', 'title', 'settings', 'questions', 'playersMap', 'status', 'createdAt']) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             data.code == roomCode &&
+             isValidString(data.code, 4, 16) &&
+             isValidString(data.hostId, 1, 128) &&
+             isOptString(data, 'hostUid', 1, 128) &&
+             isOptString(data, 'ownerUid', 1, 128) &&
+             isValidString(data.title, 1, 160) &&
+             data.settings is map && data.settings.size() <= 20 &&
+             isOptTime(data, 'examStartedAt') &&
+             data.questions is list && data.questions.size() <= 500 &&
+             data.playersMap is map && data.playersMap.size() <= 10 &&
+             isOptList(data, 'memberUids', 10) &&
+             data.status in ['lobby', 'playing', 'active', 'finished', 'ended', 'closed'] &&
+             isOptInt(data, 'currentQuestionIndex', 0, 500) &&
+             isOptString(data, 'phase', 0, 40) &&
+             isOptTime(data, 'questionStartedAt') &&
+             isOptMap(data, 'answers', 500) &&
+             isOptMap(data, 'reviewTimes', 500) &&
+             isOptMapOrNull(data, 'lastReaction', 20) &&
+             isOptMap(data, 'statsRecorded', 10) &&
+             isOptMap(data, 'voiceSignals', 30) &&
+             isOptMap(data, 'voiceAudio', 10) &&
+             isOptTime(data, 'finishedAt') &&
+             isTimeValue(data.createdAt) &&
+             isOptTime(data, 'updatedAt');
+    }
+
+    function isValidSavedQuiz(quizId, data) {
+      let allowed = [
+        'id', 'title', 'authorName', 'authorAvatar', 'ownerUid', 'questions',
+        'timePerQuestion', 'autoNextSec', 'localOnly', 'offlineSavedAt',
+        'syncedToCloud', 'createdAt', 'updatedAt'
+      ];
+      return hasRequiredFields(data, ['id', 'title', 'questions', 'createdAt']) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             data.id == quizId &&
+             isValidString(data.id, 1, 128) &&
+             isValidString(data.title, 1, 160) &&
+             isOptString(data, 'authorName', 0, 80) &&
+             isOptString(data, 'authorAvatar', 0, 256) &&
+             isOptString(data, 'ownerUid', 1, 128) &&
+             data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 500 &&
+             isOptNumber(data, 'timePerQuestion', 1, 3600) &&
+             isOptNumber(data, 'autoNextSec', 0, 600) &&
+             isOptBool(data, 'localOnly') &&
+             isOptTime(data, 'offlineSavedAt') &&
+             isOptBool(data, 'syncedToCloud') &&
+             isTimeValue(data.createdAt) &&
+             isOptTime(data, 'updatedAt');
+    }
+
+    function isValidMatchHistory(historyId, data) {
+      let allowed = [
+        'id', 'historyId', 'code', 'title', 'status', 'hostId', 'ownerUid',
+        'settings', 'questions', 'playersMap', 'answers', 'reviewTimes',
+        'summary', 'createdAt', 'finishedAt', 'updatedAt'
+      ];
+      return hasRequiredFields(data, ['id', 'title', 'questions', 'createdAt']) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             data.id == historyId &&
+             isValidString(data.id, 1, 128) &&
+             isOptString(data, 'historyId', 1, 128) &&
+             isOptString(data, 'code', 0, 32) &&
+             isValidString(data.title, 1, 160) &&
+             (!('status' in data) || data.status in ['finished', 'completed', 'abandoned']) &&
+             isOptString(data, 'hostId', 0, 128) &&
+             isOptString(data, 'ownerUid', 1, 128) &&
+             isOptMap(data, 'settings', 20) &&
+             data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 500 &&
+             isOptMap(data, 'playersMap', 10) &&
+             isOptMap(data, 'answers', 500) &&
+             isOptMap(data, 'reviewTimes', 500) &&
+             isOptList(data, 'summary', 10) &&
+             isTimeValue(data.createdAt) &&
+             isOptTime(data, 'finishedAt') &&
+             isOptTime(data, 'updatedAt');
+    }
+
+    function isValidAppSetting(settingId, data) {
+      return (settingId == 'global_custom_chats' &&
+              hasRequiredFields(data, ['messages']) &&
+              hasOnlyAllowedFields(data, ['messages', 'updatedAt']) &&
+              data.messages is list && data.messages.size() <= 200 &&
+              isOptTime(data, 'updatedAt')) ||
+             (settingId == 'global_custom_emojis' &&
+              hasRequiredFields(data, ['emojis']) &&
+              hasOnlyAllowedFields(data, ['emojis', 'updatedAt']) &&
+              data.emojis is list && data.emojis.size() <= 200 &&
+              isOptTime(data, 'updatedAt')) ||
+             (settingId == 'global_commentaries' &&
+              hasRequiredFields(data, ['commentaries']) &&
+              hasOnlyAllowedFields(data, ['commentaries', 'updatedAt']) &&
+              data.commentaries is map && data.commentaries.size() <= 10 &&
+              isOptTime(data, 'updatedAt')) ||
+             (settingId == 'global_palettes' &&
+              hasRequiredFields(data, ['palettes']) &&
+              hasOnlyAllowedFields(data, ['palettes', 'updatedAt']) &&
+              data.palettes is list && data.palettes.size() <= 100 &&
+              isOptTime(data, 'updatedAt')) ||
+             (settingId == 'admin_config' &&
+              hasOnlyAllowedFields(data, ['ownerUid', 'ownerEmail', 'ownerPhone', 'ownerName', 'adminUids', 'adminEmails', 'adminPhones', 'updatedAt']) &&
+              isOptString(data, 'ownerUid', 0, 128) &&
+              isOptEmail(data, 'ownerEmail') &&
+              isOptPhone(data, 'ownerPhone') &&
+              isOptString(data, 'ownerName', 0, 120) &&
+              isOptList(data, 'adminUids', 50) &&
+              isOptList(data, 'adminEmails', 50) &&
+              isOptList(data, 'adminPhones', 50) &&
+              isOptTime(data, 'updatedAt')) ||
+             (settingId == 'dashboard_voice_signals' &&
+              hasOnlyAllowedFields(data, ['audio', 'signals', 'updatedAt']) &&
+              isOptMap(data, 'audio', 50) &&
+              isOptMap(data, 'signals', 100) &&
+              isOptTime(data, 'updatedAt'));
+    }
+
+    function isValidSharedFormulaMeta(data) {
+      let allowed = [
+        'version', 'totalChunks', 'count', 'topicNotesCount',
+        'packsCount', 'isFinal', 'cleared', 'updatedAt', 'updatedBy'
+      ];
+      return hasRequiredFields(data, ['version', 'totalChunks', 'count', 'updatedAt']) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             data.version is int && data.version >= 0 && data.version <= 1000000 &&
+             data.totalChunks is int && data.totalChunks >= 0 && data.totalChunks <= 200 &&
+             data.count is int && data.count >= 0 && data.count <= 50000 &&
+             isOptInt(data, 'topicNotesCount', 0, 50000) &&
+             isOptInt(data, 'packsCount', 0, 5000) &&
+             isOptBool(data, 'isFinal') &&
+             isOptBool(data, 'cleared') &&
+             isTimeValue(data.updatedAt) &&
+             isOptString(data, 'updatedBy', 0, 160);
+    }
+
+    function isValidSharedGraphMeta(data) {
+      let allowed = ['version', 'totalChunks', 'count', 'updatedAt', 'updatedBy'];
+      return hasRequiredFields(data, ['version', 'totalChunks', 'count', 'updatedAt']) &&
+             hasOnlyAllowedFields(data, allowed) &&
+             data.version is int && data.version >= 0 && data.version <= 1000000 &&
+             data.totalChunks is int && data.totalChunks >= 0 && data.totalChunks <= 200 &&
+             data.count is int && data.count >= 0 && data.count <= 50000 &&
+             isTimeValue(data.updatedAt) &&
+             isOptString(data, 'updatedBy', 0, 160);
+    }
+
+    function isValidSharedChunk(data) {
+      return hasRequiredFields(data, ['version', 'index', 'data', 'updatedAt']) &&
+             hasOnlyAllowedFields(data, ['version', 'index', 'data', 'updatedAt']) &&
+             data.version is int && data.version >= 0 && data.version <= 1000000 &&
+             data.index is int && data.index >= 0 && data.index <= 200 &&
+             isValidString(data.data, 0, 900000) &&
+             isTimeValue(data.updatedAt);
+    }
+
+    function isValidUserSession(data) {
+      return hasRequiredFields(data, ['activeSessionId', 'updatedAt']) &&
+             hasOnlyAllowedFields(data, ['activeSessionId', 'deviceLabel', 'email', 'updatedAt']) &&
+             isValidString(data.activeSessionId, 1, 128) &&
+             isOptString(data, 'deviceLabel', 0, 120) &&
+             (!('email' in data) || data.email == '' || isValidEmail(data.email) || isValidPhone(data.email)) &&
+             isTimeValue(data.updatedAt);
+    }
+
+    // ========================================================================
+    // Application Paths
+    // ========================================================================
+
+    match /artifacts/{appId}/public/data {
+
+      // 1. Students (sensitive registration / PII): admin or owner only
+      match /students/{studentId} {
+        allow read: if isAdmin() || isOwner(resource.data);
+        allow create: if isSignedIn() &&
+                         isValidStudent(studentId, request.resource.data) &&
+                         (isAdmin() || isOwnedOnCreate(request.resource.data));
+        allow update: if isSignedIn() &&
+                         isValidStudent(studentId, request.resource.data) &&
+                         (isAdmin() || (
+                           isOwner(resource.data) &&
+                           areImmutableFieldsUnchanged(['id', 'ownerUid', 'createdByUid', 'createdAt'])
+                         ));
+        allow delete: if isAdmin() || isOwner(resource.data);
+      }
+
+      // 2. Player Profiles: authenticated read; owner/admin write; no role escalation
+      match /player_profiles/{profileId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() &&
+                         isValidPlayerProfile(profileId, request.resource.data) &&
+                         (isAdmin() || isOwnedOnCreate(request.resource.data));
+        allow update: if isSignedIn() &&
+                         isValidPlayerProfile(profileId, request.resource.data) &&
+                         (isAdmin() || (
+                           isProfileOwner(profileId, resource.data) &&
+                           areImmutableFieldsUnchanged(['id', 'createdAt']) &&
+                           isImmutableOrSelfSet('ownerUid') &&
+                           isImmutableOrSelfSet('authUid')
+                         ));
+        allow delete: if isAdmin() || isProfileOwner(profileId, resource.data);
+      }
+
+      // 3. Multiplayer Quiz Rooms: auth read/create; host/member/admin or lobby join update; host/admin delete
+      match /quiz_rooms/{roomCode} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() &&
+                         isValidQuizRoom(roomCode, request.resource.data) &&
+                         (isAdmin() || (
+                           ownerFieldsMatchAuth(request.resource.data) &&
+                           isRoomHost(request.resource.data)
+                         ));
+        allow update: if isSignedIn() &&
+                         isValidQuizRoom(roomCode, request.resource.data) &&
+                         (isAdmin() || (
+                           areImmutableFieldsUnchanged(['code', 'hostId', 'hostUid', 'ownerUid', 'createdAt']) &&
+                           (
+                             isRoomHost(resource.data) ||
+                             (isRoomMember(resource.data) && areImmutableFieldsUnchanged(['questions', 'settings'])) ||
+                             isValidLobbyJoin(request.resource.data, resource.data)
+                           )
+                         ));
+        allow delete: if isAdmin() || isRoomHost(resource.data);
+      }
+
+      // 4. Saved Quizzes: auth read; owner/admin create, update, delete
+      match /saved_quizzes/{quizId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() &&
+                         isValidSavedQuiz(quizId, request.resource.data) &&
+                         (isAdmin() || isOwnedOnCreate(request.resource.data));
+        allow update: if isSignedIn() &&
+                         isValidSavedQuiz(quizId, request.resource.data) &&
+                         (isAdmin() || (
+                           isOwner(resource.data) &&
+                           areImmutableFieldsUnchanged(['id', 'ownerUid', 'createdAt'])
+                         ));
+        allow delete: if isAdmin() || isOwner(resource.data);
+      }
+
+      // 5. Match History: auth read & own create; owner/admin update/delete
+      match /match_history/{historyId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() &&
+                         isValidMatchHistory(historyId, request.resource.data) &&
+                         (isAdmin() || isOwnedOnCreate(request.resource.data));
+        allow update: if isSignedIn() &&
+                         isValidMatchHistory(historyId, request.resource.data) &&
+                         (isAdmin() || (
+                           isOwner(resource.data) &&
+                           areImmutableFieldsUnchanged(['id', 'ownerUid', 'createdAt'])
+                         ));
+        allow delete: if isAdmin() || isOwner(resource.data);
+      }
+
+      // 6. Global App Settings: auth read (except admin_config PII); verified admin claim write/delete
+      match /app_settings/{settingId} {
+        allow read: if (settingId == 'admin_config' && isAdmin()) ||
+                       (settingId != 'admin_config' && isSignedIn());
+        allow create, update: if isAdmin() && isValidAppSetting(settingId, request.resource.data);
+        allow delete: if isAdmin();
+      }
+
+      // 7. Shared Formulas (meta + chunks): auth read; verified admin claim write/delete
+      match /shared_formula_meta/{docId} {
+        allow read: if isSignedIn();
+        allow create, update: if isAdmin() && isValidSharedFormulaMeta(request.resource.data);
+        allow delete: if isAdmin();
+      }
+
+      match /shared_formula_chunks/{chunkId} {
+        allow read: if isSignedIn();
+        allow create, update: if isAdmin() && isValidSharedChunk(request.resource.data);
+        allow delete: if isAdmin();
+      }
+
+      // 8. Shared Graphs (meta + chunks): auth read; verified admin claim write/delete
+      match /shared_graph_meta/{docId} {
+        allow read: if isSignedIn();
+        allow create, update: if isAdmin() && isValidSharedGraphMeta(request.resource.data);
+        allow delete: if isAdmin();
+      }
+
+      match /shared_graph_chunks/{chunkId} {
+        allow read: if isSignedIn();
+        allow create, update: if isAdmin() && isValidSharedChunk(request.resource.data);
+        allow delete: if isAdmin();
+      }
+
+      // 9. Active User Sessions (contains email + single-device token): owner/admin only
+      match /user_sessions/{uid} {
+        allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+        allow create, update: if isSignedIn() &&
+                                 request.auth.uid == uid &&
+                                 isValidUserSession(request.resource.data);
+        allow delete: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      }
+    }
+
+    // Default deny catch-all (blocks all unspecified paths and subcollections)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

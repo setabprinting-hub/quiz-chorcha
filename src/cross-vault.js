@@ -855,7 +855,7 @@
           if (!clean) parsedBundle.errors.push('SVG নিরাপদ নয় বা অসম্পূর্ণ');
           else parsedBundle.graphs.push({ id: 'grp_b_' + hashStr(clean), subject: subj, paper, topic, title: `${topic} গ্রাফ`, rawSvg: clean });
         } else {
-          const obj = JSON.parse(raw);
+          const obj = (window.PallaQBEngine && window.PallaQBEngine.safeJsonParse) ? window.PallaQBEngine.safeJsonParse(raw) : JSON.parse(raw);
           const meta = obj.topicMeta || {};
           const mSubj = normSubj(meta.subject || subj) || subj;
           const mPaper = normPaper(meta.paper || paper) || paper;

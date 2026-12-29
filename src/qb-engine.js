@@ -37,7 +37,14 @@
     return /\$|\\[a-zA-Z]+|[{}^_]|⇒|→|∝|≈|≤|≥/.test(String(s || ''));
   }
 
-  /* ---- 1. Safe SVG Sanitizer & Media Contract (Anti-Broken-Img & Anti-XSS) ---- */
+  /* ---- 1. Safe SVG Sanitizer, Safe JSON Parser & Media Contract (Anti-XSS / Anti-Proto-Pollution) ---- */
+  function safeJsonParse(rawText) {
+    return JSON.parse(String(rawText || ''), function (key, value) {
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+      return value;
+    });
+  }
+
   function isValidImageUrl(url) {
     const s = String(url || '').trim();
     if (!s || /<svg\b/i.test(s)) return false;
@@ -46,14 +53,29 @@
 
   function sanitizeSvg(rawSvg, opts) {
     const forImgTag = Boolean(opts && opts.forImgTag);
-    const s = String(rawSvg || '').trim();
+    const s = String(rawSvg || '').replace(/<!(?:DOCTYPE|ENTITY)[\s\S]*?>/gi, '').trim();
     const m = s.match(/<svg\b[\s\S]*?<\/svg>/i);
     if (!m) return '';
     let svg = m[0];
     svg = svg.replace(/<(script|foreignObject|iframe|object|embed|link|meta|audio|video)\b[\s\S]*?<\/\1>/gi, '');
     svg = svg.replace(/<(script|foreignObject|iframe|object|embed|link|meta)\b[^>]*\/?>/gi, '');
-    svg = svg.replace(/<style\b[\s\S]*?<\/style>/gi, (blk) => (/(@import|javascript:|expression\s*\()/i.test(blk) ? '' : blk));
+    // Strip external image/use/feImage hrefs; keep safe local #id refs and raster data URLs
+    svg = svg.replace(/<(image|use|feImage)\b([^>]*)>/gi, (full, tag, attrs) => {
+      const cleaned = attrs.replace(/\s+(?:xlink:)?href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (mHref, dq, sq) => {
+        const val = String(dq !== undefined ? dq : sq).trim();
+        if (/^#[a-zA-Z0-9_-]+$/.test(val) || /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val)) {
+          return mHref;
+        }
+        return '';
+      });
+      return `<${tag}${cleaned}>`;
+    });
+    svg = svg.replace(/<style\b[\s\S]*?<\/style>/gi, (blk) => {
+      if (/(@import|javascript:|expression\s*\()/i.test(blk)) return '';
+      return blk.replace(/url\(\s*['"]?(?!#)[^)'"]*['"]?\s*\)/gi, 'none');
+    });
     svg = svg.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    svg = svg.replace(/\s+style\s*=\s*"([^"]*)"/gi, (_, st) => ` style="${st.replace(/url\(\s*['"]?(?!#)[^)'"]*['"]?\s*\)/gi, 'none').replace(/expression\s*\(/gi, '')}"`);
     svg = svg.replace(/\s+(?:xlink:)?href\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:text\/html)[^"]*"|'\s*(?:javascript:|vbscript:|data:text\/html)[^']*')/gi, '');
     svg = svg.replace(/^<svg\b([^>]*)>/i, (_, attrs) => {
       let a = attrs;
@@ -1445,6 +1467,7 @@ ${CANONICAL_SAMPLE_WRITTEN_TEXT}
     toEnDigits,
     toBnDigits,
     escapeHtml,
+    safeJsonParse,
     isValidImageUrl,
     sanitizeSvg,
     svgToDataUrl,

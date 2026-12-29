@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v82 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v82';
+// Palla Local-First Service Worker palla-pwa-v83 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v83';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./palla.html",
@@ -10,13 +10,13 @@ const PRECACHE_ASSETS = [
   "./icon-maskable-512.png",
   "./assets/css/fonts.8fa18691.css",
   "./assets/css/tailwind.ba07a97d.css",
-  "./assets/css/app.e357b91e.css",
-  "./assets/css/design-tokens.95b8f707.css",
+  "./assets/css/app.94558f42.css",
+  "./assets/css/design-tokens.8b57ac8a.css",
   "./assets/js/qb-topic-classifier.26fada7e.js",
-  "./assets/js/qb-engine.eea34f63.js",
+  "./assets/js/qb-engine.668ac550.js",
   "./assets/js/store.294042e6.js",
   "./assets/js/compute-worker.3e47a3d0.js",
-  "./assets/js/module-app.dc8ce4e7.js",
+  "./assets/js/module-app.d576d16a.js",
   "./assets/js/chrome-ui.2f69f35f.js",
   "./assets/js/glass-cursor.ca83da20.js",
   "./assets/js/live-room-studio.c51330ac.js",
@@ -26,8 +26,9 @@ const PRECACHE_ASSETS = [
   "./assets/js/auto-hide-header.565fe801.js",
   "./assets/js/universal-filter.6b71b1de.js",
   "./assets/js/desktop-sidebar-modes.7e64d482.js",
-  "./assets/js/cross-vault.e2a50f7d.js",
-  "./assets/js/qbank-upgrade.d61058d8.js",
+  "./assets/js/pro-features.d31e325c.js",
+  "./assets/js/cross-vault.7b4fa281.js",
+  "./assets/js/qbank-upgrade.67641cf8.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
@@ -70,14 +71,14 @@ const PRECACHE_ASSETS = [
   "./assets/vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
   "./assets/vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
   "./assets/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
-  "./data/formulas/chemistry-1.6b5185db.json",
-  "./data/formulas/chemistry-2.eb926b47.json",
-  "./data/formulas/math-1.12740655.json",
-  "./data/formulas/math-2.9545c9e3.json",
-  "./data/formulas/physics-1.cc8f6784.json",
-  "./data/formulas/physics-2.7e11fe62.json",
-  "./data/default-qbank.349d81ac.json",
-  "./data/manifest.7ff9f3ac.json"
+  "./data/formulas/chemistry-1.bd3de92f.json",
+  "./data/formulas/chemistry-2.89abb66d.json",
+  "./data/formulas/math-1.523a3187.json",
+  "./data/formulas/math-2.b08dc136.json",
+  "./data/formulas/physics-1.0714a0f9.json",
+  "./data/formulas/physics-2.23926f1d.json",
+  "./data/default-qbank.71b06983.json",
+  "./data/manifest.b4d0e4bd.json"
 ];
 
 self.addEventListener('install', (event) => {

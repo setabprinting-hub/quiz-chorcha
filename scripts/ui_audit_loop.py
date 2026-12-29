@@ -121,12 +121,19 @@ AUDIT_JS = r"""
   let occlusions = 0;
   const stickyEl = root.querySelector('.palla-ahh-sticky');
   const testEls = stickyEl ? Array.from(stickyEl.querySelectorAll('button')).filter(isVis).slice(0, 12) : inter.slice(0, 10);
+  const bottomBar = document.getElementById('palla-bottom-nav');
+  const bottomBarTop = (bottomBar && isVis(bottomBar)) ? bottomBar.getBoundingClientRect().top : vh;
+  const installBar = document.getElementById('palla-mob-install-bar');
+  const safeBottom = (installBar && isVis(installBar)) ? Math.min(bottomBarTop, installBar.getBoundingClientRect().top) : bottomBarTop;
   for (const el of testEls) {
     if (isScrollableAncestor(el, root)) continue;
     const r = el.getBoundingClientRect();
     const cx = Math.max(1, Math.min(vw - 2, r.left + r.width / 2));
     const cy = Math.max(1, Math.min(vh - 2, r.top + r.height / 2));
     if (r.right > vw + 1 || r.left < -1 || r.bottom > vh + 1 || r.top < -1) continue;
+    // Normal scrolled page buttons passing behind fixed bottom nav / install prompt are reachable by scrolling
+    const isFixedSelf = (() => { let p = el; while (p && p !== document.body) { const pos = getComputedStyle(p).position; if (pos === 'fixed' || pos === 'sticky') return true; p = p.parentElement; } return false; })();
+    if (!isFixedSelf && cy >= safeBottom - 4) continue;
     const topEl = document.elementFromPoint(cx, cy);
     if (topEl && topEl !== el && !el.contains(topEl) && !topEl.contains(el)) {
       if (occlusions < 5) {

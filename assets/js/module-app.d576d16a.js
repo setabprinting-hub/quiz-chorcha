@@ -5553,7 +5553,11 @@
     }
 
     function buildStudentsCsvString(rows = state.studentsList) {
-      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const esc = (v) => {
+        let s = String(v ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      };
       const header = ['Name', 'RollNo', 'Batch', 'Institution', 'Phone', 'GuardianPhone', 'Email', 'Status', 'Notes'];
       const lines = [header.map(esc).join(',')];
       (rows || []).forEach((s) => {
