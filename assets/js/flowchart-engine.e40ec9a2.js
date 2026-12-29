@@ -561,7 +561,7 @@
       .ft-tree.is-compact-peek .ft-cat-badge { font-size:10px !important; padding:4px 9px !important; flex-shrink:0 !important; white-space:nowrap !important; position:relative !important; z-index:2 !important; width:auto !important; max-width:none !important; margin:0 !important; }
       .ft-tree.is-compact-peek .ft-sub-list { display:flex !important; flex-direction:column !important; gap:5px !important; flex-shrink:0 !important; }
       .ft-tree.is-compact-peek .ft-sub-row { display:flex !important; flex-direction:row !important; align-items:center !important; flex-wrap:nowrap !important; position:relative !important; }
-      .ft-tree.is-compact-peek .ft-arrow-step { flex-shrink:0 !important; min-width:84px !important; padding:0 6px !important; }
+      .ft-tree.is-compact-peek .ft-arrow-step { flex-shrink:0 !important; flex-direction:column !important; min-width:94px !important; padding:2px 6px 21px 6px !important; justify-content:flex-start !important; }
       .ft-tree.is-compact-peek .ft-prod-chip { padding:6px 10px !important; border-radius:9px !important; flex-shrink:0 !important; max-width:260px !important; }
       .ft-tree.is-compact-peek .ft-prod-formula { font-size:11px !important; line-height:1.35 !important; }
       .ft-tree.is-compact-peek .ft-prod-name { font-size:9.5px !important; line-height:1.3 !important; }
