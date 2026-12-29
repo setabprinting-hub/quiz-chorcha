@@ -388,10 +388,9 @@
       html.light-mode .pqb-subj-pill.is-active { color:#0f172a; }
       html.light-mode .pqb-subj-glider { background:#e0f2fe; }
 
-      /* Line 2: Single Horizontal Unified Filter + View + Launch Row (ZERO overlap at 1280px & 1440px!) */
-      .pqb-line2-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap; min-height:32px; overflow:hidden; }
-      .pqb-line2-left { display:flex; align-items:center; gap:5px; flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
-      .pqb-line2-left::-webkit-scrollbar { display:none; }
+      /* Line 2: Clean flex-wrap unified Filter + View + Launch Row (ZERO clipping of রি-প্র্যাকটিস at 1280px & mobile!) */
+      .pqb-line2-row { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; min-height:32px; overflow:visible; }
+      .pqb-line2-left { display:flex; align-items:center; gap:5px; flex:1 1 auto; min-width:0; flex-wrap:wrap; overflow:visible; }
       .pqb-line2-right { display:flex; align-items:center; gap:4px; flex-shrink:0; flex-wrap:nowrap; }
       .pqb-search-wrap { position:relative; flex:0 1 140px; min-width:96px; max-width:200px; }
       @media (max-width:1360px) { .pqb-facet-pill.pqb-xl-only { display:none; } }
@@ -536,6 +535,7 @@
 
       /* ---- Surgical Queue Strip, Reset Popover & Mobile 40px Reset Target ---- */
       .pqb-queue-strip { display:flex; align-items:center; gap:5px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+      @media (min-width:1024px) { .pqb-queue-strip { flex-wrap:wrap; overflow:visible; } }
       .pqb-queue-strip::-webkit-scrollbar { display:none; }
       .pqb-q-pill { display:inline-flex; align-items:center; gap:4px; min-height:26px; padding:2px 9px; border-radius:999px; border:1px solid rgba(148,163,184,0.22); background:rgba(15,23,42,0.55); color:#cbd5e1; font-size:10.5px; font-weight:700; cursor:pointer; white-space:nowrap; transition:background 150ms cubic-bezier(0.22,1,0.36,1), border-color 150ms cubic-bezier(0.22,1,0.36,1); }
       .pqb-q-pill.is-active { background:rgba(190,18,60,0.2); border-color:rgba(244,63,94,0.5); color:#fda4af; }
@@ -629,24 +629,25 @@
       .pqb-svg-frame img { width:100%; height:auto; max-height:190px; object-fit:contain; display:block; border-radius:6px; }
 
       /* 2x2 Option Grid (supports Option Images / SVGs + Zoom!) */
-      .pqb-opts-grid { display:grid; grid-template-columns:1fr; gap:7px; }
+      .pqb-opts-grid { display:grid; grid-template-columns:1fr; gap:8px; align-items:stretch; }
       @media (min-width:540px) { .pqb-opts-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-      .pqb-opt { font-family:PallaLatin,var(--bn-font-family,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',sans-serif)) !important; font-weight:var(--bn-font-weight,400) !important; font-style:var(--bn-font-style,normal); font-synthesis:weight style; text-align:left; border-radius:10px; border:1px solid #223047; background:#111927; padding:9px 11px; color:#e2e8f0; font-size:var(--pqb-opt-px,13.5px); line-height:var(--pqb-lh,1.55); cursor:pointer; display:flex; flex-direction:column; gap:5px; transition:border-color 130ms ease, background 130ms ease; min-width:0; }
+      .pqb-opt { font-family:PallaLatin,var(--bn-font-family,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',sans-serif)) !important; font-weight:var(--bn-font-weight,400) !important; font-style:var(--bn-font-style,normal); font-synthesis:weight style; text-align:left; border-radius:10px; border:1px solid #223047; background:#111927; padding:9px 11px; color:#e2e8f0; font-size:var(--pqb-opt-px,13.5px); line-height:var(--pqb-lh,1.55); cursor:pointer; display:flex; flex-direction:column; gap:6px; transition:border-color 130ms ease, background 130ms ease; min-width:0; max-width:100%; overflow:hidden; box-sizing:border-box; }
       .pqb-opt:hover { border-color:#38bdf8; }
       .pqb-opt.is-correct { border-color:rgba(16,185,129,0.72); background:rgba(16,185,129,0.12); color:#ecfdf5; }
       .pqb-opt.is-wrong-pick { border-color:rgba(244,63,94,0.72); background:rgba(244,63,94,0.12); color:#ffe4e6; }
       html.light-mode .pqb-opt { background:#f8fafc; border-color:#cbd5e1; color:#0f172a; }
       html.light-mode .pqb-opt.is-correct { background:#ecfdf5; border-color:#10b981; color:#064e3b; }
-      .pqb-opt-head { display:flex; align-items:flex-start; gap:7px; min-width:0; }
+      .pqb-opt-head { display:flex; align-items:flex-start; gap:7px; min-width:0; width:100%; }
       .pqb-opt-key { width:22px; height:22px; border-radius:6px; background:#1e293b; color:#cbd5e1; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
       .pqb-opt.is-correct .pqb-opt-key { background:#10b981; color:#052e16; }
       .pqb-opt.is-wrong-pick .pqb-opt-key { background:#f43f5e; color:#fff; }
       html.light-mode .pqb-opt-key { background:#e2e8f0; color:#334155; }
-      .pqb-opt-txt { flex:1; min-width:0; font-size:var(--pqb-opt-px,13.5px); font-weight:500; line-height:var(--pqb-lh,1.52); overflow-x:auto; overflow-y:hidden; padding:2px 0; scrollbar-width:none; }
+      .pqb-opt-txt { flex:1 1 auto; min-width:0; max-width:100%; font-size:var(--pqb-opt-px,13.5px); font-weight:500; line-height:var(--pqb-lh,1.52); overflow-x:auto; overflow-y:hidden; overflow-wrap:anywhere; word-break:break-word; padding:2px 0; scrollbar-width:none; }
       .pqb-opt-txt::-webkit-scrollbar { display:none; }
-      .pqb-opt-media { margin-left:29px; max-width:220px; border-radius:8px; border:1px solid #26344a; background:#090f1c; padding:4px; overflow:hidden; cursor:zoom-in; flex-shrink:0; }
-      .pqb-opt-media svg { width:100%; height:auto; max-height:110px; display:block; }
-      .pqb-opt-media img { width:100%; height:auto; max-height:110px; object-fit:contain; display:block; border-radius:5px; }
+      .pqb-opt-media { margin-left:29px; width:calc(100% - 29px); max-width:240px; border-radius:8px; border:1px solid #26344a; background:#090f1c; color:#e2e8f0; padding:6px; overflow:hidden; cursor:zoom-in; flex-shrink:0; box-sizing:border-box; }
+      html.light-mode .pqb-opt-media { background:#f8fafc; border-color:#cbd5e1; color:#0f172a; }
+      .pqb-opt-media svg { width:100%; height:auto; max-height:140px; display:block; }
+      .pqb-opt-media img { width:100%; height:auto; max-height:140px; object-fit:contain; display:block; border-radius:5px; }
       .pqb-battle-opt-media { margin-top:6px; max-width:190px; padding:3px !important; cursor:zoom-in; flex-shrink:0; display:inline-flex; align-items:center; justify-content:center; }
       .pqb-battle-opt-media svg { width:100%; height:auto; max-height:84px; display:block; }
       .pqb-battle-opt-media img { height:68px !important; max-height:80px !important; width:auto !important; max-width:100% !important; border-radius:6px; object-fit:contain; display:block; margin:0 auto; }
@@ -2525,74 +2526,144 @@
     }
   }
 
+  /* ---- Import Breakdown Summary Report Modal ---- */
+  function openImportReportModal(report) {
+    document.getElementById('pqb-import-report-bd')?.remove();
+    const bd = document.createElement('div');
+    bd.id = 'pqb-import-report-bd';
+    bd.className = 'pqb-backdrop is-center';
+    const rej = Array.isArray(report.rejected) ? report.rejected.slice(0, 5) : [];
+    bd.innerHTML = `<div class="pqb-modal pqb-modal-sm" style="max-width:520px;">
+      <div class="pqb-dhdr"><strong style="font-size:14px;">ইমপোর্ট ফলাফল রিপোর্ট</strong><button type="button" class="pqb-ico-btn" data-close="1">×</button></div>
+      <div class="pqb-dbody" style="gap:10px;">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:12px;">
+          <div class="pqb-opt-edit-card"><span>মোট পড়া হয়েছে</span><strong style="font-size:18px;color:#38bdf8;">${bn(report.totalRead || 0)}</strong></div>
+          <div class="pqb-opt-edit-card"><span>MCQ যুক্ত হয়েছে</span><strong style="font-size:18px;color:#34d399;">${bn(report.mcqAdded || 0)}</strong></div>
+          <div class="pqb-opt-edit-card"><span>লিখিত যুক্ত হয়েছে</span><strong style="font-size:18px;color:#a78bfa;">${bn(report.writtenAdded || 0)}</strong></div>
+          <div class="pqb-opt-edit-card"><span>গ্রাফ যুক্ত হয়েছে</span><strong style="font-size:18px;color:#e879f9;">${bn(report.graphsAdded || 0)}</strong></div>
+          <div class="pqb-opt-edit-card"><span>ডুপ্লিকেট বাদ</span><strong style="font-size:16px;color:#fbbf24;">${bn(report.dupSkipped || 0)}</strong></div>
+          <div class="pqb-opt-edit-card"><span>ত্রুটিপূর্ণ বাদ</span><strong style="font-size:16px;color:#fb7185;">${bn(report.invalidSkipped || 0)}</strong></div>
+        </div>
+        ${(report.formulasAdded || report.flowsAdded) ? `<div style="font-size:11.5px;color:#94a3b8;">ভল্ট সিঙ্ক: +${bn(report.formulasAdded || 0)} সূত্র, +${bn(report.flowsAdded || 0)} ফ্লোচার্ট</div>` : ''}
+        ${rej.length ? `<div style="border-radius:10px;border:1px solid rgba(244,63,94,0.35);background:rgba(244,63,94,0.08);padding:9px;font-size:11.5px;display:flex;flex-direction:column;gap:4px;">
+          <strong style="color:#fda4af;">বাদ পড়া প্রথম ${bn(rej.length)}টি আইটেম:</strong>
+          ${rej.map((r) => `<div>• <code>${esc(r.id)}</code> — ${esc(r.reason)}</div>`).join('')}
+        </div>` : '<div style="font-size:12px;color:#34d399;font-weight:700;">✓ কোনো প্রশ্ন বাদ পড়েনি বা ত্রুটি নেই!</div>'}
+      </div>
+      <div class="pqb-dfoot"><button type="button" class="pqb-btn pqb-btn-exam" data-close="1" style="padding:0 18px;height:34px;">ঠিক আছে</button></div>
+    </div>`;
+    bd.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', () => bd.remove()));
+    bd.addEventListener('click', (e) => { if (e.target === bd) bd.remove(); });
+    document.body.appendChild(bd);
+  }
+
   /* ---- Staging Preview Modal ---- */
   function openStagingModal(items, opts) {
     document.getElementById('pqb-staging-bd')?.remove();
-    const existingHashes = new Set((getApi()?.getAll?.() || []).map((q) => q.stemHash || (E ? E.computeStemHash(q.stem || q.question) : '')).filter(Boolean));
+    const bundleAssets = (opts && opts.bundleAssets) || { graphs: [], formulas: [], flowcharts: [] };
     ui.stagingItems = (items || []).map((raw) => {
-      const n = E ? E.normalizeQuestion(raw) : raw;
-      return { q: n, isDupe: Boolean(n.stemHash && existingHashes.has(n.stemHash)) };
+      const rawOpts = Array.isArray(raw?.options) ? raw.options : [];
+      const hasW = raw?.type === 'written' || (rawOpts.length === 0 && Boolean(raw?.finalAnswer || raw?.writtenAnswer || raw?.writtenSteps || raw?.solutionSteps));
+      const n = E ? E.normalizeQuestion(hasW ? { ...raw, type: 'written' } : raw) : raw;
+      return { q: hasW ? { ...n, type: 'written', options: [], correctIndex: null, optionCount: 0 } : n };
     });
     ui.stagingSource = (opts && opts.sourceLabel) || 'ইমপোর্ট';
-    ui.stagingFilter = 'all'; ui.stagingOverwrite = false;
+    ui.stagingFilter = 'all'; ui.stagingOverwrite = false; ui.stagingCrossYear = false;
     const bd = document.createElement('div'); bd.id = 'pqb-staging-bd'; bd.className = 'pqb-backdrop is-center';
     document.body.appendChild(bd);
 
+    const makeKey = (q, crossYr) => {
+      const h = q.stemHash || (E ? E.computeStemHash(q.stem || q.question) : '');
+      if (!h) return '';
+      if (crossYr) return h;
+      const ex = String(q.examSource || q.reference || (Array.isArray(q.exams) && q.exams[0]?.label) || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      return ex ? `${h}||${ex}` : h;
+    };
+
     const draw = () => {
-      const total = ui.stagingItems.length;
-      const reviewCnt = ui.stagingItems.filter((x) => x.q.status === 'needsReview').length;
-      const dupeCnt = ui.stagingItems.filter((x) => x.isDupe).length;
-      const visible = ui.stagingItems.filter((x) => ui.stagingFilter === 'review' ? x.q.status === 'needsReview' : (ui.stagingFilter === 'dupe' ? x.isDupe : true));
-      const willSave = ui.stagingItems.filter((x) => ui.stagingOverwrite || !x.isDupe).length;
-      const det = window.PallaCrossVault?.detectAssetsInQuestions?.(ui.stagingItems.map((x) => x.q)) || { newFormulas: 0, newGraphs: 0, newFlowcharts: 0 };
+      const existingAll = getApi()?.getAll?.() || [];
+      const existingIds = new Set(existingAll.map((q) => String(q.id || '')).filter(Boolean));
+      const existingKeys = new Set(existingAll.map((q) => makeKey(q, ui.stagingCrossYear)).filter(Boolean));
+      const annotated = ui.stagingItems.map((x) => {
+        const k = makeKey(x.q, ui.stagingCrossYear);
+        const isDupe = Boolean((x.q.id && existingIds.has(String(x.q.id))) || (k && existingKeys.has(k)));
+        return { q: x.q, isDupe };
+      });
+      const total = annotated.length;
+      const mcqCnt = annotated.filter((x) => x.q.type !== 'written').length;
+      const wrtCnt = annotated.filter((x) => x.q.type === 'written').length;
+      const reviewCnt = annotated.filter((x) => x.q.status === 'needsReview').length;
+      const dupeCnt = annotated.filter((x) => x.isDupe).length;
+      const visible = annotated.filter((x) => ui.stagingFilter === 'review' ? x.q.status === 'needsReview' : (ui.stagingFilter === 'dupe' ? x.isDupe : true));
+      const willSave = annotated.filter((x) => ui.stagingOverwrite || !x.isDupe).length;
+      const det = window.PallaCrossVault?.detectAssetsInQuestions?.(annotated.map((x) => x.q)) || { newFormulas: 0, newGraphs: 0, newFlowcharts: 0 };
+      const bGCnt = (bundleAssets.graphs?.length || 0) + (det.newGraphs || 0);
+      const bFCnt = (bundleAssets.formulas?.length || 0) + (det.newFormulas || 0);
+      const bFcCnt = (bundleAssets.flowcharts?.length || 0) + (det.newFlowcharts || 0);
       bd.innerHTML = `<div class="pqb-modal"><div class="pqb-dhdr"><strong style="font-size:14px;">প্রিভিউ ও যাচাই — ${esc(ui.stagingSource)}</strong><button type="button" class="pqb-ico-btn" data-close="1">×</button></div>
         <div style="padding:9px 16px;border-bottom:1px solid #1e293b;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;">
           <div style="display:flex;flex-wrap:wrap;gap:5px;">
-            <button type="button" class="pqb-btn ${ui.stagingFilter === 'all' ? 'is-on' : ''}" data-sf="all">মোট শনাক্ত: ${bn(total)}</button>
-            <span class="pqb-pill pqb-pill-exam">সঠিক ও সম্পূর্ণ: ${bn(total - reviewCnt)}</span>
-            <button type="button" class="pqb-btn ${reviewCnt ? 'pqb-btn-amber' : ''} ${ui.stagingFilter === 'review' ? 'is-on' : ''}" data-sf="review">রিভিউ দরকার: ${bn(reviewCnt)}</button>
+            <button type="button" class="pqb-btn ${ui.stagingFilter === 'all' ? 'is-on' : ''}" data-sf="all">মোট: ${bn(total)}</button>
+            <span class="pqb-pill pqb-pill-exam">MCQ: ${bn(mcqCnt)}</span>
+            <span class="pqb-pill" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe;background:rgba(139,92,246,0.16);">লিখিত: ${bn(wrtCnt)}</span>
+            <button type="button" class="pqb-btn ${reviewCnt ? 'pqb-btn-amber' : ''} ${ui.stagingFilter === 'review' ? 'is-on' : ''}" data-sf="review">রিভিউ: ${bn(reviewCnt)}</button>
             <button type="button" class="pqb-btn ${ui.stagingFilter === 'dupe' ? 'is-on' : ''}" data-sf="dupe">ডুপ্লিকেট: ${bn(dupeCnt)}</button>
           </div>
-          <label style="font-size:11px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="pqb-st-overwrite" ${ui.stagingOverwrite ? 'checked' : ''} style="accent-color:#10b981;" />ডুপ্লিকেট ওভাররাইট</label>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <label style="font-size:11px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="pqb-st-crossyr" ${ui.stagingCrossYear ? 'checked' : ''} style="accent-color:#38bdf8;" />আন্তঃবর্ষ ডুপ্লিকেট বাদ</label>
+            <label style="font-size:11px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="pqb-st-overwrite" ${ui.stagingOverwrite ? 'checked' : ''} style="accent-color:#10b981;" />ডুপ্লিকেট ওভাররাইট</label>
+          </div>
         </div>
-        ${(det.newFormulas || det.newGraphs || det.newFlowcharts) ? `
+        ${(bFCnt || bGCnt || bFcCnt) ? `
         <div style="padding:8px 16px;border-bottom:1px solid #1e293b;display:flex;flex-wrap:wrap;gap:10px;font-size:11px;background:rgba(14,165,233,0.06);">
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="pqb-sync-f" checked />সূত্র ভাণ্ডারে স্বয়ংক্রিয় যোগ (${bn(det.newFormulas)})</label>
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="pqb-sync-g" checked />গ্রাফ ভাণ্ডারে স্বয়ংক্রিয় যোগ (${bn(det.newGraphs)})</label>
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="pqb-sync-fc" checked />ফ্লোচার্ট ভাণ্ডারে স্বয়ংক্রিয় যোগ (${bn(det.newFlowcharts)})</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="pqb-sync-f" checked />সূত্র ভাণ্ডারে যোগ (${bn(bFCnt)})</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="pqb-sync-g" checked />গ্রাফ ভাণ্ডারে যোগ (${bn(bGCnt)})</label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="pqb-sync-fc" checked />ফ্লোচার্ট ভাণ্ডারে যোগ (${bn(bFcCnt)})</label>
         </div>` : ''}
         <div class="pqb-dbody" style="gap:8px;">
           ${visible.slice(0, 40).map((it, i) => `<div class="pqb-card ${it.q.status === 'needsReview' ? 'is-review' : ''}" style="padding:9px;content-visibility:visible;">
             <div class="pqb-meta-line"><span class="pqb-num">#${it.q.number ? bn(it.q.number) : bn(i + 1)}</span>
               ${it.q.topics?.[0]?.subject ? `<span class="pqb-pill pqb-pill-topic">${esc(it.q.topics[0].subject)}</span>` : ''}
+              ${it.q.type === 'written' ? `<span class="pqb-pill" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe;">লিখিত</span>` : ''}
               ${it.q.explanationMedia?.svg ? `<span class="pqb-pill pqb-pill-svg">SVG ব্যাখ্যা</span>` : ''}
               ${it.isDupe ? `<span class="pqb-pill">ডুপ্লিকেট</span>` : ''}
-              ${it.q.status === 'needsReview' ? `<span class="pqb-pill pqb-pill-warn">⚠ রিভিউ</span>` : `<span class="pqb-pill pqb-pill-exam">উত্তর: ${esc(OPT_LBL[it.q.correctIndex] || 'ক')}</span>`}
+              ${it.q.status === 'needsReview' ? `<span class="pqb-pill pqb-pill-warn">⚠ রিভিউ</span>` : (it.q.type === 'written' ? `<span class="pqb-pill pqb-pill-exam">সমাধানসহ ✓</span>` : `<span class="pqb-pill pqb-pill-exam">উত্তর: ${esc(OPT_LBL[it.q.correctIndex] || 'ক')}</span>`)}
             </div>
             <div class="pqb-stem" style="font-size:13px;">${richMath(it.q.stem)}</div>
             ${it.q.explanationMedia?.svg && E ? E.renderQuestionMediaHtml(it.q.explanationMedia, { alt: 'ব্যাখ্যার চিত্র' }) : ''}
           </div>`).join('')}
           ${visible.length > 40 ? `<div style="text-align:center;font-size:11.5px;color:#94a3b8;">আরও ${bn(visible.length - 40)}টি প্রশ্ন প্রস্তুত...</div>` : ''}
         </div>
-        <div class="pqb-dfoot"><button type="button" class="pqb-btn" data-close="1">বাতিল</button><button type="button" id="pqb-st-commit" class="pqb-btn pqb-btn-exam" style="height:36px;padding:0 18px;" ${willSave === 0 ? 'disabled style="opacity:0.45;"' : ''}>✓ সব সেভ করো (${bn(willSave)})</button></div>
+        <div class="pqb-dfoot"><button type="button" class="pqb-btn" data-close="1">বাতিল</button><button type="button" id="pqb-st-commit" class="pqb-btn pqb-btn-exam" style="height:36px;padding:0 18px;" ${(willSave === 0 && bGCnt === 0) ? 'disabled style="opacity:0.45;"' : ''}>✓ সব সেভ করো (${bn(willSave)} প্রশ্ন${bundleAssets.graphs?.length ? ` + ${bn(bundleAssets.graphs.length)} গ্রাফ` : ''})</button></div>
       </div>`;
       bd.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', () => bd.remove()));
       bd.querySelectorAll('[data-sf]').forEach((el) => el.addEventListener('click', () => { ui.stagingFilter = el.dataset.sf; draw(); }));
       bd.querySelector('#pqb-st-overwrite')?.addEventListener('change', (e) => { ui.stagingOverwrite = e.target.checked; draw(); });
+      bd.querySelector('#pqb-st-crossyr')?.addEventListener('change', (e) => { ui.stagingCrossYear = e.target.checked; draw(); });
       bd.querySelector('#pqb-st-commit')?.addEventListener('click', () => {
         const qs = ui.stagingItems.map((x) => x.q);
-        const res = getApi()?.addItems?.(qs, {}, { overwrite: ui.stagingOverwrite, logLabel: ui.stagingSource || 'ইমপোর্ট' }) || { added: 0, skipped: 0, updated: 0 };
-        let autoMsg = '';
+        const res = getApi()?.addItems?.(qs, {}, { overwrite: ui.stagingOverwrite, crossYearDedupe: ui.stagingCrossYear, logLabel: ui.stagingSource || 'ইমপোর্ট' }) || { totalRead: qs.length, added: 0, mcqAdded: 0, writtenAdded: 0, dupSkipped: 0, invalidSkipped: 0, rejected: [] };
+        let gAdd = 0, fAdd = 0, fcAdd = 0;
+        if (bd.querySelector('#pqb-sync-g')?.checked && bundleAssets.graphs?.length && window.PallaGraphsAPI?.addGraphs) {
+          gAdd += window.PallaGraphsAPI.addGraphs(bundleAssets.graphs);
+        }
+        if (bd.querySelector('#pqb-sync-f')?.checked && bundleAssets.formulas?.length && window.PallaFormulaAPI?.addFormulas) {
+          fAdd += window.PallaFormulaAPI.addFormulas(bundleAssets.formulas);
+        }
+        if (bd.querySelector('#pqb-sync-fc')?.checked && bundleAssets.flowcharts?.length && window.PallaFlowAPI?.addFlows) {
+          fcAdd += window.PallaFlowAPI.addFlows(bundleAssets.flowcharts);
+        }
         if (window.PallaCrossVault?.ingestFromQuestions && (bd.querySelector('#pqb-sync-f')?.checked || bd.querySelector('#pqb-sync-g')?.checked || bd.querySelector('#pqb-sync-fc')?.checked)) {
           const auto = window.PallaCrossVault.ingestFromQuestions(qs, {
             syncFormulas: Boolean(bd.querySelector('#pqb-sync-f')?.checked),
             syncGraphs: Boolean(bd.querySelector('#pqb-sync-g')?.checked),
             syncFlowcharts: Boolean(bd.querySelector('#pqb-sync-fc')?.checked)
           });
-          if (auto.addedF || auto.addedG || auto.addedFc) autoMsg = ` • ভল্ট সিঙ্ক: +${bn(auto.addedF)} সূত্র, +${bn(auto.addedG)} গ্রাফ, +${bn(auto.addedFc)} ফ্লোচার্ট`;
+          fAdd += auto.addedF || 0; gAdd += auto.addedG || 0; fcAdd += auto.addedFc || 0;
         }
-        toast(`${bn(res.added)}টি নতুন সেভ${res.updated ? `, ${bn(res.updated)}টি আপডেট` : ''}${res.skipped ? `, ${bn(res.skipped)}টি ডুপ্লিকেট বাদ` : ''}${autoMsg}!`, 'success');
-        bd.remove(); if (opts && opts.onSaved) opts.onSaved();
+        bd.remove();
+        openImportReportModal({ ...res, graphsAdded: gAdd, formulasAdded: fAdd, flowsAdded: fcAdd });
+        if (opts && opts.onSaved) opts.onSaved();
       });
     };
     bd.addEventListener('click', (e) => { if (e.target === bd) bd.remove(); });
@@ -2811,9 +2882,23 @@
     document.getElementById('qbank-dedupe-btn')?.addEventListener('click', () => {
       const a = getApi(); if (!a || !E) return;
       const seen = new Set(), kept = []; let d = 0;
-      a.getAll().forEach((q) => { const h = q.stemHash || E.computeStemHash(q.stem || q.question); if (h && seen.has(h)) { d++; return; } if (h) seen.add(h); kept.push(q); });
-      if (!d) { toast('কোনো ডুপ্লিকেট নেই!', 'info'); return; }
+      a.getAll().forEach((q) => {
+        const h = q.stemHash || E.computeStemHash(q.stem || q.question);
+        const ex = String(q.examSource || q.reference || (Array.isArray(q.exams) && q.exams[0]?.label) || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        const k = h ? (ex ? `${h}||${ex}` : h) : '';
+        if (k && seen.has(k)) { d++; return; }
+        if (k) seen.add(k);
+        kept.push(q);
+      });
+      if (!d) { toast('কোনো ডুপ্লিকেট নেই! (আন্তঃবর্ষ পুনরাবৃত্তি সংরক্ষিত)', 'info'); return; }
       a.replaceAll(kept); toast(`${bn(d)}টি ডুপ্লিকেট সরানো হয়েছে!`, 'success');
+    });
+    document.addEventListener('click', (e) => {
+      const gSvg = e.target?.closest?.('.graph-svg-inline[data-zoom-svg]');
+      if (gSvg && gSvg.querySelector('svg')) {
+        e.stopPropagation();
+        openLightboxSvg(gSvg.innerHTML);
+      }
     });
     const moreBtn = document.getElementById('palla-qb-more-btn'), moreMenu = document.getElementById('palla-qb-more-menu');
     if (moreBtn && moreMenu) {

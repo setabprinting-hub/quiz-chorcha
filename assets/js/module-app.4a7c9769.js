@@ -17811,11 +17811,13 @@ function showView(viewId, opts) {
       try {
         const admin = !forceBuiltin ? getAdminDefaultSnapshot() : null;
         let arr = [];
+        let payload = null;
         let label = '';
         let version = '';
         let action = 'default-restore';
         if (admin && Array.isArray(admin.questions) && admin.questions.length) {
           arr = admin.questions;
+          payload = admin;
           label = admin.label || 'অ্যাডমিন কাস্টম ডিফল্ট';
           version = admin.version || 'admin-custom';
           action = opts.auto ? 'auto-seed' : 'default-restore';
@@ -17824,7 +17826,7 @@ function showView(viewId, opts) {
           if (!url) throw new Error('ডিফল্ট JSON URL পাওয়া যায়নি');
           const resp = await fetch(url, { cache: 'force-cache' });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          const payload = await resp.json();
+          payload = await resp.json();
           arr = Array.isArray(payload) ? payload : (Array.isArray(payload?.questions) ? payload.questions : []);
           const bm = window.__PALLA_DEFAULT_QBANK_META__ || {};
           label = String((payload && payload.label) || bm.label || 'BUET Preli 24-25 (100টি যাচাইকৃত প্রশ্ন)');
@@ -17832,8 +17834,59 @@ function showView(viewId, opts) {
           action = opts.auto ? 'auto-seed' : 'builtin-restore';
         }
         if (!arr.length) throw new Error('ডিফল্ট প্রশ্ন তালিকা খালি');
+        // Also bundle 144 SVG graphs, 75 formulas & 26 flowcharts if present inside default JSON bundle!
+        const bGraphs = Array.isArray(payload?.graphs) ? payload.graphs : [];
+        const bFormulas = Array.isArray(payload?.formulas) ? payload.formulas : [];
+        const bFlows = Array.isArray(payload?.flowcharts) ? payload.flowcharts : [];
+        if (bGraphs.length && window.PallaGraphsAPI?.addGraphs) {
+          const normG = bGraphs.map((g) => ({
+            subject: g.subject || 'physics',
+            paper: String(g.paper || '1'),
+            topic: g.topic || 'সাধারণ',
+            ...g,
+            rawSvg: g.rawSvg || g.svg || ''
+          }));
+          window.PallaGraphsAPI.addGraphs(normG);
+        } else if (bGraphs.length) {
+          if (!Array.isArray(state.graphs)) state.graphs = [];
+          const haveG = new Set(state.graphs.map((g) => g && g.id));
+          let addedG = 0;
+          bGraphs.forEach((g) => {
+            if (!g || !g.id || haveG.has(g.id)) return;
+            state.graphs.unshift({ subject: g.subject || 'physics', paper: String(g.paper || '1'), topic: g.topic || 'সাধারণ', ...g, rawSvg: g.rawSvg || g.svg || '' });
+            haveG.add(g.id); addedG++;
+          });
+          if (addedG) { try { saveGraphs(); } catch (e) {} }
+        }
+        const gBadge = document.getElementById('sidebar-graphs-count');
+        if (gBadge && Array.isArray(state.graphs)) gBadge.textContent = toBnNum(state.graphs.length);
+        const qbBadge = document.getElementById('sidebar-qbank-count');
+        if (qbBadge) qbBadge.textContent = toBnNum(arr.length);
+        if (bFormulas.length && window.PallaFormulaAPI?.addFormulas) {
+          window.PallaFormulaAPI.addFormulas(bFormulas);
+        }
+        if (bFlows.length && window.PallaFlowAPI?.addFlows) {
+          window.PallaFlowAPI.addFlows(bFlows);
+        }
+        const graphSvgMap = new Map();
+        bGraphs.forEach((g) => { if (g && g.id && (g.rawSvg || g.svg)) graphSvgMap.set(g.id, g.rawSvg || g.svg); });
         const normalized = arr.map((q) => {
-          const base = { ...q, id: String(q.id || generateId('qb')), createdAt: Number(q.createdAt || q.addedAt) || Date.now() };
+          const rawOpts = Array.isArray(q.options) ? q.options.map((o) => {
+            if (o && typeof o === 'object' && o.graphId && graphSvgMap.has(o.graphId)) {
+              return { ...o, media: { svg: graphSvgMap.get(o.graphId), imageUrl: null, alt: o.text || 'অপশন চিত্র' } };
+            }
+            return o;
+          }) : [];
+          const linkedExpSvg = (!q.explanationMedia?.svg && Array.isArray(q.graphIds))
+            ? (q.graphIds.map((gid) => graphSvgMap.get(gid)).find(Boolean) || '')
+            : '';
+          const base = {
+            ...q,
+            options: rawOpts,
+            ...(linkedExpSvg ? { explanationMedia: { svg: linkedExpSvg, imageUrl: null, alt: 'ব্যাখ্যা চিত্র' } } : {}),
+            id: String(q.id || generateId('qb')),
+            createdAt: Number(q.createdAt || q.addedAt) || Date.now()
+          };
           return (E && typeof E.normalizeQuestion === 'function') ? E.normalizeQuestion(base) : normalizeQuestionObj(base);
         });
         state.questionBank = normalized;
@@ -17848,6 +17901,7 @@ function showView(viewId, opts) {
         if (!silent) showToast(`✓ ${toBnNum(normalized.length)}টি ডিফল্ট প্রশ্ন লোড হয়েছে (${label})`, 'success');
         return true;
       } catch (e) {
+        console.error('[Palla applyDefaultQBank]', e);
         if (!silent) showToast('ডিফল্ট প্রশ্ন ব্যাংক লোড করা যায়নি: ' + (e && e.message ? e.message : ''), 'error');
         return false;
       } finally {
@@ -18010,13 +18064,17 @@ function showView(viewId, opts) {
                 state.questionBank = cls.questions;
               }
             }
-            // Upgrade old built-in 4-sample OR old 100-Q default seamlessly to new 400-Q default JSON
+            // Upgrade old built-in 4-sample, 100-Q, OR 400-Q default seamlessly to new 1420-Q integrated default JSON
             const curSeed = localStorage.getItem(QBANK_SEEDED_KEY) || '';
-            const targetVer = (window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.version) || 'buet-preli-400-v62';
+            const targetVer = (window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.version) || 'buet-qbank-1420-v71';
             const isLegacyStarterOnly = state.questionBank.length > 0 && state.questionBank.length <= 4
               && state.questionBank.every((q) => String(q.reference || '').startsWith('নমুনা'));
-            const isOldBuiltin100 = curSeed === 'buet-preli-24-25-v56' && state.questionBank.length === 100 && !getAdminDefaultSnapshot();
-            if ((state.questionBank.length === 0 || isLegacyStarterOnly || isOldBuiltin100) && !localStorage.getItem(QBANK_USER_CLEARED_KEY)) {
+            const isOldBuiltin = (
+              (curSeed === 'buet-preli-24-25-v56' && state.questionBank.length <= 105) ||
+              (curSeed === 'buet-preli-400-v62' && state.questionBank.length <= 405) ||
+              (curSeed !== targetVer && state.questionBank.length === 499)
+            ) && !getAdminDefaultSnapshot();
+            if ((state.questionBank.length === 0 || isLegacyStarterOnly || isOldBuiltin) && !localStorage.getItem(QBANK_USER_CLEARED_KEY)) {
               if ((window.__PALLA_DEFAULT_QBANK_URL__ && curSeed !== targetVer) || getAdminDefaultSnapshot()) {
                 setTimeout(() => { applyDefaultQBank({ auto: true, silent: true }); }, 0);
               }
@@ -18046,24 +18104,51 @@ function showView(viewId, opts) {
 
     function saveQuestionBank() {
       try {
-        localStorage.setItem(QBANK_STORAGE_KEY, JSON.stringify(state.questionBank));
+        const raw = JSON.stringify(state.questionBank);
+        if (window.PallaStore?.setMeta) {
+          try { window.PallaStore.setMeta('qbank_v71', state.questionBank); } catch (ie) {}
+        }
+        try {
+          localStorage.setItem(QBANK_STORAGE_KEY, raw);
+        } catch (qe) {
+          // If 1420+ inline-SVG QBank exceeds 5MB localStorage quota, persist metadata + keep full bank in IndexedDB!
+          try { localStorage.setItem(QBANK_STORAGE_KEY + '_idb', '1'); } catch (e2) {}
+        }
       } catch (e) {
-        showToast('প্রশ্ন ব্যাংক লোকাল স্টোরেজে সেভ হয়নি (জায়গা পূর্ণ হতে পারে)।', 'error');
+        showToast('প্রশ্ন ব্যাংক লোকাল স্টোরেজে সেভ হয়নি।', 'error');
       }
     }
 
     function addQuestionsToBank(items, defaultRef = '', defaultTimeSec = 0, opts = {}) {
-      if (!Array.isArray(items) || !items.length) return { added: 0, skipped: 0, updated: 0 };
+      if (!Array.isArray(items) || !items.length) {
+        return { totalRead: 0, added: 0, mcqAdded: 0, writtenAdded: 0, skipped: 0, dupSkipped: 0, invalidSkipped: 0, updated: 0, rejected: [] };
+      }
       const E = window.PallaQBEngine;
       const overwrite = Boolean(opts && opts.overwrite);
-      const hashToIdx = new Map();
-      state.questionBank.forEach((q, idx) => {
+      const crossYearDedupe = Boolean(opts && opts.crossYearDedupe);
+      const normExamKey = (q) => String(q.examSource || q.reference || (Array.isArray(q.exams) && q.exams[0]?.label) || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      const makeDedupeKey = (q) => {
         const h = q.stemHash || (E ? E.computeStemHash(q.stem || q.question) : String(q.question || '').toLowerCase().replace(/\s+/g, ' ').trim());
-        if (h) hashToIdx.set(h, idx);
+        if (!h) return '';
+        if (crossYearDedupe) return h;
+        const ex = normExamKey(q);
+        return ex ? `${h}||${ex}` : h;
+      };
+      const keyToIdx = new Map();
+      const idToIdx = new Map();
+      state.questionBank.forEach((q, idx) => {
+        const k = makeDedupeKey(q);
+        if (k) keyToIdx.set(k, idx);
+        if (q.id) idToIdx.set(String(q.id), idx);
       });
       let added = 0;
+      let mcqAdded = 0;
+      let writtenAdded = 0;
       let skipped = 0;
+      let dupSkipped = 0;
+      let invalidSkipped = 0;
       let updated = 0;
+      const rejected = [];
       const defaults = {};
       if (defaultRef) defaults.reference = defaultRef;
       if (defaultTimeSec >= 5) defaults.timeSec = defaultTimeSec;
@@ -18071,37 +18156,64 @@ function showView(viewId, opts) {
       if (opts && Array.isArray(opts.exams) && opts.exams.length) defaults.exams = opts.exams;
       if (opts && Array.isArray(opts.questionTypes) && opts.questionTypes.length) defaults.questionTypes = opts.questionTypes;
 
-      items.forEach((raw) => {
-        const norm = E && typeof E.normalizeQuestion === 'function'
-          ? E.normalizeQuestion(raw, defaults)
+      items.forEach((raw, idxIn) => {
+        const rawOpts = Array.isArray(raw?.options) ? raw.options : [];
+        const rawFinal = String(raw?.finalAnswer != null ? raw.finalAnswer : (raw?.writtenAnswer || '')).trim();
+        const inferredRawWritten = raw?.type === 'written' || (rawOpts.length === 0 && Boolean(rawFinal || raw?.writtenSteps || raw?.solutionSteps));
+        const preNorm = E && typeof E.normalizeQuestion === 'function'
+          ? E.normalizeQuestion(inferredRawWritten ? { ...raw, type: 'written' } : raw, defaults)
           : normalizeQuestionObj({
               ...raw,
-              reference: String(raw?.reference || raw?.examRef || raw?.source || defaultRef || '').trim(),
+              ...(inferredRawWritten ? { type: 'written' } : {}),
+              reference: String(raw?.reference || raw?.examSource || raw?.examRef || raw?.source || defaultRef || '').trim(),
               timeSec: (Number(raw?.timeSec) >= 5 ? Number(raw.timeSec) : defaultTimeSec) || 0
             });
+        const norm = inferredRawWritten ? { ...preNorm, type: 'written', options: [], correctIndex: null, optionCount: 0 } : preNorm;
+        const rawId = String(norm.id || raw?.id || `#${idxIn + 1}`);
         const hasStem = Boolean(norm.stem || norm.question || norm.image || (norm.media && (norm.media.svg || norm.media.imageUrl)));
-        if (!hasStem) { skipped++; return; }
-        if (norm.type === 'mcq' && (!Array.isArray(norm.options) || norm.options.length < 2)) { skipped++; return; }
-        if (norm.type === 'written' && !norm.writtenAnswer) { skipped++; return; }
-        const fp = norm.stemHash || (E ? E.computeStemHash(norm.stem || norm.question) : String(norm.question || '').toLowerCase().replace(/\s+/g, ' ').trim());
-        if (fp && hashToIdx.has(fp)) {
+        if (!hasStem) {
+          skipped++; invalidSkipped++;
+          rejected.push({ id: rawId, reason: 'প্রশ্নের মূল টেক্সট (stem) খালি' });
+          return;
+        }
+        if (norm.type === 'mcq' && (!Array.isArray(norm.options) || norm.options.length < 2)) {
+          skipped++; invalidSkipped++;
+          rejected.push({ id: rawId, reason: `MCQ অপশন সংখ্যা অপর্যাপ্ত (${norm.options?.length || 0})` });
+          return;
+        }
+        const hasWrittenBody = Boolean(
+          norm.finalAnswer || norm.writtenAnswer ||
+          (Array.isArray(norm.solutionSteps) && norm.solutionSteps.length) ||
+          (norm.explanation && (norm.explanation.fullText || norm.explanation.mainFormula))
+        );
+        if (norm.type === 'written' && !hasWrittenBody) {
+          skipped++; invalidSkipped++;
+          rejected.push({ id: rawId, reason: 'লিখিত প্রশ্নের উত্তর বা সমাধান ধাপ খালি' });
+          return;
+        }
+        const fp = makeDedupeKey(norm);
+        const dupById = norm.id && idToIdx.has(String(norm.id));
+        const dupIdx = dupById ? idToIdx.get(String(norm.id)) : (fp && keyToIdx.has(fp) ? keyToIdx.get(fp) : -1);
+        if (dupIdx >= 0) {
           if (overwrite) {
-            const idx = hashToIdx.get(fp);
-            const prev = state.questionBank[idx];
-            state.questionBank[idx] = { ...norm, id: prev.id || generateId('qb'), createdAt: prev.createdAt || Date.now(), updatedAt: Date.now() };
+            const prev = state.questionBank[dupIdx];
+            state.questionBank[dupIdx] = { ...norm, id: prev.id || generateId('qb'), createdAt: prev.createdAt || Date.now(), updatedAt: Date.now() };
             updated++;
           } else {
-            skipped++;
+            skipped++; dupSkipped++;
+            rejected.push({ id: rawId, reason: dupById ? 'একই ID ডুপ্লিকেট' : (crossYearDedupe ? 'একই stemHash ডুপ্লিকেট' : 'একই stem + examSource ডুপ্লিকেট') });
           }
           return;
         }
-        const rec = { ...norm, id: (norm.id && !state.questionBank.some((x) => x.id === norm.id)) ? norm.id : generateId('qb'), createdAt: norm.createdAt || Date.now(), addedAt: Date.now() };
+        const rec = { ...norm, id: (norm.id && !idToIdx.has(String(norm.id))) ? norm.id : generateId('qb'), createdAt: norm.createdAt || Date.now(), addedAt: Date.now() };
         state.questionBank.unshift(rec);
         added++;
-        if (fp) {
-          hashToIdx.forEach((v, k) => hashToIdx.set(k, v + 1));
-          hashToIdx.set(fp, 0);
-        }
+        if (rec.type === 'written') writtenAdded++;
+        else mcqAdded++;
+        keyToIdx.forEach((v, k) => keyToIdx.set(k, v + 1));
+        idToIdx.forEach((v, k) => idToIdx.set(k, v + 1));
+        if (fp) keyToIdx.set(fp, 0);
+        if (rec.id) idToIdx.set(String(rec.id), 0);
       });
       if (added > 0 || updated > 0) {
         try { localStorage.removeItem(QBANK_USER_CLEARED_KEY); } catch (e) {}
@@ -18110,16 +18222,15 @@ function showView(viewId, opts) {
           action: opts && /json/i.test(String(opts.logLabel || '')) ? 'json-import' : 'batch-add',
           label: String((opts && opts.logLabel) || defaultRef || `${toBnNum(added + updated)}টি প্রশ্ন যোগ`),
           total: state.questionBank.length,
-          added,
-          updated,
-          skipped
+          added, mcqAdded, writtenAdded, updated, skipped, dupSkipped, invalidSkipped
         });
         if (typeof maybeAutoCollectFormulas === 'function' && E) {
-          maybeAutoCollectFormulas(items.map((x) => E.toLegacyQuizItem(x)));
+          const mcqsOnly = items.filter((x) => x && x.type !== 'written');
+          if (mcqsOnly.length) maybeAutoCollectFormulas(mcqsOnly.map((x) => E.toLegacyQuizItem(x)));
         }
       }
       renderQBankView();
-      return { added, skipped, updated };
+      return { totalRead: items.length, added, mcqAdded, writtenAdded, skipped, dupSkipped, invalidSkipped, updated, rejected };
     }
 
     function getFilteredQBankItems() {
@@ -18699,15 +18810,44 @@ function showView(viewId, opts) {
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result || ''));
-            const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
-            if (window.PallaQBankUI && typeof window.PallaQBankUI.openStaging === 'function' && arr.length) {
-              window.PallaQBankUI.openStaging(arr, { sourceLabel: `JSON ইমপোর্ট (${file.name})` });
+            const bGraphs = Array.isArray(parsed?.graphs) ? parsed.graphs : [];
+            const bFormulas = Array.isArray(parsed?.formulas) ? parsed.formulas : [];
+            const bFlows = Array.isArray(parsed?.flowcharts) ? parsed.flowcharts : [];
+            const graphMap = new Map();
+            bGraphs.forEach((g) => { if (g && g.id && (g.rawSvg || g.svg)) graphMap.set(g.id, g.rawSvg || g.svg); });
+            const rawArr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
+            const arr = rawArr.map((q) => {
+              if (!q || typeof q !== 'object') return q;
+              const rawOpts = Array.isArray(q.options) ? q.options.map((o) => {
+                if (o && typeof o === 'object' && o.graphId && graphMap.has(o.graphId)) {
+                  return { ...o, media: { svg: graphMap.get(o.graphId), imageUrl: null, alt: o.text || 'অপশন চিত্র' } };
+                }
+                return o;
+              }) : [];
+              const linkedExpSvg = (!q.explanationMedia?.svg && Array.isArray(q.graphIds))
+                ? (q.graphIds.map((gid) => graphMap.get(gid)).find(Boolean) || '')
+                : '';
+              return {
+                ...q,
+                options: rawOpts,
+                ...(linkedExpSvg ? { explanationMedia: { svg: linkedExpSvg, imageUrl: null, alt: 'ব্যাখ্যা চিত্র' } } : {})
+              };
+            });
+            const bundleAssets = {
+              graphs: bGraphs.map((g) => ({ subject: g.subject || 'physics', paper: String(g.paper || '1'), topic: g.topic || 'সাধারণ', ...g, rawSvg: g.rawSvg || g.svg || '' })),
+              formulas: bFormulas,
+              flowcharts: bFlows
+            };
+            if (window.PallaQBankUI && typeof window.PallaQBankUI.openStaging === 'function' && (arr.length || bGraphs.length)) {
+              window.PallaQBankUI.openStaging(arr, { sourceLabel: `JSON ইমপোর্ট (${file.name})`, bundleAssets });
             } else {
-              const { added, skipped } = addQuestionsToBank(arr);
-              showToast(`${toBnNum(added)}টি প্রশ্ন ইমপোর্ট হয়েছে${skipped ? ` (${toBnNum(skipped)}টি বাদ)` : ''}!`, added > 0 ? 'success' : 'info');
+              const res = addQuestionsToBank(arr, '', 0, { logLabel: `JSON ইমপোর্ট (${file.name})` });
+              let gAdd = 0;
+              if (bundleAssets.graphs.length && window.PallaGraphsAPI?.addGraphs) gAdd = window.PallaGraphsAPI.addGraphs(bundleAssets.graphs);
+              showToast(`মোট ${toBnNum(res.totalRead)}: +${toBnNum(res.mcqAdded)} MCQ, +${toBnNum(res.writtenAdded)} লিখিত, +${toBnNum(gAdd)} গ্রাফ (ডুপ্লিকেট বাদ: ${toBnNum(res.dupSkipped)}, ত্রুটিপূর্ণ: ${toBnNum(res.invalidSkipped)})`, res.added > 0 || gAdd > 0 ? 'success' : 'info');
             }
           } catch (err) {
-            showToast('অবৈধ JSON ফাইল!', 'error');
+            showToast('অবৈধ JSON ফাইল: ' + (err?.message || ''), 'error');
           }
           e.target.value = '';
         };
@@ -23317,7 +23457,16 @@ function showView(viewId, opts) {
               <button type="button" data-graph-del="${escapeHtml(g.id)}" class="graph-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
             </div>
           </div>
-          ${url ? `<img src="${url}" alt="${escapeHtml(g.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in w-full max-h-56 rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" />` : '<div class="text-xs text-rose-300 p-4 bg-[#0D0F17] rounded-xl text-center">সমীকরণটি প্লট করা যায়নি — f(x) যাচাই করো।</div>'}
+          ${(() => {
+            const rawInlineSvg = g.rawSvg || g.svg || '';
+            if (rawInlineSvg && window.PallaQBEngine?.sanitizeSvg) {
+              const clean = window.PallaQBEngine.sanitizeSvg(rawInlineSvg);
+              if (clean) return `<div class="graph-svg-inline cursor-zoom-in w-full max-h-56 rounded-xl border border-white/10 bg-[#0D0F17] p-2 flex items-center justify-center overflow-hidden" data-zoom-svg="1" title="বড় করে দেখতে ক্লিক করো">${clean}</div>`;
+            }
+            return url
+              ? `<img src="${url}" alt="${escapeHtml(g.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in w-full max-h-56 rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" />`
+              : '<div class="text-xs text-rose-300 p-4 bg-[#0D0F17] rounded-xl text-center">সমীকরণটি প্লট করা যায়নি — f(x) যাচাই করো।</div>';
+          })()}
           ${g.latex ? `<div class="formula-eq-box math-render rounded-lg bg-[#0D0F17] border border-[#252A3B] px-2.5 py-1.5 text-xs sm:text-sm text-cyan-100 text-center">$$${g.latex}$$</div>` : ''}
           ${g.note ? `<div class="text-[11px] text-slate-300 leading-snug bg-[#0D0F17]/60 rounded-lg px-2.5 py-1.5 border border-[#252A3B]/70">${escapeHtml(g.note)}</div>` : ''}
         </div>`;
@@ -23542,10 +23691,11 @@ function showView(viewId, opts) {
       const flEl = document.getElementById('sidebar-flow-count');
       if (flEl) flEl.textContent = String(FLOW_DEFAULTS.length + flowCustom().length);
     });
-    // Idle background warm-up so switching tabs is instantaneous!
+    // Immediately hydrate graphs + default 1420-Q QBank (non-blocking local precached JSON fetch!)
     const _idlePrewarm = () => {
-      safeBootStep('loadQBank', () => loadQuestionBank());
       safeBootStep('loadGraphs', () => loadGraphs());
+      safeBootStep('loadQBank', () => loadQuestionBank());
+      safeBootStep('renderQBankInit', () => { if (typeof renderQBankView === 'function') renderQBankView(); });
       safeBootStep('customChats', () => renderCustomChatsUI());
       safeBootStep('customEmojis', () => renderCustomEmojisUI());
       safeBootStep('commentary', () => renderCommentaryModalUI());

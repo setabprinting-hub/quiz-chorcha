@@ -917,25 +917,43 @@
                 ...(gRef?.rawSvg ? { media: { svg: gRef.rawSvg, imageUrl: null, alt: gRef.title || `অপশন ${BN_LBL[oi]}` } } : {})
               };
             });
+            const finalAns = String(q.finalAnswer != null ? q.finalAnswer : (q.writtenAnswer || '')).trim();
+            const isWritten = q.type === 'written' || (opts.length === 0 && Boolean(finalAns || q.writtenSteps || q.solutionSteps));
+            const rawExpStr = (typeof q.explanation === 'string') ? q.explanation : (q.explanation?.fullText || '');
+            const solSteps = Array.isArray(q.solutionSteps)
+              ? q.solutionSteps.map((s) => String(s || '').trim()).filter(Boolean)
+              : (typeof q.writtenSteps === 'string' && q.writtenSteps.trim()
+                  ? q.writtenSteps.split('\n').map((s) => s.trim()).filter(Boolean)
+                  : (isWritten && rawExpStr ? rawExpStr.split('\n').map((s) => s.trim()).filter(Boolean) : []));
+            const rawCi = (q.correctIndex !== null && q.correctIndex !== undefined && q.correctIndex !== '') ? Number(q.correctIndex) : NaN;
+            const correctIndex = isWritten ? null : (Number.isInteger(rawCi) && rawCi >= 0 ? rawCi : 0);
             const qSubj = SUBJ_BN[normSubj(q.subject || mSubj)] || q.subject || SUBJ_BN[mSubj];
             const qPaper = PAPER_BN[normPaper(q.paper || mPaper)] || q.paper || PAPER_BN[mPaper];
             const linkedSvg = (Array.isArray(q.graphIds) && q.graphIds.map((gid) => graphById.get(gid)?.rawSvg).find(Boolean)) || '';
             const expObj = (typeof q.explanation === 'object' && q.explanation)
               ? q.explanation
               : { mainFormula: '', warning: '', fullText: String(q.explanation || '') };
+            const examSrcStr = String(q.examSource || q.reference || '').trim();
             return {
               id: q.id || ('q_bundle_' + hashStr(JSON.stringify(q.stem || qi))),
               number: q.number || qi + 1,
+              type: isWritten ? 'written' : 'mcq',
+              optionCount: isWritten ? 0 : opts.length,
               stem: String(q.stem || q.question || ''),
-              options: opts,
-              correctIndex: Number.isInteger(Number(q.correctIndex)) ? Number(q.correctIndex) : 0,
+              options: isWritten ? [] : opts,
+              correctIndex,
+              finalAnswer: isWritten ? finalAns : '',
+              writtenAnswer: isWritten ? finalAns : '',
+              writtenSteps: isWritten ? (typeof q.writtenSteps === 'string' && q.writtenSteps.trim() ? q.writtenSteps : solSteps.join('\n')) : '',
+              solutionSteps: isWritten ? solSteps : [],
               explanation: expObj,
               twists: Array.isArray(q.twists) ? q.twists : (q.twist ? [String(q.twist)] : []),
               alternatives: Array.isArray(q.alternatives) ? q.alternatives : [],
-              reference: q.examSource || q.reference || '',
-              exams: Array.isArray(q.exams) ? q.exams : (q.examSource ? [{ institution: String(q.examSource).split(/\s+/)[0] || '', year: (String(q.examSource).match(/\d{2}-\d{2}/) || [''])[0], label: String(q.examSource) }] : []),
+              examSource: examSrcStr,
+              reference: examSrcStr,
+              exams: Array.isArray(q.exams) ? q.exams : (examSrcStr ? [{ institution: examSrcStr.split(/\s+/)[0] || '', year: (examSrcStr.match(/\d{2}-\d{2}/) || [''])[0], label: examSrcStr }] : []),
               topics: Array.isArray(q.topics) ? q.topics : [{ subject: qSubj, paper: qPaper, chapter: q.chapter || mChapter, subtopic: q.topic || mTopic }],
-              timeSec: Number(q.timeSec) || 20,
+              timeSec: Number(q.timeSec) || (isWritten ? 45 : 20),
               formulaIds: Array.isArray(q.formulaIds) ? q.formulaIds : [],
               graphIds: Array.isArray(q.graphIds) ? q.graphIds : [],
               flowchartIds: Array.isArray(q.flowchartIds) ? q.flowchartIds : [],

@@ -77,6 +77,11 @@
       }
       return `<svg${a}>`;
     });
+    // Inside <img src="data:image/svg+xml,..."> CSS currentColor always renders invisible solid black (#000)!
+    if (forImgTag) {
+      const imgStroke = (opts && opts.imgColor) ? String(opts.imgColor) : '#e2e8f0';
+      svg = svg.replace(/\bcurrentColor\b/gi, imgStroke);
+    }
     return svg;
   }
 
@@ -411,7 +416,10 @@
     );
 
     const finalAnsStr = String(src.finalAnswer != null ? src.finalAnswer : (src.writtenAnswer || '')).trim();
-    const rawSteps = Array.isArray(src.solutionSteps)
+    const rawExpTextForSteps = typeof src.explanation === 'string'
+      ? src.explanation.trim()
+      : (src.explanation && typeof src.explanation === 'object' ? String(src.explanation.fullText || src.explanation.text || '').trim() : '');
+    let rawSteps = Array.isArray(src.solutionSteps)
       ? src.solutionSteps.map((s) => String(s || '').trim()).filter(Boolean)
       : (typeof src.writtenSteps === 'string' && src.writtenSteps.trim()
           ? src.writtenSteps.split('\n').map((s) => s.replace(/^\s*[-–—•*]\s*/, '').trim()).filter(Boolean)
@@ -419,12 +427,19 @@
               ? src.solutionSteps.split('\n').map((s) => s.replace(/^\s*[-–—•*]\s*/, '').trim()).filter(Boolean)
               : []));
     const writtenMarksNum = Number(toEnDigits(src.marks || src.fullMarks || 0));
-    const isWritten = src.type === 'written' || (Boolean(finalAnsStr || rawSteps.length) && options.length < 2);
-    const explicitValidAns = !outOfBoundsAns && correctIndex >= 0 && correctIndex < Math.max(1, options.length);
+    const isWritten = src.type === 'written' || (options.length === 0 && Boolean(finalAnsStr || src.writtenSteps || rawSteps.length));
+    if (isWritten && !rawSteps.length && rawExpTextForSteps) {
+      rawSteps = rawExpTextForSteps.split('\n').map((s) => s.replace(/^\s*[-–—•*]\s*/, '').trim()).filter(Boolean);
+    }
+    const explicitValidAns = !isWritten && !outOfBoundsAns && correctIndex >= 0 && correctIndex < Math.max(1, options.length);
     const needsReview = isWritten
-      ? (!stem || (!finalAnsStr && !rawSteps.length))
+      ? (!stem || (!finalAnsStr && !rawSteps.length && !rawExpTextForSteps))
       : (!explicitValidAns || ansMismatch || options.length < 4 || !stem);
-    if (!explicitValidAns) correctIndex = 0;
+    if (isWritten) {
+      correctIndex = null;
+    } else if (!explicitValidAns) {
+      correctIndex = 0;
+    }
 
     // Explanation: accept string OR { mainFormula, warning, fullText }
     let mainFormula = '';
@@ -451,11 +466,24 @@
       if (!warning && src.caution) warning = String(src.caution).trim();
     }
 
-    // Topics
+    // Topics (also accept flat subject / paper / chapter / topic from palla-topic-bundle-v1!)
+    const SUBJ_MAP_BN = { physics: 'পদার্থবিজ্ঞান', chemistry: 'রসায়ন', math: 'উচ্চতর গণিত', 'higher math': 'উচ্চতর গণিত', 'গণিত': 'উচ্চতর গণিত' };
+    const PAPER_MAP_BN = { '1': '১ম পত্র', '1st': '১ম পত্র', '১': '১ম পত্র', '2': '২য় পত্র', '2nd': '২য় পত্র', '২': '২য় পত্র' };
     const rawTopics = Array.isArray(src.topics) && src.topics.length ? src.topics : (Array.isArray(def.topics) ? def.topics : []);
-    const topics = rawTopics.map(parseTopicPath).filter(Boolean);
+    let topics = rawTopics.map(parseTopicPath).filter(Boolean);
+    if (!topics.length && (src.subject || src.chapter || src.topic)) {
+      const sRaw = String(src.subject || '').trim();
+      const sBn = SUBJ_MAP_BN[sRaw.toLowerCase()] || sRaw;
+      const pRaw = String(src.paper || '').trim();
+      const pBn = PAPER_MAP_BN[pRaw.toLowerCase()] || pRaw;
+      const ch = String(src.chapter || '').trim();
+      const tp = String(src.topic || ch || '').trim();
+      const pathStr = [sBn, pBn, ch, tp && tp !== ch ? tp : ''].filter(Boolean).join(' > ');
+      const parsedT = parseTopicPath(pathStr);
+      if (parsedT) topics = [parsedT];
+    }
 
-    // Exams (strictly from exams[] or clean reference/exam/ref — NEVER from সূত্র:!)
+    // Exams (strictly from exams[] or clean examSource/reference/exam/ref — NEVER from সূত্র:!)
     let exams = [];
     if (Array.isArray(src.exams) && src.exams.length) {
       exams = src.exams.map((ex) => {
@@ -468,9 +496,12 @@
         return { institution: inst || 'অন্যান্য', year: yr, label: String(ex.label || [instRaw, yr].filter(Boolean).join(' ')).trim() };
       }).filter(Boolean);
     } else {
-      const refCandidate = String(src.exam || src.reference || src.ref || def.reference || '').trim();
+      const refCandidate = String(src.examSource || src.exam || src.reference || src.ref || def.reference || '').trim();
       if (refCandidate && !hasLatexNoise(refCandidate)) {
         exams = parseExamList(refCandidate);
+        if (!exams.length) {
+          exams = [{ institution: refCandidate.split(/\s+/)[0] || 'অন্যান্য', year: (refCandidate.match(/\d{2}-\d{2}/) || [''])[0], label: refCandidate }];
+        }
       }
       if (!exams.length && Array.isArray(def.exams)) {
         exams = def.exams.slice();
@@ -486,9 +517,11 @@
     const formulas = cleanPhraseList(src.formulas || (src.formulaTitle ? [src.formulaTitle] : []), 8);
     const formulaLatex = String(src.formulaLatex || '').trim();
     const formulaIds = cleanPhraseList(src.formulaIds, 12);
+    const graphIds = cleanPhraseList(src.graphIds, 12);
+    const flowchartIds = cleanPhraseList(src.flowchartIds, 12);
 
     const alternatives = cleanPhraseList(src.alternatives || src.altMethods, 6);
-    const twists = cleanPhraseList(src.twists, 6);
+    const twists = cleanPhraseList(Array.isArray(src.twists) ? src.twists : (src.twist ? [src.twist] : []), 6);
 
     // Separate Pre-Answer questionMedia vs Post-Answer explanationMedia (ANTI-SPOILER!)
     // Rule: Default imported `চিত্রSVG:` / legacy `media.svg` / `svgSlide` -> explanationMedia (post-answer ONLY)
@@ -610,6 +643,13 @@
       formulas,
       formulaLatex,
       formulaIds,
+      graphIds,
+      flowchartIds,
+      examSource: String(src.examSource || refLabel || '').trim(),
+      subject: String(src.subject || '').trim(),
+      paper: String(src.paper || '').trim(),
+      chapter: String(src.chapter || '').trim(),
+      topic: String(src.topic || '').trim(),
       timeSec,
       questionMedia: { svg: qSvg || null, imageUrl: qImageUrl || null, alt: qAlt },
       explanationMedia: { svg: eSvg || null, imageUrl: eImageUrl || null, alt: eAlt },
