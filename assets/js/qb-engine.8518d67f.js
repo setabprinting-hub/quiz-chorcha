@@ -1123,6 +1123,26 @@
     return s;
   }
 
+  function renderRichMathInline(rawText) {
+    const src = String(rawText == null ? '' : rawText).replace(/\r\n/g, '\n').replace(/\n+/g, ' ').trim();
+    if (!src) return '';
+    const tokens = [];
+    let work = src;
+    const stash = (html) => {
+      const idx = tokens.length;
+      tokens.push(html);
+      return `\u0000M${idx}\u0000`;
+    };
+    work = work.replace(/\$\$([^$]+)\$\$/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
+    work = work.replace(/\$([^$]+)\$/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
+    work = work.replace(/\\\(([^)]+)\\\)/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
+    work = work.replace(/`([^`]+)`/g, (_, code) => stash(`<code class="pqb-inline-code">${escapeHtml(code)}</code>`));
+    work = autoWrapInlineLatex(work, stash);
+    let safe = formatInlineMarkdown(escapeHtml(work));
+    safe = safe.replace(/\u0000M(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || '');
+    return safe;
+  }
+
   function renderRichMathText(rawText) {
     const src = String(rawText == null ? '' : rawText).replace(/\r\n/g, '\n');
     if (!src) return '';
@@ -1430,6 +1450,7 @@ ${CANONICAL_SAMPLE_WRITTEN_TEXT}
     toLegacyQuizItem,
     parseQuestionsOffline,
     renderRichMathText,
+    renderRichMathInline,
     extractCleanExamFacets,
     cleanupLegacyPollutedQuestions,
     formatCompactExamLabel,

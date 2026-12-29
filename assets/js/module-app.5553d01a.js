@@ -19403,19 +19403,40 @@ function showView(viewId, opts) {
       return _cachedDefaultFormulas || [];
     }
     window.__pallaOnFormulasHydrated = (arr) => {
-      _cachedDefaultFormulas = arr;
+      _cachedDefaultFormulas = Array.isArray(arr) ? arr : [];
       try {
-        if (typeof state !== 'undefined' && (!Array.isArray(state.formulas) || state.formulas.length < arr.length)) {
-          state.formulas = typeof mergeDefaultAndCustomFormulas === 'function' ? mergeDefaultAndCustomFormulas(state.formulas || []) : arr.slice();
+        if (typeof state !== 'undefined') {
+          const existing = Array.isArray(state.formulas) ? state.formulas : [];
+          const pending = Array.isArray(window.__PALLA_PENDING_BUNDLE_FORMULAS__) ? window.__PALLA_PENDING_BUNDLE_FORMULAS__ : [];
+          window.__PALLA_PENDING_BUNDLE_FORMULAS__ = [];
+          const merged = [];
+          const seen = new Set();
+          const pushItem = (f, idx, isDef) => {
+            if (!f || !f.latex) return;
+            const fid = String(f.id || '');
+            if (fid && seen.has(fid)) return;
+            if (fid) seen.add(fid);
+            const rec = typeof normalizeFormulaRecord === 'function'
+              ? normalizeFormulaRecord(isDef ? { ...f, isDefault: true } : f, idx)
+              : (isDef ? { ...f, isDefault: true } : f);
+            if (rec) merged.push(rec);
+          };
+          _cachedDefaultFormulas.forEach((f, i) => pushItem(f, i + 1, true));
+          existing.forEach((f, i) => pushItem(f, merged.length + i + 1, false));
+          pending.forEach((f, i) => pushItem(f, merged.length + i + 1, false));
+          state.formulas = merged;
         }
-        if (typeof renderFormulaView === 'function' && document.getElementById('view-formulas') && !document.getElementById('view-formulas').classList.contains('hidden')) {
-          renderFormulaView(false);
+        const totalF = (typeof state !== 'undefined' && Array.isArray(state.formulas) && state.formulas.length)
+          ? state.formulas.length
+          : _cachedDefaultFormulas.length;
+        if (typeof renderFormulasView === 'function' && document.getElementById('view-formulas') && !document.getElementById('view-formulas').classList.contains('hidden')) {
+          renderFormulasView(false);
         }
+        const sbEl = document.getElementById('sidebar-formulas-count');
+        if (sbEl && totalF > 0) sbEl.textContent = (typeof toBnNum === 'function') ? toBnNum(totalF) : String(totalF);
         const kpi = document.getElementById('dash-kpi-vault');
-        if (kpi && arr.length) kpi.textContent = String(arr.length + ((state?.questionBank || []).length));
-        const navCnt = document.getElementById('nav-formulas-count');
-        if (navCnt && arr.length) navCnt.textContent = String(arr.length);
-      } catch (e) {}
+        if (kpi && totalF > 0) kpi.textContent = String(totalF + ((typeof state !== 'undefined' && Array.isArray(state.questionBank) ? state.questionBank.length : 0)));
+      } catch (e) { console.warn('[Palla formulas hydrate]', e); }
     };
     const DEFAULT_FORMULAS = [];
 
@@ -20799,7 +20820,20 @@ function showView(viewId, opts) {
         updateFormulaCloudStatusUI();
         return;
       }
-      state.formulas = getDefaultFormulasLazy().map((f, i) => normalizeFormulaRecord({ ...f, isDefault: true }, i + 1)).filter(Boolean);
+      const prevNonDefault = (Array.isArray(state.formulas) ? state.formulas : []).filter((f) => f && f.latex && !f.isDefault);
+      const pendingB = Array.isArray(window.__PALLA_PENDING_BUNDLE_FORMULAS__) ? window.__PALLA_PENDING_BUNDLE_FORMULAS__ : [];
+      window.__PALLA_PENDING_BUNDLE_FORMULAS__ = [];
+      const baseLoaded = getDefaultFormulasLazy().map((f, i) => normalizeFormulaRecord({ ...f, isDefault: true }, i + 1)).filter(Boolean);
+      const bIds = new Set(baseLoaded.map((f) => f && f.id).filter(Boolean));
+      prevNonDefault.concat(pendingB).forEach((ef, i) => {
+        if (!ef || !ef.latex) return;
+        const fid = ef.id || generateId('frm');
+        if (bIds.has(fid)) return;
+        bIds.add(fid);
+        const rec = normalizeFormulaRecord({ ...ef, id: fid }, baseLoaded.length + i + 1);
+        if (rec) baseLoaded.push(rec);
+      });
+      state.formulas = baseLoaded;
       saveFormulas();
       ensureInitialPacksIndexed();
       updateFormulaCloudStatusUI();
@@ -22059,7 +22093,42 @@ function showView(viewId, opts) {
       getAll: () => (Array.isArray(state.formulas) ? state.formulas : []),
       addFormulas: (arr) => {
         if (!Array.isArray(arr) || !arr.length) return 0;
-        if (!Array.isArray(state.formulas)) state.formulas = [];
+        const builtins = (typeof getDefaultFormulasLazy === 'function') ? getDefaultFormulasLazy() : [];
+        if (!builtins.length && (!Array.isArray(state.formulas) || state.formulas.length < 200)) {
+          // Built-in 1,024 formulas haven't hydrated yet — queue bundle formulas so state.formulas NEVER gets trapped at 75!
+          const q = Array.isArray(window.__PALLA_PENDING_BUNDLE_FORMULAS__) ? window.__PALLA_PENDING_BUNDLE_FORMULAS__ : [];
+          const qIds = new Set(q.map((x) => x && x.id).filter(Boolean));
+          let queued = 0;
+          arr.forEach((f) => {
+            if (!f || !f.latex) return;
+            const fid = f.id || generateId('frm');
+            if (qIds.has(fid)) return;
+            q.push({ ...f, id: fid });
+            qIds.add(fid);
+            queued++;
+          });
+          window.__PALLA_PENDING_BUNDLE_FORMULAS__ = q;
+          return queued;
+        }
+        if (!Array.isArray(state.formulas) || (builtins.length && state.formulas.length < builtins.length)) {
+          const base = [];
+          const bSeen = new Set();
+          builtins.forEach((bf, i) => {
+            if (!bf || !bf.latex) return;
+            const id = bf.id || generateId('frm');
+            if (bSeen.has(id)) return;
+            bSeen.add(id);
+            base.push(typeof normalizeFormulaRecord === 'function' ? normalizeFormulaRecord({ ...bf, isDefault: true }, i + 1) : { ...bf, isDefault: true });
+          });
+          (Array.isArray(state.formulas) ? state.formulas : []).forEach((ef) => {
+            if (!ef || !ef.latex) return;
+            const id = ef.id || generateId('frm');
+            if (bSeen.has(id)) return;
+            bSeen.add(id);
+            base.push(ef);
+          });
+          state.formulas = base.filter(Boolean);
+        }
         const have = new Set(state.formulas.map((f) => f && f.id));
         let added = 0;
         arr.forEach((f) => {
@@ -22071,7 +22140,9 @@ function showView(viewId, opts) {
         });
         if (added) {
           if (typeof saveFormulas === 'function') saveFormulas();
-          if (typeof renderFormulasView === 'function') renderFormulasView(false);
+          const sbEl = document.getElementById('sidebar-formulas-count');
+          if (sbEl) sbEl.textContent = toBnNum(state.formulas.length);
+          if (typeof renderFormulasView === 'function' && document.getElementById('view-formulas') && !document.getElementById('view-formulas').classList.contains('hidden')) renderFormulasView(false);
         }
         return added;
       }

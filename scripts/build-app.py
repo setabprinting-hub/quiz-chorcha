@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v72'
+CACHE_VERSION = 'palla-pwa-v73'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -285,19 +285,40 @@ def main():
       return _cachedDefaultFormulas || [];
     }
     window.__pallaOnFormulasHydrated = (arr) => {
-      _cachedDefaultFormulas = arr;
+      _cachedDefaultFormulas = Array.isArray(arr) ? arr : [];
       try {
-        if (typeof state !== 'undefined' && (!Array.isArray(state.formulas) || state.formulas.length < arr.length)) {
-          state.formulas = typeof mergeDefaultAndCustomFormulas === 'function' ? mergeDefaultAndCustomFormulas(state.formulas || []) : arr.slice();
+        if (typeof state !== 'undefined') {
+          const existing = Array.isArray(state.formulas) ? state.formulas : [];
+          const pending = Array.isArray(window.__PALLA_PENDING_BUNDLE_FORMULAS__) ? window.__PALLA_PENDING_BUNDLE_FORMULAS__ : [];
+          window.__PALLA_PENDING_BUNDLE_FORMULAS__ = [];
+          const merged = [];
+          const seen = new Set();
+          const pushItem = (f, idx, isDef) => {
+            if (!f || !f.latex) return;
+            const fid = String(f.id || '');
+            if (fid && seen.has(fid)) return;
+            if (fid) seen.add(fid);
+            const rec = typeof normalizeFormulaRecord === 'function'
+              ? normalizeFormulaRecord(isDef ? { ...f, isDefault: true } : f, idx)
+              : (isDef ? { ...f, isDefault: true } : f);
+            if (rec) merged.push(rec);
+          };
+          _cachedDefaultFormulas.forEach((f, i) => pushItem(f, i + 1, true));
+          existing.forEach((f, i) => pushItem(f, merged.length + i + 1, false));
+          pending.forEach((f, i) => pushItem(f, merged.length + i + 1, false));
+          state.formulas = merged;
         }
-        if (typeof renderFormulaView === 'function' && document.getElementById('view-formulas') && !document.getElementById('view-formulas').classList.contains('hidden')) {
-          renderFormulaView(false);
+        const totalF = (typeof state !== 'undefined' && Array.isArray(state.formulas) && state.formulas.length)
+          ? state.formulas.length
+          : _cachedDefaultFormulas.length;
+        if (typeof renderFormulasView === 'function' && document.getElementById('view-formulas') && !document.getElementById('view-formulas').classList.contains('hidden')) {
+          renderFormulasView(false);
         }
+        const sbEl = document.getElementById('sidebar-formulas-count');
+        if (sbEl && totalF > 0) sbEl.textContent = (typeof toBnNum === 'function') ? toBnNum(totalF) : String(totalF);
         const kpi = document.getElementById('dash-kpi-vault');
-        if (kpi && arr.length) kpi.textContent = String(arr.length + ((state?.questionBank || []).length));
-        const navCnt = document.getElementById('nav-formulas-count');
-        if (navCnt && arr.length) navCnt.textContent = String(arr.length);
-      } catch (e) {}
+        if (kpi && totalF > 0) kpi.textContent = String(totalF + ((typeof state !== 'undefined' && Array.isArray(state.questionBank) ? state.questionBank.length : 0)));
+      } catch (e) { console.warn('[Palla formulas hydrate]', e); }
     };"""
     if old_lazy in mod_js:
         mod_js = mod_js.replace(old_lazy, new_lazy, 1)

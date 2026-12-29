@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v72 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v72';
+// Palla Local-First Service Worker palla-pwa-v73 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v73';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./palla.html",
@@ -13,16 +13,16 @@ const PRECACHE_ASSETS = [
   "./assets/css/app.e357b91e.css",
   "./assets/css/design-tokens.534b2ea0.css",
   "./assets/js/qb-topic-classifier.26fada7e.js",
-  "./assets/js/qb-engine.b4716110.js",
+  "./assets/js/qb-engine.8518d67f.js",
   "./assets/js/store.294042e6.js",
   "./assets/js/compute-worker.3e47a3d0.js",
-  "./assets/js/module-app.47afed7a.js",
+  "./assets/js/module-app.5553d01a.js",
   "./assets/js/chrome-ui.3700a432.js",
   "./assets/js/glass-cursor.ca83da20.js",
   "./assets/js/live-room-studio.c51330ac.js",
   "./assets/js/book-sheet-engine.2a42c51b.js",
   "./assets/js/cross-vault.0428e153.js",
-  "./assets/js/qbank-upgrade.66417f1c.js",
+  "./assets/js/qbank-upgrade.47936b58.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
@@ -65,14 +65,14 @@ const PRECACHE_ASSETS = [
   "./assets/vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
   "./assets/vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
   "./assets/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
-  "./data/formulas/chemistry-1.09ca9b7b.json",
+  "./data/formulas/chemistry-1.6b5185db.json",
   "./data/formulas/chemistry-2.eb926b47.json",
   "./data/formulas/math-1.12740655.json",
-  "./data/formulas/math-2.f42c77fc.json",
-  "./data/formulas/physics-1.d623c57d.json",
-  "./data/formulas/physics-2.0394c797.json",
-  "./data/default-qbank.a8d9984c.json",
-  "./data/manifest.6b25bbfc.json"
+  "./data/formulas/math-2.9545c9e3.json",
+  "./data/formulas/physics-1.cc8f6784.json",
+  "./data/formulas/physics-2.7e11fe62.json",
+  "./data/default-qbank.c35b507b.json",
+  "./data/manifest.0098ee0c.json"
 ];
 
 self.addEventListener('install', (event) => {

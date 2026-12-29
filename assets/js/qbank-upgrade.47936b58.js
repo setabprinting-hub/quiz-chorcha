@@ -22,6 +22,22 @@
     mathCache.set(key, hit);
     return hit;
   }
+  const inlineMathCache = new Map();
+  function richMathInline(s) {
+    const key = String(s == null ? '' : s);
+    if (!key) return '';
+    let hit = inlineMathCache.get(key);
+    if (hit !== undefined) return hit;
+    hit = (E && typeof E.renderRichMathInline === 'function')
+      ? E.renderRichMathInline(key)
+      : richMath(key).replace(/<div class="pqb-math-block">([\s\S]*?)<\/div>/g, '<span class="pqb-math-inline">$1</span>');
+    if (inlineMathCache.size >= MATH_CACHE_MAX) inlineMathCache.delete(inlineMathCache.keys().next().value);
+    inlineMathCache.set(key, hit);
+    return hit;
+  }
+  function stripStepPrefix(s) {
+    return String(s == null ? '' : s).replace(/^\s*ধাপ\s*[০-৯0-9]+\s*[:：\-—.]?\s*/i, '').trim();
+  }
 
   const OPT_LBL = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
   const OPT_KEYS = ['A', 'B', 'C', 'D', 'E'];
@@ -686,6 +702,10 @@
       html.light-mode .pqb-study-box { background:#f8fafc; border-color:#cbd5e1; color:#1e293b; }
       .pqb-study-lbl { font-size:11px; font-weight:700; color:#7dd3fc; margin-bottom:2px; }
       html.light-mode .pqb-study-lbl { color:#0369a1; }
+      .pqb-written-ans-row { display:inline-flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:6px 10px; border-radius:8px; border:1px solid rgba(52,211,153,0.38); background:rgba(16,185,129,0.1); color:#a7f3d0; font-weight:700; font-size:12.5px; align-self:flex-start; max-width:100%; }
+      html.light-mode .pqb-written-ans-row { background:#ecfdf5; border-color:#10b981; color:#065f46; }
+      .pqb-opt-txt .pqb-math-inline .katex-display, .pqb-written-ans-row .katex-display, .pqb-fp-vars .katex-display, .pqb-fp-tip .katex-display { display:inline !important; margin:0 !important; text-align:left !important; }
+      .pqb-fp-vars .katex, .pqb-fp-tip .katex, .pqb-fp-title .katex { font-family:KaTeX_Main,'Times New Roman',serif; font-size:1.03em; }
       .pqb-warn-box { padding:7px 9px; border-radius:8px; border-left:3px solid #f59e0b; background:rgba(245,158,11,0.1); color:#fde68a; font-size:12px; line-height:1.55; }
       html.light-mode .pqb-warn-box { background:#fef3c7; color:#92400e; }
 
@@ -1709,9 +1729,9 @@
     const rmBtn = document.getElementById('qbank-reset-marks-btn');
     if (rmBtn) {
       rmBtn.hidden = false;
-      rmBtn.disabled = ui.revealedOpts.size === 0;
-      rmBtn.style.opacity = ui.revealedOpts.size === 0 ? '0.45' : '1';
-      rmBtn.title = ui.revealedOpts.size === 0 ? 'কোনো উত্তরের দাগ নেই' : `উত্তরের দাগ রিসেট (${bn(ui.revealedOpts.size)}টি)`;
+      rmBtn.disabled = false;
+      rmBtn.style.opacity = '1';
+      rmBtn.title = ui.revealedOpts.size === 0 ? 'প্রশ্ন ব্যাংক রিফ্রেশ / রিলোড' : `রিফ্রেশ ও উত্তরের দাগ রিসেট (${bn(ui.revealedOpts.size)}টি)`;
     }
   }
 
@@ -1742,19 +1762,35 @@
 
   function openResetMarksPopover(anchor) {
     closePopovers();
-    if (!ui.revealedOpts.size) { toast('কোনো উত্তরের দাগ নেই।', 'info'); return; }
+    const hasMarks = ui.revealedOpts.size > 0;
     const filteredIds = ui.filtered.map((q) => q.id);
     const filteredMarked = filteredIds.filter((id) => ui.revealedOpts.has(id)).length;
     const pop = document.createElement('div');
     pop.className = 'pqb-popover';
     pop.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:7px;">
-        <strong style="font-size:12.5px;">উত্তরের দাগ রিসেট (${bn(ui.revealedOpts.size)}টি)</strong>
-        <button type="button" class="pqb-btn" id="pqb-rst-filt" style="justify-content:center;min-height:36px;" ${filteredMarked ? '' : 'disabled style="opacity:.4;"'}>এই ফিল্টারের উত্তর রিসেট (${bn(filteredMarked)}টি)</button>
-        <button type="button" class="pqb-btn pqb-btn-danger" id="pqb-rst-all" style="justify-content:center;min-height:36px;">সব প্রশ্নের উত্তর রিসেট (${bn(ui.revealedOpts.size)}টি)</button>
+        <strong style="font-size:12.5px;">রিফ্রেশ ও রিসেট</strong>
+        <button type="button" class="pqb-btn" id="pqb-reload-bank" style="justify-content:center;min-height:36px;">↻ প্রশ্ন ব্যাংক রিফ্রেশ করো</button>
+        <button type="button" class="pqb-btn" id="pqb-rst-filt" style="justify-content:center;min-height:36px;${filteredMarked ? '' : 'opacity:.45;'}" ${filteredMarked ? '' : 'disabled'}>এই ফিল্টারের উত্তর রিসেট (${bn(filteredMarked)}টি)</button>
+        <button type="button" class="pqb-btn pqb-btn-danger" id="pqb-rst-all" style="justify-content:center;min-height:36px;${hasMarks ? '' : 'opacity:.45;'}" ${hasMarks ? '' : 'disabled'}>সব প্রশ্নের উত্তর রিসেট (${bn(ui.revealedOpts.size)}টি)</button>
       </div>`;
     document.body.appendChild(pop);
     placePopover(pop, anchor);
+    pop.querySelector('#pqb-reload-bank')?.addEventListener('click', async () => {
+      closePopovers();
+      try {
+        mathCache.clear();
+        inlineMathCache.clear();
+        if (typeof window.PallaQBankAPI?.load === 'function') window.PallaQBankAPI.load();
+        const fresh = getApi()?.getAll?.();
+        if (Array.isArray(fresh)) ui.allItems = fresh;
+        refreshView();
+        toast(`প্রশ্ন ব্যাংক রিফ্রেশ হয়েছে (${bn(ui.allItems.length)}টি প্রশ্ন) ✓`, 'success');
+      } catch (err) {
+        refreshView();
+        toast('রিফ্রেশ সম্পন্ন ✓', 'info');
+      }
+    });
     pop.querySelector('#pqb-rst-filt')?.addEventListener('click', () => { closePopovers(); resetMarksWithUndo(filteredIds, 'ফিল্টার রিসেট'); });
     pop.querySelector('#pqb-rst-all')?.addEventListener('click', () => { closePopovers(); resetMarksWithUndo(null, 'সব উত্তর রিসেট'); });
   }
@@ -2030,8 +2066,11 @@
               ${!ui.showAnswers ? `<button type="button" class="pqb-btn" style="height:26px;font-size:10.5px;padding:0 8px;" data-pqb-opt-q="${esc(raw.id)}" data-pqb-opt-i="0">${tapped !== null ? 'লুকাও' : 'উত্তর দেখো'}</button>` : ''}
             </div>
             ${showAns ? `
-              ${Array.isArray(q.solutionSteps) && q.solutionSteps.length ? `<div style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;">${q.solutionSteps.map((st, si) => `<div><strong>${bn(si + 1)}.</strong> ${richMath(st)}</div>`).join('')}</div>` : ''}
-              <div style="padding:6px 9px;border-radius:8px;border:1px solid rgba(52,211,153,0.38);background:rgba(16,185,129,0.1);color:#a7f3d0;font-weight:700;font-size:12.5px;">উত্তর: ${richMath(q.finalAnswer || q.writtenAnswer || '—')}</div>
+              ${Array.isArray(q.solutionSteps) && q.solutionSteps.length ? `<div class="pqb-written-prose" style="display:flex;flex-direction:column;gap:5px;font-size:var(--pqb-opt-px,13px);line-height:var(--pqb-lh,1.62);">${q.solutionSteps.map((st) => stripStepPrefix(st)).filter(Boolean).map((st) => `<div>${richMathInline(st)}</div>`).join('')}</div>` : ''}
+              <div class="pqb-written-ans-row">
+                <span style="opacity:0.88;white-space:nowrap;">উত্তর:</span>
+                <span style="min-width:0;overflow-x:auto;">${richMathInline(q.finalAnswer || q.writtenAnswer || '—')}</span>
+              </div>
             ` : '<em style="color:#64748b;font-size:12px;">সমাধান দেখতে "উত্তর দেখো" বা উপরে "উত্তর" বাটন চাপো।</em>'}
           </div>
         ` : `
@@ -2048,7 +2087,7 @@
                 <button type="button" class="pqb-opt ${cls}" data-pqb-opt-q="${esc(raw.id)}" data-pqb-opt-i="${oi}">
                   <div class="pqb-opt-head">
                     <span class="pqb-opt-key">${esc(opt.label || OPT_LBL[oi] || String(oi + 1))}</span>
-                    <span class="pqb-opt-txt">${opt.text ? richMath(opt.text) : (omHtml ? '' : '—')}</span>
+                    <span class="pqb-opt-txt">${opt.text ? richMathInline(opt.text) : (omHtml ? '' : '—')}</span>
                   </div>
                   ${omHtml}
                   ${showAns && opt.rationale ? `<div class="pqb-opt-rat">${richMath(opt.rationale)}</div>` : ''}
@@ -2854,6 +2893,14 @@
   /* ---- Global Event Wiring ---- */
   function wireHeader() {
     document.getElementById('qbank-font-btn')?.addEventListener('click', (e) => openFontPopover(e.currentTarget));
+    const hdrResetBtn = document.getElementById('qbank-reset-marks-btn');
+    if (hdrResetBtn && !hdrResetBtn.dataset.pallaResetBound) {
+      hdrResetBtn.dataset.pallaResetBound = '1';
+      hdrResetBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        openResetMarksPopover(hdrResetBtn);
+      });
+    }
     document.getElementById('formula-fs-font-btn')?.addEventListener('click', (e) => openFontPopover(e.currentTarget));
     document.getElementById('formula-hero-font-btn')?.addEventListener('click', (e) => openFontPopover(e.currentTarget));
     document.getElementById('formula-font-quick-select')?.addEventListener('change', (e) => {
@@ -2913,7 +2960,7 @@
         if (img && img.src) { openLightboxImg(img.src); return; }
       }
       if (moreMenu && !moreMenu.classList.contains('hidden') && !e.target.closest('#palla-qb-more-wrap')) moreMenu.classList.add('hidden');
-      if (!e.target.closest('.pqb-popover') && !e.target.closest('.pqb-ms-pop') && !e.target.closest('[data-pqb-ms-btn]') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#formula-fs-font-btn') && !e.target.closest('#formula-hero-font-btn')) closePopovers();
+      if (!e.target.closest('.pqb-popover') && !e.target.closest('.pqb-ms-pop') && !e.target.closest('[data-pqb-ms-btn]') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#qbank-reset-marks-btn') && !e.target.closest('#formula-fs-font-btn') && !e.target.closest('#formula-hero-font-btn')) closePopovers();
       if (!e.target.closest('#pqb-formula-peek') && !e.target.closest('[data-pqb-goto-formula]')) closeFormulaPeek();
     });
     document.addEventListener('keydown', (e) => {
@@ -3037,16 +3084,19 @@
       const crumb = [SUBJ_BN_MAP[f.subject] || f.subject, PAPER_BN_MAP[String(f.paper || '1')] || '', String(f.topic || '').replace(/\(T-[^)]*\)/gi, '').trim()].filter(Boolean).join(' • ');
       const eqHtml = f.rLatex ? f.rLatex : richMath(`$$${String(f.latex || '').replace(/^\$\$|\$\$$/g, '')}$$`);
       const varsArr = Array.isArray(f.vars) ? f.vars.filter((v) => v && (v[0] || v[1])).slice(0, 3) : [];
-      const fmtVarSym = (sym) => {
-        const s = String(sym || '').trim();
+      const fmtVarInline = (val) => {
+        let s = String(val || '').trim();
         if (!s) return '';
-        if (/[\\^_{}]/.test(s) && !s.includes('$')) return richMath(`$${s}$`);
-        return s.includes('$') ? richMath(s) : esc(s);
+        // Unwrap \text{...} or \mathrm{...} containing Bengali so it never leaks raw \text{...} into the peek card!
+        s = s.replace(/\\(?:text|mathrm)\{([^{}]*[\u0980-\u09FF][^{}]*)\}/g, '$1');
+        if (s.includes('$')) return richMathInline(s);
+        if (/\\[a-zA-Z]+|[\^_{}]/.test(s) && !/[\u0980-\u09FF]/.test(s)) return richMathInline(`$${s}$`);
+        return richMathInline(s);
       };
       const varsHtml = varsArr.length
-        ? `<div class="pqb-fp-vars">${varsArr.map((v) => `<div>• <strong>${fmtVarSym(v[0])}</strong>${v[1] ? ` = ${esc(v[1])}` : ''}${v[2] && v[2] !== '—' ? ` <span style="opacity:0.7;">(${esc(v[2])})</span>` : ''}</div>`).join('')}</div>`
+        ? `<div class="pqb-fp-vars">${varsArr.map((v) => `<div>• <strong>${fmtVarInline(v[0])}</strong>${v[1] ? ` = ${fmtVarInline(v[1])}` : ''}${v[2] && v[2] !== '—' ? ` <span style="opacity:0.7;">(${fmtVarInline(v[2])})</span>` : ''}</div>`).join('')}</div>`
         : '';
-      const tipClean = f.tip ? String(f.tip).trim().slice(0, 140) : '';
+      const tipClean = f.tip ? String(f.tip).trim().slice(0, 220) : '';
       const relBtns = list.length > 1
         ? `<div style="display:flex;gap:4px;flex-wrap:wrap;">${list.map((rf, i) => `<button type="button" class="pqb-btn ${i === activeIdx ? 'is-on' : ''}" data-fp-pick="${i}" style="height:22px;padding:0 7px;font-size:10px;">সূত্র ${bn(i + 1)}</button>`).join('')}</div>`
         : '';
@@ -3054,14 +3104,14 @@
         <div class="pqb-fp-hdr">
           <div style="min-width:0;">
             <span class="pqb-fp-crumb">∑ ${esc(crumb || 'সূত্র ভান্ডার')}</span>
-            <div class="pqb-fp-title">${esc(f.title || 'সংশ্লিষ্ট সূত্র')}</div>
+            <div class="pqb-fp-title">${richMathInline(f.title || 'সংশ্লিষ্ট সূত্র')}</div>
           </div>
           <button type="button" class="pqb-ico-btn" data-fp-close="1" style="width:24px;height:24px;flex-shrink:0;" aria-label="বন্ধ করো">×</button>
         </div>
         ${relBtns}
         <div class="pqb-fp-eq">${eqHtml}</div>
         ${varsHtml}
-        ${tipClean ? `<div class="pqb-fp-tip">💡 ${esc(tipClean)}</div>` : ''}
+        ${tipClean ? `<div class="pqb-fp-tip">💡 ${richMathInline(tipClean)}</div>` : ''}
         <div class="pqb-fp-foot">
           <button type="button" class="pqb-fp-open-btn" id="pqb-fp-detail-btn">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
