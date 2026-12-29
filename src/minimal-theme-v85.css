@@ -411,3 +411,176 @@ svg.v86-ico {
 }
 button:hover > svg.v86-ico { transform: scale(1.06); }
 button:active > svg.v86-ico { transform: scale(0.92); }
+
+/* ============================================================================
+   v87 — Unified Premium SaaS Design System Refinement
+   (Kills giant rounded slab behind সূত্র ভান্ডার + fixes 130% zoom title wrap +
+    standardizes 4px spacing, 14px/10px/8px radii, and card symmetry across ALL views)
+   ============================================================================ */
+:root {
+  --ds-canvas: #0b0f17;
+  --ds-surface: #111622;
+  --ds-elev: #171d2c;
+  --ds-line: rgba(148, 163, 184, 0.14);
+  --ds-line-strong: rgba(148, 163, 184, 0.24);
+  --ds-teal: #14b8a6;
+  --ds-violet: #8b5cf6;
+  --ds-r-card: 14px;
+  --ds-r-well: 10px;
+  --ds-r-ctrl: 8px;
+}
+
+/* 1. Formula Vault Hero — strictly borderless on canvas (zero giant rounded rectangle slab!) */
+#formula-hero-header,
+html.light-mode #formula-hero-header {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 6px 2px 4px !important;
+}
+#formula-hero-header h2 {
+  letter-spacing: -0.015em;
+}
+#formula-filter-card {
+  border-radius: var(--ds-r-card) !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--ds-line) !important;
+  background: var(--ds-surface) !important;
+  box-shadow: none !important;
+}
+html.light-mode #formula-filter-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* 1b. Light-mode crisp contrast for inline-styled hero & fullscreen icon buttons */
+html.light-mode #formula-hero-font-btn,
+html.light-mode #formula-fs-font-btn {
+  color: #5b21b6 !important;
+  background: rgba(139, 92, 246, 0.14) !important;
+  border-color: rgba(109, 40, 217, 0.38) !important;
+}
+html.light-mode #formula-hero-font-btn:hover,
+html.light-mode #formula-fs-font-btn:hover {
+  background: rgba(139, 92, 246, 0.22) !important;
+}
+html.light-mode #formula-return-btn {
+  color: #0369a1 !important;
+  background: rgba(14, 165, 233, 0.12) !important;
+  border-color: rgba(2, 132, 199, 0.38) !important;
+}
+
+/* 2. Formula Cards — symmetrical alignment & clean title wrapping even at 130%–150% font scale! */
+.formula-card-grid {
+  align-items: stretch !important;
+}
+#formula-list-grid .formula-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  border-radius: var(--ds-r-card) !important;
+  border: 1px solid var(--ds-line) !important;
+  background: var(--ds-surface) !important;
+  box-shadow: none !important;
+  padding: 14px !important;
+  gap: 10px !important;
+  transition: border-color 150ms ease !important;
+}
+#formula-list-grid .formula-card:hover {
+  border-color: var(--ds-line-strong) !important;
+}
+html.light-mode #formula-list-grid .formula-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+#formula-list-grid .formula-card-title {
+  display: flex !important;
+  align-items: flex-start !important;
+  flex-wrap: nowrap !important;
+  gap: 7px !important;
+  line-height: 1.45 !important;
+}
+#formula-list-grid .formula-card-title > span:first-child {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+#formula-list-grid .formula-card-title > span:nth-child(2) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  word-break: break-word;
+}
+#formula-list-grid .formula-card .formula-eq-box {
+  background: rgba(255, 255, 255, 0.028) !important;
+  border: 1px solid var(--ds-line) !important;
+  border-radius: var(--ds-r-well) !important;
+  padding: 12px 14px !important;
+}
+html.light-mode #formula-list-grid .formula-card .formula-eq-box {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+#formula-list-grid .formula-card > details {
+  margin-top: auto !important;
+  border-radius: var(--ds-r-ctrl) !important;
+}
+
+/* 3. Question Bank Cards — equal height, clean aligned bottom action bar */
+#pqb-list .pqb-card {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  border-radius: var(--ds-r-card) !important;
+  border: 1px solid var(--ds-line) !important;
+  box-shadow: none !important;
+}
+#pqb-list .pqb-card > :last-child {
+  margin-top: auto;
+}
+
+/* 4. Battle & Quiz Creation (#view-home) — uniform 40px inputs/selects & balanced cards */
+#view-home input[type="text"],
+#view-home input[type="number"],
+#view-home select {
+  min-height: 40px;
+  border-radius: var(--ds-r-ctrl) !important;
+}
+#view-home .glass-card,
+#view-dashboard .glass-card,
+#view-rooms .glass-card,
+#view-saved-quizzes .glass-card,
+#view-profiles .glass-card,
+#view-history .glass-card {
+  border-radius: var(--ds-r-card) !important;
+  border-color: var(--ds-line) !important;
+  box-shadow: none !important;
+}
+html.light-mode #view-home .glass-card,
+html.light-mode #view-dashboard .glass-card,
+html.light-mode #view-rooms .glass-card,
+html.light-mode #view-saved-quizzes .glass-card,
+html.light-mode #view-profiles .glass-card,
+html.light-mode #view-history .glass-card {
+  border-color: #e2e8f0 !important;
+}
+
+/* 5. Graph Vault cards — consistent 14px card, 10px SVG well */
+#view-graphs .graph-card {
+  border-radius: var(--ds-r-card) !important;
+  border: 1px solid var(--ds-line) !important;
+  box-shadow: none !important;
+}
+#view-graphs .graph-svg-inline {
+  border-radius: var(--ds-r-well) !important;
+}
+
+/* 6. Clean Sidebar Typography & Counter Alignment */
+#sidebar .nav-item {
+  min-height: 36px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+#sidebar .sidebar-cat-lbl {
+  padding-left: 10px;
+  letter-spacing: 0.03em;
+}
