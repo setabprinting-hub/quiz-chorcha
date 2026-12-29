@@ -127,19 +127,19 @@
     }
 
     if (appMain && isDesktop()) {
-      appMain.classList.toggle('lg:pl-14', mode === 'hidden' && !root.classList.contains('in-battle-active'));
+      appMain.classList.remove('lg:pl-14');
     }
 
-    // Keep legacy state flag in sync so switchView() never strips the 56px gutter
+    // Keep legacy state flag in sync so switchView() never drifts
     try {
       if (window.state) window.state.sidebarCollapsed = (mode === 'hidden');
     } catch (_) {}
 
     if (expandBtn && isDesktop()) {
-      const showExpand = mode === 'hidden' && !root.classList.contains('formula-fullscreen-mode') && !root.classList.contains('in-battle-active');
-      expandBtn.classList.toggle('hidden', !showExpand);
-      expandBtn.classList.toggle('lg:inline-flex', showExpand);
-      expandBtn.style.display = showExpand ? 'inline-flex' : '';
+      // Inline Linear/Notion toggle inside each header replaces the floating corner ≡ button!
+      expandBtn.classList.add('hidden');
+      expandBtn.classList.remove('lg:inline-flex');
+      expandBtn.style.display = 'none';
     }
 
     if (mode === 'rail') {

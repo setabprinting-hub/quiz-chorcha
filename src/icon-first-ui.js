@@ -1,20 +1,31 @@
 /* ============================================================================
-   Palla v85 — Icon-First Minimalist UI, Label Mode & Accent Controller
-   - Default label mode: 'icon-only' (cleanest Chorcha/Linear look, zero clutter)
-     Options: 'icon-only' | 'hover-label' | 'always-label'
-   - Accent palette: 'teal' (DEFAULT Calm Academic Teal) | 'indigo' | 'mono'
-   - Google Sheets funnel filter icon everywhere
-   - Right-aligned Flowchart card delete/question icon cluster (no floating মুছো!)
-   - Smooth floating desktop hover tooltip (#palla-ico-tip)
+   Palla v86 — Linear/Notion Inline Header Sidebar Toggle, Icon-Only Toolbars
+               & Accessible 350ms Hover Tooltip Controller
+   - ZERO wasted left gutter: injects crisp inline ≡ button inside EVERY view's
+     header left slot (ONLY visible on desktop when sidebar is hidden!)
+   - Converts Formula Vault hero & Flowchart wordy controls into crisp geometric
+     1.75px-stroke icons (default: 'icon-only', switchable to 'hover-label' or
+     'always-label' inside sidebar!)
+   - NEVER detaches or deletes Flowchart card প্রশ্ন (N) buttons!
+   - 350ms intentional hover delay (research-backed anti-flicker tooltip!)
    ============================================================================ */
 (function () {
   'use strict';
 
   const LABEL_KEY = 'palla_label_mode';
-  const ACCENT_KEY = 'palla_accent_palette';
 
-  const FUNNEL_SVG = '<svg class="v85-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>';
-  const TRASH_SVG = '<svg class="v85-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+  const ICO = {
+    panel: '<svg class="v86-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>',
+    back: '<svg class="v86-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+    plus: '<svg class="v86-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    cols: '<svg class="v86-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>',
+    font: '<span class="v86-keep" style="font-size:13px;font-weight:800;line-height:1;">অ</span>',
+    fs: '<svg class="v86-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
+    more: '<svg class="v86-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg>',
+    eyeOff: '<svg class="v86-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+    funnel: '<svg class="v86-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>',
+    trash: '<svg class="v86-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'
+  };
 
   function getLabelMode() {
     try {
@@ -24,191 +35,195 @@
     return 'icon-only';
   }
 
-  function getAccent() {
-    try {
-      const v = localStorage.getItem(ACCENT_KEY);
-      if (v === 'teal' || v === 'indigo' || v === 'mono') return v;
-    } catch (_) {}
-    return 'teal';
-  }
-
-  function applyPrefs(labelMode, accent) {
-    const lm = labelMode || getLabelMode();
-    const ac = accent || getAccent();
-    const root = document.documentElement;
-    root.setAttribute('data-palla-labels', lm);
-    root.setAttribute('data-palla-accent', ac);
-    try {
-      localStorage.setItem(LABEL_KEY, lm);
-      localStorage.setItem(ACCENT_KEY, ac);
-    } catch (_) {}
+  function applyLabelMode(lm) {
+    const mode = (lm === 'icon-only' || lm === 'hover-label' || lm === 'always-label') ? lm : getLabelMode();
+    document.documentElement.setAttribute('data-palla-labels', mode);
+    try { localStorage.setItem(LABEL_KEY, mode); } catch (_) {}
     document.querySelectorAll('[data-v85-lbl]').forEach((b) => {
-      b.classList.toggle('is-active', b.getAttribute('data-v85-lbl') === lm);
-    });
-    document.querySelectorAll('[data-v85-acc]').forEach((b) => {
-      b.classList.toggle('is-active', b.getAttribute('data-v85-acc') === ac);
+      b.classList.toggle('is-active', b.getAttribute('data-v85-lbl') === mode);
     });
   }
 
-  function upgradeFilterButtons() {
-    ['fl-unified-filter-btn', 'gr-unified-filter-btn'].forEach((id) => {
-      const btn = document.getElementById(id);
-      if (!btn || btn.dataset.v85Funnel) return;
-      btn.dataset.v85Funnel = '1';
-      btn.setAttribute('title', 'ফিল্টার ও বাছাই');
-      btn.setAttribute('aria-label', 'ফিল্টার ও বাছাই');
-      btn.innerHTML = `${FUNNEL_SVG}<span class="v85-lbl-text">ফিল্টার</span>`;
-    });
-    // Also clean QBank filter button with crisp Google Sheets funnel icon
-    const qbFilter = document.querySelector('#palla-qb-sticky-bar [data-pqb-action="filter"], #pqb-filter-open-btn');
-    if (qbFilter && !qbFilter.dataset.v85Funnel) {
-      qbFilter.dataset.v85Funnel = '1';
-      const txt = (qbFilter.textContent || '').trim();
-      qbFilter.setAttribute('title', txt || 'ফিল্টার ও বাছাই');
-      qbFilter.insertAdjacentHTML('afterbegin', FUNNEL_SVG + ' ');
-    }
-  }
-
-  function tidyFlowchartCardHeaders() {
-    document.querySelectorAll('#fl-list .ft-board, #view-flow .ft-board').forEach((card) => {
-      const del = card.querySelector('[data-fl-del]');
-      if (!del || del.dataset.v85Tidied) return;
-      del.dataset.v85Tidied = '1';
-      del.classList.add('v85-fl-del');
-      del.setAttribute('title', 'ফ্লোচার্ট মুছো');
-      del.setAttribute('aria-label', 'ফ্লোচার্ট মুছো');
-      del.innerHTML = TRASH_SVG;
-
-      // Group delete icon cleanly beside the right-side question link pill
-      const qBtn = card.querySelector('[data-fl-qs], .palla-link-chip.is-question, button[title*="প্রশ্ন"]');
-      if (qBtn && qBtn.parentElement && qBtn.parentElement !== del.parentElement) {
-        const hdr = del.closest('div.flex') || qBtn.closest('div.flex');
-        if (hdr) {
-          let grp = hdr.querySelector('.v85-fl-actions');
-          if (!grp) {
-            grp = document.createElement('div');
-            grp.className = 'v85-fl-actions';
-            hdr.appendChild(grp);
-          }
-          grp.appendChild(qBtn);
-          grp.appendChild(del);
-        }
+  function makeInlineSidebarBtn(id) {
+    const b = document.createElement('button');
+    b.id = id;
+    b.type = 'button';
+    b.className = 'palla-inline-sb-btn';
+    b.setAttribute('title', 'সাইডবার খুলুন (J)');
+    b.setAttribute('aria-label', 'সাইডবার খুলুন');
+    b.innerHTML = ICO.panel;
+    b.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.PallaDesktopSidebar && typeof window.PallaDesktopSidebar.setMode === 'function') {
+        window.PallaDesktopSidebar.setMode('expanded');
       }
     });
+    return b;
   }
 
-  function injectAppearanceCard() {
+  function injectInlineSidebarToggles() {
+    const slots = [
+      { id: 'sb-inl-dash', sel: '#view-dashboard .db-hero, #view-dashboard > div:first-child' },
+      { id: 'sb-inl-home', sel: '#banner-profile-card > div:first-child' },
+      { id: 'sb-inl-qb', sel: '#palla-qb-top-chrome .pqb-row1, #palla-qb-top-chrome .pqb-hdr-l, #palla-qb-top-chrome > div:first-child' },
+      { id: 'sb-inl-fl', sel: '#fl-top-chrome > div:first-child > div:first-child' },
+      { id: 'sb-inl-gr', sel: '#gr-top-chrome > div:first-child' },
+      { id: 'sb-inl-fm', sel: '#formula-hero-header > div:first-child' }
+    ];
+    slots.forEach(({ id, sel }) => {
+      if (document.getElementById(id)) return;
+      const host = document.querySelector(sel);
+      if (host) host.insertBefore(makeInlineSidebarBtn(id), host.firstChild);
+    });
+  }
+
+  function upgradeFormulaHeroIcons() {
+    const map = [
+      ['formula-return-btn', ICO.back, 'আগের পেজে ফিরে যাও'],
+      ['formula-toggle-add-btn', ICO.plus, 'নতুন সূত্র যোগ করো'],
+      ['formula-col-studio-btn', ICO.cols, 'কলাম ও ভিউ সেটিংস'],
+      ['formula-hero-font-btn', ICO.font, 'বাংলা ও ম্যাথ ফন্ট'],
+      ['formula-fullscreen-btn', ICO.fs, 'ফুলস্ক্রিন মোড'],
+      ['formula-more-tools-btn', ICO.more, 'আরও টুলস ও অপশন']
+    ];
+    map.forEach(([id, svgHtml, tip]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      // If JS overwrote innerHTML (e.g. #formula-return-btn changing to ← ড্যাশবোর্ড), restore icon cleanly!
+      const hasIcon = id === 'formula-hero-font-btn' ? !!btn.querySelector('.v86-keep') : !!btn.querySelector('svg.v86-ico');
+      if (btn.dataset.v86Iconized && hasIcon) return;
+      btn.dataset.v86Iconized = '1';
+      const origTxt = (btn.textContent || '').trim().replace(/\s+/g, ' ');
+      const effectiveTip = (id === 'formula-return-btn' && origTxt) ? origTxt.replace(/^[←‹]\s*/, '') + ' এ ফিরে যাও' : tip;
+      btn.setAttribute('title', effectiveTip);
+      btn.setAttribute('aria-label', effectiveTip);
+      btn.innerHTML = `${svgHtml}<span class="v85-lbl-text" style="font-size:11.5px;font-weight:700;">${origTxt}</span>`;
+    });
+  }
+
+  function upgradeFlowAndFilterIcons() {
+    const hideBtn = document.getElementById('fl-quiz-toggle');
+    if (hideBtn && !hideBtn.dataset.v86Iconized) {
+      hideBtn.dataset.v86Iconized = '1';
+      hideBtn.setAttribute('title', 'উৎপাদ লুকাও / দেখাও');
+      hideBtn.setAttribute('aria-label', 'উৎপাদ লুকাও বা দেখাও');
+      hideBtn.innerHTML = `${ICO.eyeOff}<span class="v85-lbl-text">হাইড</span>`;
+    }
+    ['fl-unified-filter-btn', 'gr-unified-filter-btn'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (!b || b.dataset.v86Iconized) return;
+      b.dataset.v86Iconized = '1';
+      b.setAttribute('title', 'ফিল্টার ও বাছাই');
+      b.setAttribute('aria-label', 'ফিল্টার ও বাছাই');
+      b.innerHTML = `${ICO.funnel}<span class="v85-lbl-text">ফিল্টার</span>`;
+    });
+    // Style delete icon ONLY — NEVER move or detach sibling প্রশ্ন (N) buttons!
+    document.querySelectorAll('#fl-list [data-fl-del], #view-flow [data-fl-del]').forEach((del) => {
+      if (del.dataset.v86Trash) return;
+      del.dataset.v86Trash = '1';
+      del.setAttribute('title', 'ফ্লোচার্ট মুছো');
+      del.setAttribute('aria-label', 'ফ্লোচার্ট মুছো');
+      del.innerHTML = ICO.trash;
+    });
+  }
+
+  function injectLabelModeCard() {
     if (document.getElementById('v85-appearance-card')) return;
     const anchor = document.getElementById('dsb-pref-card') || document.getElementById('palla-compact-ctrl-bar')?.closest('div.p-2\\.5');
     if (!anchor || !anchor.parentElement) return;
-
     const card = document.createElement('div');
     card.id = 'v85-appearance-card';
     card.innerHTML =
-      '<div class="v85-app-row">' +
-        '<span class="v85-app-lbl">থিম রং</span>' +
-        '<div style="display:inline-flex;align-items:center;gap:6px;">' +
-          '<button type="button" class="v85-acc-dot" data-v85-acc="teal" style="background:#14b8a6;" title="Calm Teal (শিক্ষা-ফোকাস)"></button>' +
-          '<button type="button" class="v85-acc-dot" data-v85-acc="indigo" style="background:#6366f1;" title="Academic Indigo"></button>' +
-          '<button type="button" class="v85-acc-dot" data-v85-acc="mono" style="background:#94a3b8;" title="Minimal Monochrome"></button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="v85-app-row">' +
-        '<span class="v85-app-lbl">আইকন লেবেল</span>' +
-        '<div class="v85-seg-grp">' +
-          '<button type="button" class="v85-seg-btn" data-v85-lbl="icon-only" title="শুধু আইকন">আইকন</button>' +
-          '<button type="button" class="v85-seg-btn" data-v85-lbl="hover-label" title="হোভার করলে নাম">হোভার</button>' +
-          '<button type="button" class="v85-seg-btn" data-v85-lbl="always-label" title="সবসময় লেখা">লেখা</button>' +
-        '</div>' +
+      '<span class="v85-app-lbl">আইকন লেবেল</span>' +
+      '<div class="v85-seg-grp" role="group" aria-label="টুলবার আইকন লেবেল মোড">' +
+        '<button type="button" class="v85-seg-btn" data-v85-lbl="icon-only" title="শুধু আইকন">আইকন</button>' +
+        '<button type="button" class="v85-seg-btn" data-v85-lbl="hover-label" title="হোভার করলে নাম">হোভার</button>' +
+        '<button type="button" class="v85-seg-btn" data-v85-lbl="always-label" title="সবসময় লেখা">লেখা</button>' +
       '</div>';
-
     anchor.insertAdjacentElement('afterend', card);
     card.addEventListener('click', (e) => {
-      const ab = e.target.closest('[data-v85-acc]');
-      if (ab) {
-        applyPrefs(null, ab.getAttribute('data-v85-acc'));
-        return;
-      }
       const lb = e.target.closest('[data-v85-lbl]');
-      if (lb) {
-        applyPrefs(lb.getAttribute('data-v85-lbl'), null);
-      }
+      if (lb) applyLabelMode(lb.getAttribute('data-v85-lbl'));
     });
-    applyPrefs();
+    applyLabelMode();
   }
 
-  /* ---- Smooth Desktop Hover Tooltip Portal ---- */
+  /* ---- Research-Backed Accessible Hover Tooltip (350ms intentional delay!) ---- */
   function setupHoverTooltip() {
     if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
     if (document.getElementById('palla-ico-tip')) return;
     const tip = document.createElement('div');
     tip.id = 'palla-ico-tip';
+    tip.setAttribute('role', 'tooltip');
     document.body.appendChild(tip);
 
+    let timer = 0;
     let activeEl = null;
     const hide = () => {
+      clearTimeout(timer);
       activeEl = null;
       tip.classList.remove('is-shown');
+    };
+    const showFor = (tgt) => {
+      const text = (tgt.getAttribute('title') || tgt.getAttribute('aria-label') || '').trim();
+      if (!text) return;
+      tip.textContent = text;
+      const r = tgt.getBoundingClientRect();
+      const x = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 10, r.left + r.width / 2 - tip.offsetWidth / 2));
+      const y = (r.bottom + 36 < window.innerHeight) ? (r.bottom + 6) : Math.max(8, r.top - 30);
+      tip.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      tip.classList.add('is-shown');
     };
     document.addEventListener('pointerover', (e) => {
       const lm = document.documentElement.getAttribute('data-palla-labels') || 'icon-only';
       const inRail = e.target.closest?.('#sidebar.dsb-rail .nav-item');
-      if (lm !== 'hover-label' && !inRail) return;
-      const tgt = e.target.closest?.('button[title], button[aria-label], .puvf-trigger-btn, .palla-uh-fs-btn');
-      if (!tgt) return;
-      const text = (tgt.getAttribute('title') || tgt.getAttribute('aria-label') || '').trim();
-      if (!text) return;
+      const isIconBtn = e.target.closest?.('.palla-inline-sb-btn, .puvf-trigger-btn, .palla-uh-fs-btn, #formula-hero-header button, #fl-quiz-toggle');
+      if (lm === 'always-label' && !inRail && !isIconBtn) return;
+      const tgt = isIconBtn || inRail;
+      if (!tgt || tgt === activeEl) return;
+      hide();
       activeEl = tgt;
-      tip.textContent = text;
-      const r = tgt.getBoundingClientRect();
-      const x = Math.max(8, Math.min(window.innerWidth - 180, r.left + r.width / 2 - tip.offsetWidth / 2));
-      const y = (r.bottom + 36 < window.innerHeight) ? (r.bottom + 6) : Math.max(8, r.top - 30);
-      tip.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
-      tip.classList.add('is-shown');
+      timer = setTimeout(() => { if (activeEl === tgt) showFor(tgt); }, lm === 'hover-label' ? 220 : 380);
     }, { passive: true });
     document.addEventListener('pointerout', (e) => {
       if (activeEl && !activeEl.contains(e.relatedTarget)) hide();
     }, { passive: true });
+    document.addEventListener('focusin', (e) => {
+      const tgt = e.target.closest?.('.palla-inline-sb-btn, .puvf-trigger-btn, .palla-uh-fs-btn, #formula-hero-header button, #fl-quiz-toggle');
+      if (tgt) { activeEl = tgt; showFor(tgt); }
+    });
+    document.addEventListener('focusout', hide);
     window.addEventListener('scroll', hide, { passive: true });
   }
 
-  function runPasses() {
-    upgradeFilterButtons();
-    tidyFlowchartCardHeaders();
-    injectAppearanceCard();
+  function runAll() {
+    injectInlineSidebarToggles();
+    upgradeFormulaHeroIcons();
+    upgradeFlowAndFilterIcons();
+    injectLabelModeCard();
   }
 
   function init() {
-    applyPrefs();
+    applyLabelMode();
     setupHoverTooltip();
-    runPasses();
+    runAll();
     let t = 0;
     const mo = new MutationObserver(() => {
       if (t) return;
-      t = setTimeout(() => {
-        t = 0;
-        upgradeFilterButtons();
-        tidyFlowchartCardHeaders();
-        injectAppearanceCard();
-      }, 160);
+      t = setTimeout(() => { t = 0; runAll(); }, 180);
     });
-    const fl = document.getElementById('view-flow');
-    const gr = document.getElementById('view-graphs');
-    const qb = document.getElementById('view-qbank');
-    [fl, gr, qb].forEach((el) => { if (el) mo.observe(el, { childList: true, subtree: true }); });
+    ['view-flow', 'view-graphs', 'view-qbank', 'view-formulas'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) mo.observe(el, { childList: true, subtree: true });
+    });
   }
 
-  window.PallaMinimalUI = {
-    getLabelMode,
-    setLabelMode: (m) => applyPrefs(m, null),
-    getAccent,
-    setAccent: (a) => applyPrefs(null, a),
-    refresh: runPasses
-  };
+  window.PallaMinimalUI = { getLabelMode, setLabelMode: applyLabelMode, refresh: runAll };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(init, 240), { once: true });
+    document.addEventListener('DOMContentLoaded', () => setTimeout(init, 220), { once: true });
   } else {
-    setTimeout(init, 240);
+    setTimeout(init, 220);
   }
 })();
