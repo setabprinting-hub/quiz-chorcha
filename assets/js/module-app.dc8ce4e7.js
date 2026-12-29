@@ -7326,7 +7326,7 @@
       const infoEl = document.getElementById('pin-modal-target-info');
       if (infoEl) {
         infoEl.innerHTML = `
-          <div class="w-11 h-11 rounded-2xl border-2 ${getAvatarFrameClass(prof.avatarFrame)} flex items-center justify-center shrink-0" style="border-color: ${col}; background-color: ${col}22;">
+          <div class="w-11 h-11 rounded-full border-2 ${getAvatarFrameClass(prof.avatarFrame)} flex items-center justify-center overflow-hidden shrink-0" style="border-color: ${col}; background-color: ${col}22;">
             ${renderAvatarHtml(prof.avatar, 'w-7 h-7')}
           </div>
           <div class="min-w-0 flex-1">
@@ -7734,7 +7734,7 @@
       if (saveBtn) saveBtn.textContent = isEditing ? '✓ প্রোফাইল পরিবর্তন সেভ করো' : '✓ নতুন প্রোফাইল সেভ ও চালু করো';
       if (previewBadge) {
         const col = normalizeHexColor(state.selectedProfileColor, '#0891b2');
-        previewBadge.className = `w-11 h-11 rounded-2xl bg-[#151823] border-2 ${getAvatarFrameClass(state.selectedAvatarFrame)} flex items-center justify-center shrink-0`;
+        previewBadge.className = `w-11 h-11 rounded-full bg-[#151823] border-2 ${getAvatarFrameClass(state.selectedAvatarFrame)} flex items-center justify-center overflow-hidden shrink-0`;
         previewBadge.innerHTML = renderAvatarHtml(state.selectedNewAvatar, 'w-full h-full');
         previewBadge.style.borderColor = col;
         previewBadge.style.color = col;
@@ -7946,7 +7946,7 @@
           banAvatarEl.dataset.avSig = avSig;
           banAvatarEl.innerHTML = p ? renderAvatarHtml(p.avatar, 'w-10 h-10') : uiSvg('user', 'w-6 h-6 text-violet-300');
         }
-        banAvatarEl.className = `w-11 h-11 rounded-2xl border-2 ${activeFrame} flex items-center justify-center shrink-0 shadow-inner`;
+        banAvatarEl.className = `w-11 h-11 rounded-full border-2 ${activeFrame} flex items-center justify-center overflow-hidden shrink-0 shadow-inner`;
         banAvatarEl.style.borderColor = activeCol;
         banAvatarEl.style.color = activeCol;
         banAvatarEl.style.backgroundColor = `${activeCol}22`;
@@ -8060,7 +8060,7 @@
               <div class="rounded-2xl glass-card border p-5 flex flex-col justify-between gap-3.5 ${remoteOnline ? 'ring-1 ring-sky-400/45 shadow-lg shadow-sky-500/15' : ''}" style="border-color: ${cardBorder}; box-shadow: ${remoteOnline ? '0 12px 30px -14px rgba(56, 189, 248, 0.55)' : (isActive ? `0 12px 30px -14px ${pCol}66` : '')};">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-3 min-w-0">
-                    <div data-voice-card="${escapeHtml(prof.id)}" class="relative w-12 h-12 rounded-2xl border-2 ${getAvatarFrameClass(prof.avatarFrame)} flex items-center justify-center text-2xl shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol}; color: ${pCol}; background-color: ${pCol}20;">
+                    <div data-voice-card="${escapeHtml(prof.id)}" class="relative w-12 h-12 rounded-full border-2 ${getAvatarFrameClass(prof.avatarFrame)} flex items-center justify-center text-2xl shrink-0" style="border-color: ${remoteOnline ? '#38BDF8' : pCol}; color: ${pCol}; background-color: ${pCol}20;">
                       ${renderAvatarHtml(prof.avatar, 'w-8 h-8')}
                       ${VoiceEngine.buildAvatarWavePillHtml()}
                       ${remoteOnline ? '<span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-sky-400 border-2 border-[#0D0F17] animate-pulse" title="অন্য ডিভাইসে সক্রিয়"></span>' : ''}
@@ -20029,20 +20029,22 @@ function showView(viewId, opts) {
       if (!rootEl) return;
       requestAnimationFrame(() => {
         const items = [];
-        rootEl.querySelectorAll('.formula-book-table .formula-eq-line').forEach((ln) => {
+        rootEl.querySelectorAll('.formula-book-table .formula-eq-line, .formula-card .formula-eq-line').forEach((ln) => {
           const kx = ln.querySelector('.katex-display > .katex, .katex');
-          if (kx) items.push({ ln, kx, hadFontSize: Boolean(kx.style.fontSize) });
+          if (kx) items.push({ ln, kx, isCard: Boolean(ln.closest('.formula-card')), hadFontSize: Boolean(kx.style.fontSize) });
         });
         if (!items.length) return;
         // Pass 1: Reset any previous scaling
         items.forEach(({ kx, hadFontSize }) => { if (hadFontSize) kx.style.fontSize = ''; });
         // Pass 2: Batch all geometry reads in ONE layout pass
         const updates = [];
-        items.forEach(({ ln, kx }) => {
-          const avail = ln.clientWidth - 4;
+        items.forEach(({ ln, kx, isCard }) => {
+          const box = isCard ? (ln.closest('.formula-eq-box') || ln) : ln;
+          const avail = box.clientWidth - (isCard ? 22 : 4);
           const need = kx.scrollWidth;
           if (avail > 60 && need > avail + 2) {
-            const ratio = Math.max(0.62, Math.min(0.98, (avail / need) * 0.96));
+            const minScale = isCard ? 0.68 : 0.62;
+            const ratio = Math.max(minScale, Math.min(0.98, (avail / need) * 0.96));
             updates.push({ kx, size: `${ratio.toFixed(3)}em` });
           }
         });
@@ -22089,17 +22091,17 @@ function showView(viewId, opts) {
                 ? `<div class="grid grid-cols-1 gap-1 pt-1">${f.vars.map((v) => `<div class="flex items-start gap-2 formula-var-text leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><span class="text-slate-300 min-w-0 flex-1">${renderCleanRichTextHtml(v[1] || '')}${v[2] && !/^\s*[—–-]*\s*$/.test(v[2]) ? ` [${formatUnitLatexHtml(v[2])}]` : ''}</span></div>`).join('')}</div>`
                 : '<div class="text-[11px] text-slate-400">রাশি পরিচিতি এখনো যোগ করা হয়নি।</div>';
               return `<div class="formula-card rounded-2xl bg-[#151823] border ${isAdv ? 'border-amber-500/40' : 'border-[#252A3B]'} p-3.5 space-y-2" data-formula-id="${escapeHtml(f.id)}">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-xs sm:text-sm font-bold text-white leading-snug flex items-center gap-1.5 flex-wrap" style="font-size:calc(0.86rem * var(--formula-scale, 1));">
-                      <span class="px-1.5 py-0.2 rounded bg-cyan-500/12 text-cyan-300 text-[10px] font-extrabold tabular-nums">${toBnNum(idx + 1)}</span>
-                      <span>${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title))}</span>
-                      ${isAdv ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-extrabold">★ অ্যাডভান্স</span>' : ''}
-                      ${f.isAdminShared ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[9px] font-bold">ক্লাউড</span>' : ''}
-                      ${f.isAuto ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">অটো</span>' : ''}
+                <div class="formula-card-hdr flex items-start justify-between gap-2">
+                  <div class="formula-card-title-wrap min-w-0 flex-1">
+                    <div class="formula-card-title text-xs sm:text-sm font-bold text-white leading-snug flex items-center gap-1.5 flex-wrap" style="font-size:calc(0.86rem * var(--formula-scale, 1));">
+                      <span class="px-1.5 py-0.2 rounded bg-cyan-500/12 text-cyan-300 text-[10px] font-extrabold tabular-nums shrink-0">${toBnNum(idx + 1)}</span>
+                      <span class="min-w-0 break-words">${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title))}</span>
+                      ${isAdv ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-extrabold shrink-0">★ অ্যাডভান্স</span>' : ''}
+                      ${f.isAdminShared ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[9px] font-bold shrink-0">ক্লাউড</span>' : ''}
+                      ${f.isAuto ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold shrink-0">অটো</span>' : ''}
                     </div>
                   </div>
-                  <div class="flex items-center gap-1 shrink-0">
+                  <div class="formula-card-actions flex items-center gap-1 shrink-0">
                     <button type="button" data-formula-star="${escapeHtml(f.id)}" class="formula-star-btn btn-fx p-1 rounded-lg border text-xs ${isAdv ? 'bg-amber-500/25 border-amber-400/50 text-amber-300' : 'bg-[#0D0F17] border-[#252A3B] text-slate-500 hover:text-amber-300'}" title="অ্যাডভান্স সূত্র হিসেবে ট্যাগ/আনট্যাগ করো">★</button>
                     <button type="button" data-formula-move="${escapeHtml(f.id)}" class="formula-move-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-[10px] font-bold text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
                     <button type="button" data-formula-copy="${escapeHtml(f.id)}" class="formula-copy-btn btn-fx px-2 py-1 rounded-lg bg-[#0D0F17] hover:bg-cyan-500/20 border border-[#252A3B] text-[10px] font-bold text-cyan-300" title="LaTeX কপি করো">কপি</button>

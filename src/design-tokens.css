@@ -1338,3 +1338,264 @@ html.light-mode .palla-fex-badge.has-qs { color: #9f1239; background: rgba(159, 
     border-top: 1px dashed rgba(148, 163, 184, 0.22) !important;
   }
 }
+
+/* ============================================================================
+   v82: Mobile Formula Cards + Single-Scroller Equations + Circular Avatars
+        + Full-Width Desktop Canvas + 3-State Desktop Sidebar (expanded/rail/hidden)
+   ============================================================================ */
+
+/* 1. Mobile Formula Card Header Stacking — ZERO vertical title squishing */
+@media (max-width: 640px) {
+  #formula-list-grid .formula-card {
+    padding: 12px !important;
+  }
+  #formula-list-grid .formula-card-hdr {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #formula-list-grid .formula-card-title-wrap {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #formula-list-grid .formula-card-title {
+    line-height: 1.4 !important;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+  #formula-list-grid .formula-card-actions {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 5px !important;
+  }
+  #formula-list-grid .formula-card-actions > button {
+    min-height: 30px !important;
+    padding-inline: 8px !important;
+  }
+}
+
+/* 2. Formula Card Equation Box — SINGLE smooth horizontal scroller, ZERO silent clipping */
+#formula-list-grid .formula-card .formula-eq-box {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  max-width: 100% !important;
+  padding: 10px 12px !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.55) rgba(15, 23, 42, 0.35);
+}
+#formula-list-grid .formula-card .formula-eq-box::-webkit-scrollbar {
+  height: 5px;
+}
+#formula-list-grid .formula-card .formula-eq-box::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.55);
+  border-radius: 999px;
+}
+#formula-list-grid .formula-card .formula-eq-box .katex-display,
+#formula-list-grid .formula-card .formula-eq-box .formula-eq-line {
+  overflow: visible !important;
+  max-width: none !important;
+  width: fit-content !important;
+  min-width: 100% !important;
+  margin: 0.25em 0 !important;
+  padding-right: 10px;
+  text-align: center;
+  box-sizing: border-box;
+}
+@media (max-width: 480px) {
+  #formula-list-grid .formula-card .formula-eq-box {
+    font-size: calc(0.8rem * var(--formula-scale, 1)) !important;
+    padding: 9px 10px !important;
+  }
+  #formula-list-grid .formula-card .formula-eq-box .katex {
+    font-size: 0.92em;
+  }
+}
+
+/* 3. Circular Minimal Profile Avatar Guarantee (zero square-frame / round-icon mismatch!) */
+#mobile-avatar-preview,
+#sidebar-avatar,
+#banner-profile-avatar,
+#putty-maker-preview,
+.avatar-frame-minimal,
+.avatar-frame-ring,
+.avatar-frame-double,
+.avatar-frame-glow,
+.avatar-frame-gradient {
+  border-radius: 9999px !important;
+}
+#mobile-profile-btn {
+  border-radius: 9999px !important;
+}
+
+/* 4. Full-Width Fluid Desktop Workspace Canvas */
+@media (min-width: 1024px) {
+  #view-dashboard,
+  #view-home,
+  #view-flow,
+  #view-rooms,
+  #view-saved-quizzes,
+  #view-qbank,
+  #view-formulas,
+  #view-graphs,
+  #view-profiles,
+  #view-history,
+  #view-admin,
+  #view-victory {
+    max-width: none !important;
+    width: 100% !important;
+  }
+}
+
+/* 5. Desktop 3-State Sidebar ('expanded' 256px | 'rail' 68px | 'hidden' 0px) */
+.dsb-seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--pt-border);
+}
+html.light-mode .dsb-seg-group {
+  background: rgba(226, 232, 240, 0.85);
+}
+.dsb-seg-btn {
+  padding: 3px 7px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--pt-text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease;
+}
+.dsb-seg-btn.is-active {
+  background: var(--pt-accent-grad);
+  color: #fff;
+}
+@media (min-width: 1024px) {
+  #sidebar {
+    transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  }
+  #sidebar.dsb-rail {
+    width: 68px !important;
+    min-width: 68px !important;
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+  #sidebar.dsb-rail #sidebar-pinned-hdr {
+    padding: 12px 6px 10px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  #sidebar.dsb-rail #sidebar-pinned-hdr > div:first-child {
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  #sidebar.dsb-rail #sidebar-pinned-hdr > div:first-child > div.min-w-0,
+  #sidebar.dsb-rail .sidebar-cat-lbl,
+  #sidebar.dsb-rail .nav-item .truncate,
+  #sidebar.dsb-rail .nav-item > span:last-child,
+  #sidebar.dsb-rail #sidebar-scroll-body > .px-4,
+  #sidebar.dsb-rail #open-profile-switcher-btn > div > div.text-left,
+  #sidebar.dsb-rail #open-profile-switcher-btn > span {
+    display: none !important;
+  }
+  #sidebar.dsb-rail #sidebar-scroll-body nav {
+    padding: 8px 6px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  #sidebar.dsb-rail .nav-item {
+    width: 46px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    border-radius: 12px !important;
+  }
+  #sidebar.dsb-rail .nav-item > div:first-child {
+    gap: 0 !important;
+    justify-content: center !important;
+  }
+  #sidebar.dsb-rail #sidebar-bottom-section {
+    padding: 10px 6px !important;
+    display: flex;
+    justify-content: center;
+  }
+  #sidebar.dsb-rail #open-profile-switcher-btn {
+    width: 46px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    border-radius: 9999px !important;
+  }
+  #sidebar.dsb-rail #open-profile-switcher-btn > div {
+    gap: 0 !important;
+    justify-content: center !important;
+  }
+  #sidebar.dsb-rail #sidebar-avatar {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  html[data-dsb-mode="rail"] #desktop-expand-sidebar-btn {
+    display: none !important;
+  }
+  /* Crisp circular docked restore toggle ONLY when mode === 'hidden' */
+  html[data-dsb-mode="hidden"]:not(.formula-fullscreen-mode):not(.in-battle-active) #desktop-expand-sidebar-btn {
+    display: inline-flex !important;
+    top: 10px !important;
+    left: 11px !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 9999px !important;
+    z-index: 60 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
+/* 6. v82 Screenshot QA Fixes: Light-mode formula <details> contrast + mobile Formula Vault top clearance */
+html.light-mode #formula-list-grid .formula-card details {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html.light-mode #formula-list-grid .formula-card details > summary {
+  color: #0369a1 !important;
+}
+html.light-mode #formula-list-grid .formula-card details .text-slate-300 {
+  color: #334155 !important;
+}
+html.light-mode #formula-list-grid .formula-card details .text-cyan-200 {
+  color: #0e7490 !important;
+  background: #e0f2fe !important;
+}
+html.light-mode #formula-list-grid .formula-card details .formula-tip-text {
+  background: #fef3c7 !important;
+  border-color: #f59e0b !important;
+  color: #92400e !important;
+}
+@media (max-width: 1023px) {
+  html:not(.formula-fullscreen-mode) #view-formulas {
+    padding-top: 56px !important;
+  }
+}
+@media (max-width: 480px) {
+  #formula-list-grid .formula-card .formula-eq-box {
+    scrollbar-color: rgba(56, 189, 248, 0.72) rgba(148, 163, 184, 0.22);
+  }
+  #formula-list-grid .formula-card .formula-eq-box::-webkit-scrollbar-track {
+    background: rgba(148, 163, 184, 0.16);
+    border-radius: 999px;
+  }
+}
