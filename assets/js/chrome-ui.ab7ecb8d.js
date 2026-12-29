@@ -1113,7 +1113,9 @@
         velX = 0; velY = 0;
         setActiveLayer(true);
       }
-      try { container.setPointerCapture(e.pointerId); } catch (err) {}
+      if (alwaysPan || state.scale > 1.03 || pointers.size >= 2) {
+        try { container.setPointerCapture(e.pointerId); } catch (err) {}
+      }
       startGestureFromPointers();
     };
 
@@ -1199,12 +1201,18 @@
     container.addEventListener('pointercancel', (e) => onPointerEnd(e, true), { passive: true });
 
     container.addEventListener('wheel', (e) => {
-      if (!alwaysPan && !e.ctrlKey && !e.metaKey) return;
       refreshBounds();
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.12 : 0.89;
         zoomAt(state.scale * factor, e.clientX - cachedRect.left, e.clientY - cachedRect.top);
+      } else if (!alwaysPan && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 1.5) {
+        const next = clampPan(state.x - e.deltaX, state.y, state.scale);
+        if (Math.abs(next.x - state.x) > 0.5) {
+          e.preventDefault();
+          state.x = next.x;
+          schedule();
+        }
       } else if (alwaysPan) {
         e.preventDefault();
         const panNext = clampPan(state.x - e.deltaX, state.y - e.deltaY, state.scale);
@@ -1335,7 +1343,7 @@
       const lbl = bar.querySelector('.ft-zlbl');
 
       const ctrl = createViewportController(viewport, stage, {
-        minScale: 0.35, maxScale: 3.0, alwaysPan: true,
+        minScale: 0.35, maxScale: 3.0, alwaysPan: false,
         onChange: (st) => { lbl.textContent = Math.round(st.scale * 100) + '%'; }
       });
 

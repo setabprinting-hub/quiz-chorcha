@@ -1,0 +1,405 @@
+/* ============================================================================
+   Palla v88 — Universal Command Bar & Scroll-Up Quick Dock Controller
+   - Single passive scroll listener + rAF (ZERO layout reads inside scroll!)
+   - Scroll DOWN (>= 24px past y > 100): smoothly hides Quick Dock / chrome
+   - Scroll UP (>= 8px anywhere, Desktop & Mobile!): smoothly reveals a sleek
+     44px (42px mobile) view-specific Quick Dock with 1-tap essential controls:
+       • Question Bank : ফিল্টার, উত্তর/লুকানো, ব্যাখ্যা, রিসেট, সেলফ পরীক্ষা, লাইভ রুম
+       • Formula Vault : কার্ড মোডে ফিল্টার/ভিউ/A−/A+/ফুলস্ক্রিন/উপরে;
+                         বই শিট ও ফুলস্ক্রিন মোডে synced #formula-chrome-stack
+       • Graph Vault   : খোঁজা, ফিল্টার, + গ্রাফ, ফুলস্ক্রিন
+       • Flowchart     : খোঁজা, ফিল্টার, হাইড, ফুলস্ক্রিন
+   - Body-portaled fixed bar (immune to overflow/transform/contain traps!)
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  const VAULT_IDS = ['view-qbank', 'view-formulas', 'view-graphs', 'view-flow'];
+  let dock = null;
+  let lastY = 0;
+  let rafId = 0;
+  let accumUp = 0;
+  let accumDn = 0;
+  let activeVault = '';
+  let dockShown = false;
+  let stackShown = true;
+
+  const I = {
+    filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+    exp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+    room: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    fs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
+    view: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>',
+    panel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>'
+  };
+
+  function getActiveVault() {
+    for (let i = 0; i < VAULT_IDS.length; i++) {
+      const el = document.getElementById(VAULT_IDS[i]);
+      if (el && !el.classList.contains('hidden')) return VAULT_IDS[i];
+    }
+    return '';
+  }
+
+  function isFormulaSheetOrFs() {
+    if (document.documentElement.classList.contains('formula-fullscreen-mode')) return true;
+    const vf = document.getElementById('view-formulas');
+    return Boolean(vf && vf.querySelector('.formula-book-table'));
+  }
+
+  function ensureDock() {
+    if (dock) return dock;
+    dock = document.createElement('div');
+    dock.id = 'palla-quick-dock';
+    dock.setAttribute('role', 'toolbar');
+    dock.setAttribute('aria-label', 'দ্রুত অ্যাকশন বার');
+    dock.className = 'palla-quick-dock';
+    dock.addEventListener('click', handleDockClick);
+    document.body.appendChild(dock);
+    return dock;
+  }
+
+  function scrollTopAndFocus(inputId) {
+    setDockShown(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (inputId) {
+      setTimeout(() => {
+        const el = document.getElementById(inputId);
+        if (el) { try { el.focus({ preventScroll: true }); } catch (_) {} }
+      }, 260);
+    }
+  }
+
+  function clickReal(id, fallbackFn) {
+    const el = document.getElementById(id);
+    if (el) { el.click(); return true; }
+    if (fallbackFn) fallbackFn();
+    return false;
+  }
+
+  function handleDockClick(e) {
+    const btn = e.target.closest('[data-qd]');
+    if (!btn) return;
+    const act = btn.getAttribute('data-qd');
+    if (act === 'sb') {
+      window.PallaDesktopSidebar?.setMode?.('expanded');
+      return;
+    }
+    if (act === 'top') {
+      scrollTopAndFocus('');
+      return;
+    }
+    if (act === 'fs') {
+      if (activeVault === 'view-formulas') clickReal('formula-fullscreen-btn', () => window.PallaUnifiedHeader?.toggleFullscreen?.());
+      else window.PallaUnifiedHeader?.toggleFullscreen?.();
+      setDockShown(false);
+      return;
+    }
+    // Question Bank actions
+    if (act === 'qb-filter') {
+      setDockShown(false);
+      if (!document.getElementById('pqb-more-filter-btn')) scrollTopAndFocus('pqb-search-input');
+      else clickReal('pqb-more-filter-btn');
+    } else if (act === 'qb-ans') {
+      clickReal('pqb-toggle-ans-btn');
+      setTimeout(syncDynamicLabels, 60);
+    } else if (act === 'qb-exp') {
+      clickReal('pqb-toggle-exp-btn');
+      setTimeout(syncDynamicLabels, 60);
+    } else if (act === 'qb-reset') {
+      clickReal('qbank-reset-marks-btn');
+    } else if (act === 'qb-self') {
+      setDockShown(false);
+      clickReal('pqb-launch-self-btn');
+    } else if (act === 'qb-room') {
+      setDockShown(false);
+      clickReal('pqb-launch-room-btn');
+    }
+    // Formula Vault actions (card mode)
+    else if (act === 'fm-filter') scrollTopAndFocus('formula-search-input');
+    else if (act === 'fm-view') {
+      const btns = Array.from(document.querySelectorAll('#formula-view-tabs button[data-formula-view]'));
+      const cur = btns.findIndex((b) => b.classList.contains('bg-emerald-600'));
+      const next = btns[(cur + 1) % Math.max(1, btns.length)];
+      if (next) next.click();
+      setTimeout(syncFormulaStackMode, 80);
+    } else if (act === 'fm-minus') {
+      clickReal('formula-font-minus');
+      setTimeout(syncDynamicLabels, 40);
+    } else if (act === 'fm-plus') {
+      clickReal('formula-font-plus');
+      setTimeout(syncDynamicLabels, 40);
+    } else if (act === 'fm-cols') {
+      clickReal('formula-col-studio-btn');
+    }
+    // Graph Vault actions
+    else if (act === 'gr-search') scrollTopAndFocus('graph-search-input');
+    else if (act === 'gr-filter') clickReal('gr-unified-filter-btn');
+    else if (act === 'gr-add') { scrollTopAndFocus(''); clickReal('graph-toggle-add-btn'); }
+    // Flowchart actions
+    else if (act === 'fl-search') scrollTopAndFocus('fl-search');
+    else if (act === 'fl-filter') clickReal('fl-unified-filter-btn');
+    else if (act === 'fl-hide') {
+      clickReal('fl-quiz-toggle');
+      setTimeout(syncDynamicLabels, 60);
+    }
+  }
+
+  function btnHtml(act, ico, lbl, cls) {
+    return `<button type="button" class="pqd-btn ${cls || ''}" data-qd="${act}" title="${lbl}" aria-label="${lbl}">${ico}<span>${lbl}</span></button>`;
+  }
+
+  function renderDockFor(vaultId) {
+    const el = ensureDock();
+    if (el.dataset.vault === vaultId) { syncDynamicLabels(); return; }
+    el.dataset.vault = vaultId;
+    const sbBtn = `<button type="button" class="pqd-btn pqd-ico-only pqd-sb-btn" data-qd="sb" title="সাইডবার খুলুন" aria-label="সাইডবার খুলুন">${I.panel}</button>`;
+    if (vaultId === 'view-qbank') {
+      el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
+        btnHtml('qb-filter', I.filter, 'ফিল্টার') +
+        btnHtml('qb-ans', I.eye, 'লুকানো', 'pqd-dyn-ans') +
+        btnHtml('qb-exp', I.exp, 'ব্যাখ্যা', 'pqd-hide-xs') +
+        btnHtml('qb-reset', I.reset, 'রিসেট') +
+        btnHtml('qb-self', I.play, 'সেলফ পরীক্ষা', 'is-emerald') +
+        btnHtml('qb-room', I.room, 'লাইভ রুম', 'is-violet pqd-hide-xs') +
+        `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
+    } else if (vaultId === 'view-formulas') {
+      el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
+        `<span class="pqd-title">সূত্র ভান্ডার</span>` +
+        btnHtml('fm-filter', I.search, 'খোঁজা / ফিল্টার') +
+        btnHtml('fm-view', I.view, 'ভিউ') +
+        `<div class="pqd-zoom-grp"><button type="button" class="pqd-zbtn" data-qd="fm-minus" aria-label="ফন্ট ছোট">A−</button><span id="pqd-fm-scale" class="pqd-zlbl">100%</span><button type="button" class="pqd-zbtn" data-qd="fm-plus" aria-label="ফন্ট বড়">A+</button></div>` +
+        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-hide-xs') +
+        `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
+    } else if (vaultId === 'view-graphs') {
+      el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
+        `<span class="pqd-title">গ্রাফ ভান্ডার</span>` +
+        btnHtml('gr-search', I.search, 'খোঁজা') +
+        btnHtml('gr-filter', I.filter, 'ফিল্টার') +
+        btnHtml('gr-add', I.plus, 'গ্রাফ', 'is-fuchsia') +
+        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-hide-xs') +
+        `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
+    } else if (vaultId === 'view-flow') {
+      el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
+        `<span class="pqd-title">ফ্লো চার্ট</span>` +
+        btnHtml('fl-search', I.search, 'খোঁজা') +
+        btnHtml('fl-filter', I.filter, 'ফিল্টার') +
+        btnHtml('fl-hide', I.eye, 'হাইড', 'pqd-dyn-fl') +
+        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-hide-xs') +
+        `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
+    } else {
+      el.innerHTML = '';
+    }
+    syncDynamicLabels();
+  }
+
+  function syncDynamicLabels() {
+    if (!dock) return;
+    const ansSrc = document.getElementById('pqb-toggle-ans-btn');
+    const ansDst = dock.querySelector('.pqd-dyn-ans span');
+    if (ansSrc && ansDst) {
+      const txt = (ansSrc.textContent || '').trim();
+      ansDst.textContent = txt.includes('উত্তর') ? 'উত্তর' : 'লুকানো';
+      dock.querySelector('.pqd-dyn-ans')?.classList.toggle('is-active', txt.includes('উত্তর'));
+    }
+    const flSrc = document.getElementById('fl-quiz-toggle');
+    const flBtn = dock.querySelector('.pqd-dyn-fl');
+    if (flSrc && flBtn) {
+      flBtn.classList.toggle('is-active', flSrc.classList.contains('is-active') || document.querySelector('#fl-list .ft-quiz-on'));
+    }
+    const scSrc = document.getElementById('formula-font-reset');
+    const scDst = document.getElementById('pqd-fm-scale');
+    if (scSrc && scDst) scDst.textContent = (scSrc.textContent || '100%').trim();
+  }
+
+  function setDockShown(show) {
+    const el = ensureDock();
+    dockShown = Boolean(show);
+    el.classList.toggle('is-shown', dockShown);
+    el.style.pointerEvents = dockShown ? 'auto' : 'none';
+  }
+
+  function syncFormulaStackMode() {
+    const isFs = document.documentElement.classList.contains('formula-fullscreen-mode');
+    const isSheet = isFormulaSheetOrFs();
+    const stack = document.getElementById('formula-chrome-stack');
+    document.documentElement.classList.toggle('v88-fm-card-mode', activeVault === 'view-formulas' && !isSheet);
+    if (!stack) return;
+    if (activeVault === 'view-formulas' && isFs) {
+      stack.classList.remove('fcs-pe-none');
+      stack.classList.add('fcs-visible');
+      stack.style.transform = 'translate3d(0, 0, 0)';
+      stackShown = true;
+    } else if (activeVault === 'view-formulas' && isSheet) {
+      const y = Math.max(0, window.scrollY || 0);
+      if (y <= 140) {
+        stack.classList.add('fcs-pe-none');
+        stack.classList.remove('fcs-visible');
+        stack.style.transform = 'translate3d(0, -110%, 0)';
+        stackShown = false;
+      }
+    }
+  }
+
+  function setFormulaStackShown(show) {
+    const stack = document.getElementById('formula-chrome-stack');
+    if (!stack) return;
+    stackShown = Boolean(show);
+    stack.classList.toggle('fcs-visible', stackShown);
+    stack.classList.toggle('fcs-pe-none', !stackShown);
+    stack.classList.add('fcs-auto-anim');
+    stack.style.transform = stackShown ? 'translate3d(0, 0, 0)' : 'translate3d(0, -110%, 0)';
+    if (stackShown) {
+      const tblBar = document.getElementById('formula-table-sticky-hdr');
+      const hasTbl = Boolean(document.querySelector('#view-formulas .formula-book-table'));
+      if (tblBar && hasTbl && (window.scrollY || 0) > 140) {
+        tblBar.classList.remove('hidden');
+        tblBar.classList.add('ftsh-visible');
+      }
+    }
+  }
+
+  function isOverlayOpen() {
+    if (document.documentElement.classList.contains('in-battle-active')) return true;
+    if (document.documentElement.classList.contains('ft-fs-open')) return true;
+    return Boolean(document.querySelector('#sidebar.translate-x-0:not(.lg\\:translate-x-0), .pqb-popover, .pqb-ms-pop, #pqb-fs-backdrop, #palla-qp-card'));
+  }
+
+  function onTick() {
+    rafId = 0;
+    const vault = getActiveVault();
+    if (vault !== activeVault) {
+      activeVault = vault;
+      accumUp = 0;
+      accumDn = 0;
+      renderDockFor(activeVault);
+      syncFormulaStackMode();
+      setDockShown(false);
+    }
+    if (!activeVault || isOverlayOpen()) {
+      if (dockShown) setDockShown(false);
+      return;
+    }
+
+    const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+    const dy = y - lastY;
+    lastY = y;
+    const shanto = document.documentElement.classList.contains('shanto-mode');
+    const isFs = document.documentElement.classList.contains('formula-fullscreen-mode');
+    const isFmSheet = activeVault === 'view-formulas' && isFormulaSheetOrFs();
+
+    // Always hide Quick Dock near top (normal Command Row is right there!)
+    if (y <= 110) {
+      accumUp = 0;
+      accumDn = 0;
+      if (dockShown) setDockShown(false);
+      if (activeVault === 'view-formulas') {
+        if (isFs) setFormulaStackShown(true);
+        else setFormulaStackShown(false);
+      }
+      return;
+    }
+
+    if (shanto) {
+      if (isFmSheet) { setDockShown(false); setFormulaStackShown(true); }
+      else setDockShown(true);
+      return;
+    }
+
+    if (dy > 0) {
+      accumDn += dy;
+      accumUp = 0;
+      if (accumDn >= 24) {
+        if (dockShown) setDockShown(false);
+        if (isFmSheet && stackShown) setFormulaStackShown(false);
+      }
+    } else if (dy < 0) {
+      accumUp += -dy;
+      accumDn = 0;
+      if (accumUp >= 8) {
+        if (isFmSheet) {
+          if (dockShown) setDockShown(false);
+          if (!stackShown) setFormulaStackShown(true);
+        } else {
+          syncDynamicLabels();
+          if (!dockShown) setDockShown(true);
+        }
+      }
+    }
+  }
+
+  function onScroll() {
+    if (!rafId) rafId = requestAnimationFrame(onTick);
+  }
+
+  function syncMobHeaderHeight() {
+    if (window.innerWidth >= 1024) return;
+    const mh = document.getElementById('mobile-top-header');
+    if (!mh) return;
+    const h = Math.round(mh.getBoundingClientRect().height || 56);
+    if (h > 30 && h < 120) {
+      document.documentElement.style.setProperty('--mob-top-h', h + 'px');
+    }
+  }
+
+  function reset() {
+    activeVault = getActiveVault();
+    syncMobHeaderHeight();
+    lastY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+    accumUp = 0;
+    accumDn = 0;
+    renderDockFor(activeVault);
+    syncFormulaStackMode();
+    setDockShown(false);
+  }
+
+  function init() {
+    ensureDock();
+    // Neutralize legacy auto-hide sticky transform drift on command rows (v88 dock handles scroll-up cleanly!)
+    ['palla-qb-top-chrome', 'fl-top-chrome', 'gr-top-chrome'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.transform = 'translate3d(0, 0, 0)';
+    });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      syncMobHeaderHeight();
+      syncFormulaStackMode();
+      if (!activeVault) return;
+      renderDockFor(activeVault);
+      if ((window.scrollY || 0) <= 110) setDockShown(false);
+    }, { passive: true });
+    const obs = new MutationObserver(() => {
+      const next = getActiveVault();
+      if (next !== activeVault) reset();
+    });
+    document.querySelectorAll('.view-section').forEach((sec) => {
+      obs.observe(sec, { attributes: true, attributeFilter: ['class'] });
+    });
+    document.addEventListener('click', (e) => {
+      if (e.target.closest?.('[data-nav]')) {
+        setTimeout(() => { reset(); }, 40);
+      }
+    }, true);
+    reset();
+  }
+
+  window.PallaUnifiedCommandBar = {
+    reset,
+    sync: syncFormulaStackMode,
+    showDock: () => { activeVault = getActiveVault(); renderDockFor(activeVault); setDockShown(true); },
+    hideDock: () => setDockShown(false),
+    getState: () => ({ activeVault, dockShown, stackShown })
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(init, 120), { once: true });
+  } else {
+    setTimeout(init, 120);
+  }
+})();

@@ -21700,12 +21700,9 @@ function showView(viewId, opts) {
         subjTabsEl.innerHTML = ['all', 'physics', 'chemistry', 'math'].map((k) => {
           const m = FORMULA_SUBJECT_META[k];
           const active = state.formulaSubject === k;
-          return `<button type="button" data-formula-subj="${k}" class="formula-subj-btn dash-btn-lift rounded-2xl p-3 border text-left transition-colors ${active ? 'bg-cyan-500/18 border-cyan-400 text-white shadow-md shadow-cyan-950/40' : 'bg-[#151823] border-[#252A3B] text-slate-300 hover:border-cyan-500/45'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-extrabold truncate">${m.label}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-cyan-500/30 text-cyan-100' : 'bg-[#0D0F17] text-slate-400'}">${toBnNum(counts[k])}</span>
-            </div>
-            <div class="text-[10px] text-slate-400 mt-0.5">${k === 'all' ? 'পদার্থ • রসায়ন • গণিত' : `${m.short} • ১ম ও ২য় পত্র`}</div>
+          return `<button type="button" data-formula-subj="${k}" class="formula-subj-btn palla-subj-pill ${active ? 'is-active is-cyan' : ''}">
+            <span>${m.label}</span>
+            <span class="palla-subj-cnt tabular-nums">${toBnNum(counts[k])}</span>
           </button>`;
         }).join('');
       }
@@ -21868,7 +21865,7 @@ function showView(viewId, opts) {
         return `<div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" data-note-subj="${grp.subject}" data-note-paper="${grp.paper}" data-note-topic="${escapeHtml(grp.topic)}" class="topic-note-open-btn btn-fx px-2 py-0.5 rounded-lg border text-[10.5px] font-bold ${hasNote ? 'bg-violet-500/20 border-violet-400/45 text-violet-200' : 'bg-[#0D0F17] border-[#252A3B] text-slate-300 hover:text-violet-200'}">${hasNote ? 'কনসেপ্ট নোট ✓' : '+ কনসেপ্ট নোট'}</button>
           <button type="button" data-add-in-subj="${grp.subject}" data-add-in-paper="${grp.paper}" data-add-in-topic="${escapeHtml(grp.topic)}" class="topic-add-formula-btn btn-fx px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[10.5px] font-bold text-cyan-200">+ সূত্র</button>
-          <span class="text-[11px] text-slate-400 tabular-nums">${toBnNum(grp.items.length)}টি সূত্র</span>
+          <span class="fv-topic-cnt text-[11.5px] font-bold text-slate-300 tabular-nums">${toBnNum(grp.items.length)}টি সূত্র</span>
         </div>`;
       };
 
@@ -23619,9 +23616,9 @@ function showView(viewId, opts) {
         subjTabs.innerHTML = ['all', 'physics', 'chemistry', 'math'].map((k) => {
           const m = FORMULA_SUBJECT_META[k];
           const active = state.graphSubject === k;
-          return `<button type="button" data-graph-subj="${k}" class="graph-subj-btn dash-btn-lift rounded-2xl p-3 border text-left transition-colors ${active ? 'bg-fuchsia-500/18 border-fuchsia-400 text-white' : 'bg-[#151823] border-[#252A3B] text-slate-300 hover:border-fuchsia-500/45'}">
-            <div class="flex items-center justify-between gap-2"><span class="text-xs sm:text-sm font-extrabold truncate">${m.label}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-fuchsia-500/30 text-fuchsia-100' : 'bg-[#0D0F17] text-slate-400'}">${toBnNum(counts[k])}</span></div>
-            <div class="text-[10px] text-slate-400 mt-0.5">${k === 'all' ? 'সকল বিষয়ের গ্রাফ' : `${m.short} • ১ম ও ২য় পত্র`}</div>
+          return `<button type="button" data-graph-subj="${k}" class="graph-subj-btn palla-subj-pill ${active ? 'is-active is-fuchsia' : ''}">
+            <span>${m.label}</span>
+            <span class="palla-subj-cnt tabular-nums">${toBnNum(counts[k])}</span>
           </button>`;
         }).join('');
       }

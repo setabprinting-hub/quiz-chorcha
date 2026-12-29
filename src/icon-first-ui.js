@@ -68,8 +68,8 @@
       { id: 'sb-inl-home', sel: '#banner-profile-card > div:first-child' },
       { id: 'sb-inl-qb', sel: '#palla-qb-top-chrome .pqb-row1, #palla-qb-top-chrome .pqb-hdr-l, #palla-qb-top-chrome > div:first-child' },
       { id: 'sb-inl-fl', sel: '#fl-top-chrome > div:first-child > div:first-child' },
-      { id: 'sb-inl-gr', sel: '#gr-top-chrome > div:first-child' },
-      { id: 'sb-inl-fm', sel: '#formula-hero-header > div:first-child' }
+      { id: 'sb-inl-gr', sel: '#gr-cmd-left, #gr-top-chrome > div:first-child' },
+      { id: 'sb-inl-fm', sel: '#formula-cmd-left, #formula-hero-header > div:first-child' }
     ];
     slots.forEach(({ id, sel }) => {
       if (document.getElementById(id)) return;
@@ -197,11 +197,64 @@
     window.addEventListener('scroll', hide, { passive: true });
   }
 
+  function setupGraphMorePortal() {
+    const btn = document.getElementById('graph-more-btn');
+    const menu = document.getElementById('graph-more-menu');
+    if (!btn || !menu) return;
+    if (menu.parentElement !== document.body) document.body.appendChild(menu);
+    if (btn.dataset.v88Portal) return;
+    btn.dataset.v88Portal = '1';
+    const syncPos = () => {
+      if (menu.classList.contains('hidden')) return;
+      const r = btn.getBoundingClientRect();
+      menu.style.position = 'fixed';
+      menu.style.top = Math.min(window.innerHeight - 120, Math.round(r.bottom + 6)) + 'px';
+      menu.style.right = Math.max(10, Math.round(window.innerWidth - r.right)) + 'px';
+      menu.style.left = 'auto';
+      menu.style.bottom = 'auto';
+      menu.style.width = '220px';
+      menu.style.zIndex = '9600';
+    };
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      menu.classList.toggle('hidden');
+      requestAnimationFrame(syncPos);
+    });
+    menu.addEventListener('click', (e) => {
+      const item = e.target.closest('button, label');
+      if (item && item.tagName !== 'LABEL') setTimeout(() => menu.classList.add('hidden'), 60);
+    });
+    window.addEventListener('resize', syncPos, { passive: true });
+    document.addEventListener('click', (e) => {
+      if (!menu.classList.contains('hidden') && !e.target.closest('#graph-more-menu') && !e.target.closest('#graph-more-btn')) {
+        menu.classList.add('hidden');
+      }
+    });
+  }
+
+  function setupFormulaExtraOpts() {
+    const btn = document.getElementById('formula-extra-opts-btn');
+    const pop = document.getElementById('formula-extra-opts-pop');
+    if (!btn || !pop || btn.dataset.v88Extra) return;
+    btn.dataset.v88Extra = '1';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const willOpen = pop.classList.contains('hidden');
+      pop.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      btn.classList.toggle('is-active', willOpen);
+    });
+  }
+
   function runAll() {
     injectInlineSidebarToggles();
     upgradeFormulaHeroIcons();
     upgradeFlowAndFilterIcons();
     injectLabelModeCard();
+    setupGraphMorePortal();
+    setupFormulaExtraOpts();
   }
 
   function init() {

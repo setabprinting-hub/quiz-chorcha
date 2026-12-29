@@ -5094,21 +5094,17 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     }
     @media (max-width: 639px) {
       #formula-hero-header {
-        flex-direction: column !important;
-        align-items: stretch !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
       }
       #formula-hero-header > div:last-child {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 6px !important;
-        width: 100% !important;
-      }
-      #formula-hero-header > div:last-child button {
-        width: 100% !important;
-        justify-content: center !important;
-        padding-left: 8px !important;
-        padding-right: 8px !important;
-        font-size: 11.5px !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+        width: auto !important;
       }
       #formula-filter-card select {
         flex: 1 1 130px !important;
@@ -9418,7 +9414,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
 <section id="view-home" class="view-section hidden flex-1 px-3.5 py-4 sm:p-6 lg:px-8 lg:py-5 max-w-6xl mx-auto w-full">
 
         <!-- Sleek Single-Row Active Profile & Quick Command Toolbar -->
-        <div id="banner-profile-card" class="dash-card-polish mb-5 rounded-2xl glass-card border border-violet-500/35 px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div id="banner-profile-card" class="dash-card-polish mb-2.5 rounded-2xl glass-card border border-violet-500/35 px-3.5 py-2.5 sm:px-4 sm:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           <div class="flex items-center gap-3 min-w-0 flex-1">
             <div id="banner-profile-avatar" class="w-11 h-11 rounded-full bg-violet-500/15 border border-violet-400/40 flex items-center justify-center shrink-0 overflow-hidden"><svg viewBox="0 0 32 32" class="putty-av-svg w-full h-full" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="obUserG3" x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C4B5FD"/><stop offset="100%" stop-color="#22D3EE"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" class="pa-bg-fallback" style="fill:var(--pa-bg-mid)" stroke="url(#obUserG3)" stroke-opacity="0.65" stroke-width="1.3"/><circle cx="16" cy="12.6" r="3.6" stroke="url(#obUserG3)" stroke-width="1.8"/><path d="M9.6 23.2c1.4-3 3.6-4.5 6.4-4.5s5 1.5 6.4 4.5" stroke="url(#obUserG3)" stroke-width="1.8" stroke-linecap="round"/></svg></div>
             <div class="min-w-0 flex-1">
@@ -10227,35 +10223,34 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             <button type="button" data-proxy-fs="formula-fs-plus" role="menuitem">ফন্ট বড় (A+)</button>
           </div>
         </div>
-        <div id="formula-hero-header" class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="min-w-0 flex items-center gap-3">
-            <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-cyan-600/20 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 4H6l7 8-7 8h12"/></svg>
+        <div id="formula-hero-header" class="palla-cmd-row flex items-center justify-between gap-2.5 flex-wrap lg:flex-nowrap">
+          <div id="formula-cmd-left" class="min-w-0 flex items-center gap-2 shrink-0">
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-cyan-600/20 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 4H6l7 8-7 8h12"/></svg>
             </span>
-            <div class="min-w-0">
-              <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight truncate">সূত্র ভান্ডার</h2>
-              <p class="text-[11px] sm:text-xs text-slate-400 truncate">১ম ও ২য় পত্র • LaTeX সমীকরণ • কার্ড ও বই শিট</p>
-            </div>
+            <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight whitespace-nowrap">সূত্র ভান্ডার</h2>
           </div>
-          <div class="flex items-center gap-2 flex-wrap shrink-0">
-            <button id="formula-return-btn" type="button" class="hidden fv-clean-btn h-9 px-3 rounded-xl text-xs font-extrabold items-center gap-1.5" style="border-color:rgba(56,189,248,0.55);color:#bae6fd;background:rgba(14,165,233,0.16);" title="আগের পেজে ফিরে যাও">
+          <!-- Inline Subject Pills (moved into single 46px command row — reclaims ~120px vertical space!) -->
+          <div id="formula-subject-tabs" class="palla-subj-pills flex-1 min-w-0 order-3 lg:order-2"></div>
+          <div id="formula-cmd-right" class="flex items-center gap-1.5 flex-nowrap shrink-0 order-2 lg:order-3">
+            <button id="formula-return-btn" type="button" class="hidden fv-clean-btn h-8 px-2.5 rounded-lg text-xs font-extrabold items-center gap-1.5" style="border-color:rgba(56,189,248,0.55);color:#bae6fd;background:rgba(14,165,233,0.16);" title="আগের পেজে ফিরে যাও">
               <span>← ফিরে যাও</span>
             </button>
-            <button id="formula-toggle-add-btn" type="button" class="dash-btn-lift h-9 px-3.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
+            <button id="formula-toggle-add-btn" type="button" class="h-8 px-3 rounded-lg bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
               <span>+ নতুন সূত্র</span>
             </button>
-            <button id="formula-col-studio-btn" type="button" class="fv-clean-btn h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" title="কলাম হাইড/শো, ফন্ট, পৃষ্ঠা-নং, নোটিফিকেশন ও হোভার কাস্টমাইজ করো">
+            <button id="formula-col-studio-btn" type="button" class="fv-clean-btn h-8 px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5" title="কলাম হাইড/শো, ফন্ট, পৃষ্ঠা-নং, নোটিফিকেশন ও হোভার কাস্টমাইজ করো">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
               <span>কলাম ও ভিউ</span>
             </button>
-            <button id="formula-hero-font-btn" type="button" class="fv-clean-btn h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" style="border-color:rgba(167,139,250,0.42);color:#ddd6fe;background:rgba(139,92,246,0.14);" title="বাংলা ফন্ট, বোল্ড, ইটালিক ও সাইজ">
+            <button id="formula-hero-font-btn" type="button" class="fv-clean-btn h-8 px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5" style="border-color:rgba(167,139,250,0.42);color:#ddd6fe;background:rgba(139,92,246,0.14);" title="বাংলা ফন্ট, বোল্ড, ইটালিক ও সাইজ">
               <span>অ ফন্ট</span>
             </button>
-            <button id="formula-fullscreen-btn" type="button" class="fv-clean-btn h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" title="সব ডিভাইসে স্ক্রলযোগ্য ফুলস্ক্রিনে সূত্র পড়ো">
+            <button id="formula-fullscreen-btn" type="button" class="fv-clean-btn h-8 px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5" title="সব ডিভাইসে স্ক্রলযোগ্য ফুলস্ক্রিনে সূত্র পড়ো">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
               <span>ফুলস্ক্রিন</span>
             </button>
-            <button id="formula-more-tools-btn" type="button" class="fv-clean-btn fv-tools-toggle h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1.5" aria-expanded="false" aria-controls="formula-more-tools-panel">
+            <button id="formula-more-tools-btn" type="button" class="fv-clean-btn fv-tools-toggle h-8 px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5" aria-expanded="false" aria-controls="formula-more-tools-panel">
               <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
               <span>টুলস</span>
               <svg id="formula-more-tools-chev" class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
@@ -10624,33 +10619,35 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           </div>
         </div>
 
-        <!-- Subject Selector Cards -->
-        <div id="formula-subject-tabs" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
-
-        <!-- Clean Two-Row Responsive Filter Bar (ZERO overlap on phone, tablet, portrait/landscape, or desktop!) -->
-        <div id="formula-filter-card" class="rounded-2xl glass-card border border-[#252A3B] p-3 sm:p-3.5 space-y-2.5 overflow-x-clip">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="relative flex-1 min-w-0">
-              <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="formula-search-input" type="text" placeholder="টপিক, অধ্যায়, সূত্র বা রাশি লিখে খুঁজো..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
+        <!-- Clean 2-Row Responsive Filter Bar (Subject pills moved inline into #formula-hero-header!) -->
+        <div id="formula-filter-card" class="rounded-2xl glass-card border border-[#252A3B] p-2 sm:p-2.5 space-y-2 overflow-x-clip">
+          <div class="flex items-center gap-1.5 flex-wrap xl:flex-nowrap min-w-0">
+            <div class="relative flex-1 min-w-[160px]">
+              <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="formula-search-input" type="text" placeholder="টপিক, অধ্যায়, সূত্র বা রাশি খুঁজো..." class="w-full h-8 pl-8 pr-2.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500" />
             </div>
-            <span id="formula-count-pill" class="px-2.5 h-9 inline-flex items-center rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি</span>
+            <span id="formula-count-pill" class="px-2 h-8 inline-flex items-center rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি</span>
+            <div id="formula-paper-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+            <div id="formula-level-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+            <div id="formula-view-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+            <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0" title="ফন্ট সাইজ ছোট/বড় করো">
+              <button id="formula-font-minus" type="button" class="btn-fx h-7 px-1.5 rounded-md text-[10.5px] font-extrabold text-slate-300 hover:text-white">A−</button>
+              <button id="formula-font-reset" type="button" class="btn-fx h-7 px-1 rounded-md text-[10px] font-bold text-cyan-300 tabular-nums">১০০%</button>
+              <button id="formula-font-plus" type="button" class="btn-fx h-7 px-1.5 rounded-md text-[10.5px] font-extrabold text-slate-300 hover:text-white">A+</button>
+            </div>
+            <button id="formula-extra-opts-btn" type="button" class="fv-clean-btn h-8 px-2 rounded-lg text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0" title="ক্রম, বাংলা/ইংরেজি ফন্ট ও হোভার সেটিংস" aria-expanded="false" aria-controls="formula-extra-opts-pop">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
+              <span class="hidden sm:inline">সেটিংস</span>
+            </button>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap min-w-0 w-full">
-            <div id="formula-paper-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
-            <div id="formula-level-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
-            <div id="formula-view-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
-            <select id="formula-sort-select" class="h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 outline-none cursor-pointer shrink-0" title="সাজানোর ক্রম">
+          <!-- Secondary Formula Settings Popover Row (closed by default — reclaims ~44px!) -->
+          <div id="formula-extra-opts-pop" class="hidden flex items-center gap-1.5 flex-wrap pt-2 border-t border-[#252A3B]/70 min-w-0 w-full">
+            <select id="formula-sort-select" class="h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 outline-none cursor-pointer shrink-0" title="সাজানোর ক্রম">
               <option value="chrono">সিলেবাস ক্রম (১ম → শেষ)</option>
               <option value="newest">নতুন আগে</option>
               <option value="title">T-নম্বর / নাম</option>
             </select>
-            <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0" title="ফন্ট সাইজ ছোট/বড় করো">
-              <button id="formula-font-minus" type="button" class="btn-fx h-7 px-2 rounded-lg text-[10.5px] font-extrabold text-slate-300 hover:text-white">A−</button>
-              <button id="formula-font-reset" type="button" class="btn-fx h-7 px-1.5 rounded-lg text-[10px] font-bold text-cyan-300 tabular-nums">১০০%</button>
-              <button id="formula-font-plus" type="button" class="btn-fx h-7 px-2 rounded-lg text-[10.5px] font-extrabold text-slate-300 hover:text-white">A+</button>
-            </div>
-            <select id="formula-font-quick-select" class="h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-cyan-200 outline-none cursor-pointer shrink-0" title="সূত্রের বাংলা ফন্ট বদলাও">
+            <select id="formula-font-quick-select" class="h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-cyan-200 outline-none cursor-pointer shrink-0" title="সূত্রের বাংলা ফন্ট বদলাও">
               <option value="default">বাংলা: অ্যাপ</option>
               <option value="tiro">Tiro Bangla</option>
               <option value="hind">Hind Siliguri</option>
@@ -10660,11 +10657,11 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
               <option value="baloo">Baloo Da 2</option>
               <option value="mina">Mina</option>
             </select>
-            <select id="formula-enfont-quick-select" class="enfont-select h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-violet-200 outline-none cursor-pointer shrink-0" title="ইংরেজি ও সংখ্যার ফন্ট বদলাও">
+            <select id="formula-enfont-quick-select" class="enfont-select h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-violet-200 outline-none cursor-pointer shrink-0" title="ইংরেজি ও সংখ্যার ফন্ট বদলাও">
               <option value="inter">ইংরেজি: স্ট্যান্ডার্ড</option>
               <option value="latex">ইংরেজি: LaTeX সেরিফ</option>
             </select>
-            <button id="formula-hover-quick-btn" type="button" class="btn-fx h-8 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-400 hover:text-white whitespace-nowrap shrink-0" title="হোভার পপআউট চালু/বন্ধ (বাই ডিফল্ট বন্ধ)">হোভার: বন্ধ</button>
+            <button id="formula-hover-quick-btn" type="button" class="btn-fx h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-400 hover:text-white whitespace-nowrap shrink-0" title="হোভার পপআউট চালু/বন্ধ (বাই ডিফল্ট বন্ধ)">হোভার: বন্ধ</button>
           </div>
           <div class="flex items-center gap-1.5 min-w-0">
             <button id="formula-chips-prev" type="button" class="btn-fx relative z-[2] w-7 h-7 rounded-full bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white hover:border-cyan-400/60 flex items-center justify-center shrink-0 text-sm font-bold" title="বামে স্ক্রোল">‹</button>
@@ -10719,28 +10716,28 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       <!-- VIEW 3D: DEDICATED GRAPH VAULT (গ্রাফ ভান্ডার)            -->
       <!-- ========================================================= -->
       <section id="view-graphs" class="view-section hidden flex-1 min-w-0 max-w-full px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 mx-auto w-full space-y-3.5" style="max-width:72rem;">
-        <div id="gr-top-chrome" class="flex items-start justify-between gap-3 flex-wrap">
-          <div class="min-w-0">
-            <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-fuchsia-600/25 shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16c2-5 4-9 7-9 2 0 3 4 5 7"/></svg>
-              </span>
-              <span>গ্রাফ ভান্ডার (SVG ও সমীকরণ গ্রাফ)</span>
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">পদার্থবিজ্ঞান, রসায়ন ও গণিত • ১ম ও ২য় পত্র • সকল গুরুত্বপূর্ণ ভর্তি গ্রাফ + নতুন গ্রাফ ও AI ফরম্যাট পেস্ট</p>
+        <div id="gr-top-chrome" class="palla-cmd-row flex items-center justify-between gap-2.5 flex-wrap lg:flex-nowrap">
+          <div id="gr-cmd-left" class="flex items-center gap-2 min-w-0 shrink-0">
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-fuchsia-600/20 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16c2-5 4-9 7-9 2 0 3 4 5 7"/></svg>
+            </span>
+            <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight whitespace-nowrap">গ্রাফ ভান্ডার</h2>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap min-w-0 max-w-full lg:shrink-0">
-            <button id="graph-toggle-add-btn" type="button" class="dash-btn-lift btn-sheen h-9 px-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-fuchsia-600/25">
-              <span>+ নতুন গ্রাফ</span>
+          <div id="graph-subject-tabs" class="palla-subj-pills flex-1 min-w-0 order-3 lg:order-2"></div>
+          <div id="gr-cmd-right" class="flex items-center gap-1.5 flex-nowrap shrink-0 order-2 lg:order-3">
+            <button id="graph-toggle-add-btn" type="button" class="h-8 px-2.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1 shadow-sm whitespace-nowrap">
+              <span>+ গ্রাফ</span>
             </button>
-            <button id="graph-copy-ai-prompt-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 text-[11px] font-bold">AI প্রম্পট কপি</button>
-            <button id="graph-sync-cloud-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-bold">ক্লাউড সিংক</button>
-            <button id="graph-publish-cloud-btn" type="button" class="hidden dash-btn-lift h-9 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold">সবার জন্য প্রকাশ</button>
-            <button id="graph-export-btn" type="button" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold">JSON</button>
-            <label class="dash-btn-lift cursor-pointer h-9 px-2.5 rounded-xl bg-[#151823] hover:bg-[#1C2030] border border-[#252A3B] text-slate-300 text-[11px] font-bold inline-flex items-center">
-              <span>ইমপোর্ট</span>
+            <button id="graph-more-btn" type="button" class="fv-clean-btn h-8 w-8 rounded-lg text-sm font-bold inline-flex items-center justify-center" aria-label="গ্রাফ ভান্ডার আরও অপশন" title="আরও অপশন (AI প্রম্পট, সিংক, JSON)">⋮</button>
+            <div id="graph-more-menu" class="hidden pqb-more-menu" role="menu">
+              <button id="graph-copy-ai-prompt-btn" type="button" class="pqb-menu-item" role="menuitem">✨ AI প্রম্পট কপি</button>
+              <button id="graph-sync-cloud-btn" type="button" class="pqb-menu-item" role="menuitem">☁ ক্লাউড সিংক</button>
+              <button id="graph-publish-cloud-btn" type="button" class="hidden pqb-menu-item" role="menuitem">⭐ সবার জন্য প্রকাশ</button>
+              <div class="pqb-menu-sep"></div>
+              <button id="graph-export-btn" type="button" class="pqb-menu-item" role="menuitem">📤 এক্সপোর্ট JSON</button>
+              <label for="graph-import-input" class="pqb-menu-item cursor-pointer" role="menuitem">📥 ইমপোর্ট JSON</label>
               <input id="graph-import-input" type="file" accept=".json,application/json" class="hidden" />
-            </label>
+            </div>
           </div>
         </div>
 
@@ -10829,9 +10826,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           </div>
         </div>
 
-        <div id="graph-subject-tabs" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
-
-        <div class="rounded-2xl glass-card border border-[#252A3B] p-3 sm:p-3.5 space-y-2.5">
+        <div id="graph-filter-card" class="rounded-2xl glass-card border border-[#252A3B] p-2 sm:p-2.5 space-y-2">
           <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
             <div class="relative flex-1 min-w-0">
               <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -35458,12 +35453,9 @@ function showView(viewId, opts) {
         subjTabsEl.innerHTML = ['all', 'physics', 'chemistry', 'math'].map((k) => {
           const m = FORMULA_SUBJECT_META[k];
           const active = state.formulaSubject === k;
-          return `<button type="button" data-formula-subj="${k}" class="formula-subj-btn dash-btn-lift rounded-2xl p-3 border text-left transition-colors ${active ? 'bg-cyan-500/18 border-cyan-400 text-white shadow-md shadow-cyan-950/40' : 'bg-[#151823] border-[#252A3B] text-slate-300 hover:border-cyan-500/45'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-extrabold truncate">${m.label}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-cyan-500/30 text-cyan-100' : 'bg-[#0D0F17] text-slate-400'}">${toBnNum(counts[k])}</span>
-            </div>
-            <div class="text-[10px] text-slate-400 mt-0.5">${k === 'all' ? 'পদার্থ • রসায়ন • গণিত' : `${m.short} • ১ম ও ২য় পত্র`}</div>
+          return `<button type="button" data-formula-subj="${k}" class="formula-subj-btn palla-subj-pill ${active ? 'is-active is-cyan' : ''}">
+            <span>${m.label}</span>
+            <span class="palla-subj-cnt tabular-nums">${toBnNum(counts[k])}</span>
           </button>`;
         }).join('');
       }
@@ -35626,7 +35618,7 @@ function showView(viewId, opts) {
         return `<div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" data-note-subj="${grp.subject}" data-note-paper="${grp.paper}" data-note-topic="${escapeHtml(grp.topic)}" class="topic-note-open-btn btn-fx px-2 py-0.5 rounded-lg border text-[10.5px] font-bold ${hasNote ? 'bg-violet-500/20 border-violet-400/45 text-violet-200' : 'bg-[#0D0F17] border-[#252A3B] text-slate-300 hover:text-violet-200'}">${hasNote ? 'কনসেপ্ট নোট ✓' : '+ কনসেপ্ট নোট'}</button>
           <button type="button" data-add-in-subj="${grp.subject}" data-add-in-paper="${grp.paper}" data-add-in-topic="${escapeHtml(grp.topic)}" class="topic-add-formula-btn btn-fx px-2 py-0.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-[10.5px] font-bold text-cyan-200">+ সূত্র</button>
-          <span class="text-[11px] text-slate-400 tabular-nums">${toBnNum(grp.items.length)}টি সূত্র</span>
+          <span class="fv-topic-cnt text-[11.5px] font-bold text-slate-300 tabular-nums">${toBnNum(grp.items.length)}টি সূত্র</span>
         </div>`;
       };
 
@@ -37377,9 +37369,9 @@ function showView(viewId, opts) {
         subjTabs.innerHTML = ['all', 'physics', 'chemistry', 'math'].map((k) => {
           const m = FORMULA_SUBJECT_META[k];
           const active = state.graphSubject === k;
-          return `<button type="button" data-graph-subj="${k}" class="graph-subj-btn dash-btn-lift rounded-2xl p-3 border text-left transition-colors ${active ? 'bg-fuchsia-500/18 border-fuchsia-400 text-white' : 'bg-[#151823] border-[#252A3B] text-slate-300 hover:border-fuchsia-500/45'}">
-            <div class="flex items-center justify-between gap-2"><span class="text-xs sm:text-sm font-extrabold truncate">${m.label}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-fuchsia-500/30 text-fuchsia-100' : 'bg-[#0D0F17] text-slate-400'}">${toBnNum(counts[k])}</span></div>
-            <div class="text-[10px] text-slate-400 mt-0.5">${k === 'all' ? 'সকল বিষয়ের গ্রাফ' : `${m.short} • ১ম ও ২য় পত্র`}</div>
+          return `<button type="button" data-graph-subj="${k}" class="graph-subj-btn palla-subj-pill ${active ? 'is-active is-fuchsia' : ''}">
+            <span>${m.label}</span>
+            <span class="palla-subj-cnt tabular-nums">${toBnNum(counts[k])}</span>
           </button>`;
         }).join('');
       }
@@ -38926,7 +38918,9 @@ function showView(viewId, opts) {
         velX = 0; velY = 0;
         setActiveLayer(true);
       }
-      try { container.setPointerCapture(e.pointerId); } catch (err) {}
+      if (alwaysPan || state.scale > 1.03 || pointers.size >= 2) {
+        try { container.setPointerCapture(e.pointerId); } catch (err) {}
+      }
       startGestureFromPointers();
     };
 
@@ -39012,12 +39006,18 @@ function showView(viewId, opts) {
     container.addEventListener('pointercancel', (e) => onPointerEnd(e, true), { passive: true });
 
     container.addEventListener('wheel', (e) => {
-      if (!alwaysPan && !e.ctrlKey && !e.metaKey) return;
       refreshBounds();
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.12 : 0.89;
         zoomAt(state.scale * factor, e.clientX - cachedRect.left, e.clientY - cachedRect.top);
+      } else if (!alwaysPan && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 1.5) {
+        const next = clampPan(state.x - e.deltaX, state.y, state.scale);
+        if (Math.abs(next.x - state.x) > 0.5) {
+          e.preventDefault();
+          state.x = next.x;
+          schedule();
+        }
       } else if (alwaysPan) {
         e.preventDefault();
         const panNext = clampPan(state.x - e.deltaX, state.y - e.deltaY, state.scale);
@@ -39148,7 +39148,7 @@ function showView(viewId, opts) {
       const lbl = bar.querySelector('.ft-zlbl');
 
       const ctrl = createViewportController(viewport, stage, {
-        minScale: 0.35, maxScale: 3.0, alwaysPan: true,
+        minScale: 0.35, maxScale: 3.0, alwaysPan: false,
         onChange: (st) => { lbl.textContent = Math.round(st.scale * 100) + '%'; }
       });
 

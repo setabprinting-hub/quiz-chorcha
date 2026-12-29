@@ -89,6 +89,7 @@
 
   function tick() {
     rafId = 0;
+    if (window.PallaUnifiedCommandBar) return;
     const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
     const dy = y - lastY;
     lastY = y;

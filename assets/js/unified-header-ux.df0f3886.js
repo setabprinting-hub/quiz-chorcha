@@ -68,11 +68,16 @@
       const flRight = flHdr.querySelector('.fl-top-r, .flex.items-center.gap-1\\.5.shrink-0') || flHdr.firstElementChild;
       if (flRight) flRight.appendChild(makeFsBtn('fl-uh-fs-btn'));
     }
-    // 3) Graph Vault header right cluster
-    const grHdr = document.getElementById('gr-top-chrome');
-    if (grHdr && !document.getElementById('gr-uh-fs-btn')) {
-      const grRight = grHdr.querySelector('.flex.items-center.gap-2, .flex.items-center.gap-1\\.5') || grHdr.firstElementChild;
-      if (grRight) grRight.appendChild(makeFsBtn('gr-uh-fs-btn'));
+    // 3) Graph Vault header right cluster (insert cleanly BEFORE ⋮ #graph-more-btn!)
+    const grMore = document.getElementById('graph-more-btn');
+    if (grMore && !document.getElementById('gr-uh-fs-btn')) {
+      grMore.insertAdjacentElement('beforebegin', makeFsBtn('gr-uh-fs-btn'));
+    } else {
+      const grHdr = document.getElementById('gr-top-chrome');
+      if (grHdr && !document.getElementById('gr-uh-fs-btn')) {
+        const grRight = document.getElementById('gr-cmd-right') || grHdr.querySelector('.flex.items-center.gap-2, .flex.items-center.gap-1\\.5') || grHdr.firstElementChild;
+        if (grRight) grRight.appendChild(makeFsBtn('gr-uh-fs-btn'));
+      }
     }
     syncFsIcons();
   }
@@ -171,6 +176,7 @@
 
   function ensureFormulaStackState() {
     fRaf = 0;
+    if (window.PallaUnifiedCommandBar) return;
     const vf = document.getElementById('view-formulas');
     const stack = document.getElementById('formula-chrome-stack');
     if (!vf || vf.classList.contains('hidden') || !stack) return;

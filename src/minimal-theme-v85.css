@@ -178,21 +178,32 @@ html.light-mode .palla-ico-btn-clean:hover {
   color: #4c1d95;
 }
 
-/* Hide redundant prose text in Formula Hero & Flowchart toolbar when label mode is 'icon-only' or 'hover-label' */
-html[data-palla-labels="icon-only"] #formula-hero-header button > span:not(.v86-keep),
-html[data-palla-labels="hover-label"] #formula-hero-header button > span:not(.v86-keep),
+/* Hide redundant prose text ONLY in Formula Hero RIGHT icon actions & Flowchart toolbar (NEVER inside #formula-subject-tabs!) */
+html[data-palla-labels="icon-only"] #formula-cmd-right button > span:not(.v86-keep),
+html[data-palla-labels="hover-label"] #formula-cmd-right button > span:not(.v86-keep),
 html[data-palla-labels="icon-only"] .v85-lbl-text,
 html[data-palla-labels="hover-label"] .v85-lbl-text {
   display: none !important;
 }
-html[data-palla-labels="icon-only"] #formula-hero-header button,
-html[data-palla-labels="hover-label"] #formula-hero-header button {
+html[data-palla-labels="icon-only"] #formula-cmd-right button,
+html[data-palla-labels="hover-label"] #formula-cmd-right button {
   width: 34px !important;
   min-width: 34px !important;
   height: 34px !important;
   padding: 0 !important;
   justify-content: center !important;
   gap: 0 !important;
+}
+#formula-subject-tabs .palla-subj-pill {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  gap: 6px !important;
+}
+#formula-subject-tabs .palla-subj-pill > span {
+  display: inline-flex !important;
+  align-items: center !important;
 }
 html[data-palla-labels="icon-only"] #fl-quiz-toggle,
 html[data-palla-labels="hover-label"] #fl-quiz-toggle,
@@ -205,11 +216,11 @@ html[data-palla-labels="hover-label"] .puvf-trigger-btn {
   justify-content: center !important;
 }
 /* In 'always-label', keep compact clean spacing */
-html[data-palla-labels="always-label"] #formula-hero-header button {
+html[data-palla-labels="always-label"] #formula-cmd-right button {
   width: auto !important;
   padding: 0 11px !important;
 }
-/* Ensure #formula-hero-header stays crisp single line on desktop AND mobile! */
+/* Ensure #formula-hero-header stays crisp single line on desktop, compact 2-row on phones! */
 #formula-hero-header {
   display: flex !important;
   align-items: center !important;
@@ -217,7 +228,7 @@ html[data-palla-labels="always-label"] #formula-hero-header button {
   flex-wrap: nowrap !important;
   gap: 8px !important;
 }
-#formula-hero-header > div:last-child {
+#formula-cmd-right {
   display: flex !important;
   align-items: center !important;
   flex-wrap: nowrap !important;
@@ -237,7 +248,8 @@ html.light-mode #formula-return-btn {
   border-color: #0284c7 !important;
   background: #e0f2fe !important;
 }
-#formula-hero-header button svg {
+#formula-cmd-right button svg,
+#formula-cmd-left button svg {
   width: 17px !important;
   height: 17px !important;
   max-width: 17px !important;
@@ -245,15 +257,41 @@ html.light-mode #formula-return-btn {
   flex-shrink: 0 !important;
   display: block !important;
 }
-/* Hide verbose subtitle in Formula Hero on compact screens */
+/* Hide verbose subtitle & wrap inline subject pills cleanly below icons on phones */
+@media (max-width: 1023px) {
+  #formula-hero-header {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  #formula-subject-tabs {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    order: 3 !important;
+  }
+  #formula-cmd-right {
+    order: 2 !important;
+  }
+  #gr-top-chrome.palla-cmd-row {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  #graph-subject-tabs {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    order: 3 !important;
+  }
+  #gr-cmd-right {
+    order: 2 !important;
+  }
+}
 @media (max-width: 640px) {
   #formula-hero-header p {
     display: none !important;
   }
-  #formula-hero-header button {
-    width: 32px !important;
-    min-width: 32px !important;
-    height: 32px !important;
+  #formula-cmd-right button {
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
   }
 }
 
@@ -583,4 +621,390 @@ html.light-mode #view-history .glass-card {
 #sidebar .sidebar-cat-lbl {
   padding-left: 10px;
   letter-spacing: 0.03em;
+}
+
+/* ============================================================================
+   v88 — Unified Single-Row Command Header, Hover-Safe Subject Pills,
+         Graph [◧] Fix, Universal 44px Scroll-Up Quick Dock & Card Spacing
+   ============================================================================ */
+
+/* 1. Single-Row Command Header across Formula / Graph / Flowchart vaults */
+.palla-cmd-row {
+  min-height: 44px !important;
+  gap: 8px 10px !important;
+  padding: 2px 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#gr-top-chrome.palla-ahh-sticky,
+#fl-top-chrome.palla-ahh-sticky,
+#palla-qb-top-chrome.palla-ahh-sticky {
+  position: relative !important;
+  top: auto !important;
+  transform: none !important;
+  padding: 2px 0 !important;
+  background: transparent !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+#gr-top-chrome.palla-cmd-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+#gr-cmd-left, #formula-cmd-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+}
+#gr-cmd-right, #formula-cmd-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  flex: 0 0 auto !important;
+}
+/* Ensure [◧] inline sidebar button NEVER touches/overlaps any vault icon! */
+#gr-cmd-left .palla-inline-sb-btn,
+#formula-cmd-left .palla-inline-sb-btn,
+#fl-top-chrome .palla-inline-sb-btn {
+  margin: 0 2px 0 0 !important;
+  position: static !important;
+}
+/* Uniform crisp 32px icon buttons inside Graph header */
+#gr-cmd-right .puvf-trigger-btn,
+#gr-cmd-right .palla-uh-fs-btn,
+#gr-cmd-right #graph-more-btn {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  border-radius: var(--ds-r-ctrl) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#gr-cmd-right #graph-toggle-add-btn {
+  height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: var(--ds-r-ctrl) !important;
+}
+
+/* 2. Hover-Safe Inline Subject Pills (ZERO top-border clipping on রসায়ন 165!) */
+.palla-subj-pills {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 5px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding: 4px 2px !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.palla-subj-pills::-webkit-scrollbar { display: none; }
+.palla-subj-pill {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--ds-line) !important;
+  background: var(--ds-surface) !important;
+  color: #cbd5e1 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  transform: none !important;
+  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease !important;
+}
+.palla-subj-pill:hover {
+  transform: none !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  background: var(--ds-elev) !important;
+  color: #ffffff !important;
+}
+.palla-subj-pill.is-active.is-cyan {
+  background: rgba(6, 182, 212, 0.16) !important;
+  border-color: rgba(34, 211, 238, 0.72) !important;
+  color: #ecfeff !important;
+}
+.palla-subj-pill.is-active.is-fuchsia {
+  background: rgba(192, 38, 211, 0.16) !important;
+  border-color: rgba(232, 121, 249, 0.72) !important;
+  color: #fdf4ff !important;
+}
+.palla-subj-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.34);
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 800;
+}
+.palla-subj-pill.is-active .palla-subj-cnt {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+html.light-mode .palla-subj-pill {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+html.light-mode .palla-subj-pill:hover {
+  background: #f1f5f9 !important;
+  border-color: #64748b !important;
+  color: #0f172a !important;
+}
+html.light-mode .palla-subj-pill.is-active.is-cyan {
+  background: #cffafe !important;
+  border-color: #0891b2 !important;
+  color: #164e63 !important;
+}
+html.light-mode .palla-subj-pill.is-active.is-fuchsia {
+  background: #fae8ff !important;
+  border-color: #c026d3 !important;
+  color: #701a75 !important;
+}
+html.light-mode .palla-subj-cnt {
+  background: #e2e8f0;
+  color: #475569;
+}
+html.light-mode .palla-subj-pill.is-active .palla-subj-cnt {
+  background: rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+}
+
+/* Also prevent vertical lift clipping inside Flowchart / Formula / QBank chip strips */
+.fl-subj-bar,
+.pqb-subj-mount,
+#formula-topic-chips,
+#graph-topic-chips {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+.fl-subj-bar .fl-subj-tab:hover,
+.pqb-subj-mount button:hover,
+#formula-topic-chips button:hover,
+#graph-topic-chips button:hover {
+  transform: none !important;
+}
+
+/* 3. Guarantee hidden bars NEVER occupy dead lines in Formula Vault Card view */
+#formula-quick-cols-bar.hidden,
+#formula-subtopic-bar.hidden,
+#formula-extra-opts-pop.hidden,
+html.v88-fm-card-mode #formula-quick-cols-bar {
+  display: none !important;
+}
+#formula-extra-opts-btn.is-active {
+  border-color: rgba(34, 211, 238, 0.65) !important;
+  background: rgba(6, 182, 212, 0.16) !important;
+  color: #a5f3fc !important;
+}
+/* In normal Card mode, hide duplicate fixed breadcrumb chrome-stack (Quick Dock handles scroll-up!) */
+html.v88-fm-card-mode:not(.formula-fullscreen-mode) #formula-chrome-stack {
+  display: none !important;
+}
+/* Tighten Formula Vault vertical rhythm (~200px reclaimed above Card #1!) */
+#view-formulas {
+  gap: 8px !important;
+}
+#view-formulas > * + * {
+  margin-top: 8px !important;
+}
+#view-graphs {
+  padding-top: 12px !important;
+  gap: 8px !important;
+}
+#view-graphs > * + * {
+  margin-top: 8px !important;
+}
+#view-flow {
+  padding-top: 12px !important;
+  gap: 8px !important;
+}
+#view-flow > * + * {
+  margin-top: 8px !important;
+}
+/* Tighten Battle / Quiz Create (#view-home) vertical rhythm */
+#view-home {
+  padding-top: 12px !important;
+}
+#palla-exam-preset-strip {
+  margin-bottom: 10px !important;
+  padding: 7px 10px !important;
+}
+/* Crisp Bengali formula count badge (`৩টি সূত্র` clearly legible vs `০`) */
+.fv-topic-cnt {
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+}
+html.light-mode .fv-topic-cnt {
+  color: #334155 !important;
+}
+
+/* 4. Universal 44px Scroll-Up Quick Dock (Desktop & Mobile — 100% immune to clipping!) */
+#palla-quick-dock {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  z-index: 44;
+  background: rgba(11, 15, 23, 0.96);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.65);
+  transform: translate3d(0, -120%, 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, visibility 0s linear 200ms;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+}
+#palla-quick-dock.is-shown {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease, visibility 0s linear 0s;
+}
+@media (min-width: 1024px) {
+  html[data-dsb-mode="expanded"] #palla-quick-dock { left: 256px; }
+  html[data-dsb-mode="rail"] #palla-quick-dock { left: 68px; }
+  html[data-dsb-mode="hidden"] #palla-quick-dock { left: 0; }
+  html.immersive-fullscreen #palla-quick-dock { left: 0; }
+}
+@media (max-width: 1023px) {
+  #mobile-top-header { z-index: 46 !important; }
+  #palla-quick-dock {
+    top: var(--mob-top-h, 59px);
+    height: 42px;
+    padding: 0 6px;
+    transform: translate3d(0, -260%, 0);
+  }
+  #palla-quick-dock.is-shown {
+    transform: translate3d(0, 0, 0);
+  }
+  html.immersive-fullscreen #palla-quick-dock {
+    top: 0;
+  }
+}
+html.light-mode #palla-quick-dock {
+  background: rgba(255, 255, 255, 0.98);
+  border-bottom-color: #cbd5e1;
+  box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.16);
+}
+html.shanto-mode #palla-quick-dock {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #palla-quick-dock { transition: none !important; }
+}
+.pqd-inner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.pqd-inner::-webkit-scrollbar { display: none; }
+.pqd-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  margin-right: 4px;
+  flex: 0 0 auto;
+}
+html.light-mode .pqd-title { color: #0f172a; }
+.pqd-btn {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--ds-r-ctrl);
+  border: 1px solid var(--ds-line-strong);
+  background: var(--ds-elev);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.pqd-btn svg { width: 13.5px; height: 13.5px; flex-shrink: 0; }
+.pqd-btn:hover { border-color: rgba(56, 189, 248, 0.55); color: #ffffff; }
+.pqd-btn.is-active { background: rgba(14, 165, 233, 0.22); border-color: rgba(56, 189, 248, 0.65); color: #e0f2fe; }
+.pqd-btn.is-emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+.pqd-btn.is-violet { background: rgba(139, 92, 246, 0.2); border-color: rgba(167, 139, 250, 0.55); color: #ddd6fe; }
+.pqd-btn.is-fuchsia { background: rgba(192, 38, 211, 0.2); border-color: rgba(232, 121, 249, 0.55); color: #f5d0fe; }
+.pqd-ico-only { width: 30px; padding: 0; justify-content: center; }
+.pqd-up { margin-left: auto; }
+.pqd-sb-btn { display: none; }
+@media (min-width: 1024px) {
+  html[data-dsb-mode="hidden"] .pqd-sb-btn { display: inline-flex; }
+}
+.pqd-zoom-grp {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  border-radius: var(--ds-r-ctrl);
+  border: 1px solid var(--ds-line-strong);
+  background: var(--ds-surface);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.pqd-zbtn {
+  height: 100%;
+  padding: 0 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.pqd-zbtn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.pqd-zlbl {
+  font-size: 10px;
+  font-weight: 700;
+  color: #67e8f9;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+html.light-mode .pqd-btn { background: #f8fafc; border-color: #cbd5e1; color: #1e293b; }
+html.light-mode .pqd-btn:hover { background: #e2e8f0; color: #0f172a; }
+html.light-mode .pqd-btn.is-emerald { background: #d1fae5; border-color: #10b981; color: #065f46; }
+html.light-mode .pqd-btn.is-violet { background: #ede9fe; border-color: #8b5cf6; color: #5b21b6; }
+html.light-mode .pqd-btn.is-fuchsia { background: #fae8ff; border-color: #c026d3; color: #701a75; }
+html.light-mode .pqd-zoom-grp { background: #f8fafc; border-color: #cbd5e1; }
+html.light-mode .pqd-zbtn { color: #334155; }
+html.light-mode .pqd-zlbl { color: #0e7490; }
+@media (max-width: 639px) {
+  .pqd-btn { height: 28px; padding: 0 7px; font-size: 10.5px; gap: 4px; }
+  .pqd-ico-only { width: 28px; padding: 0; }
+  .pqd-title { display: none; }
+  .pqd-hide-xs { display: none !important; }
 }
