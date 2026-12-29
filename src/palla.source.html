@@ -31703,22 +31703,45 @@ function showView(viewId, opts) {
         if (bFlows.length && window.PallaFlowAPI?.addFlows) {
           window.PallaFlowAPI.addFlows(bFlows);
         }
+        // Strict 3-slot diagram preservation (Slot A: question, Slot B: option, Slot C: explanation — zero duplication!)
         const graphSvgMap = new Map();
-        bGraphs.forEach((g) => { if (g && g.id && (g.rawSvg || g.svg)) graphSvgMap.set(g.id, g.rawSvg || g.svg); });
+        const graphPlaceMap = new Map();
+        bGraphs.forEach((g) => {
+          if (!g || !g.id) return;
+          if (g.rawSvg || g.svg) graphSvgMap.set(g.id, g.rawSvg || g.svg);
+          if (g.placement) graphPlaceMap.set(g.id, g.placement);
+        });
         const normalized = arr.map((q) => {
+          const usedInQOrOpt = new Set(Array.isArray(q.questionGraphIds) ? q.questionGraphIds : []);
           const rawOpts = Array.isArray(q.options) ? q.options.map((o) => {
             if (o && typeof o === 'object' && o.graphId && graphSvgMap.has(o.graphId)) {
-              return { ...o, media: { svg: graphSvgMap.get(o.graphId), imageUrl: null, alt: o.text || 'অপশন চিত্র' } };
+              usedInQOrOpt.add(o.graphId);
+              return { ...o, media: (o.media && (o.media.svg || o.media.imageUrl)) ? o.media : { svg: graphSvgMap.get(o.graphId), imageUrl: null, alt: o.text || 'অপশন চিত্র' } };
             }
             return o;
           }) : [];
-          const linkedExpSvg = (!q.explanationMedia?.svg && Array.isArray(q.graphIds))
-            ? (q.graphIds.map((gid) => graphSvgMap.get(gid)).find(Boolean) || '')
-            : '';
+          // Slot A: questionMedia (explicit questionGraphIds / isQuestionDiagram / questionMedia / media.svg)
+          let qMedObj = q.questionMedia && (q.questionMedia.svg || q.questionMedia.imageUrl) ? q.questionMedia : null;
+          if (!qMedObj && Array.isArray(q.questionGraphIds) && q.questionGraphIds.length) {
+            const qSvgHit = q.questionGraphIds.map((gid) => graphSvgMap.get(gid)).find(Boolean) || '';
+            if (qSvgHit) qMedObj = { svg: qSvgHit, imageUrl: null, alt: 'প্রশ্ন চিত্র' };
+          }
+          if (!qMedObj && q.isQuestionDiagram && q.media && q.media.svg) {
+            qMedObj = { svg: q.media.svg, imageUrl: null, alt: 'প্রশ্ন চিত্র' };
+          }
+          // Slot C: explanationMedia (strictly placement === 'explanation' and NOT already in Slot A or B!)
+          let eMedObj = q.explanationMedia && (q.explanationMedia.svg || q.explanationMedia.imageUrl) ? q.explanationMedia : null;
+          if (!eMedObj && Array.isArray(q.graphIds)) {
+            const expOnlyIds = q.graphIds.filter((gid) => !usedInQOrOpt.has(gid) && (!graphPlaceMap.has(gid) || graphPlaceMap.get(gid) === 'explanation'));
+            const eSvgHit = expOnlyIds.map((gid) => graphSvgMap.get(gid)).find(Boolean) || '';
+            if (eSvgHit) eMedObj = { svg: eSvgHit, imageUrl: null, alt: 'ব্যাখ্যা চিত্র' };
+          }
           const base = {
             ...q,
             options: rawOpts,
-            ...(linkedExpSvg ? { explanationMedia: { svg: linkedExpSvg, imageUrl: null, alt: 'ব্যাখ্যা চিত্র' } } : {}),
+            questionMedia: qMedObj || q.questionMedia || null,
+            isQuestionDiagram: Boolean(q.isQuestionDiagram || qMedObj),
+            ...(eMedObj ? { explanationMedia: eMedObj } : {}),
             id: String(q.id || generateId('qb')),
             createdAt: Number(q.createdAt || q.addedAt) || Date.now()
           };
@@ -32690,23 +32713,43 @@ function showView(viewId, opts) {
             const bFormulas = Array.isArray(parsed?.formulas) ? parsed.formulas : [];
             const bFlows = Array.isArray(parsed?.flowcharts) ? parsed.flowcharts : [];
             const graphMap = new Map();
-            bGraphs.forEach((g) => { if (g && g.id && (g.rawSvg || g.svg)) graphMap.set(g.id, g.rawSvg || g.svg); });
+            const graphPlaceMap = new Map();
+            bGraphs.forEach((g) => {
+              if (!g || !g.id) return;
+              if (g.rawSvg || g.svg) graphMap.set(g.id, g.rawSvg || g.svg);
+              if (g.placement) graphPlaceMap.set(g.id, g.placement);
+            });
             const rawArr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.questions) ? parsed.questions : []);
             const arr = rawArr.map((q) => {
               if (!q || typeof q !== 'object') return q;
+              const usedQOrOpt = new Set(Array.isArray(q.questionGraphIds) ? q.questionGraphIds : []);
               const rawOpts = Array.isArray(q.options) ? q.options.map((o) => {
                 if (o && typeof o === 'object' && o.graphId && graphMap.has(o.graphId)) {
-                  return { ...o, media: { svg: graphMap.get(o.graphId), imageUrl: null, alt: o.text || 'অপশন চিত্র' } };
+                  usedQOrOpt.add(o.graphId);
+                  return { ...o, media: (o.media && (o.media.svg || o.media.imageUrl)) ? o.media : { svg: graphMap.get(o.graphId), imageUrl: null, alt: o.text || 'অপশন চিত্র' } };
                 }
                 return o;
               }) : [];
-              const linkedExpSvg = (!q.explanationMedia?.svg && Array.isArray(q.graphIds))
-                ? (q.graphIds.map((gid) => graphMap.get(gid)).find(Boolean) || '')
-                : '';
+              let qMedObj = q.questionMedia && (q.questionMedia.svg || q.questionMedia.imageUrl) ? q.questionMedia : null;
+              if (!qMedObj && Array.isArray(q.questionGraphIds) && q.questionGraphIds.length) {
+                const qSvgHit = q.questionGraphIds.map((gid) => graphMap.get(gid)).find(Boolean) || '';
+                if (qSvgHit) qMedObj = { svg: qSvgHit, imageUrl: null, alt: 'প্রশ্ন চিত্র' };
+              }
+              if (!qMedObj && q.isQuestionDiagram && q.media && q.media.svg) {
+                qMedObj = { svg: q.media.svg, imageUrl: null, alt: 'প্রশ্ন চিত্র' };
+              }
+              let eMedObj = q.explanationMedia && (q.explanationMedia.svg || q.explanationMedia.imageUrl) ? q.explanationMedia : null;
+              if (!eMedObj && Array.isArray(q.graphIds)) {
+                const expOnlyIds = q.graphIds.filter((gid) => !usedQOrOpt.has(gid) && (!graphPlaceMap.has(gid) || graphPlaceMap.get(gid) === 'explanation'));
+                const eSvgHit = expOnlyIds.map((gid) => graphMap.get(gid)).find(Boolean) || '';
+                if (eSvgHit) eMedObj = { svg: eSvgHit, imageUrl: null, alt: 'ব্যাখ্যা চিত্র' };
+              }
               return {
                 ...q,
                 options: rawOpts,
-                ...(linkedExpSvg ? { explanationMedia: { svg: linkedExpSvg, imageUrl: null, alt: 'ব্যাখ্যা চিত্র' } } : {})
+                questionMedia: qMedObj || q.questionMedia || null,
+                isQuestionDiagram: Boolean(q.isQuestionDiagram || qMedObj),
+                ...(eMedObj ? { explanationMedia: eMedObj } : {})
               };
             });
             const bundleAssets = {
@@ -37333,9 +37376,38 @@ function showView(viewId, opts) {
       }
       const paperTabs = document.getElementById('graph-paper-tabs');
       if (paperTabs) {
-        paperTabs.innerHTML = [['all', 'সব'], ['1', '১ম পত্র'], ['2', '২য় পত্র']].map(([v, l]) => `<button type="button" data-graph-paper="${v}" class="graph-paper-btn btn-fx h-7 px-2 rounded-lg text-[10.5px] font-bold whitespace-nowrap ${state.graphPaper === v ? 'bg-fuchsia-600 text-white' : 'text-slate-400 hover:text-white'}">${l}</button>`).join('');
+        const plCounts = { all: all.length, question: 0, option: 0, explanation: 0, formulaCard: 0 };
+        all.forEach((g) => {
+          const p = g.placement || '';
+          if (plCounts[p] !== undefined) plCounts[p]++;
+          const svgS = String(g.rawSvg || g.svg || '');
+          if (/<rect\b/i.test(svgS) && /<text\b/i.test(svgS) && !/<path\b[^>]*[CQSTqst]|<circle\b|<ellipse\b|<polyline\b/i.test(svgS)) plCounts.formulaCard++;
+        });
+        state.graphPlacement = state.graphPlacement || 'all';
+        paperTabs.innerHTML = [
+          [['all', 'সব'], ['1', '১ম'], ['2', '২য়']].map(([v, l]) => `<button type="button" data-graph-paper="${v}" class="graph-paper-btn btn-fx h-7 px-2 rounded-lg text-[10.5px] font-bold whitespace-nowrap ${state.graphPaper === v ? 'bg-fuchsia-600 text-white' : 'text-slate-400 hover:text-white'}">${l}</button>`).join(''),
+          `<span class="w-px h-4 bg-white/15 mx-0.5"></span>`,
+          [
+            ['all', `সব ধরন`],
+            ['question', `প্রশ্ন চিত্র (${toBnNum(plCounts.question)})`],
+            ['option', `অপশন চিত্র (${toBnNum(plCounts.option)})`],
+            ['explanation', `ব্যাখ্যা (${toBnNum(plCounts.explanation)})`],
+            ['formulaCard', `সূত্র কার্ড (${toBnNum(plCounts.formulaCard)})`]
+          ].map(([v, l]) => `<button type="button" data-graph-placement="${v}" class="graph-placement-btn btn-fx h-7 px-2 rounded-lg text-[10.5px] font-bold whitespace-nowrap ${state.graphPlacement === v ? 'bg-cyan-600 text-white' : 'text-slate-400 hover:text-white'}">${l}</button>`).join('')
+        ].join('');
       }
-      const bySubjPap = all.filter((g) => (state.graphSubject === 'all' || g.subject === state.graphSubject) && (state.graphPaper === 'all' || g.paper === state.graphPaper));
+      const isFormulaCardSvg = (g) => {
+        const s = String(g.rawSvg || g.svg || '');
+        return /<rect\b/i.test(s) && /<text\b/i.test(s) && !/<path\b[^>]*[CQSTqst]|<circle\b|<ellipse\b|<polyline\b/i.test(s);
+      };
+      const bySubjPap = all.filter((g) => {
+        if (state.graphSubject !== 'all' && g.subject !== state.graphSubject) return false;
+        if (state.graphPaper !== 'all' && g.paper !== state.graphPaper) return false;
+        const gp = state.graphPlacement || 'all';
+        if (gp === 'formulaCard') return isFormulaCardSvg(g);
+        if (gp !== 'all') return (g.placement || 'explanation') === gp;
+        return true;
+      });
       const tCounts = {}; bySubjPap.forEach((g) => { const t = g.topic || 'সাধারণ'; tCounts[t] = (tCounts[t] || 0) + 1; });
       if (state.graphTopic !== 'all' && !tCounts[state.graphTopic]) state.graphTopic = 'all';
       const topicEl = document.getElementById('graph-topic-chips');
@@ -37360,7 +37432,7 @@ function showView(viewId, opts) {
                 <span class="px-1.5 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/35 text-[9.5px] font-extrabold text-fuchsia-200">${subj.short} • ${g.paper === '2' ? '২য়' : '১ম'}</span>
                 <span class="px-1.5 py-0.5 rounded bg-[#0D0F17] border border-[#252A3B] text-[9.5px] font-semibold text-slate-300">${escapeHtml(g.topic || 'সাধারণ')}</span>
               </div>
-              <div class="text-xs sm:text-sm font-bold text-white leading-snug">${escapeHtml(g.title || 'গ্রাফ')}</div>
+              <div class="text-xs sm:text-sm font-bold text-white leading-snug">${window.PallaQBEngine?.renderRichMathInline ? window.PallaQBEngine.renderRichMathInline(g.title || 'গ্রাফ') : escapeHtml(g.title || 'গ্রাফ')}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-graph-move="${escapeHtml(g.id)}" class="graph-move-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
@@ -37523,6 +37595,7 @@ function showView(viewId, opts) {
       document.addEventListener('click', (e) => {
         const sb = e.target.closest('.graph-subj-btn'); if (sb) { state.graphSubject = sb.dataset.graphSubj || 'all'; state.graphTopic = 'all'; SoundFX.click(); renderGraphsView(); return; }
         const pb = e.target.closest('.graph-paper-btn'); if (pb) { state.graphPaper = pb.dataset.graphPaper || 'all'; state.graphTopic = 'all'; SoundFX.click(); renderGraphsView(); return; }
+        const plb = e.target.closest('.graph-placement-btn'); if (plb) { state.graphPlacement = plb.dataset.graphPlacement || 'all'; state.graphTopic = 'all'; SoundFX.click(); renderGraphsView(); return; }
         const tb = e.target.closest('.graph-topic-btn'); if (tb) { state.graphTopic = tb.dataset.graphTopic || 'all'; SoundFX.click(); renderGraphsView(); return; }
         const mb = e.target.closest('.graph-move-btn'); if (mb) { SoundFX.click(); openMoveModal('graph', mb.dataset.graphMove); return; }
         const dl = e.target.closest('.graph-dl-btn');

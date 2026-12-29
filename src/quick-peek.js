@@ -291,6 +291,9 @@
 
     if (!html) return;
     closePeek();
+    // Always close Formula Peek card so two hover cards NEVER overlap or fight!
+    document.getElementById('pqb-formula-peek')?.remove();
+    document.getElementById('pqb-formula-peek-scrim')?.remove();
     activeKey = key;
     activePinned = pinned;
 
@@ -321,28 +324,36 @@
     requestAnimationFrame(() => card.classList.add('is-shown'));
   }
 
-  /* ---- Global Delegated Hover (PC) + Click (PC/Mobile) Listeners ---- */
+  /* ---- Global Delegated Hover (PC) + Click (PC/Mobile) Listeners (pointerover/out prevents child-span flicker!) ---- */
   function wireDelegation() {
-    document.addEventListener('pointerenter', (e) => {
+    document.addEventListener('pointerover', (e) => {
       if (e.pointerType !== 'mouse') return;
       const btn = e.target?.closest?.('[data-qp-kind], [data-cv-open="flow"], [data-cv-open="graph"]');
       if (!btn || btn.closest('#palla-qp-card') || btn.closest('#palla-peek-drawer')) return;
+      if (e.relatedTarget && btn.contains(e.relatedTarget)) return; // ignore internal span moves!
       const kind = btn.dataset.qpKind || btn.dataset.cvOpen;
       const itemId = btn.dataset.qpId || btn.dataset.cvId || '';
       const qid = btn.dataset.qpQid || btn.dataset.cvFromQ || btn.closest('[data-pqb-card]')?.dataset.pqbCard || '';
       if (!kind || !qid) return;
+      const key = `${kind}:${itemId}:${qid}`;
       clearTimeout(hideTimer);
+      if (activeKey === key && document.getElementById('palla-qp-card')) return;
       clearTimeout(showTimer);
-      showTimer = setTimeout(() => renderAndShow(btn, kind, itemId, qid, { pinned: false }), 120);
+      showTimer = setTimeout(() => renderAndShow(btn, kind, itemId, qid, { pinned: false }), 140);
     }, true);
 
-    document.addEventListener('pointerleave', (e) => {
+    document.addEventListener('pointerout', (e) => {
       if (e.pointerType !== 'mouse') return;
       const btn = e.target?.closest?.('[data-qp-kind], [data-cv-open="flow"], [data-cv-open="graph"]');
       if (!btn) return;
+      if (e.relatedTarget && btn.contains(e.relatedTarget)) return;
       clearTimeout(showTimer);
-      scheduleHide(220);
+      scheduleHide(260);
     }, true);
+
+    window.addEventListener('scroll', () => {
+      if (!activePinned && document.getElementById('palla-qp-card')) closePeek();
+    }, { passive: true });
 
     document.addEventListener('click', (e) => {
       const btn = e.target?.closest?.('[data-qp-kind], [data-cv-open="flow"], [data-cv-open="graph"]');

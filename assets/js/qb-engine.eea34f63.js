@@ -517,6 +517,7 @@
     const formulas = cleanPhraseList(src.formulas || (src.formulaTitle ? [src.formulaTitle] : []), 8);
     const formulaLatex = String(src.formulaLatex || '').trim();
     const formulaIds = cleanPhraseList(src.formulaIds, 12);
+    const questionGraphIds = cleanPhraseList(src.questionGraphIds, 12);
     const graphIds = cleanPhraseList(src.graphIds, 12);
     const flowchartIds = cleanPhraseList(src.flowchartIds, 12);
 
@@ -533,7 +534,7 @@
     // Separate Pre-Answer questionMedia vs Post-Answer explanationMedia (ANTI-SPOILER!)
     // Rule: Default imported `চিত্রSVG:` / legacy `media.svg` / `svgSlide` -> explanationMedia (post-answer ONLY)
     //       unless explicitly tagged as questionMedia / `প্রশ্নচিত্রSVG:` / `isQuestionDiagram: true`.
-    const isExplicitQuestionDiag = Boolean(src.isQuestionDiagram);
+    const isExplicitQuestionDiag = Boolean(src.isQuestionDiagram || questionGraphIds.length > 0 || (src.questionMedia && (src.questionMedia.svg || src.questionMedia.imageUrl)));
     let qSvg = '';
     let qImageUrl = '';
     let qAlt = null;
@@ -650,6 +651,7 @@
       formulas,
       formulaLatex,
       formulaIds,
+      questionGraphIds,
       graphIds,
       flowchartIds,
       examSource: String(src.examSource || refLabel || '').trim(),
@@ -1068,8 +1070,14 @@
 
   /* ---- 7. Unified KaTeX Inline vs Block Math + Safe Lightweight Markdown Renderer ---- */
   function renderKatexExpr(expr, displayMode) {
-    const clean = String(expr || '').trim();
+    let clean = String(expr || '').trim();
     if (!clean) return '';
+    // Fix literal < and > inside math mode so HTML sanitizers NEVER strip |a-b|<k into |a-b|k!
+    clean = clean.replace(/(?<!\\)<(?!=)/g, '\\lt ').replace(/(?<!\\)>(?!=)/g, '\\gt ');
+    // Wrap multiline \\ expressions outside aligned/gathered/cases/matrix/array
+    if (displayMode && /\\\\/.test(clean) && !/\\begin\{(?:aligned|gathered|cases|matrix|pmatrix|bmatrix|vmatrix|array)\}/.test(clean)) {
+      clean = `\\begin{gathered}${clean}\\end{gathered}`;
+    }
     if (root.katex && typeof root.katex.renderToString === 'function') {
       try {
         return root.katex.renderToString(clean, {

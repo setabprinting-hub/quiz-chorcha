@@ -3087,6 +3087,7 @@
     }
 
     closeFormulaPeek();
+    window.PallaQuickPeek?.close?.(); // never overlap Formula Peek with Quick-Peek card!
     let activeIdx = 0;
     const card = document.createElement('div');
     card.id = 'pqb-formula-peek';
