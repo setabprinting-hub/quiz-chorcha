@@ -17889,13 +17889,38 @@ function showView(viewId, opts) {
           };
           return (E && typeof E.normalizeQuestion === 'function') ? E.normalizeQuestion(base) : normalizeQuestionObj(base);
         });
-        state.questionBank = normalized;
+        if (opts.mergeExisting && Array.isArray(state.questionBank) && state.questionBank.length) {
+          // Non-destructive smart merge: keep ANY custom user-added questions while adding ALL 1420 built-in questions!
+          const existingIds = new Set(normalized.map((q) => String(q.id || '')).filter(Boolean));
+          const makeK = (q) => {
+            const h = q.stemHash || (E ? E.computeStemHash(q.stem || q.question) : '');
+            const ex = String(q.examSource || q.reference || '').toLowerCase().replace(/\s+/g, ' ').trim();
+            return h ? (ex ? `${h}||${ex}` : h) : '';
+          };
+          const existingKeys = new Set(normalized.map(makeK).filter(Boolean));
+          const userExtras = state.questionBank.filter((q) => {
+            if (!q) return false;
+            if (q.id && existingIds.has(String(q.id))) return false;
+            const k = makeK(q);
+            if (k && existingKeys.has(k)) return false;
+            // Skip obsolete starter samples
+            if (String(q.reference || '').startsWith('নমুনা')) return false;
+            return true;
+          });
+          state.questionBank = normalized.concat(userExtras);
+        } else {
+          state.questionBank = normalized;
+        }
         state.qbankSelectedIds.clear();
         localStorage.removeItem(QBANK_USER_CLEARED_KEY);
-        localStorage.setItem(QBANK_SEEDED_KEY, version || '1');
+        localStorage.setItem(QBANK_SEEDED_KEY, version || 'buet-qbank-1420-v72');
+        window.__PALLA_QBANK_HYDRATED_VER__ = version || 'buet-qbank-1420-v72';
         saveQuestionBank();
-        logQBankUpdate({ action, label, total: normalized.length, added: normalized.length, version, counts: computeQBankCounts(normalized) });
+        if (typeof renderGraphsView === 'function') renderGraphsView();
+        logQBankUpdate({ action, label, total: state.questionBank.length, added: normalized.length, version, counts: computeQBankCounts(state.questionBank) });
         if (typeof renderQBankView === 'function') renderQBankView();
+        const qbSide = document.getElementById('sidebar-qbank-count');
+        if (qbSide) qbSide.textContent = toBnNum(state.questionBank.length);
         const kpi = document.getElementById('dash-kpi-vault');
         if (kpi && typeof getDefaultFormulasLazy === 'function') kpi.textContent = String(getDefaultFormulasLazy().length + state.questionBank.length);
         if (!silent) showToast(`✓ ${toBnNum(normalized.length)}টি ডিফল্ট প্রশ্ন লোড হয়েছে (${label})`, 'success');
@@ -18031,8 +18056,28 @@ function showView(viewId, opts) {
 
     function loadQuestionBank() {
       const E = window.PallaQBEngine;
+      const targetVer = (window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.version) || 'buet-qbank-1420-v72';
+      // Never overwrite an already-hydrated v72 in-memory bank with stale localStorage!
+      if (window.__PALLA_QBANK_HYDRATED_VER__ === targetVer && Array.isArray(state.questionBank) && state.questionBank.length >= 1420) {
+        return;
+      }
       try {
-        const raw = localStorage.getItem(QBANK_STORAGE_KEY);
+        const useIdbOnly = localStorage.getItem(QBANK_STORAGE_KEY + '_idb') === '1';
+        const raw = useIdbOnly ? null : localStorage.getItem(QBANK_STORAGE_KEY);
+        if (useIdbOnly && window.PallaStore?.getMeta) {
+          window.PallaStore.getMeta('qbank_v72').then((idbArr) => {
+            if (Array.isArray(idbArr) && idbArr.length >= 1420) {
+              state.questionBank = idbArr;
+              window.__PALLA_QBANK_HYDRATED_VER__ = targetVer;
+              if (typeof renderQBankView === 'function') renderQBankView();
+              const qbSide = document.getElementById('sidebar-qbank-count');
+              if (qbSide) qbSide.textContent = toBnNum(state.questionBank.length);
+            } else {
+              applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: false });
+            }
+          }).catch(() => applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: false }));
+          return;
+        }
         if (raw) {
           const arr = JSON.parse(raw);
           if (Array.isArray(arr)) {
@@ -18064,20 +18109,13 @@ function showView(viewId, opts) {
                 state.questionBank = cls.questions;
               }
             }
-            // Upgrade old built-in 4-sample, 100-Q, OR 400-Q default seamlessly to new 1420-Q integrated default JSON
+            // ALWAYS upgrade stale seeded banks (398, 400, 499, 100, starter, or missing 144 SVG graphs!)
+            // non-destructively via mergeExisting so ZERO user-added questions are lost!
             const curSeed = localStorage.getItem(QBANK_SEEDED_KEY) || '';
             const targetVer = (window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.version) || 'buet-qbank-1420-v71';
-            const isLegacyStarterOnly = state.questionBank.length > 0 && state.questionBank.length <= 4
-              && state.questionBank.every((q) => String(q.reference || '').startsWith('নমুনা'));
-            const isOldBuiltin = (
-              (curSeed === 'buet-preli-24-25-v56' && state.questionBank.length <= 105) ||
-              (curSeed === 'buet-preli-400-v62' && state.questionBank.length <= 405) ||
-              (curSeed !== targetVer && state.questionBank.length === 499)
-            ) && !getAdminDefaultSnapshot();
-            if ((state.questionBank.length === 0 || isLegacyStarterOnly || isOldBuiltin) && !localStorage.getItem(QBANK_USER_CLEARED_KEY)) {
-              if ((window.__PALLA_DEFAULT_QBANK_URL__ && curSeed !== targetVer) || getAdminDefaultSnapshot()) {
-                setTimeout(() => { applyDefaultQBank({ auto: true, silent: true }); }, 0);
-              }
+            const needUpgrade = (curSeed !== targetVer) || (state.questionBank.length < 1420 && curSeed === '') || (Array.isArray(state.graphs) && state.graphs.length < 144 && curSeed !== targetVer);
+            if (needUpgrade && !localStorage.getItem(QBANK_USER_CLEARED_KEY) && window.__PALLA_DEFAULT_QBANK_URL__) {
+              setTimeout(() => { applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: true }); }, 0);
             }
             return;
           }
@@ -18104,14 +18142,17 @@ function showView(viewId, opts) {
 
     function saveQuestionBank() {
       try {
-        const raw = JSON.stringify(state.questionBank);
         if (window.PallaStore?.setMeta) {
-          try { window.PallaStore.setMeta('qbank_v71', state.questionBank); } catch (ie) {}
+          try { window.PallaStore.setMeta('qbank_v72', state.questionBank); } catch (ie) {}
         }
         try {
+          const raw = JSON.stringify(state.questionBank);
           localStorage.setItem(QBANK_STORAGE_KEY, raw);
+          try { localStorage.removeItem(QBANK_STORAGE_KEY + '_idb'); } catch (e3) {}
         } catch (qe) {
-          // If 1420+ inline-SVG QBank exceeds 5MB localStorage quota, persist metadata + keep full bank in IndexedDB!
+          // 1420+ Qs + inline SVGs exceeded ~5MB localStorage quota!
+          // Remove stale smaller bank so loadQuestionBank() NEVER overwrites memory/IndexedDB with old 398!
+          try { localStorage.removeItem(QBANK_STORAGE_KEY); } catch (e2) {}
           try { localStorage.setItem(QBANK_STORAGE_KEY + '_idb', '1'); } catch (e2) {}
         }
       } catch (e) {
