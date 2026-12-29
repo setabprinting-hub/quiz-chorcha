@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v83'
+CACHE_VERSION = 'palla-pwa-v84'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -378,6 +378,7 @@ def main():
     uvf_url, _, uvf_sz = write_hashed(ASSETS_JS, 'universal-filter', 'js', open(os.path.join(ROOT, 'src', 'universal-filter.js'), 'rb').read())
     dsb_url, _, dsb_sz = write_hashed(ASSETS_JS, 'desktop-sidebar-modes', 'js', open(os.path.join(ROOT, 'src', 'desktop-sidebar-modes.js'), 'rb').read())
     pro_url, _, pro_sz = write_hashed(ASSETS_JS, 'pro-features', 'js', open(os.path.join(ROOT, 'src', 'pro-features.js'), 'rb').read())
+    uhu_url, _, uhu_sz = write_hashed(ASSETS_JS, 'unified-header-ux', 'js', open(os.path.join(ROOT, 'src', 'unified-header-ux.js'), 'rb').read())
     cv_url, _, cv_sz = write_hashed(ASSETS_JS, 'cross-vault', 'js', open(os.path.join(ROOT, 'src', 'cross-vault.js'), 'rb').read())
     qb_url, _, qb_sz = write_hashed(ASSETS_JS, 'qbank-upgrade', 'js', open(os.path.join(ROOT, 'src', 'qbank-upgrade.js'), 'rb').read())
 
@@ -403,6 +404,7 @@ def main():
         f'\n<script defer src="{uvf_url}"></script>'
         f'\n<script defer src="{dsb_url}"></script>'
         f'\n<script defer src="{pro_url}"></script>'
+        f'\n<script defer src="{uhu_url}"></script>'
         f'\n<script defer src="{cv_url}"></script>'
         f'\n<script defer src="{qb_url}"></script>\n'
     )
@@ -443,6 +445,7 @@ def main():
         uvf_url,
         dsb_url,
         pro_url,
+        uhu_url,
         cv_url,
         qb_url,
         './assets/vendor/katex/katex.min.css',

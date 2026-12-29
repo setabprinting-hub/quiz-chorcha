@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v83 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v83';
+// Palla Local-First Service Worker palla-pwa-v84 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v84';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./palla.html",
@@ -11,7 +11,7 @@ const PRECACHE_ASSETS = [
   "./assets/css/fonts.8fa18691.css",
   "./assets/css/tailwind.ba07a97d.css",
   "./assets/css/app.94558f42.css",
-  "./assets/css/design-tokens.8b57ac8a.css",
+  "./assets/css/design-tokens.afc25aa8.css",
   "./assets/js/qb-topic-classifier.26fada7e.js",
   "./assets/js/qb-engine.668ac550.js",
   "./assets/js/store.294042e6.js",
@@ -25,8 +25,9 @@ const PRECACHE_ASSETS = [
   "./assets/js/quick-peek.ce67f0fa.js",
   "./assets/js/auto-hide-header.565fe801.js",
   "./assets/js/universal-filter.6b71b1de.js",
-  "./assets/js/desktop-sidebar-modes.7e64d482.js",
+  "./assets/js/desktop-sidebar-modes.dadf8b71.js",
   "./assets/js/pro-features.d31e325c.js",
+  "./assets/js/unified-header-ux.d19356f5.js",
   "./assets/js/cross-vault.7b4fa281.js",
   "./assets/js/qbank-upgrade.67641cf8.js",
   "./assets/vendor/katex/katex.min.css",
@@ -78,7 +79,7 @@ const PRECACHE_ASSETS = [
   "./data/formulas/physics-1.0714a0f9.json",
   "./data/formulas/physics-2.23926f1d.json",
   "./data/default-qbank.71b06983.json",
-  "./data/manifest.b4d0e4bd.json"
+  "./data/manifest.6c37b8a7.json"
 ];
 
 self.addEventListener('install', (event) => {

@@ -130,6 +130,11 @@
       appMain.classList.toggle('lg:pl-14', mode === 'hidden' && !root.classList.contains('in-battle-active'));
     }
 
+    // Keep legacy state flag in sync so switchView() never strips the 56px gutter
+    try {
+      if (window.state) window.state.sidebarCollapsed = (mode === 'hidden');
+    } catch (_) {}
+
     if (expandBtn && isDesktop()) {
       const showExpand = mode === 'hidden' && !root.classList.contains('formula-fullscreen-mode') && !root.classList.contains('in-battle-active');
       expandBtn.classList.toggle('hidden', !showExpand);
@@ -201,6 +206,12 @@
         e.preventDefault();
         e.stopImmediatePropagation();
         applyMode('expanded');
+        return;
+      }
+      // Re-assert gutter after any sidebar/nav view switch
+      if (e.target.closest('[data-nav]')) {
+        const cur = document.documentElement.getAttribute('data-dsb-mode') || 'expanded';
+        setTimeout(() => applyMode(cur, { skipSave: true }), 40);
       }
     }, true);
 
