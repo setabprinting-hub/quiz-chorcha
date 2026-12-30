@@ -2134,22 +2134,6 @@
       transform: translateX(120%);
     }
 
-    @keyframes rippleBurst {
-      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.42; }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
-    }
-    .click-ripple {
-      position: absolute;
-      border-radius: 9999px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 72%);
-      pointer-events: none;
-      animation: rippleBurst 0.45s var(--m3-emph-decel) forwards;
-      z-index: 5;
-    }
-    html.light-mode .click-ripple {
-      background: radial-gradient(circle, rgba(14,116,144, 0.24) 0%, rgba(14,116,144, 0) 72%);
-    }
-
     /* Auto-next bar shimmer */
     @keyframes barShimmer {
       0% { background-position: 200% 0; }
@@ -8641,7 +8625,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       <div id="side-explanation-header" class="px-3 py-2 border-b border-emerald-500/25 flex items-center justify-between gap-1.5 shrink-0">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-[11px] font-bold shrink-0">✦</span>
-          <span id="side-explanation-title" class="text-xs font-extrabold text-emerald-300 truncate">সামগ্রিক ব্যাখ্যা</span>
+          <button type="button" aria-expanded="false" aria-controls="side-explanation-body" id="side-explanation-title" class="text-xs font-extrabold text-emerald-300 truncate">সামগ্রিক ব্যাখ্যা</button>
           <kbd class="kbd-cap">A</kbd>
         </div>
         <div id="side-exp-tools" class="flex items-center gap-1 shrink-0">
@@ -9912,6 +9896,12 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       </div>
 
       <div class="p-5 space-y-3 overflow-y-auto">
+        <fieldset id="material-settings" class="canvas-controls">
+          <legend>Material Expressive</legend>
+          <label><input type="checkbox" data-canvas="thinOutlines"> পাতলা বর্ডার দেখাও</label>
+          <label><input type="checkbox" data-canvas="tapRipple"> ট্যাপে নরম আলো</label>
+          <label><input type="checkbox" data-canvas="movingWave"> চলমান সময়ের ঢেউ</label>
+        </fieldset>
         <fieldset id="scrollinger-settings" class="canvas-controls">
           <legend>স্ক্রল • Scrollinger</legend>
           <label><input type="checkbox" value="header"> স্ক্রলে হেডার লুকাও</label>
@@ -10519,6 +10509,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             <label><input type="checkbox" data-canvas="miniDial"> ছোট ডায়াল</label>
             <label><input type="checkbox" data-canvas="strongContrast"> উচ্চ কনট্রাস্ট</label>
             <label><input type="checkbox" data-canvas="validateOnly"> শুধু ঠিক / ভুল দেখাও</label>
+            <label><input type="checkbox" data-canvas="autoExplain"> উত্তরের পর নিজে থেকেই ব্যাখ্যা খুলুন</label>
             <label><input type="checkbox" data-canvas="openReview"> শেষে রিভিউ খুলুন</label>
             <label><input type="checkbox" data-canvas="quietMotion"> কম মোশন</label>
             <label><input type="checkbox" data-canvas="soundEnabled"> সাউন্ড</label>
@@ -11252,6 +11243,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     let signOut = globalThis.__qcFirebaseMock?.signOut || null;
     let setPersistence = globalThis.__qcFirebaseMock?.setPersistence || null;
     let browserLocalPersistence = globalThis.__qcFirebaseMock?.browserLocalPersistence || null;
+    let initializeFirestore = null;
     let getFirestore = globalThis.__qcFirebaseMock?.getFirestore || null;
     let doc = globalThis.__qcFirebaseMock?.doc || null;
     let setDoc = globalThis.__qcFirebaseMock?.setDoc || null;
@@ -11630,7 +11622,8 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       wrongShakeEnabled: false,
       soundEnabled: true,
       splitCanvas: false, hideQuizSidebar: false, miniDial: false,
-      strongContrast: false, validateOnly: false, openReview: false,
+      strongContrast: false, validateOnly: false, openReview: false, autoExplain: true,
+      thinOutlines: false, tapRipple: true, movingWave: true,
       quietMotion: false, oceanAccent: false, largePrint: false, squareCards: false,
       muteAllVoices: false,
       voiceWaveEnabled: true,
@@ -12094,22 +12087,32 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     }
 
     // Tactile Material 3 Click Ripple Effect (Zero Forced-Reflow Append)
-    function spawnButtonRipple(event, targetEl) {
-      if (!targetEl || targetEl.disabled) return;
-      const rect = targetEl.getBoundingClientRect();
-      const size = Math.max(rect.width, rect.height) * 1.45;
-      const x = (event.clientX || rect.left + rect.width / 2) - rect.left;
-      const y = (event.clientY || rect.top + rect.height / 2) - rect.top;
-      requestAnimationFrame(() => {
-        const ripple = document.createElement('span');
-        ripple.className = 'click-ripple';
-        ripple.style.width = `${size}px`;
-        ripple.style.height = `${size}px`;
-        ripple.style.left = `${x}px`;
-        ripple.style.top = `${y}px`;
-        targetEl.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 500);
-      });
+    function spawnButtonRipple(event, target) {
+      if (!target || target.disabled || target.matches('[aria-disabled=true]') ||
+          !state.gamePrefs.tapRipple || event.button > 0) return;
+      const rect = target.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const keyboard = event.type === 'keydown';
+      const x = keyboard ? rect.width / 2 : event.clientX - rect.left;
+      const y = keyboard ? rect.height / 2 : event.clientY - rect.top;
+      const radius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y));
+      // The transient surface survives replacement of a selected answer.
+      const surface = document.createElement('span');
+      surface.className = 'material-press';
+      surface.setAttribute('aria-hidden', 'true');
+      Object.assign(surface.style, { left:rect.left+'px', top:rect.top+'px', width:rect.width+'px',
+        height:rect.height+'px', borderRadius:getComputedStyle(target).borderRadius });
+      const ink = document.createElement('span');
+      Object.assign(ink.style, { left:x+'px', top:y+'px', width:2*radius+'px', height:2*radius+'px' });
+      surface.append(ink);
+      (document.fullscreenElement || document.body).append(surface);
+      const quiet = document.documentElement.matches('.shanto-mode,.canvas-quietMotion') ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const motion = ink.animate(quiet ? [{opacity:.65},{opacity:0}] : [
+        {transform:'scale(.03)',opacity:.65}, {transform:'scale(.72)',opacity:1,offset:.38},
+        {transform:'scale(1.2)',opacity:0}
+      ], {duration:quiet ? 120 : 490, easing:'cubic-bezier(.2,0,0,1)'});
+      motion.onfinish = motion.oncancel = () => surface.remove();
     }
 
     function getGlobalToastMode() {
@@ -15562,6 +15565,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           signOut = authMod.signOut;
           setPersistence = authMod.setPersistence;
           browserLocalPersistence = authMod.browserLocalPersistence;
+          initializeFirestore = fsMod.initializeFirestore;
           getFirestore = fsMod.getFirestore;
           doc = fsMod.doc;
           setDoc = fsMod.setDoc;
@@ -15580,7 +15584,12 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           appId: "1:890149026684:web:fdb501f3e564ad307382f9"
         };
         const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
+        // Streaming Listen can be buffered or dropped by intermediaries even
+        // after the WebChannel handshake succeeds. Keep real snapshot listeners.
+        db = initializeFirestore ? initializeFirestore(app, {
+          experimentalForceLongPolling: true,
+          experimentalLongPollingOptions: { timeoutSeconds: 20 }
+        }) : getFirestore(app);
         auth = getAuth(app);
 
         // Ensure auth session persists across page refreshes & redirects
@@ -17933,15 +17942,29 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       }
     }
 
-    function canvasKeys() { return Array.from(document.querySelectorAll('[data-canvas]')); }
+    function canvasKeys() { return Array.from(document.querySelectorAll('#canvas-settings [data-canvas]')); }
+    document.getElementById('material-settings').addEventListener('change', ({target}) => {
+      if (!target.matches('input[data-canvas]')) return;
+      state.gamePrefs[target.dataset.canvas] = target.checked;
+      saveGamePrefs();
+    });
     function syncCanvas(p) {
-      for (const el of canvasKeys()) {
+      for (const el of document.querySelectorAll('[data-canvas]')) {
         const key = el.dataset.canvas;
         el.checked = !!p[key];
         document.documentElement.classList.toggle('canvas-' + key, el.checked);
       }
       document.documentElement.classList.toggle('canvas-split', !!p.splitCanvas);
       window.PallaQuizSidebar?.();
+    }
+    function setExplanationOpen(open) {
+      for (const id of ['battle-explanation-body','side-explanation-body']) {
+        document.getElementById(id).classList.toggle('hidden', !open);
+      }
+      for (const id of ['toggle-explanation-btn','side-explanation-title']) {
+        document.getElementById(id).setAttribute('aria-expanded', String(open));
+      }
+      document.getElementById('explanation-chevron').classList.toggle('rotate-180', !open);
     }
     function updateCanvas() {
       state.lastOptionsRenderKey = '';
@@ -17951,11 +17974,13 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     document.getElementById('canvas-settings').addEventListener('change', ({target}) => {
       if (!canvasKeys().includes(target)) return;
       state.gamePrefs[target.dataset.canvas] = target.checked;
+      if (target.dataset.canvas === 'autoExplain') setExplanationOpen(target.checked);
       updateCanvas();
     });
     document.getElementById('canvas-reset').addEventListener('click', () => {
       for (const input of canvasKeys()) state.gamePrefs[input.dataset.canvas] = DEFAULT_GAME_PREFS[input.dataset.canvas];
       for (const key of ['optionFontSize','optionFontPx','optionShrinkOnReveal','optionPollStyle']) state.gamePrefs[key] = DEFAULT_GAME_PREFS[key];
+      setExplanationOpen(state.gamePrefs.autoExplain);
       applyLayoutPreset('study-canvas');
     });
     syncCanvas(state.gamePrefs);
@@ -21323,11 +21348,6 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         }
         renderCustomEmojisUI();
 
-        const expBodyReset = document.getElementById('battle-explanation-body');
-        const expChevReset = document.getElementById('explanation-chevron');
-        if (expBodyReset) expBodyReset.classList.remove('hidden');
-        if (expChevReset) expChevReset.classList.remove('rotate-180');
-
         const _E = window.PallaQBEngine;
         let _stemText = String(question.question || question.stem || '');
         if (_E && typeof _E.detectStemBleed === 'function' && _E.detectStemBleed(_stemText).length) {
@@ -21837,8 +21857,10 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           sideExpBody.className = 'math-render p-3.5 text-emerald-100/95 leading-relaxed overflow-y-auto flex-1 min-h-[72px] transition-[font-size] duration-150';
           sideExpBody.innerHTML = buildFullExpInner();
           renderMathAll(sideExpBody);
-        } else if (sideExpBody) {
-          sideExpBody.classList.remove('hidden');
+        }
+        if (expWrap.dataset.expandedFor !== qAnimKey) {
+          expWrap.dataset.expandedFor = qAnimKey;
+          setExplanationOpen(state.gamePrefs.autoExplain);
         }
         if (sideExpTools) sideExpTools.classList.remove('hidden');
         if (sideExpTitle) sideExpTitle.textContent = isWrittenQ ? 'সমাধান ও বিস্তারিত ব্যাখ্যা' : 'সামগ্রিক ব্যাখ্যা';
@@ -22080,7 +22102,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       if (bar) {
         bar.style.transition = 'none';
         bar.style.transformOrigin = 'left center';
-        bar.style.transform = `scaleX(${ratio})`;
+        bar.style.clipPath = `inset(0 ${(1 - ratio) * 100}% 0 0 round 5px)`;
       }
       if (circRing) {
         circRing.style.strokeDashoffset = String((213.63 * (1 - ratio)).toFixed(2));
@@ -22098,6 +22120,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       if (questionTimerLastUrgentTier !== dialThemeKey) {
         questionTimerLastUrgentTier = dialThemeKey;
         if (bar) {
+          bar.dataset.phase = tier;
           bar.className = tier === 'paused'
             ? 'h-full w-full bg-gradient-to-r from-slate-500 to-slate-400 rounded-full opacity-75'
             : tier === 'final3'
@@ -22495,6 +22518,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         if (topTimerBar) {
           topTimerBar.style.transition = 'none';
           topTimerBar.style.transformOrigin = 'left center';
+          topTimerBar.dataset.phase = reviewTier;
           topTimerBar.className = (reviewTier === 'paused' || reviewTier === 'manual')
             ? 'h-full w-full bg-gradient-to-r from-slate-500 to-slate-400 rounded-full opacity-75'
             : reviewTier === 'final3'
@@ -22525,7 +22549,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         }
       }
 
-      if (topTimerBar) topTimerBar.style.transform = `scaleX(${autoPlayEnabled ? remainRatio : 1})`;
+      if (topTimerBar) topTimerBar.style.clipPath = `inset(0 ${autoPlayEnabled ? (1 - remainRatio) * 100 : 0}% 0 0 round 5px)`;
       if (topTimerNum && topTimerNum.textContent !== shortSec) topTimerNum.textContent = shortSec;
       if (circRing) circRing.style.strokeDashoffset = String((213.63 * ratio).toFixed(2));
       if (circOrbitWrap) circOrbitWrap.setAttribute('transform', `rotate(${((autoPlayEnabled ? remainRatio : 1) * 360).toFixed(1)} 40 40)`);
@@ -25972,11 +25996,15 @@ function showView(viewId, opts) {
     }
 
     function initEventListeners() {
+      const paintPress = e => spawnButtonRipple(e, e.target.closest?.(
+        'button, a[href], [role="button"], [role="tab"], .nav-item, .btn-fx, .canvas-controls label'));
+      document.addEventListener('pointerdown', paintPress, {capture:true, passive:true});
+      document.addEventListener('keydown', e => {
+        if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) paintPress(e);
+      }, true);
       // Tactile Material 3 ripple, Push-to-Talk touch/pointer hold & audio playback unlock across iOS/Android/Desktop
       document.addEventListener('pointerdown', (e) => {
         VoiceEngine.unlockAudioPlayback();
-        const fxBtn = e.target.closest('.btn-sheen, .battle-option-btn, .nav-item, .ptt-hold-btn, .toggle-self-mic-btn, .toggle-self-mic-icon-btn');
-        if (fxBtn) spawnButtonRipple(e, fxBtn);
         const pttBtn = e.target.closest('.ptt-hold-btn');
         if (pttBtn) {
           VoiceEngine.startPushToTalk({ fromPointer: true });
@@ -26979,7 +27007,7 @@ function showView(viewId, opts) {
           const sideExpCard = document.getElementById('side-explanation-card');
           if (sideExpCard && !sideExpCard.classList.contains('hidden')) {
             e.preventDefault();
-            document.getElementById('side-explanation-body')?.classList.toggle('hidden');
+            document.getElementById('side-explanation-title')?.click();
           } else if (expWrap && !expWrap.classList.contains('hidden')) {
             e.preventDefault();
             document.getElementById('toggle-explanation-btn')?.click();
@@ -27803,10 +27831,12 @@ function showView(viewId, opts) {
         if (state.gamePrefs.soundEnabled) SoundFX.click();
       });
 
-      document.getElementById('toggle-explanation-btn').addEventListener('click', () => {
-        document.getElementById('battle-explanation-body').classList.toggle('hidden');
-        document.getElementById('explanation-chevron').classList.toggle('rotate-180');
-      });
+      for (const id of ['toggle-explanation-btn', 'side-explanation-title']) {
+        document.getElementById(id).addEventListener('click', () => {
+          if (document.getElementById('battle-explanation-wrap').dataset.hasExp !== '1') return;
+          setExplanationOpen(document.getElementById('battle-explanation-body').classList.contains('hidden'));
+        });
+      }
 
       const toggleAutoNextPause = () => {
         const room = state.roomData;

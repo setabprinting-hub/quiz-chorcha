@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v106 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v106';
+// Palla Local-First Service Worker palla-pwa-v107 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v107';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./palla.html",
@@ -10,17 +10,17 @@ const PRECACHE_ASSETS = [
   "./icon-maskable-512.png",
   "./assets/css/fonts.8fe0705d.css",
   "./assets/css/tailwind.8dbd7fc6.css",
-  "./assets/css/app.6dc7ab55.css",
+  "./assets/css/app.4c6b3f13.css",
   "./assets/css/design-tokens.54712470.css",
   "./assets/css/minimal-theme-v85.8cb5b5a4.css",
   "./assets/css/v98-design-system.61b20b9b.css",
   "./assets/css/rebuild-ui.68429c49.css",
-  "./assets/css/quiz-canvas.b0436590.css",
+  "./assets/css/quiz-canvas.d0ce7969.css",
   "./assets/js/qb-topic-classifier.26fada7e.js",
   "./assets/js/qb-engine.374b05ce.js",
   "./assets/js/store.418d83f3.js",
   "./assets/js/compute-worker.3e47a3d0.js",
-  "./assets/js/module-app.6301520b.js",
+  "./assets/js/module-app.d6e46420.js",
   "./assets/js/chrome-ui.d5b6e2ec.js",
   "./assets/js/glass-cursor.c0ab41c6.js",
   "./assets/js/live-room-studio.6e3387d8.js",
@@ -37,7 +37,7 @@ const PRECACHE_ASSETS = [
   "./assets/js/unified-command-bar.41ca8bd0.js",
   "./assets/js/cross-vault.4859dcd4.js",
   "./assets/js/qbank-upgrade.f49c9e9b.js",
-  "./assets/js/rebuild-ui.1b162dba.js",
+  "./assets/js/rebuild-ui.e5ebd1e2.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
@@ -87,7 +87,7 @@ const PRECACHE_ASSETS = [
   "./data/formulas/physics-1.0714a0f9.json",
   "./data/formulas/physics-2.23926f1d.json",
   "./data/default-qbank.da950523.json",
-  "./data/manifest.a4beb5bb.json"
+  "./data/manifest.83d883d8.json"
 ];
 
 self.addEventListener('install', (event) => {

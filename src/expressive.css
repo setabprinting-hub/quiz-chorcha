@@ -41,8 +41,28 @@ html #view-battle .canvas-board :is(.ex-chat,.ex-clock,.ex-hint,#battle-question
 .ex-hint:not([hidden]),.ex-clock:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ex-clock #battle-timer-bar-wrap {position:relative!important;flex:1}
 html #view-battle #battle-question-image-wrap :is(img,svg:not(.rw-icon)) {max-inline-size:100%!important;max-height:36dvh;object-fit:contain;margin:auto}
-html #view-battle #battle-timer-bar-wrap {height:10px!important;background:transparent!important}
-html #view-battle #battle-timer-bar {background:var(--sc-mint)!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 5Q10 -1 20 5T40 5' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E") repeat-x center}
+/* The clock clips a full-width moving wave, never scales its wavelength. */
+html #view-battle #battle-timer-bar-wrap {
+  height:12px!important;background:transparent!important;overflow:hidden;isolation:isolate;
+}
+html #view-battle #battle-timer-bar {
+  background:transparent!important;position:relative;will-change:clip-path!important;
+  color:var(--sc-mint);box-shadow:none!important;
+}
+html #view-battle #battle-timer-bar:is([data-phase=warn5],[data-phase=manual]) {color:var(--sc-sun)}
+html #view-battle #battle-timer-bar[data-phase=final3] {color:var(--sc-rose)}
+html #view-battle #battle-timer-bar[data-phase=review] {color:var(--sc-lav)}
+html #view-battle #battle-timer-bar[data-phase=paused] {color:var(--sc-sub)}
+html #view-battle #battle-timer-bar::before {
+  content:"";position:absolute;inset:0 -88px 0 0;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='12'%3E%3Cpath d='M-44 8.5 C-22 8.5 -22 3.5 0 3.5 S22 8.5 44 8.5 S66 3.5 88 3.5 S110 8.5 132 8.5' fill='none' stroke='black' stroke-width='4.6'/%3E%3C/svg%3E") repeat-x center;
+}
+@keyframes material-wave {to {transform:translate3d(-88px,0,0)}}
+@media(prefers-reduced-motion:no-preference) {
+  html.canvas-movingWave:not(.shanto-mode,.canvas-quietMotion) #view-battle #battle-timer-bar:not([data-phase=paused],[data-phase=manual])::before {
+    animation:material-wave 4.5s linear infinite!important;
+  }
+}
 html #view-battle #battle-top-hud button:not(.hidden),html #battle-gear-popover #battle-q-zoom-slot button,html #close-layout-studio-modal,html #view-battle .ex-key {
   width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:0!important;
   border-radius:var(--ex-inner)!important;align-items:center;justify-content:center;
@@ -192,3 +212,68 @@ html.shanto-mode .ex-editor *,html.canvas-quietMotion .ex-editor * {animation:no
   html #view-battle #battle-stage:has(.ex-media) #battle-stage-header-row:not(:has(#battle-stage-meta-right)) {margin-bottom:2px!important}
   html #view-battle .ex-foot #live-scoreboard-strip>[data-voice-card] {padding-block:2px!important}
 }
+
+/* Shared Material surfaces. Retain keyboard focus, diagram strokes, table
+   rules, error indicators, high contrast and the user's outline preference. */
+html[data-ex-tone] {
+  --material-low:color-mix(in srgb,var(--sc-panel) 96%,var(--ex-accent));
+  --material-high:color-mix(in srgb,var(--sc-panel) 89%,var(--ex-accent));
+  --material-ink:#fff;
+}
+html.light-mode[data-ex-tone] {--material-ink:var(--ex-accent)}
+html body .material-press {
+  position:fixed;z-index:2147483645;overflow:hidden;contain:strict;
+  pointer-events:none;display:block;color:var(--material-ink);
+}
+.material-press>span {
+  display:block;position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,currentColor 0%,transparent 72%);opacity:0;
+  color:color-mix(in srgb,var(--material-ink) 24%,transparent);
+}
+html[data-ex-tone] body :is(.view-section, #sidebar, .palla-modal-card, .modal-pop-in, .puvf-sheet, #battle-gear-popover) :is(button,a[href],[role=button]):focus-visible {
+  outline:3px solid var(--ex-accent)!important;outline-offset:-3px;
+}
+html[data-ex-tone] body :is(.view-section,.modal-pop-in,.palla-modal-card) :is(.rw-panel,.pqb-card,.glass-card,.pv-panel,.palla-card) {
+  border-radius:var(--ex-r)!important;
+}
+html[data-ex-tone] body :is(.view-section,.modal-pop-in,.palla-modal-card) :is(.btn-fx,.btn-sheen,.pqb-btn,.pqb-opt,.puvf-trigger-btn):not(.battle-option-btn,.rounded-full,.resize-corner-grip) {
+  border-radius:var(--ex-inner,max(8px,calc(var(--ex-r) - 10px)))!important;
+}
+html[data-ex-tone] #view-qbank .pqb-card {background:var(--sc-panel)!important;padding:18px!important;gap:12px}
+html[data-ex-tone] #view-qbank .pqb-card::before {display:none}
+html[data-ex-tone] #view-qbank .pqb-opt:not(.is-correct,.is-wrong-pick) {background:var(--material-low)!important;color:var(--sc-ink)!important}
+html[data-ex-tone] #view-qbank .pqb-opt-key {border-radius:40%;width:28px;height:28px}
+html[data-ex-tone] #view-qbank .pqb-opt:not(.is-correct,.is-wrong-pick) .pqb-opt-key {background:var(--ex-wash);color:var(--ex-accent)}
+html[data-ex-tone] body :is(#view-flow,#view-graphs,#view-history,#view-home,#view-profiles,#view-admin,#view-rooms,#view-saved-quizzes,#view-lobby,#view-victory,#view-formulas) :is(.glass-card,.rw-panel,.victory-board-shell,.palla-card) {
+  background:var(--material-low)!important;
+}
+html[data-ex-tone] body :is(.view-section,.modal-pop-in,#sidebar) :is(input:not([type=checkbox],[type=range],[type=radio],[type=color]),textarea,select):not(:focus) {
+  background-color:var(--material-high)!important;color:var(--sc-ink)!important;
+}
+html[data-ex-tone] body :is(.view-section,.modal-pop-in,#sidebar) :is(input,textarea,select):focus-visible {outline:2px solid var(--ex-accent)!important}
+@media(max-width:1023px) {
+  html #view-battle #battle-top-hud:has(#battle-timer-bar-wrap:not(.hidden)) {padding-bottom:15px!important}
+  html #view-battle #battle-top-hud #battle-timer-bar-wrap {inset-inline:8px!important;bottom:1px!important}
+}
+@layer materialSurfaces {
+@media(forced-colors:none) {
+  html:not(.canvas-thinOutlines,.canvas-strongContrast) body :is(#app-main,#sidebar,#palla-bottom-nav,#mobile-top-header,#battle-gear-popover,#battle-edge-rail,#formula-chrome-stack,.modal-pop-in,.palla-modal-card,.palla-peek-drawer,.puvf-sheet,.view-section)
+  :is(button,[role=button],.nav-item,.nav-icon,.pv-hero,.pv-glass,.pv-kpi,.pv-seg-group,.pqb-pill,.pqb-chip,.pqb-subj-pills,.pqb-subj-glider,.pqb-line2-row,.pqb-sticky-bar,.glass-card,.pqb-card,.pqb-opt,.rw-panel,.pv-panel,.rounded-xl,.rounded-2xl,.rounded-3xl,.rounded-full,.palla-card,.ex-tools,.ex-menu,[data-voice-card],[class~="border"],[class~="border-2"],select,input,textarea):not(:focus-visible,[aria-invalid=true],.voice-speaking,.ptt-holding,[type=checkbox],[type=radio],[type=range],.math-render *,svg *,.katex *,.pqb-svg-frame *,[role=progressbar],.resize-corner-grip) {
+    border-color:transparent!important;
+  }
+  html:not(.canvas-thinOutlines,.canvas-strongContrast) body :is(#sidebar,#palla-bottom-nav,#mobile-top-header,#battle-gear-popover,#battle-top-hud,#battle-bottom-dock,#battle-stage-bottom-bar,#battle-question-card,#battle-explanation-wrap,#side-explanation-card,#formula-chrome-stack,.modal-pop-in,.palla-modal-card,.palla-peek-drawer,.puvf-sheet) {border-color:transparent!important}
+  html:not(.canvas-thinOutlines,.canvas-strongContrast) #view-battle #battle-options-container .battle-option-btn[data-opt-idx]:not(:focus-visible) {
+    border-color:transparent!important;outline:none!important;box-shadow:none!important;
+  }
+  html:not(.canvas-thinOutlines,.canvas-strongContrast) #view-battle #battle-options-container .battle-option-btn.is-opt-idle[data-opt-idx]:hover {background:var(--material-high)!important}
+  html:not(.canvas-thinOutlines,.canvas-strongContrast) #view-battle #battle-options-container .battle-option-btn.is-opt-revealed[data-opt-idx][class*=border-emerald],
+  html:not(.canvas-thinOutlines,.canvas-strongContrast) #live-scoreboard-strip>[data-voice-card][class*="bg-[#102922]"] {background:color-mix(in srgb,var(--sc-mint) 21%,var(--sc-panel))!important}
+  html:not(.canvas-thinOutlines,.canvas-strongContrast) #view-battle #battle-options-container .battle-option-btn.is-opt-revealed[data-opt-idx][class*=border-rose],
+  html:not(.canvas-thinOutlines,.canvas-strongContrast) #live-scoreboard-strip>[data-voice-card][class*="bg-[#2D161D]"] {background:color-mix(in srgb,var(--sc-rose) 21%,var(--sc-panel))!important}
+}
+}
+
+html[data-ex-tone] #material-settings select {min-height:44px;padding:4px 10px;border-radius:14px;color:var(--sc-ink);background:var(--material-high)}
+html[data-ex-tone] #material-settings label {min-height:44px;flex-wrap:wrap}
+html[data-ex-tone] #view-qbank .pqb-subj-glider,html[data-ex-tone] #sidebar .nav-item.nav-is-active {background:var(--ex-wash)!important}
+html[data-ex-tone] #view-qbank .pqb-subj-pill.is-active {color:var(--ex-accent)!important}

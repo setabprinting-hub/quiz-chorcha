@@ -476,7 +476,7 @@
     clearTimeout(dismiss);
     dismiss=setTimeout(()=>status.textContent='',1800);
   }
-  const fields={};
+  const fields={}, sharedFields={};
   function select(key,label,values,change){
     const row=el('label','',adjust);row.append(label);
     const s=fields[key]=el('select','',row);
@@ -485,6 +485,12 @@
       change(s.value);save();
       if(key!=='tile')notify(label+' সেভ হয়েছে');
     };
+    if (key==='tone'||key==='radius') {
+      const copy=row.cloneNode(true);
+      by('material-settings').append(copy);
+      const control=sharedFields[key]=copy.querySelector('select');
+      control.onchange=()=>{change(control.value);save();};
+    }
   }
   function resize(w,h){
     config.sizes[selected]={w,h};
@@ -546,6 +552,7 @@
     });
     const values={...config,tile:selected,order:config.order.indexOf(selected),width:span(selected),height:config.sizes[selected]?.h||0,theme:root.classList.contains('light-mode')?'light':'dark',chat:config.chat?'on':'off',hint:config.hint?'on':'off'};
     for(const [k,s] of Object.entries(fields))s.value=values[k];
+    for(const [k,s] of Object.entries(sharedFields))s.value=values[k];
   }
   studio.addEventListener('click',e=>{
     if(e.target.closest('#canvas-reset,[data-layout-preset]')){

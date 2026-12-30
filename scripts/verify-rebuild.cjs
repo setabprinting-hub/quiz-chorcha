@@ -199,7 +199,7 @@ const server = createServer(async (req,res) => {
           await context.setOffline(true);
           await page.evaluate(()=>document.querySelector('[data-nav="home"]')?.click());
           await page.locator('#load-demo-quiz-btn').click({timeout:10000});
-          if (process.env.PALLA_BLACK_TEST === '1') await page.locator('#setting-time').selectOption('300');
+          if (process.env.PALLA_BLACK_TEST === '1'||process.env.PALLA_MATERIAL_TEST==='1') await page.locator('#setting-time').selectOption('300');
           await page.locator('#launch-offline-quiz-btn').click({timeout:10000});
           await page.locator('#view-battle').waitFor({state:'visible',timeout:10000});
           await page.locator('#battle-options-container .battle-option-btn').first().waitFor({state:'visible',timeout:10000});
@@ -287,8 +287,46 @@ const server = createServer(async (req,res) => {
           }
 
           await page.screenshot({path:path.join(dir,width+'-offline-battle-before.png')});
-          await page.locator('#battle-options-container .battle-option-btn').first().click({timeout:5000});
-          await page.waitForFunction(()=>Array.from(document.querySelectorAll('.battle-option-btn')).some(b=>b.disabled||b.classList.contains('is-opt-revealed')),{},{timeout:10000});
+          if(process.env.PALLA_MATERIAL_TEST==='1'){
+            const opts=page.locator('#battle-options-container');
+            const wave=()=>page.evaluate(()=>{
+              const bar=document.getElementById('battle-timer-bar');
+              const css=getComputedStyle(bar,'::before');
+              return [css.animationName,css.transform,getComputedStyle(bar).clipPath];
+            });
+            const start=await wave();
+            await page.waitForTimeout(450);
+            const end=await wave();
+            assert.equal(start[0],'material-wave',JSON.stringify(start));
+            assert.notEqual(start[1],end[1]);
+            assert(start[2].startsWith('inset'));
+            await page.emulateMedia({reducedMotion:'reduce'});
+            assert.equal((await wave())[0],'none');
+            await page.emulateMedia({reducedMotion:'no-preference'});
+            assert.equal(await page.locator('#battle-question-card').evaluate(e=>getComputedStyle(e).borderTopColor),'rgba(0, 0, 0, 0)');
+            assert(await page.locator('.ex-fab').evaluate(b=>{
+              b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));
+              return !!document.querySelector('.material-press span');
+            }));
+            await page.locator('.ex-tools button').last().click();
+            const auto=page.locator('[data-canvas=autoExplain]');
+            assert(await auto.isChecked());
+            await auto.uncheck();
+            await page.locator('#close-layout-studio-modal').click();
+            await opts.locator('[data-opt-idx="0"]').click();
+            await page.locator('#battle-explanation-wrap[data-has-exp="1"]').waitFor();
+            assert(await page.locator('#battle-explanation-body').isHidden());
+            await page.keyboard.press('a');
+            await page.locator('#battle-explanation-body').waitFor({state:'visible'});
+            await page.locator('.ex-tools button').last().click();
+            await auto.check();
+            await page.locator('#close-layout-studio-modal').click();
+            assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('qc3x_game_prefs')).autoExplain));
+            report.checks.push({width,action:'Borderless question, wave, reduced motion, ripple and automatic/manual explanation',pass:true});
+          } else {
+            await page.locator('#battle-options-container .battle-option-btn').first().click({timeout:5000});
+            await page.waitForFunction(()=>Array.from(document.querySelectorAll('.battle-option-btn')).some(b=>b.disabled||b.classList.contains('is-opt-revealed')),{},{timeout:10000});
+          }
           await page.screenshot({path:path.join(dir,width+'-offline-battle-answer.png')});
           report.checks.push({width,action:'Offline quiz start, anti-spoiler and answer',pass:true});
         } catch(e){report.errors.push({width,action:'Offline quiz start, anti-spoiler and answer',message:e.message});}
