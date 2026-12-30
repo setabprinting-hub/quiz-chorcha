@@ -460,7 +460,7 @@
     if (isWritten) {
       correctIndex = null;
     } else if (!explicitValidAns) {
-      correctIndex = 0;
+      correctIndex = null;
     }
 
     // Explanation: accept string OR { mainFormula, warning, fullText }

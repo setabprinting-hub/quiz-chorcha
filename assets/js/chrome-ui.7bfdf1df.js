@@ -2460,6 +2460,7 @@
         ov.classList.remove('is-drawer-dragging');
         ov.style.transition = '';
         ov.style.opacity = '';
+        ov.style.pointerEvents = '';
       }
     }
 
@@ -2524,6 +2525,7 @@
         ov.classList.remove('is-overlay-open', 'is-drawer-dragging');
         ov.style.transition = '';
         ov.style.opacity = '';
+        ov.style.pointerEvents = '';
         ov.classList.add('hidden');
       }
       document.documentElement.classList.remove('menu-drawer-open');
@@ -3702,36 +3704,60 @@
     }
     window.PallaJumpToTopic = jumpToTopic;
 
-    /* ---- F. 14px Column Resize Pointer Events & Hide/Restore Delegation ---- */
+    /* ---- F. 14px Column Resize Pointer Events & Hide/Restore Delegation (Independent v92) ---- */
     document.addEventListener('pointerdown', (e) => {
       const handle = e.target && e.target.closest ? e.target.closest('.ftsh-resizer') : null;
       if (!handle || !st.activeBlock) return;
       const tbl = st.activeBlock.querySelector('.formula-book-table');
       if (!tbl) return;
       const leftKey = handle.dataset.ftshResize;
-      const rightKey = handle.dataset.ftshRight;
       const leftCell = handle.closest('.ftsh-cell');
-      const rightCell = leftCell ? leftCell.nextElementSibling : null;
-      if (!leftKey || !rightKey || !leftCell || !rightCell) return;
+      if (!leftKey || !leftCell) return;
 
       e.preventDefault();
       e.stopPropagation();
-      const startLeftW = Math.max(28, Math.round(leftCell.getBoundingClientRect().width));
-      const startRightW = Math.max(28, Math.round(rightCell.getBoundingClientRect().width));
+      const allThs = Array.from(tbl.querySelectorAll('thead th[data-col-key]'));
+      const topicCols = {};
+      let startTotalW = 0;
+      allThs.forEach((cell) => {
+        const ck = cell.dataset.colKey;
+        const cw = Math.round(cell.getBoundingClientRect().width);
+        if (ck) {
+          topicCols[ck] = cw;
+          tbl.style.setProperty(`--fcol-${ck}`, `${cw}px`);
+          startTotalW += cw;
+        }
+      });
+      const startLeftW = topicCols[leftKey] || Math.max(42, Math.round(leftCell.getBoundingClientRect().width));
+      const fallbackMeta = {
+        serial:  { min: 58,  max: 140 },
+        visual:  { min: 96,  max: 420 },
+        latex:   { min: 190, max: 900 },
+        vars:    { min: 120, max: 600 },
+        unit:    { min: 72,  max: 320 },
+        actions: { min: 76,  max: 240 }
+      };
+      const colMeta = (typeof FORMULA_COL_META !== 'undefined' && FORMULA_COL_META[leftKey]) || fallbackMeta[leftKey];
+      const minW = colMeta ? colMeta.min : 42;
+      const maxW = Math.max(startLeftW, colMeta ? colMeta.max : 760);
+      tbl.dataset.exactW = '1';
+      tbl.style.width = startTotalW + 'px';
+      const inner = leftCell.closest('.ftsh-inner');
       st.resizing = {
         pointerId: e.pointerId,
         handle,
         tbl,
+        inner,
         leftKey,
-        rightKey,
         leftCell,
-        rightCell,
+        topicCols,
         startX: e.clientX,
         startLeftW,
-        startRightW,
-        pairSum: startLeftW + startRightW,
+        startTotalW,
+        minW,
+        maxW,
         lastLeftW: startLeftW,
-        lastRightW: startRightW,
+        lastTotalW: startTotalW,
         rafId: 0
       };
       handle.classList.add('is-resizing');
@@ -3743,18 +3769,17 @@
       const rs = st.resizing;
       if (!rs || e.pointerId !== rs.pointerId) return;
       const dx = e.clientX - rs.startX;
-      const minW = 34;
-      const nextL = Math.max(minW, Math.min(rs.pairSum - minW, Math.round(rs.startLeftW + dx)));
-      const nextR = rs.pairSum - nextL;
+      const nextL = Math.max(rs.minW, Math.min(rs.maxW, Math.round(rs.startLeftW + dx)));
+      const nextTotalW = rs.startTotalW + (nextL - rs.startLeftW);
       rs.lastLeftW = nextL;
-      rs.lastRightW = nextR;
+      rs.lastTotalW = nextTotalW;
       if (!rs.rafId) {
         rs.rafId = requestAnimationFrame(() => {
           rs.rafId = 0;
           rs.leftCell.style.width = nextL + 'px';
-          rs.rightCell.style.width = nextR + 'px';
+          if (rs.inner) rs.inner.style.width = nextTotalW + 'px';
           rs.tbl.style.setProperty(`--fcol-${rs.leftKey}`, nextL + 'px');
-          rs.tbl.style.setProperty(`--fcol-${rs.rightKey}`, nextR + 'px');
+          rs.tbl.style.width = nextTotalW + 'px';
           rs.tbl.dataset.exactW = '1';
         });
       }
@@ -3767,23 +3792,30 @@
       rs.handle.classList.remove('is-resizing');
       if (rs.rafId) cancelAnimationFrame(rs.rafId);
       rs.leftCell.style.width = rs.lastLeftW + 'px';
-      rs.rightCell.style.width = rs.lastRightW + 'px';
+      if (rs.inner) rs.inner.style.width = rs.lastTotalW + 'px';
       rs.tbl.style.setProperty(`--fcol-${rs.leftKey}`, rs.lastLeftW + 'px');
-      rs.tbl.style.setProperty(`--fcol-${rs.rightKey}`, rs.lastRightW + 'px');
+      rs.tbl.style.width = rs.lastTotalW + 'px';
       try {
         const tk = rs.tbl.dataset.topicKey || '';
         if (tk && typeof state !== 'undefined') {
           state.formulaTopicColOverrides = state.formulaTopicColOverrides || {};
-          const prev = state.formulaTopicColOverrides[tk]?.cols || {};
-          prev[rs.leftKey] = rs.lastLeftW;
-          prev[rs.rightKey] = rs.lastRightW;
-          state.formulaTopicColOverrides[tk] = { exact: true, cols: prev };
+          rs.topicCols[rs.leftKey] = rs.lastLeftW;
+          state.formulaTopicColOverrides[tk] = { exact: true, cols: rs.topicCols };
           if (typeof saveFormulaPrefs === 'function') saveFormulaPrefs();
         }
       } catch (err) {}
+      const blk = st.activeBlock;
+      const tbl = rs.tbl;
       st.resizing = null;
       st.lastSig = '';
       setGesturing(false);
+      if (typeof renderFormulaQuickColsBar === 'function') {
+        try { renderFormulaQuickColsBar(); } catch (err) {}
+      }
+      if (tbl && typeof fitFormulaEquationsToCells === 'function') {
+        try { fitFormulaEquationsToCells(tbl); } catch (err) {}
+      }
+      if (blk) syncColumnsFromBlock(blk);
     };
     document.addEventListener('pointerup', endResize);
     document.addEventListener('pointercancel', endResize);

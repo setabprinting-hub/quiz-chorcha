@@ -3760,7 +3760,7 @@
       formulaColsExact: false,
       formulaTopicColOverrides: {},
       formulaCols: {
-        serial: { visible: true, width: 48 },
+        serial: { visible: true, width: 58 },
         visual: { visible: true, width: 148 },
         latex: { visible: true, width: 316 },
         vars: { visible: true, width: 220 },
@@ -4973,6 +4973,7 @@
     }
 
     function openAuthModal() {
+      if (window.PallaResetOverlays) window.PallaResetOverlays();
       showAuthFeedback('', false);
       syncAuthUserToUI();
       document.getElementById('auth-modal')?.classList.remove('hidden');
@@ -7132,6 +7133,7 @@
     }
 
     function openLayoutStudioModal() {
+      if (window.PallaResetOverlays) window.PallaResetOverlays();
       renderGamePrefsUI();
       renderLayoutStudioUI();
       document.getElementById('layout-studio-modal').classList.remove('hidden');
@@ -7333,6 +7335,7 @@
 
     function openProfilePinModal(prof) {
       if (!prof || !prof.id) return;
+      if (window.PallaResetOverlays) window.PallaResetOverlays();
       state.pendingUnlockProfileId = prof.id;
       const col = getPlayerProfileColor(prof);
       const infoEl = document.getElementById('pin-modal-target-info');
@@ -13351,6 +13354,7 @@
     }
 
     function openAnalysisModal(targetRoom = null) {
+      if (window.PallaResetOverlays) window.PallaResetOverlays();
       state.analysisTargetRoom = targetRoom || null;
       const room = getAnalysisRoom();
       if (!room) return;
@@ -14691,7 +14695,22 @@ function showView(viewId, opts) {
       const sb = document.getElementById('sidebar');
       const ov = document.getElementById('sidebar-overlay');
       if (!sb) return;
-      if (window.PallaMenuPortal) window.PallaMenuPortal.ensureTopLevel();
+      if (sb) {
+        sb.style.transform = '';
+        sb.style.transition = '';
+      }
+      if (ov) {
+        ov.style.opacity = '';
+        ov.style.pointerEvents = '';
+        ov.style.transition = '';
+      }
+      if (window.PallaMenuPortal) {
+        window.PallaMenuPortal.ensureTopLevel();
+        if (typeof window.PallaMenuPortal.openDrawer === 'function') {
+          window.PallaMenuPortal.openDrawer();
+          return;
+        }
+      }
       if (ov) {
         ov.classList.remove('hidden');
         ov.classList.add('is-overlay-open');
@@ -14702,20 +14721,30 @@ function showView(viewId, opts) {
     }
 
     function closeMobileSidebar() {
+      if (window.PallaResetOverlays) {
+        window.PallaResetOverlays();
+        return;
+      }
       const sb = document.getElementById('sidebar');
       const ov = document.getElementById('sidebar-overlay');
       if (sb) {
         sb.classList.remove('translate-x-0', 'is-drawer-open');
         sb.classList.add('-translate-x-full');
+        sb.style.transform = '';
+        sb.style.transition = '';
       }
       if (ov) {
         ov.classList.remove('is-overlay-open');
         ov.classList.add('hidden');
+        ov.style.opacity = '';
+        ov.style.pointerEvents = '';
+        ov.style.transition = '';
       }
       document.documentElement.classList.remove('menu-drawer-open');
     }
 
     function openCustomChatModal(defaultTab = 'chats') {
+      if (window.PallaResetOverlays) window.PallaResetOverlays();
       setChatModalTab(defaultTab);
       renderCustomChatsUI();
       renderCustomEmojisUI();
@@ -16045,7 +16074,6 @@ function showView(viewId, opts) {
         openMobileSidebar();
       });
       document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
-      document.getElementById('sidebar-overlay').addEventListener('click', closeMobileSidebar);
       document.getElementById('desktop-collapse-sidebar-btn').addEventListener('click', () => {
         SoundFX.click();
         setSidebarCollapsed(true);
@@ -19370,16 +19398,16 @@ function showView(viewId, opts) {
       mina: '"Mina", "Noto Sans Bengali", "DejaVu Sans", "Apple Symbols", system-ui, sans-serif'
     };
     const FORMULA_COL_META = {
-      serial:  { label: 'ক্রম',         short: 'ক্রম',   min: 38,  max: 110 },
-      visual:  { label: 'বস্তু ও চিত্র', short: 'চিত্র',  min: 96,  max: 320 },
-      latex:   { label: 'সূত্র (LaTeX)', short: 'সূত্র',  min: 160, max: 760 },
-      vars:    { label: 'পরিচিতি',      short: 'পরিচিতি', min: 120, max: 480 },
-      unit:    { label: 'একক (LaTeX)',  short: 'একক',   min: 72,  max: 240 },
-      actions: { label: 'অ্যাকশন',      short: 'অ্যাকশন', min: 76,  max: 200 }
+      serial:  { label: 'ক্রম',         short: 'ক্রম',   min: 58,  max: 140 },
+      visual:  { label: 'বস্তু ও চিত্র', short: 'চিত্র',  min: 96,  max: 420 },
+      latex:   { label: 'সূত্র (LaTeX)', short: 'সূত্র',  min: 190, max: 900 },
+      vars:    { label: 'পরিচিতি',      short: 'পরিচিতি', min: 120, max: 600 },
+      unit:    { label: 'একক (LaTeX)',  short: 'একক',   min: 72,  max: 320 },
+      actions: { label: 'অ্যাকশন',      short: 'অ্যাকশন', min: 76,  max: 240 }
     };
     const FORMULA_COL_KEYS = Object.keys(FORMULA_COL_META);
     const DEFAULT_FORMULA_COLS = {
-      serial:  { visible: true, width: 48 },
+      serial:  { visible: true, width: 58 },
       visual:  { visible: true, width: 148 },
       latex:   { visible: true, width: 316 },
       vars:    { visible: true, width: 220 },
@@ -20608,8 +20636,8 @@ function showView(viewId, opts) {
       // On tablets/desktops (>= 740px), FIT 100% edge-to-edge with ZERO horizontal clipping!
       const isNarrowPhone = effAvail < 640;
       const minMap = isNarrowPhone
-        ? { serial: 40, visual: 118, latex: 190, vars: 146, unit: 74, actions: 74 }
-        : { serial: 40, visual: 112, latex: 180, vars: 138, unit: 72, actions: 72 };
+        ? { serial: 58, visual: 118, latex: 190, vars: 146, unit: 74, actions: 74 }
+        : { serial: 58, visual: 112, latex: 190, vars: 138, unit: 72, actions: 72 };
       const minReadableSum = visibleKeys.reduce((acc, k) => acc + (minMap[k] || 84), 0);
       const targetW = isNarrowPhone ? Math.max(effAvail, minReadableSum) : effAvail;
 
@@ -20618,7 +20646,7 @@ function showView(viewId, opts) {
       const hasLatex = visibleKeys.includes('latex');
       const hasVars = visibleKeys.includes('vars');
       if (visibleKeys.includes('serial')) {
-        out.serial = clamp(40, isFullscreen ? 50 : 48, targetW * 0.044);
+        out.serial = clamp(58, isFullscreen ? 64 : 60, targetW * 0.052);
         fixedSum += out.serial;
       }
       if (visibleKeys.includes('actions')) {
@@ -21571,6 +21599,7 @@ function showView(viewId, opts) {
     }
 
     function openMoveModal(itemType, itemId) {
+      if (window.PallaResetOverlays) window.PallaResetOverlays();
       const list = itemType === 'graph' ? state.graphs : state.formulas;
       const item = list.find((x) => x.id === itemId);
       if (!item) return;
@@ -21592,6 +21621,7 @@ function showView(viewId, opts) {
     }
 
     function openTopicNoteModal(subject, paper, topic) {
+      if (window.PallaResetOverlays) window.PallaResetOverlays();
       const key = getTopicNoteKey(subject, paper, topic);
       state.editingTopicNoteKey = key;
       const subj = FORMULA_SUBJECT_META[subject] || FORMULA_SUBJECT_META.physics;
@@ -22645,30 +22675,28 @@ function showView(viewId, opts) {
           leftRow.appendChild(btn);
         }
       };
-      // TRUE SPLIT-DIVIDER RESIZE: Moves ONLY the exact vertical divider between leftKey & rightKey!
-      // Total table width & ALL other columns stay 0.00px STILL! Scoped STRICTLY to THIS single topic table!
+      // INDEPENDENT COLUMN RESIZE (v92): Widening/narrowing one column updates ONLY that column
+      // and total table.style.width so siblings NEVER shrink and horizontal scroll flows smoothly!
       const applyResizeFrame = (st) => {
         if (!st || !st.tbl) return;
         const rawDx = st.latestX - st.startX;
         const minDx = st.minLeft - st.startLeftW;
-        const maxDx = st.startRightW - st.minRight;
+        const maxDx = st.maxLeft - st.startLeftW;
         const appliedDx = Math.round(Math.max(minDx, Math.min(maxDx, rawDx)));
         const newLeftW = st.startLeftW + appliedDx;
-        const newRightW = st.pairSum - newLeftW;
+        const nextTotalW = st.startTotalW + appliedDx;
         const ov = state.formulaTopicColOverrides[st.topicKey];
         if (ov && ov.cols) {
           ov.cols[st.leftKey] = newLeftW;
-          ov.cols[st.rightKey] = newRightW;
         }
         st.tbl.style.setProperty(`--fcol-${st.leftKey}`, `${newLeftW}px`);
-        st.tbl.style.setProperty(`--fcol-${st.rightKey}`, `${newRightW}px`);
-        // Table total width stays COMPLETELY FIXED -> ZERO neighbor shifting!
+        st.tbl.style.width = `${nextTotalW}px`;
         const guideX = st.startRightX + appliedDx;
         showResizeOverlay(
           guideX,
           st.guideTop,
           st.guideHeight,
-          `${FORMULA_COL_META[st.leftKey]?.short || st.leftKey}: ${newLeftW}px | ${FORMULA_COL_META[st.rightKey]?.short || st.rightKey}: ${newRightW}px`
+          `${FORMULA_COL_META[st.leftKey]?.short || st.leftKey}: ${newLeftW}px`
         );
       };
       const finishColResize = () => {
@@ -22685,6 +22713,9 @@ function showView(viewId, opts) {
         ensureTopicResetBadge(resizedTbl);
         renderFormulaQuickColsBar();
         fitFormulaEquationsToCells(resizedTbl);
+        if (window.PallaFormulaChrome && typeof window.PallaFormulaChrome.syncHeader === 'function') {
+          window.PallaFormulaChrome.syncHeader();
+        }
       };
       document.addEventListener('pointerdown', (e) => {
         const handle = e.target.closest?.('.col-resizer');
@@ -22697,11 +22728,9 @@ function showView(viewId, opts) {
         if (!leftKey || !th || !tbl) return;
         const allThs = Array.from(tbl.querySelectorAll('thead th[data-col-key]'));
         const idx = allThs.indexOf(th);
-        if (idx < 0 || idx >= allThs.length - 1) return;
-        const rightTh = allThs[idx + 1];
-        const rightKey = rightTh.dataset.colKey;
+        if (idx < 0) return;
         const topicKey = tbl.dataset.topicKey || '';
-        // 2-pass read -> write snapshot locks ALL columns & table total width so ONLY this single divider moves!
+        // 2-pass read -> write snapshot locks ALL columns & table total width so siblings NEVER shrink!
         const snapped = allThs.map((cell) => ({
           ck: cell.dataset.colKey,
           cw: Math.round(cell.getBoundingClientRect().width)
@@ -22716,9 +22745,8 @@ function showView(viewId, opts) {
           }
         });
         const startLeftW = topicCols[leftKey] || 120;
-        const startRightW = topicCols[rightKey] || 120;
-        const minLeft = Math.min(startLeftW, FORMULA_COL_META[leftKey]?.min || 42);
-        const minRight = Math.min(startRightW, FORMULA_COL_META[rightKey]?.min || 42);
+        const minLeft = FORMULA_COL_META[leftKey]?.min || 42;
+        const maxLeft = Math.max(startLeftW, FORMULA_COL_META[leftKey]?.max || 760);
         if (!state.formulaTopicColOverrides) state.formulaTopicColOverrides = {};
         state.formulaTopicColOverrides[topicKey] = { exact: true, cols: topicCols };
         tbl.dataset.exactW = '1';
@@ -22729,7 +22757,6 @@ function showView(viewId, opts) {
         const guideHeight = Math.min(window.innerHeight - guideTop, tblRect.height);
         colResizeState = {
           leftKey,
-          rightKey,
           topicKey,
           handle,
           tbl,
@@ -22737,10 +22764,9 @@ function showView(viewId, opts) {
           startX: e.clientX,
           latestX: e.clientX,
           startLeftW,
-          startRightW,
-          pairSum: startLeftW + startRightW,
+          startTotalW: totalSnap,
           minLeft,
-          minRight,
+          maxLeft,
           startRightX: thRect.right,
           guideTop,
           guideHeight,
@@ -22753,7 +22779,7 @@ function showView(viewId, opts) {
           thRect.right,
           guideTop,
           guideHeight,
-          `${FORMULA_COL_META[leftKey]?.short || leftKey}: ${startLeftW}px | ${FORMULA_COL_META[rightKey]?.short || rightKey}: ${startRightW}px`
+          `${FORMULA_COL_META[leftKey]?.short || leftKey}: ${startLeftW}px`
         );
       });
       window.addEventListener('pointermove', (e) => {

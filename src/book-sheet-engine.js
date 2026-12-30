@@ -67,14 +67,16 @@
       if (!map.has(fid)) map.set(fid, new Map());
       map.get(fid).set(q.id, q);
     };
+    const qsById = new Map();
     qs.forEach((q) => {
+      if (q?.id) qsById.set(q.id, q);
       if (Array.isArray(q.formulaIds)) q.formulaIds.forEach((fid) => add(fid, q));
     });
     fs.forEach((f) => {
       const cv = window.PallaCrossVault?.getLinksForFormula?.(f.id);
       if (cv?.questionIds?.length) {
         cv.questionIds.forEach((qid) => {
-          const q = qs.find((x) => x.id === qid);
+          const q = qsById.get(qid);
           if (q) add(f.id, q);
         });
       }
@@ -247,54 +249,9 @@
     if (!view || view.classList.contains('hidden')) return;
 
     view.querySelectorAll('.formula-book-table thead th').forEach((th) => {
-      if (th.dataset.bsGripReady === '1') return;
-      th.dataset.bsGripReady = '1';
       th.style.position = 'sticky';
-      const key = th.dataset.colKey || '';
-      if (key && prefs.colWidths[key]) {
-        th.style.width = `${Math.round(prefs.colWidths[key])}px`;
-        th.dataset.bsResized = '1';
-      }
-      if (!th.querySelector('.pbs-grip')) {
-        const grip = document.createElement('span');
-        grip.className = 'pbs-grip';
-        grip.title = 'টেনে প্রস্থ বদলাও • ডাবল-ক্লিক রিসেট';
-        grip.addEventListener('dblclick', (e) => {
-          e.stopPropagation();
-          th.style.width = '';
-          delete th.dataset.bsResized;
-          if (key) { delete prefs.colWidths[key]; savePrefs(); }
-          requestAnimationFrame(() => window.PallaFormulaChrome?.syncHeader?.());
-        });
-        grip.addEventListener('pointerdown', (e) => {
-          e.preventDefault(); e.stopPropagation();
-          const startX = e.clientX;
-          const startW = Math.max(42, Math.round(th.getBoundingClientRect().width));
-          grip.setPointerCapture?.(e.pointerId);
-          let raf = 0, pendingW = startW;
-          const onMove = (ev) => {
-            pendingW = Math.max(42, Math.min(720, startW + (ev.clientX - startX)));
-            if (!raf) raf = requestAnimationFrame(() => {
-              raf = 0;
-              th.style.width = `${Math.round(pendingW)}px`;
-              th.dataset.bsResized = '1';
-              if (key) { prefs.colWidths[key] = pendingW; }
-              window.PallaFormulaChrome?.syncHeader?.();
-            });
-          };
-          const onUp = () => {
-            grip.removeEventListener('pointermove', onMove);
-            grip.removeEventListener('pointerup', onUp);
-            grip.removeEventListener('pointercancel', onUp);
-            savePrefs();
-            requestAnimationFrame(() => window.PallaFormulaChrome?.syncHeader?.());
-          };
-          grip.addEventListener('pointermove', onMove);
-          grip.addEventListener('pointerup', onUp);
-          grip.addEventListener('pointercancel', onUp);
-        });
-        th.appendChild(grip);
-      }
+      // Duplicate .pbs-grip resize handler retired in v92; unified resizing lives in .col-resizer / .ftsh-resizer.
+      th.querySelectorAll('.pbs-grip').forEach((g) => g.remove());
     });
   }
 
