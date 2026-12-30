@@ -848,8 +848,9 @@
     }
 
     // Resilient KaTeX Math Renderer (Supports $, $$, \(...\), \[...\])
+    // v94: Auto-downgrade inline $$...$$ to display: false so Bengali prose & option rationales NEVER break onto centered lines!
     const KATEX_DELIMITERS = [
-      { left: '$$', right: '$$', display: true },
+      { left: '$$', right: '$$', display: false },
       { left: '\\[', right: '\\]', display: true },
       { left: '$', right: '$', display: false },
       { left: '\\(', right: '\\)', display: false }
@@ -9141,16 +9142,35 @@
     function safeExpText(q) {
       const raw = q?.explanation;
       if (raw == null) return '';
-      if (typeof raw === 'string') return raw;
+      if (typeof raw === 'string') return raw.trim();
       if (typeof raw === 'object') {
         const parts = [];
-        if (raw.mainFormula) parts.push(`মূল সূত্র: ${raw.mainFormula}`);
-        if (raw.fullText && raw.fullText !== raw.mainFormula) parts.push(String(raw.fullText));
-        if (raw.text && raw.text !== raw.mainFormula) parts.push(String(raw.text));
-        if (raw.warning) parts.push(`সতর্কতা: ${raw.warning}`);
+        const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+        const pushUnique = (val) => {
+          const v = String(val || '').trim();
+          const nv = norm(v);
+          if (!nv) return;
+          if (parts.some((p) => {
+            const np = norm(p);
+            return np === nv || np.includes(nv);
+          })) return;
+          parts.push(v);
+        };
+        // Prefer fullText first so mainFormula/text subsets never duplicate the whole explanation!
+        if (raw.fullText) pushUnique(raw.fullText);
+        if (raw.text) pushUnique(raw.text);
+        if (raw.mainFormula) {
+          const mf = String(raw.mainFormula).trim();
+          const alreadyHas = parts.some((p) => norm(p).includes(norm(mf)));
+          if (!alreadyHas) parts.unshift(`মূল সূত্র: ${mf}`);
+        }
+        if (raw.warning) {
+          const w = String(raw.warning).trim();
+          if (!parts.some((p) => norm(p).includes(norm(w)))) parts.push(`সতর্কতা: ${w}`);
+        }
         return parts.filter(Boolean).join('\n');
       }
-      return String(raw);
+      return String(raw).trim();
     }
 
     function getAnswerPoints(ans, question = null, room = null) {
@@ -10626,8 +10646,9 @@
                 statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1"><span>✕</span><span>ভুল উত্তর! (${toBnNum(negMarkNow)} পয়েন্ট)</span></div>`;
               }
 
+              const _Eopt = window.PallaQBEngine;
               const expLine = perOptionExp
-                ? `<div class="math-render option-exp-text ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1 leading-relaxed whitespace-pre-wrap">${escapeHtml(perOptionExp)}</div>`
+                ? `<div class="math-render option-exp-text ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1 leading-relaxed">${_Eopt && typeof _Eopt.renderRichMathInline === 'function' ? _Eopt.renderRichMathInline(perOptionExp) : escapeHtml(perOptionExp)}</div>`
                 : '';
 
               if (statusLine || expLine) {
@@ -10642,9 +10663,9 @@
             return `
               <button
                 data-opt-idx="${optIdx}"
-                style="--opt-i: ${optIdx}; height: ${lockedOptH}px; min-height: ${lockedOptH}px;"
+                style="--opt-i: ${optIdx}; min-height: ${Math.min(lockedOptH, 68)}px;"
                 ${isRevealedForMe ? 'disabled' : ''}
-                class="battle-option-btn ${isRevealedForMe ? 'is-opt-revealed' : 'is-opt-idle'} ${rowAnimClass} btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full text-left px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border-2 overflow-hidden flex flex-col ${cardClass}"
+                class="battle-option-btn ${isRevealedForMe ? 'is-opt-revealed' : 'is-opt-idle'} ${rowAnimClass} btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full text-left px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border-2 overflow-hidden flex flex-col justify-center ${cardClass}"
               >
                 ${pollVisualHtml}
                 <div class="option-main-row relative z-10 w-full flex items-center justify-between gap-2">
@@ -10713,7 +10734,7 @@
           sideExpBody.dataset.expSig = expSig;
           delete sideExpBody.dataset.mathSig;
           sideExpBody.dataset.isWaiting = '0';
-          sideExpBody.className = 'math-render p-3.5 text-emerald-100/95 leading-relaxed whitespace-pre-wrap overflow-y-auto flex-1 min-h-[72px] transition-[font-size] duration-150';
+          sideExpBody.className = 'math-render p-3.5 text-emerald-100/95 leading-relaxed overflow-y-auto flex-1 min-h-[72px] transition-[font-size] duration-150';
           sideExpBody.innerHTML = buildFullExpInner();
           renderMathAll(sideExpBody);
         } else if (sideExpBody) {

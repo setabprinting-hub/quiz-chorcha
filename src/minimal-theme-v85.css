@@ -1691,3 +1691,144 @@ html.palla-focus-mode .main-content-shell {
 #side-explanation-content .katex {
   font-size: 1.04em !important;
 }
+
+/* ============================================================================
+   v94 — Live Quiz Complete UI/UX Reconstruction
+   - Linear / Stripe / Vercel Geist / Material Design 3 / WCAG 2.2 inspired
+   - Question-dominant hierarchy, zero BUET/zoom collision, zero option voids,
+     inline-safe KaTeX rationales, calm dark surface palette
+   ============================================================================ */
+:root {
+  --pl-bg: #0b1020;
+  --pl-surface: #151c2d;
+  --pl-elevated: #1b2538;
+  --pl-accent: #10bfa5;
+  --pl-accent-2: #7950e8;
+  --pl-text: #f1f5f9;
+  --pl-text-muted: #94a3b8;
+  --pl-border: rgba(148, 163, 184, 0.16);
+  --pl-radius: 14px;
+}
+
+/* Dedicated non-overlapping Question Metadata & Zoom Bar */
+#battle-q-top-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+  min-height: 28px !important;
+}
+#battle-q-ref-corner {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  flex-shrink: 1 !important;
+  min-width: 0 !important;
+}
+#battle-q-zoom-slot .pv-pz-bar {
+  margin: 0 !important;
+  padding: 2px 6px !important;
+  gap: 3px !important;
+  border-radius: 10px !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1px solid var(--pl-border) !important;
+}
+#battle-q-zoom-slot .ft-zbtn {
+  min-width: 24px !important;
+  height: 24px !important;
+  font-size: 11px !important;
+  padding: 0 5px !important;
+}
+
+/* Dominant Question Card */
+#battle-question-card {
+  background: var(--pl-surface) !important;
+  border: 1px solid var(--pl-border) !important;
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+  box-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.55) !important;
+}
+#battle-question-text {
+  font-size: clamp(16px, 1.15vw + 12px, 21px) !important;
+  line-height: 1.55 !important;
+  font-weight: 700 !important;
+  color: var(--pl-text) !important;
+}
+html.light #battle-question-card,
+html[data-theme="light"] #battle-question-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+html.light #battle-question-text,
+html[data-theme="light"] #battle-question-text {
+  color: #0f172a !important;
+}
+
+/* Balanced Option Grid — ZERO giant blank voids! */
+#battle-options-container {
+  gap: 10px !important;
+}
+@media (min-width: 768px) {
+  html:not([data-pl-options="stack"]) #battle-options-container {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+  }
+  html:not([data-pl-options="stack"]) #battle-options-container > * {
+    margin-top: 0 !important;
+  }
+}
+@media (max-width: 767px) {
+  #battle-options-container {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #battle-options-container > * {
+    margin-top: 0 !important;
+  }
+}
+.battle-option-btn {
+  height: auto !important;
+  min-height: 54px !important;
+  padding: 11px 14px !important;
+  border-radius: var(--pl-radius) !important;
+  border-width: 1.5px !important;
+  justify-content: center !important;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 120ms ease !important;
+}
+.battle-option-btn .option-exp-text {
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+  margin-top: 4px !important;
+}
+.battle-option-btn .option-exp-text .katex,
+.battle-option-btn .option-exp-text .katex-display {
+  display: inline-block !important;
+  margin: 0 1px !important;
+  vertical-align: middle !important;
+  font-size: 0.98em !important;
+}
+.battle-option-btn .option-main-label .katex-display {
+  display: inline-block !important;
+  margin: 0 !important;
+}
+
+/* Explanation Body — Never duplicate spacing or oversized bold */
+#battle-explanation-body,
+#side-explanation-body {
+  font-size: 14.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.65 !important;
+}
+#battle-explanation-body .katex-display,
+#side-explanation-body .katex-display {
+  margin: 6px 0 !important;
+  overflow-x: auto !important;
+}
+#battle-explanation-wrap {
+  border-radius: var(--pl-radius) !important;
+  border: 1px solid rgba(16, 191, 165, 0.32) !important;
+  background: rgba(16, 41, 34, 0.9) !important;
+}

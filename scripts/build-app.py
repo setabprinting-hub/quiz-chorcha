@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v93'
+CACHE_VERSION = 'palla-pwa-v94'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -375,6 +375,7 @@ def main():
     store_url, _, store_sz = write_hashed(ASSETS_JS, 'store', 'js', open(os.path.join(ROOT, 'src', 'store.js'), 'rb').read())
     gc_url, _, gc_sz = write_hashed(ASSETS_JS, 'glass-cursor', 'js', open(os.path.join(ROOT, 'src', 'glass-cursor.js'), 'rb').read())
     lr_url, _, lr_sz = write_hashed(ASSETS_JS, 'live-room-studio', 'js', open(os.path.join(ROOT, 'src', 'live-room-studio.js'), 'rb').read())
+    ls_url, _, ls_sz = write_hashed(ASSETS_JS, 'layout-schema', 'js', open(os.path.join(ROOT, 'src', 'layout-schema.js'), 'rb').read())
     bs_url, _, bs_sz = write_hashed(ASSETS_JS, 'book-sheet-engine', 'js', open(os.path.join(ROOT, 'src', 'book-sheet-engine.js'), 'rb').read())
     fe_url, _, fe_sz = write_hashed(ASSETS_JS, 'flowchart-engine', 'js', open(os.path.join(ROOT, 'src', 'flowchart-engine.js'), 'rb').read())
     qp_url, _, qp_sz = write_hashed(ASSETS_JS, 'quick-peek', 'js', open(os.path.join(ROOT, 'src', 'quick-peek.js'), 'rb').read())
@@ -403,6 +404,7 @@ def main():
         f'\n<script defer src="{chrome_url}"></script>'
         f'\n<script defer src="{gc_url}"></script>'
         f'\n<script defer src="{lr_url}"></script>'
+        f'\n<script defer src="{ls_url}"></script>'
         f'\n<script defer src="{bs_url}"></script>'
         f'\n<script defer src="{fe_url}"></script>'
         f'\n<script defer src="{qp_url}"></script>'
@@ -447,6 +449,7 @@ def main():
         chrome_url,
         gc_url,
         lr_url,
+        ls_url,
         bs_url,
         fe_url,
         qp_url,

@@ -1414,9 +1414,15 @@
     wrap.appendChild(stage);
 
     const bar = document.createElement('div');
-    bar.className = 'flex items-center justify-end mb-1.5';
-    bar.innerHTML = `<div class="pv-pz-bar"><button type="button" class="ft-zbtn" data-qpz="out">−</button><span class="ft-zlbl" id="qpz-lbl">100%</span><button type="button" class="ft-zbtn" data-qpz="in">+</button><button type="button" class="ft-zbtn" data-qpz="reset">রিসেট</button></div>`;
-    parent.insertBefore(bar, wrap);
+    bar.className = 'flex items-center justify-end';
+    bar.innerHTML = `<div class="pv-pz-bar"><button type="button" class="ft-zbtn" data-qpz="out" aria-label="জুম কমাও">−</button><span class="ft-zlbl" id="qpz-lbl">100%</span><button type="button" class="ft-zbtn" data-qpz="in" aria-label="জুম বাড়াও">+</button><button type="button" class="ft-zbtn" data-qpz="reset" aria-label="জুম রিসেট">রিসেট</button></div>`;
+    const zoomSlot = document.getElementById('battle-q-zoom-slot');
+    if (zoomSlot) {
+      zoomSlot.innerHTML = '';
+      zoomSlot.appendChild(bar);
+    } else {
+      parent.insertBefore(bar, wrap);
+    }
     const lbl = document.getElementById('qpz-lbl');
     const ctrl = createViewportController(wrap, stage, {
       minScale: 0.95, maxScale: 2.4, alwaysPan: false,
@@ -5835,7 +5841,7 @@ ${buildSampleJson()}
         });
       });
       if (typeof window.renderMathInElement === 'function') {
-        try { window.renderMathInElement(box, { output: 'html', delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
+        try { window.renderMathInElement(box, { output: 'html', delimiters: [{ left: '$$', right: '$$', display: false }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
       }
     }
 
