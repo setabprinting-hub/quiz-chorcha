@@ -1024,14 +1024,21 @@
     const selIds = getSelectedIds();
     const selCount = selIds.size;
 
+    const cleanChipLbl = (rawVal) => {
+      const s = String(rawVal || '').trim();
+      if (!s || /^https?:\/\//i.test(s)) return 'ফিল্টার';
+      const parts = s.split(/\s*[>›/]\s*/).filter(Boolean);
+      const last = parts.length ? parts[parts.length - 1] : s;
+      return last.length > 24 ? last.slice(0, 22) + '…' : last;
+    };
     const chips = [];
-    ui.subjects.forEach((v) => chips.push({ group: 'subjects', v, l: v === '__untagged__' ? 'টপিক নেই' : v, cls: '' }));
-    ui.papers.forEach((v) => chips.push({ group: 'papers', v, l: v, cls: '' }));
-    ui.chapters.forEach((v) => chips.push({ group: 'chapters', v, l: v, cls: '' }));
-    ui.subtopics.forEach((v) => chips.push({ group: 'subtopics', v, l: v, cls: '' }));
-    ui.exams.forEach((v) => chips.push({ group: 'exams', v, l: v, cls: 'pqb-chip-ex' }));
-    ui.years.forEach((v) => chips.push({ group: 'years', v, l: v, cls: 'pqb-chip-yr' }));
-    ui.formats.forEach((v) => chips.push({ group: 'formats', v, l: FORMAT_LBL[v] || v, cls: 'pqb-chip-fmt' }));
+    ui.subjects.forEach((v) => chips.push({ group: 'subjects', v, l: v === '__untagged__' ? 'টপিক নেই' : cleanChipLbl(v), cls: '' }));
+    ui.papers.forEach((v) => chips.push({ group: 'papers', v, l: cleanChipLbl(v), cls: '' }));
+    ui.chapters.forEach((v) => chips.push({ group: 'chapters', v, l: cleanChipLbl(v), cls: '' }));
+    ui.subtopics.forEach((v) => chips.push({ group: 'subtopics', v, l: cleanChipLbl(v), cls: '' }));
+    ui.exams.forEach((v) => chips.push({ group: 'exams', v, l: cleanChipLbl(v), cls: 'pqb-chip-ex' }));
+    ui.years.forEach((v) => chips.push({ group: 'years', v, l: cleanChipLbl(v), cls: 'pqb-chip-yr' }));
+    ui.formats.forEach((v) => chips.push({ group: 'formats', v, l: cleanChipLbl(FORMAT_LBL[v] || v), cls: 'pqb-chip-fmt' }));
     ui.qTypes.forEach((v) => chips.push({ group: 'qTypes', v, l: v, cls: '' }));
     ui.statuses.forEach((v) => chips.push({ group: 'statuses', v, l: STATUS_LBL[v] || v, cls: '' }));
     if (ui.includeCrossTopic) chips.push({ group: 'flag', v: 'includeCrossTopic', l: 'ক্রস-টপিক', cls: 'pqb-chip-yr' });
@@ -2022,9 +2029,15 @@
   }
 
   function buildStudyBoxInnerHtml(raw, q, eMedia, hasEMedia, E) {
+    // v98: Avoid printing duplicate written derivation steps inside ব্যাখ্যা when already shown above!
+    const normStr = (s) => String(s || '').replace(/ধাপ\s*[০-৯0-9]+\s*:\s*/g, '').replace(/\s+/g, ' ').trim();
+    const stepsBlob = q.type === 'written' && Array.isArray(q.solutionSteps) ? normStr(q.solutionSteps.join(' ')) : '';
+    const expMainRaw = q.explanation && q.explanation.mainFormula ? q.explanation.mainFormula : (q.explanation && q.explanation.fullText ? q.explanation.fullText : '');
+    const isDupWritten = Boolean(q.type === 'written' && stepsBlob && expMainRaw && normStr(expMainRaw) === stepsBlob);
+    const showExpText = Boolean(expMainRaw && !isDupWritten);
     return `
       <div class="pqb-study-box">
-        ${q.explanation && q.explanation.mainFormula ? `<div><div class="pqb-study-lbl">মূল সূত্র ও ব্যাখ্যা</div>${richMath(q.explanation.mainFormula)}</div>` : (q.explanation && q.explanation.fullText ? `<div><div class="pqb-study-lbl">ব্যাখ্যা</div>${richMath(q.explanation.fullText)}</div>` : '')}
+        ${showExpText ? `<div><div class="pqb-study-lbl">${q.explanation && q.explanation.mainFormula ? 'মূল সূত্র ও ব্যাখ্যা' : 'ব্যাখ্যা'}</div>${richMath(expMainRaw)}</div>` : ''}
         ${q.explanation && q.explanation.warning ? `<div class="pqb-warn-box"><strong>⚠ সতর্কতা:</strong> ${richMath(q.explanation.warning)}</div>` : ''}
         ${hasEMedia && E ? `<div><div class="pqb-study-lbl">ভিজ্যুয়াল ব্যাখ্যা (SVG)</div>${E.renderQuestionMediaHtml(eMedia, { alt: 'ব্যাখ্যার চিত্র', zoomAttr: `data-pqb-zoom-media="e:${esc(raw.id)}"` })}</div>` : ''}
         ${q.alternatives && q.alternatives.length ? `<div><div class="pqb-study-lbl">বিকল্প শর্টকাট</div>${q.alternatives.map((a) => `<div>• ${richMath(a)}</div>`).join('')}</div>` : ''}

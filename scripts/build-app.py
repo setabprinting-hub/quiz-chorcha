@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v97'
+CACHE_VERSION = 'palla-pwa-v98'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -234,6 +234,9 @@ def main():
     mt_path = os.path.join(ROOT, 'src', 'minimal-theme-v85.css')
     mt_raw = open(mt_path, 'r', encoding='utf-8').read() if os.path.exists(mt_path) else ''
     mt_url, _, mt_sz = write_hashed(ASSETS_CSS, 'minimal-theme-v85', 'css', minify_css(mt_raw).encode('utf-8'))
+    v98_path = os.path.join(ROOT, 'src', 'v98-design-system.css')
+    v98_raw = open(v98_path, 'r', encoding='utf-8').read() if os.path.exists(v98_path) else ''
+    v98_url, _, v98_sz = write_hashed(ASSETS_CSS, 'v98-design-system', 'css', minify_css(v98_raw).encode('utf-8'))
     print(f"CSS bundled: fonts={fonts_sz:,}B, tailwind={tw_sz:,}B, app={app_css_sz:,}B, tokens={dt_sz:,}B")
 
     # Remove runtime Tailwind CDN, remote Google Fonts <link>, and remote KaTeX CDN tags!
@@ -254,6 +257,7 @@ def main():
         f'\n  <link rel="stylesheet" href="{app_css_url}" />'
         f'\n  <link rel="stylesheet" href="{dt_url}" />'
         f'\n  <link rel="stylesheet" href="{mt_url}" />'
+        f'\n  <link rel="stylesheet" href="{v98_url}" />'
         f'\n  <script defer src="./assets/vendor/katex/katex.min.js"></script>'
         f'\n  <script defer src="./assets/vendor/katex/auto-render.min.js"></script>\n'
     )
@@ -441,6 +445,7 @@ def main():
         app_css_url,
         dt_url,
         mt_url,
+        v98_url,
         clf_url,
         qb_engine_url,
         store_url,
