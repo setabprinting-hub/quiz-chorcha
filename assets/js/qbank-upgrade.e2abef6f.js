@@ -1876,6 +1876,23 @@
 
   function bindCardEvents(scopeEl) {
     if (!scopeEl) return;
+    // Live-sync individual checkbox ticks -> immediate bulk bar & toolbar count update!
+    scopeEl.querySelectorAll('.qbank-select-chk').forEach((chk) => {
+      if (chk.dataset.pqbChkBound === '1') return;
+      chk.dataset.pqbChkBound = '1';
+      chk.addEventListener('change', () => {
+        const qid = chk.dataset.qbankSel;
+        const ids = getSelectedIds();
+        if (qid) {
+          if (chk.checked) ids.add(qid);
+          else ids.delete(qid);
+        }
+        chk.closest('.pqb-card')?.classList.toggle('is-selected', Boolean(chk.checked));
+        const sy = window.scrollY || 0;
+        refreshView();
+        if (Math.abs((window.scrollY || 0) - sy) > 2) window.scrollTo({ top: sy, behavior: 'auto' });
+      });
+    });
     scopeEl.querySelectorAll('[data-pqb-zoom-opt]').forEach((el) => {
       el.addEventListener('click', (e) => {
         e.stopPropagation();
