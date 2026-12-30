@@ -3433,7 +3433,9 @@
       }
 
       // Clean, rock-solid auto-hide: BOTH Row 1 + Synced Table Header glide UP/DOWN TOGETHER as ONE stack!
-      if (isZoomLocked || rawY <= 12) {
+      if (window.Scrollinger) {
+        st.chromeVisible = !root.classList.contains('scroll-jump');
+      } else if (isZoomLocked || rawY <= 16) {
         st.chromeVisible = true;
         st.downAccum = 0;
         st.upAccum = 0;
@@ -3618,6 +3620,7 @@
       const topOff = isFsNow ? 0 : (st.cachedTopOffset || 0);
       const clearance = topOff + rowH + tblH;
 
+      window.Scrollinger?.holdJump();
       st.isProgrammaticJump = true;
       st.jumpTimers = [];
       if (window.__pallaLockScrollSpy) window.__pallaLockScrollSpy(reduced ? 750 : 1800, key);
@@ -4074,6 +4077,7 @@
       sync: syncAll,
       jumpTo,
       jumpToTopic,
+      isProgrammaticJump: () => st.isProgrammaticJump,
       cancelJump: cancelProgrammaticJump,
       step: stepFrame,
       reveal: () => {
@@ -4400,6 +4404,7 @@
       const reduced = document.documentElement.classList.contains('shanto-mode') ||
         Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+      window.Scrollinger?.holdJump();
       bs.isJumping = true;
       const highlightGroup = (fid) => {
         document.querySelectorAll('.fbc-highlight-row').forEach((n) => n.classList.remove('fbc-highlight-row'));

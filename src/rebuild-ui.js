@@ -37,7 +37,7 @@
     pause:'<path d="M9 5H6v14h3zM18 5h-3v14h3z"/>',
     eye:'<path d="M2.5 12s3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/>',
     eyeOff:'<path d="m3 3 18 18M4 8c-1.2 1.4-1.5 4-1.5 4s3 6.5 9.5 6.5c1.6 0 3.2-.4 4.3-1M10 5.7l2-.2c6.5 0 9.5 6.5 9.5 6.5s-.5 1.1-1.8 2.7"/>',
-    settings:'<circle cx="12" cy="12" r="3.1"/><path d="m12 2 2.4 3.2 3.9-.2.9 3.8 3 2.2-1.4 3.6-3.8.8-1.8 3.5-3.8-.3-2.7 2.4-3-2.5.2-3.8-3.1-2.3 1.4-3.6 3.8-.5L9.4 2 12 2Z"/>',
+    settings:'<circle cx="12" cy="12" r="3.2"/><path d="M10 2h4l.6 2.5 2 .9 2.2-1.3 2.8 3-1.3 2.1.7 1.6 2 .5v3l-2.4.6-.9 1.7 1 2-2.8 2.5-2-1.3-1.6.6-.6 2.1h-3.6l-.6-2.3-1.8-.8-2.1 1.2-2.7-2.8 1.2-2.1-.7-1.7L1 13.5v-3l2.4-.6.7-1.7L3 6.1l2.8-2.5L8 4.9l1.5-.6Z"/>',
     swap:'<path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/>',
     chat:'<rect x="3" y="4" width="18" height="13" rx="3"/><path d="m7 17-2 4 5-4M8 9h8m-8 4h5"/>',
     send:'<path d="m3 4 18 8-18 8 3-8-3-8Zm3 8h15"/>',
@@ -64,6 +64,10 @@
     svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
     svg.classList.add('rw-icon');svg.dataset.rwIcon=name;
     svg.innerHTML=icons[name];
+    Array.from(svg.children).forEach((path,i)=>{
+      path.setAttribute('pathLength','1');
+      path.style.setProperty('--trace', (i*65)+'ms');
+    });
   }
   const byId = {
     'formula-return-btn':'back','formula-toggle-add-btn':'plus','formula-col-studio-btn':'cols',
@@ -140,7 +144,7 @@
   }
   const springAnimations=new WeakMap();
   function springTap(e) {
-    if(document.documentElement.classList.contains('shanto-mode')||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    if(document.documentElement.matches('.shanto-mode,.canvas-quietMotion')||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
     if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
     const b=e.target.closest?.('button.study-icon-action,button.nav-item,button.pbn-item,button.palla-inline-sb-btn,button.puvf-trigger-btn,button.pqb-ico-btn,button.study-gear-tile,#mobile-top-header button,#formula-hero-header button,#fl-top-chrome button,#gr-top-chrome button,#palla-qb-top-chrome button,#battle-top-hud button,#battle-stage-meta-right button');
     if(!b||b.disabled)return;
@@ -164,7 +168,8 @@
     }
   }
 
-  let priorSidebar=null;
+  let priorSidebar=null, forced=false;
+  window.PallaQuizSidebar=syncStudySidebar;
   function syncStudySidebar(){
     const v=document.getElementById('view-battle'), api=window.PallaDesktopSidebar;
     if(!api||!v||!window.matchMedia?.('(min-width: 1024px)').matches)return;
@@ -172,9 +177,14 @@
     if(active&&priorSidebar===null){
       const mode=api.getMode();priorSidebar=mode;
       if(mode==='expanded')api.setMode('rail',{skipSave:true});
-    }else if(!active&&priorSidebar!==null){
-      // A deliberate change to expanded/hidden during a quiz takes precedence.
-      if(priorSidebar==='expanded'&&api.getMode()==='rail')api.setMode('expanded',{skipSave:true});
+    }
+    if(active) {
+      const hide=document.documentElement.classList.contains('canvas-hideQuizSidebar');
+      if(hide!==forced)api.setMode(hide?'hidden':'rail',{skipSave:true});
+      forced=hide;
+    }else if(priorSidebar!==null){
+      if(forced || api.getMode()==='rail')api.setMode(priorSidebar,{skipSave:true});
+      forced=false;
       priorSidebar=null;
     }
   }
@@ -207,6 +217,12 @@
     for(const [name,col] of [['obsidian','#0f172a'],['teal','#10bfa5'],['violet','#7950e8'],['sky','#38bdf8']]){
       const b=document.createElement('button');b.type='button';b.dataset.ct=name;b.className='study-gear-swatch';b.title=name;b.setAttribute('aria-label','কার্সর রঙ '+name);b.style.background=col;tints.appendChild(b);
     }
+    const glass=document.createElement('button');
+    glass.type='button';
+    glass.className='study-gear-tile';
+    glass.textContent='গ্লাস কার্সর';
+    glass.addEventListener('click',()=>window.PallaCursor?.setPreset?.('framer-tag'));
+    pop.appendChild(glass);
     pop.appendChild(tints);document.body.appendChild(pop);btn.setAttribute('aria-expanded','true');
     const r=btn.getBoundingClientRect();pop.style.top=Math.max(6,Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8))+'px';pop.style.right=Math.max(8,innerWidth-r.right)+'px';
     const close=()=>{pop.remove();btn.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escape,true);closeGear=null;};
@@ -215,7 +231,7 @@
     closeGear=close;document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',escape,true);
     pop.addEventListener('click',e=>{
       const tint=e.target.closest?.('[data-ct]');
-      if(tint){window.PallaCursor?.setPreset?.('iphone-dark');window.PallaCursor?.setTint?.(tint.dataset.ct);return;}
+      if(tint){window.PallaCursor?.setPreset?.('framer-tag');window.PallaCursor?.setTint?.(tint.dataset.ct);return;}
       const b=e.target.closest?.('[data-bgp]');if(!b)return;
       const id=b.dataset.bgp;close();
       if(id==='toggle-chat-dock')document.documentElement.classList.toggle('battle-chat-open');
@@ -253,6 +269,7 @@
     document.addEventListener('keydown',springTap,{passive:true,capture:true});
     document.getElementById('battle-gear-menu-btn')?.addEventListener('click',e=>openStudyGear(e.currentTarget));
     const battle=document.getElementById('view-battle');
+    window.matchMedia('(min-width: 1024px)').addEventListener('change',schedule);
     if(battle)new MutationObserver(schedule).observe(battle,{attributes:true,attributeFilter:['class']});
     for(const id of ['sidebar','palla-bottom-nav','formula-hero-header','fl-top-chrome','gr-top-chrome','palla-qb-top-chrome','battle-top-hud','battle-stage-meta-right','battle-bottom-dock','battle-q-zoom-slot','battle-options-container','saved-quizzes-grid','full-open-rooms-list','home-open-rooms-list']){
       const node=document.getElementById(id);if(node)new MutationObserver(records=>{

@@ -41,6 +41,7 @@ const server = createServer(async (req,res) => {
         localStorage.setItem('palla_live_layout_v2',JSON.stringify({version:2,presetId:'classic',optionsMode:'stack'}));
       });
       const page=await context.newPage();
+      await page.addLocatorHandler(page.locator('#profile-modal'),async()=>page.click('#close-profile-modal'));
       page.on('pageerror',e=>report.errors.push({width,message:e.message}));
       if(mobile){const cdp=await context.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});}
       await page.goto(base+'/palla.html',{waitUntil:'domcontentloaded'});
@@ -164,14 +165,24 @@ const server = createServer(async (req,res) => {
             await page.locator('#battle-gear-popover [data-bgp="battle-layout-studio-btn"]').click();
             const modal=page.locator('#layout-studio-modal');await modal.waitFor({state:'visible',timeout:5000});
             await page.screenshot({path:path.join(dir,width+'-study-preset.png')});
-            assert.equal(await modal.locator('[data-layout-preset]').count(),1,'Retired layout templates still visible');
-            assert.equal(await modal.locator('[data-layout-preset]').getAttribute('data-layout-preset'),'study-canvas','New curated template only');
+            assert.equal(await modal.locator('[data-layout-preset]').count(),3,'Expected three layouts');
+            assert.equal(await modal.locator('[data-layout-preset]').first().getAttribute('data-layout-preset'),'study-canvas','New curated template only');
+            for (const id of ['focus-split','reading']) {
+              await modal.locator('[data-layout-preset="'+id+'"]').click();
+              await page.waitForFunction(id=>document.documentElement.classList.contains('canvas-split')===(id==='focus-split')&&document.getElementById('battle-options-container').dataset.studyLayout==='list',id,{timeout:6000});
+            }
+            for (const key of ['miniDial','hideQuizSidebar','largePrint','strongContrast']) {
+              const box=modal.locator('[data-canvas="'+key+'"]');
+              await box.click();
+              assert(await page.evaluate(key=>JSON.parse(localStorage.getItem('qc3x_game_prefs'))[key],key),'Preference not saved: '+key);
+            }
+            await modal.locator('#canvas-reset').click();
             await modal.locator('[data-layout-opt="optionGridMode"][data-layout-val="list"]').click();
             await page.waitForFunction(()=>document.getElementById('battle-options-container').dataset.studyLayout==='list',{},{timeout:5000});
             await modal.locator('[data-layout-preset="study-canvas"]').click();
             await page.waitForFunction(()=>document.getElementById('battle-options-container').dataset.studyLayout==='grid',{},{timeout:5000});
             await modal.locator('#close-layout-studio-modal').click();
-            report.checks.push({width,action:'One new Study Canvas template, migration, custom layout, full gear actions, spring and reduced motion',pass:true});
+            report.checks.push({width,action:'Three canvas layouts, migration, custom layout, full gear actions, spring and reduced motion',pass:true});
           }
 
           await page.screenshot({path:path.join(dir,width+'-offline-battle-before.png')});
@@ -207,8 +218,21 @@ const server = createServer(async (req,res) => {
           const grid=await page.locator('#battle-options-container').evaluate(e=>getComputedStyle(e).gridTemplateColumns);
           assert(grid.split(' ').length>=2,'Short responses should use grid');
           await page.screenshot({path:path.join(dir,width+'-five-option.png')});
+          const measure=()=>page.locator('#battle-options-container .battle-option-btn').evaluateAll(nodes=>nodes.map(n=>[n.offsetTop,n.offsetLeft,n.offsetWidth,n.offsetHeight]));
+          const dimensions=()=>page.evaluate(()=>['html','body','#app-main','#view-battle','#battle-workspace','#battle-stage','.canvas-board'].map(s=>{const e=document.querySelector(s);return [s,e.offsetWidth,e.clientWidth,getComputedStyle(e).overflowY]}));
+          const geometryBefore=await dimensions();
+          const before=await measure();
           await page.locator('#battle-options-container [data-opt-idx="4"]').click();
           await page.waitForFunction(()=>document.getElementById('battle-options-container').dataset.optRevealed==='1',{},{timeout:10000});
+          report.checks.push({width,geometryBefore,geometryAfter:await dimensions()});
+          assert.deepEqual(await measure(),before,'Answer geometry changed on reveal');
+          await page.evaluate(()=>{
+            const text='একটি বস্তু সমবেগে চলতে থাকলে তার গতিশক্তির পরিবর্তন কত হবে? ';
+            window.PallaQBankAPI.launchFilteredExam(false,[{id:'long-five',type:'mcq',stem:text.repeat(5),options:['ক','খ','গ','ঘ','ঙ'].map(k=>k+' '+text.repeat(3)),correctIndex:3,status:'published'}]);
+          });
+          await page.waitForFunction(()=>document.querySelector('#battle-options-container[data-study-long="1"] [data-opt-idx="4"]'));
+          assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Long question overflow');
+          await page.screenshot({path:path.join(dir,width+'-long-five.png')});
           report.checks.push({width,action:'Written response and 5-option MCQ preserve distinct layouts and submit',pass:true});
         }catch(e){report.errors.push({width,action:'Written and five-option quiz',message:e.message});}
       }

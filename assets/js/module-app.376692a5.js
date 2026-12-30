@@ -393,6 +393,9 @@
       reactionsEnabled: true,
       wrongShakeEnabled: false,
       soundEnabled: true,
+      splitCanvas: false, hideQuizSidebar: false, miniDial: false,
+      strongContrast: false, validateOnly: false, openReview: false,
+      quietMotion: false, oceanAccent: false, largePrint: false, squareCards: false,
       muteAllVoices: false,
       voiceWaveEnabled: true,
       fullscreenMcqOnly: false,
@@ -456,10 +459,10 @@
     // below remain available for custom arrangements and saved custom settings.
     const PC_LAYOUT_PRESETS = [{
       id: 'study-canvas',
-      title: 'স্টাডি ক্যানভাস',
-      desc: 'বড় প্রশ্ন, রঙিন ২×২ অপশন, ছোট আইকন ও পরিষ্কার অগ্রগতি',
+      title: 'গ্রিড',
+      desc: 'পাশাপাশি অপশন',
       patch: {
-        autoHidePanel: true, battleLayoutSwap: false,
+        splitCanvas: false, autoHidePanel: true, battleLayoutSwap: false,
         autoNextPosition: 'bottom-right', topHudMode: 'full',
         optionGridMode: 'grid', optionBoxStyle: 'card',
         showCircularTimer: 'off', explanationPlacement: 'bottom',
@@ -470,6 +473,12 @@
         dockWidthPx: 0, railWidthPx: 0, widgetOffsets: {}
       },
       wireframe: 'study-canvas'
+    }, {
+      id:'focus-split', title:'ফোকাস', desc:'প্রশ্ন পাশে', wireframe:'split',
+      patch:{splitCanvas:true, optionGridMode:'list', questionAlign:'fill'}
+    }, {
+      id:'reading', title:'পাঠ', desc:'এক কলাম', wireframe:'reading',
+      patch:{splitCanvas:false, optionGridMode:'list', questionAlign:'fill'}
     }];
 
     function toBnNum(num) {
@@ -6148,6 +6157,7 @@
     }
 
     function renderGamePrefsUI() {
+      syncCanvas(state.gamePrefs);
       window.__pallaUiNumStyle = state.gamePrefs?.uiNumberStyle || 'en';
       const p = state.gamePrefs;
       const commBadge = document.getElementById('sidebar-commentary-status-badge');
@@ -6532,7 +6542,7 @@
       const showSide = p.explanationPlacement === 'side' || (p.autoHidePanel && p.explanationPlacement === 'auto');
       const showRail = !p.autoHidePanel || showSide || p.showCircularTimer !== 'off';
       const summary = document.getElementById('portal-active-summary');
-      if (summary) summary.textContent = (p.pcLayoutPreset === 'custom' ? 'কাস্টম' : 'স্টাডি ক্যানভাস') + (isGrid ? ' · ২×২' : ' · ১ কলাম');
+      if (summary) summary.textContent = p.splitCanvas ? 'ফোকাস · পাশে / নিচে' : (p.pcLayoutPreset === 'custom' ? 'কাস্টম' : 'স্টাডি ক্যানভাস') + (isGrid ? ' · ২×২' : ' · ১ কলাম');
       const hud = p.showBattleTimer || p.showProgressMeta || p.showBattlePlayers;
       const stage = `<div class="study-live-stage">
         ${hud ? '<div class="study-live-hud"><i></i><b>1/10</b><b>45s</b></div>' : ''}
@@ -6547,11 +6557,13 @@
         ${showSide ? '<div class="study-live-exp">ব্যাখ্যা</div>' : ''}
         ${p.showBattleChats && !p.autoHidePanel ? '<div class="study-live-chat">চ্যাট</div>' : ''}
       </div>` : '';
+      box.dataset.density = p.optionBoxStyle;
+      box.style.setProperty('--sample-font', (p.optionFontSize === 'custom' ? p.optionFontPx / 2.7 : 8) + 'px');
       box.innerHTML = `<div class="study-live-frame">${p.battleLayoutSwap ? rail+stage : stage+rail}</div>`;
     }
 
-    function renderLayoutPresetThumb() {
-      return `<div class="study-preset-thumb" aria-hidden="true">
+    function renderLayoutPresetThumb(style) {
+      return `<div class="study-preset-thumb" data-thumb="${style}" aria-hidden="true">
         <div class="spt-hud"><i></i><i></i><i></i><i></i></div>
         <div class="spt-question"><b>?</b><span></span><span></span></div>
         <div class="spt-options"><i>ক</i><i>খ</i><i>গ</i><i>ঘ</i></div>
@@ -6632,6 +6644,7 @@
     }
 
     function fitOptionExplanationsInsideLockedCards(container) {
+      if (container?.closest(".canvas-board")) return;
       if (!container || typeof container.querySelectorAll !== 'function') return;
       container.querySelectorAll('.option-feedback-slot').forEach((slot) => {
         const expEl = slot.querySelector('.option-exp-text');
@@ -6653,7 +6666,7 @@
       const mode = p.optionFontSize || 'auto';
       const customPx = Math.min(30, Math.max(15, Number(p.optionFontPx) || 22));
       const shrinkOn = p.optionShrinkOnReveal !== false;
-      const presetMap = { auto: 19, lg: 18, xl: 20, '2xl': 23, custom: customPx };
+      const presetMap = { auto: 21, lg: 18, xl: 20, '2xl': 23, custom: customPx };
       const qPx = presetMap[mode] || 19;
       const rPx = shrinkOn ? Math.max(13.5, Math.min(15.5, Math.round(qPx * 0.76 * 2) / 2)) : qPx;
       const qMobPx = Math.max(14, Math.round(qPx * 0.82));
@@ -6684,14 +6697,41 @@
       }
     }
 
+    function canvasKeys() { return Array.from(document.querySelectorAll('[data-canvas]')); }
+    function syncCanvas(p) {
+      for (const el of canvasKeys()) {
+        const key = el.dataset.canvas;
+        el.checked = !!p[key];
+        document.documentElement.classList.toggle('canvas-' + key, el.checked);
+      }
+      document.documentElement.classList.toggle('canvas-split', !!p.splitCanvas);
+      window.PallaQuizSidebar?.();
+    }
+    function updateCanvas() {
+      state.lastOptionsRenderKey = '';
+      saveGamePrefs();
+      if (state.roomData && state.currentViewId === 'battle') handleRoomUpdate(state.roomData);
+    }
+    document.getElementById('canvas-settings').addEventListener('change', ({target}) => {
+      if (!canvasKeys().includes(target)) return;
+      state.gamePrefs[target.dataset.canvas] = target.checked;
+      updateCanvas();
+    });
+    document.getElementById('canvas-reset').addEventListener('click', () => {
+      for (const input of canvasKeys()) state.gamePrefs[input.dataset.canvas] = DEFAULT_GAME_PREFS[input.dataset.canvas];
+      for (const key of ['optionFontSize','optionFontPx','optionShrinkOnReveal','optionPollStyle']) state.gamePrefs[key] = DEFAULT_GAME_PREFS[key];
+      applyLayoutPreset('study-canvas');
+    });
+    syncCanvas(state.gamePrefs);
+
     function renderLayoutStudioUI() {
       const p = state.gamePrefs;
       const presetsGrid = document.getElementById('layout-presets-grid');
       if (presetsGrid) {
         presetsGrid.innerHTML = PC_LAYOUT_PRESETS.map((pr) => {
-          const isActive = p.pcLayoutPreset === pr.id;
+          const isActive = pr.id === (p.splitCanvas ? 'focus-split' : p.optionGridMode === 'grid' ? 'study-canvas' : 'reading');
           return `
-            <button type="button" data-layout-preset="${pr.id}" class="layout-preset-card text-left p-2.5 rounded-2xl border ${isActive ? 'bg-violet-600/20 border-violet-400 shadow-[0_6px_22px_-6px_rgba(8,145,178,0.5)]' : 'bg-[#0D0F17]/80 border-[#252A3B] hover:border-violet-500/45'} flex flex-col gap-2">
+            <button type="button" aria-pressed="${isActive}" data-layout-preset="${pr.id}" class="layout-preset-card text-left p-2.5 rounded-2xl border ${isActive ? 'bg-violet-600/20 border-violet-400 shadow-[0_6px_22px_-6px_rgba(8,145,178,0.5)]' : 'bg-[#0D0F17]/80 border-[#252A3B] hover:border-violet-500/45'} flex flex-col gap-2">
               ${renderLayoutPresetThumb(pr.wireframe)}
               <div>
                 <div class="text-xs font-bold ${isActive ? 'text-violet-200' : 'text-white'} flex items-center justify-between gap-1">
@@ -6829,6 +6869,7 @@
       const dkW = Number(p.dockWidthPx) || 0;
       const rlW = Number(p.railWidthPx) || 0;
       const optMinH = Number(p.optionsMinHeightPx) || 0;
+      if (optShellEl) optShellEl.style.setProperty('--manual-answer', optMinH ? optMinH+'px' : '');
       const qMinH = Number(p.questionCardMinHeightPx) || 0;
       const expMaxH = Number(p.expMaxHeightPx) || 0;
 
@@ -10315,7 +10356,7 @@
           const qFontPx = (() => {
             const m = state.gamePrefs.optionFontSize || 'auto';
             const customP = Math.min(30, Math.max(15, Number(state.gamePrefs.optionFontPx) || 19));
-            return ({ auto: 19, lg: 18, xl: 20, '2xl': 23, custom: customP }[m]) || 19;
+            return ({ auto: 21, lg: 18, xl: 20, '2xl': 23, custom: customP }[m]) || 19;
           })();
           const rFontPx = shrinkOn ? Math.max(13.5, Math.min(15.5, Math.round(qFontPx * 0.76 * 2) / 2)) : qFontPx;
           const computeLockedOptionHeight = () => {
@@ -10372,13 +10413,18 @@
             return Math.min(autoMaxCap, Math.ceil(maxCardH / 2) * 2);
           };
 
+          // Capture the actual wrapped text/media sizes once, before replacing the buttons.
+          const sameQuestion = optionsContainer.dataset.canvasKey === qAnimKey;
+          const heights = isRevealedForMe && sameQuestion
+            ? Array.from(optionsContainer.querySelectorAll('.battle-option-btn'), b => b.offsetHeight) : [];
+          optionsContainer.dataset.canvasKey = qAnimKey;
           const lockedOptH = computeLockedOptionHeight();
           optionsContainer.dataset.lockedOptH = String(lockedOptH);
           optionsContainer.innerHTML = question.options.map((opt, optIdx) => {
             const voters = players.filter((p) => qAnswers[p.id]?.optionIndex === optIdx);
             const isMyPick = myAnswer?.optionIndex === optIdx;
-            const isCorrectOpt = optIdx === question.correctIndex;
-            const perOptionExp = safeOptRationale(question, optIdx);
+            const isCorrectOpt = optIdx === question.correctIndex && (!state.gamePrefs.validateOnly || isMyPick);
+            const perOptionExp = state.gamePrefs.validateOnly ? '' : safeOptRationale(question, optIdx);
             const optTextClean = safeOptText(opt);
             const optMediaObj = question.optionMedia?.[optIdx] || (question.optionSvgs?.[optIdx] ? { svg: question.optionSvgs[optIdx], imageUrl: null, alt: `অপশন ${OPTION_LABELS[optIdx]} চিত্র` } : null);
             const optImgSrc = sanitizeImageSrc(question.optionImages?.[optIdx] || '');
@@ -10467,8 +10513,8 @@
 
             return `
               <button
-                data-opt-idx="${optIdx}"
-                style="--opt-i: ${optIdx}; min-height: ${Math.min(lockedOptH, 68)}px;"
+                data-opt-idx="${optIdx}" aria-pressed="${isMyPick}"
+                style="--opt-i: ${optIdx}; --answer-h: ${lockedOptH}px; ${heights[optIdx] ? '--measured-h:'+heights[optIdx]+'px;' : ''}"
                 ${isRevealedForMe ? 'disabled' : ''}
                 class="battle-option-btn ${isRevealedForMe ? 'is-opt-revealed' : 'is-opt-idle'} ${rowAnimClass} btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full text-left px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border-2 overflow-hidden flex flex-col justify-center ${cardClass}"
               >
@@ -10487,7 +10533,7 @@
                     ? `<div class="flex items-center justify-end gap-1 shrink-0"><kbd class="kbd-cap hidden lg:inline-flex">${optIdx + 1}</kbd>${voterBadges}</div>`
                     : `<kbd class="kbd-cap hidden lg:inline-flex shrink-0">${optIdx + 1}</kbd>`}
                 </div>
-                <div class="relative z-10 w-full option-feedback-slot">
+                <div aria-live="polite" class="relative z-10 w-full option-feedback-slot">
                   ${feedbackBlockHtml}
                 </div>
               </button>`;
@@ -10514,7 +10560,7 @@
         : rawExpStr;
       const { imgHtml: expSlideHtml, conceptsHtml: expConceptsHtml, altHtml: expAltHtml, twistHtml: expTwistHtml, allHtml: expAllExtraHtml } = renderEnrichedExpHtml(question);
       const questionHasExp = Boolean(combinedExpText || expAllExtraHtml);
-      const hasExp = Boolean(isRevealedForMe && questionHasExp);
+      const hasExp = Boolean(isRevealedForMe && questionHasExp && (isWrittenQ || !state.gamePrefs.validateOnly));
 
       if (battleStage) battleStage.dataset.hasQuestionExp = questionHasExp ? '1' : '0';
 
@@ -10781,6 +10827,7 @@
       const circOrbitWrap = document.getElementById('edge-circular-orbit-wrap');
       const circOrbitDot = document.getElementById('edge-circular-orbit-dot');
 
+      if (numEl && state.gamePrefs.miniDial) numEl.style.setProperty('--remaining', (ratio * 360) + 'deg');
       if (bar) {
         bar.style.transition = 'none';
         bar.style.transformOrigin = 'left center';
@@ -11167,6 +11214,7 @@
       const leftSec = Math.max(0, Math.ceil((dynDurationMs - elapsedMs) / 1000));
       const shortSec = autoPlayEnabled ? `${toBnNum(leftSec)}s` : 'হাতে';
 
+      if (topTimerNum && state.gamePrefs.miniDial) topTimerNum.style.setProperty('--remaining', (remainRatio * 360) + 'deg');
       if (bar) {
         bar.style.transition = 'none';
         bar.style.transformOrigin = 'left center';
@@ -12508,6 +12556,10 @@
         });
       }
 
+      if (state.gamePrefs.openReview && vGridEl) {
+        const first = vGridEl.querySelector('[data-victory-q]');
+        if (first) requestAnimationFrame(() => first.click());
+      }
       // 4. Detailed Per-Player & Per-Question Answering + Analysis Time Breakdown (Hover/Tap Interactive)
       document.getElementById('victory-time-breakdown').innerHTML = sorted.map((p, idx) => {
         const medal = rankBadgeHtml(idx);
@@ -16921,6 +16973,7 @@ function showView(viewId, opts) {
           const opt = layoutSegBtn.dataset.layoutOpt;
           const val = layoutSegBtn.dataset.layoutVal;
           if (opt && val && opt in state.gamePrefs) {
+            if (opt === 'optionGridMode') state.gamePrefs.splitCanvas = false;
             state.gamePrefs[opt] = val;
             if (!['uiNumberStyle', 'optionFontSize', 'optionBoxStyle', 'optionPollStyle', 'explanationFontSize', 'spacebarAction', 'mKeyAction', 'prevQuestionAutoTimer', 'prevBtnRightClickAction', 'timerDialCorner', 'timerDialLook', 'timerDialAccent', 'dialResizeGripMode', 'stageTitleBarPos', 'stageControlsPos'].includes(opt)) {
               state.gamePrefs.pcLayoutPreset = 'custom';
@@ -22400,6 +22453,7 @@ function showView(viewId, opts) {
       const toggleFormulaFullscreen = (forceState = null) => {
         const next = forceState === null ? !document.documentElement.classList.contains('formula-fullscreen-mode') : Boolean(forceState);
         state.formulaFullscreen = next;
+        window.Scrollinger?.holdJump();
         document.documentElement.classList.add('fs-switching');
         document.documentElement.classList.toggle('formula-fullscreen-mode', next);
         requestAnimationFrame(() => requestAnimationFrame(() => {

@@ -195,6 +195,7 @@
               ${qbpState.open ? mountQBankPickerHtml('lr-qbp', fullBank, qbpState, matchedBank.length) : ''}
             </div>
           ` : ''}
+          <section class="room-invite">
           <!-- Room Code + Instant Copy + Invite Link -->
           <div style="border:1px solid rgba(16,185,129,0.4);background:rgba(16,185,129,0.08);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
             <div>
@@ -219,6 +220,8 @@
             </div>
           </div>
 
+          </section>
+          <section class="room-setup">
           <!-- Player vs Bot Selection -->
           <div style="border:1px solid var(--pt-border);background:var(--pt-surface-elev);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:9px;">
             <div style="font-size:11.5px;font-weight:800;color:var(--pt-text);">প্লেয়ার ও বট সেটিংস</div>
@@ -239,6 +242,8 @@
               </div>` : '<div style="font-size:11px;color:var(--pt-text-muted);">শুধু রিয়েল বন্ধুরা কোড/লিংক দিয়ে জয়েন করতে পারবে।</div>'}
           </div>
 
+          </section>
+          <section class="room-setup"><h3>প্রশ্ন ও সময়</h3>
           <!-- Question Count, Per-Q Timer & Total Exam Time (Presets + FULL Custom Numeric Inputs!) -->
           <div class="pab-grid">
             <div>
@@ -276,6 +281,7 @@
               <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="lr-shuf-opt" ${cfg.shuffleOpt ? 'checked' : ''} style="accent-color:var(--pt-accent);" />অপশন এলোমেলো</label>
             </div>
           </div>
+          </section>
           <div style="font-size:10.5px;color:var(--pt-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">লিংক: ${esc(link)}</div>
         </div>
 

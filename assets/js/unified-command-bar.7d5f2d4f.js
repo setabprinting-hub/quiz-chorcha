@@ -1,8 +1,8 @@
 /* ============================================================================
    Palla v88 — Universal Command Bar & Scroll-Up Quick Dock Controller
    - Single passive scroll listener + rAF (ZERO layout reads inside scroll!)
-   - Scroll DOWN (>= 24px past y > 100): smoothly hides Quick Dock / chrome
-   - Scroll UP (>= 8px anywhere, Desktop & Mobile!): smoothly reveals a sleek
+   - Scrollinger hides after 3px downward outside the 16px top zone.
+   - Scroll up by 1px to reveal. Vault pages also provide a
      44px (42px mobile) view-specific Quick Dock with 1-tap essential controls:
        • Question Bank : ফিল্টার, উত্তর/লুকানো, ব্যাখ্যা, রিসেট, সেলফ পরীক্ষা, লাইভ রুম
        • Formula Vault : কার্ড মোডে ফিল্টার/ভিউ/A−/A+/ফুলস্ক্রিন/উপরে;
@@ -353,62 +353,95 @@
       syncFormulaStackMode();
       setDockShown(false);
     }
-    if (!activeVault || isOverlayOpen()) {
-      if (dockShown) setDockShown(false);
-      return;
-    }
-
-    const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
-    const dy = y - lastY;
+    const root = document.documentElement;
+    const y = Math.max(0, Math.min(window.scrollY, root.scrollHeight - innerHeight));
+    const dy = Math.max(-80, Math.min(80, y - lastY));
     lastY = y;
-    const shanto = document.documentElement.classList.contains('shanto-mode');
-    const isFs = document.documentElement.classList.contains('formula-fullscreen-mode');
-    const isFmSheet = activeVault === 'view-formulas' && isFormulaSheetOrFs();
-
-    // Always hide Quick Dock near top (normal Command Row is right there!)
-    if (y <= 110) {
+    if (window.visualViewport?.scale > 1) return;
+    const locked = isOverlayOpen() || root.matches('.menu-drawer-open,.palla-modal-open,.palla-peek-open') ||
+      document.activeElement?.matches('input,textarea,select,[contenteditable=true]') ||
+      document.querySelector('[role=dialog]:not(#ft-fs-overlay):not(.hidden):not([aria-hidden=true]),.fixed[id$="-modal"]:not(.hidden),.puvf-backdrop:not(.hidden),#formula-fbc-popover:not(.hidden),#formula-fs-more-menu:not(.hidden)') ||
+      (activeVault === 'view-formulas' && (performance.now() < holdUntil || window.PallaFormulaChrome?.isProgrammaticJump?.()));
+    if (locked || y <= 16) {
+      accumDn = accumUp = 0;
+      descending = false;
+    } else if (dy > 0) {
       accumUp = 0;
-      accumDn = 0;
-      if (dockShown) setDockShown(false);
-      if (!document.documentElement.classList.contains('palla-focus-mode')) {
-        document.documentElement.classList.remove('palla-chrome-hidden');
-      }
-      if (activeVault === 'view-formulas') {
-        if (isFs) setFormulaStackShown(true);
-        else setFormulaStackShown(false);
-      }
-      return;
-    }
-
-    if (shanto) {
-      if (isFmSheet) { setDockShown(false); setFormulaStackShown(true); }
-      else setDockShown(true);
-      return;
-    }
-
-    if (dy > 0) {
-      if (window.PallaFormulaChrome?.isProgrammaticJump?.()) return;
       accumDn += dy;
-      accumUp = 0;
-      if (accumDn >= 18) {
-        if (dockShown) setDockShown(false);
-        if (isFmSheet && stackShown) setFormulaStackShown(false);
-        if (getAutoHidePref()) document.documentElement.classList.add('palla-chrome-hidden');
-      }
+      if (accumDn >= 3) descending = true;
     } else if (dy < 0) {
-      accumUp += -dy;
       accumDn = 0;
-      if (accumUp >= 8) {
-        document.documentElement.classList.remove('palla-chrome-hidden');
-        if (isFmSheet) {
-          if (dockShown) setDockShown(false);
-          if (!stackShown) setFormulaStackShown(true);
-        } else {
-          syncDynamicLabels();
-          if (!dockShown) setDockShown(true);
-        }
-      }
+      accumUp -= dy;
+      if (accumUp >= 1) descending = false;
     }
+    const auto = descending && options.header;
+    const fixed = options.always;
+    root.classList.toggle('palla-chrome-hidden', fixed || auto || root.classList.contains('palla-focus-mode'));
+    root.classList.toggle('scroll-bottom', descending && options.bottom);
+    const hideJump = fixed || (descending && options.jump);
+    const changed = root.classList.contains('scroll-jump') !== hideJump;
+    root.classList.toggle('scroll-jump', hideJump);
+    if (changed && activeVault === 'view-formulas') window.PallaFormulaChrome?.step?.();
+    if (restore.hidden === fixed) restore.hidden = !fixed;
+    const sheet = activeVault === 'view-formulas' && isFormulaSheetOrFs();
+    const show = !hideJump && (y > 110 || root.classList.contains('formula-fullscreen-mode'));
+    if (sheet && !window.PallaFormulaChrome && stackShown !== show) setFormulaStackShown(show);
+    const dock = !!activeVault && !sheet && show && !locked;
+    if (dock !== dockShown) {
+      if (dock) syncDynamicLabels();
+      setDockShown(dock);
+    }
+  }
+
+  const restore = document.createElement('button');
+  restore.id = 'scrollinger-restore';
+  restore.hidden = true;
+  restore.type = 'button';
+  restore.textContent = '⇣';
+  restore.title = 'হেডার ও জাম্পার দেখাও';
+  restore.setAttribute('aria-label',restore.title);
+  let descending = false, holdUntil = 0;
+  const options = {};
+  const setting = (key, fallback = true) => {
+    try { return (localStorage.getItem('scrollinger-' + key) ?? String(+fallback)) === '1'; }
+    catch { return fallback; }
+  };
+  function mountScrollinger() {
+    const group = document.getElementById('scrollinger-settings');
+    if (!group) return;
+    document.body.append(restore);
+    restore.onclick = () => {
+      try { localStorage.removeItem('scrollinger-always'); } catch {}
+      descending = false;
+      sync();
+    };
+    const sync = () => {
+      for (const input of group.querySelectorAll('input')) {
+        const k = input.value;
+        options[k] = input.checked = k === 'header' ? getAutoHidePref() : setting(k,k !== 'always');
+      }
+      document.getElementById('palla-sb-autohide-btn')?.classList.toggle('is-on',getAutoHidePref());
+      onScroll();
+    };
+    group.addEventListener('change', ({target}) => {
+      if (target.value === 'header') setAutoHidePref(target.checked);
+      else try { localStorage.setItem('scrollinger-' + target.value, String(+target.checked)); } catch {}
+      sync();
+    });
+    document.getElementById('palla-sb-autohide-btn')?.addEventListener('click', sync);
+    for (const event of ['focusin','focusout','click','keydown']) document.addEventListener(event,onScroll,true);
+    const observer = new MutationObserver(onScroll);
+    document.querySelectorAll('.fixed[id$="-modal"],#sidebar').forEach(el=>observer.observe(el,{attributes:true,attributeFilter:['class']}));
+    observer.observe(document.body,{childList:true});
+    window.Scrollinger = {refresh:sync, holdJump() {
+      holdUntil = performance.now() + 3500;
+      onScroll();
+    }};
+    for (const event of ['touchstart','wheel','keydown','pointerdown']) {
+      document.addEventListener(event,()=>{ holdUntil = 0; },{passive:true,capture:true});
+    }
+    window.visualViewport?.addEventListener('resize',onScroll,{passive:true});
+    sync();
   }
 
   function onScroll() {
@@ -428,6 +461,8 @@
   function reset() {
     // Navigation must not inherit the preceding view’s scroll-hidden chrome.
     document.documentElement.classList.remove('palla-chrome-hidden');
+    descending = false;
+    onScroll();
     activeVault = getActiveVault();
     syncMobHeaderHeight();
     lastY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
@@ -441,6 +476,7 @@
   function init() {
     ensureDock();
     mountHeaderUtilities();
+    mountScrollinger();
     // Neutralize legacy auto-hide sticky transform drift on command rows (v88 dock handles scroll-up cleanly!)
     ['palla-qb-top-chrome', 'fl-top-chrome', 'gr-top-chrome'].forEach((id) => {
       const el = document.getElementById(id);

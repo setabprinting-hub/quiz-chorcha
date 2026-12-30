@@ -16,7 +16,7 @@
     { id: 'vision-glass', name: 'Vision Glass', sub: 'Apple/VisionOS স্কোয়ার্কল', defRound: 11, defW: 26, defH: 26 },
     { id: 'linear-ring',  name: 'Linear Ring',  sub: 'Linear/Stripe হেয়ারলাইন রিং', defRound: 999, defW: 24, defH: 24 },
     { id: 'arc-pill',     name: 'Arc Pill',     sub: 'Arc/Raycast ক্যাপসুল মরফ', defRound: 999, defW: 30, defH: 20 },
-    { id: 'framer-tag',   name: 'Framer Tag',   sub: 'Framer পয়েন্টার + মাইক্রো ট্যাগ', defRound: 8, defW: 20, defH: 20 },
+    { id: 'framer-tag',   name: 'Glass Arrow',   sub: 'Framer পয়েন্টার + মাইক্রো ট্যাগ', defRound: 8, defW: 20, defH: 20 },
     { id: 'lusion-drop',  name: 'Lusion Drop',  sub: 'ফ্লুইড গ্লাস ড্রপ + ইনর্শিয়া', defRound: 999, defW: 26, defH: 26 },
     { id: 'stripe-sheen', name: 'Stripe Sheen', sub: 'প্রিসিশন + নিউট্রাল এজ শীন', defRound: 10, defW: 24, defH: 24 },
     { id: 'notion-beam',  name: 'Notion Beam',  sub: 'রিডিং বিম (সূত্র ও বাংলা)', defRound: 6, defW: 6, defH: 28 },
@@ -40,11 +40,11 @@
     slate:   { darkBg: 'rgba(203,213,225,0.055)', lightBg: 'rgba(100,116,139,0.08)', darkRim: 'rgba(203,213,225,0.4)',  lightRim: 'rgba(51,65,85,0.3)',    dotDark: '#e2e8f0', dotLight: '#1e293b' },
     maroon:  { darkBg: 'rgba(244,63,94,0.04)',    lightBg: 'rgba(159,18,57,0.055)',  darkRim: 'rgba(253,164,175,0.44)', lightRim: 'rgba(159,18,57,0.34)',  dotDark: '#fda4af', dotLight: '#9f1239' }
   };
-  // DEFAULT = NORMAL OS CURSOR ('native') — zero jitter, zero bubble, zero CPU overhead!
+  // Saved choices take precedence over this first-run pointer.
   const DEFAULT_PREFS = {
-    preset: 'native', roundness: 10, depth: 28, frost: 'clear',
+    preset: 'framer-tag', roundness: 10, depth: 28, frost: 'clear',
     size: 'sm', tint: 'slate', physics: 'tight',
-    hoverMorph: false, hoverTag: false, clickStyle: 'off', touchRipple: false
+    hoverMorph: false, hoverTag: false, clickStyle: 'ring', touchRipple: false
   };
 
   let prefs = { ...DEFAULT_PREFS };
@@ -72,7 +72,7 @@
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
 
   const isFine = () => Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
-  const isReduced = () => document.documentElement.classList.contains('shanto-mode') || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const isReduced = () => document.documentElement.matches('.shanto-mode,.canvas-quietMotion') || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
   let rootEl = null, shellEl = null, dotEl = null, tagEl = null, ptrSvgWrap = null;
   const sim = {
@@ -114,7 +114,15 @@
 
     ptrSvgWrap = document.createElement('div');
     ptrSvgWrap.style.cssText = 'position:absolute;top:0;left:0;display:none;transform-origin:3px 2px;';
-    ptrSvgWrap.innerHTML = '<svg class="pgc-pointer-svg" viewBox="0 0 24 24" fill="none"><path d="M4 3L19 10.5L12.2 12.6L9.2 19.5L4 3Z" fill="rgba(255,255,255,0.14)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+    ptrSvgWrap.innerHTML = `<svg class="pgc-pointer-svg" style="width:26px;height:26px" viewBox="0 0 26 26">
+      <defs><linearGradient id="arrowIce" x2=".7" y2="1">
+        <stop stop-color="white"/><stop offset=".48" stop-color="#bceeff"/><stop offset="1" stop-color="#5666bc"/>
+      </linearGradient></defs>
+      <path d="M3 2 23 13 14 15 9 24Z" stroke="#233454" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M3 2 23 13 14 15 9 24Z" fill="url(#arrowIce)" stroke="white" stroke-linejoin="round"/>
+      <path d="M3 2 14 15 9 23Z" fill="#5366ad" opacity=".72"/>
+      <path d="M3 2 18 12 22 13Z" fill="white"/><path d="M3 2 14 15" stroke="white" opacity=".8"/>
+    </svg>`;
 
     tagEl = document.createElement('span');
     tagEl.className = 'pgc-tag';
@@ -249,6 +257,12 @@
       return;
     }
     if (prefs.clickStyle !== 'off') {
+      if (prefs.preset === 'framer-tag') {
+        const arrow = ptrSvgWrap.firstElementChild;
+        arrow.getAnimations().forEach(a=>a.cancel());
+        arrow.style.transformOrigin='3px 2px';
+        arrow.animate([0,32,-10,0].map(angle=>({transform:'perspective(72px) rotateX('+angle+'deg) rotateY('+(-angle/2)+'deg)'})),{duration:290,easing:'ease-out'});
+      }
       sim.tps = 0.86;
       wake();
     }
