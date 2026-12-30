@@ -71,7 +71,12 @@
   }
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
 
-  const isFine = () => Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const isFine = () => finePointer.matches;
+  const canShowCursor = () => isFine() && prefs.preset !== 'native' &&
+    !document.documentElement.classList.contains('shanto-mode') &&
+    (!document.fullscreenElement || document.fullscreenElement === document.documentElement ||
+      document.fullscreenElement === document.body);
   const isReduced = () => document.documentElement.matches('.shanto-mode,.canvas-quietMotion') || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
   let rootEl = null, shellEl = null, dotEl = null, tagEl = null, ptrSvgWrap = null;
@@ -113,10 +118,10 @@
     shellEl.style.transition = 'background 140ms ease, border-color 140ms ease';
 
     ptrSvgWrap = document.createElement('div');
-    ptrSvgWrap.style.cssText = 'position:absolute;top:0;left:0;display:none;transform-origin:3px 2px;';
-    ptrSvgWrap.innerHTML = `<svg class="pgc-pointer-svg" style="width:26px;height:26px" viewBox="0 0 26 26">
-      <defs><linearGradient id="arrowIce" x2=".7" y2="1">
-        <stop stop-color="white"/><stop offset=".48" stop-color="#bceeff"/><stop offset="1" stop-color="#5666bc"/>
+    ptrSvgWrap.style.cssText = 'position:absolute;top:0;left:0;width:26px;height:26px;display:none;transform-origin:3px 2px;';
+    ptrSvgWrap.innerHTML = `<svg class="pgc-pointer-svg" viewBox="0 0 26 26">
+      <defs><linearGradient id="arrowIce" x1="0%" y1="0%" x2="70%" y2="100%">
+        <stop stop-color="white"/><stop class="pgc-arrow-tint" offset=".48" stop-color="#bceeff"/><stop offset="1" stop-color="#5666bc"/>
       </linearGradient></defs>
       <path d="M3 2 23 13 14 15 9 24Z" stroke="#233454" stroke-width="2" stroke-linejoin="round"/>
       <path d="M3 2 23 13 14 15 9 24Z" fill="url(#arrowIce)" stroke="white" stroke-linejoin="round"/>
@@ -148,21 +153,28 @@
     return { w: Math.round(p.defW * m), h: Math.round(p.defH * m), r: rad };
   }
 
+  function hideCursor() {
+    sim.vis = false;
+    document.documentElement.classList.remove('palla-glass-cursor-active');
+    rootEl.classList.remove('is-visible');
+    dotEl.classList.remove('is-visible');
+    if (sim.raf) cancelAnimationFrame(sim.raf);
+    sim.raf = 0;
+  }
+
   function applyTokens() {
     if (!rootEl || !shellEl || !dotEl) return;
-    const on = isFine() && prefs.preset !== 'native' && !document.documentElement.classList.contains('shanto-mode');
-    document.documentElement.classList.toggle('palla-glass-cursor-active', on);
-    if (!on) {
-      rootEl.classList.remove('is-visible');
-      dotEl.classList.remove('is-visible');
+    if (!canShowCursor()) {
+      hideCursor();
       rootEl.style.display = 'none';
       dotEl.style.display = 'none';
-      if (sim.raf) { cancelAnimationFrame(sim.raf); sim.raf = 0; }
       return;
     }
     rootEl.style.display = '';
     const isLight = document.documentElement.classList.contains('light-mode');
     const t = TINT_MAP[prefs.tint] || TINT_MAP.crystal;
+    const arrowTint = ptrSvgWrap.querySelector('.pgc-arrow-tint');
+    arrowTint.style.stopColor = prefs.tint === 'slate' ? '#bceeff' : t.dotDark;
     const d = prefs.depth / 100;
     const bg = prefs.frost === 'frost'
       ? (isLight ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.085)')
@@ -239,7 +251,7 @@
   }
 
   function wake() {
-    if (!sim.raf && isFine() && prefs.preset !== 'native' && !document.documentElement.classList.contains('shanto-mode')) {
+    if (!sim.raf && sim.vis && canShowCursor()) {
       sim.lastTs = 0;
       sim.raf = requestAnimationFrame(tick);
     }
@@ -292,14 +304,20 @@
   function wire() {
     // ZERO layout reads in pointermove! Only pure coordinate updates + dot 1:1 lock!
     document.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || prefs.preset === 'native' || !isFine()) return;
+      if (e.pointerType !== 'mouse' || !canShowCursor() || sim.overText) return;
       sim.tx = e.clientX;
       sim.ty = e.clientY;
-      dotEl.style.transform = `translate3d(${sim.tx.toFixed(1)}px, ${sim.ty.toFixed(1)}px, 0)`;
-      if (!sim.overText && !document.documentElement.classList.contains('shanto-mode')) {
-        if (!sim.vis) { sim.x = sim.tx; sim.y = sim.ty; sim.vx = 0; sim.vy = 0; sim.vis = true; }
+      dotEl.style.transform = `translate3d(${sim.tx}px, ${sim.ty}px, 0)`;
+      if (!sim.vis) {
+        sim.x = sim.tx;
+        sim.y = sim.ty;
+        sim.ps = sim.tps = 1;
+        sim.vis = true;
         rootEl.classList.add('is-visible');
         dotEl.classList.add('is-visible');
+        tick(performance.now());
+        // The replacement is positioned before cursor suppression takes effect.
+        document.documentElement.classList.add('palla-glass-cursor-active');
       }
       wake();
     }, { passive: true });
@@ -313,8 +331,7 @@
       document.documentElement.classList.toggle('palla-cursor-text-hover', isText);
       if (isText) {
         clearMorph();
-        rootEl.classList.remove('is-visible');
-        dotEl.classList.remove('is-visible');
+        hideCursor();
         return;
       }
       if (prefs.preset === 'framer-tag') {
@@ -349,13 +366,29 @@
     window.addEventListener('resize', invalidate, { passive: true });
 
     document.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch' || e.pointerType === 'pen') { spawnClick(e.clientX, e.clientY, true); return; }
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') { hideCursor(); spawnClick(e.clientX, e.clientY, true); return; }
       if (e.pointerType !== 'mouse' || prefs.preset === 'native' || !isFine()) return;
       spawnClick(e.clientX, e.clientY, false);
     }, { passive: true });
     document.addEventListener('pointerup', () => { sim.tps = 1; wake(); }, { passive: true });
-    document.addEventListener('pointerleave', () => { sim.vis = false; clearMorph(); rootEl?.classList.remove('is-visible'); dotEl?.classList.remove('is-visible'); });
-    new MutationObserver(applyTokens).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    const restoreNative = () => {
+      sim.overText = false;
+      clearMorph();
+      hideCursor();
+    };
+    document.addEventListener('pointerleave', restoreNative);
+    document.addEventListener('pointercancel', restoreNative);
+    window.addEventListener('blur', restoreNative);
+    document.addEventListener('visibilitychange', restoreNative);
+    document.addEventListener('fullscreenchange', () => { restoreNative(); applyTokens(); });
+    finePointer.addEventListener('change', () => { restoreNative(); applyTokens(); });
+    let theme = '';
+    new MutationObserver(() => {
+      const next = ['light-mode', 'shanto-mode'].map(key => document.documentElement.classList.contains(key)).join();
+      if (next === theme) return;
+      theme = next;
+      applyTokens();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   }
 
   function openStudio() {

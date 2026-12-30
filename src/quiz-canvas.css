@@ -1,8 +1,8 @@
 /* Study Canvas — shared visual rules for reading, split and grid layouts.
    Color is semantic and encouraging, never a hint about an unanswered option. */
 :root {
-  --sc-ink:#f4f1ff;--sc-sub:#b9b8d5;--sc-bg:#14152b;--sc-panel:#21223d;
-  --sc-line:#37385b;--sc-lav:#b7a6ff;--sc-lav-wash:#35305b;
+  --sc-ink:#f4f4f5;--sc-sub:#a8a8b0;--sc-bg:#000;--sc-panel:#101012;
+  --sc-line:#28282c;--sc-lav:#b7a6ff;--sc-lav-wash:#24212e;
   --sc-mint:#6ee7c2;--sc-mint-wash:#193d3d;
   --sc-rose:#ff9bbd;--sc-sun:#ffd28a;--sc-sky:#90d5ff;
   --sc-shadow:0 5px 22px #090a252c;
@@ -336,12 +336,6 @@ html #sidebar .nav-item[data-nav] .nav-icon {
 }
 html #sidebar .nav-item[data-nav] .nav-icon svg {color:inherit!important;}
 html #sidebar .nav-item[data-nav]>span:last-child:not(.nav-icon) {color:var(--tone)!important;border-radius:20px!important;}
-@keyframes traceLine {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
-@media (prefers-reduced-motion:no-preference) {
-  html:not(.shanto-mode):not(.canvas-quietMotion) svg.rw-icon>[pathLength] {
-    stroke-dasharray:1; animation:traceLine .42s ease-out var(--trace,0ms) backwards!important;
-  }
-}
 html :is(#layout-studio-modal,#palla-liveroom-modal-bd,#view-lobby) button,
 html #view-battle .study-icon-action,html #sidebar .palla-sb-util-btn {
   min-height:44px!important;min-width:44px!important;
@@ -457,4 +451,166 @@ html #view-battle #battle-options-container .battle-option-btn.is-opt-idle:activ
     max-width:44px!important;padding:0!important;justify-content:center;flex-shrink:0;
   }
   html body #mobile-top-header #mobile-name-preview {position:absolute;clip-path:inset(50%);width:1px;}
+}
+
+/* Neutral dark surfaces. Color stays on small markers and semantic states. */
+html:not(.light-mode) {
+  --rw-side: #101012;
+  --rw-raised: #18181b;
+  --rw-strong: #44444a;
+  --rw-subtle: #a0a0a7;
+  --rw-accent-bg: #23202c;
+  --rw-action: #f2f2f4;
+  --rw-action-text: #101012;
+  --rw-shadow: none;
+  --sc-shadow: none;
+  --sc-state-panel: #141416;
+  --t-bg: var(--rw-canvas) !important;
+  --t-surface: var(--rw-card) !important;
+  --t-surface-2: var(--rw-raised) !important;
+  --t-surface-inner: var(--rw-card) !important;
+}
+
+html:not(.light-mode) #view-dashboard .pv-hero,
+html:not(.light-mode) #view-battle #battle-question-card,
+html:not(.light-mode) :is(#battle-top-hud, #battle-bottom-dock, #mobile-top-header, #palla-bottom-nav),
+html:not(.light-mode) #palla-liveroom-modal-bd :is(.palla-modal-hdr, .palla-modal-foot),
+html:not(.light-mode) :is(#formula-fs-bar, #formula-table-sticky-hdr, #formula-docked-jump-header, #formula-fbc-popover),
+html:not(.light-mode) :is(#view-battle #battle-explanation-wrap, #view-battle #side-explanation-card, .palla-modal-card, .puvf-sheet) {
+  background: var(--rw-card) !important;
+  border-color: var(--rw-line) !important;
+  box-shadow: none !important;
+}
+
+html:not(.light-mode) body,
+html:not(.light-mode) .ambient-bg,
+html:not(.light-mode) #view-battle {
+  background: var(--rw-canvas) !important;
+}
+
+html:not(.light-mode) :is(.glass-card, .victory-board-shell, .palla-peek-drawer) {
+  background: var(--rw-card) !important;
+  border-color: var(--rw-line) !important;
+  box-shadow: none !important;
+}
+
+/* Cover existing neutral utility surfaces in portals and lazy views. */
+html:not(.light-mode) :is([class~="bg-[#0D0F17]"], [class*=" bg-[#0D0F17]/"],
+  [class~="bg-[#11141E]"], [class~="bg-[#151823]"], [class*=" bg-[#151823]/"],
+  [class~="bg-[#0A0D16]"], [class~="bg-[#06080F]"]):not(body) {
+  background-color: var(--rw-card) !important;
+}
+
+html:not(.light-mode) :is([class~="bg-[#1C2030]"], [class*=" bg-[#1C2030]/"],
+  [class~="bg-[#181C2A]"], [class~="bg-[#252A3B]"]) {
+  background-color: var(--rw-raised) !important;
+}
+
+html:not(.light-mode) [class~="border-[#252A3B]"] {
+  border-color: var(--rw-line) !important;
+}
+
+html:not(.light-mode) #view-dashboard .pv-kpi-icon {
+  box-shadow: none !important;
+}
+
+html:not(.light-mode) #sidebar .nav-item[data-nav] {
+  background: var(--rw-raised) !important;
+}
+html:not(.light-mode) #sidebar .nav-item[data-nav].nav-is-active {
+  background: var(--rw-accent-bg) !important;
+}
+
+html:not(.light-mode) #live-scoreboard-strip > [data-voice-card]:nth-child(n),
+html:not(.light-mode) #battle-options-container .battle-option-btn.is-opt-revealed {
+  background: var(--sc-state-panel) !important;
+}
+
+html:not(.light-mode) #battle-options-container .battle-option-btn.is-opt-idle:hover,
+html:not(.light-mode) #battle-top-hud button:not(.hidden):hover,
+html:not(.light-mode) #battle-gear-popover .study-gear-tile:hover {
+  background: #222225 !important;
+}
+
+html:not(.light-mode) #battle-gear-popover .study-gear-tile {
+  background: var(--rw-raised);
+  border: 1px solid var(--rw-line);
+  color: var(--rw-text);
+}
+html:not(.light-mode) #battle-gear-popover .study-gear-tile svg {
+  color: var(--sc-lav);
+}
+html:not(.light-mode) #battle-gear-popover > .study-gear-tile {
+  margin-top: 6px;
+}
+
+html:not(.light-mode) #battle-timer-bar {
+  background: var(--sc-mint) !important;
+}
+
+html:not(.light-mode) :is(#view-formulas, #formula-chrome-stack) :is(.formula-book-table th, .formula-book-table td, .ftsh-cell) {
+  background-color: var(--rw-card) !important;
+  border-color: var(--rw-line) !important;
+}
+
+/* The inner corners share the center of the surrounding radius. */
+html #sidebar .nav-item[data-nav] {
+  --nav-radius: 14px;
+  --nav-icon-inset: 8px;
+  border-radius: var(--nav-radius) !important;
+}
+html #sidebar:not(.dsb-rail) .nav-item[data-nav] {
+  padding: 7px !important;
+}
+html #sidebar .nav-item[data-nav] .nav-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: calc(var(--nav-radius) - var(--nav-icon-inset)) !important;
+}
+html #battle-gear-popover.study-gear-panel {
+  --gear-radius: 20px;
+  --gear-inset: 9px;
+  padding: var(--gear-inset) !important;
+  border-radius: var(--gear-radius) !important;
+}
+html #battle-gear-popover .study-gear-tile {
+  border-radius: calc(var(--gear-radius) - var(--gear-inset)) !important;
+  scale: 1;
+}
+html #battle-gear-popover .study-gear-tile:active {
+  opacity: .74;
+}
+html #view-dashboard .pv-seg-group {
+  --segment-radius: 12px;
+  --segment-inset: 3px;
+  padding: calc(var(--segment-inset) - 1px) !important;
+  border-radius: var(--segment-radius) !important;
+}
+html #view-dashboard .pv-seg-group .pv-seg-btn {
+  border-radius: calc(var(--segment-radius) - var(--segment-inset)) !important;
+}
+html #view-dashboard .pv-hero {
+  --hero-radius: 22px;
+  border-radius: var(--hero-radius) !important;
+}
+html #view-dashboard .pv-kpi {
+  --metric-inset: 12px;
+  --metric-radius: 20px;
+  padding: var(--metric-inset) !important;
+  border-radius: var(--metric-radius) !important;
+}
+html #view-dashboard .pv-kpi .pv-kpi-icon {
+  border-radius: calc(var(--metric-radius) - var(--metric-inset)) !important;
+}
+
+/* Keep the SVG viewport stationary, including legacy paths with hover transforms. */
+html body :is(button, a, [role="button"]) :is(.rw-icon, svg.v86-ico, .palla-trace-icon, .nav-icon, .pbn-ico),
+html body :is(button, a, [role="button"]):is(:hover, :focus-visible, :active) :is(.rw-icon, svg.v86-ico, .palla-trace-icon, .nav-icon, .pbn-ico),
+html body :is(button, a, [role="button"]):is(:hover, :focus-visible, :active) :is(.rw-icon, svg.v86-ico, .palla-trace-icon) * {
+  transform: none !important;
+  scale: none !important;
+  translate: none !important;
+  rotate: none !important;
+  animation: none !important;
 }

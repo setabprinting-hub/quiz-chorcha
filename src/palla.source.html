@@ -21308,18 +21308,6 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         }
       }
 
-      const qTimeNoteEl = document.getElementById('battle-q-time-note');
-      if (qTimeNoteEl) {
-        const effSec = getEffectiveQuestionTimeSec(room, qIdx);
-        const isTotalExam = Number(room?.settings?.totalExamTimeSec) > 0;
-        const myAnsNow = myAnswer;
-        if (myAnsNow || isRevealedForMe) {
-          qTimeNoteEl.innerHTML = `${uiSvg('clock', 'w-3 h-3 shrink-0')}<span>${isTotalExam ? `প্রস্তাবিত ছিল: ${toBnNum(effSec)}s` : `বরাদ্দ ছিল: ${toBnNum(effSec)}s`}${myAnsNow ? ` • উত্তর: <strong class="text-emerald-300">${toBnNum(myAnsNow.timeTaken)}s</strong>` : ''}</span>`;
-        } else {
-          qTimeNoteEl.innerHTML = `${uiSvg('clock', 'w-3 h-3 shrink-0 palla-timer-hint-ico')}<span class="palla-timer-hint-txt font-semibold">এই সময়ের মধ্যেই উত্তর দাও</span>`;
-        }
-      }
-
       // Smooth Next-Question Entrance Transition
       const isNewQuestionTransition = state.lastQuestionAnimKey !== qAnimKey;
       const qTextEl = document.getElementById('battle-question-text');
@@ -21354,25 +21342,26 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           renderMath(qTextEl);
         }
 
-        const qRefCorner = document.getElementById('battle-q-ref-corner');
-        const qRefNote = document.getElementById('battle-q-ref-note');
-        const qRefFull = String(question.reference || '').trim();
-        const qRefShort = qRefFull ? formatExamRefAcronym(qRefFull) : '';
-        if (qRefCorner) {
-          qRefCorner.classList.toggle('hidden', !qRefShort);
-          if (qRefShort) {
-            qRefCorner.textContent = qRefShort;
-            qRefCorner.title = qRefFull;
-          }
-          qTextEl.classList.remove('pr-20', 'sm:pr-24');
-        }
-        if (qRefNote) {
-          qRefNote.classList.toggle('hidden', !qRefFull);
-          if (qRefFull) {
-            qRefNote.innerHTML = `${uiSvg('bookmark', 'w-3 h-3 shrink-0')}<span class="truncate">এসেছিল: ${escapeHtml(qRefFull)}</span>`;
-            qRefNote.title = qRefFull;
-          }
-        }
+        // Display every recorded sitting once. Never imply that a sample occurred.
+        const recorded = Array.isArray(question.exams) ? question.exams.filter(Boolean) : [];
+        const sources = recorded.length ? recorded : String(question.reference || '').split(/[;,|\n]/);
+        const exams = [...new Set(sources.map(ex => {
+          const label = String(ex.label || (typeof ex === 'string' ? ex : '')).trim();
+          if (/স্টাইল|নমুনা|style|sample|সূত্র:|কনসেপ্ট:/i.test(label)) return '';
+          const institution = ex.institution || ex.university || extractExamInst(label);
+          const year = ex.year || extractExamYear(label);
+          if (!institution || institution === 'অন্যান্য') return year ? label || year : '';
+          return [institution,year].filter(Boolean).join(' ');
+        }).filter(Boolean))];
+        const refNote = document.getElementById('battle-q-ref-note');
+        refNote.replaceChildren(...exams.map(label => {
+          const chip = document.createElement('span');
+          chip.textContent = label;
+          return chip;
+        }));
+        refNote.classList.toggle('hidden', !exams.length);
+        document.getElementById('battle-q-meta-footer').classList.toggle('hidden', !exams.length);
+        qTextEl.classList.remove('pr-20', 'sm:pr-24');
 
         // ANTI-SPOILER & SAFE MEDIA CONTRACT:
         // Pre-answer stem renders ONLY genuine `questionMedia` (inline sanitized SVG or validated <img> w/ onerror auto-hide).
@@ -21392,12 +21381,26 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           : '';
         if (_qMediaHtml) {
           qImgWrap.innerHTML = _qMediaHtml;
+          const figure = qImgWrap.firstElementChild;
+          if (figure) {
+            figure.tabIndex = 0;
+            figure.setAttribute('role', 'button');
+            figure.setAttribute('aria-label', 'প্রশ্নের চিত্র বড় করে দেখুন');
+            figure.onkeydown = event => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                event.stopPropagation();
+                figure.click();
+              }
+            };
+          }
           qImgWrap.classList.remove('hidden');
         } else {
           qImgWrap.innerHTML = '';
           qImgWrap.classList.add('hidden');
         }
 
+        window.PallaExpressive?.question(_stemText.length, Boolean(_qMediaHtml), question.hints || question.hint);
         restartCssAnim(battleStage, 'question-enter');
       }
 
@@ -21795,7 +21798,9 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         ? [question.writtenSteps ? `মূল্যায়ন ও সমাধান ধাপ:\n${question.writtenSteps}` : '', rawExpStr].filter(Boolean).join('\n\n')
         : rawExpStr;
       const { imgHtml: expSlideHtml, conceptsHtml: expConceptsHtml, altHtml: expAltHtml, twistHtml: expTwistHtml, allHtml: expAllExtraHtml } = renderEnrichedExpHtml(question);
-      const questionHasExp = Boolean(combinedExpText || expAllExtraHtml);
+      const rationales = isRevealedForMe && !isWrittenQ && !state.gamePrefs.validateOnly
+        ? question.options.map((_, i) => safeOptRationale(question, i)) : [];
+      const questionHasExp = Boolean(combinedExpText || expAllExtraHtml || rationales.some(Boolean));
       const hasExp = Boolean(isRevealedForMe && questionHasExp && (isWrittenQ || !state.gamePrefs.validateOnly));
 
       if (battleStage) battleStage.dataset.hasQuestionExp = questionHasExp ? '1' : '0';
@@ -21810,7 +21815,15 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
           ? (_Eexp && typeof _Eexp.renderRichMathText === 'function' ? `<div>${_Eexp.renderRichMathText(combinedExpText)}</div>` : `<div>${escapeHtml(combinedExpText)}</div>`)
           : '';
         const expSig = `${qAnimKey}_${combinedExpText}_${Boolean(question.explanationImage || question.explanationSvg)}_${(question.twists || []).length}_${(question.concepts || []).length}_${(question.altMethods || []).length}`;
-        const buildFullExpInner = () => `${_expTextHtml}${expConceptsHtml}${expAltHtml}${expSlideHtml}${expTwistHtml}`;
+        const buildFullExpInner = () => {
+          const lines = rationales.map((text, i) => {
+            if (!text) return '';
+            const body = _Eexp?.renderRichMathText ? _Eexp.renderRichMathText(text) : escapeHtml(text);
+            return `<div><b>${OPTION_LABELS[i]}</b><span>${body}</span></div>`;
+          }).join('');
+          const review = lines ? `<details class="ex-reasons"><summary>অপশনগুলোর ব্যাখ্যা</summary>${lines}</details>` : '';
+          return `${_expTextHtml}${review}${expConceptsHtml}${expAltHtml}${expSlideHtml}${expTwistHtml}`;
+        };
         if (expBody && expBody.dataset.expSig !== expSig) {
           expBody.dataset.expSig = expSig;
           delete expBody.dataset.mathSig;
@@ -23792,6 +23805,26 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         });
       }
 
+      if (vGridEl) {
+        const mistakes = [...vGridEl.querySelectorAll('[data-victory-q]')].filter(b =>
+          room.answers?.[b.dataset.victoryQ]?.[myId]?.isCorrect === false);
+        let filter = document.getElementById('review-mistakes');
+        if (!filter) {
+          filter = document.createElement('button');
+          filter.id = 'review-mistakes';
+          filter.type = 'button';
+          vGridEl.before(filter);
+        }
+        filter.hidden = !mistakes.length;
+        const label = 'ভুলের রিভিউ (' + toBnNum(mistakes.length) + ')';
+        filter.textContent = label;
+        filter.onclick = () => {
+          const only = filter.textContent === label;
+          for (const b of vGridEl.querySelectorAll('[data-victory-q]')) b.style.display = only && !mistakes.includes(b) ? 'none' : '';
+          filter.textContent = only ? 'সব প্রশ্ন' : label;
+          if (only) mistakes[0]?.click();
+        };
+      }
       if (state.gamePrefs.openReview && vGridEl) {
         const first = vGridEl.querySelector('[data-victory-q]');
         if (first) requestAnimationFrame(() => first.click());
@@ -24714,6 +24747,11 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     // =========================================================================
     // 11. NAVIGATION & COMPLETE EVENT LISTENERS
     // =========================================================================
+    window.PallaToggleBattleChatDock = () => {
+      document.documentElement.classList.toggle('battle-chat-open');
+      syncBattleDockVisibility();
+    };
+
     function syncBattleDockVisibility(animateOpen = false) {
       const dock = document.getElementById('battle-bottom-dock');
       const dockBody = document.getElementById('battle-dock-body');
@@ -24764,6 +24802,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       ];
 
       if (!inBattle) {
+        document.documentElement.classList.remove('battle-chat-open');
         if (edgeRail) edgeRail.classList.add('hidden');
         if (battleStage) {
           battleStage.classList.remove(...stageAlignClasses);
@@ -24914,7 +24953,8 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         }
       } else {
         if (pop && pop.parentElement !== document.body) restoreReactionPopoverHome();
-        if (dock) dock.classList.add('hidden');
+        // The gear's floating chat remains accessible while the main dock is collapsed.
+        if (dock) dock.classList.toggle('hidden', !document.documentElement.classList.contains('battle-chat-open'));
 
         const isLeft = (p.autoNextPosition || 'bottom-right') === 'bottom-left';
         const showEdgePlayerCards = Boolean(p.showEdgePlayers && p.showBattlePlayers);

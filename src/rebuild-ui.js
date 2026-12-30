@@ -53,6 +53,7 @@
     keyboard:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M6 9h.1m3.5 0h.1m3.5 0h.1m3.5 0h.1M6 13h.1m3.5 0h.1m3.5 0h.1m3.5 0h.1M8 16h8"/>',
     vertical:'<path d="M8 3v18m-4-4 4 4 4-4m4 4V3m-4 4 4-4 4 4"/>',
     edit:'<path d="m15 5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/>',
+    mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     sparkle:'<path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z"/>',
 
   });
@@ -64,11 +65,9 @@
     svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
     svg.classList.add('rw-icon');svg.dataset.rwIcon=name;
     svg.innerHTML=icons[name];
-    Array.from(svg.children).forEach((path,i)=>{
-      path.setAttribute('pathLength','1');
-      path.style.setProperty('--trace', (i*65)+'ms');
-    });
+    for (const path of svg.children) path.setAttribute('pathLength','1');
   }
+  window.PallaDrawIcon = replace;
   const byId = {
     'formula-return-btn':'back','formula-toggle-add-btn':'plus','formula-col-studio-btn':'cols',
     'formula-fullscreen-btn':'fullscreen','formula-more-tools-btn':'more',
@@ -142,30 +141,59 @@
     const exp=document.getElementById('pqb-toggle-exp-btn');
     if(exp){exp.setAttribute('aria-pressed',String(exp.classList.contains('is-on')));}
   }
-  const springAnimations=new WeakMap();
-  function springTap(e) {
-    if(document.documentElement.matches('.shanto-mode,.canvas-quietMotion')||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-    if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
-    const b=e.target.closest?.('button.study-icon-action,button.nav-item,button.pbn-item,button.palla-inline-sb-btn,button.puvf-trigger-btn,button.pqb-ico-btn,button.study-gear-tile,#mobile-top-header button,#formula-hero-header button,#fl-top-chrome button,#gr-top-chrome button,#palla-qb-top-chrome button,#battle-top-hud button,#battle-stage-meta-right button');
-    if(!b||b.disabled)return;
-    const glyph=b.querySelector('.rw-icon,.nav-icon,.pbn-ico,svg');
-    if(!glyph)return;
-    // Individual transform properties avoid old transform rules winning the
-    // cascade. Compositor animation has no layout reads or infinite loops.
-    springAnimations.get(glyph)?.cancel();
-    if(typeof glyph.animate==='function'){
-      const a=glyph.animate([
-        {scale:'1',rotate:'0deg',offset:0},
-        {scale:'.86',rotate:'-3deg',offset:.23},
-        {scale:'1.13',rotate:'1deg',offset:.63},
-        {scale:'1',rotate:'0deg',offset:1}
-      ],{duration:340,easing:'cubic-bezier(.2,.75,.25,1)',fill:'none'});
-      springAnimations.set(glyph,a);a.onfinish=()=>springAnimations.delete(glyph);
-    }else{
-      glyph.classList.remove('study-spring-play');
-      requestAnimationFrame(()=>glyph.classList.add('study-spring-play'));
-      setTimeout(()=>glyph.classList.remove('study-spring-play'),420);
+  const controlSelector = 'button, a[href], [role="button"]';
+  const iconAnimations = new WeakMap();
+  function motionAllowed() {
+    return !document.documentElement.matches('.shanto-mode,.canvas-quietMotion') &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function controlIcon(control) {
+    if (!control || control.disabled || control.matches('.battle-option-btn')) return null;
+    return control.querySelector(
+      '.rw-icon, svg.v86-ico, :scope > svg, :scope > .nav-icon svg, :scope > .pbn-ico svg'
+    );
+  }
+  function traceIcon(event) {
+    if (!motionAllowed()) return;
+    if (event.type === 'pointerover' && event.pointerType !== 'mouse') return;
+    const control = event.target.closest?.(controlSelector);
+    if (!control || (event.relatedTarget instanceof Node && control.contains(event.relatedTarget))) return;
+    if (event.type === 'focusin' && !control.matches(':focus-visible')) return;
+    const icon = controlIcon(control);
+    if (!icon || icon.matches('.palla-battle-logo') || icon.closest('.math-render')) return;
+    icon.classList.add('palla-trace-icon');
+    const paths = [...icon.querySelectorAll('path,rect,circle,line,polyline,polygon,ellipse')]
+      .filter(path => {
+        const style = getComputedStyle(path);
+        return style.stroke !== 'none' && style.fill === 'none';
+      });
+    let delay = 0;
+    for (const path of paths) {
+      iconAnimations.get(path)?.cancel();
+      const length = path.getTotalLength();
+      if (!Number.isFinite(length) || length <= 0) continue;
+      // Use path units for legacy icons and normalized units for registry icons.
+      const dash = path.hasAttribute('pathLength') ? Number(path.getAttribute('pathLength')) : length;
+      const animation = path.animate([
+        {strokeDasharray: String(dash), strokeDashoffset: dash, opacity: .22},
+        {strokeDasharray: String(dash), strokeDashoffset: 0, opacity: 1}
+      ], {duration: 260, delay, easing: 'cubic-bezier(.22,1,.36,1)'});
+      iconAnimations.set(path, animation);
+      delay = Math.min(110, delay + 22);
     }
+  }
+  function pressIcon(event) {
+    if (!motionAllowed()) return;
+    if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
+    const icon = controlIcon(event.target.closest?.(controlSelector));
+    if (!icon) return;
+    iconAnimations.get(icon)?.cancel();
+    // Animate the ink, leaving the control and icon centered at their existing sizes.
+    const animation = icon.animate(
+      [{opacity: 1}, {opacity: .58}, {opacity: 1}, {opacity: 1}],
+      {duration: 210, easing: 'ease-out'}
+    );
+    iconAnimations.set(icon, animation);
   }
 
   let priorSidebar=null, forced=false;
@@ -212,6 +240,9 @@
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');b.appendChild(svg);replace(svg,name);
       const t=document.createElement('span');t.textContent=label;b.appendChild(t);grid.appendChild(b);
     }
+    const zoom=document.getElementById('battle-q-zoom-slot');
+    const home=zoom?.parentNode;
+    if (zoom) pop.append(zoom);
     const tints=document.createElement('div');tints.className='study-gear-tints';
     const tintLabel=document.createElement('span');tintLabel.textContent='কার্সর রঙ';tints.appendChild(tintLabel);
     for(const [name,col] of [['obsidian','#0f172a'],['teal','#10bfa5'],['violet','#7950e8'],['sky','#38bdf8']]){
@@ -225,7 +256,7 @@
     pop.appendChild(glass);
     pop.appendChild(tints);document.body.appendChild(pop);btn.setAttribute('aria-expanded','true');
     const r=btn.getBoundingClientRect();pop.style.top=Math.max(6,Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8))+'px';pop.style.right=Math.max(8,innerWidth-r.right)+'px';
-    const close=()=>{pop.remove();btn.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escape,true);closeGear=null;};
+    const close=()=>{if(home)home.append(zoom);pop.remove();btn.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escape,true);closeGear=null;};
     const outside=e=>{if(!pop.contains(e.target)&&!btn.contains(e.target))close();};
     const escape=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();btn.focus();}};
     closeGear=close;document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',escape,true);
@@ -234,7 +265,7 @@
       if(tint){window.PallaCursor?.setPreset?.('framer-tag');window.PallaCursor?.setTint?.(tint.dataset.ct);return;}
       const b=e.target.closest?.('[data-bgp]');if(!b)return;
       const id=b.dataset.bgp;close();
-      if(id==='toggle-chat-dock')document.documentElement.classList.toggle('battle-chat-open');
+      if(id==='toggle-chat-dock')window.PallaToggleBattleChatDock?.();
       else if(id==='cursor-iphone')window.PallaCursor?.setPreset?.('iphone-dark');
       else if(id==='cursor-native')window.PallaCursor?.setPreset?.('native');
       else document.getElementById(id)?.click();
@@ -264,9 +295,11 @@
   // Observe insertion/replacement of controls only, not large educational datasets.
   function init(){
     refresh();
+    document.addEventListener('pointerover',traceIcon,{passive:true});
+    document.addEventListener('focusin',traceIcon);
     document.addEventListener('click',schedule,{passive:true});
-    document.addEventListener('pointerdown',springTap,{passive:true,capture:true});
-    document.addEventListener('keydown',springTap,{passive:true,capture:true});
+    document.addEventListener('pointerdown',pressIcon,{passive:true,capture:true});
+    document.addEventListener('keydown',pressIcon,{passive:true,capture:true});
     document.getElementById('battle-gear-menu-btn')?.addEventListener('click',e=>openStudyGear(e.currentTarget));
     const battle=document.getElementById('view-battle');
     window.matchMedia('(min-width: 1024px)').addEventListener('change',schedule);

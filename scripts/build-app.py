@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v105'
+CACHE_VERSION = 'palla-pwa-v106'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -248,7 +248,7 @@ def main():
     v98_raw = open(v98_path, 'r', encoding='utf-8').read() if os.path.exists(v98_path) else ''
     v98_url, _, v98_sz = write_hashed(ASSETS_CSS, 'v98-design-system', 'css', minify_css(v98_raw).encode('utf-8'))
     rw_css_url, _, _ = write_hashed(ASSETS_CSS, 'rebuild-ui', 'css', minify_css(open(os.path.join(ROOT, 'src', 'rebuild-ui.css'), encoding='utf-8').read()).encode('utf-8'))
-    sc_css_url, _, _ = write_hashed(ASSETS_CSS, 'quiz-canvas', 'css', minify_css(open(os.path.join(ROOT, 'src', 'quiz-canvas.css'), encoding='utf-8').read()).encode('utf-8'))
+    sc_css_url, _, _ = write_hashed(ASSETS_CSS, 'quiz-canvas', 'css', minify_css('\n'.join(open(os.path.join(ROOT, 'src', f), encoding='utf-8').read() for f in ('quiz-canvas.css','expressive.css'))).encode('utf-8'))
     print(f"CSS bundled: fonts={fonts_sz:,}B, tailwind={tw_sz:,}B, app={app_css_sz:,}B, tokens={dt_sz:,}B")
 
     # Remove runtime Tailwind CDN, remote Google Fonts <link>, and remote KaTeX CDN tags!
@@ -407,7 +407,7 @@ def main():
     cv_url, _, cv_sz = write_hashed(ASSETS_JS, 'cross-vault', 'js', open(os.path.join(ROOT, 'src', 'cross-vault.js'), 'rb').read())
     qb_url, _, qb_sz = write_hashed(ASSETS_JS, 'qbank-upgrade', 'js', open(os.path.join(ROOT, 'src', 'qbank-upgrade.js'), 'rb').read())
 
-    rw_js_url, _, _ = write_hashed(ASSETS_JS, 'rebuild-ui', 'js', open(os.path.join(ROOT, 'src', 'rebuild-ui.js'), 'rb').read())
+    rw_js_url, _, _ = write_hashed(ASSETS_JS, 'rebuild-ui', 'js', b'\n'.join(open(os.path.join(ROOT, 'src', f), 'rb').read() for f in ('rebuild-ui.js','expressive.js')))
     print(f"JS bundled: clf={clf_sz:,}B, qb-engine={qb_engine_sz:,}B, store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, glass-cursor={gc_sz:,}B, live-room={lr_sz:,}B, book-sheet={bs_sz:,}B, flow-engine={fe_sz:,}B, quick-peek={qp_sz:,}B, auto-hide={ahh_sz:,}B, uvf={uvf_sz:,}B, cross-vault={cv_sz:,}B, qbank-upgrade={qb_sz:,}B")
 
     # Inject manifest + modules cleanly

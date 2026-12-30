@@ -361,7 +361,7 @@
     const locked = isOverlayOpen() || root.matches('.menu-drawer-open,.palla-modal-open,.palla-peek-open') ||
       document.activeElement?.matches('input,textarea,select,[contenteditable=true]') ||
       document.querySelector('[role=dialog]:not(#ft-fs-overlay):not(.hidden):not([aria-hidden=true]),.fixed[id$="-modal"]:not(.hidden),.puvf-backdrop:not(.hidden),#formula-fbc-popover:not(.hidden),#formula-fs-more-menu:not(.hidden)') ||
-      (activeVault === 'view-formulas' && (performance.now() < holdUntil || window.PallaFormulaChrome?.isProgrammaticJump?.()));
+      (activeVault === 'view-formulas' && (holdAfterJump || window.PallaFormulaChrome?.isProgrammaticJump?.()));
     if (locked || y <= 16) {
       accumDn = accumUp = 0;
       descending = false;
@@ -400,7 +400,7 @@
   restore.textContent = '⇣';
   restore.title = 'হেডার ও জাম্পার দেখাও';
   restore.setAttribute('aria-label',restore.title);
-  let descending = false, holdUntil = 0;
+  let descending = false, holdAfterJump = false;
   const options = {};
   const setting = (key, fallback = true) => {
     try { return (localStorage.getItem('scrollinger-' + key) ?? String(+fallback)) === '1'; }
@@ -434,12 +434,22 @@
     document.querySelectorAll('.fixed[id$="-modal"],#sidebar').forEach(el=>observer.observe(el,{attributes:true,attributeFilter:['class']}));
     observer.observe(document.body,{childList:true});
     window.Scrollinger = {refresh:sync, holdJump() {
-      holdUntil = performance.now() + 3500;
+      holdAfterJump = true;
       onScroll();
     }};
-    for (const event of ['touchstart','wheel','keydown','pointerdown']) {
-      document.addEventListener(event,()=>{ holdUntil = 0; },{passive:true,capture:true});
+    // Keep controls reachable while layout and scroll anchoring settle after a jump.
+    // Release on a real scroll gesture, not a click on the revealed controls.
+    const releaseJumpHold = () => { holdAfterJump = false; };
+    for (const event of ['touchmove', 'wheel']) {
+      document.addEventListener(event, releaseJumpHold, {passive:true,capture:true});
     }
+    document.addEventListener('keydown', event => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key) &&
+          !event.target.closest?.('button, input, textarea, select, [contenteditable]')) releaseJumpHold();
+    }, true);
+    window.addEventListener('pointerdown', event => {
+      if (event.clientX >= document.documentElement.clientWidth - 8) releaseJumpHold();
+    }, {passive:true,capture:true});
     window.visualViewport?.addEventListener('resize',onScroll,{passive:true});
     sync();
   }
@@ -460,6 +470,7 @@
 
   function reset() {
     // Navigation must not inherit the preceding view’s scroll-hidden chrome.
+    holdAfterJump = false;
     document.documentElement.classList.remove('palla-chrome-hidden');
     descending = false;
     onScroll();

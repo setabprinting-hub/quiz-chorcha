@@ -83,6 +83,66 @@ const server = createServer(async (req,res) => {
           if(['dashboard','qbank','formulas','flow','graphs'].includes(view))await page.screenshot({path:path.join(dir,width+'-'+(light?'light':'dark')+'-'+view+'.png')});
         }
       }
+      if (process.env.PALLA_BLACK_TEST === '1') {
+        try {
+          await page.evaluate(() => {
+            document.documentElement.classList.remove('light-mode');
+            document.querySelector('[data-nav="dashboard"]').click();
+            window.scrollTo(0,0);
+          });
+          const hero = page.locator('#view-dashboard .pv-hero');
+          await hero.waitFor({state:'visible'});
+          const surfaces = await hero.evaluate(el => [
+            getComputedStyle(el).backgroundColor, getComputedStyle(el).backgroundImage,
+            getComputedStyle(document.querySelector('.ambient-bg')).backgroundColor
+          ]);
+          assert.deepEqual(surfaces, ['rgb(16, 16, 18)', 'none', 'rgb(0, 0, 0)']);
+          for (const range of ['30','all','7']) {
+            const tab = page.locator('[data-db-range="'+range+'"]');
+            await tab.click();
+            assert(await tab.evaluate(el=>el.classList.contains('active')));
+          }
+          if (!mobile) {
+            await page.evaluate(() => {
+              window.dispatchEvent(new Event('blur'));
+              window.PallaCursor.setPreset('framer-tag');
+            });
+            const cursor = () => page.evaluate(() => {
+              const arrow = document.querySelector('.pgc-pointer-svg');
+              const root = arrow.closest('#palla-glass-cursor');
+              const bounds = arrow.getBoundingClientRect();
+              return {active: document.documentElement.classList.contains('palla-glass-cursor-active'),
+                opacity:getComputedStyle(root).opacity,x:bounds.x,y:bounds.y,width:bounds.width};
+            });
+            assert.equal((await cursor()).active,false,'Native pointer stays visible before movement');
+            await page.mouse.move(480,110);
+            await page.waitForTimeout(200);
+            const shown = await cursor();
+            assert(shown.active && shown.opacity==='1' && shown.width>=18 && Math.abs(shown.x-477)<2,
+              'Glass arrow must already be visible at the pointer '+JSON.stringify(shown));
+            const nav = page.locator('#sidebar [data-nav="formulas"]');
+            await nav.scrollIntoViewIfNeeded();
+            const icon = nav.locator('.rw-icon').first();
+            const before = await icon.boundingBox();
+            await nav.hover();
+            const during = await icon.boundingBox();
+            assert.deepEqual(during,before,'Hover moved the icon');
+            assert(await icon.evaluate(el=>el.getAnimations({subtree:true}).some(a=>a.effect.getKeyframes().some(f=>f.strokeDashoffset!==undefined))),
+              'Hover did not draw the icon stroke');
+            await page.mouse.move(480,110);
+            await page.screenshot({path:path.join(dir,width+'-glass-pointer.png')});
+            await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+            assert.equal((await cursor()).active,false,'Fallback after losing window focus');
+            await page.mouse.move(481,111);
+            assert.equal((await cursor()).active,true,'Replacement returns on mouse movement');
+            await nav.click();
+            await page.locator('#view-formulas').waitFor({state:'visible'});
+          }
+          report.checks.push({width,action:'Black canvas, dashboard tabs, stationary stroke and pointer recovery',pass:true});
+        } catch (error) {
+          report.errors.push({width,action:'Dark mode, dashboard tabs and pointer',message:error.message});
+        }
+      }
       if(process.env.PALLA_ACTIONS==='1') {
         const navigate=async v=>{await page.evaluate(v=>document.querySelector('[data-nav="'+v+'"]')?.click(),v);await page.waitForTimeout(900);};
         const checkAction=async(name,fn)=>{try{await fn();report.checks.push({width,action:name,pass:true});}catch(e){report.errors.push({width,action:name,message:e.message});}};
@@ -139,6 +199,7 @@ const server = createServer(async (req,res) => {
           await context.setOffline(true);
           await page.evaluate(()=>document.querySelector('[data-nav="home"]')?.click());
           await page.locator('#load-demo-quiz-btn').click({timeout:10000});
+          if (process.env.PALLA_BLACK_TEST === '1') await page.locator('#setting-time').selectOption('300');
           await page.locator('#launch-offline-quiz-btn').click({timeout:10000});
           await page.locator('#view-battle').waitFor({state:'visible',timeout:10000});
           await page.locator('#battle-options-container .battle-option-btn').first().waitFor({state:'visible',timeout:10000});
@@ -159,6 +220,46 @@ const server = createServer(async (req,res) => {
             await page.emulateMedia({reducedMotion:'reduce'});
             assert(!(await gear.evaluate(b=>{b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'mouse'}));const e=b.querySelector('svg');return getComputedStyle(e).animationName.includes('study-spring-icon')||e.getAnimations().some(a=>a.playState==='running'&&a.effect?.getKeyframes?.().length>=4);})),'Reduced motion ignored');
             await page.emulateMedia({reducedMotion:'no-preference'});
+            if (process.env.PALLA_BLACK_TEST === '1') {
+              const settings = () => page.evaluate(()=>JSON.parse(localStorage.getItem('qc3x_game_prefs')));
+              const selectTool = async id => {
+                await gear.click();
+                await page.locator('#battle-gear-popover [data-bgp="'+id+'"]').click();
+              };
+              for (const [id,modal] of [['palette-open-battle-btn','palette-modal'],['game-toggles-battle-btn','game-toggles-modal']]) {
+                await selectTool(id);
+                await page.locator('#'+modal).waitFor({state:'visible'});
+                await page.locator('#close-'+modal).click();
+              }
+              for (const [id,key] of [['sound-toggle-btn','soundEnabled'],['battle-top-muteall-btn','muteAllVoices']]) {
+                const old = Boolean((await settings())[key]);
+                await selectTool(id);
+                assert.notEqual(Boolean((await settings())[key]), old, id);
+                await selectTool(id);
+              }
+              const old = await settings();
+              await selectTool('battle-layout-swap-btn');
+              const swapped = await settings();
+              assert(old.autoNextPosition!==swapped.autoNextPosition || old.battleLayoutSwap!==swapped.battleLayoutSwap,'Swap did not update layout');
+              await selectTool('toggle-chat-dock');
+              await page.locator('#battle-bottom-dock').waitFor({state:'visible',timeout:5000});
+              await selectTool('toggle-chat-dock');
+              await page.locator('#battle-bottom-dock').waitFor({state:'hidden',timeout:5000});
+              for (const [id,preset] of [['cursor-iphone','iphone-dark'],['cursor-native','native']]) {
+                await selectTool(id);
+                assert.equal(await page.evaluate(()=>window.PallaCursor.getMode()),preset);
+              }
+              await gear.click();
+              await page.getByRole('button',{name:'গ্লাস কার্সর',exact:true}).click();
+              assert.equal(await page.evaluate(()=>window.PallaCursor.getMode()),'framer-tag');
+              for (const tint of ['obsidian','teal','violet','sky']) {
+                await page.locator('#battle-gear-popover [data-ct="'+tint+'"]').click();
+                assert.equal(await page.evaluate(()=>window.PallaCursor.getPrefs().tint),tint);
+              }
+              await page.keyboard.press('Escape');
+              assert(await page.locator('#battle-gear-popover').count()===0);
+              report.checks.push({width,action:'Quiz gear actions, cursor modes and four tint swatches',pass:true});
+            }
             await gear.click();
             await page.screenshot({path:path.join(dir,width+'-study-gear.png')});
             assert.equal(await page.locator('#battle-gear-popover [data-bgp]').count(),9,'Gear action parity');
@@ -236,6 +337,62 @@ const server = createServer(async (req,res) => {
           report.checks.push({width,action:'Written response and 5-option MCQ preserve distinct layouts and submit',pass:true});
         }catch(e){report.errors.push({width,action:'Written and five-option quiz',message:e.message});}
       }
+      // Persist each viewport as soon as it completes so failures are inspectable mid-run.
+      if(process.env.PALLA_EXPRESSIVE_TEST==='1'){
+        try{
+          await context.setOffline(true);
+          page.setDefaultTimeout(10000);
+          await page.evaluate(()=>{
+            const svg='<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460"><path stroke="currentColor" stroke-width="5" d="M20 230H940M480 20V440"/><path fill="none" stroke="#9670ff" stroke-width="8" d="M30 90H480L900 290M30 90L900 370"/><circle cx="770" cy="230" r="12" fill="#328369"/></svg>';
+            window.PallaQBankAPI.launchFilteredExam(false,[{id:'ray-test',type:'mcq',stem:'আলোকরশ্মির চিত্রটি দেখো। লেন্সটির ফোকাস দূরত্ব কত?',reference:'BUET 2022; DU 2023',exams:[{institution:'BUET',year:'2022'},{institution:'DU',year:'2023'}],questionMedia:{svg,alt:'রশ্মিচিত্র'},options:['৫ cm','১০ cm','১৫ cm','২০ cm','২৫ cm'],correctIndex:4,status:'published'}]);
+          });
+          const snap=name=>page.screenshot({path:path.join(dir,width+'-'+name+'.png')});
+          const loc=s=>page.locator(s);
+          await loc('#battle-question-image-wrap svg').first().waitFor({state:'visible'});
+          await page.waitForTimeout(650);
+          await snap('ray');
+          assert(await loc('#battle-q-zoom-slot').isHidden());
+          const refs=await loc('#battle-q-ref-note').innerText();
+          assert(refs.includes('BUET')&&refs.includes('DU'),'Multiple sources: '+refs);
+          assert(await page.evaluate(()=>innerWidth>=document.documentElement.scrollWidth));
+          const fifth=await loc('[data-opt-idx="4"]').boundingBox();
+          const dock=await loc('.ex-foot').boundingBox();
+          report.checks.push({width,fifth,dock});
+          assert(fifth.y+fifth.height<=dock.y,'Fifth answer extends behind toolbar');
+          await loc('.ex-fab').click();
+          await loc('.ex-menu button').first().click();
+          for(const key of ['in','out','reset'])await loc('#battle-gear-popover [data-qpz="'+key+'"]').click();
+          await page.keyboard.press('Escape');
+          const bar=loc('.ex-tools button');
+          await bar.nth(0).click();
+          assert(await loc('.ex-chat input').isVisible());
+          await bar.nth(0).click();
+          await bar.nth(3).click();
+          await loc('.ex-hint button').click();
+          assert((await loc('.ex-hint p').innerText()).startsWith('2'));
+          await bar.nth(3).click();
+          await bar.last().click();
+          await loc('.ex-editor').waitFor({state:'visible'});
+          await snap('lab');
+          for(const id of ['learn','battle','lab','review','focus','auto']){
+            await loc('[data-ex-preset="'+id+'"]').click();
+            assert.equal(await loc('.canvas-board').getAttribute('data-preset'),id);
+          }
+          await loc('[data-part=q]').dragTo(loc('[data-part=a]'));
+          await loc('.ex-adjust select').nth(2).selectOption('6');
+          assert.equal(await loc('#battle-question-card').evaluate(e=>e.style.getPropertyValue('--span')),'6');
+          await loc('[data-ex-preset=auto]').click();
+          await loc('#close-layout-studio-modal').click();
+          await page.evaluate(()=>scrollTo(0,0));
+          await page.waitForTimeout(420);
+          await snap('restored');
+          await page.keyboard.press('5');
+          await page.waitForFunction(()=>document.querySelector('#battle-options-container[data-opt-revealed="1"] [data-opt-idx="4"][aria-pressed=true]'));
+          await snap('fifth-key');
+          report.checks.push({width,action:'Diagram, sources, FAB, zoom, chat, hints, presets, layout edit',pass:true});
+        }catch(e){report.errors.push({width,action:'Expressive',message:e.message});await page.screenshot({path:path.join(dir,width+'-error.png')});}
+      }
+      await writeFile(path.join(dir,'report.json'),JSON.stringify(report,null,2));
       await context.close();
     }
   } finally {
