@@ -642,9 +642,7 @@
       pill = document.createElement('button');
       pill.id = 'palla-return-to-exam-pill';
       pill.type = 'button';
-      ensureFabStack().prepend(pill);
-    } else if (pill.parentElement?.id !== 'palla-fab-stack') {
-      ensureFabStack().prepend(pill);
+      document.body.appendChild(pill);
     }
     pill.textContent = label || '← ফিরে যাও';
     pill.classList.remove('hidden');
@@ -1154,30 +1152,11 @@
     });
   }
 
-  /* ---- Smart Top-Jumper + Desktop Keyboard Shortcuts (inside unified #palla-fab-stack — ZERO overlap!) ---- */
+  /* ---- v93: Floating #palla-fab-stack retired! ↑ lives in Header/QuickDock, ? lives in Sidebar/Menu ---- */
   function mountTopJumper() {
-    if (document.getElementById('palla-top-jumper')) return;
-    const btn = document.createElement('button');
-    btn.id = 'palla-top-jumper';
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'উপরে যাও');
-    btn.title = 'উপরে যাও';
-    btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>';
-    btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: document.documentElement.classList.contains('shanto-mode') ? 'auto' : 'smooth' }));
-    const stack = ensureFabStack();
-    const kbd = document.getElementById('palla-kbd-fab');
-    if (kbd && kbd.parentElement === stack) stack.insertBefore(btn, kbd);
-    else stack.appendChild(btn);
-
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        btn.classList.toggle('is-shown', (window.scrollY || document.documentElement.scrollTop || 0) > 380);
-        ticking = false;
-      });
-    }, { passive: true });
+    document.getElementById('palla-top-jumper')?.remove();
+    const stack = document.getElementById('palla-fab-stack');
+    if (stack && stack.children.length === 0) stack.remove();
   }
 
   function openKbdHelp() {
@@ -1204,16 +1183,10 @@
   }
 
   function mountKeyboardShortcuts() {
-    if (!document.getElementById('palla-kbd-fab')) {
-      const fab = document.createElement('button');
-      fab.id = 'palla-kbd-fab';
-      fab.type = 'button';
-      fab.title = 'কীবোর্ড শর্টকাট (?)';
-      fab.setAttribute('aria-label', 'কীবোর্ড শর্টকাট');
-      fab.textContent = '?';
-      fab.onclick = openKbdHelp;
-      ensureFabStack().appendChild(fab);
-    }
+    document.getElementById('palla-kbd-fab')?.remove();
+    const stack = document.getElementById('palla-fab-stack');
+    if (stack) stack.remove();
+    window.PallaOpenKbdHelp = openKbdHelp;
 
     let focusIdx = 0;
     document.addEventListener('keydown', (e) => {

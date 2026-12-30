@@ -1180,45 +1180,152 @@
     return safe;
   }
 
+  /* ---- 7B. Native Markdown Pipe Table Parser (KaTeX-safe!) ---- */
+  const MD_PIPE_ROW_RE = /^\s*\|.+\|\s*$/;
+  const MD_PIPE_SEP_RE = /^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*$/;
+
+  function splitMarkdownTableRow(line) {
+    const trimmed = String(line || '').trim().replace(/^\|/, '').replace(/\|$/, '');
+    const cells = [];
+    let cur = '';
+    let inMath = false;
+    let inDoubleMath = false;
+    for (let i = 0; i < trimmed.length; i++) {
+      const ch = trimmed[i];
+      const next = trimmed[i + 1];
+      if (ch === '\\' && next === '|') {
+        cur += '|';
+        i++;
+        continue;
+      }
+      if (ch === '$' && next === '$') {
+        inDoubleMath = !inDoubleMath;
+        cur += '$$';
+        i++;
+        continue;
+      }
+      if (ch === '$' && !inDoubleMath) {
+        inMath = !inMath;
+        cur += ch;
+        continue;
+      }
+      if (ch === '|' && !inMath && !inDoubleMath) {
+        cells.push(cur.trim());
+        cur = '';
+        continue;
+      }
+      cur += ch;
+    }
+    cells.push(cur.trim());
+    return cells;
+  }
+
+  function parseMarkdownTableAligns(sepLine) {
+    return splitMarkdownTableRow(sepLine).map((cell) => {
+      const c = cell.trim();
+      if (c.startsWith(':') && c.endsWith(':')) return 'center';
+      if (c.endsWith(':')) return 'right';
+      return 'left';
+    });
+  }
+
+  function renderRichMathTextLine(ln) {
+    const soloM = ln.match(/^\s*\$\$([^$]+)\$\$\s*$/);
+    if (soloM) {
+      return `<div class="pqb-math-block">${renderKatexExpr(soloM[1], true)}</div>`;
+    }
+    const tokens = [];
+    let work = ln;
+    const stash = (html) => {
+      const idx = tokens.length;
+      tokens.push(html);
+      return `\u0000M${idx}\u0000`;
+    };
+    work = work.replace(/\$\$([^$\n]+)\$\$/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
+    work = work.replace(/\$([^$\n]+)\$/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
+    work = work.replace(/\\\(([^)\n]+)\\\)/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
+    work = work.replace(/`([^`\n]+)`/g, (_, code) => stash(`<code class="pqb-inline-code">${escapeHtml(code)}</code>`));
+    work = autoWrapInlineLatex(work, stash);
+    let safe = formatInlineMarkdown(escapeHtml(work));
+    safe = safe.replace(/\u0000M(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || '');
+    return safe;
+  }
+
+  function renderMarkdownTableHtml(headerLine, sepLine, bodyLines) {
+    const headers = splitMarkdownTableRow(headerLine);
+    const aligns = parseMarkdownTableAligns(sepLine);
+    const colCount = headers.length;
+    const thHtml = headers.map((h, ci) => {
+      const al = aligns[ci] || 'left';
+      return `<th style="text-align:${al};">${renderRichMathInline(h)}</th>`;
+    }).join('');
+    const tbHtml = bodyLines.map((rowLine) => {
+      const cells = splitMarkdownTableRow(rowLine);
+      const tds = [];
+      for (let ci = 0; ci < colCount; ci++) {
+        const al = aligns[ci] || 'left';
+        const val = ci < cells.length ? cells[ci] : '';
+        tds.push(`<td style="text-align:${al};">${val ? renderRichMathInline(val) : '<span class="pqb-md-empty"></span>'}</td>`);
+      }
+      return `<tr>${tds.join('')}</tr>`;
+    }).join('');
+    return `<div class="pqb-table-wrap" role="region" aria-label="প্রশ্নের ছক"><table class="pqb-md-table"><thead><tr>${thHtml}</tr></thead><tbody>${tbHtml}</tbody></table></div>`;
+  }
+
+  function hasMarkdownPipeTable(rawText) {
+    const s = String(rawText == null ? '' : rawText).replace(/\r\n/g, '\n');
+    if (!s || s.indexOf('|') === -1) return false;
+    const lines = s.split('\n');
+    for (let i = 0; i < lines.length - 1; i++) {
+      if (MD_PIPE_ROW_RE.test(lines[i]) && MD_PIPE_SEP_RE.test(lines[i + 1])) return true;
+    }
+    return false;
+  }
+
+  function isDuplicateTableSvg(svgStr) {
+    const s = String(svgStr || '');
+    if (!s || s.indexOf('<svg') === -1) return false;
+    const lineHits = (s.match(/<line\b/gi) || []).length;
+    const rectHits = (s.match(/<rect\b/gi) || []).length;
+    const textHits = (s.match(/<text\b/gi) || []).length;
+    // Grid-like SVG table typically has >= 4 lines (or >= 3 rects) plus several text labels and no curve paths
+    const curvePaths = (s.match(/<path[^>]*\bd=["'][^"']*[CQSTcqst]/gi) || []).length;
+    return (lineHits >= 4 || rectHits >= 4) && textHits >= 3 && curvePaths === 0;
+  }
+
   function renderRichMathText(rawText) {
     const src = String(rawText == null ? '' : rawText).replace(/\r\n/g, '\n');
     if (!src) return '';
     const lines = src.split('\n');
-    const outLines = [];
+    const outBlocks = [];
 
     for (let li = 0; li < lines.length; li++) {
       const ln = lines[li];
-      // Standalone $$...$$ on its own line -> true centered block displayMode: true
-      const soloM = ln.match(/^\s*\$\$([^$]+)\$\$\s*$/);
-      if (soloM) {
-        outLines.push(`<div class="pqb-math-block">${renderKatexExpr(soloM[1], true)}</div>`);
+      // Native Markdown Pipe Table block -> responsive HTML <table> with KaTeX inside cells!
+      if (li + 1 < lines.length && MD_PIPE_ROW_RE.test(ln) && MD_PIPE_SEP_RE.test(lines[li + 1])) {
+        const headerLine = ln;
+        const sepLine = lines[li + 1];
+        const bodyLines = [];
+        li += 2;
+        while (li < lines.length && MD_PIPE_ROW_RE.test(lines[li])) {
+          bodyLines.push(lines[li]);
+          li++;
+        }
+        li--;
+        outBlocks.push(renderMarkdownTableHtml(headerLine, sepLine, bodyLines));
         continue;
       }
-      // Inline line: parse $$...$$ (SMART AUTO-FIX: displayMode: false!) AND $...$ AND \(...\)
-      const tokens = [];
-      let work = ln;
-      const stash = (html) => {
-        const idx = tokens.length;
-        tokens.push(html);
-        return `\u0000M${idx}\u0000`;
-      };
-      work = work.replace(/\$\$([^$\n]+)\$\$/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
-      work = work.replace(/\$([^$\n]+)\$/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
-      work = work.replace(/\\\(([^)\n]+)\\\)/g, (_, expr) => stash(`<span class="pqb-math-inline">${renderKatexExpr(expr, false)}</span>`));
-      // Protect inline code before auto-LaTeX wrapping
-      work = work.replace(/`([^`\n]+)`/g, (_, code) => stash(`<code class="pqb-inline-code">${escapeHtml(code)}</code>`));
-      // Auto-wrap bare complex scientific tokens (units, °C, chemical ions, subscripts/superscripts) in KaTeX!
-      work = autoWrapInlineLatex(work, stash);
-      let safe = formatInlineMarkdown(escapeHtml(work));
-      safe = safe.replace(/\u0000M(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || '');
-      outLines.push(safe);
+      outBlocks.push(renderRichMathTextLine(ln));
     }
 
-    // Join lines cleanly without extra <br> right around block math divs
+    // Join lines cleanly without extra <br> right around block math divs or table wraps
     let html = '';
-    for (let i = 0; i < outLines.length; i++) {
-      const cur = outLines[i];
-      if (i > 0 && !cur.startsWith('<div class="pqb-math-block">') && !outLines[i - 1].endsWith('</div>')) {
+    for (let i = 0; i < outBlocks.length; i++) {
+      const cur = outBlocks[i];
+      const prev = i > 0 ? outBlocks[i - 1] : '';
+      const curIsBlock = cur.startsWith('<div class="pqb-math-block">') || cur.startsWith('<div class="pqb-table-wrap"');
+      const prevIsBlock = prev.endsWith('</div>');
+      if (i > 0 && !curIsBlock && !prevIsBlock) {
         html += '<br>';
       }
       html += cur;
@@ -1489,6 +1596,8 @@ ${CANONICAL_SAMPLE_WRITTEN_TEXT}
     parseQuestionsOffline,
     renderRichMathText,
     renderRichMathInline,
+    hasMarkdownPipeTable,
+    isDuplicateTableSvg,
     extractCleanExamFacets,
     cleanupLegacyPollutedQuestions,
     formatCompactExamLabel,

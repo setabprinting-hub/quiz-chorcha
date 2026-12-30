@@ -267,6 +267,75 @@
     }
   }
 
+  function getAutoHidePref() {
+    try { return localStorage.getItem('palla_auto_hide_chrome') !== '0'; } catch (_) { return true; }
+  }
+  function setAutoHidePref(on) {
+    try { localStorage.setItem('palla_auto_hide_chrome', on ? '1' : '0'); } catch (_) {}
+    if (!on) {
+      document.documentElement.classList.remove('palla-chrome-hidden');
+      setFormulaStackShown(true);
+    }
+  }
+  function toggleFocusMode(force) {
+    const next = typeof force === 'boolean' ? force : !document.documentElement.classList.contains('palla-focus-mode');
+    document.documentElement.classList.toggle('palla-focus-mode', next);
+    if (next) {
+      setDockShown(false);
+      document.documentElement.classList.add('palla-chrome-hidden');
+      let exitBtn = document.getElementById('palla-focus-exit-btn');
+      if (!exitBtn) {
+        exitBtn = document.createElement('button');
+        exitBtn.id = 'palla-focus-exit-btn';
+        exitBtn.type = 'button';
+        exitBtn.textContent = '✕ ফোকাস বন্ধ';
+        exitBtn.setAttribute('aria-label', 'ফোকাস মোড বন্ধ করো');
+        exitBtn.onclick = () => toggleFocusMode(false);
+        document.body.appendChild(exitBtn);
+      }
+      exitBtn.classList.remove('hidden');
+    } else {
+      document.documentElement.classList.remove('palla-chrome-hidden');
+      document.getElementById('palla-focus-exit-btn')?.classList.add('hidden');
+    }
+  }
+  function mountHeaderUtilities() {
+    // Add compact ↑ scroll-to-top button inside global #mobile-top-header (replaces floating FAB)
+    const mh = document.getElementById('mobile-top-header');
+    if (mh && !document.getElementById('palla-hdr-top-btn')) {
+      const btn = document.createElement('button');
+      btn.id = 'palla-hdr-top-btn';
+      btn.type = 'button';
+      btn.title = 'উপরে যাও';
+      btn.setAttribute('aria-label', 'উপরে যাও');
+      btn.className = 'palla-hdr-util-btn';
+      btn.innerHTML = I.up;
+      btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: document.documentElement.classList.contains('shanto-mode') ? 'auto' : 'smooth' }));
+      mh.appendChild(btn);
+    }
+    // Add compact ? keyboard shortcut button inside Sidebar footer (replaces floating #palla-kbd-fab)
+    const sb = document.getElementById('sidebar');
+    if (sb && !document.getElementById('palla-sb-kbd-btn')) {
+      const foot = sb.querySelector('.mt-auto, #sidebar-profile-card')?.parentElement || sb;
+      const bar = document.createElement('div');
+      bar.className = 'palla-sb-util-row';
+      bar.innerHTML = `
+        <button id="palla-sb-kbd-btn" type="button" class="palla-sb-util-btn" title="কীবোর্ড শর্টকাট (?)" aria-label="কীবোর্ড শর্টকাট">? শর্টকাট</button>
+        <button id="palla-sb-autohide-btn" type="button" class="palla-sb-util-btn ${getAutoHidePref() ? 'is-on' : ''}" title="স্ক্রোলে বার অটো-হাইড টগল">⇅ অটো-হাইড</button>
+        <button id="palla-sb-focus-btn" type="button" class="palla-sb-util-btn" title="ফুল-পেজ ফোকাস মোড">⛶ ফোকাস</button>
+      `;
+      foot.appendChild(bar);
+      bar.querySelector('#palla-sb-kbd-btn')?.addEventListener('click', () => window.PallaOpenKbdHelp?.());
+      bar.querySelector('#palla-sb-autohide-btn')?.addEventListener('click', (e) => {
+        const next = !getAutoHidePref();
+        setAutoHidePref(next);
+        e.currentTarget.classList.toggle('is-on', next);
+        window.showToast?.(next ? 'স্ক্রোলে অটো-হাইড চালু' : 'স্ক্রোলে অটো-হাইড বন্ধ', 'info');
+      });
+      bar.querySelector('#palla-sb-focus-btn')?.addEventListener('click', () => toggleFocusMode());
+    }
+  }
+
   function isOverlayOpen() {
     if (document.documentElement.classList.contains('in-battle-active')) return true;
     if (document.documentElement.classList.contains('ft-fs-open')) return true;
@@ -301,6 +370,9 @@
       accumUp = 0;
       accumDn = 0;
       if (dockShown) setDockShown(false);
+      if (!document.documentElement.classList.contains('palla-focus-mode')) {
+        document.documentElement.classList.remove('palla-chrome-hidden');
+      }
       if (activeVault === 'view-formulas') {
         if (isFs) setFormulaStackShown(true);
         else setFormulaStackShown(false);
@@ -318,14 +390,16 @@
       if (window.PallaFormulaChrome?.isProgrammaticJump?.()) return;
       accumDn += dy;
       accumUp = 0;
-      if (accumDn >= 24) {
+      if (accumDn >= 18) {
         if (dockShown) setDockShown(false);
         if (isFmSheet && stackShown) setFormulaStackShown(false);
+        if (getAutoHidePref()) document.documentElement.classList.add('palla-chrome-hidden');
       }
     } else if (dy < 0) {
       accumUp += -dy;
       accumDn = 0;
       if (accumUp >= 8) {
+        document.documentElement.classList.remove('palla-chrome-hidden');
         if (isFmSheet) {
           if (dockShown) setDockShown(false);
           if (!stackShown) setFormulaStackShown(true);
@@ -364,6 +438,7 @@
 
   function init() {
     ensureDock();
+    mountHeaderUtilities();
     // Neutralize legacy auto-hide sticky transform drift on command rows (v88 dock handles scroll-up cleanly!)
     ['palla-qb-top-chrome', 'fl-top-chrome', 'gr-top-chrome'].forEach((id) => {
       const el = document.getElementById(id);
@@ -405,9 +480,17 @@
   window.PallaUnifiedCommandBar = {
     reset,
     sync: syncFormulaStackMode,
+    toggleFocusMode,
+    setAutoHidePref,
+    getAutoHidePref,
     showDock: () => { activeVault = getActiveVault(); renderDockFor(activeVault); setDockShown(true); },
     hideDock: () => setDockShown(false),
-    getState: () => ({ activeVault, dockShown, stackShown })
+    getState: () => ({ activeVault, dockShown, stackShown, autoHide: getAutoHidePref(), focus: document.documentElement.classList.contains('palla-focus-mode') })
+  };
+  window.PallaQuickDock = {
+    sync: syncDynamicLabels,
+    show: () => { activeVault = getActiveVault(); renderDockFor(activeVault); setDockShown(true); },
+    hide: () => setDockShown(false)
   };
 
   if (document.readyState === 'loading') {

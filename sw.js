@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v92 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v92';
+// Palla Local-First Service Worker palla-pwa-v93 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v93';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./palla.html",
@@ -12,15 +12,15 @@ const PRECACHE_ASSETS = [
   "./assets/css/tailwind.ba07a97d.css",
   "./assets/css/app.e764b2e4.css",
   "./assets/css/design-tokens.1bb9e435.css",
-  "./assets/css/minimal-theme-v85.5641bcc8.css",
+  "./assets/css/minimal-theme-v85.a96a1ad2.css",
   "./assets/js/qb-topic-classifier.26fada7e.js",
-  "./assets/js/qb-engine.c5ad9904.js",
+  "./assets/js/qb-engine.374b05ce.js",
   "./assets/js/store.294042e6.js",
   "./assets/js/compute-worker.3e47a3d0.js",
   "./assets/js/module-app.107507c8.js",
   "./assets/js/chrome-ui.7bfdf1df.js",
   "./assets/js/glass-cursor.ca83da20.js",
-  "./assets/js/live-room-studio.c51330ac.js",
+  "./assets/js/live-room-studio.d54cb723.js",
   "./assets/js/book-sheet-engine.36fabbfd.js",
   "./assets/js/flowchart-engine.4ad7176f.js",
   "./assets/js/quick-peek.debeb73e.js",
@@ -30,9 +30,9 @@ const PRECACHE_ASSETS = [
   "./assets/js/pro-features.d31e325c.js",
   "./assets/js/unified-header-ux.df0f3886.js",
   "./assets/js/icon-first-ui.d0d72891.js",
-  "./assets/js/unified-command-bar.75c0bb80.js",
-  "./assets/js/cross-vault.596ceee1.js",
-  "./assets/js/qbank-upgrade.b52978eb.js",
+  "./assets/js/unified-command-bar.823e4198.js",
+  "./assets/js/cross-vault.4859dcd4.js",
+  "./assets/js/qbank-upgrade.ee5c75c6.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
@@ -81,8 +81,8 @@ const PRECACHE_ASSETS = [
   "./data/formulas/math-2.b08dc136.json",
   "./data/formulas/physics-1.0714a0f9.json",
   "./data/formulas/physics-2.23926f1d.json",
-  "./data/default-qbank.a88fa40b.json",
-  "./data/manifest.6ec2596f.json"
+  "./data/default-qbank.da950523.json",
+  "./data/manifest.35ed77f1.json"
 ];
 
 self.addEventListener('install', (event) => {

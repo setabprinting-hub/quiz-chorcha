@@ -38,12 +38,95 @@
     return `${base}?room=${encodeURIComponent(code)}`;
   }
 
+  function getFullQBank() {
+    try {
+      const list = window.PallaQBankAPI?.getAll?.();
+      return Array.isArray(list) ? list : [];
+    } catch (_) { return []; }
+  }
+
+  function normTopic(q) {
+    const t0 = Array.isArray(q?.topics) && q.topics[0] ? q.topics[0] : null;
+    return {
+      subject: String(t0?.subject || q?.subject || '').trim(),
+      paper: String(t0?.paper || q?.paper || '').trim(),
+      chapter: String(t0?.chapter || q?.chapter || '').trim(),
+      exam: String((Array.isArray(q?.exams) && q.exams[0] && (q.exams[0].institution || q.exams[0].label)) || q?.examSource || '').trim(),
+      year: String((Array.isArray(q?.exams) && q.exams[0] && q.exams[0].year) || q?.year || '').trim(),
+      type: (q?.type === 'written' || (Array.isArray(q?.options) && q.options.length === 0)) ? 'written' : 'mcq'
+    };
+  }
+
+  function filterQBank(all, f) {
+    return all.filter((q) => {
+      const m = normTopic(q);
+      if (f.subject && m.subject !== f.subject) return false;
+      if (f.paper && m.paper !== f.paper) return false;
+      if (f.chapter && m.chapter !== f.chapter) return false;
+      if (f.exam && m.exam !== f.exam) return false;
+      if (f.year && m.year !== f.year) return false;
+      if (f.type && f.type !== 'all' && m.type !== f.type) return false;
+      return true;
+    });
+  }
+
+  function uniqueSorted(all, getter) {
+    const s = new Set();
+    for (let i = 0; i < all.length; i++) {
+      const v = getter(normTopic(all[i]));
+      if (v) s.add(v);
+    }
+    return Array.from(s).sort((a, b) => a.localeCompare(b, 'bn'));
+  }
+
+  function mountQBankPickerHtml(prefix, all, f, matchedLen) {
+    const optHtml = (vals, cur, allLbl) => `<option value="">${allLbl}</option>` + vals.map((v) =>
+      `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(v)}</option>`
+    ).join('');
+    const subjs = uniqueSorted(all, (m) => m.subject);
+    const bySubj = f.subject ? all.filter((q) => normTopic(q).subject === f.subject) : all;
+    const papers = uniqueSorted(bySubj, (m) => m.paper);
+    const byPaper = f.paper ? bySubj.filter((q) => normTopic(q).paper === f.paper) : bySubj;
+    const chaps = uniqueSorted(byPaper, (m) => m.chapter);
+    const exams = uniqueSorted(all, (m) => m.exam);
+    const years = uniqueSorted(all, (m) => m.year).reverse();
+    return `
+      <div class="palla-qbp-box" style="border:1px solid rgba(56,189,248,0.28);background:rgba(14,165,233,0.06);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:11.5px;color:#7dd3fc;">প্রশ্ন ব্যাংক থেকে বাছাই</strong>
+          <span class="palla-qbp-cnt" style="font-size:10.5px;font-weight:800;color:#34d399;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);padding:2px 8px;border-radius:999px;">মিলছে: ${bn(matchedLen)}টি</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;">
+          <select id="${prefix}-subj" class="pab-inp" style="padding:5px 7px;font-size:11px;">${optHtml(subjs, f.subject, 'সব বিষয়')}</select>
+          <select id="${prefix}-paper" class="pab-inp" style="padding:5px 7px;font-size:11px;">${optHtml(papers, f.paper, 'সব পত্র')}</select>
+          <select id="${prefix}-chap" class="pab-inp" style="padding:5px 7px;font-size:11px;">${optHtml(chaps, f.chapter, 'সব অধ্যায়')}</select>
+          <select id="${prefix}-exam" class="pab-inp" style="padding:5px 7px;font-size:11px;">${optHtml(exams, f.exam, 'সব পরীক্ষা')}</select>
+          <select id="${prefix}-year" class="pab-inp" style="padding:5px 7px;font-size:11px;">${optHtml(years, f.year, 'সব সাল')}</select>
+          <select id="${prefix}-type" class="pab-inp" style="padding:5px 7px;font-size:11px;">
+            <option value="all" ${f.type === 'all' ? 'selected' : ''}>MCQ + লিখিত</option>
+            <option value="mcq" ${f.type === 'mcq' ? 'selected' : ''}>শুধু MCQ</option>
+            <option value="written" ${f.type === 'written' ? 'selected' : ''}>শুধু লিখিত</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+          <button type="button" class="pcs-seg-btn" id="${prefix}-reset" style="font-size:11px;padding:4px 10px;">রিসেট</button>
+          <button type="button" class="pcs-seg-btn is-active" id="${prefix}-apply" style="background:#0284c7;font-size:11px;padding:4px 12px;">এই প্রশ্নগুলো যুক্ত করো (${bn(matchedLen)})</button>
+        </div>
+      </div>`;
+  }
+
   function openCreator(opts) {
-    const pool = Array.isArray(opts?.questions) ? opts.questions.slice() : [];
+    const fullBank = getFullQBank();
+    let pool = Array.isArray(opts?.questions) ? opts.questions.slice() : [];
+    if (!pool.length && fullBank.length) {
+      pool = fullBank.slice();
+    }
     if (!pool.length) {
       window.showToast?.('রুম খোলার আগে অন্তত ১টি প্রশ্ন বাছাই করুন!', 'error');
       return false;
     }
+
+    const qbpState = { open: Boolean(pool.length <= 15 && fullBank.length > pool.length), subject: '', paper: '', chapter: '', exam: '', year: '', type: 'all' };
 
     document.getElementById('palla-liveroom-modal-bd')?.remove();
     const bd = document.createElement('div');
@@ -85,6 +168,7 @@
       const qOpts = [5, 10, 20, 30, pool.length].filter((v, i, a) => v > 0 && v <= pool.length && a.indexOf(v) === i);
       const link = inviteUrl(cfg.code);
 
+      const matchedBank = qbpState.open ? filterQBank(fullBank, qbpState) : [];
       card.innerHTML = `
         <div class="palla-modal-hdr">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
@@ -100,6 +184,14 @@
         </div>
 
         <div class="palla-modal-body" style="gap:12px;">
+          ${fullBank.length ? `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button type="button" class="pcs-seg-btn ${qbpState.open ? 'is-active' : ''}" id="lr-toggle-qbp" style="align-self:flex-start;background:${qbpState.open ? 'rgba(14,165,233,0.2)' : 'transparent'};border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;">
+                ${qbpState.open ? '▾ প্রশ্ন ব্যাংক ফিল্টার বন্ধ করো' : `▸ প্রশ্ন ব্যাংক থেকে বাছাই (মোট ${bn(fullBank.length)}টি)`}
+              </button>
+              ${qbpState.open ? mountQBankPickerHtml('lr-qbp', fullBank, qbpState, matchedBank.length) : ''}
+            </div>
+          ` : ''}
           <!-- Room Code + Instant Copy + Invite Link -->
           <div style="border:1px solid rgba(16,185,129,0.4);background:rgba(16,185,129,0.08);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
             <div>
@@ -191,6 +283,31 @@
       `;
 
       card.querySelectorAll('[data-lr-close]').forEach((b) => { b.onclick = close; });
+      card.querySelector('#lr-toggle-qbp')?.addEventListener('click', () => { qbpState.open = !qbpState.open; draw(); });
+      ['subj', 'paper', 'chap', 'exam', 'year', 'type'].forEach((k) => {
+        const keyMap = { subj: 'subject', paper: 'paper', chap: 'chapter', exam: 'exam', year: 'year', type: 'type' };
+        card.querySelector(`#lr-qbp-${k}`)?.addEventListener('change', (e) => {
+          qbpState[keyMap[k]] = e.target.value || '';
+          if (k === 'subj') { qbpState.paper = ''; qbpState.chapter = ''; }
+          if (k === 'paper') { qbpState.chapter = ''; }
+          draw();
+        });
+      });
+      card.querySelector('#lr-qbp-reset')?.addEventListener('click', () => {
+        qbpState.subject = ''; qbpState.paper = ''; qbpState.chapter = ''; qbpState.exam = ''; qbpState.year = ''; qbpState.type = 'all';
+        draw();
+      });
+      card.querySelector('#lr-qbp-apply')?.addEventListener('click', () => {
+        const picked = filterQBank(fullBank, qbpState);
+        if (!picked.length) { window.showToast?.('এই ফিল্টারে কোনো প্রশ্ন নেই!', 'error'); return; }
+        pool = picked.slice();
+        cfg.qCount = Math.min(pool.length, pool.length >= 20 ? 20 : pool.length);
+        const label = [qbpState.subject, qbpState.chapter, qbpState.exam].filter(Boolean).join(' › ') || 'প্রশ্ন ব্যাংক';
+        cfg.title = `${label} (${bn(pool.length)}টি)`;
+        qbpState.open = false;
+        window.showToast?.(`✓ প্রশ্ন ব্যাংক থেকে ${bn(pool.length)}টি প্রশ্ন যুক্ত হয়েছে`, 'success');
+        draw();
+      });
       card.querySelector('#lr-title-inp')?.addEventListener('input', (e) => { cfg.title = e.target.value; });
       card.querySelector('#lr-regen-code')?.addEventListener('click', () => { cfg.code = genCode(); draw(); });
       card.querySelector('#lr-copy-code')?.addEventListener('click', () => copyText(cfg.code, `রুম কোড ${cfg.code} কপি হয়েছে ✓`));
@@ -290,5 +407,10 @@
     openCreator,
     copyCode: (code) => copyText(code, `রুম কোড ${code} কপি হয়েছে ✓`),
     copyLink: (code) => copyText(inviteUrl(code), 'ইনভাইট লিংক কপি হয়েছে ✓')
+  };
+  window.PallaQBankPicker = {
+    getFullQBank,
+    filterQBank,
+    mountPickerHtml: mountQBankPickerHtml
   };
 })();

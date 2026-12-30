@@ -1201,7 +1201,17 @@
     document.getElementById('pqb-reset-filter-btn')?.addEventListener('click', resetFilters);
     document.getElementById('pqb-more-filter-btn')?.addEventListener('click', (e) => openFilterSheet(e.currentTarget));
     document.getElementById('pqb-exam-settings-btn')?.addEventListener('click', (e) => openExamSettingsPopover(e.currentTarget));
-    document.getElementById('pqb-toggle-ans-btn')?.addEventListener('click', () => { ui.showAnswers = !ui.showAnswers; refreshView(); });
+    document.getElementById('pqb-toggle-ans-btn')?.addEventListener('click', () => {
+      ui.showAnswers = !ui.showAnswers;
+      if (!ui.showAnswers) {
+        ui.revealedOpts.clear();
+      } else if (ui.repracticeMode) {
+        ui.repracticeMode = false;
+        savePracticeState();
+      }
+      refreshView();
+      if (typeof window.PallaQuickDock?.sync === 'function') window.PallaQuickDock.sync();
+    });
     document.getElementById('pqb-toggle-exp-btn')?.addEventListener('click', () => {
       ui.showExplanations = !ui.showExplanations;
       if (ui.showExplanations) pageSlice.forEach((q) => ui.openFooters.add(q.id));
@@ -2093,7 +2103,14 @@
 
         <div class="pqb-stem">${richMath(q.stem)}</div>
 
-        ${hasQMedia && E ? E.renderQuestionMediaHtml(qMedia, { alt: 'প্রশ্ন চিত্র', zoomAttr: `data-pqb-zoom-media="q:${esc(raw.id)}"` }) : ''}
+        ${hasQMedia && E ? (() => {
+          const isDupTblSvg = Boolean(qMedia.svg && E.hasMarkdownPipeTable?.(q.stem) && E.isDuplicateTableSvg?.(qMedia.svg));
+          const mediaHtml = E.renderQuestionMediaHtml(qMedia, { alt: 'প্রশ্ন চিত্র', zoomAttr: `data-pqb-zoom-media="q:${esc(raw.id)}"` });
+          if (isDupTblSvg) {
+            return `<details class="pqb-dup-svg-toggle"><summary>মূল চিত্র (SVG ছক) দেখো</summary>${mediaHtml}</details>`;
+          }
+          return mediaHtml;
+        })() : ''}
 
         ${q.type === 'written' ? `
           <div class="pqb-study-box">
