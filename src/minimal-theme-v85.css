@@ -1226,6 +1226,37 @@ html.formula-fullscreen-mode #palla-kbd-fab {
   }
 }
 
+/* Data-Driven Collision Fix (v91): NEVER let #fullscreen-home-pill overlap #palla-quick-dock! */
+html.immersive-fullscreen.palla-qd-shown #fullscreen-home-pill {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translate3d(0, -140%, 0) !important;
+}
+#fullscreen-home-pill {
+  transition: opacity 150ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+.pqd-fs-exit-only { display: none !important; }
+html.immersive-fullscreen .pqd-fs-exit-only,
+html.immersive-fullscreen .pqd-fs-btn {
+  display: inline-flex !important;
+  border-color: rgba(56, 189, 248, 0.55) !important;
+  color: #bae6fd !important;
+  background: rgba(14, 165, 233, 0.16) !important;
+}
+html.light-mode.immersive-fullscreen .pqd-fs-exit-only,
+html.light-mode.immersive-fullscreen .pqd-fs-btn {
+  color: #0369a1 !important;
+  border-color: #0284c7 !important;
+  background: #e0f2fe !important;
+}
+/* In mobile immersive-fullscreen top state, reserve 46px clearance so #fullscreen-home-pill never touches header icons */
+@media (max-width: 1023px) {
+  html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode):not(.ft-fs-open) #app-main > section.view-section:not(.hidden) {
+    padding-top: 52px !important;
+  }
+}
+
 /* 4. Light-Mode Modal, Button & Graph Contrast Fixes (M8/M9/M10/M11) */
 html.light-mode #profile-modal > div,
 html.light-mode #layout-studio-modal > div,

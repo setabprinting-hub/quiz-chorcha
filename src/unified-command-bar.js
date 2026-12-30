@@ -168,6 +168,7 @@
         btnHtml('qb-reset', I.reset, 'রিসেট') +
         btnHtml('qb-self', I.play, 'সেলফ পরীক্ষা', 'is-emerald') +
         btnHtml('qb-room', I.room, 'লাইভ রুম', 'is-violet pqd-hide-xs') +
+        btnHtml('fs', I.fs, 'বের হও', 'pqd-fs-exit-only') +
         `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
     } else if (vaultId === 'view-formulas') {
       el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
@@ -175,7 +176,7 @@
         btnHtml('fm-filter', I.search, 'খোঁজা / ফিল্টার') +
         btnHtml('fm-view', I.view, 'ভিউ') +
         `<div class="pqd-zoom-grp"><button type="button" class="pqd-zbtn" data-qd="fm-minus" aria-label="ফন্ট ছোট">A−</button><span id="pqd-fm-scale" class="pqd-zlbl">100%</span><button type="button" class="pqd-zbtn" data-qd="fm-plus" aria-label="ফন্ট বড়">A+</button></div>` +
-        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-hide-xs') +
+        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-fs-btn pqd-hide-xs') +
         `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
     } else if (vaultId === 'view-graphs') {
       el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
@@ -183,7 +184,7 @@
         btnHtml('gr-search', I.search, 'খোঁজা') +
         btnHtml('gr-filter', I.filter, 'ফিল্টার') +
         btnHtml('gr-add', I.plus, 'গ্রাফ', 'is-fuchsia') +
-        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-hide-xs') +
+        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-fs-btn pqd-hide-xs') +
         `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
     } else if (vaultId === 'view-flow') {
       el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
@@ -191,7 +192,7 @@
         btnHtml('fl-search', I.search, 'খোঁজা') +
         btnHtml('fl-filter', I.filter, 'ফিল্টার') +
         btnHtml('fl-hide', I.eye, 'হাইড', 'pqd-dyn-fl') +
-        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-hide-xs') +
+        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-fs-btn pqd-hide-xs') +
         `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
     } else {
       el.innerHTML = '';
@@ -222,6 +223,7 @@
     const el = ensureDock();
     dockShown = Boolean(show);
     el.classList.toggle('is-shown', dockShown);
+    document.documentElement.classList.toggle('palla-qd-shown', dockShown);
     el.style.pointerEvents = dockShown ? 'auto' : 'none';
   }
 
