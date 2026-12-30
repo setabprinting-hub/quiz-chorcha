@@ -1066,7 +1066,17 @@
       </button>`;
 
     const qLblMap = { all: 'সব প্রশ্ন', unanswered: 'অনুত্তরিত', wrong: 'ভুল', bookmarked: 'বুকমার্ক', hasGraph: 'গ্রাফযুক্ত', hasFormula: 'সূত্রযুক্ত', hasFlow: 'ফ্লোচার্টযুক্ত' };
+    const targetTotalMeta = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 1420);
+    const missingBuiltin = ui.allItems.length < targetTotalMeta && Boolean(window.__PALLA_DEFAULT_QBANK_URL__);
+    const isClearedFlag = Boolean(getApi()?.isUserCleared?.());
+    const hasSmallAdmin = Boolean(getApi()?.hasStaleSmallAdmin?.());
+    const missingHint = isClearedFlag ? 'আগে মুছে ফেলা হয়েছিল' : (hasSmallAdmin ? 'পুরোনো ছোট ডিফল্ট সেট' : 'অটো-সিঙ্ক বাকি');
     bar.innerHTML = `
+      ${missingBuiltin ? `
+      <div class="pqb-health-banner" id="pqb-missing-all-banner" style="background:rgba(16,185,129,0.12);border-color:rgba(45,212,191,0.45);color:#ccfbf1;">
+        <span>বর্তমানে <strong>${bn(ui.allItems.length)}</strong>টি প্রশ্ন লোড আছে (মোট <strong>${bn(targetTotalMeta)}</strong>টি বিল্ট-ইন প্রশ্ন উপলব্ধ · ${esc(missingHint)})।</span>
+        <button type="button" id="pqb-load-all-1420-btn" class="pqb-btn pqb-btn-exam">▶ সব ${bn(targetTotalMeta)}টি লোড করো</button>
+      </div>` : ''}
       ${warnTotal > 0 ? `
       <div class="pqb-health-banner">
         <span>⚠ পুরোনো ফরম্যাটের <strong>${bn(warnTotal)}</strong>টি অসঙ্গতি (bleed/স্পয়লার) শনাক্ত হয়েছে।</span>
@@ -1292,6 +1302,14 @@
       const ids = getSelectedIds();
       pageSlice.forEach((q) => { if (e.target.checked) ids.add(q.id); else ids.delete(q.id); });
       refreshView();
+    });
+    document.getElementById('pqb-load-all-1420-btn')?.addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
+      if (btn) { btn.disabled = true; btn.textContent = 'লোড হচ্ছে…'; }
+      try { localStorage.removeItem('qc3x_qbank_user_cleared_v1'); } catch (e) {}
+      const ok = await getApi()?.applyDefaultBank?.({ forceBuiltin: true, mergeExisting: true, silent: false });
+      if (!ok && btn) { btn.disabled = false; btn.textContent = 'আবার চেষ্টা করো'; }
+      else refreshView();
     });
     document.getElementById('pqb-clear-sel-chip')?.addEventListener('click', () => { getSelectedIds().clear(); refreshView(); });
     document.getElementById('pqb-bulk-draft-btn')?.addEventListener('click', () => {

@@ -105,6 +105,18 @@
     }));
   }
 
+  function idbClearChunksOnly() {
+    return openDb().then((db) => new Promise((resolve) => {
+      if (!db) { resolve(false); return; }
+      try {
+        const tx = db.transaction([STORE_CHUNKS], 'readwrite');
+        tx.objectStore(STORE_CHUNKS).clear();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    }));
+  }
+
   function idbClearAll() {
     return openDb().then((db) => new Promise((resolve) => {
       if (!db) { resolve(false); return; }
@@ -198,7 +210,7 @@
     try {
       const prevVer = await idbGet(STORE_META, 'version');
       if (prevVer && prevVer !== ver) {
-        await idbClearAll();
+        await idbClearChunksOnly();
       }
       await Promise.all(chunks.map((c) => loadChunk(c, ver)));
       idbPut(STORE_META, 'version', ver);
@@ -233,6 +245,8 @@
     getByTopicKey: (k) => mem.byTopicKey.get(k) || [],
     getStatus: () => ({ done: mem.loadedChunks, total: mem.totalChunks, ready: mem.ready, count: mem.formulas.length }),
     onStatus: (fn) => { mem.listeners.add(fn); return () => mem.listeners.delete(fn); },
+    getMeta: (key) => idbGet(STORE_META, key),
+    setMeta: (key, val) => idbPut(STORE_META, key, val),
     workerCall,
     refreshCache: async () => {
       await idbClearAll();

@@ -31717,7 +31717,11 @@ function showView(viewId, opts) {
       _qbankDefaultLoading = true;
       const E = window.PallaQBEngine;
       try {
-        const admin = !forceBuiltin ? getAdminDefaultSnapshot() : null;
+        const targetTotalMeta = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 1420);
+        const adminRaw = !forceBuiltin ? getAdminDefaultSnapshot() : null;
+        // Never let a stale small admin snapshot (e.g. legacy 200-Q BUET 24-25) trap auto-load below 1420!
+        const admin = (adminRaw && Array.isArray(adminRaw.questions) && (!opts.auto || adminRaw.questions.length >= Math.min(targetTotalMeta, 600))) ? adminRaw : null;
+        const staleSmallAdminExtras = (!admin && adminRaw && Array.isArray(adminRaw.questions) && adminRaw.questions.length) ? adminRaw.questions : [];
         let arr = [];
         let payload = null;
         let label = '';
@@ -31837,7 +31841,7 @@ function showView(viewId, opts) {
           };
           return (E && typeof E.normalizeQuestion === 'function') ? E.normalizeQuestion(base) : normalizeQuestionObj(base);
         });
-        if (opts.mergeExisting && Array.isArray(state.questionBank) && state.questionBank.length) {
+        if ((opts.mergeExisting && Array.isArray(state.questionBank) && state.questionBank.length) || (typeof staleSmallAdminExtras !== 'undefined' && staleSmallAdminExtras.length)) {
           // Non-destructive smart merge: keep ANY custom user-added questions while adding ALL 1420 built-in questions!
           const existingIds = new Set(normalized.map((q) => String(q.id || '')).filter(Boolean));
           const makeK = (q) => {
@@ -31846,13 +31850,19 @@ function showView(viewId, opts) {
             return h ? (ex ? `${h}||${ex}` : h) : '';
           };
           const existingKeys = new Set(normalized.map(makeK).filter(Boolean));
-          const userExtras = state.questionBank.filter((q) => {
+          const poolToKeep = []
+            .concat(Array.isArray(state.questionBank) ? state.questionBank : [])
+            .concat(typeof staleSmallAdminExtras !== 'undefined' ? staleSmallAdminExtras : []);
+          const seenExtra = new Set();
+          const userExtras = poolToKeep.filter((q) => {
             if (!q) return false;
-            if (q.id && existingIds.has(String(q.id))) return false;
+            const qid = q.id ? String(q.id) : '';
+            if (qid && (existingIds.has(qid) || seenExtra.has(qid))) return false;
             const k = makeK(q);
             if (k && existingKeys.has(k)) return false;
             // Skip obsolete starter samples
             if (String(q.reference || '').startsWith('নমুনা')) return false;
+            if (qid) seenExtra.add(qid);
             return true;
           });
           state.questionBank = normalized.concat(userExtras);
@@ -32073,7 +32083,7 @@ function showView(viewId, opts) {
         if (!localStorage.getItem(QBANK_USER_CLEARED_KEY)) {
           if (window.__PALLA_DEFAULT_QBANK_URL__ || getAdminDefaultSnapshot()) {
             state.questionBank = [];
-            setTimeout(() => { applyDefaultQBank({ auto: true, silent: true }); }, 0);
+            setTimeout(() => { applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: true }); }, 0);
             return;
           }
         }
@@ -32356,6 +32366,12 @@ function showView(viewId, opts) {
           renderQBankView();
         },
         getDefaultInfo: getQBankDefaultInfo,
+        isUserCleared: () => { try { return localStorage.getItem(QBANK_USER_CLEARED_KEY) === '1'; } catch (e) { return false; } },
+        hasStaleSmallAdmin: () => {
+          const a = getAdminDefaultSnapshot();
+          const t = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 1420);
+          return Boolean(a && Array.isArray(a.questions) && a.questions.length < Math.min(t, 600));
+        },
         getUpdates: getQBankUpdates,
         logUpdate: logQBankUpdate,
         applyDefaultBank: applyDefaultQBank,
