@@ -24093,8 +24093,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             qRefCorner.textContent = qRefShort;
             qRefCorner.title = qRefFull;
           }
-          qTextEl.classList.toggle('pr-20', Boolean(qRefShort));
-          qTextEl.classList.toggle('sm:pr-24', Boolean(qRefShort));
+          qTextEl.classList.remove('pr-20', 'sm:pr-24');
         }
         if (qRefNote) {
           qRefNote.classList.toggle('hidden', !qRefFull);
@@ -31733,50 +31732,67 @@ function showView(viewId, opts) {
         } else {
           const url = window.__PALLA_DEFAULT_QBANK_URL__ || (window.__PALLA_MANIFEST__ && window.__PALLA_MANIFEST__.defaultQBankUrl);
           if (!url) throw new Error('ডিফল্ট JSON URL পাওয়া যায়নি');
-          const resp = await fetch(url, { cache: 'force-cache' });
+          let resp = null;
+          try { resp = await fetch(url, { cache: 'force-cache' }); } catch (fe) { resp = null; }
+          if (!resp || !resp.ok) {
+            resp = await fetch(url, { cache: 'no-store' });
+          }
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           payload = await resp.json();
           arr = Array.isArray(payload) ? payload : (Array.isArray(payload?.questions) ? payload.questions : []);
+          if (!arr.length) {
+            const resp2 = await fetch(url, { cache: 'no-store' });
+            if (resp2.ok) {
+              payload = await resp2.json();
+              arr = Array.isArray(payload) ? payload : (Array.isArray(payload?.questions) ? payload.questions : []);
+            }
+          }
           const bm = window.__PALLA_DEFAULT_QBANK_META__ || {};
-          label = String((payload && payload.label) || bm.label || 'BUET Preli 24-25 (100টি যাচাইকৃত প্রশ্ন)');
-          version = String((payload && payload.version) || bm.version || 'buet-preli-24-25-v56');
+          label = String((payload && payload.label) || bm.label || 'ডিফল্ট প্রশ্ন ব্যাংক (1420টি)');
+          version = String((payload && payload.version) || bm.version || 'buet-v4-1420-v93');
           action = opts.auto ? 'auto-seed' : 'builtin-restore';
         }
         if (!arr.length) throw new Error('ডিফল্ট প্রশ্ন তালিকা খালি');
-        // Also bundle 144 SVG graphs, 75 formulas & 26 flowcharts if present inside default JSON bundle!
+        // Also bundle SVG graphs, formulas & flowcharts safely (never block QBank load on secondary vault errors/quota!)
         const bGraphs = Array.isArray(payload?.graphs) ? payload.graphs : [];
         const bFormulas = Array.isArray(payload?.formulas) ? payload.formulas : [];
         const bFlows = Array.isArray(payload?.flowcharts) ? payload.flowcharts : [];
-        if (bGraphs.length && window.PallaGraphsAPI?.addGraphs) {
-          const normG = bGraphs.map((g) => ({
-            subject: g.subject || 'physics',
-            paper: String(g.paper || '1'),
-            topic: g.topic || 'সাধারণ',
-            ...g,
-            rawSvg: g.rawSvg || g.svg || ''
-          }));
-          window.PallaGraphsAPI.addGraphs(normG);
-        } else if (bGraphs.length) {
-          if (!Array.isArray(state.graphs)) state.graphs = [];
-          const haveG = new Set(state.graphs.map((g) => g && g.id));
-          let addedG = 0;
-          bGraphs.forEach((g) => {
-            if (!g || !g.id || haveG.has(g.id)) return;
-            state.graphs.unshift({ subject: g.subject || 'physics', paper: String(g.paper || '1'), topic: g.topic || 'সাধারণ', ...g, rawSvg: g.rawSvg || g.svg || '' });
-            haveG.add(g.id); addedG++;
-          });
-          if (addedG) { try { saveGraphs(); } catch (e) {} }
-        }
+        try {
+          if (bGraphs.length && window.PallaGraphsAPI?.addGraphs) {
+            const normG = bGraphs.map((g) => ({
+              subject: g.subject || 'physics',
+              paper: String(g.paper || '1'),
+              topic: g.topic || 'সাধারণ',
+              ...g,
+              rawSvg: g.rawSvg || g.svg || ''
+            }));
+            window.PallaGraphsAPI.addGraphs(normG);
+          } else if (bGraphs.length) {
+            if (!Array.isArray(state.graphs)) state.graphs = [];
+            const haveG = new Set(state.graphs.map((g) => g && g.id));
+            let addedG = 0;
+            bGraphs.forEach((g) => {
+              if (!g || !g.id || haveG.has(g.id)) return;
+              state.graphs.unshift({ subject: g.subject || 'physics', paper: String(g.paper || '1'), topic: g.topic || 'সাধারণ', ...g, rawSvg: g.rawSvg || g.svg || '' });
+              haveG.add(g.id); addedG++;
+            });
+            if (addedG) { try { saveGraphs(); } catch (e) {} }
+          }
+        } catch (ge) { console.warn('[Palla graphs sync skipped]', ge); }
         const gBadge = document.getElementById('sidebar-graphs-count');
         if (gBadge && Array.isArray(state.graphs)) gBadge.textContent = toBnNum(state.graphs.length);
         const qbBadge = document.getElementById('sidebar-qbank-count');
         if (qbBadge) qbBadge.textContent = toBnNum(arr.length);
-        if (bFormulas.length && window.PallaFormulaAPI?.addFormulas) {
-          window.PallaFormulaAPI.addFormulas(bFormulas);
-        }
-        if (bFlows.length && window.PallaFlowAPI?.addFlows) {
-          window.PallaFlowAPI.addFlows(bFlows);
-        }
+        try {
+          if (bFormulas.length && window.PallaFormulaAPI?.addFormulas) {
+            window.PallaFormulaAPI.addFormulas(bFormulas);
+          }
+        } catch (fe) { console.warn('[Palla formulas sync skipped]', fe); }
+        try {
+          if (bFlows.length && window.PallaFlowAPI?.addFlows) {
+            window.PallaFlowAPI.addFlows(bFlows);
+          }
+        } catch (fle) { console.warn('[Palla flows sync skipped]', fle); }
         // Strict 3-slot diagram preservation (Slot A: question, Slot B: option, Slot C: explanation — zero duplication!)
         const graphSvgMap = new Map();
         const graphPlaceMap = new Map();
@@ -31844,12 +31860,13 @@ function showView(viewId, opts) {
           state.questionBank = normalized;
         }
         state.qbankSelectedIds.clear();
-        localStorage.removeItem(QBANK_USER_CLEARED_KEY);
-        localStorage.setItem(QBANK_SEEDED_KEY, version || 'buet-qbank-1420-v72');
-        window.__PALLA_QBANK_HYDRATED_VER__ = version || 'buet-qbank-1420-v72';
+        window.__PALLA_QBANK_HYDRATED_VER__ = version || 'buet-v4-1420-v93';
+        // Persist via IndexedDB first & free stale localStorage bank BEFORE writing metadata keys (prevents QuotaExceededError abort!)
         saveQuestionBank();
-        if (typeof renderGraphsView === 'function') renderGraphsView();
-        logQBankUpdate({ action, label, total: state.questionBank.length, added: normalized.length, version, counts: computeQBankCounts(state.questionBank) });
+        try { localStorage.removeItem(QBANK_USER_CLEARED_KEY); } catch (e) {}
+        try { localStorage.setItem(QBANK_SEEDED_KEY, version || 'buet-v4-1420-v93'); } catch (e) {}
+        try { if (typeof renderGraphsView === 'function') renderGraphsView(); } catch (e) {}
+        try { logQBankUpdate({ action, label, total: state.questionBank.length, added: normalized.length, version, counts: computeQBankCounts(state.questionBank) }); } catch (e) {}
         if (typeof renderQBankView === 'function') renderQBankView();
         const qbSide = document.getElementById('sidebar-qbank-count');
         if (qbSide) qbSide.textContent = toBnNum(state.questionBank.length);
@@ -31988,9 +32005,10 @@ function showView(viewId, opts) {
 
     function loadQuestionBank() {
       const E = window.PallaQBEngine;
-      const targetVer = (window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.version) || 'buet-qbank-1420-v72';
-      // Never overwrite an already-hydrated v72 in-memory bank with stale localStorage!
-      if (window.__PALLA_QBANK_HYDRATED_VER__ === targetVer && Array.isArray(state.questionBank) && state.questionBank.length >= 1420) {
+      const targetVer = (window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.version) || 'buet-v4-1420-v93';
+      const targetTotal = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 1420);
+      // Never overwrite an already-hydrated full in-memory bank with stale localStorage!
+      if (window.__PALLA_QBANK_HYDRATED_VER__ === targetVer && Array.isArray(state.questionBank) && state.questionBank.length >= targetTotal) {
         return;
       }
       try {
@@ -31998,16 +32016,17 @@ function showView(viewId, opts) {
         const raw = useIdbOnly ? null : localStorage.getItem(QBANK_STORAGE_KEY);
         if (useIdbOnly && window.PallaStore?.getMeta) {
           window.PallaStore.getMeta('qbank_v72').then((idbArr) => {
-            if (Array.isArray(idbArr) && idbArr.length >= 1420) {
+            if (Array.isArray(idbArr) && idbArr.length >= targetTotal) {
               state.questionBank = idbArr;
               window.__PALLA_QBANK_HYDRATED_VER__ = targetVer;
               if (typeof renderQBankView === 'function') renderQBankView();
               const qbSide = document.getElementById('sidebar-qbank-count');
               if (qbSide) qbSide.textContent = toBnNum(state.questionBank.length);
-            } else {
-              applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: false });
+            } else if (!localStorage.getItem(QBANK_USER_CLEARED_KEY)) {
+              if (Array.isArray(idbArr) && idbArr.length) state.questionBank = idbArr;
+              applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: true });
             }
-          }).catch(() => applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: false }));
+          }).catch(() => applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: true }));
           return;
         }
         if (raw) {
@@ -32041,11 +32060,10 @@ function showView(viewId, opts) {
                 state.questionBank = cls.questions;
               }
             }
-            // ALWAYS upgrade stale seeded banks (398, 400, 499, 100, starter, or missing 144 SVG graphs!)
+            // ALWAYS auto-upgrade stale seeded banks (100, 200, 398, 400, 499, 500, starter, or stale version!)
             // non-destructively via mergeExisting so ZERO user-added questions are lost!
             const curSeed = localStorage.getItem(QBANK_SEEDED_KEY) || '';
-            const targetVer = (window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.version) || 'buet-qbank-1420-v71';
-            const needUpgrade = (curSeed !== targetVer) || (state.questionBank.length < 1420 && curSeed === '') || (Array.isArray(state.graphs) && state.graphs.length < 144 && curSeed !== targetVer);
+            const needUpgrade = (curSeed !== targetVer) || (state.questionBank.length < Math.min(targetTotal, 600)) || (Array.isArray(state.graphs) && state.graphs.length < 144 && curSeed !== targetVer);
             if (needUpgrade && !localStorage.getItem(QBANK_USER_CLEARED_KEY) && window.__PALLA_DEFAULT_QBANK_URL__) {
               setTimeout(() => { applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: true }); }, 0);
             }
@@ -32064,11 +32082,17 @@ function showView(viewId, opts) {
           state.questionBank = E && typeof E.normalizeQuestion === 'function'
             ? starters.map((q) => E.normalizeQuestion(q))
             : starters;
-          localStorage.setItem(QBANK_SEEDED_KEY, '1');
+          try { localStorage.setItem(QBANK_SEEDED_KEY, '1'); } catch (e) {}
           saveQuestionBank();
         }
       } catch (e) {
+        console.warn('[Palla loadQuestionBank recovery]', e);
         state.questionBank = [];
+        try {
+          if (!localStorage.getItem(QBANK_USER_CLEARED_KEY) && window.__PALLA_DEFAULT_QBANK_URL__) {
+            setTimeout(() => { applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: false }); }, 0);
+          }
+        } catch (e2) {}
       }
     }
 
@@ -32077,13 +32101,19 @@ function showView(viewId, opts) {
         if (window.PallaStore?.setMeta) {
           try { window.PallaStore.setMeta('qbank_v72', state.questionBank); } catch (ie) {}
         }
+        // Large banks (400+ Qs + inline SVGs) exceed the ~5MB localStorage quota; store authoritatively in IndexedDB
+        // and remove stale smaller localStorage snapshots so QuotaExceededError can never freeze metadata keys.
+        if (Array.isArray(state.questionBank) && state.questionBank.length >= 400 && window.PallaStore?.setMeta) {
+          try { localStorage.removeItem(QBANK_STORAGE_KEY); } catch (e2) {}
+          try { localStorage.setItem(QBANK_STORAGE_KEY + '_idb', '1'); } catch (e2) {}
+          return;
+        }
         try {
           const raw = JSON.stringify(state.questionBank);
           localStorage.setItem(QBANK_STORAGE_KEY, raw);
           try { localStorage.removeItem(QBANK_STORAGE_KEY + '_idb'); } catch (e3) {}
         } catch (qe) {
-          // 1420+ Qs + inline SVGs exceeded ~5MB localStorage quota!
-          // Remove stale smaller bank so loadQuestionBank() NEVER overwrites memory/IndexedDB with old 398!
+          // Fallback: remove stale smaller bank so loadQuestionBank() NEVER overwrites memory/IndexedDB with old 200/398!
           try { localStorage.removeItem(QBANK_STORAGE_KEY); } catch (e2) {}
           try { localStorage.setItem(QBANK_STORAGE_KEY + '_idb', '1'); } catch (e2) {}
         }
