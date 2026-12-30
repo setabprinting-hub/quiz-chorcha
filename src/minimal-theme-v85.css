@@ -1167,6 +1167,65 @@ html.light-mode #qbank-questions-list .pqb-card {
 #palla-top-jumper { z-index: 48 !important; }
 #palla-kbd-fab { z-index: 48 !important; }
 
+/* Stage 3 (v90): Unified Zero-Overlap Bottom-Right FAB Stack (#palla-fab-stack) */
+#palla-fab-stack {
+  position: fixed;
+  right: max(18px, var(--pt-safe-right, 0px));
+  bottom: 18px;
+  z-index: 48;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+#palla-fab-stack > * {
+  position: static !important;
+  inset: auto !important;
+  margin: 0 !important;
+  pointer-events: auto;
+}
+#palla-fab-stack #palla-top-jumper {
+  width: 36px !important;
+  height: 36px !important;
+  order: 2;
+  display: none;
+}
+#palla-fab-stack #palla-top-jumper.is-shown {
+  display: inline-flex !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+}
+#palla-fab-stack #palla-kbd-fab {
+  width: 36px !important;
+  height: 36px !important;
+  order: 3;
+}
+#palla-fab-stack #palla-return-to-exam-pill {
+  order: 1;
+}
+#palla-fab-stack #palla-return-to-exam-pill.hidden {
+  display: none !important;
+}
+html.in-battle-active #palla-fab-stack,
+html.palla-modal-open #palla-fab-stack,
+html.formula-fullscreen-mode #palla-kbd-fab {
+  display: none !important;
+}
+@media (max-width: 1023px) {
+  #palla-fab-stack {
+    right: max(12px, var(--pt-safe-right, 0px));
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+  #palla-fab-stack #palla-kbd-fab {
+    display: none !important;
+  }
+  #palla-mob-install-bar {
+    right: 64px !important;
+  }
+}
+
 /* 4. Light-Mode Modal, Button & Graph Contrast Fixes (M8/M9/M10/M11) */
 html.light-mode #profile-modal > div,
 html.light-mode #layout-studio-modal > div,

@@ -625,13 +625,26 @@
     });
   }
 
+  function ensureFabStack() {
+    let stack = document.getElementById('palla-fab-stack');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.id = 'palla-fab-stack';
+      stack.setAttribute('aria-label', 'দ্রুত নেভিগেশন কন্ট্রোল');
+      document.body.appendChild(stack);
+    }
+    return stack;
+  }
+
   function showReturnPill(label, fromView, scrollTop, qId) {
     let pill = document.getElementById('palla-return-to-exam-pill');
     if (!pill) {
       pill = document.createElement('button');
       pill.id = 'palla-return-to-exam-pill';
       pill.type = 'button';
-      document.body.appendChild(pill);
+      ensureFabStack().prepend(pill);
+    } else if (pill.parentElement?.id !== 'palla-fab-stack') {
+      ensureFabStack().prepend(pill);
     }
     pill.textContent = label || '← ফিরে যাও';
     pill.classList.remove('hidden');
@@ -1141,7 +1154,7 @@
     });
   }
 
-  /* ---- Smart Top-Jumper + Desktop Keyboard Shortcuts ---- */
+  /* ---- Smart Top-Jumper + Desktop Keyboard Shortcuts (inside unified #palla-fab-stack — ZERO overlap!) ---- */
   function mountTopJumper() {
     if (document.getElementById('palla-top-jumper')) return;
     const btn = document.createElement('button');
@@ -1151,7 +1164,10 @@
     btn.title = 'উপরে যাও';
     btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>';
     btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: document.documentElement.classList.contains('shanto-mode') ? 'auto' : 'smooth' }));
-    document.body.appendChild(btn);
+    const stack = ensureFabStack();
+    const kbd = document.getElementById('palla-kbd-fab');
+    if (kbd && kbd.parentElement === stack) stack.insertBefore(btn, kbd);
+    else stack.appendChild(btn);
 
     let ticking = false;
     window.addEventListener('scroll', () => {
@@ -1196,7 +1212,7 @@
       fab.setAttribute('aria-label', 'কীবোর্ড শর্টকাট');
       fab.textContent = '?';
       fab.onclick = openKbdHelp;
-      document.body.appendChild(fab);
+      ensureFabStack().appendChild(fab);
     }
 
     let focusIdx = 0;
