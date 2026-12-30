@@ -130,8 +130,12 @@
       appMain.classList.remove('lg:pl-14');
     }
 
-    // Keep legacy state flag in sync so switchView() never drifts
+    // Keep single layout state owner in sync so switchView() NEVER re-adds lg:pl-14!
     try {
+      localStorage.setItem(LEGACY_KEY, mode === 'hidden' ? '1' : '0');
+      if (window.PallaLayoutState && typeof window.PallaLayoutState.setCollapsed === 'function') {
+        window.PallaLayoutState.setCollapsed(mode === 'hidden');
+      }
       if (window.state) window.state.sidebarCollapsed = (mode === 'hidden');
     } catch (_) {}
 

@@ -34,9 +34,9 @@
     const st = document.createElement('style');
     st.id = 'palla-qp-style';
     st.textContent = `
-      #palla-qp-scrim { position:fixed; inset:0; z-index:9940; background:rgba(2,6,23,0.62); }
+      #palla-qp-scrim { position:fixed; inset:0; z-index:9500; background:rgba(2,6,23,0.62); }
       #palla-qp-card {
-        position:fixed; z-index:9945; width:min(440px, calc(100vw - 20px)); max-height:min(76vh, 560px);
+        position:fixed; z-index:9510; width:min(440px, calc(100vw - 20px)); max-height:min(76vh, 560px);
         display:flex; flex-direction:column; gap:10px; padding:13px 14px; border-radius:16px;
         background:#0b1220; color:#e2e8f0; border:1px solid #2b3b55;
         box-shadow:0 20px 44px rgba(2,6,23,0.58); overflow:hidden;

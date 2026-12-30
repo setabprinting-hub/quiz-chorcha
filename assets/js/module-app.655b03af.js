@@ -4234,12 +4234,10 @@
         return;
       }
 
-      // Non-battle screens: reserve 56px left gutter on PC so minimal corner menu icon NEVER overlaps any card or back button
+      // Non-battle screens: NEVER reserve 56px dead left gutter (inline [◧] toggle lives cleanly inside every view header!)
       if (!inBattle) {
-        if (appMain) appMain.classList.add('lg:pl-14');
-        expandBtn?.classList.remove('right-3', 'left-auto', 'bottom-3', 'left-2');
-        expandBtn?.classList.add('top-3', 'left-2.5');
-        setInlineBtnVisible(expandBtn, true);
+        if (appMain) appMain.classList.remove('lg:pl-14');
+        setInlineBtnVisible(expandBtn, false);
         setInlineBtnVisible(topMenuBtn, false);
         setInlineBtnVisible(stageMenuBtn, false);
         setSideMenuBtnVisible(false);
@@ -4281,6 +4279,16 @@
       setInlineBtnVisible(stageMenuBtn, true);
     }
 
+    window.PallaLayoutState = {
+      isCollapsed: () => Boolean(state.sidebarCollapsed),
+      setCollapsed: (val) => {
+        state.sidebarCollapsed = Boolean(val);
+        try { localStorage.setItem('qc3x_sidebar_collapsed', state.sidebarCollapsed ? '1' : '0'); } catch (e) {}
+        const appMainEl = document.getElementById('app-main');
+        if (appMainEl) appMainEl.classList.remove('lg:pl-14');
+        syncDesktopMenuBtnVisibility();
+      }
+    };
     function setSidebarCollapsed(collapsed) {
       state.sidebarCollapsed = Boolean(collapsed);
       try { localStorage.setItem('qc3x_sidebar_collapsed', state.sidebarCollapsed ? '1' : '0'); } catch (e) {}

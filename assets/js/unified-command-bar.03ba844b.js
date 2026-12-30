@@ -313,6 +313,7 @@
     }
 
     if (dy > 0) {
+      if (window.PallaFormulaChrome?.isProgrammaticJump?.()) return;
       accumDn += dy;
       accumUp = 0;
       if (accumDn >= 24) {
@@ -385,7 +386,17 @@
       if (e.target.closest?.('[data-nav]')) {
         setTimeout(() => { reset(); }, 40);
       }
+      if (e.target.closest?.('#formula-view-tabs button[data-formula-view]')) {
+        setTimeout(() => { syncFormulaStackMode(); }, 60);
+      }
     }, true);
+    if (typeof ResizeObserver === 'function') {
+      const mh = document.getElementById('mobile-top-header');
+      if (mh) {
+        const ro = new ResizeObserver(() => syncMobHeaderHeight());
+        ro.observe(mh);
+      }
+    }
     reset();
   }
 

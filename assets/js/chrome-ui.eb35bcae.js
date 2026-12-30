@@ -773,20 +773,18 @@
 
 (function initPallaSilkV17() {
   function replayDashboardMotion() {
-    // 1. Staggered Study Activity calendar cells
-    document.querySelectorAll('#db-heatmap-grid .pv-heat-cell').forEach((cell, idx) => {
+    // 1. Staggered Study Activity calendar cells (double-rAF — ZERO forced sync reflow!)
+    const cells = document.querySelectorAll('#db-heatmap-grid .pv-heat-cell');
+    cells.forEach((cell, idx) => {
       cell.style.setProperty('--hi', String(idx));
       cell.classList.remove('pm-enter');
-      void cell.offsetWidth;
-      cell.classList.add('pm-enter');
     });
-    // 2. Smooth masked spline reveal
     const sp = document.getElementById('db-spline-chart');
-    if (sp) {
-      sp.classList.remove('pm-spline-reveal');
-      void sp.offsetWidth;
-      sp.classList.add('pm-spline-reveal');
-    }
+    if (sp) sp.classList.remove('pm-spline-reveal');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      cells.forEach((cell) => cell.classList.add('pm-enter'));
+      if (sp) sp.classList.add('pm-spline-reveal');
+    }));
     // 3. Re-ensure pathLength="100" on every Sigma, Graph Curve, Shield Check, Accuracy Tick
     document.querySelectorAll('.ic-sigma, .ic-graph-curve, .ic-shield-check, .ic-check-tick, .ic-flow-edge').forEach((el) => {
       el.setAttribute('pathLength', '100');

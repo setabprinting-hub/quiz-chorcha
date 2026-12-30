@@ -349,9 +349,9 @@
       html.light-mode #palla-offline-status-pill { background:#f1f5f9; border-color:#cbd5e1; color:#475569; }
       html.light-mode #palla-offline-status-pill[data-ready="1"] { background:#ecfdf5; border-color:#6ee7b7; color:#047857; }
 
-      /* Strictly 2-Line Unified Sticky Chrome (<= 104px on desktop >= 1024px) */
-      .pqb-top-chrome { position:sticky; top:0; z-index:32; border-radius:14px; border:1px solid #223047; background:rgba(13,20,36,0.96); padding:6px 10px; display:flex; flex-direction:column; gap:6px; transition:border-color 180ms cubic-bezier(0.22,1,0.36,1), box-shadow 180ms cubic-bezier(0.22,1,0.36,1); }
-      html.light-mode .pqb-top-chrome { background:rgba(255,255,255,0.97); border-color:#cbd5e1; }
+      /* Strictly 2-Line Unified Borderless Header (NO orphan wireframe box colliding with icon!) */
+      .pqb-top-chrome { position:relative; z-index:32; border-radius:0; border:0; background:transparent; padding:2px 0 6px; display:flex; flex-direction:column; gap:8px; box-shadow:none; }
+      html.light-mode .pqb-top-chrome { background:transparent; border:0; }
       .pqb-line1 { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:36px; flex-wrap:nowrap; }
       .pqb-line1-left { display:flex; align-items:center; gap:7px; flex-shrink:0; min-width:0; }
       .pqb-brand-ico { width:28px; height:28px; border-radius:9px; background:linear-gradient(135deg,#14b8a6,#059669); color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
@@ -587,11 +587,11 @@
         .pqb-cards-grid.pqb-cols-2 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
       }
       .pqb-card {
+        position:relative;
         border-radius:14px;
-        border:1px solid #1f2b3f;
-        border-left:3px solid var(--pqb-accent, #2dd4bf);
+        border:1px solid var(--pl-border, rgba(148,163,184,0.16));
         background:#0f172a;
-        padding:13px 14px;
+        padding:13px 14px 13px 16px;
         display:flex;
         flex-direction:column;
         gap:10px;
@@ -599,8 +599,19 @@
         scroll-margin-top:112px;
         contain:layout style;
         content-visibility:auto;
-        contain-intrinsic-size:0 290px;
+        contain-intrinsic-size:auto 380px;
         transition:border-color 140ms ease;
+      }
+      .pqb-card::before {
+        content:'';
+        position:absolute;
+        left:0;
+        top:14px;
+        bottom:14px;
+        width:3px;
+        border-radius:0 3px 3px 0;
+        background:var(--pqb-accent, #2dd4bf);
+        pointer-events:none;
       }
       .pqb-btn, .pqb-subj-pill, .pqb-facet-pill, .pqb-fs-pill, .pqb-hdr-pill, .pqb-hdr-btn, .pqb-hdr-primary, .pqb-ico-btn { touch-action:manipulation; }
       @media (max-width:640px) {

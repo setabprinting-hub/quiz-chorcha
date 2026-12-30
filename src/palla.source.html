@@ -2857,7 +2857,8 @@ main,.view-section{min-width:0}
 /* Unified <=1023px backdrop-filter:none rule lives in #palla-v27-master-ui */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .palla-word{font-family:'Sora',system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.01em}
-.font-mono,.font-sans,.font-serif,svg text{font-family:PallaLatin,'Hind Siliguri','Noto Sans Bengali',sans-serif!important}
+.font-sans,.font-serif,svg text{font-family:PallaLatin,'Hind Siliguri','Noto Sans Bengali',sans-serif!important}
+.font-mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace!important}
 #view-dashboard{--c:#12141c;--l:#222634;--t:#f8fafc;--m:#94a3b8;color:var(--t)}
 html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
 .db-hero{display:flex;gap:18px;align-items:center;padding:24px 28px;border-radius:24px;background:linear-gradient(135deg, #181c2a 0%, #11131d 100%);border:1px solid #222634;box-shadow:0 10px 30px -10px rgba(0,0,0,0.5);color:#fff;margin-bottom:20px}
@@ -5870,8 +5871,9 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.26);
       }
       #palla-bottom-nav.bn-hidden {
-        transform: translateY(120%);
+        transform: translate3d(0, 140%, 0);
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
       }
       .pbn-item {
@@ -6055,9 +6057,9 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
     }
 
 
-    /* Prevent #fullscreen-home-pill from EVER overlapping top-right buttons! */
+    /* Keep compact breathing room in immersive-fullscreen (no wasted 62px top void!) */
     html.immersive-fullscreen:not(.in-battle-active):not(.formula-fullscreen-mode) #app-main > section.view-section:not(.hidden) {
-      padding-top: 62px !important;
+      padding-top: 12px !important;
     }
     html.immersive-fullscreen:not(.in-battle-active) #fullscreen-home-pill {
       top: 10px !important;
@@ -8945,7 +8947,6 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
               </span>
               <span class="truncate">অ্যাপ ইনস্টল (Web App)</span>
             </div>
-            <span class="px-1.5 py-0.5 rounded-full bg-cyan-500/15 dark:bg-cyan-500/10 text-cyan-300 dark:text-cyan-300 text-[10px] font-bold tabular-nums">০</span>
           </button>
         </nav>
 
@@ -18023,12 +18024,10 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         return;
       }
 
-      // Non-battle screens: reserve 56px left gutter on PC so minimal corner menu icon NEVER overlaps any card or back button
+      // Non-battle screens: NEVER reserve 56px dead left gutter (inline [◧] toggle lives cleanly inside every view header!)
       if (!inBattle) {
-        if (appMain) appMain.classList.add('lg:pl-14');
-        expandBtn?.classList.remove('right-3', 'left-auto', 'bottom-3', 'left-2');
-        expandBtn?.classList.add('top-3', 'left-2.5');
-        setInlineBtnVisible(expandBtn, true);
+        if (appMain) appMain.classList.remove('lg:pl-14');
+        setInlineBtnVisible(expandBtn, false);
         setInlineBtnVisible(topMenuBtn, false);
         setInlineBtnVisible(stageMenuBtn, false);
         setSideMenuBtnVisible(false);
@@ -18070,6 +18069,16 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       setInlineBtnVisible(stageMenuBtn, true);
     }
 
+    window.PallaLayoutState = {
+      isCollapsed: () => Boolean(state.sidebarCollapsed),
+      setCollapsed: (val) => {
+        state.sidebarCollapsed = Boolean(val);
+        try { localStorage.setItem('qc3x_sidebar_collapsed', state.sidebarCollapsed ? '1' : '0'); } catch (e) {}
+        const appMainEl = document.getElementById('app-main');
+        if (appMainEl) appMainEl.classList.remove('lg:pl-14');
+        syncDesktopMenuBtnVisibility();
+      }
+    };
     function setSidebarCollapsed(collapsed) {
       state.sidebarCollapsed = Boolean(collapsed);
       try { localStorage.setItem('qc3x_sidebar_collapsed', state.sidebarCollapsed ? '1' : '0'); } catch (e) {}
@@ -38563,20 +38572,18 @@ function showView(viewId, opts) {
 <script>
 (function initPallaSilkV17() {
   function replayDashboardMotion() {
-    // 1. Staggered Study Activity calendar cells
-    document.querySelectorAll('#db-heatmap-grid .pv-heat-cell').forEach((cell, idx) => {
+    // 1. Staggered Study Activity calendar cells (double-rAF — ZERO forced sync reflow!)
+    const cells = document.querySelectorAll('#db-heatmap-grid .pv-heat-cell');
+    cells.forEach((cell, idx) => {
       cell.style.setProperty('--hi', String(idx));
       cell.classList.remove('pm-enter');
-      void cell.offsetWidth;
-      cell.classList.add('pm-enter');
     });
-    // 2. Smooth masked spline reveal
     const sp = document.getElementById('db-spline-chart');
-    if (sp) {
-      sp.classList.remove('pm-spline-reveal');
-      void sp.offsetWidth;
-      sp.classList.add('pm-spline-reveal');
-    }
+    if (sp) sp.classList.remove('pm-spline-reveal');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      cells.forEach((cell) => cell.classList.add('pm-enter'));
+      if (sp) sp.classList.add('pm-spline-reveal');
+    }));
     // 3. Re-ensure pathLength="100" on every Sigma, Graph Curve, Shield Check, Accuracy Tick
     document.querySelectorAll('.ic-sigma, .ic-graph-curve, .ic-shield-check, .ic-check-tick, .ic-flow-edge').forEach((el) => {
       el.setAttribute('pathLength', '100');

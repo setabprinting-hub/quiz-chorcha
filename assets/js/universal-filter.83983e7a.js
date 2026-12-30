@@ -132,7 +132,7 @@
     const st = document.createElement('style');
     st.id = 'palla-uvf-style';
     st.textContent = `
-      #palla-uvf-backdrop { position:fixed; inset:0; z-index:9948; background:rgba(2,6,23,0.68); display:flex; align-items:center; justify-content:center; padding:14px; }
+      #palla-uvf-backdrop { position:fixed; inset:0; z-index:9600; background:rgba(2,6,23,0.68); display:flex; align-items:center; justify-content:center; padding:14px; }
       .puvf-sheet { width:min(560px, 100%); max-height:82dvh; max-height:82vh; display:flex; flex-direction:column; border-radius:18px; background:#0b1220; border:1px solid #2b3b55; color:#e2e8f0; overflow:hidden; box-shadow:0 24px 50px rgba(2,6,23,0.6); }
       html.light-mode .puvf-sheet { background:#fff; border-color:#cbd5e1; color:#0f172a; }
       .puvf-hdr, .puvf-ftr { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 14px; border-bottom:1px solid rgba(148,163,184,0.16); flex-shrink:0; }

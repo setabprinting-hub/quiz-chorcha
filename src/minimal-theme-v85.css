@@ -1008,3 +1008,335 @@ html.light-mode .pqd-zlbl { color: #0e7490; }
   .pqd-title { display: none; }
   .pqd-hide-xs { display: none !important; }
 }
+
+/* ============================================================================
+   v89 — Stage 2 Master Design System Implementation
+   Fixes: 70px sidebar gutter, QBank header wireframe & card bevel flare,
+          unified --pl-* tokens & --z-* scale, light-mode modal & graph contrast,
+          ক্রম column min-width, mobile bottom-sheets, Battle 320px wrap
+   ============================================================================ */
+:root {
+  --pl-bg: #0b0f17;
+  --pl-surface: #111622;
+  --pl-surface-solid: #111622;
+  --pl-elev: #171d2c;
+  --pl-border: rgba(148, 163, 184, 0.14);
+  --pl-border-strong: rgba(148, 163, 184, 0.24);
+  --pl-text: #f1f5f9;
+  --pl-text-muted: #94a3b8;
+  --pl-accent: #7c3aed;
+  --pl-accent-fg: #ffffff;
+  --pl-teal: #14b8a6;
+  --pl-graph-well: #0c1220;
+  --pl-r-card: 14px;
+  --pl-r-well: 10px;
+  --pl-r-ctrl: 8px;
+  --z-popover: 8200;
+  --z-tooltip: 8400;
+  --z-peek: 9510;
+  --z-modal: 9600;
+  --z-lightbox: 9800;
+  --z-toast: 9850;
+}
+html.light-mode {
+  --pl-bg: #f8fafc;
+  --pl-surface: #ffffff;
+  --pl-surface-solid: #ffffff;
+  --pl-elev: #f1f5f9;
+  --pl-border: #e2e8f0;
+  --pl-border-strong: #cbd5e1;
+  --pl-text: #0f172a;
+  --pl-text-muted: #475569;
+  --pl-graph-well: #f8fafc;
+}
+
+/* 1. Flagship (a): ZERO 70px dead gutter between sidebar & content in ALL 3 desktop modes! */
+@media (min-width: 1024px) {
+  #app-main {
+    padding-left: 0 !important;
+  }
+  #view-dashboard,
+  #view-home,
+  #view-rooms,
+  #view-saved-quizzes,
+  #view-qbank,
+  #view-formulas,
+  #view-flow,
+  #view-graphs,
+  #view-profiles,
+  #view-history,
+  #view-admin,
+  #view-victory {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    max-width: none !important;
+  }
+}
+@media (max-width: 639px) {
+  #view-dashboard,
+  #view-home,
+  #view-rooms,
+  #view-saved-quizzes,
+  #view-qbank,
+  #view-formulas,
+  #view-flow,
+  #view-graphs,
+  #view-profiles,
+  #view-history,
+  #view-admin {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+}
+
+/* 2. Flagship (b): Clean borderless QBank header + detached Filter card (ZERO orphan icon lines!) */
+#palla-qb-top-chrome,
+#palla-qb-top-chrome.pqb-top-chrome,
+#palla-qb-top-chrome.palla-ahh-sticky {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 2px 0 4px !important;
+  gap: 8px !important;
+}
+#palla-qb-sticky-bar {
+  background: var(--pl-surface) !important;
+  border: 1px solid var(--pl-border) !important;
+  border-radius: var(--pl-r-card) !important;
+  padding: 8px 10px !important;
+  box-shadow: none !important;
+}
+html.light-mode #palla-qb-sticky-bar {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+#palla-qb-shell-header {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 2px 0 !important;
+}
+#palla-qb-shell-header .pqb-brand-ico {
+  margin-left: 0;
+  box-shadow: none !important;
+}
+/* Ensure QBank card corner NEVER shows beveled border-left flare */
+#qbank-questions-list .pqb-card {
+  border-left: 1px solid var(--pl-border) !important;
+  border-color: var(--pl-border) !important;
+  border-radius: var(--pl-r-card) !important;
+  padding-left: 16px !important;
+  background: var(--pl-surface) !important;
+}
+html.light-mode #qbank-questions-list .pqb-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+#qbank-questions-list .pqb-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--pqb-accent, #14b8a6);
+  pointer-events: none;
+}
+
+/* 3. Unified --z-* Modal Scale (ALL static modals above #palla-top-jumper 60, strictly below v26 sidebar 9990/9995!) */
+#profile-modal,
+#auth-modal,
+#profile-pin-modal,
+#analysis-modal,
+#layout-studio-modal,
+#game-toggles-modal,
+#palette-modal,
+#formula-move-modal,
+#confirm-modal,
+#custom-chat-modal,
+#pwa-install-modal,
+#battle-settings-modal,
+#shortcut-modal,
+#room-preview-modal,
+#export-modal {
+  z-index: var(--z-modal, 9600) !important;
+}
+#toast-container { z-index: var(--z-toast, 9850) !important; }
+#palla-lightbox-root { z-index: var(--z-lightbox, 9800) !important; }
+#palla-top-jumper { z-index: 48 !important; }
+#palla-kbd-fab { z-index: 48 !important; }
+
+/* 4. Light-Mode Modal, Button & Graph Contrast Fixes (M8/M9/M10/M11) */
+html.light-mode #profile-modal > div,
+html.light-mode #layout-studio-modal > div,
+html.light-mode #game-toggles-modal > div,
+html.light-mode #palette-modal > div,
+html.light-mode #analysis-modal > div,
+html.light-mode #auth-modal > div,
+html.light-mode #profile-pin-modal > div {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html.light-mode #profile-modal [class*="bg-[#0"],
+html.light-mode #profile-modal [class*="bg-[#1"],
+html.light-mode #layout-studio-modal [class*="bg-[#0"],
+html.light-mode #layout-studio-modal [class*="bg-[#1"],
+html.light-mode #game-toggles-modal [class*="bg-[#0"],
+html.light-mode #game-toggles-modal [class*="bg-[#1"],
+html.light-mode #palette-modal [class*="bg-[#0"],
+html.light-mode #palette-modal [class*="bg-[#1"],
+html.light-mode #analysis-modal [class*="bg-[#0"],
+html.light-mode #analysis-modal [class*="bg-[#1"] {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+html.light-mode #profile-modal .text-white,
+html.light-mode #layout-studio-modal .text-white,
+html.light-mode #game-toggles-modal .text-white,
+html.light-mode #palette-modal .text-white,
+html.light-mode #analysis-modal .text-white {
+  color: #0f172a !important;
+}
+/* Protect crisp white text on solid semantic/primary BUTTONS ONLY (NEVER override bg-clip-text headings!) */
+html.light-mode #analysis-remove-history-btn,
+html.light-mode button.bg-rose-600,
+html.light-mode button.bg-red-600,
+html.light-mode button.bg-emerald-600,
+html.light-mode button.bg-violet-600,
+html.light-mode button.bg-cyan-600,
+html.light-mode button.bg-fuchsia-600,
+html.light-mode button[class*="bg-gradient-to-r"]:not(.bg-clip-text) {
+  color: #ffffff !important;
+}
+html.light-mode #profile-modal h2,
+html.light-mode #profile-modal h3,
+html.light-mode #profile-modal #profile-editor-heading,
+html.light-mode #profile-modal #profile-form-title,
+html.light-mode #layout-studio-modal h2,
+html.light-mode #layout-studio-modal h3,
+html.light-mode #game-toggles-modal h2,
+html.light-mode #game-toggles-modal h3,
+html.light-mode #palette-modal h2,
+html.light-mode #palette-modal h3,
+html.light-mode #analysis-modal h2,
+html.light-mode #analysis-modal h3 {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  background-image: none !important;
+}
+/* Adaptive Graph Vault SVG Well in Light Mode (eliminates harsh black boxes inside white cards!) */
+html.light-mode #view-graphs .graph-card .graph-svg-inline {
+  background: var(--pl-graph-well) !important;
+  border: 1px solid #e2e8f0 !important;
+}
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg {
+  background: #ffffff !important;
+  border-radius: 8px;
+}
+html.light-mode #view-graphs .graph-card .formula-eq-box,
+html.light-mode #view-graphs .graph-card .graph-eq-box,
+html.light-mode #view-graphs .graph-card > div[class*="bg-[#0D0F17]"] {
+  background: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+  color: #1e293b !important;
+}
+html.light-mode #view-graphs .graph-card .graph-del-btn {
+  background: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #be123c !important;
+}
+html.light-mode #view-graphs .graph-card .graph-del-btn svg {
+  fill: none !important;
+  stroke: #be123c !important;
+}
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg rect[fill="#0D0F17"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg rect[fill="#0d0f17"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg rect[fill="#0f172a"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg rect[fill="#0F172A"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg rect[fill="#0b1120"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg rect[fill="#111827"] {
+  fill: #f8fafc !important;
+}
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#e2e8f0"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#E2E8F0"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#f8fafc"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#cbd5e1"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#CBD5E1"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#94a3b8"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#94A3B8"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#9ca3af"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#d1d5db"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#ffffff"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="#fff"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg text[fill="white"] {
+  fill: #0f172a !important;
+}
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg line[stroke="#cbd5e1"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg line[stroke="#e2e8f0"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg line[stroke="#fff"],
+html.light-mode #view-graphs .graph-card .graph-svg-inline svg line[stroke="white"] {
+  stroke: #475569 !important;
+}
+
+/* 5. Formula Book-Sheet ক্রম Column Fix + Mobile Header Opaque + Quick-Cols Collapse */
+.formula-book-table th[data-col-key="serial"],
+.ftsh-cell[data-col-key="serial"] {
+  min-width: 58px !important;
+}
+@media (max-width: 1023px) {
+  #mobile-top-header {
+    background: var(--pl-surface-solid) !important;
+    opacity: 1 !important;
+  }
+  #formula-quick-cols-bar {
+    display: none !important;
+  }
+}
+
+/* 6. Uniform 40px Inputs/Selects in History & Admin + Battle 320px HUD Safe Wrap */
+#view-history input[type="text"],
+#view-history input[type="search"],
+#view-history select,
+#view-admin input[type="text"],
+#view-admin input[type="search"],
+#view-admin select {
+  min-height: 40px;
+  border-radius: var(--pl-r-ctrl) !important;
+}
+@media (max-width: 380px) {
+  #battle-top-hud {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+}
+
+/* 7. Clean <640px Bottom-Sheet Style for Static Modals */
+@media (max-width: 639px) {
+  #profile-modal,
+  #layout-studio-modal,
+  #game-toggles-modal,
+  #palette-modal,
+  #analysis-modal,
+  #auth-modal,
+  #profile-pin-modal {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  #profile-modal > div,
+  #layout-studio-modal > div,
+  #game-toggles-modal > div,
+  #palette-modal > div,
+  #analysis-modal > div,
+  #auth-modal > div,
+  #profile-pin-modal > div {
+    border-radius: 20px 20px 0 0 !important;
+    max-height: 90dvh !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
