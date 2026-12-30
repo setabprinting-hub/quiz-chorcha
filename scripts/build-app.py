@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v103'
+CACHE_VERSION = 'palla-pwa-v104'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -27,7 +27,10 @@ def minify_css(css):
     # Safe fast CSS minifier (removes comments + redundant whitespace, preserves calc() / strings)
     css = re.sub(r'/\*[\s\S]*?\*/', '', css)
     css = re.sub(r'\s+', ' ', css)
-    css = re.sub(r'\s*([{};:,>~])\s*', r'\1', css)
+    # Colons are also part of pseudo-selectors. Removing the whitespace
+    # before a colon corrupts descendant selectors such as "html :is(...)"
+    # into the unrelated "html:is(...)" and silently hides controls.
+    css = re.sub(r'\s*([{};,>~])\s*', r'\1', css)
     css = css.replace(';}', '}')
     return css.strip()
 
@@ -245,6 +248,7 @@ def main():
     v98_raw = open(v98_path, 'r', encoding='utf-8').read() if os.path.exists(v98_path) else ''
     v98_url, _, v98_sz = write_hashed(ASSETS_CSS, 'v98-design-system', 'css', minify_css(v98_raw).encode('utf-8'))
     rw_css_url, _, _ = write_hashed(ASSETS_CSS, 'rebuild-ui', 'css', minify_css(open(os.path.join(ROOT, 'src', 'rebuild-ui.css'), encoding='utf-8').read()).encode('utf-8'))
+    sc_css_url, _, _ = write_hashed(ASSETS_CSS, 'quiz-canvas', 'css', minify_css(open(os.path.join(ROOT, 'src', 'quiz-canvas.css'), encoding='utf-8').read()).encode('utf-8'))
     print(f"CSS bundled: fonts={fonts_sz:,}B, tailwind={tw_sz:,}B, app={app_css_sz:,}B, tokens={dt_sz:,}B")
 
     # Remove runtime Tailwind CDN, remote Google Fonts <link>, and remote KaTeX CDN tags!
@@ -267,6 +271,7 @@ def main():
         f'\n  <link rel="stylesheet" href="{mt_url}" />'
         f'\n  <link rel="stylesheet" href="{v98_url}" />'
         f'\n  <link rel="stylesheet" href="{rw_css_url}" />'
+        f'\n  <link rel="stylesheet" href="{sc_css_url}" />'
         f'\n  <script defer src="./assets/vendor/katex/katex.min.js"></script>'
         f'\n  <script defer src="./assets/vendor/katex/auto-render.min.js"></script>\n'
     )
@@ -458,6 +463,7 @@ def main():
         mt_url,
         v98_url,
         rw_css_url,
+        sc_css_url,
         clf_url,
         qb_engine_url,
         store_url,

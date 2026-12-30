@@ -35,6 +35,11 @@ const server = createServer(async (req,res) => {
     for (const width of widths) {
       const mobile=width<768, height=800;
       const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:mobile?2:1,serviceWorkers:'block'});
+      if(process.env.PALLA_STUDY_TEST==='1') await context.addInitScript(()=>{
+        // Simulate the retired layout in an isolated browser only.
+        localStorage.setItem('qc3x_game_prefs',JSON.stringify({pcLayoutPreset:'dock-right',optionGridMode:'list',topHudMode:'side',soundEnabled:false,_layoutV3:true,_fsV2:true,_optLockV1:true,_optLockV2:true,_headerFixV1:true,_uiPolishV3:true,_uiPolishV4:true}));
+        localStorage.setItem('palla_live_layout_v2',JSON.stringify({version:2,presetId:'classic',optionsMode:'stack'}));
+      });
       const page=await context.newPage();
       page.on('pageerror',e=>report.errors.push({width,message:e.message}));
       if(mobile){const cdp=await context.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});}
@@ -50,12 +55,25 @@ const server = createServer(async (req,res) => {
       report.checks.push({width,inventory,counts});
       for(const light of [false,true]){
         await page.evaluate(value=>document.documentElement.classList.toggle('light-mode',value),light);
-        for(const view of safeViews){
+        for(const view of (process.env.PALLA_FAST==='1'?[]:safeViews)){
           await page.evaluate(v=>{const b=document.querySelector('[data-nav="'+v+'"]');if(b)b.click();else if(window.showView)window.showView(v);window.scrollTo(0,0);},view);
           await page.waitForTimeout(550);
           const state=await page.evaluate(v=>{const el=document.getElementById('view-'+v);return {visible:!!el&&getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().height>0,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),title:document.title};},view);
           report.checks.push({width,theme:light?'light':'dark',view,...state});
           if(!state.visible||state.overflow>2)report.errors.push({width,view,theme:light?'light':'dark',message:JSON.stringify(state)});
+          if(width<768){
+            const headerIssues=await page.evaluate(()=>{
+              const h=document.getElementById('mobile-top-header');if(!h)return[];
+              const hr=h.getBoundingClientRect();if(hr.top< -2||hr.bottom<=0)return[];
+              const items=Array.from(h.querySelectorAll('button,.palla-logo-badge')).filter(e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width>5&&r.height>5&&cs.display!=='none'&&cs.visibility!=='hidden';});
+              const bugs=[];
+              for(let i=0;i<items.length;i++){
+                const a=items[i],r=a.getBoundingClientRect();if(r.left< -1||r.right>innerWidth+1)bugs.push({kind:'HEADER_CLIP',element:a.id||a.className});
+                for(let j=i+1;j<items.length;j++){const b=items[j];if(a.contains(b)||b.contains(a))continue;const q=b.getBoundingClientRect(),ox=Math.min(r.right,q.right)-Math.max(r.left,q.left),oy=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(ox>2&&oy>2)bugs.push({kind:'HEADER_OVERLAP',a:a.id||a.className,b:b.id||b.className,ox:Math.round(ox)});}
+              }return bugs;
+            });
+            for(const bug of headerIssues)report.errors.push({width,view,theme:light?'light':'dark',...bug});
+          }
           if(['dashboard','qbank','formulas','flow','graphs'].includes(view)){
             const scan=await page.evaluate('('+geometry+')('+JSON.stringify(view)+')');
             report.checks.push({width,theme:light?'light':'dark',view,geometry:scan.bugs});
@@ -96,6 +114,23 @@ const server = createServer(async (req,res) => {
           await page.waitForFunction(()=>document.getElementById('sidebar-overlay').classList.contains('hidden'),{},{timeout:5000});
         });
       }
+      if(process.env.PALLA_ROOM_CREATOR_TEST==='1') {
+        try {
+          await context.setOffline(true);
+          await page.evaluate(()=>document.querySelector('[data-nav="qbank"]')?.click());
+          await page.waitForFunction(()=>document.querySelectorAll('article[data-pqb-card]').length>0,{},{timeout:10000});
+          const room=page.locator('#pqb-launch-room-btn');
+          await room.click({timeout:10000});
+          const modal=page.locator('#palla-liveroom-modal-bd');await modal.waitFor({state:'visible',timeout:10000});
+          for(const id of ['lr-qcount-inp','lr-timer-inp','lr-totalmin-inp','lr-pos-inp','lr-neg-inp','lr-shuf-q','lr-shuf-opt','lr-start-btn'])assert.equal(await modal.locator('#'+id).count(),1,'Missing room feature '+id);
+          await modal.locator('[data-lr-set="mode"][data-lr-val="solo_bots"]').click();
+          await page.screenshot({path:path.join(dir,width+'-room-creator.png')});
+          await modal.locator('.palla-peek-close[data-lr-close]').click();
+          await modal.waitFor({state:'detached',timeout:5000});
+          report.checks.push({width,action:'Room creator opens from mobile/desktop QBank; all controls retained; no room created',pass:true});
+        }catch(e){report.errors.push({width,action:'Room creator',message:e.message});}
+      }
+      if(process.env.PALLA_QUIZ_THEME)await page.evaluate(v=>document.documentElement.classList.toggle('light-mode',v==='light'),process.env.PALLA_QUIZ_THEME);
       if(process.env.PALLA_OFFLINE_TEST==='1') {
         try {
           // Disable network BEFORE any fixture action, and destroy this isolated
@@ -108,12 +143,74 @@ const server = createServer(async (req,res) => {
           await page.locator('#battle-options-container .battle-option-btn').first().waitFor({state:'visible',timeout:10000});
           assert(await page.locator('#battle-options-container .battle-option-btn').count()>=4,'Missing battle options');
           assert(await page.locator('#battle-explanation-wrap').isHidden(),'Pre-answer explanation leak');
+          if(process.env.PALLA_STUDY_TEST==='1'){
+            assert.equal(await page.locator('#battle-options-container').getAttribute('data-study-layout'),'grid','Retired layout migrated to Study Canvas');
+            if(!mobile)assert.equal(await page.locator('html').getAttribute('data-dsb-mode'),'rail','Quiz uses icon rail');
+            const gear=page.locator('#battle-gear-menu-btn');
+            // Inspect in the same browser task: a throttled/mobile browser
+            // may finish a 340ms animation before a delayed round-trip sample.
+            const motion=await gear.evaluate(b=>{
+              b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'mouse'}));
+              const e=b.querySelector('svg');return {name:getComputedStyle(e).animationName,scale:getComputedStyle(e).scale,animations:e.getAnimations().map(a=>({state:a.playState,keyframes:a.effect?.getKeyframes?.().length})),button:b.className,svg:e.getAttribute('class'),shanto:document.documentElement.classList.contains('shanto-mode'),reduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
+            });
+            assert(motion.animations.some(a=>a.state==='running'&&a.keyframes>=4)||motion.name.includes('study-spring-icon'),'Icon spring animation not applied: '+JSON.stringify(motion));
+            await page.waitForTimeout(430);
+            await page.emulateMedia({reducedMotion:'reduce'});
+            assert(!(await gear.evaluate(b=>{b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'mouse'}));const e=b.querySelector('svg');return getComputedStyle(e).animationName.includes('study-spring-icon')||e.getAnimations().some(a=>a.playState==='running'&&a.effect?.getKeyframes?.().length>=4);})),'Reduced motion ignored');
+            await page.emulateMedia({reducedMotion:'no-preference'});
+            await gear.click();
+            await page.screenshot({path:path.join(dir,width+'-study-gear.png')});
+            assert.equal(await page.locator('#battle-gear-popover [data-bgp]').count(),9,'Gear action parity');
+            await page.locator('#battle-gear-popover [data-bgp="battle-layout-studio-btn"]').click();
+            const modal=page.locator('#layout-studio-modal');await modal.waitFor({state:'visible',timeout:5000});
+            await page.screenshot({path:path.join(dir,width+'-study-preset.png')});
+            assert.equal(await modal.locator('[data-layout-preset]').count(),1,'Retired layout templates still visible');
+            assert.equal(await modal.locator('[data-layout-preset]').getAttribute('data-layout-preset'),'study-canvas','New curated template only');
+            await modal.locator('[data-layout-opt="optionGridMode"][data-layout-val="list"]').click();
+            await page.waitForFunction(()=>document.getElementById('battle-options-container').dataset.studyLayout==='list',{},{timeout:5000});
+            await modal.locator('[data-layout-preset="study-canvas"]').click();
+            await page.waitForFunction(()=>document.getElementById('battle-options-container').dataset.studyLayout==='grid',{},{timeout:5000});
+            await modal.locator('#close-layout-studio-modal').click();
+            report.checks.push({width,action:'One new Study Canvas template, migration, custom layout, full gear actions, spring and reduced motion',pass:true});
+          }
+
           await page.screenshot({path:path.join(dir,width+'-offline-battle-before.png')});
           await page.locator('#battle-options-container .battle-option-btn').first().click({timeout:5000});
           await page.waitForFunction(()=>Array.from(document.querySelectorAll('.battle-option-btn')).some(b=>b.disabled||b.classList.contains('is-opt-revealed')),{},{timeout:10000});
           await page.screenshot({path:path.join(dir,width+'-offline-battle-answer.png')});
           report.checks.push({width,action:'Offline quiz start, anti-spoiler and answer',pass:true});
         } catch(e){report.errors.push({width,action:'Offline quiz start, anti-spoiler and answer',message:e.message});}
+      }
+      if(process.env.PALLA_EXTENDED_QUIZ_TEST==='1'){
+        try {
+          await context.setOffline(true);
+          // Synthetic fixtures only: test actual app engine, no real records.
+          await page.evaluate(()=>{
+            const fixture={id:'study-test-written',type:'written',stem:'২ + ২ কত?',marks:1,finalAnswer:'4',solutionSteps:['2+2=4'],status:'published'};
+            window.PallaQBankAPI.launchFilteredExam(false,[fixture]);
+          });
+          await page.locator('#written-answer-input').waitFor({state:'visible',timeout:10000});
+          assert.equal(await page.locator('#battle-options-container').getAttribute('data-study-layout'),'written','Written layout separate');
+          assert(await page.locator('#battle-explanation-wrap').isHidden(),'Written answer spoiler');
+          await page.locator('#written-work-input').fill('2+2=4');
+          await page.locator('#written-answer-input').fill('4');
+          await page.locator('#submit-written-btn').click();
+          await page.waitForFunction(()=>document.getElementById('battle-options-container').dataset.optRevealed==='1',{},{timeout:10000});
+          await page.screenshot({path:path.join(dir,width+'-written-result.png')});
+          await page.evaluate(()=>{
+            const fixture={id:'study-test-five',type:'mcq',stem:'নিচের কোনটি জোড় সংখ্যা?',options:['১','৩','৫','৭','৮'],correctIndex:4,status:'published',explanation:{fullText:'৮ একটি জোড় সংখ্যা।'}};
+            window.PallaQBankAPI.launchFilteredExam(false,[fixture]);
+          });
+          await page.locator('#battle-options-container [data-opt-idx="4"]').waitFor({state:'visible',timeout:10000});
+          assert.equal(await page.locator('#battle-options-container .battle-option-btn').count(),5,'Optional fifth choice lost');
+          assert(await page.locator('#battle-explanation-wrap').isHidden(),'Five-option pre-answer spoiler');
+          const grid=await page.locator('#battle-options-container').evaluate(e=>getComputedStyle(e).gridTemplateColumns);
+          assert(grid.split(' ').length>=2,'Short responses should use grid');
+          await page.screenshot({path:path.join(dir,width+'-five-option.png')});
+          await page.locator('#battle-options-container [data-opt-idx="4"]').click();
+          await page.waitForFunction(()=>document.getElementById('battle-options-container').dataset.optRevealed==='1',{},{timeout:10000});
+          report.checks.push({width,action:'Written response and 5-option MCQ preserve distinct layouts and submit',pass:true});
+        }catch(e){report.errors.push({width,action:'Written and five-option quiz',message:e.message});}
       }
       await context.close();
     }

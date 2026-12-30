@@ -94,7 +94,7 @@
       <div class="palla-qbp-box" style="border:1px solid rgba(56,189,248,0.28);background:rgba(14,165,233,0.06);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
           <strong style="font-size:11.5px;color:#7dd3fc;">প্রশ্ন ব্যাংক থেকে বাছাই</strong>
-          <span class="palla-qbp-cnt" style="font-size:10.5px;font-weight:800;color:#34d399;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);padding:2px 8px;border-radius:999px;">মিলছে: ${bn(matchedLen)}টি</span>
+          <span class="palla-qbp-cnt" style="font-size:10.5px;font-weight:800;color:var(--sc-mint,#34d399);background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);padding:2px 8px;border-radius:999px;">মিলছে: ${bn(matchedLen)}টি</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;">
           <select id="${prefix}-subj" class="pab-inp" style="padding:5px 7px;font-size:11px;">${optHtml(subjs, f.subject, 'সব বিষয়')}</select>
@@ -187,7 +187,7 @@
           ${fullBank.length ? `
             <div style="display:flex;flex-direction:column;gap:8px;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid rgba(16,185,129,0.35);background:rgba(16,185,129,0.08);border-radius:11px;padding:7px 10px;">
-                <span style="font-size:11.5px;font-weight:700;color:#6ee7b7;">✓ ${opts?.preselected ? 'নির্বাচিত' : 'ফিল্টারকৃত'}: ${bn(pool.length)}টি প্রশ্ন প্রস্তুত</span>
+                <span style="font-size:11.5px;font-weight:700;color:var(--sc-mint,#6ee7b7);">✓ ${opts?.preselected ? 'নির্বাচিত' : 'ফিল্টারকৃত'}: ${bn(pool.length)}টি প্রশ্ন প্রস্তুত</span>
                 <button type="button" class="pcs-seg-btn ${qbpState.open ? 'is-active' : ''}" id="lr-toggle-qbp" style="font-size:10.5px;padding:3px 9px;background:${qbpState.open ? 'rgba(14,165,233,0.22)' : 'transparent'};border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;">
                   ${qbpState.open ? '▾ পিকার বন্ধ করো' : 'পরিবর্তন করো'}
                 </button>
@@ -198,7 +198,7 @@
           <!-- Room Code + Instant Copy + Invite Link -->
           <div style="border:1px solid rgba(16,185,129,0.4);background:rgba(16,185,129,0.08);border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
             <div>
-              <div style="font-size:10.5px;font-weight:700;color:#6ee7b7;margin-bottom:2px;">রুম কোড (শেয়ার করো)</div>
+              <div style="font-size:10.5px;font-weight:700;color:var(--sc-mint,#6ee7b7);margin-bottom:2px;">রুম কোড (শেয়ার করো)</div>
               <div id="lr-preview-code" style="font-size:24px;font-weight:900;letter-spacing:0.22em;font-variant-numeric:tabular-nums;color:var(--pt-text);">${esc(cfg.code)}</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -265,8 +265,8 @@
             <div style="flex:1;min-width:240px;">
               <div id="lr-score-summary" style="font-size:11px;font-weight:700;color:var(--pt-text-muted);margin-bottom:5px;">স্কোরিং: সঠিক +${bn(cfg.posMark)} / ভুল ${bn(cfg.negMark)} • মোট নম্বর: ${bn(Math.round(cfg.qCount * cfg.posMark * 100) / 100)}</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;align-items:center;">
-                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#34d399;">+<input id="lr-pos-inp" class="pab-inp" type="number" min="0.25" max="100" step="0.25" value="${cfg.posMark}" style="width:72px;font-weight:800;padding:5px 7px;" aria-label="কাস্টম সঠিক মার্ক" /></label>
-                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#fb7185;">−<input id="lr-neg-inp" class="pab-inp" type="number" min="0" max="50" step="0.05" value="${Math.abs(cfg.negMark)}" style="width:72px;font-weight:800;padding:5px 7px;" aria-label="কাস্টম নেগেটিভ মার্ক" /></label>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--sc-mint,#34d399);">+<input id="lr-pos-inp" class="pab-inp" type="number" min="0.25" max="100" step="0.25" value="${cfg.posMark}" style="width:72px;font-weight:800;padding:5px 7px;" aria-label="কাস্টম সঠিক মার্ক" /></label>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--sc-rose,#fb7185);">−<input id="lr-neg-inp" class="pab-inp" type="number" min="0" max="50" step="0.05" value="${Math.abs(cfg.negMark)}" style="width:72px;font-weight:800;padding:5px 7px;" aria-label="কাস্টম নেগেটিভ মার্ক" /></label>
                 <div class="pcs-seg">${seg('posMark', [[1, '+1'], [2, '+2'], [4, '+4']])}</div>
                 <div class="pcs-seg">${seg('negMark', [[0, '০'], [-0.25, '-0.25'], [-0.5, '-0.50']])}</div>
               </div>

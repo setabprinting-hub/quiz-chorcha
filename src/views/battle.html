@@ -1,6 +1,6 @@
-      <section id="view-battle" class="view-section hidden flex-1 flex flex-col justify-between min-h-screen lg:min-h-0 rw-view">
-        <!-- Top Battle HUD (Ultra-slim & clean; full-width 3.5px glowing timer rail on mobile so it NEVER crushes to 2px!) -->
-        <div id="battle-top-hud" class="sticky top-0 z-20 bg-[#0D0F17] border-b border-[#252A3B] px-2 sm:px-6 pt-1.5 pb-2.5 sm:py-2 transition-colors duration-200">
+      <section id="view-battle" class="study-canvas view-section hidden flex-1 flex flex-col justify-between min-h-screen lg:min-h-0 rw-view">
+        <!-- Study Canvas: compact progress HUD, participant strip and action controls. -->
+        <div id="battle-top-hud" class="study-hud sticky top-0 z-20 bg-[#0D0F17] border-b border-[#252A3B] px-2 sm:px-6 pt-1.5 pb-2.5 sm:py-2 transition-colors duration-200">
           <div class="max-w-4xl lg:max-w-[1680px] mx-auto space-y-1.5 lg:space-y-0">
             <!-- Row 1: Integrated Menu, Exit, Numeric Timer, Q Counter, Tools & Audio -->
             <div class="flex items-center justify-between gap-1 sm:gap-2">
@@ -71,7 +71,7 @@
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></svg>
                 </button>
 
-                <button id="battle-gear-menu-btn" type="button" class="btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-200 hover:text-white hover:border-emerald-400/50 flex items-center justify-center shrink-0" title="ব্যাটেল কন্ট্রোল ও কার্সর মেনু" aria-label="ব্যাটেল মেনু" onclick="(function(btn){var old=document.getElementById('battle-gear-popover');if(old){old.remove();return;}var p=document.createElement('div');p.id='battle-gear-popover';p.innerHTML='<div class=&quot;bgp-hdr&quot;>ব্যাটেল কন্ট্রোল মেনু</div><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;battle-layout-studio-btn&quot;>⊞ লেআউট</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;battle-layout-swap-btn&quot;>⇄ সাইড বদল</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;palette-open-battle-btn&quot;>🎨 থিম</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;game-toggles-battle-btn&quot;>⚙ সেটিংস</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;sound-toggle-btn&quot;>🔊 সাউন্ড</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;toggle-chat-dock&quot;>💬 চ্যাট প্যানেল</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;battle-top-muteall-btn&quot;>🔇 মিউট সব</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;cursor-iphone&quot;>● iPhone কার্সর</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;cursor-native&quot;>↖ নরমাল</button><div class=&quot;bgp-colors&quot;><span style=&quot;font-size:10px;color:#94a3b8;font-weight:700;&quot;>কার্সর রঙ:</span><button type=&quot;button&quot; class=&quot;bgp-swatch&quot; style=&quot;background:#0f172a;&quot; data-ct=&quot;obsidian&quot; title=&quot;Obsidian&quot;></button><button type=&quot;button&quot; class=&quot;bgp-swatch&quot; style=&quot;background:#10bfa5;&quot; data-ct=&quot;teal&quot; title=&quot;Teal&quot;></button><button type=&quot;button&quot; class=&quot;bgp-swatch&quot; style=&quot;background:#7950e8;&quot; data-ct=&quot;violet&quot; title=&quot;Violet&quot;></button><button type=&quot;button&quot; class=&quot;bgp-swatch&quot; style=&quot;background:#38bdf8;&quot; data-ct=&quot;sky&quot; title=&quot;Sky&quot;></button></div>';var r=btn.getBoundingClientRect();p.style.top=Math.round(r.bottom+6)+'px';p.style.right=Math.max(8,Math.round(window.innerWidth-r.right))+'px';p.onclick=function(e){var sw=e.target.closest('[data-ct]');if(sw){window.PallaCursor?.setPreset?.('iphone-dark');window.PallaCursor?.setTint?.(sw.dataset.ct);return;}var b=e.target.closest('[data-bgp]');if(!b)return;var id=b.dataset.bgp;p.remove();if(id==='toggle-chat-dock'){document.documentElement.classList.toggle('battle-chat-open');}else if(id==='cursor-iphone'){window.PallaCursor?.setPreset?.('iphone-dark');}else if(id==='cursor-native'){window.PallaCursor?.setPreset?.('native');}else{document.getElementById(id)?.click();}};document.body.appendChild(p);setTimeout(function(){document.addEventListener('click',function rm(ev){if(!p.contains(ev.target)&amp;&amp;ev.target!==btn){p.remove();document.removeEventListener('click',rm);}});},10);})(this)">
+                <button id="battle-gear-menu-btn" type="button" class="btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-200 hover:text-white hover:border-emerald-400/50 flex items-center justify-center shrink-0" title="ব্যাটেল কন্ট্রোল ও কার্সর মেনু" aria-label="ব্যাটেল মেনু" aria-expanded="false" aria-haspopup="dialog">
                   <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 </button>
               </div>
@@ -89,7 +89,7 @@
         <div id="battle-workspace" class="flex-1 flex flex-col w-full">
 
           <!-- Center Exact Question & Option Cards (Full-height edge-to-edge canvas) -->
-          <div id="battle-stage" class="relative flex-1 min-w-0 w-full px-3 sm:px-5 pt-2 pb-4 sm:pt-2.5">
+          <div id="battle-stage" class="study-stage relative flex-1 min-w-0 w-full px-3 sm:px-5 pt-2 pb-4 sm:pt-2.5">
             <button type="button" data-resize-target="stage" class="resize-corner-grip grip-side-right hidden lg:flex" title="হোভার করে টেনে প্রশ্নের প্রস্থ ছোট-বড় করো" aria-label="প্রশ্নের প্রস্থ রিসাইজ">
               <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
             </button>
@@ -150,12 +150,13 @@
           </div>
 
           <!-- Question Text + Optional Question Image/Graph (Crisp Optimum Spacing) -->
-          <div id="battle-question-card" class="relative battle-question-glow rounded-2xl p-3 sm:p-4 lg:p-5 mb-2 sm:mb-3">
+          <div id="battle-question-card" class="study-question-card relative battle-question-glow rounded-2xl p-3 sm:p-4 lg:p-5 mb-2 sm:mb-3">
             <button type="button" data-move-target="question" class="widget-drag-handle" title="ধরে প্রশ্ন কার্ডটি যেকোনো জায়গায় সরাও">⋮⋮ সরাও</button>
             <button type="button" data-resize-target="question" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে প্রশ্ন কার্ডের উচ্চতা ছোট-বড় করো" aria-label="প্রশ্ন কার্ড রিসাইজ">
               <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
             </button>
-            <div id="battle-q-top-bar" class="flex items-center justify-between gap-2 mb-2 min-h-[24px] flex-wrap">
+            <div id="battle-q-top-bar" class="study-q-header flex items-center justify-between gap-2 mb-2 min-h-[24px] flex-wrap">
+              <span class="study-question-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6m-6 4h6m-6 4h3"/><path d="M19 7l2-2"/></svg></span>
               <span id="battle-q-ref-corner" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-md bg-teal-500/15 border border-teal-400/35 text-[10px] sm:text-[10.5px] font-extrabold text-teal-300 tracking-wide whitespace-nowrap max-w-[60%] truncate" title=""></span>
               <div id="battle-q-zoom-slot" class="ml-auto flex items-center justify-end shrink-0"></div>
             </div>
@@ -170,7 +171,7 @@
           </div>
 
           <!-- Exact Fixed-Geometry Options Shell (Optimum Balanced Spacing) -->
-          <div id="battle-options-shell" class="relative">
+          <div id="battle-options-shell" class="study-options-shell relative">
             <button type="button" data-move-target="options" class="widget-drag-handle" title="ধরে অপশন ব্লকটি সরাও">⋮⋮ সরাও</button>
             <button type="button" data-resize-target="options" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে অপশন কার্ডের উচ্চতা ছোট-বড় করো" aria-label="অপশন উচ্চতা রিসাইজ">
               <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>

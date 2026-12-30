@@ -265,7 +265,7 @@
     getMode: () => document.documentElement.getAttribute('data-dsb-mode') || 'expanded',
     getCollapsePref: readPref,
     setCollapsePref: (p) => { savePref(p === 'hidden' ? 'hidden' : 'rail'); syncToggleUI(); },
-    setMode: (m) => applyMode(m),
+    setMode: (m, opts) => applyMode(m, opts),
     toggle: () => {
       const cur = document.documentElement.getAttribute('data-dsb-mode') || 'expanded';
       applyMode(cur === 'expanded' ? readPref() : 'expanded');

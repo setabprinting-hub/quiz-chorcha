@@ -1,0 +1,264 @@
+/* Original Palla workspace icon registry; only replaces identifiable UI glyphs,
+   never question diagrams, KaTeX, profile images, labels, or event-bearing buttons. */
+(() => {
+  'use strict';
+  const icons = Object.freeze({
+    dashboard:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.3"/>',
+    home:'<path d="m13.5 2.5-8 11h6l-1 8 8-11h-6l1-8Z"/>',
+    rooms:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 9h4m-4 4h7m3-4v4m-2-2h4"/>',
+    'saved-quizzes':'<path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z"/><path d="m9 10 2 2 4-4"/>',
+    qbank:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6m-6 4h6m-6 4h3"/>',
+    flow:'<rect x="8.5" y="3" width="7" height="5.5" rx="1.2"/><rect x="3" y="16" width="7" height="5" rx="1.2"/><rect x="14" y="16" width="7" height="5" rx="1.2"/><path d="M12 8.5v3.5M6.5 16v-4h11v4"/>',
+    formulas:'<path d="M19 4H5l7 8-7 8h14"/><path d="M16 4v3m0 10v3"/>',
+    graphs:'<path d="M4 4v16h16M7 16l4-6 4 3 5-7"/><circle cx="11" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.2" fill="currentColor" stroke="none"/>',
+    profiles:'<circle cx="10" cy="8" r="3.4"/><path d="M3.5 20v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2m.5-14a3 3 0 0 1 0 6m2 2a4 4 0 0 1 2 3.5V20"/>',
+    history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l4 2M3 4v4h4"/>',
+    admin:'<path d="m12 3 8 3.5V12c0 4-3 7-8 9-5-2-8-5-8-9V6.5L12 3Z"/><path d="m9 12 2 2 4-4"/>',
+    menu:'<path d="M4 6h16M4 12h12M4 18h16"/>',
+    panel:'<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M9 4.5v15m-3-9 1.5 1.5L6 13.5"/>',
+    back:'<path d="m10 5-7 7 7 7M4 12h16"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    minus:'<path d="M5 12h14"/>',
+    fullscreen:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
+    more:'<circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+    filter:'<path d="M4 5h16M7 12h10m-7 7h4"/><circle cx="8" cy="5" r="2" fill="var(--rw-card)"/><circle cx="15" cy="12" r="2" fill="var(--rw-card)"/>',
+    cols:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16m4-16v16"/>',
+    trophy:'<path d="M8 4h8v6a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/>',
+    accuracy:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m10 12 1.4 1.4 3.1-3.1"/>',
+    time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2M9 3h6"/>',
+    trash:'<path d="M4 7h16m-11 0V4h6v3m-9 0 1 13h10l1-13M10 10v6m4-6v6"/>',
+    arrow:'<path d="M7 17 17 7M8 7h9v9"/>',
+    refresh:'<path d="M20 8a8 8 0 1 0 0 8M20 4v4h-4"/>',
+    search:'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
+    close:'<path d="m6 6 12 12M18 6 6 18"/>',
+    check:'<path d="m5 12 4.5 4.5L19 7"/>',
+    next:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+    play:'<path d="m8 5 12 7-12 7V5Z"/>',
+    pause:'<path d="M9 5H6v14h3zM18 5h-3v14h3z"/>',
+    eye:'<path d="M2.5 12s3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/>',
+    eyeOff:'<path d="m3 3 18 18M4 8c-1.2 1.4-1.5 4-1.5 4s3 6.5 9.5 6.5c1.6 0 3.2-.4 4.3-1M10 5.7l2-.2c6.5 0 9.5 6.5 9.5 6.5s-.5 1.1-1.8 2.7"/>',
+    settings:'<circle cx="12" cy="12" r="3.1"/><path d="m12 2 2.4 3.2 3.9-.2.9 3.8 3 2.2-1.4 3.6-3.8.8-1.8 3.5-3.8-.3-2.7 2.4-3-2.5.2-3.8-3.1-2.3 1.4-3.6 3.8-.5L9.4 2 12 2Z"/>',
+    swap:'<path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/>',
+    chat:'<rect x="3" y="4" width="18" height="13" rx="3"/><path d="m7 17-2 4 5-4M8 9h8m-8 4h5"/>',
+    send:'<path d="m3 4 18 8-18 8 3-8-3-8Zm3 8h15"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
+    upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/>',
+    sliders:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="var(--sc-panel)"/><circle cx="15" cy="12" r="2" fill="var(--sc-panel)"/><circle cx="11" cy="18" r="2" fill="var(--sc-panel)"/>',
+    megaphone:'<path d="M3 10v4h4l11 5V5L7 10H3Zm4 4 2 6h3l-2-5m10-6v6"/>',
+    palette:'<path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.8" r="1"/><circle cx="16" cy="7.8" r="1"/>',
+    sound:'<path d="M4 9h4l5-4v14l-5-4H4V9Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>',
+    mute:'<path d="M4 9h4l5-4v14l-5-4H4V9Zm12 0 5 6m0-6-5 6"/>',
+    cursor:'<path d="m5 3 15 10-8 1-4 7L5 3Z"/>',
+    touch:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5"/>',
+    keyboard:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M6 9h.1m3.5 0h.1m3.5 0h.1m3.5 0h.1M6 13h.1m3.5 0h.1m3.5 0h.1m3.5 0h.1M8 16h8"/>',
+    vertical:'<path d="M8 3v18m-4-4 4 4 4-4m4 4V3m-4 4 4-4 4 4"/>',
+    edit:'<path d="m15 5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/>',
+    sparkle:'<path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z"/>',
+
+  });
+  function replace(svg,name) {
+    if(!svg||!icons[name]||svg.dataset.rwIcon===name)return;
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
+    svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+    svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+    svg.classList.add('rw-icon');svg.dataset.rwIcon=name;
+    svg.innerHTML=icons[name];
+  }
+  const byId = {
+    'formula-return-btn':'back','formula-toggle-add-btn':'plus','formula-col-studio-btn':'cols',
+    'formula-fullscreen-btn':'fullscreen','formula-more-tools-btn':'more',
+    'fl-unified-filter-btn':'filter','gr-unified-filter-btn':'filter',
+    'desktop-expand-sidebar-btn':'panel','desktop-collapse-sidebar-btn':'panel',
+    'pbn-menu-btn':'menu','graph-more-btn':'more','mobile-menu-btn':'menu','battle-mobile-menu-btn':'menu','close-sidebar-btn':'close','lobby-back-btn':'back','formula-fs-exit-btn':'back'
+  };
+  // The visual label is compact by default, but never removed from the
+  // accessibility tree. Existing text content and listeners stay unchanged.
+  const compactActions = {
+    'battle-exit-btn':'close','battle-top-menu-btn':'menu','battle-stage-menu-btn':'menu',
+    'battle-layout-studio-btn':'sliders','battle-layout-swap-btn':'swap','battle-top-live-time-btn':'time',
+    'battle-gear-menu-btn':'settings','battle-stage-live-time-btn':'time','battle-prev-q-btn':'back',
+    'battle-instant-next-btn':'next','battle-commentary-toggle-btn':'megaphone','battle-dock-layout-btn':'sliders',
+    'battle-dock-sections-btn':'dashboard','battle-dock-collapse-btn':'panel','battle-live-chat-send':'send',
+    'battle-live-chat-save-send':'saved-quizzes','pause-autonext-btn':'pause','skip-autonext-btn':'next',
+    'pqb-more-filter-btn':'filter','pqb-reset-filter-btn':'refresh','pqb-toggle-exp-btn':'qbank',
+    'pqb-toggle-cols-btn':'cols','pqb-exam-settings-btn':'settings','pqb-launch-self-btn':'play',
+    'pqb-launch-room-btn':'rooms','pqb-bulk-self-btn':'play','pqb-bulk-room-btn':'rooms',
+    'pqb-clear-sel-chip':'close','pqb-bulk-draft-btn':'plus','pqb-bulk-del-btn':'trash',
+    'graph-toggle-add-btn':'plus','graph-export-btn':'download','formula-export-btn':'download',
+    'export-quizzes-json-btn':'download','save-quiz-set-btn':'saved-quizzes',
+    'launch-offline-quiz-btn':'play','create-room-btn':'rooms','home-join-btn':'next',
+    'victory-home-btn':'home','victory-rematch-btn':'refresh','victory-save-history-btn':'saved-quizzes',
+    'copy-code-btn':'qbank','copy-link-btn':'arrow','lr-regen-code':'refresh','lr-copy-code':'qbank','lr-copy-link':'arrow','lr-toggle-qbp':'filter','palla-sb-kbd-btn':'keyboard','palla-sb-autohide-btn':'vertical','palla-sb-focus-btn':'fullscreen'
+  };
+  function iconize(b, name) {
+    if(!b||!icons[name])return;
+    const label=(b.getAttribute('title')||b.getAttribute('aria-label')||b.textContent||'').trim();
+    if(label){if(!b.hasAttribute('title'))b.title=label;if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',label);}
+    b.classList.add('study-icon-action');
+    let svg=b.querySelector('svg');
+    if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');b.insertBefore(svg,b.firstChild);}
+    replace(svg,name);
+    // Do not hide a count that communicates active filters or selections.
+    const hasCount=/[0-9০-৯]/.test(b.textContent||'');
+    for(const n of Array.from(b.childNodes)) {
+      if(n.nodeType===3 && n.textContent.trim()){
+        const caption=document.createElement('span');caption.className='study-action-caption';
+        caption.textContent=n.textContent;n.replaceWith(caption);
+      }else if(n.nodeType===1&&n.tagName==='SPAN'&&!n.querySelector('svg')&&!n.id&&n.textContent.trim()){
+        n.classList.add('study-action-caption');
+      }
+    }
+    b.classList.toggle('study-show-count',hasCount);
+  }
+  function refreshCompact() {
+    for(const [id,icon] of Object.entries(compactActions))iconize(document.getElementById(id),icon);
+    for(const [key,icon] of [['out','minus'],['in','plus'],['reset','refresh']])iconize(document.querySelector('#battle-q-zoom-slot [data-qpz="'+key+'"]'),icon);
+    document.querySelectorAll('#palla-liveroom-modal-bd .palla-peek-close[data-lr-close]').forEach(b=>iconize(b,'close'));
+    for(const [sel,icon,primary] of [
+      ['#saved-quizzes-grid [data-offline-play-quiz]','play',true],
+      ['#saved-quizzes-grid [data-qbank-quiz]','qbank',false],
+      ['#saved-quizzes-grid [data-load-quiz]','edit',false],
+      ['#saved-quizzes-grid [data-launch-quiz]','rooms',true],
+      ['#saved-quizzes-grid [data-delete-quiz]','trash',false],
+      ['#full-open-rooms-list [data-join-code],#home-open-rooms-list [data-join-code]','next',true],
+      ['#full-open-rooms-list [data-delete-room],#home-open-rooms-list [data-delete-room]','trash',false]
+    ])document.querySelectorAll(sel).forEach(b=>{iconize(b,icon);if(primary)b.classList.add('study-show-label');});
+    for(const [key,icon] of Object.entries({showBattleTimer:'time',showBattlePlayers:'profiles',showProgressMeta:'graphs',reactionsEnabled:'home',showBattleChats:'chat',commentaryEnabled:'megaphone',hostPrevArrowEnabled:'swap'})){
+      const b=document.querySelector('#layout-studio-modal [data-pref-key="'+key+'"]');if(b){iconize(b,icon);b.classList.add('study-show-label');}
+    }
+    document.querySelectorAll('#battle-options-container .ai-check-written-btn').forEach(b=>iconize(b,'sparkle'));
+    document.querySelectorAll('#battle-options-container .manual-grade-written-btn').forEach(b=>iconize(b,b.dataset.grade==='1'?'check':'close'));
+    const ans=document.getElementById('pqb-toggle-ans-btn');
+    if(ans){
+      const shown=ans.classList.contains('is-on');ans.setAttribute('aria-pressed',String(shown));
+      ans.setAttribute('title',shown?'উত্তর লুকাও':'উত্তর দেখাও');
+      ans.setAttribute('aria-label',ans.title);iconize(ans,shown?'eye':'eyeOff');
+    }
+    const exp=document.getElementById('pqb-toggle-exp-btn');
+    if(exp){exp.setAttribute('aria-pressed',String(exp.classList.contains('is-on')));}
+  }
+  const springAnimations=new WeakMap();
+  function springTap(e) {
+    if(document.documentElement.classList.contains('shanto-mode')||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+    if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
+    const b=e.target.closest?.('button.study-icon-action,button.nav-item,button.pbn-item,button.palla-inline-sb-btn,button.puvf-trigger-btn,button.pqb-ico-btn,button.study-gear-tile,#mobile-top-header button,#formula-hero-header button,#fl-top-chrome button,#gr-top-chrome button,#palla-qb-top-chrome button,#battle-top-hud button,#battle-stage-meta-right button');
+    if(!b||b.disabled)return;
+    const glyph=b.querySelector('.rw-icon,.nav-icon,.pbn-ico,svg');
+    if(!glyph)return;
+    // Individual transform properties avoid old transform rules winning the
+    // cascade. Compositor animation has no layout reads or infinite loops.
+    springAnimations.get(glyph)?.cancel();
+    if(typeof glyph.animate==='function'){
+      const a=glyph.animate([
+        {scale:'1',rotate:'0deg',offset:0},
+        {scale:'.86',rotate:'-3deg',offset:.23},
+        {scale:'1.13',rotate:'1deg',offset:.63},
+        {scale:'1',rotate:'0deg',offset:1}
+      ],{duration:340,easing:'cubic-bezier(.2,.75,.25,1)',fill:'none'});
+      springAnimations.set(glyph,a);a.onfinish=()=>springAnimations.delete(glyph);
+    }else{
+      glyph.classList.remove('study-spring-play');
+      requestAnimationFrame(()=>glyph.classList.add('study-spring-play'));
+      setTimeout(()=>glyph.classList.remove('study-spring-play'),420);
+    }
+  }
+
+  let priorSidebar=null;
+  function syncStudySidebar(){
+    const v=document.getElementById('view-battle'), api=window.PallaDesktopSidebar;
+    if(!api||!v||!window.matchMedia?.('(min-width: 1024px)').matches)return;
+    const active=!v.classList.contains('hidden');
+    if(active&&priorSidebar===null){
+      const mode=api.getMode();priorSidebar=mode;
+      if(mode==='expanded')api.setMode('rail',{skipSave:true});
+    }else if(!active&&priorSidebar!==null){
+      // A deliberate change to expanded/hidden during a quiz takes precedence.
+      if(priorSidebar==='expanded'&&api.getMode()==='rail')api.setMode('expanded',{skipSave:true});
+      priorSidebar=null;
+    }
+  }
+  // Gear popover uses real button targets and keeps every action from the old
+  // inline menu. No action changes until the corresponding menu tile is clicked.
+  const gearItems=[
+    ['battle-layout-studio-btn','sliders','লেআউট'],
+    ['battle-layout-swap-btn','swap','সাইড বদল'],
+    ['palette-open-battle-btn','palette','থিম'],
+    ['game-toggles-battle-btn','settings','সেটিংস'],
+    ['sound-toggle-btn','sound','সাউন্ড'],
+    ['toggle-chat-dock','chat','চ্যাট প্যানেল'],
+    ['battle-top-muteall-btn','mute','মিউট সব'],
+    ['cursor-iphone','touch','টাচ কার্সর'],
+    ['cursor-native','cursor','নরমাল কার্সর']
+  ];
+  let closeGear=null;
+  function openStudyGear(btn){
+    if(closeGear){closeGear();return;}
+    const pop=document.createElement('div');pop.id='battle-gear-popover';pop.className='study-gear-panel';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','ব্যাটেল কন্ট্রোল');
+    const heading=document.createElement('div');heading.className='study-gear-heading';heading.textContent='কুইজ টুলস';pop.appendChild(heading);
+    const grid=document.createElement('div');grid.className='study-gear-grid';pop.appendChild(grid);
+    for(const [id,name,label] of gearItems){
+      const b=document.createElement('button');b.type='button';b.dataset.bgp=id;b.className='study-gear-tile';b.title=label;b.setAttribute('aria-label',label);
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');b.appendChild(svg);replace(svg,name);
+      const t=document.createElement('span');t.textContent=label;b.appendChild(t);grid.appendChild(b);
+    }
+    const tints=document.createElement('div');tints.className='study-gear-tints';
+    const tintLabel=document.createElement('span');tintLabel.textContent='কার্সর রঙ';tints.appendChild(tintLabel);
+    for(const [name,col] of [['obsidian','#0f172a'],['teal','#10bfa5'],['violet','#7950e8'],['sky','#38bdf8']]){
+      const b=document.createElement('button');b.type='button';b.dataset.ct=name;b.className='study-gear-swatch';b.title=name;b.setAttribute('aria-label','কার্সর রঙ '+name);b.style.background=col;tints.appendChild(b);
+    }
+    pop.appendChild(tints);document.body.appendChild(pop);btn.setAttribute('aria-expanded','true');
+    const r=btn.getBoundingClientRect();pop.style.top=Math.max(6,Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8))+'px';pop.style.right=Math.max(8,innerWidth-r.right)+'px';
+    const close=()=>{pop.remove();btn.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escape,true);closeGear=null;};
+    const outside=e=>{if(!pop.contains(e.target)&&!btn.contains(e.target))close();};
+    const escape=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();btn.focus();}};
+    closeGear=close;document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',escape,true);
+    pop.addEventListener('click',e=>{
+      const tint=e.target.closest?.('[data-ct]');
+      if(tint){window.PallaCursor?.setPreset?.('iphone-dark');window.PallaCursor?.setTint?.(tint.dataset.ct);return;}
+      const b=e.target.closest?.('[data-bgp]');if(!b)return;
+      const id=b.dataset.bgp;close();
+      if(id==='toggle-chat-dock')document.documentElement.classList.toggle('battle-chat-open');
+      else if(id==='cursor-iphone')window.PallaCursor?.setPreset?.('iphone-dark');
+      else if(id==='cursor-native')window.PallaCursor?.setPreset?.('native');
+      else document.getElementById(id)?.click();
+    });
+  }
+  function refresh() {
+    document.querySelectorAll('#sidebar [data-nav] .nav-icon svg').forEach(s=>replace(s,s.closest('[data-nav]').dataset.nav));
+    document.querySelectorAll('#palla-bottom-nav [data-pbn] .pbn-ico svg:not(.palla-battle-logo)').forEach(s=>replace(s,s.closest('[data-pbn]').dataset.pbn));
+    document.querySelectorAll('.palla-inline-sb-btn svg').forEach(s=>replace(s,'panel'));
+    document.querySelectorAll('.puvf-trigger-btn svg').forEach(s=>replace(s,'filter'));
+    document.querySelectorAll('.palla-uh-fs-btn svg').forEach(s=>{if(!s.dataset.rwIcon)replace(s,'fullscreen');});
+    for(const [id,name] of Object.entries(byId))replace(document.getElementById(id)?.querySelector('svg'),name);
+    document.querySelectorAll('#view-qbank .pqb-brand-ico svg').forEach(s=>replace(s,'qbank'));
+    document.querySelectorAll('#view-qbank .pqb-search-wrap svg').forEach(s=>replace(s,'search'));
+    document.querySelectorAll('#fl-top-chrome h2').forEach(h=>replace(h.previousElementSibling?.querySelector('svg'),'flow'));
+    document.querySelectorAll('#gr-cmd-left h2').forEach(h=>replace(h.previousElementSibling?.querySelector('svg'),'graphs'));
+    document.querySelectorAll('#view-dashboard .pv-kpi .pv-kpi-icon svg').forEach((s,i)=>replace(s,['trophy','accuracy','time','formulas'][i]));
+    document.querySelectorAll('#view-dashboard .db-card[data-go]').forEach(b=>replace(b.querySelector('svg'),b.dataset.go));
+    document.querySelectorAll('#view-dashboard .pv-hero button[data-go="home"] svg').forEach(s=>replace(s,'home'));
+    document.querySelectorAll('#view-dashboard .pv-kpi-arrow').forEach(s=>replace(s,'arrow'));
+    document.querySelectorAll('#view-flow [data-fl-del] svg').forEach(s=>replace(s,'trash'));
+    refreshCompact();
+    syncStudySidebar();
+  }
+  let scheduled=false;
+  const schedule=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;refresh();});};
+  // Observe insertion/replacement of controls only, not large educational datasets.
+  function init(){
+    refresh();
+    document.addEventListener('click',schedule,{passive:true});
+    document.addEventListener('pointerdown',springTap,{passive:true,capture:true});
+    document.addEventListener('keydown',springTap,{passive:true,capture:true});
+    document.getElementById('battle-gear-menu-btn')?.addEventListener('click',e=>openStudyGear(e.currentTarget));
+    const battle=document.getElementById('view-battle');
+    if(battle)new MutationObserver(schedule).observe(battle,{attributes:true,attributeFilter:['class']});
+    for(const id of ['sidebar','palla-bottom-nav','formula-hero-header','fl-top-chrome','gr-top-chrome','palla-qb-top-chrome','battle-top-hud','battle-stage-meta-right','battle-bottom-dock','battle-q-zoom-slot','battle-options-container','saved-quizzes-grid','full-open-rooms-list','home-open-rooms-list']){
+      const node=document.getElementById(id);if(node)new MutationObserver(records=>{
+        if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&!n.closest?.('svg'))))schedule();
+      }).observe(node,{childList:true,subtree:true});
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

@@ -1,7 +1,7 @@
 /* ============================================================================
    Palla Live Quiz Layout Schema v2 (Single Source of Truth)
    - Validated JSON schema with safe defaults & legacy migration
-   - 4 genuinely distinct presets synced 1:1 with DOM & Layout Studio
+   - One responsive Study Canvas preset with validated custom controls
    ============================================================================ */
 (function (root) {
   'use strict';
@@ -9,50 +9,15 @@
   const STORAGE_KEY = 'palla_live_layout_v2';
   const SCHEMA_VERSION = 2;
 
+  // Single responsive study composition; independent layout controls still
+  // validate individual choices. Old preset IDs fall back to this template.
   const PRESETS = {
-    focus: {
-      id: 'focus',
-      name: 'ফোকাস',
-      desc: 'প্রশ্ন সবচেয়ে বড়, ২×২ অপশন ও নিচে ব্যাখ্যা',
-      optionsMode: 'grid',       // 'grid' | 'stack'
-      expPlacement: 'bottom',    // 'bottom' | 'side' | 'auto'
-      controlBarPos: 'top',      // 'top' | 'side' | 'minimal'
-      playerStrip: 'compact',    // 'compact' | 'rail' | 'hidden'
-      dialStyle: 'chrono',
-      density: 'optimum'
-    },
-    split: {
-      id: 'split',
-      name: 'স্টাডি স্প্লিট',
-      desc: 'পাশে ব্যাখ্যা প্যানেলসহ ৭০/৩০ স্প্লিট',
-      optionsMode: 'grid',
-      expPlacement: 'side',
-      controlBarPos: 'side',
-      playerStrip: 'compact',
-      dialStyle: 'classic',
-      density: 'optimum'
-    },
-    compact: {
-      id: 'compact',
-      name: 'কমপ্যাক্ট মোবাইল',
-      desc: 'এক কলাম, মিনিমাল হেডার ও দ্রুত নেভিগেশন',
-      optionsMode: 'stack',
-      expPlacement: 'bottom',
-      controlBarPos: 'minimal',
-      playerStrip: 'compact',
-      dialStyle: 'classic',
-      density: 'compact'
-    },
-    classic: {
-      id: 'classic',
-      name: 'ক্লাসিক Palla',
-      desc: 'পরিচ্ছন্ন ডায়াল টাইমার ও ব্যালেন্সড গ্রিড',
-      optionsMode: 'grid',
-      expPlacement: 'side',
-      controlBarPos: 'side',
-      playerStrip: 'rail',
-      dialStyle: 'chrono',
-      density: 'optimum'
+    'study-canvas': {
+      id: 'study-canvas', name: 'স্টাডি ক্যানভাস',
+      desc: 'বড় প্রশ্ন, রঙিন গ্রিড ও সংক্ষিপ্ত আইকন',
+      optionsMode: 'grid', expPlacement: 'bottom',
+      controlBarPos: 'top', playerStrip: 'compact',
+      dialStyle: 'chrono', density: 'optimum'
     }
   };
 
@@ -66,7 +31,7 @@
   };
 
   function getDefaultConfig() {
-    return Object.assign({ version: SCHEMA_VERSION, presetId: 'focus' }, PRESETS.focus);
+    return Object.assign({ version: SCHEMA_VERSION, presetId: 'study-canvas' }, PRESETS['study-canvas']);
   }
 
   function validateAndMigrate(raw) {
@@ -75,7 +40,7 @@
     const out = Object.assign({}, base);
 
     // Legacy migration: map older property names gracefully
-    const pid = String(raw.presetId || raw.preset || 'focus');
+    const pid = String(raw.presetId || raw.preset || 'study-canvas');
     if (VALID.presetId.indexOf(pid) !== -1) {
       out.presetId = pid;
       Object.assign(out, PRESETS[pid]);
@@ -131,7 +96,7 @@
   }
 
   function applyPreset(presetId) {
-    const p = PRESETS[presetId] || PRESETS.focus;
+    const p = PRESETS[presetId] || PRESETS['study-canvas'];
     return saveConfig(Object.assign({ version: SCHEMA_VERSION, presetId: p.id }, p));
   }
 
