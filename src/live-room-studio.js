@@ -126,7 +126,7 @@
       return false;
     }
 
-    const qbpState = { open: Boolean(pool.length <= 15 && fullBank.length > pool.length), subject: '', paper: '', chapter: '', exam: '', year: '', type: 'all' };
+    const qbpState = { open: Boolean(opts?.openPicker === true || !opts?.questions?.length), subject: '', paper: '', chapter: '', exam: '', year: '', type: 'all' };
 
     document.getElementById('palla-liveroom-modal-bd')?.remove();
     const bd = document.createElement('div');
@@ -140,7 +140,7 @@
       mode: 'friends_bots', // 'friends_bots' | 'solo_bots' | 'friends_only'
       botCount: 2,          // 0 | 1 | 2
       botDiff: 'medium',    // 'easy' | 'medium' | 'pro'
-      qCount: Math.min(pool.length, pool.length >= 20 ? 20 : pool.length),
+      qCount: opts?.preselected ? pool.length : Math.min(pool.length, pool.length >= 20 ? 20 : pool.length),
       timerSec: Number(opts?.settings?.timePerQuestion) || 20,
       totalExamMin: 0,
       negMark: Number.isFinite(Number(opts?.settings?.negativeMark)) ? Number(opts.settings.negativeMark) : -0.25,
@@ -186,9 +186,12 @@
         <div class="palla-modal-body" style="gap:12px;">
           ${fullBank.length ? `
             <div style="display:flex;flex-direction:column;gap:8px;">
-              <button type="button" class="pcs-seg-btn ${qbpState.open ? 'is-active' : ''}" id="lr-toggle-qbp" style="align-self:flex-start;background:${qbpState.open ? 'rgba(14,165,233,0.2)' : 'transparent'};border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;">
-                ${qbpState.open ? '▾ প্রশ্ন ব্যাংক ফিল্টার বন্ধ করো' : `▸ প্রশ্ন ব্যাংক থেকে বাছাই (মোট ${bn(fullBank.length)}টি)`}
-              </button>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid rgba(16,185,129,0.35);background:rgba(16,185,129,0.08);border-radius:11px;padding:7px 10px;">
+                <span style="font-size:11.5px;font-weight:700;color:#6ee7b7;">✓ ${opts?.preselected ? 'নির্বাচিত' : 'ফিল্টারকৃত'}: ${bn(pool.length)}টি প্রশ্ন প্রস্তুত</span>
+                <button type="button" class="pcs-seg-btn ${qbpState.open ? 'is-active' : ''}" id="lr-toggle-qbp" style="font-size:10.5px;padding:3px 9px;background:${qbpState.open ? 'rgba(14,165,233,0.22)' : 'transparent'};border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;">
+                  ${qbpState.open ? '▾ পিকার বন্ধ করো' : 'পরিবর্তন করো'}
+                </button>
+              </div>
               ${qbpState.open ? mountQBankPickerHtml('lr-qbp', fullBank, qbpState, matchedBank.length) : ''}
             </div>
           ` : ''}

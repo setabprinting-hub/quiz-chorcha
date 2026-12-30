@@ -1098,14 +1098,16 @@
           </select>
           <button id="pqb-toggle-cols-btn" type="button" class="pqb-btn" title="১/২ কলাম">${ui.cols === 2 ? '⊞ ২' : '☰ ১'}</button>
           <button id="pqb-exam-settings-btn" type="button" class="pqb-btn" title="পরীক্ষার সেটিংস">⚙</button>
-          <button id="pqb-launch-self-btn" type="button" class="pqb-btn pqb-btn-exam">▶ সেলফ পরীক্ষা</button>
-          <button id="pqb-launch-room-btn" type="button" class="pqb-btn pqb-btn-room">লাইভ রুম</button>
+          <button id="pqb-launch-self-btn" type="button" class="pqb-btn pqb-btn-exam">${selCount > 0 ? `▶ সেলফ (${bn(selCount)})` : '▶ সেলফ পরীক্ষা'}</button>
+          <button id="pqb-launch-room-btn" type="button" class="pqb-btn pqb-btn-room">${selCount > 0 ? `লাইভ রুম (${bn(selCount)})` : 'লাইভ রুম'}</button>
         </div>
       </div>
 
       ${selCount > 0 ? `
       <div class="pqb-bulk-bar">
         <strong>${bn(selCount)}টি নির্বাচিত</strong>
+        <button type="button" id="pqb-bulk-self-btn" class="pqb-btn pqb-btn-exam">▶ সেলফ পরীক্ষা (${bn(selCount)})</button>
+        <button type="button" id="pqb-bulk-room-btn" class="pqb-btn pqb-btn-room">⚔ লাইভ রুম (${bn(selCount)})</button>
         <button type="button" id="pqb-clear-sel-chip" class="pqb-btn">বাতিল</button>
         <button type="button" id="pqb-bulk-draft-btn" class="pqb-btn pqb-btn-violet">+ ড্রাফটে</button>
         <button type="button" id="pqb-bulk-del-btn" class="pqb-btn pqb-btn-danger">ডিলিট</button>
@@ -1306,18 +1308,49 @@
       window.showView?.(ctx?.fromView || 'formulas');
       if (ctx?.scrollTop != null) requestAnimationFrame(() => setTimeout(() => window.scrollTo({ top: Number(ctx.scrollTop), behavior: 'auto' }), 80));
     });
-    document.getElementById('pqb-launch-self-btn')?.addEventListener('click', () => getApi()?.launchFilteredExam?.(false, filtered));
-    document.getElementById('pqb-launch-room-btn')?.addEventListener('click', () => {
+    const getLaunchPool = () => {
+      const sel = getSelectedIds();
+      if (sel && sel.size > 0) {
+        const picked = [];
+        const seen = new Set();
+        for (let i = 0; i < filtered.length; i++) {
+          const q = filtered[i];
+          if (sel.has(q.id) && !seen.has(q.id)) { picked.push(q); seen.add(q.id); }
+        }
+        if (picked.length < sel.size) {
+          for (let i = 0; i < ui.allItems.length; i++) {
+            const q = ui.allItems[i];
+            if (sel.has(q.id) && !seen.has(q.id)) { picked.push(q); seen.add(q.id); }
+          }
+        }
+        if (picked.length) return { pool: picked, isSelection: true };
+      }
+      return { pool: filtered, isSelection: false };
+    };
+    const launchSelf = () => {
+      const { pool } = getLaunchPool();
+      if (!pool.length) { toast('কোনো প্রশ্ন পাওয়া যায়নি!', 'error'); return; }
+      getApi()?.launchFilteredExam?.(false, pool);
+    };
+    const launchLiveRoom = () => {
+      const { pool, isSelection } = getLaunchPool();
+      if (!pool.length) { toast('কোনো প্রশ্ন পাওয়া যায়নি!', 'error'); return; }
       if (window.PallaLiveRoom?.openCreator) {
         window.PallaLiveRoom.openCreator({
-          title: `প্রশ্ন ব্যাংক রুম (${bn(filtered.length)}টি)`,
-          questions: filtered,
-          source: 'qbank'
+          title: isSelection ? `নির্বাচিত প্রশ্ন রুম (${bn(pool.length)}টি)` : `প্রশ্ন ব্যাংক রুম (${bn(pool.length)}টি)`,
+          questions: pool,
+          preselected: isSelection,
+          openPicker: false,
+          source: isSelection ? 'qbank-selected' : 'qbank-filtered'
         });
       } else {
-        getApi()?.launchFilteredExam?.(true, filtered);
+        getApi()?.launchFilteredExam?.(true, pool);
       }
-    });
+    };
+    document.getElementById('pqb-launch-self-btn')?.addEventListener('click', launchSelf);
+    document.getElementById('pqb-launch-room-btn')?.addEventListener('click', launchLiveRoom);
+    document.getElementById('pqb-bulk-self-btn')?.addEventListener('click', launchSelf);
+    document.getElementById('pqb-bulk-room-btn')?.addEventListener('click', launchLiveRoom);
   }
 
   /* ---- Popovers: Multi-Select Facet Dropdown + Airbnb Bottom Sheet + Real Font Picker ---- */
