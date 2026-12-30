@@ -12,6 +12,7 @@
 
   const PREF_KEY = 'palla_glass_cursor_v3';
   const PRESETS = [
+    { id: 'iphone-dark',  name: 'iPhone Dark',  sub: 'স্লিক কালো ডট কার্সর (iPadOS)', defRound: 999, defW: 22, defH: 22 },
     { id: 'vision-glass', name: 'Vision Glass', sub: 'Apple/VisionOS স্কোয়ার্কল', defRound: 11, defW: 26, defH: 26 },
     { id: 'linear-ring',  name: 'Linear Ring',  sub: 'Linear/Stripe হেয়ারলাইন রিং', defRound: 999, defW: 24, defH: 24 },
     { id: 'arc-pill',     name: 'Arc Pill',     sub: 'Arc/Raycast ক্যাপসুল মরফ', defRound: 999, defW: 30, defH: 20 },
@@ -30,6 +31,10 @@
   };
   const SIZE_MULT = { sm: 0.84, md: 1.0, lg: 1.24 };
   const TINT_MAP = {
+    obsidian:{ darkBg: 'rgba(15,23,42,0.82)',   lightBg: 'rgba(15,23,42,0.72)',    darkRim: 'rgba(255,255,255,0.62)', lightRim: 'rgba(15,23,42,0.45)',  dotDark: '#0f172a', dotLight: '#0f172a' },
+    teal:    { darkBg: 'rgba(16,191,165,0.22)', lightBg: 'rgba(16,191,165,0.18)',  darkRim: 'rgba(94,234,212,0.72)',  lightRim: 'rgba(15,118,110,0.45)', dotDark: '#10bfa5', dotLight: '#0f766e' },
+    violet:  { darkBg: 'rgba(121,80,232,0.24)', lightBg: 'rgba(121,80,232,0.18)',  darkRim: 'rgba(196,181,253,0.7)',  lightRim: 'rgba(109,40,217,0.45)', dotDark: '#a78bfa', dotLight: '#6d28d9' },
+    sky:     { darkBg: 'rgba(56,189,248,0.22)', lightBg: 'rgba(14,165,233,0.18)',  darkRim: 'rgba(125,211,252,0.72)', lightRim: 'rgba(3,105,161,0.45)',  dotDark: '#38bdf8', dotLight: '#0369a1' },
     crystal: { darkBg: 'rgba(255,255,255,0.055)', lightBg: 'rgba(255,255,255,0.12)', darkRim: 'rgba(255,255,255,0.44)', lightRim: 'rgba(15,23,42,0.28)', dotDark: '#f8fafc', dotLight: '#0f172a' },
     warm:    { darkBg: 'rgba(254,243,199,0.055)', lightBg: 'rgba(254,243,199,0.16)', darkRim: 'rgba(253,230,138,0.4)',  lightRim: 'rgba(120,53,15,0.26)',  dotDark: '#fef3c7', dotLight: '#451a03' },
     slate:   { darkBg: 'rgba(203,213,225,0.055)', lightBg: 'rgba(100,116,139,0.08)', darkRim: 'rgba(203,213,225,0.4)',  lightRim: 'rgba(51,65,85,0.3)',    dotDark: '#e2e8f0', dotLight: '#1e293b' },
@@ -427,6 +432,7 @@
     openSettings: openStudio, cycle: openStudio,
     setMode: (m) => { prefs.preset = PRESETS.some((p) => p.id === m) ? m : (m === 'off' ? 'native' : 'vision-glass'); savePrefs(); clearMorph(); applyTokens(); },
     setPreset: (id) => { if (PRESETS.some((p) => p.id === id)) { prefs.preset = id; savePrefs(); clearMorph(); applyTokens(); } },
+    setTint: (t) => { if (TINT_MAP[t]) { prefs.tint = t; savePrefs(); applyTokens(); } },
     getPrefs: () => ({ ...prefs }),
     getMode: () => prefs.preset,
     getPresets: () => PRESETS.slice(),
