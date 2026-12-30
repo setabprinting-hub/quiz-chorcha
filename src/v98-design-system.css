@@ -202,19 +202,33 @@ html.light-mode .pqb-written-ans-row {
 }
 
 /* --------------------------------------------------------------------------
-   4. MOCKUP-EXACT LIVE QUIZ LAYOUT (Slim Icon Rail + Dominant Question)
+   4. v99 — TRUE FULL LEFT-TO-RIGHT BATTLE LAYOUT (NO SIDE RAIL, NO DUP DOCK!)
    -------------------------------------------------------------------------- */
 #battle-workspace {
-  max-width: 1380px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 10px 14px 16px !important;
+  display: block !important;
+  box-sizing: border-box !important;
+}
+
+#battle-stage {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
 }
 
 #battle-question-card {
+  width: 100% !important;
+  max-width: 100% !important;
   background: var(--pl-surface) !important;
   border: 1px solid var(--pl-border) !important;
   border-radius: var(--pl-radius-lg) !important;
   padding: 20px 22px !important;
+  box-sizing: border-box !important;
 }
 
 html.light-mode #battle-question-card {
@@ -229,62 +243,35 @@ html.light-mode .battle-option-btn {
   color: #0f172a !important;
 }
 
-/* Slim crisp desktop icon rail inspired by reference mockup */
-@media (min-width: 1024px) {
-  #v98-battle-icon-rail {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    width: 48px;
-    flex-shrink: 0;
-    padding: 10px 6px;
-    border-radius: 16px;
-    background: var(--pl-surface);
-    border: 1px solid var(--pl-border);
-    align-self: flex-start;
-    position: sticky;
-    top: 68px;
-  }
-  #v98-battle-icon-rail .v98-rail-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--pl-text-muted);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-  }
-  #v98-battle-icon-rail .v98-rail-btn:hover {
-    background: rgba(16, 191, 165, 0.14);
-    border-color: rgba(16, 191, 165, 0.35);
-    color: var(--pl-text);
-  }
-  #v98-battle-icon-rail .v98-rail-btn svg {
-    width: 17px;
-    height: 17px;
-  }
-}
-@media (max-width: 1023px) {
-  #v98-battle-icon-rail {
-    display: none !important;
-  }
-}
-
-/* Compact expandable Participant Strip */
+/* Single unified top 3-player strip (NEVER duplicate side/bottom-right stack!) */
 #live-scoreboard-strip {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 8px !important;
-  padding: 6px 0 !important;
+  padding: 6px 0 2px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 #live-scoreboard-strip > * {
   min-width: 0 !important;
   border-radius: 12px !important;
   border: 1px solid var(--pl-border) !important;
   background: var(--pl-surface) !important;
+}
+
+/* Hide duplicate bottom-right / side player stack & dead right column by default! */
+html:not(.battle-chat-open) #battle-bottom-dock {
+  display: none !important;
+}
+html.battle-chat-open #battle-bottom-dock {
+  position: fixed !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  top: auto !important;
+  width: min(360px, calc(100vw - 24px)) !important;
+  max-height: 62vh !important;
+  z-index: 9970 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.55) !important;
+  overflow-y: auto !important;
 }
