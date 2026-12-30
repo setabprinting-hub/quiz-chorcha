@@ -1,0 +1,610 @@
+<section id="view-home" class="view-section hidden flex-1 px-3.5 py-4 sm:p-6 lg:px-8 lg:py-5 max-w-6xl mx-auto w-full rw-view">
+
+        <!-- Sleek Single-Row Active Profile & Quick Command Toolbar -->
+        <div id="banner-profile-card" class="dash-card-polish mb-2.5 rounded-2xl glass-card border border-violet-500/35 px-3.5 py-2.5 sm:px-4 sm:py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 rw-panel">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div id="banner-profile-avatar" class="w-11 h-11 rounded-full bg-violet-500/15 border border-violet-400/40 flex items-center justify-center shrink-0 overflow-hidden"><svg viewBox="0 0 32 32" class="putty-av-svg w-full h-full" fill="none" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><linearGradient id="obUserG3" x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C4B5FD"/><stop offset="100%" stop-color="#22D3EE"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" class="pa-bg-fallback" style="fill:var(--pa-bg-mid)" stroke="url(#obUserG3)" stroke-opacity="0.65" stroke-width="1.3"/><circle cx="16" cy="12.6" r="3.6" stroke="url(#obUserG3)" stroke-width="1.8"/><path d="M9.6 23.2c1.4-3 3.6-4.5 6.4-4.5s5 1.5 6.4 4.5" stroke="url(#obUserG3)" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="banner-profile-name" class="text-base sm:text-lg font-extrabold text-white tracking-tight truncate">কোনো প্রোফাইল বেছে নেওয়া হয়নি</span>
+                <span id="banner-profile-track" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 shrink-0"></span>
+                <span id="banner-profile-tag" class="text-[11px] font-medium text-slate-400 shrink-0"></span>
+                <span id="banner-online-others-pill" class="hidden inline-flex items-center gap-1.5 text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                  <span id="banner-online-others-text">অন্য ডিভাইসে সক্রিয়</span>
+                </span>
+                <button id="voice-link-chip" type="button" class="hidden inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-emerald-300 cursor-pointer btn-fx shrink-0" title="ট্যাপ করলে ক্লাউড রিলে / অটো মোড বদলাবে"></button>
+              </div>
+              <div class="flex items-center gap-2 mt-0.5 min-w-0">
+                <button id="banner-auth-btn" type="button" class="open-auth-modal-trigger btn-fx inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/12 hover:bg-emerald-500/22 border border-emerald-400/35 text-[11px] font-semibold text-emerald-300 max-w-full min-w-0" title="গুগল Gmail বা মোবাইল OTP দিয়ে সাইন ইন করো">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                  <span id="banner-auth-label" class="truncate">Google / OTP লগইন</span>
+                </button>
+                <span id="banner-profile-bio" class="hidden text-[11px] text-slate-400 truncate min-w-0"></span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap lg:flex-nowrap shrink-0">
+            <button id="banner-mic-btn" type="button" data-kbd="M" class="toggle-self-mic-icon-btn dash-btn-lift h-9 px-2.5 rounded-xl bg-sky-500/12 hover:bg-sky-500/22 border border-sky-400/35 text-sky-200 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="পার্মানেন্ট মাইক্রোফোন চালু/বন্ধ [M]">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              <span>মাইক</span>
+            </button>
+            <button id="banner-ptt-btn" type="button" data-kbd="Space (হোল্ড)" class="ptt-hold-btn dash-btn-lift h-9 px-2.5 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/22 border border-emerald-500/35 text-emerald-300 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="ধরে রাখলে মাইক চালু, ছাড়লে সাথে সাথে বন্ধ [Space হোল্ড]">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span>হোল্ড</span>
+            </button>
+            <button id="banner-copy-friend-btn" type="button" class="copy-my-friend-link-btn hidden dash-btn-lift w-9 h-9 rounded-xl bg-sky-500/12 hover:bg-sky-500/25 border border-sky-400/35 text-sky-300 hover:text-white inline-flex items-center justify-center shrink-0" title="বন্ধুদের যোগ করার লিংক কপি করো" aria-label="বন্ধু লিংক কপি">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            </button>
+            <button id="banner-commentary-btn" class="open-commentary-btn dash-btn-lift h-9 px-2.5 rounded-xl bg-pink-600/15 hover:bg-pink-600/30 border border-pink-500/35 text-pink-200 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="লাইভ কমেন্টারি সেটিংস">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+              <span>কমেন্টারি</span>
+            </button>
+            <button id="banner-custom-chat-btn" class="dash-btn-lift h-9 px-2.5 rounded-xl bg-fuchsia-600/15 hover:bg-fuchsia-600/30 border border-fuchsia-500/35 text-fuchsia-200 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="কুইক চ্যাট মেসেজ সাজাও">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>চ্যাট</span>
+            </button>
+            <button id="banner-switch-profile-btn" class="dash-btn-lift btn-sheen h-9 px-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-bold shadow-md shadow-violet-600/30 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0" title="প্রোফাইল পরিবর্তন করো">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>প্রোফাইল</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TWO SIDE-BY-SIDE CARDS: CUSTOM QUESTION BUILDER (7 cols) + JOIN ROOM & PROFILES (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
+
+          <!-- LEFT CARD: EXACT CUSTOM QUESTION BUILDER (HOST) -->
+          <div class="lg:col-span-7 dash-card-polish rounded-2xl glass-card border border-[#252A3B] p-4 sm:p-5 flex flex-col rw-panel">
+            <div class="flex items-start justify-between gap-2.5 mb-4 flex-wrap sm:flex-nowrap">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-violet-600/25">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">নিজের প্রশ্ন দিয়ে রুম তৈরি করো</h2>
+                  <p class="text-[11px] text-slate-400 mt-0.5 truncate">LaTeX সমীকরণ, গ্রাফ/ছবি ও ব্যাখ্যাসহ হোস্ট করো</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                <button id="setup-pick-qbank-btn" type="button" onclick="window.PallaLiveRoom?.openCreator?.({ title: 'প্রশ্ন ব্যাংক রুম', questions: (window.PallaQBankAPI?.getFiltered?.() || window.PallaQBankAPI?.getAll?.() || []), openPicker: true, source: 'setup-picker' })" class="dash-btn-lift h-7 px-2.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap" title="প্রশ্ন ব্যাংক থেকে ফিল্টার করে বাছাই করো">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
+                  <span>প্রশ্ন ব্যাংক</span>
+                </button>
+                <button id="load-demo-quiz-btn" type="button" class="dash-btn-lift h-7 px-2.5 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/35 text-violet-300 text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6l-4 8a2 2 0 0 0 1.8 3h8.4a2 2 0 0 0 1.8-3l-4-8V3"/><path d="M8.5 14h7"/></svg>
+                  <span>নমুনা</span>
+                </button>
+                <span class="h-7 px-2.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold inline-flex items-center gap-1 shrink-0 whitespace-nowrap tabular-nums">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                  <span><span id="draft-question-count">০</span>টি</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Quiz Title & Battle Settings (Uniform h-10 + Crisp Icons) -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-3.5">
+              <div class="sm:col-span-6">
+                <label class="flex items-center gap-1 text-[11px] font-semibold text-slate-400 mb-1">
+                  <svg class="w-3 h-3 text-violet-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                  <span>কুইজের শিরোনাম *</span>
+                </label>
+                <input
+                  id="quiz-title-input"
+                  type="text"
+                  placeholder="যেমন: পদার্থবিজ্ঞান বা রুই মাছ কুইজ"
+                  class="w-full h-10 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 outline-none text-white placeholder-slate-500 text-xs sm:text-sm transition rw-field"
+                />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="flex items-center gap-1 text-[11px] font-semibold text-slate-400 mb-1">
+                  <svg class="w-3 h-3 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span>প্রশ্নের সময়</span>
+                </label>
+                <div class="relative">
+                  <select id="setting-time" class="appearance-none w-full h-10 bg-[#0D0F17] text-white text-xs sm:text-sm font-semibold rounded-xl pl-3 pr-7 border border-[#252A3B] focus:border-emerald-500 outline-none rw-field">
+                    <option value="15">১৫ সেকেন্ড</option>
+                    <option value="20">২০ সেকেন্ড</option>
+                    <option value="30">৩০ সেকেন্ড</option>
+                    <option value="45" selected>৪৫ সেকেন্ড</option>
+                    <option value="60">৬০ সেকেন্ড</option>
+                    <option value="90">৯০ সেকেন্ড</option>
+                    <option value="120">১২০ সেকেন্ড (২ মি.)</option>
+                    <option value="180">১৮০ সেকেন্ড (৩ মি.)</option>
+                    <option value="300">৩০০ সেকেন্ড (৫ মি.)</option>
+                  </select>
+                  <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="flex items-center gap-1 text-[11px] font-semibold text-slate-400 mb-1">
+                  <svg class="w-3 h-3 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span>উত্তর দেখার সময়</span>
+                </label>
+                <div class="relative">
+                  <select id="setting-autonext" class="appearance-none w-full h-10 bg-[#0D0F17] text-white text-xs sm:text-sm font-semibold rounded-xl pl-3 pr-7 border border-[#252A3B] focus:border-sky-500 outline-none rw-field">
+                    <option value="1">১ সেকেন্ড</option>
+                    <option value="2">২ সেকেন্ড</option>
+                    <option value="3">৩ সেকেন্ড</option>
+                    <option value="4">৪ সেকেন্ড</option>
+                    <option value="5">৫ সেকেন্ড</option>
+                    <option value="7">৭ সেকেন্ড</option>
+                    <option value="9" selected>৯ সেকেন্ড</option>
+                    <option value="12">১২ সেকেন্ড</option>
+                    <option value="15">১৫ সেকেন্ড</option>
+                    <option value="20">২০ সেকেন্ড</option>
+                  </select>
+                  <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+              <div class="sm:col-span-6 grid grid-cols-2 gap-2.5 pt-1">
+                <div>
+                  <label for="setting-posmark" class="block text-[11px] font-semibold text-emerald-400 mb-1">সঠিক মার্ক (+)</label>
+                  <input id="setting-posmark" type="number" step="0.25" min="0.25" max="20" value="1" class="w-full h-10 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-xs sm:text-sm font-bold tabular-nums rw-field" />
+                </div>
+                <div>
+                  <label for="setting-negmark" class="block text-[11px] font-semibold text-rose-400 mb-1">নেগেটিভ মার্ক (−)</label>
+                  <input id="setting-negmark" type="number" step="0.25" min="0" max="10" value="0.25" class="w-full h-10 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-rose-500 outline-none text-white text-xs sm:text-sm font-bold tabular-nums rw-field" />
+                </div>
+              </div>
+              <div class="sm:col-span-6 flex items-end">
+                <button type="button" onclick="document.querySelector('[data-builder-tab=\"manual\"]')?.click();document.getElementById('manual-q-text')?.focus();" class="btn-fx w-full h-10 px-3 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 text-xs font-bold">+ নিচে সরাসরি প্রশ্ন টাইপ করো</button>
+              </div>
+            </div>
+
+            <!-- Input Mode Tabs: Form Builder vs Exact Bulk Paste -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0D0F17] border border-[#252A3B] mb-3.5">
+              <button type="button" data-builder-tab="manual" class="builder-tab-btn btn-fx h-10 px-3 rounded-lg text-xs sm:text-sm font-bold bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>একটা করে প্রশ্ন লেখো</span>
+              </button>
+              <button type="button" data-builder-tab="bulk" class="builder-tab-btn btn-fx h-10 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white hover:bg-[#1C2030] inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                <span>ফরম্যাট পেস্ট করো</span>
+              </button>
+            </div>
+
+            <!-- TAB 1: MANUAL FORM BUILDER (LATEX + 2-5 OPTIONS + EXAM STANDARD + IMAGES) -->
+            <div id="builder-panel-manual" class="space-y-3 mb-4 p-3.5 sm:p-4 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <span id="manual-editor-mode-label" class="text-xs font-bold text-violet-300 inline-flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                  <span>নতুন প্রশ্ন যোগ করো</span>
+                </span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#151823] border border-[#252A3B]">
+                    <button type="button" data-qtype="mcq" class="manual-qtype-btn btn-fx h-7 px-2.5 rounded-lg text-[11px] font-bold bg-violet-600 text-white shadow inline-flex items-center gap-1 whitespace-nowrap">
+                      <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                      <span>MCQ</span>
+                    </button>
+                    <button type="button" data-qtype="written" class="manual-qtype-btn btn-fx h-7 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white inline-flex items-center gap-1 whitespace-nowrap">
+                      <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                      <span>রিটেন</span>
+                    </button>
+                  </div>
+                  <div class="relative">
+                    <select id="manual-q-standard" class="appearance-none h-8 pl-2.5 pr-6 rounded-lg bg-[#151823] border border-[#252A3B] text-[11px] font-semibold text-amber-200 outline-none rw-field" title="প্রশ্নের স্ট্যান্ডার্ড">
+                      <option value="">সাধারণ প্রশ্ন</option>
+                      <option value="মেডিকেল স্ট্যান্ডার্ড">মেডিকেল স্ট্যান্ডার্ড</option>
+                      <option value="ইঞ্জিনিয়ারিং স্ট্যান্ডার্ড">ইঞ্জিনিয়ারিং স্ট্যান্ডার্ড</option>
+                      <option value="ভার্সিটি স্ট্যান্ডার্ড">ভার্সিটি স্ট্যান্ডার্ড</option>
+                      <option value="HSC / বোর্ড">HSC / বোর্ড</option>
+                      <option value="BCS / চাকরি">BCS / চাকরি</option>
+                    </select>
+                    <svg class="w-3 h-3 text-amber-300/75 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                  </div>
+                  <span class="h-8 px-2 rounded-lg bg-sky-500/12 border border-sky-500/30 text-sky-300 text-[10.5px] font-bold inline-flex items-center gap-1 whitespace-nowrap" title="সমীকরণের জন্য $...$ বা $$...$$ লিখুন">
+                    <span>∑</span><span>LaTeX</span>
+                  </span>
+                  <button id="cancel-edit-q-btn" type="button" class="hidden h-8 px-2 rounded-lg bg-rose-500/12 hover:bg-rose-500/22 border border-rose-500/35 text-[11px] text-rose-300 font-bold inline-flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    <span>বাতিল</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">প্রশ্ন (হুবহু যেভাবে দেখাবে) *</label>
+                <textarea
+                  id="manual-q-text"
+                  rows="2"
+                  placeholder="তোমার প্রশ্নটি লেখো... (যেমন: বেগ $v = \frac{ds}{dt}$ হলে ত্বরণ কত?)"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-sm resize-y transition rw-field"
+                ></textarea>
+              </div>
+
+              <!-- Written Mode Inputs (Hidden cleanly when MCQ active) -->
+              <div id="manual-written-block" class="hidden space-y-2.5 p-3 rounded-xl bg-[#151823] border border-emerald-500/35">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-emerald-300 inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    <span>রিটেন / লিখিত প্রশ্নের সঠিক উত্তর</span>
+                  </span>
+                  <span class="text-[10px] text-slate-400">একাধিক গ্রহণযোগ্য রূপ থাকলে <code>||</code> দিয়ে লেখো</span>
+                </div>
+                <input
+                  id="manual-written-ans"
+                  type="text"
+                  placeholder="যেমন: 23 J || 23 || ২৩ (অথবা চূড়ান্ত সংক্ষিপ্ত উত্তর)"
+                  class="w-full px-3 py-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm rw-field"
+                />
+                <textarea
+                  id="manual-written-steps"
+                  rows="2"
+                  placeholder="সমাধানের মূল ধাপ / মূল্যায়ন নির্দেশনা (ঐচ্ছিক — AI খাতা চেকারের জন্য সহায়ক)"
+                  class="w-full px-3 py-1.5 rounded-lg bg-[#0D0F17]/85 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs resize-y"
+                ></textarea>
+              </div>
+
+              <!-- 2–5 Exact Option Inputs + Individual Option Explanation + Correct Answer Selector -->
+              <div id="manual-mcq-options-block" class="space-y-2.5">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <label class="text-xs font-semibold text-slate-300 inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-violet-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                    <span>অপশনসমূহ (সর্বোচ্চ ৫টি) *</span>
+                  </label>
+                  <div class="flex items-center gap-2">
+                    <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#151823] border border-[#252A3B]">
+                      <button type="button" data-opt-count="4" class="mcq-opt-count-btn btn-fx px-2.5 py-0.5 rounded-md text-[10.5px] font-bold bg-violet-600 text-white shadow">৪ অপশন (ক-ঘ)</button>
+                      <button type="button" data-opt-count="5" class="mcq-opt-count-btn btn-fx px-2.5 py-0.5 rounded-md text-[10.5px] font-bold text-slate-400 hover:text-white">৫ অপশন (ক-ঙ)</button>
+                    </div>
+                    <span class="text-[11px] text-emerald-400 hidden sm:inline-flex items-center gap-1">
+                      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                      <span>সঠিক উত্তর</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <!-- Option 0 -->
+                  <div class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-correct-idx="0" class="correct-pick-btn btn-fx w-8 h-9 rounded-lg border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-bold text-xs shrink-0" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">ক</button>
+                      <input id="manual-opt-0" type="text" placeholder="অপশন ক * (যেমন: $\frac{d^2s}{dt^2}$)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm rw-field" />
+                    </div>
+                    <input id="manual-opt-exp-0" type="text" placeholder="ক-এর ব্যাখ্যা (ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
+                  </div>
+
+                  <!-- Option 1 -->
+                  <div class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-correct-idx="1" class="correct-pick-btn btn-fx w-8 h-9 rounded-lg border-2 border-[#252A3B] bg-[#0D0F17] text-slate-400 font-bold text-xs shrink-0" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">খ</button>
+                      <input id="manual-opt-1" type="text" placeholder="অপশন খ *" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm rw-field" />
+                    </div>
+                    <input id="manual-opt-exp-1" type="text" placeholder="খ-এর ব্যাখ্যা (ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
+                  </div>
+
+                  <!-- Option 2 -->
+                  <div class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-correct-idx="2" class="correct-pick-btn btn-fx w-8 h-9 rounded-lg border-2 border-[#252A3B] bg-[#0D0F17] text-slate-400 font-bold text-xs shrink-0" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">গ</button>
+                      <input id="manual-opt-2" type="text" placeholder="অপশন গ (ঐচ্ছিক)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm rw-field" />
+                    </div>
+                    <input id="manual-opt-exp-2" type="text" placeholder="গ-এর ব্যাখ্যা (ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
+                  </div>
+
+                  <!-- Option 3 -->
+                  <div class="p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-correct-idx="3" class="correct-pick-btn btn-fx w-8 h-9 rounded-lg border-2 border-[#252A3B] bg-[#0D0F17] text-slate-400 font-bold text-xs shrink-0" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">ঘ</button>
+                      <input id="manual-opt-3" type="text" placeholder="অপশন ঘ (ঐচ্ছিক)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm rw-field" />
+                    </div>
+                    <input id="manual-opt-exp-3" type="text" placeholder="ঘ-এর ব্যাখ্যা (ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
+                  </div>
+
+                  <!-- Option 4 (5th Option: ঙ — shown when 5-option mode is toggled or filled) -->
+                  <div id="manual-opt-card-4" class="hidden sm:col-span-2 p-2.5 rounded-xl bg-[#151823] border border-violet-500/35 space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-correct-idx="4" class="correct-pick-btn btn-fx w-8 h-9 rounded-lg border-2 border-[#252A3B] bg-[#0D0F17] text-slate-400 font-bold text-xs shrink-0" title="সঠিক উত্তর হিসেবে চিহ্নিত করো">ঙ</button>
+                      <input id="manual-opt-4" type="text" placeholder="অপশন ঙ (৫ম অপশন — ঐচ্ছিক)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-white text-sm rw-field" />
+                    </div>
+                    <input id="manual-opt-exp-4" type="text" placeholder="ঙ-এর ব্যাখ্যা (ঐচ্ছিক)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0D0F17]/80 border border-[#252A3B]/80 focus:border-violet-500 outline-none text-slate-300 placeholder-slate-500 text-xs" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Optional Graph / Image Integration (Collapsible, 100% Client-side without touching server/hosting) -->
+              <div class="rounded-xl bg-[#151823] border border-[#252A3B] overflow-hidden">
+                <button id="toggle-image-fields-btn" type="button" class="w-full px-3.5 py-2 flex items-center justify-between text-xs font-semibold text-sky-300 hover:bg-[#1C2030] transition">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                    <span>প্রশ্ন বা অপশনে গ্রাফ / ছবি যোগ করো (ঐচ্ছিক — লিংক বা ফাইল)</span>
+                  </span>
+                  <span id="image-fields-chevron" class="text-slate-400 transition-transform duration-200">▾</span>
+                </button>
+                <div id="image-fields-panel" class="hidden p-3 pt-2 border-t border-[#252A3B] space-y-2.5">
+                  <div class="text-[11px] text-slate-400">গ্রাফ বা ডায়াগ্রাম দেখাতে ইমেজ লিংক বসাও অথবা সরাসরি ছবি আপলোড করো (স্বয়ংক্রিয়ভাবে ছোট করে সেভ হবে)।</div>
+                  <div class="flex items-center gap-2">
+                    <input id="manual-q-img" type="text" placeholder="প্রশ্নের ছবির/গ্রাফের URL বা SVG তৈরি করো" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white rw-field" />
+                    <button type="button" data-svg-target="manual-q-img" class="open-svg-studio-btn btn-fx px-2.5 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/45 text-violet-200 text-[11px] font-bold shrink-0 inline-flex items-center gap-1" title="হাই কোয়ালিটি SVG ডায়াগ্রাম / স্লাইড তৈরি করো">
+                      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                      <span>SVG</span>
+                    </button>
+                    <label class="btn-fx cursor-pointer px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-[11px] font-bold shrink-0 inline-flex items-center gap-1">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      <span>ছবি নাও</span>
+                      <input type="file" accept="image/*" data-img-target="manual-q-img" class="img-upload-input hidden" />
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <input id="manual-opt-img-0" type="text" placeholder="অপশন ক গ্রাফ/ছবি URL" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[11px] text-white outline-none rw-field" />
+                      <label class="btn-fx cursor-pointer px-2 py-1 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] text-slate-300 shrink-0 inline-flex items-center justify-center" title="অপশন ক-এর ছবি"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" accept="image/*" data-img-target="manual-opt-img-0" class="img-upload-input hidden" /></label>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <input id="manual-opt-img-1" type="text" placeholder="অপশন খ গ্রাফ/ছবি URL" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[11px] text-white outline-none rw-field" />
+                      <label class="btn-fx cursor-pointer px-2 py-1 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] text-slate-300 shrink-0 inline-flex items-center justify-center" title="অপশন খ-এর ছবি"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" accept="image/*" data-img-target="manual-opt-img-1" class="img-upload-input hidden" /></label>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <input id="manual-opt-img-2" type="text" placeholder="অপশন গ গ্রাফ/ছবি URL" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[11px] text-white outline-none rw-field" />
+                      <label class="btn-fx cursor-pointer px-2 py-1 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] text-slate-300 shrink-0 inline-flex items-center justify-center" title="অপশন গ-এর ছবি"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" accept="image/*" data-img-target="manual-opt-img-2" class="img-upload-input hidden" /></label>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <input id="manual-opt-img-3" type="text" placeholder="অপশন ঘ গ্রাফ/ছবি URL" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[11px] text-white outline-none rw-field" />
+                      <label class="btn-fx cursor-pointer px-2 py-1 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] text-slate-300 shrink-0 inline-flex items-center justify-center" title="অপশন ঘ-এর ছবি"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" accept="image/*" data-img-target="manual-opt-img-3" class="img-upload-input hidden" /></label>
+                    </div>
+                    <div id="manual-opt-img-wrap-4" class="hidden flex items-center gap-1.5 sm:col-span-2">
+                      <input id="manual-opt-img-4" type="text" placeholder="অপশন ঙ গ্রাফ/ছবি URL" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[11px] text-white outline-none rw-field" />
+                      <label class="btn-fx cursor-pointer px-2 py-1 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] text-slate-300 shrink-0 inline-flex items-center justify-center" title="অপশন ঙ-এর ছবি"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><input type="file" accept="image/*" data-img-target="manual-opt-img-4" class="img-upload-input hidden" /></label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <div class="sm:col-span-8">
+                  <label class="flex items-center gap-1 text-xs font-semibold text-slate-400 mb-1">
+                    <svg class="w-3 h-3 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                    <span>পরীক্ষার রেফারেন্স ও বছর (ঐচ্ছিক)</span>
+                  </label>
+                  <input
+                    id="manual-q-ref"
+                    type="text"
+                    placeholder="যেমন: বুয়েট ২৫-২৬ বা DU 24-25 বা মেডিকেল ২৪-২৫"
+                    class="w-full h-9 px-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-teal-500 outline-none text-white placeholder-slate-500 text-xs rw-field"
+                  />
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="flex items-center gap-1 text-xs font-semibold text-slate-400 mb-1">
+                    <svg class="w-3 h-3 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>প্রশ্নের সময় (সেকেন্ড)</span>
+                  </label>
+                  <input
+                    id="manual-q-time"
+                    type="number"
+                    min="5"
+                    max="600"
+                    placeholder="ডিফল্ট (যেমন: 45)"
+                    class="w-full h-9 px-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-amber-500 outline-none text-white placeholder-slate-500 text-xs tabular-nums rw-field"
+                  />
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">সামগ্রিক ব্যাখ্যা (সূত্র → ধাপ → কমন ভুল)</label>
+                  <textarea
+                    id="manual-q-exp"
+                    rows="2"
+                    placeholder="মূল সূত্র, সংক্ষিপ্ত সমাধান ও কমন ভুল সতর্কতা (LaTeX সাপোর্টেড)"
+                    class="w-full px-3 py-2 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs resize-y rw-field"
+                  ></textarea>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input id="manual-q-exp-img" type="text" placeholder="ব্যাখ্যার SVG স্লাইড / চিত্র URL (ঐচ্ছিক)" class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[#151823] border border-[#252A3B] focus:border-violet-500 outline-none text-[11px] text-white placeholder-slate-500 rw-field" />
+                  <button type="button" data-svg-target="manual-q-exp-img" class="open-svg-studio-btn btn-fx h-8 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/35 border border-violet-400/45 text-violet-200 text-[10.5px] font-bold shrink-0 inline-flex items-center gap-1" title="ব্যাখ্যার জন্য হাই কোয়ালিটি SVG স্লাইড তৈরি করো">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    <span>SVG স্লাইড</span>
+                  </button>
+                  <label class="btn-fx cursor-pointer h-8 px-2 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[10.5px] text-slate-300 shrink-0 inline-flex items-center justify-center" title="ব্যাখ্যার ছবি আপলোড করো">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                    <input type="file" accept="image/*" data-img-target="manual-q-exp-img" class="img-upload-input hidden" />
+                  </label>
+                </div>
+                <div>
+                  <label class="flex items-center gap-1 text-[11px] font-semibold text-amber-300/90 mb-1">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/></svg>
+                    <span>ঘোরানো প্রশ্ন / টাইপ ভ্যারিয়েশন (ঐচ্ছিক — প্রতি লাইনে ১টি)</span>
+                  </label>
+                  <textarea
+                    id="manual-q-twists"
+                    rows="2"
+                    placeholder="যেমন: ত্বরণ দিয়ে সমাকলন করে সরণ চাইতে পারে&#10;কোন সময়ে বেগ শূন্য হবে তা বের করতে বলতে পারে"
+                    class="w-full px-3 py-1.5 rounded-xl bg-[#151823] border border-amber-500/25 focus:border-amber-400 outline-none text-white placeholder-slate-500 text-xs resize-y rw-field"
+                  ></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-sky-300/90 mb-1">প্রয়োজনীয় কনসেপ্ট (কমা বা লাইন দিয়ে)</label>
+                    <input id="manual-q-concepts" type="text" placeholder="যেমন: অন্তরীকরণ, v-t গ্রাফ, চেইন রুল" class="w-full h-9 px-3 rounded-xl bg-[#151823] border border-sky-500/25 focus:border-sky-400 outline-none text-white placeholder-slate-500 text-xs rw-field" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-violet-300/90 mb-1">বিকল্প সমাধান / শর্টকাট (প্রতি লাইনে ১টি)</label>
+                    <textarea id="manual-q-alt-methods" rows="2" placeholder="পদ্ধতি ২ (শর্টকাট/মাত্রা বিশ্লেষণ): ..." class="w-full px-3 py-1.5 rounded-xl bg-[#151823] border border-violet-500/25 focus:border-violet-400 outline-none text-white placeholder-slate-500 text-xs resize-y rw-field"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <button id="add-manual-q-btn" type="button" class="btn-fx btn-sheen w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm shadow-lg shadow-violet-600/20 inline-flex items-center justify-center gap-1.5 rw-primary">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span id="add-manual-q-label">প্রশ্নটি তালিকায় যোগ করো</span>
+              </button>
+            </div>
+
+            <!-- TAB 2: EXACT BULK FORMAT PASTE (PER-OPTION EXPLANATIONS, LATEX & NOTEBOOKLM SUPPORT) -->
+            <div id="builder-panel-bulk" class="hidden space-y-3 mb-4 p-4 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <label class="text-xs font-bold text-violet-300">একসাথে প্রশ্ন পেস্ট করো (কনসেপ্টচুয়াল / ডেটাভিত্তিক / ইঞ্জিনিয়ারিং নমুনা)</label>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button id="fill-sample-conceptual-btn" type="button" class="btn-fx px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-[10.5px] font-bold text-emerald-200">কনসেপ্টচুয়াল নমুনা</button>
+                  <button id="fill-sample-data-btn" type="button" class="btn-fx px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[10.5px] font-bold text-sky-200">ডেটাভিত্তিক নমুনা</button>
+                  <button id="fill-sample-format-btn" type="button" class="btn-fx px-2 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[10.5px] font-bold text-violet-200">ইঞ্জিনিয়ারিং নমুনা</button>
+                </div>
+              </div>
+              <textarea
+                id="bulk-paste-input"
+                rows="10"
+                placeholder="উপরের ৩টি বাটন থেকে নমুনা বেছে নাও:&#10;• কনসেপ্টচুয়াল: প্রতিটি অপশনের আলাদা বিস্তারিত ব্যাখ্যা&#10;• ডেটাভিত্তিক: সংক্ষিপ্ত ও ক্লিন অপশন (অপশন ব্যাখ্যা ছাড়া)&#10;• ইঞ্জিনিয়ারিং: মূল সূত্র + কনসেপ্ট + বিকল্প সমাধান + ঘোরানো টাইপ + SVG"
+                class="w-full px-3.5 py-3 rounded-xl bg-[#151823] border border-[#252A3B] focus:border-emerald-500 outline-none text-white placeholder-slate-500 text-xs sm:text-sm font-mono leading-relaxed resize-y rw-field"
+              ></textarea>
+              <div class="flex flex-wrap gap-2">
+                <button id="parse-bulk-btn" type="button" class="btn-fx btn-sheen flex-1 py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm inline-flex items-center justify-center gap-1.5 rw-primary">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>প্রশ্নগুলো হুবহু তালিকায় যোগ করো</span>
+                </button>
+                <button id="clear-bulk-btn" type="button" class="btn-fx py-2.5 px-3.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] text-slate-300 text-xs font-bold">
+                  মুছো
+                </button>
+              </div>
+            </div>
+
+            <!-- LIVE PREVIEW OF ADDED EXACT QUESTIONS -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold text-slate-300">যুক্ত করা প্রশ্নগুলোর প্রিভিউ (ঠিক এইভাবেই শো করবে)</span>
+                <div class="flex items-center gap-2.5">
+                  <button id="save-drafts-to-qbank-btn" type="button" class="hidden text-[11px] font-semibold text-teal-400 hover:text-teal-300 inline-flex items-center gap-1" title="এই প্রশ্নগুলো প্রশ্ন ব্যাংকে স্থায়ীভাবে সংরক্ষণ করো">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                    <span>ব্যাংকে সেভ</span>
+                  </button>
+                  <button id="export-drafts-btn" type="button" class="hidden text-[11px] font-semibold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <span>প্রশ্ন কপি</span>
+                  </button>
+                  <button id="clear-all-drafts-btn" type="button" class="hidden text-[11px] font-semibold text-rose-400 hover:text-rose-300">সব প্রশ্ন মুছো</button>
+                </div>
+              </div>
+              <div id="draft-questions-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- HOST LAUNCH, OFFLINE PLAY & SAVE BUTTONS -->
+            <div class="mt-auto grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-3 border-t border-[#252A3B]">
+              <button id="save-quiz-set-btn" type="button" class="dash-btn-lift sm:col-span-4 h-11 px-3 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span>অফলাইনে সেভ</span>
+              </button>
+              <button id="launch-offline-quiz-btn" type="button" class="dash-btn-lift sm:col-span-3 h-11 px-3 rounded-xl bg-sky-600/18 hover:bg-sky-600/30 border border-sky-400/40 text-sky-200 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5" title="ইন্টারনেট ছাড়াই সরাসরি অফলাইন প্র্যাকটিস শুরু করো">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span>অফলাইন খেলো</span>
+              </button>
+              <button id="create-room-btn" type="button" class="dash-btn-lift btn-sheen sm:col-span-5 h-11 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 rw-primary">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+                <span>৩-জন লাইভ রুম</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT CARD: JOIN ROOM WITH CODE + 3-PLAYER PROFILES -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+
+            <!-- Join with Code Card -->
+            <div class="dash-card-polish rounded-2xl glass-card border border-[#252A3B] p-4 sm:p-5 rw-panel">
+              <div class="flex items-center gap-2.5 mb-3.5">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-600/25">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </span>
+                <div>
+                  <h3 class="text-base sm:text-lg font-extrabold text-white leading-tight">রুম কোড দিয়ে জয়েন করো</h3>
+                  <p class="text-[11px] text-slate-400 mt-0.5">হোস্টের ৬-অক্ষরের কোড বা ইনভাইট লিংক বসাও</p>
+                </div>
+              </div>
+
+              <div class="relative mb-3">
+                <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+                <input
+                  id="home-join-input"
+                  type="text"
+                  placeholder="CH7K2M বা ইনভাইট লিংক"
+                  class="w-full h-12 text-center tracking-widest uppercase font-bold text-base sm:text-lg pl-10 pr-4 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-white placeholder-slate-500 transition rw-field"
+                />
+              </div>
+
+              <button id="home-join-btn" class="dash-btn-lift btn-sheen w-full h-11 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 inline-flex items-center justify-center gap-2 rw-primary">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                <span>রুমে জয়েন করো</span>
+              </button>
+            </div>
+
+            <!-- Saved 3-Player Profiles & Friends Quick Card -->
+            <div class="dash-card-polish rounded-2xl glass-card border border-[#252A3B] p-4 sm:p-5 space-y-3 rw-panel">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h4 class="text-sm font-bold text-amber-300 flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </span>
+                  <span>প্রোফাইল ও বন্ধু তালিকা</span>
+                </h4>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="copy-my-friend-link-btn hidden dash-btn-lift h-7 px-2 rounded-lg bg-sky-500/12 hover:bg-sky-500/22 border border-sky-400/35 text-[10.5px] font-bold text-sky-300 inline-flex items-center gap-1">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <span>লিংক</span>
+                  </button>
+                  <button id="quick-new-profile-btn" class="dash-btn-lift h-7 px-2.5 rounded-lg bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-[10.5px] font-bold text-violet-300 inline-flex items-center gap-1">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                    <span>নতুন</span>
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <div class="relative flex-1 min-w-0">
+                  <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="home-add-friend-input" type="text" placeholder="বন্ধুর কোড (QC-...) বা ইনভাইট লিংক" class="w-full h-9 pl-8 pr-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white placeholder-slate-500 transition rw-field" />
+                </div>
+                <button id="home-add-friend-btn" type="button" class="dash-btn-lift h-9 px-3 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white text-[11px] font-bold shrink-0 inline-flex items-center gap-1 shadow-sm shadow-sky-600/25">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span>যোগ</span>
+                </button>
+              </div>
+              <div id="home-profiles-strip" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Rules & Features Guide -->
+            <div class="dash-card-polish rounded-2xl glass-card border border-[#252A3B] p-4 sm:p-5 flex-1 rw-panel">
+              <h4 class="text-sm font-bold text-violet-300 mb-3 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-violet-500/15 border border-violet-500/30 flex items-center justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                </span>
+                <span>নিয়ম ও স্মার্ট ফিচার</span>
+              </h4>
+              <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-md bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  </span>
+                  <span><strong>নম্বর হিসাব:</strong> প্রতিটি সঠিক উত্তরে <strong class="text-emerald-400">+১</strong>, ভুল উত্তরে <strong class="text-rose-400">-০.২৫</strong> এবং উত্তর না দিলে <strong class="text-slate-200">০</strong>।</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-md bg-violet-500/15 text-violet-300 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  </span>
+                  <span><strong>তাৎক্ষণিক ব্যক্তিগত উত্তর:</strong> অপশনে ক্লিক করার সাথে সাথেই তোমার স্ক্রিনে সঠিক/ভুল উত্তর ও প্রতিটি অপশনের ব্যাখ্যা চলে আসবে; বাকিদের স্ক্রিনে গোপন থাকবে।</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-md bg-sky-500/15 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </span>
+                  <span><strong>নির্ভুল সময় বিশ্লেষণ:</strong> ম্যাচ শেষে কে কতটুকু বরাদ্দ সময় পেল, উত্তর দিতে কত সময় নিল, কত সময় বাঁচাল এবং উত্তর বিশ্লেষণে কে কত সময় ব্যয় করল তার পূর্ণ হিসাব দেখাবে।</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE OPEN ROOMS LIST (WITH DELETE & CLEAR ALL OPTION) -->
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-5 sm:p-6 rw-panel">
+          <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h3 class="text-base sm:text-lg font-bold text-white">চলমান ওপেন রুম (১-ক্লিকে জয়েন বা মুছুন)</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="clear-all-rooms-btn hidden btn-fx px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-xs font-bold inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <span>সব রুম খালি করো</span>
+              </button>
+              <span class="text-xs text-slate-400">রিয়েল-টাইম আপডেট</span>
+            </div>
+          </div>
+          <div id="home-open-rooms-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>

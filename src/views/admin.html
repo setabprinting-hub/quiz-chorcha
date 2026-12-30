@@ -1,0 +1,160 @@
+      <section id="view-admin" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6 rw-view">
+        <div class="flex items-center justify-between flex-wrap gap-3 rw-page-header">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12l2 2 4-4"/></svg>
+              </span>
+              <span>অ্যাডমিন স্টুডেন্ট ডেটাবেস ও অ্যাপ রিলিজ হাব</span>
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">শুধু ভেরিফায়েড অ্যাডমিন গুগল/ফোন অ্যাকাউন্ট থেকে স্টুডেন্ট তথ্য যোগ, এডিট ও সংরক্ষণ করা যাবে।</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="admin-role-badge" class="px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-slate-300">যাচাই হচ্ছে...</span>
+            <button id="admin-open-auth-btn" type="button" class="open-auth-modal-trigger btn-fx px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">Google / OTP অ্যাকাউন্ট</button>
+          </div>
+        </div>
+
+        <!-- Admin Gate Banner (Locked / Claim Owner / Authorized Status) -->
+        <div id="admin-gate-banner" class="rounded-2xl glass-card border border-amber-500/35 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rw-panel">
+          <div class="space-y-1">
+            <div id="admin-gate-title" class="text-base font-bold text-amber-300">অ্যাডমিন অ্যাক্সেস যাচাই প্রয়োজন</div>
+            <p id="admin-gate-desc" class="text-xs text-slate-300 leading-relaxed">স্টুডেন্ট ডেটাবেস সুরক্ষিত রাখতে প্রথমে ব্যক্তিগত Gmail অথবা মোবাইল OTP দিয়ে সাইন ইন করুন।</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap min-w-0">
+            <button id="admin-claim-owner-btn" type="button" class="hidden btn-fx btn-sheen px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">প্রথম অ্যাডমিন হিসেবে ক্লেইম করো ✓</button>
+            <button id="admin-gate-signin-btn" type="button" class="open-auth-modal-trigger btn-fx px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">সাইন ইন করো</button>
+          </div>
+        </div>
+
+        <!-- Authorized Admin Workspace -->
+        <div id="admin-workspace" class="hidden space-y-5">
+          <!-- Co-Admin & Permission Control Card -->
+          <div class="rounded-2xl glass-card border border-[#252A3B] p-5 space-y-3 rw-panel">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h3 class="text-base font-bold text-white">অ্যাডমিন পারমিশন ও সহ-অ্যাডমিন ম্যানেজমেন্ট</h3>
+                <p id="admin-owner-summary" class="text-xs text-slate-400">ওনার: সেট করা নেই</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-bold text-emerald-300">শুধুমাত্র অ্যাডমিন</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="admin-add-co-input" type="text" placeholder="সহ-অ্যাডমিনের Gmail (name@gmail.com) অথবা ফোন (+88017...) লিখুন..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-amber-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500 rw-field" />
+              <button id="admin-add-co-btn" type="button" class="btn-fx px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shrink-0">+ সহ-অ্যাডমিন যোগ করো</button>
+              <button type="button" onclick="window.PallaCrossVault?.openAdminBundleStudio?.()" class="btn-fx px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold shrink-0">টপিক বান্ডেল ইম্পোর্ট / সিঙ্ক</button>
+            </div>
+            <div id="admin-coadmin-list" class="flex flex-wrap gap-2 empty:hidden"></div>
+          </div>
+
+          <!-- Student Database Form + List -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left: Add / Edit Student Form -->
+            <div class="lg:col-span-5 rounded-2xl glass-card border border-[#252A3B] p-5 space-y-3 rw-panel">
+              <div class="flex items-center justify-between">
+                <h3 id="student-form-title" class="text-base font-bold text-white">নতুন স্টুডেন্ট যোগ করো</h3>
+                <button id="cancel-student-edit-btn" type="button" class="hidden text-xs font-bold text-rose-300 hover:text-rose-200 px-2 py-1 rounded-lg bg-rose-500/15">✕ বাতিল</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">শিক্ষার্থীর নাম *</label>
+                  <input id="student-name-input" type="text" placeholder="যেমন: তানভীর আহমেদ" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white rw-field" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">রোল / আইডি</label>
+                  <input id="student-roll-input" type="text" placeholder="যেমন: HSC-104" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white rw-field" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">ব্যাচ / শ্রেণি</label>
+                  <input id="student-batch-input" type="text" placeholder="যেমন: HSC 26 / Medical" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white rw-field" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">ফোন নম্বর</label>
+                  <input id="student-phone-input" type="tel" placeholder="+8801XXXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white rw-field" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">অভিভাবকের ফোন</label>
+                  <input id="student-guardian-phone-input" type="tel" placeholder="+8801XXXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white rw-field" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">প্রতিষ্ঠান / কলেজ</label>
+                  <input id="student-inst-input" type="text" placeholder="যেমন: নটর ডেম / ঢামেক" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white rw-field" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">স্ট্যাটাস</label>
+                  <select id="student-status-select" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white rw-field">
+                    <option value="active">সক্রিয়</option>
+                    <option value="regular">নিয়মিত</option>
+                    <option value="inactive">বিরতি/অসক্রিয়</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">Gmail / ইমেইল (ঐচ্ছিক)</label>
+                  <input id="student-email-input" type="email" placeholder="student@gmail.com" class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white rw-field" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-300 mb-1">মন্তব্য / নোট</label>
+                  <input id="student-notes-input" type="text" placeholder="উপস্থিতি বা বিশেষ তথ্য..." class="w-full px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-emerald-500 outline-none text-xs sm:text-sm text-white rw-field" />
+                </div>
+              </div>
+              <button id="save-student-btn" type="button" class="btn-fx btn-sheen w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">স্টুডেন্ট সেভ করো ✓</button>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="admin-import-profiles-btn" type="button" class="btn-fx py-2 px-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-violet-300 text-[11px] font-bold">+ প্রোফাইল থেকে ইমপোর্ট</button>
+                <button id="admin-export-csv-btn" type="button" class="btn-fx py-2 px-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-sky-300 text-[11px] font-bold">↓ CSV ডাউনলোড</button>
+              </div>
+              <label for="admin-import-csv-input" class="btn-fx block text-center cursor-pointer py-2 px-3 rounded-xl bg-[#0D0F17] hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 text-[11px] font-bold">↑ CSV ফাইল থেকে বাল্ক ইমপোর্ট</label>
+              <input id="admin-import-csv-input" type="file" accept=".csv,text/csv" class="hidden" />
+            </div>
+
+            <!-- Right: Student Roster Search & List -->
+            <div class="lg:col-span-7 rounded-2xl glass-card border border-[#252A3B] p-5 flex flex-col gap-3 rw-panel">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="text-base font-bold text-white">সংরক্ষিত স্টুডেন্ট তালিকা</h3>
+                <span id="admin-student-stats" class="text-xs font-bold text-emerald-400">মোট ০ জন</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input id="admin-student-search" type="text" placeholder="নাম, রোল বা ফোন লিখে খুঁজুন..." class="sm:col-span-6 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-violet-500 outline-none text-xs text-white rw-field" />
+                <select id="admin-batch-filter" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs text-white outline-none rw-field">
+                  <option value="all">সব ব্যাচ</option>
+                </select>
+                <select id="admin-status-filter" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs text-white outline-none rw-field">
+                  <option value="all">সব স্ট্যাটাস</option>
+                  <option value="active">সক্রিয়</option>
+                  <option value="regular">নিয়মিত</option>
+                  <option value="inactive">অসক্রিয়</option>
+                </select>
+              </div>
+              <div id="admin-students-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Play Store (.aab / TWA) & Firebase Production Readiness Checklist -->
+        <div class="rounded-2xl glass-card border border-cyan-500/35 p-5 space-y-4 rw-panel">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-cyan-300">Google Play Store অফিশিয়াল অ্যাপ (.aab / TWA) প্রস্তুতি চেকলিস্ট</h3>
+              <p class="text-xs text-slate-400 mt-0.5">স্ট্যাটিক ওয়েব অ্যাপকে Play Store-এ অফিশিয়াল Android অ্যাপ হিসেবে পাবলিশ করার প্রস্তুত ফাইল ও ধাপসমূহ</p>
+            </div>
+            <span id="playstore-host-pill" class="px-3 py-1 rounded-full bg-[#0D0F17] border border-[#252A3B] text-[11px] font-mono text-emerald-300">quiz-chorcha</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] space-y-1.5">
+              <div class="font-bold text-emerald-300">১. PWA, Icons ও Offline SW রেডি</div>
+              <p class="text-slate-400 leading-relaxed">`manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `twa-manifest.json`, `.nojekyll` ও `.well-known/assetlinks.json` রেডি করা আছে।</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] space-y-1.5">
+              <div class="font-bold text-amber-300">২. Firebase Console সেটআপ</div>
+              <p class="text-slate-400 leading-relaxed">Firebase Console → Authentication থেকে <strong>Google</strong> এবং <strong>Phone (OTP)</strong> চালু করুন, ডোমেইন যোগ করুন এবং `firestore.rules` ডিপ্লয় করুন।</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] space-y-1.5">
+              <div class="font-bold text-sky-300">৩. Bubblewrap দিয়ে `.aab` বিল্ড</div>
+              <p class="text-slate-400 leading-relaxed">টার্মিনালে `npx @bubblewrap/cli init --manifest=.../manifest.webmanifest` ও `npx @bubblewrap/cli build` চালিয়ে Play Console-এ `app-release-bundle.aab` আপলোড করুন।</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="copy-bubblewrap-cmd-btn" type="button" class="btn-fx px-3 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-400/40 text-cyan-200 text-xs font-bold">Bubblewrap কমান্ড কপি</button>
+            <button id="copy-domain-host-btn" type="button" class="btn-fx px-3 py-2 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-xs font-bold">Authorized Domain কপি</button>
+            <a href="./PLAY_STORE_GUIDE.md" target="_blank" rel="noopener noreferrer" class="btn-fx px-3 py-2 rounded-xl bg-violet-600/20 hover:bg-violet-600/35 border border-violet-400/40 text-violet-200 text-xs font-bold inline-flex items-center">সম্পূর্ণ Play Store গাইড খুলুন ↗</a>
+          </div>
+        </div>
+      </section>

@@ -1,0 +1,522 @@
+      <section id="view-formulas" class="view-section hidden flex-1 min-w-0 max-w-full overflow-x-clip px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 mx-auto w-full space-y-3.5 rw-view" style="max-width:72rem;">
+        <!-- Slim Edge-to-Edge Formula Fullscreen Bar (Only visible in Fullscreen Mode) -->
+        <div id="formula-fs-bar" role="toolbar" aria-label="ফুলস্ক্রিন সূত্র কন্ট্রোল">
+          <button id="formula-fs-exit-btn" type="button" class="btn-fx fs-btn fs-exit fs-ico-btn shrink-0" title="ফুলস্ক্রিন বন্ধ (Esc)" aria-label="ফুলস্ক্রিন বন্ধ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span class="fs-exit-lbl hidden xl:inline">বন্ধ</span>
+          </button>
+          <div id="formula-fs-title" class="fs-title">সূত্র ভান্ডার</div>
+          <div class="fs-actions shrink-0">
+            <button id="formula-fs-view-toggle" type="button" class="btn-fx fs-btn fs-emerald fs-ico-btn" title="বই শিট / কার্ড ভিউ বদলাও" aria-label="বই শিট / কার্ড ভিউ বদলাও">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+              <span class="hidden 2xl:inline">ভিউ</span>
+            </button>
+            <button id="formula-fs-opt-btn" type="button" class="btn-fx fs-btn fs-amber fs-ico-btn" title="অপটিমাম মাপ" aria-label="অপটিমাম মাপ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <button id="formula-fs-studio-btn" type="button" class="btn-fx fs-btn fs-fuchsia fs-ico-btn" title="কলাম কাস্টমাইজ" aria-label="কলাম কাস্টমাইজ" aria-haspopup="dialog" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            </button>
+            <button id="formula-fs-font-btn" type="button" class="btn-fx fs-btn fs-ico-btn" style="border-color:rgba(167,139,250,0.45);color:#ddd6fe;background:rgba(139,92,246,0.16);" title="বাংলা ফন্ট, বোল্ড ও ইটালিক" aria-label="ফন্ট সেটিংস">অ</button>
+            <button id="formula-fs-minus" type="button" class="btn-fx fs-btn fs-size" title="ফন্ট ছোট" aria-label="ফন্ট ছোট">A−</button>
+            <button id="formula-fs-plus" type="button" class="btn-fx fs-btn fs-size" title="ফন্ট বড়" aria-label="ফন্ট বড়">A+</button>
+            <button id="formula-zoom-pill" type="button" class="btn-fx fs-btn fs-zoom-pill hidden" aria-label="জুম রিসেট">100%</button>
+          </div>
+          <div id="formula-fs-more-menu" class="fs-more-menu hidden" role="menu">
+            <button type="button" data-proxy-fs="formula-fs-opt-btn" role="menuitem">অপটিমাম মাপ</button>
+            <button type="button" data-proxy-fs="formula-fs-studio-btn" role="menuitem">কলাম কাস্টমাইজ</button>
+            <button type="button" data-proxy-fs="formula-fs-minus" role="menuitem">ফন্ট ছোট (A−)</button>
+            <button type="button" data-proxy-fs="formula-fs-plus" role="menuitem">ফন্ট বড় (A+)</button>
+          </div>
+        </div>
+        <div id="formula-hero-header" class="palla-cmd-row flex items-center justify-between gap-2.5 flex-wrap lg:flex-nowrap">
+          <div id="formula-cmd-left" class="min-w-0 flex items-center gap-2 shrink-0">
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-cyan-600/20 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 4H6l7 8-7 8h12"/></svg>
+            </span>
+            <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight whitespace-nowrap">সূত্র ভান্ডার</h2>
+          </div>
+          <!-- Inline Subject Pills (moved into single 46px command row — reclaims ~120px vertical space!) -->
+          <div id="formula-subject-tabs" class="palla-subj-pills flex-1 min-w-0 order-3 lg:order-2"></div>
+          <div id="formula-cmd-right" class="flex items-center gap-1.5 flex-nowrap shrink-0 order-2 lg:order-3">
+            <button id="formula-return-btn" type="button" class="hidden fv-clean-btn h-8 px-2.5 rounded-lg text-xs font-extrabold items-center gap-1.5" style="border-color:rgba(56,189,248,0.55);color:#bae6fd;background:rgba(14,165,233,0.16);" title="আগের পেজে ফিরে যাও">
+              <span>← ফিরে যাও</span>
+            </button>
+            <button id="formula-toggle-add-btn" type="button" class="h-8 px-3 rounded-lg bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
+              <span>+ নতুন সূত্র</span>
+            </button>
+            <button id="formula-col-studio-btn" type="button" class="fv-clean-btn h-8 px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5" title="কলাম হাইড/শো, ফন্ট, পৃষ্ঠা-নং, নোটিফিকেশন ও হোভার কাস্টমাইজ করো">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+              <span>কলাম ও ভিউ</span>
+            </button>
+            <button id="formula-hero-font-btn" type="button" class="fv-clean-btn h-8 px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5" style="border-color:rgba(167,139,250,0.42);color:#ddd6fe;background:rgba(139,92,246,0.14);" title="বাংলা ফন্ট, বোল্ড, ইটালিক ও সাইজ">
+              <span>অ ফন্ট</span>
+            </button>
+            <button id="formula-fullscreen-btn" type="button" class="fv-clean-btn h-8 px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5" title="সব ডিভাইসে স্ক্রলযোগ্য ফুলস্ক্রিনে সূত্র পড়ো">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              <span>ফুলস্ক্রিন</span>
+            </button>
+            <button id="formula-hdr-print-btn" type="button" onclick="window.print()" class="fv-clean-btn rounded-lg inline-flex items-center justify-center shrink-0" title="প্রিন্ট বা PDF এক্সপোর্ট" aria-label="প্রিন্ট বা PDF এক্সপোর্ট">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </button>
+            <button id="formula-more-tools-btn" type="button" class="fv-clean-btn fv-tools-toggle h-8 px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5" aria-expanded="false" aria-controls="formula-more-tools-panel">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+              <span>টুলস</span>
+              <svg id="formula-more-tools-chev" class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clean Collapsible Tools & Admin Drawer (ZERO features removed!) -->
+        <div id="formula-more-tools-panel" class="hidden rounded-2xl fv-tools-card p-3 sm:p-3.5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 w-24 shrink-0">ডেটা ও AI</span>
+            <div class="flex items-center gap-1.5 flex-wrap flex-1">
+              <button id="formula-refresh-btn" type="button" class="fv-chip-btn h-8 px-2.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1" title="সিলেবাস ক্রমানুসারে পুনরায় সাজাও ও ক্লাউড আপডেট চেক করো">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span>রিফ্রেশ</span>
+              </button>
+              <button id="formula-packs-toggle-btn" type="button" class="fv-chip-btn h-8 px-2.5 rounded-lg text-[11px] font-bold" title="সংযুক্ত JSON ও অটো বাল্ক প্যাকগুলোর তালিকা">প্যাকসমূহ (<span id="formula-packs-count">০</span>)</button>
+              <button id="formula-copy-ai-prompt-btn" type="button" class="fv-chip-btn h-8 px-2.5 rounded-lg text-[11px] font-bold" title="AI-কে দিয়ে সূত্র বানানোর নমুনা ফরম্যাট কপি করো">AI প্রম্পট কপি</button>
+              <button id="formula-scan-questions-btn" type="button" class="fv-chip-btn h-8 px-2.5 rounded-lg text-[11px] font-bold" title="ড্রাফট ও প্রশ্নব্যাংকের ব্যাখ্যা থেকে সূত্র অটো সংগ্রহ করো">অটো সংগ্রহ</button>
+              <button id="formula-export-btn" type="button" class="fv-chip-btn h-8 px-2.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 17v4h16v-4"/></svg><span>এক্সপোর্ট</span></button>
+              <label id="formula-import-label" class="fv-chip-btn cursor-pointer h-8 px-2.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v4h16v-4"/></svg>
+                <span>ইমপোর্ট</span>
+                <input id="formula-import-input" type="file" accept=".json,application/json" multiple class="hidden" />
+              </label>
+              <button type="button" id="formula-sample-json-btn" class="fv-chip-btn h-8 px-2.5 rounded-lg text-[11px] font-bold">নমুনা JSON</button>
+              <button type="button" id="formula-imglight-btn" class="fv-chip-btn h-8 px-2.5 rounded-lg text-[11px] font-bold">ছবি: আসল</button>
+            </div>
+          </div>
+
+          <div id="formula-status-bar" class="pt-2.5 border-t border-[var(--pv-border)] flex flex-col sm:flex-row sm:items-start gap-2 text-xs">
+            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400 w-24 shrink-0 sm:pt-1">ক্লাউড ও ম্যানেজ</span>
+            <div class="flex-1 space-y-2">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-slate-200 font-semibold text-[11.5px]">
+                  <input id="formula-auto-collect-chk" type="checkbox" checked class="accent-cyan-500 rounded" />
+                  <span>সিলেবাস ক্রম (অধ্যায় ১ → ১২) ও অটো-সংগ্রহ</span>
+                </label>
+                <span id="formula-cloud-status-pill" class="px-2 py-0.5 rounded-full bg-sky-500/12 border border-sky-400/30 text-[10px] font-bold text-sky-300">লোকাল মোড</span>
+                <span id="formula-active-pack-badge" class="hidden px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-[10.5px] font-bold text-indigo-200 inline-flex items-center gap-1.5">
+                  <span id="formula-active-pack-label"></span>
+                  <button id="formula-clear-pack-filter-btn" type="button" class="text-rose-300 hover:text-white font-extrabold" title="প্যাক ফিল্টার সরাও">×</button>
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="formula-sync-cloud-btn" type="button" class="fv-chip-btn h-7 px-2.5 rounded-lg text-[10.5px] font-bold">ক্লাউড সিংক</button>
+                <button id="formula-publish-cloud-btn" type="button" class="hidden admin-only-ctrl fv-chip-btn fv-chip-amber h-7 px-2.5 rounded-lg text-[10.5px] font-bold">ফাইনাল প্রকাশ</button>
+                <button id="formula-clear-cloud-btn" type="button" class="hidden admin-only-ctrl fv-chip-btn fv-chip-rose h-7 px-2.5 rounded-lg text-[10.5px] font-bold">ক্লাউড মুছো</button>
+                <button id="formula-purge-cloud-local-btn" type="button" class="admin-only-ctrl fv-chip-btn fv-chip-amber h-7 px-2.5 rounded-lg text-[10.5px] font-bold" title="শুধু ক্লাউড-সিংক করা ছবিহীন পুরোনো সূত্র বাদ দাও">পুরোনো ক্লাউড বাদ</button>
+                <button id="formula-dedupe-btn" type="button" class="fv-chip-btn h-7 px-2.5 rounded-lg text-[10.5px] font-bold">ডুপ্লিকেট সরাও</button>
+                <button id="formula-clean-dummy-imgs-btn" type="button" class="fv-chip-btn fv-chip-rose h-7 px-2.5 rounded-lg text-[10.5px] font-bold">ডামি চিত্র সরাও</button>
+                <button id="formula-reset-admin-btn" type="button" class="hidden fv-chip-btn h-7 px-2.5 rounded-lg text-[10.5px] font-bold">অ্যাডমিন রিসেট</button>
+                <button id="formula-restore-defaults-btn" type="button" class="fv-chip-btn fv-chip-amber h-7 px-2.5 rounded-lg text-[10.5px] font-bold">ডিফল্ট ফিরিয়ে আনো</button>
+                <button id="formula-delete-all-btn" type="button" class="fv-chip-btn fv-chip-rose h-7 px-2.5 rounded-lg text-[10.5px] font-bold">সব সূত্র মুছো</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible 3-Tab Fine-Grained Formula Customization Studio -->
+        <div id="formula-col-studio-panel" class="hidden rounded-2xl glass-card border border-fuchsia-500/40 p-3.5 sm:p-4 space-y-3 rw-panel">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm font-extrabold text-fuchsia-200">সূক্ষ্ম কাস্টমাইজেশন স্টুডিও</h3>
+              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]">
+                <button type="button" data-fstudio-tab="cols" class="fstudio-tab-btn btn-fx h-7 px-2.5 rounded-lg text-[10.5px] font-bold bg-fuchsia-600 text-white">কলাম ও মাপ</button>
+                <button type="button" data-fstudio-tab="text" class="fstudio-tab-btn btn-fx h-7 px-2.5 rounded-lg text-[10.5px] font-bold text-slate-400 hover:text-white">ফন্ট ও লেখা</button>
+                <button type="button" data-fstudio-tab="app" class="fstudio-tab-btn btn-fx h-7 px-2.5 rounded-lg text-[10.5px] font-bold text-slate-400 hover:text-white">ভিউ ও অ্যাপ</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="formula-col-reset-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[11px] font-bold text-amber-300">ডিফল্ট মাপ</button>
+              <button id="formula-col-studio-close-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] font-bold text-slate-300">বন্ধ</button>
+            </div>
+          </div>
+
+          <!-- STUDIO TAB 1: Columns, Resize Sliders, Density, Borders, Alignment, Zebra, Image Height -->
+          <div id="fstudio-pane-cols" class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="serial" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>ক্রম</span></label>
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="visual" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>বস্তু ও চিত্র</span></label>
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="latex" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>সূত্র (LaTeX)</span></label>
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="vars" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>পরিচিতি</span></label>
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="unit" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>একক (LaTeX)</span></label>
+              <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input type="checkbox" data-fcol-vis="actions" class="fcol-vis-chk accent-cyan-500 rounded" checked /><span>অ্যাকশন</span></label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-[10.5px] bg-[#0D0F17]/75 border border-[#252A3B] rounded-xl p-3">
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>ক্রম</span><span id="fcol-w-serial-lbl" class="text-cyan-300 tabular-nums">48px</span></div><input data-fcol-width="serial" type="range" min="38" max="110" step="2" value="48" class="fcol-width-slider w-full accent-cyan-500" /></label>
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>বস্তু/চিত্র</span><span id="fcol-w-visual-lbl" class="text-cyan-300 tabular-nums">148px</span></div><input data-fcol-width="visual" type="range" min="96" max="320" step="4" value="148" class="fcol-width-slider w-full accent-cyan-500" /></label>
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>সূত্র</span><span id="fcol-w-latex-lbl" class="text-cyan-300 tabular-nums">316px</span></div><input data-fcol-width="latex" type="range" min="160" max="760" step="8" value="316" class="fcol-width-slider w-full accent-cyan-500" /></label>
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>পরিচিতি</span><span id="fcol-w-vars-lbl" class="text-cyan-300 tabular-nums">220px</span></div><input data-fcol-width="vars" type="range" min="120" max="480" step="8" value="220" class="fcol-width-slider w-full accent-cyan-500" /></label>
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>একক</span><span id="fcol-w-unit-lbl" class="text-cyan-300 tabular-nums">104px</span></div><input data-fcol-width="unit" type="range" min="72" max="240" step="4" value="104" class="fcol-width-slider w-full accent-cyan-500" /></label>
+              <label class="space-y-1"><div class="flex justify-between text-slate-300 font-semibold"><span>অ্যাকশন</span><span id="fcol-w-actions-lbl" class="text-cyan-300 tabular-nums">104px</span></div><input data-fcol-width="actions" type="range" min="76" max="200" step="4" value="104" class="fcol-width-slider w-full accent-cyan-500" /></label>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[10.5px] font-semibold text-emerald-300 mb-1">টেবিল ঘনত্ব</label>
+                <select id="formula-table-density-select" class="w-full h-9 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="compact">সঙ্কুচিত</option>
+                  <option value="normal" selected>সাধারণ</option>
+                  <option value="spacious">প্রশস্ত</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-sky-300 mb-1">বর্ডার স্টাইল</label>
+                <select id="formula-table-border-select" class="w-full h-9 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="subtle">হালকা</option>
+                  <option value="normal" selected>স্পষ্ট</option>
+                  <option value="book">বই স্টাইল</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-violet-300 mb-1">লেখার অবস্থান (অ্যালাইন)</label>
+                <select id="formula-cell-align-select" class="w-full h-9 px-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="left">বামে</option>
+                  <option value="center" selected>মাঝে</option>
+                </select>
+              </div>
+              <label class="h-9 mt-auto flex items-center gap-2 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold text-xs">
+                <input id="formula-zebra-chk" type="checkbox" class="accent-cyan-500 rounded" />
+                <span>জোড়-বিজোড় সারি রঙ</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- STUDIO TAB 2: Font Family, Equation Scale, Image Height, Page Refs Strip, T-tags, Tips, Units Mode -->
+          <div id="fstudio-pane-text" class="hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div>
+                <label class="block text-[10.5px] font-semibold text-cyan-300 mb-1">সূত্রের বাংলা ফন্ট</label>
+                <select id="formula-font-family-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="default">ডিফল্ট (অ্যাপ ফন্ট)</option>
+                  <option value="tiro">Tiro Bangla (বই স্টাইল)</option>
+                  <option value="hind">Hind Siliguri (শার্প)</option>
+                  <option value="noto">Noto Sans Bengali (ক্লিন)</option>
+                  <option value="notoserif">Noto Serif Bengali (সেরিফ)</option>
+                  <option value="anek">Anek Bangla (জ্যামিতিক)</option>
+                  <option value="baloo">Baloo Da 2 (রাউন্ডেড)</option>
+                  <option value="mina">Mina (মিনিমাল)</option>
+                </select>
+              </div>
+              <label class="space-y-1 bg-[#0D0F17]/75 border border-[#252A3B] rounded-xl px-3 py-1.5">
+                <div class="flex justify-between text-[10.5px] text-slate-300 font-semibold"><span>সমীকরণের স্কেল</span><span id="formula-eq-scale-lbl" class="text-cyan-300 tabular-nums">১০০%</span></div>
+                <input id="formula-eq-scale-slider" type="range" min="0.75" max="1.35" step="0.05" value="1" class="w-full accent-cyan-500" />
+              </label>
+              <label class="space-y-1 bg-[#0D0F17]/75 border border-[#252A3B] rounded-xl px-3 py-1.5">
+                <div class="flex justify-between text-[10.5px] text-slate-300 font-semibold"><span>ছবির সর্বোচ্চ উচ্চতা</span><span id="formula-img-h-lbl" class="text-cyan-300 tabular-nums">96px</span></div>
+                <input id="formula-img-h-slider" type="range" min="60" max="200" step="8" value="96" class="w-full accent-violet-500" />
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+              <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input id="formula-show-tips-chk" type="checkbox" checked class="accent-amber-500 rounded" /><span>সূত্রের টিপস/নোট দেখাও</span></label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input id="formula-show-pagerefs-chk" type="checkbox" class="accent-rose-500 rounded" /><span>পৃষ্ঠা নম্বর দেখাও</span></label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold"><input id="formula-show-ttags-chk" type="checkbox" class="accent-sky-500 rounded" /><span>(T-01) ট্যাগ দেখাও</span></label>
+              <button id="formula-strip-pagerefs-btn" type="button" class="btn-fx px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-bold text-[11px]">পৃষ্ঠা লেখা স্থায়ীভাবে সরাও</button>
+            </div>
+          </div>
+
+          <!-- STUDIO TAB 3: Hover Popout, Top-Right Notifications (Default OFF), Topic Notes, Fullscreen -->
+          <div id="fstudio-pane-app" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div>
+              <label class="block text-[10.5px] font-semibold text-amber-300 mb-1">হোভার পপআউট মোড</label>
+              <select id="formula-hover-mode-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                <option value="off">বন্ধ রাখো (ডিফল্ট)</option>
+                <option value="card">শুধু কার্ডে দেখাও</option>
+                <option value="table">শুধু বই শিটে দেখাও</option>
+                <option value="both">কার্ড + বই শিট</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-semibold text-sky-300 mb-1">হোভার পপআউট গতি</label>
+              <select id="formula-hover-delay-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                <option value="80">দ্রুত (80ms)</option>
+                <option value="220" selected>স্বাভাবিক (220ms)</option>
+                <option value="450">ধীরে (450ms)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10.5px] font-semibold text-rose-300 mb-1">উপরের ডানদিকের নোটিফিকেশন</label>
+              <select id="global-toast-mode-select" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                <option value="off" selected>বন্ধ রাখো (ডিফল্ট)</option>
+                <option value="errors">শুধু জরুরি / এরর</option>
+                <option value="all">সব নোটিফিকেশন</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <label class="w-full h-9 flex items-center gap-2 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] cursor-pointer text-slate-200 font-semibold text-xs">
+                <input id="formula-auto-open-notes-chk" type="checkbox" checked class="accent-violet-500 rounded" />
+                <span>টপিক নোট স্বয়ংক্রিয় খোলা</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Attached JSON Packs & Syllabus Coverage Manager -->
+        <div id="formula-packs-panel" class="hidden rounded-2xl glass-card border border-indigo-500/40 p-3.5 sm:p-4 space-y-3 rw-panel">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="text-sm font-extrabold text-indigo-200">সংযুক্ত JSON ফাইল ও সিলেবাস কভারেজ ম্যানেজার</h3>
+              <p class="text-[11px] text-slate-400">কোন ফাইল অ্যাড করা হয়েছে, কয়টি ডুপ্লিকেট বাদ গেছে, কোনটি রিমুভ করা যাবে এবং কোন অধ্যায় এখনো বাকি আছে — সব এখানে দেখুন।</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="btn-fx cursor-pointer h-8 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold inline-flex items-center">
+                <span>+ আরও JSON যোগ</span>
+                <input id="formula-pack-quick-import" type="file" accept=".json,application/json" multiple class="hidden" />
+              </label>
+              <button id="formula-packs-close-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] font-bold text-slate-300">বন্ধ</button>
+            </div>
+          </div>
+          <div id="formula-packs-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+          <div class="rounded-xl bg-[#0D0F17]/80 border border-[#252A3B] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-[11.5px] font-extrabold text-cyan-300">সিলেবাসের ক্রম অনুযায়ী অধ্যায় স্ট্যাটাস (কোনটা আছে ✓ / কোনটা বাকি)</div>
+              <span id="formula-syllabus-coverage-summary" class="text-[10.5px] font-bold text-emerald-300 tabular-nums">—</span>
+            </div>
+            <div id="formula-syllabus-grid" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Collapsible Add New Formula Panel (Manual Form + AI Bulk Text Paste) -->
+        <div id="formula-add-panel" class="hidden rounded-2xl glass-card border border-cyan-500/35 p-4 sm:p-5 space-y-3 rw-panel">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="formula-form-mode-title" class="text-sm sm:text-base font-extrabold text-cyan-300">নতুন সূত্র যোগ করো</h3>
+              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B]">
+                <button type="button" data-fadd-tab="single" class="fadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold bg-cyan-600 text-white">একক সূত্র</button>
+                <button type="button" data-fadd-tab="bulk" class="fadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white">AI টেক্সট পেস্ট</button>
+              </div>
+            </div>
+            <button id="formula-cancel-edit-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] font-bold text-slate-300">বন্ধ</button>
+          </div>
+
+          <!-- TAB A: Single Formula Form -->
+          <div id="formula-panel-single" class="space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] text-slate-400">জটিল একাধিক সমীকরণের জন্য <code>\\</code> দিয়ে নতুন লাইন দাও যাতে কখনো ভেঙে না যায়</span>
+              <button id="formula-sample-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[10.5px] font-bold text-violet-200">নমুনা বসাও</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">বিষয়</label>
+                <select id="formula-in-subject" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="auto">অটো শনাক্ত</option>
+                  <option value="physics">পদার্থবিজ্ঞান</option>
+                  <option value="chemistry">রসায়ন</option>
+                  <option value="math">গণিত</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">পত্র</label>
+                <select id="formula-in-paper" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="auto">অটো</option>
+                  <option value="1">১ম পত্র</option>
+                  <option value="2">২য় পত্র</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-300 mb-1">ক্যাটাগরি</label>
+                <select id="formula-in-level" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-amber-500/30 text-amber-200 text-xs font-semibold outline-none rw-field">
+                  <option value="basic">সাধারণ সূত্র</option>
+                  <option value="advanced">★ অ্যাডভান্স সূত্র</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">টপিক / অধ্যায়</label>
+                <input id="formula-in-topic" type="text" placeholder="খালি রাখলে অটো" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500 rw-field" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">সূত্রের শিরোনাম / বস্তু *</label>
+                <input id="formula-in-title" type="text" placeholder="যেমন: সরু দণ্ডের জড়তার ভ্রামক (মধ্যবিন্দুগামী অক্ষ)" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500 rw-field" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">শর্ত / কমন ভুল / টিপস</label>
+                <input id="formula-in-tip" type="text" placeholder="যেমন: θ = 45° হলে পাল্লা সর্বোচ্চ" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500 rw-field" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-cyan-300 mb-1">LaTeX সূত্র * (প্রতি লাইন আলাদা রাখতে <code>\\</code> দাও)</label>
+                <textarea id="formula-in-latex" rows="2" placeholder="I = \frac{1}{12}ML^2" class="w-full p-2.5 rounded-xl bg-[#0D0F17] border border-cyan-500/35 focus:border-cyan-400 outline-none text-xs text-white font-mono resize-y rw-field"></textarea>
+              </div>
+              <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-2.5 flex flex-col justify-center min-h-[68px]">
+                <div class="text-[10px] text-slate-500 font-semibold mb-1">লাইভ প্রিভিউ:</div>
+                <div id="formula-live-preview" class="text-sm text-cyan-100 text-center overflow-x-auto math-render formula-eq-box">—</div>
+              </div>
+            </div>
+
+            <div>
+              <details class="mb-2 rounded-xl border border-[#252A3B] p-3 text-xs text-slate-300"><summary class="font-semibold cursor-pointer">নমুনা: কীভাবে সূত্র লিখবে</summary>
+<p class="mt-2">পরিচিতির প্রতি লাইনে: প্রতীক | অর্থ | একক। বাংলা লেখার ভেতরের গাণিতিক অংশ $ চিহ্নের মাঝে রাখো। একক না থাকলে ফাঁকা রাখো। মডুলাসের জন্য | না লিখে \lvert x \rvert লেখো।</p>
+<pre class="mt-2 overflow-x-auto select-all">পদার্থ, সূত্র: v^2 = u^2 + 2as
+v | শেষ বেগ | m/s
+u | আদি বেগ | m/s
+
+রসায়ন, সূত্র: pH = -\log[H^+]
+[H^+] | হাইড্রোজেন আয়নের ঘনমাত্রা | mol/L
+
+গণিত (কণিক: পরাবৃত্ত), সূত্র: y^2 = 4ax
+a | শীর্ষ থেকে উপকেন্দ্রের দূরত্ব, উপকেন্দ্র $(a, 0)$ |</pre></details>
+<label class="block text-[11px] font-semibold text-emerald-300 mb-1">রাশি পরিচিতি ও একক (প্রতি লাইনে: LaTeX প্রতীক | অর্থ | একক)</label>
+              <textarea id="formula-in-vars" rows="3" placeholder="M | দণ্ডের মোট ভর | kg&#10;L | দণ্ডের মোট দৈর্ঘ্য | m&#10;\theta | নিক্ষেপ কোণ | ডিগ্রি/রেডিয়ান" class="w-full p-2.5 rounded-xl bg-[#0D0F17] border border-emerald-500/25 focus:border-emerald-400 outline-none text-xs text-white placeholder-slate-500 font-mono resize-y rw-field"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-fuchsia-300 mb-1">SVG চিত্র / গ্রাফ টেমপ্লেট</label>
+                <select id="formula-in-graph-kind" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="">চিত্র/গ্রাফ নেই</option>
+                  <option value="moi-rod-center">সরু দণ্ড (মধ্যবিন্দু অক্ষ)</option>
+                  <option value="moi-rod-end">সরু দণ্ড (এক প্রান্ত অক্ষ)</option>
+                  <option value="moi-ring">বৃত্তাকার রিং</option>
+                  <option value="moi-disk">বৃত্তাকার চাকতি</option>
+                  <option value="moi-cylinder">নিরেট সিলিন্ডার</option>
+                  <option value="moi-sphere-solid">নিরেট গোলক</option>
+                  <option value="moi-sphere-hollow">ফাঁপা গোলক</option>
+                  <option value="projectile">প্রক্ষেপক প্যারাবোলা</option>
+                  <option value="vector">ভেক্টর ও লব্ধি</option>
+                  <option value="graph-linear">সরলরেখা গ্রাফ</option>
+                  <option value="graph-quad">পরাবৃত্ত গ্রাফ (y=x²)</option>
+                  <option value="graph-sin">সাইন তরঙ্গ (SHM)</option>
+                  <option value="graph-cos">কোসাইন গ্রাফ</option>
+                  <option value="circuit-series">শ্রেণি সার্কিট</option>
+                  <option value="circuit-parallel">সমান্তরাল সার্কিট</option>
+                  <option value="triangle">সমকোণী ত্রিভুজ</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">গ্রাফ মান (ঐচ্ছিক)</label>
+                <input id="formula-in-graph-params" type="text" placeholder="যেমন: 20, 45" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white placeholder-slate-500 rw-field" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">কাস্টম SVG কোড</label>
+                <input id="formula-in-raw-svg" type="text" placeholder="<svg viewBox=&quot;0 0 240 130&quot;>...</svg>" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white font-mono placeholder-slate-500 rw-field" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-sky-300 mb-1">অথবা ছবি আপলোড / লিংক</label>
+                <div class="flex items-center gap-1.5">
+                  <input id="formula-in-img-url" type="text" placeholder="https://..." class="flex-1 min-w-0 h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white placeholder-slate-500 rw-field" />
+                  <label class="btn-fx cursor-pointer h-9 px-2.5 rounded-xl bg-[#1C2030] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 inline-flex items-center shrink-0" title="ছবি ফাইল আপলোড করো">
+                    <span>ফাইল</span>
+                    <input id="formula-in-img-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="formula-in-clear-img-btn" type="button" class="btn-fx h-9 px-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-[10.5px] font-bold text-rose-300 shrink-0" title="সব ছবি/SVG সরাও">×</button>
+                </div>
+              </div>
+            </div>
+
+            <button id="formula-save-btn" type="button" class="dash-btn-lift btn-sheen w-full h-10 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-500 hover:to-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-cyan-600/20">সূত্র ভান্ডারে সেভ করো</button>
+          </div>
+
+          <!-- TAB B: Simple Copy-Ready AI Bulk Text Paste (Supports Image 2 & 3 Style with SVG!) -->
+          <div id="formula-panel-bulk" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-[11px] text-slate-300">AI-কে প্রম্পট কপি করে দাও → প্রাপ্ত জটিল LaTeX + SVG ফরম্যাট এখানে পেস্ট করে এক ক্লিকে সব সূত্র সেভ করো!</div>
+              <div class="flex items-center gap-1.5">
+                <button id="formula-bulk-copy-prompt-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[10.5px] font-bold text-violet-200">AI প্রম্পট কপি</button>
+                <button id="formula-bulk-sample-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-[10.5px] font-bold text-emerald-200">নমুনা বসাও (চিত্রসহ)</button>
+              </div>
+            </div>
+            <textarea id="formula-bulk-textarea" rows="8" placeholder="ক্রম: 1&#10;বিষয়: পদার্থবিজ্ঞান&#10;পত্র: ১ম পত্র&#10;টপিক: নিউটনীয় বলবিদ্যা&#10;ক্যাটাগরি: অ্যাডভান্স&#10;শিরোনাম: সরু দণ্ড (মধ্যবিন্দুগামী অক্ষ)&#10;সূত্র: $$I = \frac{1}{12}ML^2$$&#10;রাশি:&#10;- M | দণ্ডের মোট ভর | \mathrm{kg}&#10;- L | দণ্ডের মোট দৈর্ঘ্য | \mathrm{m}&#10;টিপস: প্রান্তগামী অক্ষ হলে সমান্তরাল অক্ষ উপপাদ্যে ML²/3 হয়।&#10;চিত্রSVG: <svg viewBox=&quot;0 0 240 128&quot;>...</svg>&#10;---" class="w-full p-3 rounded-xl bg-[#0D0F17] border border-cyan-500/30 outline-none text-xs text-white font-mono leading-relaxed resize-y rw-field"></textarea>
+            <button id="formula-bulk-parse-btn" type="button" class="dash-btn-lift btn-sheen w-full h-10 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white text-xs sm:text-sm font-bold shadow-lg">টেক্সট থেকে সূত্রগুলো অটো সেভ করো</button>
+          </div>
+        </div>
+
+        <!-- Clean 2-Row Responsive Filter Bar (Subject pills moved inline into #formula-hero-header!) -->
+        <div id="formula-filter-card" class="rounded-2xl glass-card border border-[#252A3B] p-2 sm:p-2.5 space-y-2 overflow-x-clip rw-panel">
+          <div class="flex items-center gap-1.5 flex-wrap xl:flex-nowrap min-w-0">
+            <div class="relative flex-1 min-w-[160px]">
+              <svg class="w-3.5 h-3.5 text-slate-500 pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="formula-search-input" type="text" placeholder="টপিক, অধ্যায়, সূত্র বা রাশি খুঁজো..." class="w-full h-8 pl-8 pr-2.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-cyan-500 outline-none text-xs text-white placeholder-slate-500 rw-field" />
+            </div>
+            <span id="formula-count-pill" class="px-2 h-8 inline-flex items-center rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-cyan-300 tabular-nums shrink-0 text-center">০টি</span>
+            <div id="formula-paper-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+            <div id="formula-level-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+            <div id="formula-view-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
+            <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0" title="ফন্ট সাইজ ছোট/বড় করো">
+              <button id="formula-font-minus" type="button" class="btn-fx h-7 px-1.5 rounded-md text-[10.5px] font-extrabold text-slate-300 hover:text-white">A−</button>
+              <button id="formula-font-reset" type="button" class="btn-fx h-7 px-1 rounded-md text-[10px] font-bold text-cyan-300 tabular-nums">১০০%</button>
+              <button id="formula-font-plus" type="button" class="btn-fx h-7 px-1.5 rounded-md text-[10.5px] font-extrabold text-slate-300 hover:text-white">A+</button>
+            </div>
+            <button id="formula-extra-opts-btn" type="button" class="fv-clean-btn h-8 px-2 rounded-lg text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0" title="ক্রম, বাংলা/ইংরেজি ফন্ট ও হোভার সেটিংস" aria-expanded="false" aria-controls="formula-extra-opts-pop">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
+              <span class="hidden sm:inline">সেটিংস</span>
+            </button>
+          </div>
+          <!-- Secondary Formula Settings Popover Row (closed by default — reclaims ~44px!) -->
+          <div id="formula-extra-opts-pop" class="hidden flex items-center gap-1.5 flex-wrap pt-2 border-t border-[#252A3B]/70 min-w-0 w-full">
+            <select id="formula-sort-select" class="h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 outline-none cursor-pointer shrink-0 rw-field" title="সাজানোর ক্রম">
+              <option value="chrono">সিলেবাস ক্রম (১ম → শেষ)</option>
+              <option value="newest">নতুন আগে</option>
+              <option value="title">T-নম্বর / নাম</option>
+            </select>
+            <select id="formula-font-quick-select" class="h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-cyan-200 outline-none cursor-pointer shrink-0 rw-field" title="সূত্রের বাংলা ফন্ট বদলাও">
+              <option value="default">বাংলা: অ্যাপ</option>
+              <option value="tiro">Tiro Bangla</option>
+              <option value="hind">Hind Siliguri</option>
+              <option value="noto">Noto Sans</option>
+              <option value="notoserif">Noto Serif</option>
+              <option value="anek">Anek Bangla</option>
+              <option value="baloo">Baloo Da 2</option>
+              <option value="mina">Mina</option>
+            </select>
+            <select id="formula-enfont-quick-select" class="enfont-select h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-violet-200 outline-none cursor-pointer shrink-0 rw-field" title="ইংরেজি ও সংখ্যার ফন্ট বদলাও">
+              <option value="inter">ইংরেজি: স্ট্যান্ডার্ড</option>
+              <option value="latex">ইংরেজি: LaTeX সেরিফ</option>
+            </select>
+            <button id="formula-hover-quick-btn" type="button" class="btn-fx h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-400 hover:text-white whitespace-nowrap shrink-0" title="হোভার পপআউট চালু/বন্ধ (বাই ডিফল্ট বন্ধ)">হোভার: বন্ধ</button>
+          </div>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button id="formula-chips-prev" type="button" class="btn-fx relative z-[2] w-7 h-7 rounded-full bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white hover:border-cyan-400/60 flex items-center justify-center shrink-0 text-sm font-bold" title="বামে স্ক্রোল">‹</button>
+            <div id="formula-topic-chips" class="formula-chip-strip flex-1 min-w-0 flex items-center gap-1.5 flex-nowrap overflow-x-auto pb-0.5" style="contain:paint;"></div>
+            <button id="formula-chips-next" type="button" class="btn-fx relative z-[2] w-7 h-7 rounded-full bg-[#0D0F17] border border-[#252A3B] text-slate-300 hover:text-white hover:border-cyan-400/60 flex items-center justify-center shrink-0 text-sm font-bold" title="ডানে স্ক্রোল">›</button>
+            <button id="formula-topic-expand-btn" type="button" class="btn-fx relative z-[2] h-7 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-violet-300 hover:text-white whitespace-nowrap shrink-0" title="সব টপিক একসাথে ছড়িয়ে দেখো">সব দেখাও</button>
+          </div>
+          <!-- Row 2: Clickable Sub-Topic Navigation Bar (e.g. নিউটনীয় বলবিদ্যা -> ঘর্ষণ | রাস্তার ব্যাংকিং | জড়তার ভ্রামক | রকেট...) -->
+          <div id="formula-subtopic-bar" class="hidden pt-2 border-t border-[#252A3B]/70 flex items-center gap-1.5 min-w-0">
+            <span class="text-[10.5px] font-extrabold text-emerald-300 whitespace-nowrap shrink-0">সাব-টপিক:</span>
+            <div id="formula-subtopic-chips" class="formula-chip-strip flex-1 min-w-0 flex items-center gap-1.5 flex-wrap pb-0.5"></div>
+          </div>
+          <!-- Always-Visible 1-Click Column Hide/Show Pill Bar (Visible in Book Sheet & All Sheet!) -->
+          <div id="formula-quick-cols-bar" class="hidden pt-2 border-t border-[#252A3B]/80 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10.5px] font-extrabold text-cyan-300 whitespace-nowrap">কলাম হাইড/শো:</span>
+              <div id="formula-quick-col-pills" class="flex items-center gap-1 flex-wrap"></div>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+              <span class="hidden md:inline">💡 হেডারের ডান প্রান্ত টেনে রিসাইজ করো (ডাবল-ক্লিক = রিসেট)</span>
+              <button id="formula-quick-cols-reset-btn" type="button" class="btn-fx px-2 py-0.5 rounded-lg bg-[#0D0F17] hover:bg-amber-500/15 border border-[#252A3B] text-[10px] font-bold text-amber-300 whitespace-nowrap">সব কলাম ও মাপ রিসেট</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Resize Guide Line & Pixel Readout -->
+        <div id="col-resize-guide" class="hidden" aria-hidden="true"></div>
+        <div id="col-resize-badge" class="hidden" aria-hidden="true"></div>
+
+        <!-- Unified Single-Line Breadcrumb Top Bar (v46: sidebar-aware, zero-overlap 3-slot flex) -->
+        <div id="immersive-fs-top-shield" class="hidden" aria-hidden="true"></div>
+        <nav id="formula-docked-jump-header" class="hidden" aria-label="সূত্র নেভিগেশন ও পাথ জাম্পার">
+          <div id="fdjh-bc-slot"></div>
+          <div id="fdjh-right-slot">
+            <button id="fdjh-view-toggle-btn" type="button" class="fdjh-act-btn fdjh-act-view" title="কার্ড বা বই শিট বদলাও">কার্ডে যাও</button>
+            <button id="fdjh-fs-open-btn" type="button" class="fdjh-act-btn" title="ফুলস্ক্রিন রিডিং মোড">ফুলস্ক্রিন</button>
+            <button id="fdjh-exit-imm-btn" type="button" class="fdjh-act-btn fdjh-act-exit" title="ফুলস্ক্রিন থেকে বের হও">বের হও</button>
+          </div>
+          <div id="formula-topic-jump-track" class="fdjh-chips-row" aria-hidden="true"></div>
+        </nav>
+        <!-- Synced Customizable Table Column Header Bar (v32: 14px resize handles + hide/restore) -->
+        <div id="formula-table-sticky-hdr" class="hidden" role="region" aria-label="টেবিল কলাম হেডার">
+          <div id="ftsh-scroll-mask" class="ftsh-scroll-mask"><div id="ftsh-inner" class="ftsh-inner"></div></div>
+          <button type="button" id="ftsh-restore-cols-btn" class="ftsh-restore-cols-btn hidden" title="লুকানো সব কলাম দেখাও">+ কলাম</button>
+        </div>
+
+        <!-- Topic-Grouped Formula Cards OR Crisp Book-Style Serial Table Sheet (Virtualized Chunked Mount) -->
+        <div id="formula-list-grid" class="space-y-4 min-w-0 max-w-full"></div>
+      </section>

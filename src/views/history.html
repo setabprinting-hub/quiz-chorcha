@@ -1,0 +1,75 @@
+      <section id="view-history" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6 rw-view">
+        <div class="flex items-center justify-between flex-wrap gap-3 rw-page-header">
+          <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+              </span>
+              <span>ম্যাচ অ্যানালাইসিস হিস্ট্রি ও ভুলের ধরন</span>
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">আগের সব ম্যাচের স্থায়ী ফলাফল দেখো অথবা প্রয়োজনে হিস্ট্রি অটো-সেভ বন্ধ/রিমুভ করো।</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-pref-key="historyAutoSave" class="game-pref-toggle-btn toggle-history-autosave-btn btn-fx px-3.5 py-2 rounded-xl text-xs font-bold border border-[#252A3B]" title="ম্যাচ শেষে স্বয়ংক্রিয়ভাবে হিস্ট্রি সেভ হবে কি না">
+              অটো-সেভ: চালু ✓
+            </button>
+            <button type="button" class="clear-all-history-btn hidden btn-fx px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-bold inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <span>সব হিস্ট্রি রিমুভ করো</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 1: Per-Player Mistake & Weakness Analyzer -->
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-5 space-y-4 rw-panel">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                </span>
+                <span>কার ভুল কিরকম হচ্ছে (ভুলের বিশ্লেষণ)</span>
+              </h3>
+              <p class="text-xs text-slate-400">প্লেয়ার বেছে নিয়ে তার মোট পারফরম্যান্স ও ভুল করা প্রশ্নগুলো দেখো</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="history-player-select" class="px-3.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs sm:text-sm font-bold text-white outline-none rw-field">
+                <option value="all">সব প্লেয়ারের ভুল</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="history-player-stats-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-rose-300 inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <span>ভুল ও মিস হওয়া প্রশ্নসমূহের তালিকা:</span>
+              </span>
+              <span id="history-mistakes-count" class="text-xs font-bold text-slate-400">০টি</span>
+            </div>
+            <div id="history-mistakes-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Section 2: Saved Previous Match Analyses -->
+        <div class="rounded-2xl glass-card border border-[#252A3B] p-5 space-y-4 rw-panel">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+              </span>
+              <span>আগের সেভ করা ম্যাচ অ্যানালাইসিস</span>
+            </h3>
+            <div class="flex items-center gap-2.5">
+              <button id="clear-all-history-btn" type="button" class="clear-all-history-btn hidden btn-fx px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-xs font-bold inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <span>সব খেলা খালি করো</span>
+              </button>
+              <span id="history-matches-total-badge" class="text-xs font-bold text-emerald-400">মোট ০টি ম্যাচ</span>
+            </div>
+          </div>
+          <div id="history-matches-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>

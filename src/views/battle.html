@@ -1,0 +1,330 @@
+      <section id="view-battle" class="view-section hidden flex-1 flex flex-col justify-between min-h-screen lg:min-h-0 rw-view">
+        <!-- Top Battle HUD (Ultra-slim & clean; full-width 3.5px glowing timer rail on mobile so it NEVER crushes to 2px!) -->
+        <div id="battle-top-hud" class="sticky top-0 z-20 bg-[#0D0F17] border-b border-[#252A3B] px-2 sm:px-6 pt-1.5 pb-2.5 sm:py-2 transition-colors duration-200">
+          <div class="max-w-4xl lg:max-w-[1680px] mx-auto space-y-1.5 lg:space-y-0">
+            <!-- Row 1: Integrated Menu, Exit, Numeric Timer, Q Counter, Tools & Audio -->
+            <div class="flex items-center justify-between gap-1 sm:gap-2">
+              <div class="flex items-center gap-[3px] sm:gap-2 min-w-0 shrink-0">
+                <button id="battle-mobile-menu-btn" type="button" class="lg:hidden btn-fx p-[5px] sm:p-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-200 hover:bg-[#1C2030] flex items-center justify-center shrink-0" title="মেনু খুলুন" aria-label="মেনু খুলুন">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+
+                <button id="battle-top-menu-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden pc-menu-toggle-action btn-fx px-2.5 py-1.5 rounded-xl bg-[#151823] border border-violet-500/40 text-slate-200 hover:text-white hover:bg-[#1C2030] flex items-center gap-1.5 text-xs font-bold shrink-0" title="সাইড মেনু খুলুন [J]">
+                  <svg class="w-3.5 h-3.5 text-violet-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                  <span class="hidden xl:inline">মেনু</span>
+                </button>
+
+                <button id="battle-exit-btn" class="btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-400 hover:text-white hover:bg-[#1C2030] shrink-0" title="ব্যাটেল ছাড়ুন">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+
+              <div id="battle-timer-bar-wrap" class="max-lg:absolute max-lg:left-0 max-lg:right-0 max-lg:bottom-0 max-lg:h-[3.5px] max-lg:rounded-none max-lg:border-0 lg:flex-1 lg:h-2.5 lg:rounded-full lg:border bg-[#1C2030] border-[#252A3B] overflow-hidden">
+                <div id="battle-timer-bar" class="h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 lg:rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]" style="transform-origin: left center; transform: scaleX(1); will-change: transform;"></div>
+              </div>
+
+              <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <div id="battle-total-timer-pill" class="hidden px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-[10px] sm:text-xs font-extrabold text-amber-300 shrink-0 tabular-nums whitespace-nowrap" title="মোট পরীক্ষার বাকি সময়">মোট ১৫:০০</div>
+                <div id="battle-timer-num" class="text-[11px] sm:text-sm font-extrabold text-emerald-400 min-w-[26px] sm:w-10 text-center tabular-nums">৪৫s</div>
+                <div id="battle-timer-spacer" class="hidden lg:block lg:flex-1"></div>
+                <div id="battle-q-counter" class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-[#151823] border border-[#252A3B] text-[10.5px] sm:text-xs font-bold text-slate-200 shrink-0 tabular-nums">১/৫</div>
+              </div>
+
+              <div class="flex items-center gap-[3px] sm:gap-1.5 shrink-0">
+                <button id="battle-layout-studio-btn" type="button" data-kbd="লেআউট" data-kbd-pos="bottom" class="open-layout-studio-btn hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-emerald-300 hover:text-white items-center justify-center" title="পিসি লেআউট স্টুডিও ও প্রিসেট">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/><path d="M9 11h12"/></svg>
+                </button>
+
+                <button id="battle-layout-swap-btn" type="button" data-kbd="L" data-kbd-pos="bottom" class="unified-swap-btn hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                </button>
+
+                <button id="battle-top-live-time-btn" type="button" data-kbd="T" data-kbd-pos="bottom" class="open-live-time-btn hidden max-sm:hidden btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-emerald-500/45 text-emerald-300 hover:text-white flex items-center justify-center" title="চলমান পরীক্ষার সময় বাড়াও/কমাও (হোস্ট)">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
+                </button>
+
+                <button type="button" class="toggle-fullscreen-btn btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="ফুল-স্ক্রিন মোড (উপরের সাইডবার ও ব্রাউজার বার সরাও)" aria-label="ফুল-স্ক্রিন মোড">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                </button>
+
+                <button id="palette-open-battle-btn" data-kbd="K" data-kbd-pos="bottom" class="open-palette-btn btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-amber-300 hover:text-white flex items-center justify-center" title="থিম ও কালার প্যালেট">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                </button>
+
+                <button id="game-toggles-battle-btn" data-kbd="G" data-kbd-pos="bottom" class="open-game-toggles-btn btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-teal-300 hover:text-white flex items-center justify-center" title="গেম কন্ট্রোল ও সেকশন হাইড">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                </button>
+
+                <button id="battle-top-mic-btn" type="button" data-kbd="M" data-kbd-pos="bottom" class="toggle-self-mic-icon-btn btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white flex items-center justify-center" title="পার্মানেন্ট মাইক্রোফোন চালু / বন্ধ [M]">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                </button>
+
+                <button id="battle-top-muteall-btn" type="button" data-kbd="N" data-kbd-pos="bottom" class="toggle-mute-all-voices-btn btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-sky-300 hover:text-white flex items-center justify-center" title="সবাইকে মিউট / আনমিউট রাখো [N]">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                </button>
+
+                <button id="sound-toggle-btn" data-kbd="S" data-kbd-pos="bottom" class="hidden sm:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-emerald-400 hover:text-white items-center justify-center" title="সাউন্ড চালু/বন্ধ">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14"/></svg>
+                </button>
+
+                <button id="battle-shortcuts-btn" type="button" data-kbd="?" data-kbd-pos="bottom" class="hidden lg:flex kbd-hint-only-desktop btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white items-center justify-center" title="সব কীবোর্ড শর্টকাট দেখুন [?]">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></svg>
+                </button>
+
+                <button id="battle-gear-menu-btn" type="button" class="btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-200 hover:text-white hover:border-emerald-400/50 flex items-center justify-center shrink-0" title="ব্যাটেল কন্ট্রোল ও কার্সর মেনু" aria-label="ব্যাটেল মেনু" onclick="(function(btn){var old=document.getElementById('battle-gear-popover');if(old){old.remove();return;}var p=document.createElement('div');p.id='battle-gear-popover';p.innerHTML='<div class=&quot;bgp-hdr&quot;>ব্যাটেল কন্ট্রোল মেনু</div><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;battle-layout-studio-btn&quot;>⊞ লেআউট</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;battle-layout-swap-btn&quot;>⇄ সাইড বদল</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;palette-open-battle-btn&quot;>🎨 থিম</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;game-toggles-battle-btn&quot;>⚙ সেটিংস</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;sound-toggle-btn&quot;>🔊 সাউন্ড</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;toggle-chat-dock&quot;>💬 চ্যাট প্যানেল</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;battle-top-muteall-btn&quot;>🔇 মিউট সব</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;cursor-iphone&quot;>● iPhone কার্সর</button><button type=&quot;button&quot; class=&quot;bgp-btn&quot; data-bgp=&quot;cursor-native&quot;>↖ নরমাল</button><div class=&quot;bgp-colors&quot;><span style=&quot;font-size:10px;color:#94a3b8;font-weight:700;&quot;>কার্সর রঙ:</span><button type=&quot;button&quot; class=&quot;bgp-swatch&quot; style=&quot;background:#0f172a;&quot; data-ct=&quot;obsidian&quot; title=&quot;Obsidian&quot;></button><button type=&quot;button&quot; class=&quot;bgp-swatch&quot; style=&quot;background:#10bfa5;&quot; data-ct=&quot;teal&quot; title=&quot;Teal&quot;></button><button type=&quot;button&quot; class=&quot;bgp-swatch&quot; style=&quot;background:#7950e8;&quot; data-ct=&quot;violet&quot; title=&quot;Violet&quot;></button><button type=&quot;button&quot; class=&quot;bgp-swatch&quot; style=&quot;background:#38bdf8;&quot; data-ct=&quot;sky&quot; title=&quot;Sky&quot;></button></div>';var r=btn.getBoundingClientRect();p.style.top=Math.round(r.bottom+6)+'px';p.style.right=Math.max(8,Math.round(window.innerWidth-r.right))+'px';p.onclick=function(e){var sw=e.target.closest('[data-ct]');if(sw){window.PallaCursor?.setPreset?.('iphone-dark');window.PallaCursor?.setTint?.(sw.dataset.ct);return;}var b=e.target.closest('[data-bgp]');if(!b)return;var id=b.dataset.bgp;p.remove();if(id==='toggle-chat-dock'){document.documentElement.classList.toggle('battle-chat-open');}else if(id==='cursor-iphone'){window.PallaCursor?.setPreset?.('iphone-dark');}else if(id==='cursor-native'){window.PallaCursor?.setPreset?.('native');}else{document.getElementById(id)?.click();}};document.body.appendChild(p);setTimeout(function(){document.addEventListener('click',function rm(ev){if(!p.contains(ev.target)&amp;&amp;ev.target!==btn){p.remove();document.removeEventListener('click',rm);}});},10);})(this)">
+                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 2: Live 3-Player Scoreboard Strip (Mobile shows automatically ONLY when bottom dock is collapsed to avoid duplication) -->
+            <div id="live-scoreboard-strip" class="grid grid-cols-3 gap-1.5 w-full"></div>
+          </div>
+        </div>
+
+        <!-- Mobile / Narrow-Screen Non-Overlapping Commentary Toast Bar (Stays completely clear of Options!) -->
+        <div id="mobile-commentary-dock" class="lg:hidden px-3 pt-1.5 empty:hidden"></div>
+
+        <!-- Responsive Battle Workspace: TRUE Full Left-to-Right Dominant Question Stage -->
+        <div id="battle-workspace" class="flex-1 flex flex-col w-full">
+
+          <!-- Center Exact Question & Option Cards (Full-height edge-to-edge canvas) -->
+          <div id="battle-stage" class="relative flex-1 min-w-0 w-full px-3 sm:px-5 pt-2 pb-4 sm:pt-2.5">
+            <button type="button" data-resize-target="stage" class="resize-corner-grip grip-side-right hidden lg:flex" title="হোভার করে টেনে প্রশ্নের প্রস্থ ছোট-বড় করো" aria-label="প্রশ্নের প্রস্থ রিসাইজ">
+              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
+            </button>
+          <!-- Ultra-Minimal Pure MCQ Fullscreen Top Bar (Optional extra-compact pill) -->
+          <div id="fullscreen-mcq-minibar" class="hidden flex items-center justify-between gap-2 mb-2.5 px-3 py-1.5 rounded-full bg-[#151823] border border-[#252A3B] shadow-md">
+            <div class="flex items-center gap-2">
+              <span id="fs-mcq-q-counter" class="text-[11px] font-extrabold text-slate-200 tabular-nums">১/৫</span>
+              <span class="text-slate-600 text-[10px]">•</span>
+              <span id="fs-mcq-timer-num" class="text-xs font-extrabold text-emerald-400 tabular-nums">৪৫s</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="fs-mcq-mic-btn" type="button" class="toggle-self-mic-icon-btn btn-fx p-1.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-slate-300 flex items-center justify-center" title="মাইক্রোফোন চালু / বন্ধ">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+              <button id="fs-exit-fullscreen-btn" type="button" class="toggle-fullscreen-btn btn-fx inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1C2030] hover:bg-cyan-500/20 border border-cyan-500/45 text-[11px] font-bold text-cyan-200">
+                <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                <span>বের হও</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="battle-stage-header-row" class="flex items-center justify-between gap-2 mb-2.5 flex-nowrap h-[30px] min-h-[30px] max-h-[30px] overflow-hidden no-scrollbar">
+            <div class="flex items-center gap-2 min-w-0 flex-nowrap overflow-hidden">
+              <button id="battle-stage-menu-btn" type="button" data-kbd="J" data-kbd-pos="right" class="hidden pc-menu-toggle-action btn-fx w-7 h-7 rounded-lg bg-[#151823] hover:bg-[#1C2030] border border-violet-500/40 text-violet-300 hover:text-white flex items-center justify-center shrink-0" title="সাইড মেনু খুলুন [J]">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+              </button>
+              <div id="battle-stage-title-group" class="flex items-center gap-1.5 min-w-0 flex-nowrap overflow-hidden">
+                <span id="battle-topic-badge" class="text-[11px] sm:text-xs font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/25 px-2.5 py-0.5 rounded-full truncate">কুইজ</span>
+                <span id="battle-stage-standard-badge" class="hidden text-[10.5px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/35 px-2 py-0.5 rounded-full shrink-0 truncate max-w-[140px]"></span>
+              </div>
+              <span id="individual-waiting-banner" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-[11px] font-bold text-violet-200 shrink-0 whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 soft-pulse"></span>
+                <span class="sm:hidden">অপেক্ষায়...</span><span class="hidden sm:inline">বাকিদের উত্তরের অপেক্ষায়...</span>
+              </span>
+            </div>
+            <div id="battle-stage-meta-right" class="flex items-center justify-end gap-1 sm:gap-1.5 flex-nowrap shrink-0">
+              <span id="battle-marking-pill" class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold border border-emerald-500/35 bg-emerald-500/12 text-emerald-300 whitespace-nowrap tabular-nums">+1 / -0.25</span>
+              <span id="battle-mode-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap"></span>
+              <button id="battle-stage-live-time-btn" type="button" class="open-live-time-btn hidden btn-fx inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-7 sm:h-auto sm:py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 whitespace-nowrap" title="চলমান প্রশ্ন ও পরীক্ষার সময় কাস্টমাইজ (হোস্ট)">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
+                <span class="hidden sm:inline">সময়</span>
+              </button>
+              <button id="battle-prev-q-btn" type="button" data-kbd="← • রাইট-ক্লিক: কাস্টম" class="prev-question-action-btn hidden btn-fx inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-7 sm:h-auto sm:py-0.5 rounded-full bg-[#151823] hover:bg-violet-500/20 border border-[#252A3B] text-[11px] font-bold text-slate-300 hover:text-white whitespace-nowrap" title="আগের প্রশ্নে ফিরে যান [←] • রাইট-ক্লিক/হোল্ড: কাস্টম মেনু">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                <span class="hidden sm:inline">আগের প্রশ্ন</span>
+                <kbd class="kbd-cap hidden lg:inline-flex">←</kbd>
+              </button>
+              <button id="battle-instant-next-btn" type="button" data-kbd="→" class="instant-next-action-btn hidden btn-fx inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-7 sm:h-auto sm:py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/45 text-[11px] font-bold text-emerald-300 hover:text-white whitespace-nowrap" title="যেকোনো সময় পরের প্রশ্নে যাও (একক / AI মোড) [→]">
+                <span class="hidden sm:inline">পরের প্রশ্ন</span>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+              <button id="battle-commentary-toggle-btn" type="button" class="toggle-commentary-pref-btn btn-fx inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 h-7 sm:h-auto sm:py-0.5 rounded-full border text-[11px] font-bold transition whitespace-nowrap" title="পরীক্ষার সময় লাইভ কমেন্টারি চালু বা বন্ধ করো">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                <span class="hidden sm:inline">কমেন্টারি: বন্ধ</span>
+              </button>
+              <span id="battle-answered-progress" class="text-[10.5px] sm:text-xs font-semibold text-slate-400 whitespace-nowrap tabular-nums">০/৩</span>
+            </div>
+          </div>
+
+          <!-- Question Text + Optional Question Image/Graph (Crisp Optimum Spacing) -->
+          <div id="battle-question-card" class="relative battle-question-glow rounded-2xl p-3 sm:p-4 lg:p-5 mb-2 sm:mb-3">
+            <button type="button" data-move-target="question" class="widget-drag-handle" title="ধরে প্রশ্ন কার্ডটি যেকোনো জায়গায় সরাও">⋮⋮ সরাও</button>
+            <button type="button" data-resize-target="question" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে প্রশ্ন কার্ডের উচ্চতা ছোট-বড় করো" aria-label="প্রশ্ন কার্ড রিসাইজ">
+              <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+            </button>
+            <div id="battle-q-top-bar" class="flex items-center justify-between gap-2 mb-2 min-h-[24px] flex-wrap">
+              <span id="battle-q-ref-corner" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-md bg-teal-500/15 border border-teal-400/35 text-[10px] sm:text-[10.5px] font-extrabold text-teal-300 tracking-wide whitespace-nowrap max-w-[60%] truncate" title=""></span>
+              <div id="battle-q-zoom-slot" class="ml-auto flex items-center justify-end shrink-0"></div>
+            </div>
+            <h2 id="battle-question-text" class="math-render text-[15.5px] sm:text-lg lg:text-[20px] font-bold text-white leading-snug sm:leading-relaxed whitespace-pre-wrap">
+              প্রশ্ন লোড হচ্ছে...
+            </h2>
+            <div id="battle-question-image-wrap" class="hidden mt-2.5"></div>
+            <div id="battle-q-meta-footer" class="mt-2 pt-1.5 border-t border-white/5 flex items-center justify-between gap-2 text-[10px] sm:text-[10.5px] text-slate-400 flex-wrap">
+              <span id="battle-q-ref-note" class="hidden inline-flex items-center gap-1 text-teal-300/90 font-semibold min-w-0 truncate"></span>
+              <span id="battle-q-time-note" class="inline-flex items-center gap-1.5 ml-auto tabular-nums whitespace-nowrap text-slate-400"></span>
+            </div>
+          </div>
+
+          <!-- Exact Fixed-Geometry Options Shell (Optimum Balanced Spacing) -->
+          <div id="battle-options-shell" class="relative">
+            <button type="button" data-move-target="options" class="widget-drag-handle" title="ধরে অপশন ব্লকটি সরাও">⋮⋮ সরাও</button>
+            <button type="button" data-resize-target="options" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে অপশন কার্ডের উচ্চতা ছোট-বড় করো" aria-label="অপশন উচ্চতা রিসাইজ">
+              <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+            </button>
+            <div id="battle-options-container" class="space-y-1.5 sm:space-y-2.5"></div>
+          </div>
+
+          <!-- Expandable Overall "ব্যাখ্যা" Accordion (Freely Movable & Height-Resizable) -->
+          <div id="battle-explanation-wrap" class="relative hidden mt-4 rounded-xl bg-[#102922] border border-emerald-500/40 overflow-hidden">
+            <button type="button" data-move-target="expBottom" class="widget-drag-handle" title="ধরে ব্যাখ্যা কার্ডটি সরাও">⋮⋮ সরাও</button>
+            <button type="button" data-resize-target="explanation" class="resize-corner-grip resize-grip-bottom hidden sm:flex" title="নিচের প্রান্ত টেনে ব্যাখ্যা বক্স ছোট-বড় করো" aria-label="ব্যাখ্যা বক্স রিসাইজ">
+              <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
+            </button>
+            <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+              <button id="toggle-explanation-btn" data-kbd="A" class="btn-fx flex items-center gap-2 text-left flex-1 min-w-0" title="সামগ্রিক ব্যাখ্যা খুলুন/বন্ধ করুন [A]">
+                <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold shrink-0">✦</span>
+                <span class="text-sm font-bold text-emerald-300 truncate">সামগ্রিক ব্যাখ্যা</span>
+                <kbd class="kbd-cap hidden lg:inline-flex">A</kbd>
+                <svg id="explanation-chevron" class="w-4 h-4 text-emerald-400 transition-transform duration-200 ml-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-exp-step="-1" class="exp-font-step-btn w-6 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-200 flex items-center justify-center" title="ব্যাখ্যার লেখা ছোট করো">A-</button>
+                <button type="button" data-exp-step="auto" class="exp-font-badge-btn px-1.5 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[9px] font-bold text-emerald-300 flex items-center justify-center" title="অটো সাইজ">অটো</button>
+                <button type="button" data-exp-step="1" class="exp-font-step-btn w-6 h-6 rounded-md bg-[#0D0F17]/75 hover:bg-emerald-500/25 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-200 flex items-center justify-center" title="ব্যাখ্যার লেখা বড় করো">A+</button>
+              </div>
+            </div>
+            <div id="battle-explanation-body" class="math-render px-4 pb-4 text-base text-emerald-100/95 leading-relaxed border-t border-emerald-500/20 pt-3 whitespace-pre-wrap transition-[font-size] duration-150"></div>
+          </div>
+
+          <!-- Relocated Calm Bottom Meta & Navigation Bar (Clean compact spacing, never clipped!) -->
+          <div id="battle-stage-bottom-bar" class="hidden mt-1.5 pt-1.5 sm:mt-2 sm:pt-2 border-t border-[#252A3B]/40 flex items-center justify-between gap-1.5 flex-wrap text-xs"></div>
+        </div>
+
+        <!-- Side Dock on PC (lg:) / Sticky Bottom Strip on Mobile -->
+        <div id="battle-bottom-dock" class="dock-glow-shell sticky bottom-0 z-20 bg-[#11141E] border-t border-[#252A3B] px-2.5 sm:px-6 pt-2 sm:pt-2.5 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] w-full lg:sticky lg:top-16 lg:bottom-auto lg:w-72 xl:w-[340px] lg:shrink-0 lg:rounded-2xl lg:border lg:p-4 transition-colors duration-200">
+          <button type="button" data-move-target="dock" class="widget-drag-handle hidden lg:inline-flex" title="ধরে ডক প্যানেল সরাও">⋮⋮ সরাও</button>
+          <button type="button" data-resize-target="dock" class="resize-corner-grip grip-side-left hidden lg:flex" title="হোভার করে টেনে চ্যাট প্যানেলের প্রস্থ ছোট-বড় করো" aria-label="ডক রিসাইজ">
+            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg>
+          </button>
+          <div id="battle-dock-inner" class="max-w-4xl mx-auto flex flex-col gap-1.5 sm:gap-2 lg:gap-2.5">
+            <!-- Neat Inline Header Controls Inside Dock (Symbol-first on mobile so nothing ever clips!) -->
+            <div class="flex items-center justify-between gap-2 pb-1 border-b border-[#252A3B]/60">
+              <span class="text-[10px] font-bold text-slate-400 tracking-wide whitespace-nowrap truncate"><span class="sm:hidden">লাইভ</span><span class="hidden sm:inline">লাইভ চ্যাট ও স্কোর</span></span>
+              <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <button id="dock-ptt-btn" type="button" data-kbd="Space (হোল্ড)" class="ptt-hold-btn btn-fx inline-flex items-center justify-center gap-1 px-2 h-6 sm:h-auto sm:py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-bold text-emerald-300 shrink-0 whitespace-nowrap" title="আঙুল দিয়ে ধরে রাখলে আনমিউট, ছাড়লেই মিউট [Space হোল্ড]" aria-label="চেপে ধরে কথা বলুন">
+                  <svg class="w-3 h-3 sm:w-2.5 sm:h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  <span class="hidden sm:inline">হোল্ড</span>
+                </button>
+                <button id="battle-dock-layout-btn" type="button" class="open-layout-studio-btn hidden lg:inline-flex btn-fx items-center gap-1 px-2 py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-emerald-300 hover:text-white" title="পিসি লেআউট ডিজাইন পরিবর্তন করো">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/><path d="M9 11h12"/></svg>
+                  <span>লেআউট</span>
+                </button>
+                <button id="battle-dock-sections-btn" type="button" data-kbd="G" class="open-game-toggles-btn btn-fx inline-flex items-center justify-center gap-1 px-2 h-6 sm:h-auto sm:py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-teal-300 hover:text-white shrink-0 whitespace-nowrap" title="ইমোজি / নাম / টাইমার / অপশন সাইজ [G]" aria-label="সেকশন ও অপশন সাইজ">
+                  <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+                  <span class="hidden sm:inline">সেকশন</span>
+                </button>
+                <button id="battle-dock-collapse-btn" type="button" data-kbd="H" class="btn-fx inline-flex items-center justify-center gap-1 px-2 h-6 sm:h-auto sm:py-0.5 rounded-full bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-[10px] font-bold text-slate-300 hover:text-white shrink-0 whitespace-nowrap" title="শুধু চ্যাট ও ইমোজি লুকাও — প্লেয়ার স্ট্যাটাস পাশে থাকবে [H]" aria-label="চ্যাট লুকাও">
+                  <svg class="w-3.5 h-3.5 sm:w-3 sm:h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                  <span class="hidden sm:inline">চ্যাট লুকাও</span>
+                  <kbd class="kbd-cap hidden lg:inline-flex">H</kbd>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dock Slot for Non-Overlapping Side Commentary (Never overlaps options!) -->
+            <div id="dock-commentary-dock" class="flex flex-col gap-1.5 empty:hidden lg:order-0"></div>
+
+            <!-- Dock Slot for Auto-Next Bar (Moves cleanly to Bottom Floating Capsule when dock is hidden) -->
+            <div id="dock-autonext-slot" class="lg:order-1">
+              <div id="auto-next-wrap" class="hidden flex flex-wrap items-center justify-center gap-2">
+                <div class="relative flex-1 min-w-[165px] max-w-md h-6 bg-emerald-950/80 border border-emerald-500/40 rounded-full overflow-hidden">
+                  <div id="auto-next-bar" class="h-full w-full autonext-bar-shimmer rounded-full" style="transform-origin: left center; transform: scaleX(0); will-change: transform;"></div>
+                  <span id="auto-next-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow whitespace-nowrap px-2">পরবর্তী প্রশ্নে যাওয়া হচ্ছে...</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                  <button id="autoplay-global-btn" type="button" data-pref-key="autoNextEnabled" data-kbd="সবসময় অটোপ্লে" class="game-pref-toggle-btn hidden btn-fx px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/25 shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="সব প্রশ্নের জন্য স্বয়ংক্রিয় পরবর্তী প্রশ্ন চালু / বন্ধ করো">
+                    <span>অটোপ্লে: চালু</span>
+                  </button>
+                  <button id="pause-autonext-btn" data-kbd="P" class="hidden btn-fx px-2.5 py-1 rounded-full bg-[#1C2030] border border-[#252A3B] text-[11px] font-semibold text-slate-200 hover:bg-[#252A3B] shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="শুধু এই প্রশ্নের কাউন্টডাউন থামাও / চালু করো [P]">
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                    <span>থামাও</span>
+                  </button>
+                  <button id="skip-autonext-btn" data-kbd="→ / D" class="hidden btn-fx px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white shrink-0 whitespace-nowrap inline-flex items-center gap-1" title="পরবর্তী প্রশ্নে যাও [→ বা D]">
+                    <span>পরবর্তী</span>
+                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    <kbd class="kbd-cap kbd-cap-solid hidden lg:inline-flex">D</kbd>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Collapsible Chat / Emojis / 3-Player Cards Wrapper -->
+            <div id="battle-dock-body" class="flex flex-col gap-2 lg:gap-3 lg:order-2">
+              <!-- Always-Visible Quick Emoji Bar + Pre-Written 1-Click Messages Box -->
+              <div id="battle-quick-comms-wrap" class="space-y-1.5 lg:order-2">
+                <div id="battle-emoji-bar" class="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible pb-0.5"></div>
+                <div id="battle-inline-chats-bar" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0D0F17]/90 border border-[#252A3B] overflow-x-auto lg:flex-wrap lg:overflow-visible"></div>
+              </div>
+
+              <!-- 3 Player Cards + Customized Chat Button (side-by-side on mobile; separate stacked blocks on PC via lg:contents) -->
+              <div class="flex items-stretch gap-2 lg:contents">
+                <div id="bottom-player-cards" class="flex-1 lg:flex-none grid grid-cols-3 lg:grid-cols-1 gap-2 lg:order-1"></div>
+
+                <div id="battle-chat-btn-wrap" class="relative flex items-center lg:order-3 lg:w-full">
+                  <button id="reaction-picker-btn" data-kbd="F" class="btn-fx h-full lg:h-auto lg:w-full px-3 sm:px-3.5 lg:py-2.5 rounded-xl bg-gradient-to-br from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white shadow-lg shadow-fuchsia-600/25 flex items-center justify-center gap-2" title="কুইক চ্যাট ও ইমোজি পপআপ খুলুন [F]">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span class="hidden lg:inline text-xs font-bold">কুইক চ্যাট ও মেসেজ লিখুন</span>
+                    <kbd class="kbd-cap kbd-cap-solid hidden lg:inline-flex">F</kbd>
+                  </button>
+
+                  <!-- Customized Pre-written Messages + Quick Emojis + Live Input Popover -->
+                  <div id="reaction-popover" class="hidden modal-pop-in absolute bottom-full right-0 lg:left-0 lg:right-0 mb-2.5 w-[min(calc(100vw-1.5rem),21rem)] lg:w-full max-h-[68vh] overflow-y-auto p-3 rounded-2xl bg-[#1C2030] border border-[#252A3B] shadow-2xl z-30 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-fuchsia-300 inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span>কুইক ইমোজি ও চ্যাট</span>
+                      </span>
+                      <div class="flex items-center gap-2">
+                        <button id="open-commentary-from-popover" type="button" class="open-commentary-btn text-[11px] font-bold text-pink-300 hover:text-white underline inline-flex items-center gap-1">
+                          <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                          <span>কমেন্টারি</span>
+                        </button>
+                        <button id="open-custom-chat-from-popover" type="button" class="text-[11px] font-bold text-violet-300 hover:text-white underline">+ সাজাও</button>
+                      </div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-[10px] text-slate-400">
+                        <span class="font-bold text-violet-300">ইমোজি</span>
+                        <span class="hidden lg:inline kbd-hint-only-desktop">Q W E R T • Y U I O [</span>
+                      </div>
+                      <div id="battle-popover-emojis-list" class="flex flex-wrap gap-1.5 pb-2 border-b border-[#252A3B]"></div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between text-[10px] text-slate-400">
+                        <span class="font-bold text-fuchsia-300">লিখিত চ্যাট</span>
+                        <span id="popover-chat-keys-label" class="hidden lg:inline kbd-hint-only-desktop">Z X C V B , .</span>
+                      </div>
+                      <div id="battle-preset-chats-list" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto"></div>
+                    </div>
+                    <div class="space-y-1.5 pt-1 border-t border-[#252A3B]">
+                      <div class="flex items-center gap-1.5">
+                        <input id="battle-live-chat-input" type="text" maxlength="50" placeholder="তাৎক্ষণিক মেসেজ লেখো..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] focus:border-fuchsia-500 outline-none text-xs text-white rw-field" />
+                        <button id="battle-live-chat-send" type="button" class="btn-fx px-2.5 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold shrink-0">পাঠাও</button>
+                      </div>
+                      <button id="battle-live-chat-save-send" type="button" class="btn-fx w-full py-1.5 rounded-lg bg-[#151823] hover:bg-violet-500/25 border border-violet-500/40 text-[11px] font-bold text-violet-300 inline-flex items-center justify-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        <span>লিখে পাঠানো মেসেজটি স্থায়ীভাবে সেভও করো</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </section>

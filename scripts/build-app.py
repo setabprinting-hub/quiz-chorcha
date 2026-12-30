@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v102'
+CACHE_VERSION = 'palla-pwa-v103'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -110,6 +110,13 @@ print(JSON.stringify({{ ok: ok, skippedBn: skippedBn, errs: errs, map: result }}
 def main():
     assert os.path.exists(SRC_HTML), f"Missing {SRC_HTML}"
     html = open(SRC_HTML, 'r', encoding='utf-8').read()
+    # Compose individually maintainable view templates; preserve exact markup
+    # and ID/event contracts before the existing local-first extraction pipeline.
+    view_rx = re.compile(r'<!-- PALLA_VIEW:([a-z-]+) -->')
+    expected_views = {'dashboard','flow','home','rooms','saved-quizzes','qbank','formulas','graphs','profiles','history','admin','lobby','battle','victory'}
+    view_names = view_rx.findall(html)
+    assert len(view_names) == len(expected_views) and set(view_names) == expected_views, f'View template inventory mismatch: {view_names}'
+    html = view_rx.sub(lambda m: open(os.path.join(ROOT, 'src', 'views', m.group(1) + '.html'), encoding='utf-8').read(), html)
     print(f"Source HTML: {len(html.encode('utf-8')):,} B")
 
     # 1. Extract & chunk default-formulas JSON + sanitize + pre-render KaTeX
@@ -237,6 +244,7 @@ def main():
     v98_path = os.path.join(ROOT, 'src', 'v98-design-system.css')
     v98_raw = open(v98_path, 'r', encoding='utf-8').read() if os.path.exists(v98_path) else ''
     v98_url, _, v98_sz = write_hashed(ASSETS_CSS, 'v98-design-system', 'css', minify_css(v98_raw).encode('utf-8'))
+    rw_css_url, _, _ = write_hashed(ASSETS_CSS, 'rebuild-ui', 'css', minify_css(open(os.path.join(ROOT, 'src', 'rebuild-ui.css'), encoding='utf-8').read()).encode('utf-8'))
     print(f"CSS bundled: fonts={fonts_sz:,}B, tailwind={tw_sz:,}B, app={app_css_sz:,}B, tokens={dt_sz:,}B")
 
     # Remove runtime Tailwind CDN, remote Google Fonts <link>, and remote KaTeX CDN tags!
@@ -258,6 +266,7 @@ def main():
         f'\n  <link rel="stylesheet" href="{dt_url}" />'
         f'\n  <link rel="stylesheet" href="{mt_url}" />'
         f'\n  <link rel="stylesheet" href="{v98_url}" />'
+        f'\n  <link rel="stylesheet" href="{rw_css_url}" />'
         f'\n  <script defer src="./assets/vendor/katex/katex.min.js"></script>'
         f'\n  <script defer src="./assets/vendor/katex/auto-render.min.js"></script>\n'
     )
@@ -393,6 +402,7 @@ def main():
     cv_url, _, cv_sz = write_hashed(ASSETS_JS, 'cross-vault', 'js', open(os.path.join(ROOT, 'src', 'cross-vault.js'), 'rb').read())
     qb_url, _, qb_sz = write_hashed(ASSETS_JS, 'qbank-upgrade', 'js', open(os.path.join(ROOT, 'src', 'qbank-upgrade.js'), 'rb').read())
 
+    rw_js_url, _, _ = write_hashed(ASSETS_JS, 'rebuild-ui', 'js', open(os.path.join(ROOT, 'src', 'rebuild-ui.js'), 'rb').read())
     print(f"JS bundled: clf={clf_sz:,}B, qb-engine={qb_engine_sz:,}B, store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, glass-cursor={gc_sz:,}B, live-room={lr_sz:,}B, book-sheet={bs_sz:,}B, flow-engine={fe_sz:,}B, quick-peek={qp_sz:,}B, auto-hide={ahh_sz:,}B, uvf={uvf_sz:,}B, cross-vault={cv_sz:,}B, qbank-upgrade={qb_sz:,}B")
 
     # Inject manifest + modules cleanly
@@ -420,7 +430,8 @@ def main():
         f'\n<script defer src="{ico_url}"></script>'
         f'\n<script defer src="{ucb_url}"></script>'
         f'\n<script defer src="{cv_url}"></script>'
-        f'\n<script defer src="{qb_url}"></script>\n'
+        f'\n<script defer src="{qb_url}"></script>'
+        f'\n<script defer src="{rw_js_url}"></script>\n'
     )
     out_html = head_part + body_part[:mod_m.start()] + boot_block + after_mod_clean
     out_bytes = out_html.encode('utf-8')
@@ -446,6 +457,7 @@ def main():
         dt_url,
         mt_url,
         v98_url,
+        rw_css_url,
         clf_url,
         qb_engine_url,
         store_url,
@@ -467,6 +479,7 @@ def main():
         ucb_url,
         cv_url,
         qb_url,
+        rw_js_url,
         './assets/vendor/katex/katex.min.css',
         './assets/vendor/katex/katex.min.js',
         './assets/vendor/katex/auto-render.min.js',

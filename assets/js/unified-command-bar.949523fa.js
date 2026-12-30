@@ -426,6 +426,8 @@
   }
 
   function reset() {
+    // Navigation must not inherit the preceding view’s scroll-hidden chrome.
+    document.documentElement.classList.remove('palla-chrome-hidden');
     activeVault = getActiveVault();
     syncMobHeaderHeight();
     lastY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);

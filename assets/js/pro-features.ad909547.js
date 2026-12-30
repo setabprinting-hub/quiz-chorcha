@@ -139,8 +139,8 @@
       '</div>' +
       '<button type="button" id="palla-weak-queue-go-btn" class="palla-wq-btn shrink-0">ভুল প্রশ্ন রিভিশন →</button>';
 
-    // Place cleanly right below dashboard hero banner so it stays above-the-fold and never lands behind bottom nav/install bars on any phone height
-    const heroEl = dash.querySelector('.db-hero, .dash-hero-card') || dash.firstElementChild;
+    // Place immediately after daily goal in document order, matching rebuilt responsive grid.
+    const heroEl = dash.querySelector('.rw-daily-goal') || dash.querySelector('.db-hero, .dash-hero-card') || dash.firstElementChild;
     if (heroEl && heroEl.parentElement === dash) {
       heroEl.insertAdjacentElement('afterend', card);
     } else {

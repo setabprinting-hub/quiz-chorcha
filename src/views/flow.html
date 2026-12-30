@@ -1,0 +1,48 @@
+<section id="view-flow" class="view-section hidden flex-1 p-4 pb-28 sm:p-6 lg:p-7 max-w-[1280px] mx-auto w-full space-y-4 rw-view">
+      <!-- ========================================================= -->
+      <!-- STICKY 2-LINE FLOWCHART HEADER (auto-hides smoothly on scroll!) -->
+      <!-- ========================================================= -->
+      <div id="fl-top-chrome" class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <div class="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+            <span class="w-8 h-8 rounded-xl bg-fuchsia-500/18 border border-fuchsia-400/35 text-fuchsia-400 inline-flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4"/><path d="M6.5 16v-2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/></svg>
+            </span>
+            <h2 class="text-sm sm:text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0">ফ্লো চার্ট</h2>
+            <div id="fl-subj-bar" class="fl-subj-bar min-w-0 flex-1" style="contain:paint;overflow-x:auto;"></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 relative z-[2]">
+            <button type="button" id="fl-quiz-toggle" class="fc-toolbar-pill whitespace-nowrap" title="উৎপাদ লুকিয়ে নিজের প্রস্তুতি যাচাই করো">হাইড</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto" style="scrollbar-width:none">
+          <input id="fl-search" type="search" placeholder="যৌগ, অধ্যায় বা সূত্র..." class="h-8 px-3 rounded-full bg-[var(--pv-card)] border border-[var(--pv-border)] text-xs text-[var(--pv-text)] placeholder-slate-400 focus:outline-none focus:border-violet-400/70 w-36 sm:w-56 shrink-0" />
+          <select id="fl-chapter-select" class="h-8 px-2.5 rounded-full bg-[var(--pv-card)] border border-[var(--pv-border)] text-xs text-[var(--pv-text)] focus:outline-none shrink-0 max-w-[140px] sm:max-w-none" title="অধ্যায় ফিল্টার">
+            <option value="all">সব অধ্যায়</option>
+          </select>
+          <div class="flex items-center gap-1.5 overflow-x-auto min-w-0 flex-1" id="fl-chart-pills" style="scrollbar-width:none"></div>
+        </div>
+      </div>
+
+        <details class="fc-board !p-4 group">
+          <summary class="cursor-pointer font-bold text-sm flex items-center justify-between select-none text-violet-400 hover:text-violet-300 transition">
+            <span class="inline-flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-violet-500/20 inline-flex items-center justify-center text-xs">+</span>
+              নতুন ফ্লো চার্ট যোগ করো
+            </span>
+            <svg class="w-4 h-4 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="my-2.5 space-y-2">
+          <p class="text-xs text-slate-400 leading-relaxed">১ম লাইনে শিরোনাম, ২য় লাইনে মূল যৌগ। <strong>শাখার ভেতর শাখা</strong> বানাতে <code class="text-violet-400">[শাখার নাম]</code>, তার নিচে <code class="text-cyan-400">বিকারক | উৎপাদ | নাম</code> এবং চেইন বিক্রিয়ার জন্য <code class="text-emerald-400">&gt; ২য় বিকারক | শেষ উৎপাদ | নাম</code> ব্যবহার করো।</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="fl-helper-group" class="px-2.5 py-1.5 rounded-lg bg-violet-500/15 border border-violet-400/30 text-[11px] font-bold text-violet-400">+ মূল শাখা [ ]</button>
+            <button type="button" id="fl-helper-sub" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/30 text-[11px] font-bold text-cyan-400">+ উপ-শাখা</button>
+            <button type="button" id="fl-helper-chain" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-bold text-emerald-400">+ চেইন ধাপ (&gt;)</button>
+          </div>
+        </div>
+          <textarea id="fl-in" rows="5" class="w-full rounded-xl bg-[var(--pv-bg)] border border-[var(--pv-border)] p-3 text-xs sm:text-sm text-[var(--pv-text)] focus:outline-none focus:border-violet-400/70" placeholder="অ্যাসিটোনের বিক্রিয়া&#10;CH₃COCH₃&#10;LiAlH₄ | CH₃CH(OH)CH₃ | আইসোপ্রোপাইল অ্যালকোহল |"></textarea>
+          <button type="button" id="fl-add" class="mt-2.5 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-lg shadow-violet-600/25 btn-fx">চার্ট সেভ করো</button>
+        </details>
+
+        <div id="fl-list" class="space-y-5"></div>
+      </section>

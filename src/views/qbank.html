@@ -1,0 +1,126 @@
+      <section id="view-qbank" class="view-section hidden flex-1 px-3 sm:px-4 lg:px-5 py-2 sm:py-2.5 max-w-[1440px] mx-auto w-full space-y-2.5 rw-view">
+        <!-- Strictly 2-Line Unified Sticky Header (Line 1: Identity + Subject Tabs + Single Font/Key/More/Add | Line 2: Search + Filters + View + Launch) -->
+        <div id="palla-qb-top-chrome" class="pqb-top-chrome">
+          <div id="palla-qb-shell-header" class="pqb-line1">
+            <div class="pqb-line1-left">
+              <span class="pqb-brand-ico" aria-hidden="true">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+              </span>
+              <h2 class="pqb-title">প্রশ্ন ব্যাংক</h2>
+              <span id="qbank-total-badge" class="pqb-total-badge tabular-nums">০</span>
+            </div>
+            <div id="pqb-subj-tabs-mount" class="pqb-subj-mount"></div>
+            <div id="palla-qb-header-actions" class="pqb-line1-right">
+              <button id="qbank-font-btn" data-testid="font-picker-trigger" type="button" class="pqb-hdr-pill" title="বাংলা ফন্ট, বোল্ড, ইটালিক ও সাইজ" aria-label="ফন্ট সেটিংস">অ</button>
+              <button id="qbank-key-modal-btn" type="button" class="pqb-hdr-pill" title="Gemini API Key সেটিংস" aria-label="Gemini API Key">
+                <span id="qbank-ai-key-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                <span id="qbank-ai-key-pill" class="sr-only">Key</span>
+              </button>
+              <div class="relative" id="palla-qb-more-wrap">
+                <button id="palla-qb-more-btn" type="button" class="pqb-hdr-btn" aria-label="আরও অপশন" title="আরও অপশন">⋮</button>
+                <div id="palla-qb-more-menu" class="hidden pqb-more-menu" role="menu">
+                  <label for="qbank-import-json-input" class="pqb-menu-item" role="menuitem">📥 ইমপোর্ট JSON</label>
+                  <button id="qbank-export-json-btn" type="button" class="pqb-menu-item" role="menuitem">📤 এক্সপোর্ট JSON</button>
+                  <button id="qbank-set-default-btn" type="button" class="pqb-menu-item" role="menuitem">⭐ বর্তমান ব্যাংক ডিফল্ট করো</button>
+                  <button id="qbank-updates-btn" type="button" class="pqb-menu-item" role="menuitem">🕒 ডিফল্ট ও আপডেট হিস্টোরি</button>
+                  <button id="qbank-cursor-toggle-btn" type="button" class="pqb-menu-item" role="menuitem">গ্লাস কার্সর স্টুডিও (3D)</button>
+                  <button id="qbank-bundle-import-btn" type="button" class="pqb-menu-item" role="menuitem">টপিক বান্ডেল ও AI প্রম্পট স্টুডিও</button>
+                  <div class="pqb-menu-sep"></div>
+                  <button id="qbank-topic-autofix-btn" type="button" class="pqb-menu-item" role="menuitem">🧭 টপিক অটো-ফিক্স (কনটেক্সট পড়ে)</button>
+                  <button id="qbank-topic-analyze-btn" type="button" class="pqb-menu-item" role="menuitem">🧠 টপিকহীন প্রশ্ন অ্যানালাইসিস</button>
+                  <button id="qbank-dedupe-btn" type="button" class="pqb-menu-item" role="menuitem">🧹 ডুপ্লিকেট চেক</button>
+                  <button id="qbank-diag-btn" type="button" class="pqb-menu-item" role="menuitem">🩺 ডায়াগনস্টিক ও ব্যাকআপ মেরামত</button>
+                  <button id="qbank-clean-legacy-btn" type="button" class="pqb-menu-item" role="menuitem">✨ পুরোনো ভাঙা ট্যাগ ক্লিন করো</button>
+                  <div class="pqb-menu-sep"></div>
+                  <button id="qbank-clear-all-btn" type="button" class="pqb-menu-item pqb-menu-danger" role="menuitem">🗑 সব মুছো</button>
+                </div>
+              </div>
+              <input id="qbank-import-json-input" type="file" accept=".json,application/json" class="hidden" />
+              <button id="qbank-reset-marks-btn" type="button" class="pqb-hdr-btn" title="রিফ্রেশ ও উত্তরের দাগ রিসেট" aria-label="রিফ্রেশ ও উত্তরের দাগ রিসেট"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg></button>
+              <button id="qbank-open-add-drawer-btn" type="button" class="pqb-hdr-primary">+ প্রশ্ন যোগ</button>
+            </div>
+          </div>
+          <!-- Line 2: Unified Search + Cascading Filters + View Toggles + Launch -->
+          <div id="palla-qb-sticky-bar" class="pqb-sticky-bar"></div>
+        </div>
+
+        <!-- Active Question-First Cards Feed -->
+        <div id="qbank-questions-list" class="pqb-cards-grid pqb-cols-2"></div>
+
+        <!-- Pagination Bar -->
+        <div id="palla-qb-pagination" class="pqb-pagination"></div>
+
+        <!-- Hidden mount holding legacy DOM controls safely moved into Slide-Over Drawer / Modals by PallaQBankUI -->
+        <div id="palla-qb-legacy-mount" class="hidden" aria-hidden="true">
+          <form id="qbank-ai-key-row" onsubmit="return false;" autocomplete="off">
+            <input id="qbank-gemini-key-input" type="password" autocomplete="new-password" placeholder="Gemini API Key (AIza...)" />
+            <button id="qbank-save-gemini-key-btn" type="button">কী সেভ</button>
+          </form>
+          <div id="qbank-panel-generate" class="space-y-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">পরীক্ষা / প্রতিষ্ঠান</label>
+                <select id="qbank-ai-exam" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="BUET">BUET (বুয়েট)</option>
+                  <option value="KUET">KUET (কুয়েট)</option>
+                  <option value="RUET">RUET (রুয়েট)</option>
+                  <option value="CUET">CUET (চুয়েট)</option>
+                  <option value="DU">DU (ঢাবি)</option>
+                  <option value="MAT">MAT (মেডিকেল)</option>
+                  <option value="CKRUET">CKRUET (ইঞ্জি. গুচ্ছ)</option>
+                  <option value="DAT">DAT (ডেন্টাল)</option>
+                  <option value="JU">JU (জাবি)</option>
+                  <option value="RU">RU (রাবি)</option>
+                  <option value="GST">GST (গুচ্ছ)</option>
+                  <option value="SUST">SUST (সাস্ট)</option>
+                  <option value="HSC">HSC / বোর্ড</option>
+                  <option value="BCS">BCS / চাকরি</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">সাল / সেশন</label>
+                <input id="qbank-ai-year" type="text" value="২৫-২৬" placeholder="যেমন: ২৫-২৬" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs outline-none rw-field" />
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">সংখ্যা</label>
+                <select id="qbank-ai-count" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="5" selected>৫টি প্রশ্ন</option>
+                  <option value="10">১০টি প্রশ্ন</option>
+                  <option value="15">১৫টি প্রশ্ন</option>
+                  <option value="20">২০টি প্রশ্ন</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-slate-400 mb-1">ধরন</label>
+                <select id="qbank-ai-type" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="mcq" selected>MCQ (৪ অপশন)</option>
+                  <option value="written">রিটেন (লিখিত)</option>
+                  <option value="mixed">মিশ্র</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="qbank-ai-topic" type="text" placeholder="বিষয় ও অধ্যায় লেখো (যেমন: পদার্থবিজ্ঞান — ভেক্টর ও গতিবিদ্যা)" class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-violet-500 outline-none text-xs sm:text-sm text-white placeholder-slate-500 rw-field" />
+              <button id="qbank-ai-gen-btn" type="button" class="dash-btn-lift btn-sheen h-10 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-bold shrink-0 inline-flex items-center justify-center gap-1.5">তৈরি ও প্রিভিউ করো</button>
+            </div>
+            <div class="text-[10.5px] text-slate-400">টিপস: AI দিয়ে তৈরি প্রশ্নগুলো সেভের আগে প্রিভিউ মডালে যাচাই করা যাবে।</div>
+          </div>
+          <div id="qbank-panel-paste" class="hidden"></div>
+          <div id="qbank-exam-settings-legacy">
+            <input id="qbank-exam-title" type="text" placeholder="পরীক্ষার নাম (যেমন: BUET মডেল টেস্ট ১)" />
+            <input id="qbank-total-minutes" type="number" min="1" max="300" value="15" />
+            <input id="qbank-perq-seconds" type="number" min="5" max="600" value="45" />
+            <select id="qbank-neg-mark"><option value="-0.25" selected>-0.25</option><option value="0">0</option><option value="-0.5">-0.5</option></select>
+            <input id="qbank-shuffle-q" type="checkbox" checked />
+            <input id="qbank-shuffle-opt" type="checkbox" checked />
+            <span id="qbank-selected-count">০</span>
+            <button id="qbank-start-offline-btn" type="button"></button>
+            <button id="qbank-create-room-btn" type="button"></button>
+            <input id="qbank-search-input" type="text" />
+            <select id="qbank-year-filter"><option value="all">সব সাল</option></select>
+            <select id="qbank-type-filter"><option value="all">সব ধরন</option></select>
+            <div id="qbank-inst-chips"></div>
+          </div>
+        </div>
+      </section>

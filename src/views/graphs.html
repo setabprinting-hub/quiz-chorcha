@@ -1,0 +1,127 @@
+      <section id="view-graphs" class="view-section hidden flex-1 min-w-0 max-w-full px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 mx-auto w-full space-y-3.5 rw-view" style="max-width:72rem;">
+        <div id="gr-top-chrome" class="palla-cmd-row flex items-center justify-between gap-2.5 flex-wrap lg:flex-nowrap">
+          <div id="gr-cmd-left" class="flex items-center gap-2 min-w-0 shrink-0">
+            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-fuchsia-600/20 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16c2-5 4-9 7-9 2 0 3 4 5 7"/></svg>
+            </span>
+            <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight whitespace-nowrap">গ্রাফ ভান্ডার</h2>
+          </div>
+          <div id="graph-subject-tabs" class="palla-subj-pills flex-1 min-w-0 order-3 lg:order-2"></div>
+          <div id="gr-cmd-right" class="flex items-center gap-1.5 flex-nowrap shrink-0 order-2 lg:order-3">
+            <button id="graph-toggle-add-btn" type="button" class="h-8 px-2.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1 shadow-sm whitespace-nowrap">
+              <span>+ গ্রাফ</span>
+            </button>
+            <button id="graph-more-btn" type="button" class="fv-clean-btn h-8 w-8 rounded-lg text-sm font-bold inline-flex items-center justify-center" aria-label="গ্রাফ ভান্ডার আরও অপশন" title="আরও অপশন (AI প্রম্পট, সিংক, JSON)">⋮</button>
+            <div id="graph-more-menu" class="hidden pqb-more-menu" role="menu">
+              <button id="graph-copy-ai-prompt-btn" type="button" class="pqb-menu-item" role="menuitem">✨ AI প্রম্পট কপি</button>
+              <button id="graph-sync-cloud-btn" type="button" class="pqb-menu-item" role="menuitem">☁ ক্লাউড সিংক</button>
+              <button id="graph-publish-cloud-btn" type="button" class="hidden pqb-menu-item" role="menuitem">⭐ সবার জন্য প্রকাশ</button>
+              <div class="pqb-menu-sep"></div>
+              <button id="graph-export-btn" type="button" class="pqb-menu-item" role="menuitem">📤 এক্সপোর্ট JSON</button>
+              <label for="graph-import-input" class="pqb-menu-item cursor-pointer" role="menuitem">📥 ইমপোর্ট JSON</label>
+              <input id="graph-import-input" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Add New Graph Panel -->
+        <div id="graph-add-panel" class="hidden rounded-2xl glass-card border border-fuchsia-500/35 p-4 sm:p-5 space-y-3 rw-panel">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="graph-form-mode-title" class="text-sm sm:text-base font-extrabold text-fuchsia-300">নতুন গ্রাফ যোগ করো</h3>
+              <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B]">
+                <button type="button" data-gadd-tab="single" class="gadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold bg-fuchsia-600 text-white">একক / প্লটার</button>
+                <button type="button" data-gadd-tab="bulk" class="gadd-tab-btn btn-fx h-7 px-2.5 rounded-md text-[11px] font-bold text-slate-400 hover:text-white">AI টেক্সট পেস্ট</button>
+              </div>
+            </div>
+            <button id="graph-cancel-edit-btn" type="button" class="btn-fx h-8 px-2.5 rounded-lg bg-[#1C2030] border border-[#252A3B] text-[11px] font-bold text-slate-300">বন্ধ</button>
+          </div>
+
+          <div id="graph-panel-single" class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">বিষয়</label>
+                <select id="graph-in-subject" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="physics">পদার্থবিজ্ঞান</option>
+                  <option value="chemistry">রসায়ন</option>
+                  <option value="math">গণিত</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">পত্র</label>
+                <select id="graph-in-paper" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-white text-xs font-semibold outline-none rw-field">
+                  <option value="1">১ম পত্র</option>
+                  <option value="2">২য় পত্র</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">টপিক</label>
+                <input id="graph-in-topic" type="text" placeholder="যেমন: গতিবিদ্যা" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white placeholder-slate-500 rw-field" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">শিরোনাম *</label>
+                <input id="graph-in-title" type="text" placeholder="যেমন: y = e⁻ˣ সূচকীয় ক্ষয়" class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white placeholder-slate-500 rw-field" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <div class="space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-fuchsia-300 mb-1">LaTeX সমীকরণ (দেখানোর জন্য)</label>
+                    <input id="graph-in-latex" type="text" placeholder="y = e^{-x}" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-fuchsia-500/30 outline-none text-xs text-white font-mono rw-field" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-cyan-300 mb-1">অটো প্লট এক্সপ্রেশন f(x)</label>
+                    <input id="graph-in-expr" type="text" placeholder="exp(-x), sin(x), x*x" class="w-full h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-cyan-500/30 outline-none text-xs text-white font-mono rw-field" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="graph-in-axes" type="text" placeholder="অক্ষ: x, y (যেমন: t, v)" class="h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white rw-field" />
+                  <input id="graph-in-range" type="text" placeholder="সীমা xmin,xmax: -4,4" class="h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white font-mono rw-field" />
+                </div>
+                <input id="graph-in-note" type="text" placeholder="গ্রাফের মূল ব্যাখ্যা / ঢাল / ক্ষেত্রফল / শর্ত..." class="w-full h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white rw-field" />
+                <div class="flex items-center gap-1.5">
+                  <input id="graph-in-raw-svg" type="text" placeholder="অথবা কাস্টম <svg>...</svg> কোড" class="flex-1 min-w-0 h-9 px-2.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] outline-none text-xs text-white font-mono rw-field" />
+                  <label class="btn-fx cursor-pointer h-9 px-2.5 rounded-xl bg-[#1C2030] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 inline-flex items-center shrink-0">
+                    <span>ছবি</span>
+                    <input id="graph-in-img-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div class="rounded-xl bg-[#0D0F17] border border-[#252A3B] p-2.5 flex flex-col items-center justify-center min-h-[150px]">
+                <img id="graph-live-preview-img" alt="গ্রাফ প্রিভিউ" class="max-h-44 w-auto max-w-full rounded-lg object-contain hidden" />
+                <div id="graph-live-preview-empty" class="text-[11px] text-slate-500">সমীকরণ f(x) অথবা &lt;svg&gt; দিলে এখানে লাইভ প্রিভিউ আসবে</div>
+              </div>
+            </div>
+            <button id="graph-save-btn" type="button" class="dash-btn-lift btn-sheen w-full h-10 rounded-xl bg-gradient-to-r from-fuchsia-600 to-emerald-600 hover:from-fuchsia-500 hover:to-emerald-500 text-white text-xs sm:text-sm font-bold shadow-lg">গ্রাফ ভান্ডারে সেভ করো</button>
+          </div>
+
+          <div id="graph-panel-bulk" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] text-slate-300">AI-কে প্রম্পট কপি করে দাও → প্রাপ্ত গ্রাফের তথ্য (f(x) বা SVG) এখানে পেস্ট করো!</span>
+              <div class="flex items-center gap-1.5">
+                <button id="graph-bulk-copy-prompt-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-[10.5px] font-bold text-violet-200">AI প্রম্পট কপি</button>
+                <button id="graph-bulk-sample-btn" type="button" class="btn-fx h-7 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-[10.5px] font-bold text-emerald-200">নমুনা বসাও</button>
+              </div>
+            </div>
+            <textarea id="graph-bulk-textarea" rows="7" placeholder="বিষয়: পদার্থবিজ্ঞান&#10;পত্র: ২য় পত্র&#10;টপিক: আধুনিক পদার্থবিজ্ঞান&#10;শিরোনাম: গতিশক্তি বনাম কম্পাঙ্ক&#10;সমীকরণ: $$K_{\max} = hf - \phi_0$$&#10;প্লট: max(0, x-2)&#10;অক্ষ: f, Kmax&#10;সীমা: 0, 8&#10;ব্যাখ্যা: ঢাল = প্ল্যাঙ্ক ধ্রুবক h; x-ছেদক = সূচন কম্পাঙ্ক f₀।&#10;---" class="w-full p-3 rounded-xl bg-[#0D0F17] border border-fuchsia-500/30 outline-none text-xs text-white font-mono leading-relaxed resize-y rw-field"></textarea>
+            <button id="graph-bulk-parse-btn" type="button" class="dash-btn-lift btn-sheen w-full h-10 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white text-xs sm:text-sm font-bold shadow-lg">টেক্সট থেকে গ্রাফগুলো সেভ করো</button>
+          </div>
+        </div>
+
+        <div id="graph-filter-card" class="rounded-2xl glass-card border border-[#252A3B] p-2 sm:p-2.5 space-y-2 rw-panel">
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+            <div class="relative flex-1 min-w-0">
+              <svg class="w-4 h-4 text-slate-500 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="graph-search-input" type="text" placeholder="গ্রাফ, টপিক বা সমীকরণ খুঁজো (যেমন: v-t, রুদ্ধতাপীয়, টাইট্রেশন, sin)..." class="w-full h-9 pl-9 pr-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-fuchsia-500 outline-none text-xs text-white placeholder-slate-500 rw-field" />
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div id="graph-paper-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B]"></div>
+              <span id="graph-count-pill" class="px-2.5 py-1.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-[11px] font-bold text-fuchsia-300 tabular-nums shrink-0">০টি</span>
+            </div>
+          </div>
+          <div id="graph-topic-chips" class="flex items-center gap-1.5 flex-nowrap overflow-x-auto pb-0.5 formula-eq-box"></div>
+        </div>
+
+        <div id="graph-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start"></div>
+      </section>
