@@ -5,7 +5,7 @@ const subject={physics:'পদার্থবিজ্ঞান',chemistry:'র�
 function text(v){
  if(v==null)return '';
  if(Array.isArray(v))return v.map(text).filter(Boolean).join(' · ');
- if(typeof v==='object')return text(v.text??v.label??v.title??v.value??v.description??v.step);
+ if(typeof v==='object')return text(v.fullText??v.text??v.label??v.title??v.value??v.description??v.meaning??v.step);
  return String(v);
 }
 const clean=s=>text(s).replace(/\$|\{|\}/g,'').replace(/\\[a-z]+/gi,' ').replace(/\s+/g,' ').trim();
@@ -100,13 +100,18 @@ export function createStudy(icon,go){
      const reason=opts[i]?.rationale||q.optionExplanations?.[i];
      if(reason)rich(b,reason);
     });
-    const proof=el('section',detail,null,'v2-proof');
+    const proof=el('section',null,null,'v2-proof');
+    play.before(proof);
+    proof.setAttribute('aria-live','polite');
     el('h3',proof,picked==null?'সমাধান':picked===q.correctIndex?'সঠিক উত্তর':'সঠিক উত্তর · '+'কখগঘঙ'[q.correctIndex]);
-    if(picked==null){
-     for(const step of q.solutionSteps||q.writtenSteps||[])rich(proof,step);
-     rich(proof,q.finalAnswer||q.writtenAnswer);
-    }
-    rich(proof,q.explanation);media(proof,q.explanationMedia);
+    const steps=q.solutionSteps?.length?q.solutionSteps:q.writtenSteps;
+    const written=picked==null&&Array.isArray(steps)?steps.map(text).filter(Boolean):[];
+    for(const step of written)rich(proof,step);
+    if(picked==null)rich(proof,q.finalAnswer||q.writtenAnswer);
+    const explanation=text(q.explanation);
+    const compact=s=>s.replace(/\s+/g,'');
+    if(compact(explanation)!==compact(written.join('')))rich(proof,explanation);
+    media(proof,q.explanationMedia);
     if(q.shortcut)rich(proof,q.shortcut);
     if(q.twist)rich(proof,q.twist);
     button(proof,'আবার চেষ্টা করো',()=>read(row,source));
@@ -139,12 +144,30 @@ export function createStudy(icon,go){
    };
    button(play,'সেট অনুশীলন',()=>start(false));button(play,'লাইভ রুম',()=>start(true));
   }else{
-   el('h2',detail,row.title);
+   el('h2',detail).innerHTML=window.PallaQBEngine.renderRichMathText(text(q.title)||row.title);
    if(g==='formulas'){
-    window.PallaFormulaAPI.readerText(el('div',detail,null,'v2-equation'),'$$'+text(q.latex).replace(/^\$+|\$+$/g,'')+'$$');
+    const {readerLines,readerText}=window.PallaFormulaAPI;
+    for(const eq of readerLines(text(q.latex))){
+     const line=el('div',detail,null,'v2-equation');
+     if(!window.katex){line.textContent=eq;continue}
+     window.katex.render(eq,line,{displayMode:true,trust:false,throwOnError:false,strict:'ignore'});
+    }
     const picture=window.PallaFormulaAPI.readerImage(q);
     if(picture)media(detail,/^\s*<svg/i.test(picture)?{svg:picture}:{imageUrl:picture});
-    for(const v of [q.vars,q.variables].find(Array.isArray)||[])rich(detail,Array.isArray(v)?v:[v.symbol,v.name,v.unit]);
+    const variables=q.vars?.length?q.vars:q.variables;
+    for(const v of Array.isArray(variables)?variables:[]){
+     if(!v)continue;
+     const [symbol,meaning,unit]=Array.isArray(v)?v:[v.symbol,v.meaning||v.name||text(v),v.unit];
+     const line=el('p',detail,null,'v2-variable');
+     if(symbol)readerText(el('b',line),text(symbol),'symbol');
+     // Some chemistry labels pair raw formulae with a Bengali note.
+     const parts=text(meaning).match(/^([^$\u0980-\u09ff]+[_^][^$\u0980-\u09ff]*?)\s*(\([^)]*[\u0980-\u09ff].*\))$/);
+     if(parts){
+      readerText(el('span',line),parts[1],'symbol');
+      el('span',line,parts[2]);
+     }else if(meaning)readerText(el('span',line),text(meaning));
+     if(unit&&!/^[—– -]+$/.test(text(unit)))readerText(el('span',line),text(unit),'unit');
+    }
     rich(detail,q.tip||q.shortcut);
    }else if(g==='graphs'){
     const svg=q.rawSvg||q.svg;
