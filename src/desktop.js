@@ -66,10 +66,14 @@
   const pinnedBar=el('div',shelf,'desk-pins');
   function go(k){dismiss();apps.get(k)?.n.click()}
   function renderPins(){
-    pinnedBar.replaceChildren();
-    for(const k of pins){
-      const b=action(pinnedBar,k,apps.get(k).label,()=>go(k));b.dataset.app=k;
-      if(k===(root.dataset.workspaceView||'dashboard'))b.setAttribute('aria-current','page');
+    const current = root.dataset.workspaceView || 'dashboard';
+    if (pins.length !== pinnedBar.childElementCount || pins.some((k,i)=>pinnedBar.children[i].dataset.app!==k)) {
+      pinnedBar.replaceChildren();
+      for (const k of pins) action(pinnedBar,k,apps.get(k).label,()=>go(k)).dataset.app=k;
+    }
+    for (const b of pinnedBar.children) {
+      if (b.dataset.app === current) b.setAttribute('aria-current','page');
+      else b.removeAttribute('aria-current');
     }
   }
   const book=action(shelf,'book','বই পড়ুন',()=>reader.hidden?openReader():closeReader(),true);

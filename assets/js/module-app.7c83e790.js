@@ -774,11 +774,11 @@
     }
 
     function renderMath(el, attempt = 0) {
-      if (!el) return;
+      if (!el || el.dataset?.mathSig === 'pre') return;
       const txt = el.textContent || '';
       if (!txt.includes('$') && !txt.includes('\\(') && !txt.includes('\\[')) return;
       if (el.dataset && el.dataset.mathSig === txt && el.querySelector && el.querySelector('.katex')) return;
-      const _cacheKey = (document.documentElement.classList.contains('light-mode') ? 'L:' : 'D:') + txt.trim();
+      const _cacheKey = 'html16:' + txt.trim();
       if (_cacheKey.length > 0 && _cacheKey.length <= 4000 && window.PallaLocalDB) {
         const cachedHtml = window.PallaLocalDB.getMathMem(_cacheKey);
         if (cachedHtml) {
@@ -885,7 +885,12 @@
         {transform:'scale(.03)',opacity:.65}, {transform:'scale(.72)',opacity:1,offset:.38},
         {transform:'scale(1.2)',opacity:0}
       ], {duration:quiet ? 120 : 490, easing:'cubic-bezier(.2,0,0,1)'});
-      motion.onfinish = motion.oncancel = () => surface.remove();
+      const cancelPress = e => { if (e.pointerId === event.pointerId) motion.cancel(); };
+      if (!keyboard) window.addEventListener('pointercancel',cancelPress,{passive:true});
+      motion.onfinish = motion.oncancel = () => {
+        window.removeEventListener('pointercancel',cancelPress);
+        surface.remove();
+      };
     }
 
     function getGlobalToastMode() {
@@ -3970,7 +3975,18 @@
       try { return localStorage.getItem('qc3x_theme') || 'dark'; } catch (e) { return 'dark'; }
     })();
 
+    let themeFrame = 0;
+    window.pallaBeginThemeSwap = () => {
+      const root = document.documentElement;
+      root.classList.add('theme-switching');
+      cancelAnimationFrame(themeFrame);
+      // Keep suppression through the paint containing the new custom properties.
+      themeFrame = requestAnimationFrame(() => {
+        themeFrame = requestAnimationFrame(() => root.classList.remove('theme-switching'));
+      });
+    };
     function applyThemeConfig(themeObj, persist = true) {
+      window.pallaBeginThemeSwap();
       const cfg = themeObj || THEME_PRESETS.dark;
       const root = document.documentElement;
 
@@ -14593,7 +14609,7 @@ function showView(viewId, opts) {
         btn.classList.toggle('text-slate-400', !active);
         if (active) {
           const ico = btn.querySelector('.nav-icon');
-          if (ico) { ico.classList.remove('icon-alive-pop'); void ico.offsetWidth; ico.classList.add('icon-alive-pop'); }
+          if (ico) ico.classList.add('icon-alive-pop');
         }
       });
       // Sync Mobile Floating Bottom Nav
@@ -14607,7 +14623,7 @@ function showView(viewId, opts) {
           item.classList.toggle('active', act);
           if (act) {
             const ico = item.querySelector('.pbn-ico');
-            if (ico) { ico.classList.remove('icon-alive-pop'); void ico.offsetWidth; ico.classList.add('icon-alive-pop'); }
+            if (ico) ico.classList.add('icon-alive-pop');
           }
         });
       }
@@ -14618,9 +14634,7 @@ function showView(viewId, opts) {
       if (viewId === 'qbank' && _lazyRendered.has('qbank') && typeof renderQBankView === 'function') {
         renderQBankView();
       }
-      if (viewId === 'formulas' && typeof renderFormulasView === 'function') {
-        renderFormulasView();
-      }
+      if (viewId === 'formulas') scheduleFormulaView();
       if (viewId === 'graphs' && typeof renderGraphsView === 'function') {
         renderGraphsView();
       }
@@ -14762,7 +14776,7 @@ function showView(viewId, opts) {
 
     function initEventListeners() {
       const paintPress = e => spawnButtonRipple(e, e.target.closest?.(
-        'button, a[href], [role="button"], [role="tab"], .nav-item, .btn-fx, .canvas-controls label'));
+        'button, a[href], summary, [role="button"], [role="tab"], .nav-item, .btn-fx, .canvas-controls label, label[for], [data-go], .pqb-chip'));
       document.addEventListener('pointerdown', paintPress, {capture:true, passive:true});
       document.addEventListener('keydown', e => {
         if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) paintPress(e);
@@ -20061,12 +20075,52 @@ function showView(viewId, opts) {
       }).join('');
     }
 
-    // 2-Pass Batched Shrink-to-Fit (Zero Forced Synchronous Layout Reflow!)
+    const equations = new Map();
+    // Only reuse HTML produced by the bundled build, never an import's rLatex.
+    function formulaEquation(f) {
+      return equations.get(f.latex) || renderFormulaLatexBoxHtml(f.latex);
+    }
+    function warmFormulaAssets(records) {
+      const idle = fn => window.requestIdleCallback ? requestIdleCallback(fn,{timeout:1800}) : setTimeout(fn,80);
+      let index = 0;
+      function batch(deadline) {
+        if (index >= Math.min(records.length,64)) return;
+        if (document.hidden || window.__pallaIsScrolling) { setTimeout(()=>idle(batch),320); return; }
+        const start = performance.now();
+        do {
+          const f = records[index++];
+          getFormulaGraphDataUrl(f);
+          if (!equations.has(f.latex) && window.renderMathInElement) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = renderFormulaLatexBoxHtml(f.latex);
+            renderMathAll(tmp);
+            if (tmp.querySelector('.katex') && tmp.innerHTML.length<60000) equations.set(f.latex,tmp.innerHTML);
+          }
+        } while(index < Math.min(records.length,64) && performance.now()-start<4 && (!deadline || deadline.timeRemaining()>3));
+        if (index < Math.min(records.length,64)) idle(batch);
+      }
+      idle(batch);
+    }
+    window.PallaStore?.ready?.then(() => {
+      for (const f of window.PallaStore.getAllFormulas()) if (f.rLatex) equations.set(f.latex,f.rLatex);
+      warmFormulaAssets(state.formulas?.length ? state.formulas : window.PallaStore.getAllFormulas());
+    });
+
+    // Coalesce font, resize and mount requests into a single read/write cycle.
+    const pendingFits = new Set();
+    let fitFrame = 0;
     function fitFormulaEquationsToCells(rootEl) {
       if (!rootEl) return;
-      requestAnimationFrame(() => {
-        const items = [];
-        rootEl.querySelectorAll('.formula-book-table .formula-eq-line, .formula-card .formula-eq-line').forEach((ln) => {
+      pendingFits.add(rootEl);
+      if (fitFrame) return;
+      fitFrame = requestAnimationFrame(() => {
+        fitFrame = 0;
+        const items = [], lines = new Set();
+        for (const scope of pendingFits) {
+          if (scope.isConnected) scope.querySelectorAll('.formula-eq-line').forEach(ln => lines.add(ln));
+        }
+        pendingFits.clear();
+        lines.forEach(ln => {
           const kx = ln.querySelector('.katex-display > .katex, .katex');
           if (kx) items.push({ ln, kx, isCard: Boolean(ln.closest('.formula-card')), hadFontSize: Boolean(kx.style.fontSize) });
         });
@@ -20387,7 +20441,20 @@ function showView(viewId, opts) {
       return k.startsWith('moi-') || ALLOWED_FORMULA_GRAPH_KINDS.has(k);
     }
 
+    // Bound the cache by entries and avoid keeping arbitrarily large uploads.
+    const figureCache = new Map();
     function getFormulaGraphDataUrl(f) {
+      if (!f || f.image || (!f.rawSvg && !f.graph)) return buildFormulaFigure(f);
+      const key = f.rawSvg || JSON.stringify([f.graph,f.title,f.paper,f.subject]);
+      if (figureCache.has(key)) return figureCache.get(key);
+      const src = buildFormulaFigure(f);
+      if (src && src.length <= 80000) {
+        if (figureCache.size >= 96) figureCache.delete(figureCache.keys().next().value);
+        figureCache.set(key,src);
+      }
+      return src;
+    }
+    function buildFormulaFigure(f) {
       if (f?.image) return sanitizeImageSrc(f.image);
       if (f?.rawSvg && !isDummyFormulaSvg(f.rawSvg)) return svgToDataUrl(f.rawSvg);
       if (!isRealFormulaGraphObj(f?.graph)) return '';
@@ -21510,7 +21577,7 @@ function showView(viewId, opts) {
         ? f.vars.map((v) => `<div class="flex items-start gap-2 text-[0.92em] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><div class="min-w-0 flex-1"><span class="text-slate-100">${renderCleanRichTextHtml(v[1] || '')}</span>${v[2] ? ` <span class="text-[0.88em]">(${formatUnitLatexHtml(v[2])})</span>` : ''}</div></div>`).join('')
         : `<div class="text-[0.9em] text-slate-300">বিস্তারিত রাশি পরিচিতি যোগ করতে “এডিট” বাটনে ক্লিক করো।</div>`;
       const eqPreview = isTableRow
-        ? `<div class="formula-eq-box rounded-lg bg-[#090D18] border border-cyan-500/25 px-2.5 py-1.5 text-[0.95em] text-cyan-100">${(f.rLatex ? f.rLatex : renderFormulaLatexBoxHtml(f.latex))}</div>`
+        ? `<div class="formula-eq-box rounded-lg bg-[#090D18] border border-cyan-500/25 px-2.5 py-1.5 text-[0.95em] text-cyan-100">${formulaEquation(f)}</div>`
         : '';
       tipEl.innerHTML = `<div class="rounded-2xl bg-[#0F1320] border border-cyan-400/60 p-3 shadow-2xl space-y-2">
         <div class="flex items-start justify-between gap-2 border-b border-[#252A3B] pb-1.5">
@@ -21719,7 +21786,18 @@ function showView(viewId, opts) {
       }
     }
 
+    let pendingFormulaPaint = 0;
+    function scheduleFormulaView() {
+      if (pendingFormulaPaint) return;
+      pendingFormulaPaint = requestAnimationFrame(() => {
+        pendingFormulaPaint = 0;
+        if (!document.getElementById('view-formulas')?.classList.contains('hidden')) renderFormulasView();
+      });
+    }
+
     function renderFormulasView(forceFreshMath = false) {
+      cancelAnimationFrame(pendingFormulaPaint);
+      pendingFormulaPaint = 0;
       const all = Array.isArray(state.formulas) ? state.formulas : [];
       const sbBadge = document.getElementById('sidebar-formulas-count');
       if (sbBadge) sbBadge.textContent = toBnNum(all.length);
@@ -22019,7 +22097,7 @@ function showView(viewId, opts) {
             </td>` : '';
             const latexCell = showLatex ? `<td${rsAttr} class="fcol-latex-cell">
               ${!hasAnyVisual ? `<div class="text-[0.9em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap leading-snug"><span>${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title))}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
-              <div class="formula-eq-box text-cyan-100">${(f.rLatex ? f.rLatex : renderFormulaLatexBoxHtml(f.latex))}</div>
+              <div class="formula-eq-box text-cyan-100">${formulaEquation(f)}</div>
               ${tipClean ? `<div class="formula-tip-text text-[0.82em] text-amber-200/92 mt-1 leading-snug">${renderCleanRichTextHtml(tipClean)}</div>` : ''}
             </td>` : '';
             const actionsCell = showActions ? `<td${rsAttr} class="text-center">
@@ -22145,17 +22223,17 @@ function showView(viewId, opts) {
                     <button type="button" data-formula-del="${escapeHtml(f.id)}" class="formula-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
                   </div>
                 </div>
-                <div class="formula-eq-box rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2 text-cyan-100 space-y-1">${(f.rLatex ? f.rLatex : renderFormulaLatexBoxHtml(f.latex))}</div>
+                <div class="formula-eq-box rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2 text-cyan-100 space-y-1">${formulaEquation(f)}</div>
                 ${gUrl ? `<div class="pt-0.5 text-center"><img ${!f.image && /#(?:0[0-9a-f]|1[0-9a-f])[0-9a-f]{4}/i.test(f.rawSvg||"#0f172a") ? 'data-m-diagram="dark"' : ''} src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র চিত্র')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-36 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো (ছবি সরাতে এডিট চাপো)" /></div>` : ''}
                 <details class="group rounded-xl bg-[#0D0F17]/65 border border-[#252A3B]/80 px-2.5 py-1.5">
                   <summary class="cursor-pointer text-[10.5px] font-bold text-cyan-300 select-none flex items-center justify-between gap-2">
                     <span>রাশি পরিচিতি ও শর্ত (${toBnNum((f.vars || []).length)})</span>
                     <span class="text-slate-500 group-open:rotate-180 transition-transform">▾</span>
                   </summary>
-                  <div class="mt-2 pt-2 border-t border-[#252A3B]/70 space-y-2">
+                  <template class="formula-details-template"><div class="mt-2 pt-2 border-t border-[#252A3B]/70 space-y-2">
                     ${varsHtml}
                     ${state.formulaShowTips !== false && formatFormulaTipDisplay(f.tip) ? `<div class="formula-tip-text text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${renderCleanRichTextHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
-                  </div>
+                  </div></template>
                 </details>
               </div>`;
             }).join('')}
@@ -22181,6 +22259,15 @@ function showView(viewId, opts) {
         scheduleLazyMathRender(gridEl);
       }
     }
+
+    document.getElementById('formula-list-grid')?.addEventListener('toggle', e => {
+      if (!e.target.open) return;
+      const tpl = e.target.querySelector('template.formula-details-template');
+      if (!tpl) return;
+      const content = tpl.content;
+      renderMathAll(content);
+      tpl.replaceWith(content);
+    }, true);
 
     // Public Formula Deep-Link API (ensures hydrated data, resets hiding filters & returns exact groupKey!)
     window.PallaFormulaAPI = {
@@ -23317,17 +23404,17 @@ function showView(viewId, opts) {
 
       document.addEventListener('click', (e) => {
         const sb = e.target.closest('.formula-subj-btn');
-        if (sb) { state.formulaSubject = sb.dataset.formulaSubj || 'all'; state.formulaTopic = 'all'; SoundFX.click(); renderFormulasView(); return; }
+        if (sb) { state.formulaSubject = sb.dataset.formulaSubj || 'all'; state.formulaTopic = 'all'; SoundFX.click(); scheduleFormulaView(); return; }
         const pb = e.target.closest('.formula-paper-btn');
-        if (pb) { state.formulaPaper = pb.dataset.formulaPaper || 'all'; state.formulaTopic = 'all'; state.formulaSubtopic = 'all'; SoundFX.click(); renderFormulasView(); return; }
+        if (pb) { state.formulaPaper = pb.dataset.formulaPaper || 'all'; state.formulaTopic = 'all'; state.formulaSubtopic = 'all'; SoundFX.click(); scheduleFormulaView(); return; }
         const lb = e.target.closest('.formula-level-btn');
-        if (lb) { state.formulaLevel = lb.dataset.formulaLevel || 'all'; SoundFX.click(); renderFormulasView(); return; }
+        if (lb) { state.formulaLevel = lb.dataset.formulaLevel || 'all'; SoundFX.click(); scheduleFormulaView(); return; }
         const vb = e.target.closest('.formula-view-btn');
-        if (vb) { state.formulaViewMode = vb.dataset.formulaView || 'card'; hideFormulaHoverTooltip(); SoundFX.click(); renderFormulasView(); return; }
+        if (vb) { state.formulaViewMode = vb.dataset.formulaView || 'card'; hideFormulaHoverTooltip(); SoundFX.click(); scheduleFormulaView(); return; }
         const tb = e.target.closest('.formula-topic-btn');
-        if (tb) { state.formulaTopic = tb.dataset.formulaTopic || 'all'; state.formulaSubtopic = 'all'; SoundFX.click(); renderFormulasView(); return; }
+        if (tb) { state.formulaTopic = tb.dataset.formulaTopic || 'all'; state.formulaSubtopic = 'all'; SoundFX.click(); scheduleFormulaView(); return; }
         const stb = e.target.closest('.formula-subtopic-btn');
-        if (stb) { state.formulaSubtopic = stb.dataset.formulaSubtopic || 'all'; SoundFX.click(); renderFormulasView(); return; }
+        if (stb) { state.formulaSubtopic = stb.dataset.formulaSubtopic || 'all'; SoundFX.click(); scheduleFormulaView(); return; }
         const noteBtn = e.target.closest('.topic-note-open-btn');
         if (noteBtn) { SoundFX.click(); openTopicNoteModal(noteBtn.dataset.noteSubj, noteBtn.dataset.notePaper, noteBtn.dataset.noteTopic); return; }
         const addInBtn = e.target.closest('.topic-add-formula-btn');
@@ -23937,7 +24024,7 @@ function showView(viewId, opts) {
       _lazyRendered.add(viewId);
       try {
         if (viewId === 'qbank') { if (typeof loadQuestionBank === 'function') loadQuestionBank(); if (typeof renderQBankView === 'function') renderQBankView(); }
-        if (viewId === 'formulas') { if (typeof loadFormulas === 'function') loadFormulas(); if (typeof renderFormulasView === 'function') renderFormulasView(); }
+        if (viewId === 'formulas') loadFormulas();
         if (viewId === 'graphs') { if (typeof loadGraphs === 'function') loadGraphs(); if (typeof renderGraphsView === 'function') renderGraphsView(); }
         if (viewId === 'history') { if (typeof renderHistoryView === 'function') renderHistoryView(); }
         if (viewId === 'admin') { if (typeof renderAdminStudentsView === 'function') renderAdminStudentsView(); }

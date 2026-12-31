@@ -605,6 +605,7 @@
       if (dot) {
         dot.click();
       } else {
+        window.pallaBeginThemeSwap?.();
         document.documentElement.classList.toggle('light-mode', !currentlyLight);
         document.documentElement.classList.toggle('dark', currentlyLight);
       }
@@ -1990,14 +1991,17 @@
       if (!activeCtx || activeCtx.mountedCount >= activeCtx.groups.length) return;
       const sent = document.getElementById('formula-virtual-sentinel');
       if (!sent || typeof IntersectionObserver !== 'function') return;
-      activeObserver = new IntersectionObserver((entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        if (document.documentElement.getAttribute('data-gesturing') === 'true') {
-          setTimeout(() => mountNextChunk(activeCtx.chunkSize), 180);
-          return;
-        }
-        mountNextChunk(activeCtx.chunkSize);
-      }, { rootMargin: '900px 0px' });
+      const ctx = activeCtx;
+      activeObserver = new IntersectionObserver((entries, observer) => {
+        if (ctx !== activeCtx || observer !== activeObserver || !entries.some(e => e.isIntersecting)) return;
+        observer.unobserve(sent);
+        const append = () => {
+          if (ctx !== activeCtx || observer !== activeObserver || !sent.isConnected) return;
+          mountNextChunk(ctx.chunkSize);
+          if (sent.isConnected && activeObserver === observer) observer.observe(sent);
+        };
+        requestAnimationFrame(() => setTimeout(append,0));
+      }, {rootMargin:'640px 0px'});
       activeObserver.observe(sent);
     }
 
@@ -2016,8 +2020,8 @@
     window.PallaFormulaVirtual = {
       mount(opts) {
         disconnectObserver();
-        const initialCount = 2;
-        const chunkSize = 2;
+        const initialCount = 1;
+        const chunkSize = 1;
         activeCtx = {
           gridEl: opts.gridEl,
           groups: opts.groups || [],

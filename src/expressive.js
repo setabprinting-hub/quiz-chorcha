@@ -59,7 +59,10 @@
   }
   function arrange(){
     const {preset,dock,radius,tone}=config;
-    root.dataset.exTone=tone;
+    if (root.dataset.exTone !== tone) {
+      window.pallaBeginThemeSwap?.();
+      root.dataset.exTone=tone;
+    }
     root.style.setProperty('--ex-r',radius+'px');
     board.dataset.preset=preset;
     const split=!narrow.matches && !Object.keys(config.sizes).length &&

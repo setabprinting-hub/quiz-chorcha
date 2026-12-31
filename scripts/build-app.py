@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v113'
+CACHE_VERSION = 'palla-pwa-v114'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -352,23 +352,6 @@ def main():
             mod_js,
             count=1
         )
-
-    # Patch renderFormulaLatexBoxHtml() to return pre-rendered f.rLatex instantly (0ms KaTeX!)
-    mod_js = mod_js.replace(
-        "renderFormulaLatexBoxHtml(f.latex)",
-        "(f.rLatex ? f.rLatex : renderFormulaLatexBoxHtml(f.latex))"
-    )
-    # Skip redundant renderMathAll on already pre-rendered formula equations
-    mod_js = mod_js.replace(
-        "const isFsNow = document.documentElement.classList.contains('formula-fullscreen-mode');",
-        "const isFsNow = document.documentElement.classList.contains('formula-fullscreen-mode');",
-        1
-    )
-    # Also ensure renderMathAll skips [data-math-sig="pre"] nodes!
-    mod_js = mod_js.replace(
-        "if (el.dataset.mathSig === sig) return;",
-        "if (el.dataset.mathSig === 'pre' || el.dataset.mathSig === sig) return;"
-    )
 
     mod_url, _, mod_sz = write_hashed(ASSETS_JS, 'module-app', 'js', mod_js.encode('utf-8'))
 
