@@ -76,12 +76,6 @@
           const btn = e.target.closest('.pbn-item');
           if (!btn) return;
           haptic(9);
-          const ico = btn.querySelector('.pbn-ico');
-          if (ico) {
-            ico.classList.remove('icon-alive-pop');
-            void ico.offsetWidth;
-            ico.classList.add('icon-alive-pop');
-          }
           if (btn.id === 'pbn-menu-btn') {
             const menuBtn = document.getElementById('mobile-menu-btn');
             if (menuBtn) menuBtn.click();
@@ -99,12 +93,6 @@
         const btn = e.target.closest('.nav-item, .db-card, .pv-kpi, .open-pwa-install-trigger, .toggle-fullscreen-btn, .open-palette-btn');
         if (!btn) return;
         haptic(6);
-        const ico = btn.querySelector('.nav-icon, .pv-kpi-icon, svg');
-        if (ico && !ico.closest('#edge-circular-timer')) {
-          ico.classList.remove('icon-alive-pop');
-          void ico.offsetWidth;
-          ico.classList.add('icon-alive-pop');
-        }
       }, { passive: true });
 
 
@@ -452,29 +440,19 @@
     }
   }
 
-  function scanAll() {
-    document.querySelectorAll('svg').forEach(articulateSvg);
-  }
-
-  // Trigger crisp sub-part gesture on click/tap (especially for mobile touch!)
+  // Prepare legacy glyphs on demand, never scan the entire bank on click.
   document.addEventListener('click', (e) => {
-    const host = e.target.closest('button, a, label, .nav-item, .pbn-item, .db-card, .pv-kpi, .av-choice');
-    if (!host || host.disabled) return;
-    host.classList.remove('ic-play');
-    void host.offsetWidth;
+    const host=e.target.closest('button, a, label, .nav-item, .pbn-item, .db-card, .pv-kpi, .av-choice');
+    if (!host || host.disabled || host.closest('.math-render,.pqb-card,.battle-option-btn') ||
+        document.documentElement.matches('.shanto-mode,.canvas-quietMotion') ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const svg=host.querySelector('svg');
+    if (!svg || svg.matches('.rw-icon,.v86-ico') || svg.closest('.katex,.pqb-svg-frame')) return;
+    articulateSvg(svg);
     host.classList.add('ic-play');
     clearTimeout(host.__pmTimer);
-    host.__pmTimer = setTimeout(() => host.classList.remove('ic-play'), 620);
-  }, { passive: true });
-
-  // Initial pass + re-pass when views switch (catches dynamically rendered icons!)
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(scanAll, 40));
-  } else {
-    setTimeout(scanAll, 40);
-  }
-  const origShow = window.showView;
-  document.addEventListener('click', () => setTimeout(scanAll, 120), { passive: true });
+    host.__pmTimer=setTimeout(()=>host.classList.remove('ic-play'),620);
+  },{passive:true});
 })();
 
 ;
@@ -3031,10 +3009,15 @@
     }
     window.__pallaUpdateJumpBarTop = syncGeometry;
 
+    // The full header owns the top edge until it scrolls out of view.
+    function canDockFormulaBar(y) {
+      return y > 140 || root.matches('.formula-fullscreen-mode,.immersive-fullscreen,.formula-chrome-collapsed');
+    }
+
     function applyChromeVisibility(showChips, showTbl) {
       const { stack, chipBar, tblBar } = ensurePortaled();
       const open = isFormulaOpen();
-      if (!open) { showChips = false; showTbl = false; }
+      if (!open || !canDockFormulaBar(readRawScrollY(st.scroller))) { showChips = false; showTbl = false; }
       if (!st.activeBlock) showTbl = false;
 
       st.chromeVisible = showChips;
@@ -3451,7 +3434,7 @@
         if (st.upAccum > 8) st.chromeVisible = true;
       }
 
-      const visible = Boolean(st.chromeVisible);
+      const visible = Boolean(st.chromeVisible) && canDockFormulaBar(rawY);
       const showTblNow = hasTbl && rawY > 140;
       st.tblVisible = showTblNow && visible;
       const tblH = showTblNow ? (st.cachedTblH || 34) : 0;

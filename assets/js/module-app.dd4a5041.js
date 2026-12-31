@@ -8946,13 +8946,13 @@
       }
 
       grid.innerHTML = state.savedQuizzes.map((qz) => `
-        <div class="rounded-2xl glass-card border border-[#252A3B] p-5 flex flex-col justify-between gap-4">
+        <div class="saved-study-card rounded-2xl glass-card border border-[#252A3B] p-5 flex flex-col justify-between gap-4">
           <div>
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <h4 class="font-bold text-white text-base truncate">${escapeHtml(qz.title)}</h4>
                 <div class="mt-1 inline-flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[10px] font-bold text-sky-300">অফলাইন সেভ ✓</span>
+                  <span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[10px] font-bold text-sky-300">অফলাইনে সেভ</span>
                   ${qz.localOnly ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] font-bold text-amber-300">লোকাল ক্যাশ</span>' : ''}
                 </div>
               </div>
@@ -14489,9 +14489,17 @@ document.getElementById('fl-mode-tabs')?.addEventListener('click', (e) => {
 document.getElementById('fl-quiz-toggle')?.addEventListener('click', (e) => {
   _flQuiz = !_flQuiz;
   e.currentTarget.classList.toggle('active', _flQuiz);
-  e.currentTarget.textContent = _flQuiz ? 'প্র্যাকটিস: চালু' : 'প্র্যাকটিস (হাইড)';
+  const toggle = e.currentTarget;
+  toggle.setAttribute('aria-pressed', String(_flQuiz));
+  toggle.setAttribute('aria-label', _flQuiz ? 'উৎপাদ দেখাও' : 'উৎপাদ লুকাও');
+  toggle.title = toggle.getAttribute('aria-label');
+  const caption = toggle.querySelector('.v85-lbl-text');
+  if (caption) caption.textContent = toggle.title;
+  window.PallaDrawIcon?.(toggle.querySelector('svg'), _flQuiz ? 'eyeOff' : 'eye');
   if (window.PallaHaptic) window.PallaHaptic(8);
-  renderFlows();
+  const list = document.getElementById('fl-list');
+  list.querySelectorAll('.ft-board').forEach(board => board.classList.toggle('ft-quiz-on', _flQuiz));
+  list.querySelectorAll('[data-fl-node].is-shown').forEach(node => node.classList.remove('is-shown'));
 });
 document.getElementById('fl-chart-pills')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-fl-pick]');
@@ -22534,6 +22542,8 @@ function showView(viewId, opts) {
         requestAnimationFrame(() => requestAnimationFrame(() => {
           document.documentElement.classList.remove('fs-switching');
           if (typeof window.__pallaUpdateJumpBarTop === 'function') window.__pallaUpdateJumpBarTop();
+          // No scroll event fires if the viewport switches at scrollY = 0.
+          window.PallaFormulaChrome?.step();
         }));
         const vtBtn = document.getElementById('formula-fs-view-toggle');
         if (vtBtn) vtBtn.title = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';

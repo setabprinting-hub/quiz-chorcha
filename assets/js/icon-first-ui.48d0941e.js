@@ -115,6 +115,7 @@
       hideBtn.setAttribute('title', 'উৎপাদ লুকাও / দেখাও');
       hideBtn.setAttribute('aria-label', 'উৎপাদ লুকাও বা দেখাও');
       hideBtn.innerHTML = `${ICO.eyeOff}<span class="v85-lbl-text">হাইড</span>`;
+      window.PallaDrawIcon?.(hideBtn.querySelector('svg'),hideBtn.classList.contains('active')?'eyeOff':'eye');
     }
     ['fl-unified-filter-btn', 'gr-unified-filter-btn'].forEach((id) => {
       const b = document.getElementById(id);
@@ -179,7 +180,7 @@
       // A touch browser can synthesize mouse entry under a dismissed drawer.
       if(e.pointerType==='touch'||(e.type==='pointerover'&&!hoverDevice.matches))return;
       const b=e.target.closest?.(selector);
-      if(!b||active===b||b.disabled||b.closest('.math-render,.battle-option-btn')||
+      if(!b||active===b||b.disabled||b.closest('.math-render,.battle-option-btn,[data-qp-kind],[data-pqb-goto-formula],[data-pqb-goto-graph],[data-pqb-goto-flow]')||
         (e.type==='focusin'&&!b.matches(':focus-visible')))return;
       hide();
       const key=document.documentElement.classList.contains('hide-kbd-hints')?'':b.dataset.kbd;
@@ -187,6 +188,7 @@
       if(!key&&(!label||label===b.innerText.trim()))return;
       active=b;title=b.title;
       if(title)b.removeAttribute('title');
+      if(!b.hasAttribute('aria-label')&&!b.textContent.trim())b.setAttribute('aria-label',label);
       b.dataset.mTip='1';
       timer=setTimeout(()=>{
         if(active!==b||!b.isConnected||!b.getClientRects().length)return hide();
@@ -274,8 +276,11 @@
     setupHoverTooltip();
     runAll();
     let t = 0;
-    const mo = new MutationObserver(() => {
-      if (t) return;
+    const mo = new MutationObserver(records => {
+      // Ignore temporary ink strokes, ripple and KaTeX mutations.
+      if (t || !records.some(r => !r.target.closest?.('svg,.katex') &&
+          [...r.addedNodes].some(n => n.nodeType === 1 && !n.matches('.material-press') &&
+            (n.matches('button,.fl-card') || n.querySelector('button'))))) return;
       t = setTimeout(() => { t = 0; runAll(); }, 180);
     });
     ['view-flow', 'view-graphs', 'view-qbank', 'view-formulas'].forEach((id) => {

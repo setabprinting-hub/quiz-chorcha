@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v112'
+CACHE_VERSION = 'palla-pwa-v113'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -248,7 +248,7 @@ def main():
     v98_raw = open(v98_path, 'r', encoding='utf-8').read() if os.path.exists(v98_path) else ''
     v98_url, _, v98_sz = write_hashed(ASSETS_CSS, 'v98-design-system', 'css', minify_css(v98_raw).encode('utf-8'))
     rw_css_url, _, _ = write_hashed(ASSETS_CSS, 'rebuild-ui', 'css', minify_css(open(os.path.join(ROOT, 'src', 'rebuild-ui.css'), encoding='utf-8').read()).encode('utf-8'))
-    sc_css_url, _, _ = write_hashed(ASSETS_CSS, 'quiz-canvas', 'css', minify_css('\n'.join(open(os.path.join(ROOT, 'src', f), encoding='utf-8').read() for f in ('quiz-canvas.css','expressive.css','motion.css','desktop.css'))).encode('utf-8'))
+    sc_css_url, _, _ = write_hashed(ASSETS_CSS, 'quiz-canvas', 'css', minify_css('\n'.join(open(os.path.join(ROOT, 'src', f), encoding='utf-8').read() for f in ('quiz-canvas.css','expressive.css','motion.css','desktop.css','study-controls.css'))).encode('utf-8'))
     print(f"CSS bundled: fonts={fonts_sz:,}B, tailwind={tw_sz:,}B, app={app_css_sz:,}B, tokens={dt_sz:,}B")
 
     # Remove runtime Tailwind CDN, remote Google Fonts <link>, and remote KaTeX CDN tags!

@@ -439,6 +439,10 @@
     }};
     // Keep controls reachable while layout and scroll anchoring settle after a jump.
     // Release on a real scroll gesture, not a click on the revealed controls.
+    // Native fullscreen can restore scroll after the first resize event.
+    document.addEventListener('fullscreenchange', () => {
+      if (document.documentElement.classList.contains('formula-fullscreen-mode')) window.Scrollinger.holdJump();
+    });
     const releaseJumpHold = () => { holdAfterJump = false; };
     for (const event of ['touchmove', 'wheel']) {
       document.addEventListener(event, releaseJumpHold, {passive:true,capture:true});

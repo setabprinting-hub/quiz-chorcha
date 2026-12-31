@@ -1096,8 +1096,8 @@
           <button id="pqb-queue-menu-btn" type="button" class="pqb-facet-pill ${ui.quickQueue !== 'all' || ui.repracticeMode ? 'is-active' : ''}" title="কুইক প্র্যাকটিস ফিল্টার">
             <span>${esc(ui.repracticeMode ? 'রি-প্র্যাকটিস' : (qLblMap[ui.quickQueue] || 'সব'))}</span><span class="pqb-facet-chev">▾</span>
           </button>
-          <button id="pqb-more-filter-btn" type="button" class="pqb-btn ${totalActive ? 'is-on' : ''}">ফিল্টার +${totalActive ? ` (${bn(totalActive)})` : ''}</button>
-          ${hasActiveFilters() || chips.length > 0 || ui.quickQueue !== 'all' ? `<button id="pqb-reset-filter-btn" type="button" class="pqb-btn pqb-btn-danger" title="সব ফিল্টার রিসেট (${bn(filtered.length)}টি দেখাচ্ছে)">× ${bn(filtered.length)}</button>` : ''}
+          <button id="pqb-more-filter-btn" type="button" class="pqb-btn ${totalActive ? 'is-on' : ''}">ফিল্টার${totalActive ? ` (${bn(totalActive)})` : ''}</button>
+          ${hasActiveFilters() || chips.length > 0 || ui.quickQueue !== 'all' ? `<button id="pqb-reset-filter-btn" type="button" class="pqb-btn pqb-btn-danger" title="সব ফিল্টার রিসেট (${bn(filtered.length)}টি দেখাচ্ছে)">${bn(filtered.length)}</button>` : ''}
           ${ui.formulaFilterIds ? `<button type="button" id="pqb-formula-ret-pill" class="pqb-btn is-on">← সূত্রে ফেরো</button>` : ''}
           <label id="pqb-select-page-lbl" class="pqb-btn" style="cursor:pointer;" title="এই পেজের সব নির্বাচন">
             <input id="pqb-select-page-chk" type="checkbox" ${allPageSelected ? 'checked' : ''} style="accent-color:#10b981;margin:0;" />
@@ -1380,7 +1380,14 @@
 
   /* ---- Popovers: Multi-Select Facet Dropdown + Airbnb Bottom Sheet + Real Font Picker ---- */
   function closePopovers() { document.querySelectorAll('.pqb-popover, .pqb-ms-pop').forEach((el) => el.remove()); }
-  function closeFilterSheet() { document.getElementById('pqb-fs-backdrop')?.remove(); }
+  function closeFilterSheet() {
+    const sheet = document.getElementById('pqb-fs-backdrop');
+    if (!sheet) return;
+    sheet.remove();
+    // The count updates inside the sheet. Repaint the full feed once on close.
+    if (sheet.dataset.dirty) refreshView();
+    document.getElementById('pqb-more-filter-btn')?.focus({preventScroll:true});
+  }
   function placePopover(pop, anchor) {
     document.body.appendChild(pop);
     const r = anchor.getBoundingClientRect(), pr = pop.getBoundingClientRect();
@@ -1395,7 +1402,7 @@
     papers:   { title: 'পত্র (একাধিক বাছাই)',       get: (f) => f.paperEntries,   fmt: (k) => k },
     chapters: { title: 'অধ্যায় (একাধিক বাছাই)',    get: (f) => f.chapterEntries, fmt: (k) => k },
     exams:    { title: 'বিশ্ববিদ্যালয় / পরীক্ষা',   get: (f) => f.examEntries,    fmt: (k) => k },
-    years:    { title: 'সাল / সেশন (একাধিক বাছাই)', get: (f) => f.yearEntries,    fmt: (k) => k },
+    years:    { title: 'সাল / সেশন', get: (f) => f.yearEntries,    fmt: (k) => k },
     formats:  { title: 'প্রশ্নের ফরম্যাট',            get: (f) => f.formatEntries,  fmt: (k) => FORMAT_LBL[k] || k },
     subjects: { title: 'বিষয় (একাধিক বাছাই)',      get: (f) => f.subjEntries,    fmt: (k) => k },
     qTypes:   { title: 'প্রশ্নের ধরন',               get: (f) => f.typeEntries,    fmt: (k) => k }
@@ -1482,10 +1489,15 @@
     let chSearch = '';
 
     const draw = () => {
+      const body = bd.querySelector('.pqb-fs-body');
+      const scroll = body?.scrollTop || 0;
+      const chapterScroll = bd.querySelector('#pqb-fs-chapters')?.scrollTop || 0;
+      const focused = document.activeElement;
+      const active = body?.contains(focused) ? focused.dataset : null;
       const facets = computeFacets(ui.allItems);
       const filteredNow = applyFilters(ui.allItems);
       const presets = loadFilterPresets();
-      const chShown = chSearch ? facets.chapterEntries.filter(([c]) => c.toLowerCase().includes(chSearch.toLowerCase())) : facets.chapterEntries;
+
       const renderPills = (group, entries, fmtFn) => entries.map(([k, cnt]) => {
         const on = ui[group] instanceof Set && ui[group].has(k);
         return `<button type="button" class="pqb-fs-pill ${on ? 'is-on' : ''} ${cnt === 0 && !on ? 'is-zero' : ''}" data-fs-grp="${group}" data-fs-val="${esc(k)}"><span>${esc(fmtFn ? fmtFn(k) : k)}</span><span style="opacity:0.72;font-variant-numeric:tabular-nums;">${bn(cnt)}</span></button>`;
@@ -1494,10 +1506,10 @@
       bd.innerHTML = `<div class="pqb-fs-sheet" role="dialog" aria-modal="true" aria-label="সব ফিল্টার">
         <div class="pqb-fs-handle"></div>
         <div class="pqb-fs-hdr">
-          <strong style="font-size:14.5px;">ফিল্টার ও মাল্টি-সিলেক্ট বাছাই</strong>
+          <strong style="font-size:14.5px;">ফিল্টার</strong>
           <div style="display:flex;gap:6px;align-items:center;">
             ${hasActiveFilters() ? `<button type="button" class="pqb-btn" id="pqb-fs-reset-top" style="height:26px;font-size:11px;">সব রিসেট</button>` : ''}
-            <button type="button" class="pqb-ico-btn" data-fs-close="1">×</button>
+            <button type="button" class="pqb-ico-btn" data-fs-close="1" aria-label="বন্ধ করো"><svg></svg></button>
           </div>
         </div>
         <div class="pqb-fs-body">
@@ -1514,7 +1526,7 @@
           </div>
 
           <div>
-            <div class="pqb-fs-sec-lbl"><span>বিষয় (একাধিক বাছাই করা যাবে)</span><span style="color:#5eead4;">${ui.subjects.size ? bn(ui.subjects.size) + ' নির্বাচিত' : 'সব'}</span></div>
+            <div class="pqb-fs-sec-lbl"><span>বিষয়</span><span style="color:#5eead4;">${ui.subjects.size ? bn(ui.subjects.size) + ' নির্বাচিত' : 'সব'}</span></div>
             <div class="pqb-fs-pills">${renderPills('subjects', facets.subjEntries)}</div>
           </div>
 
@@ -1524,12 +1536,12 @@
           </div>
 
           <div>
-            <div class="pqb-fs-sec-lbl"><span>বিশ্ববিদ্যালয় / পরীক্ষা (একাধিক বাছাই)</span><span style="color:#fde68a;">${ui.exams.size ? bn(ui.exams.size) + ' নির্বাচিত' : 'সব'}</span></div>
+            <div class="pqb-fs-sec-lbl"><span>বিশ্ববিদ্যালয় / পরীক্ষা</span><span style="color:#fde68a;">${ui.exams.size ? bn(ui.exams.size) + ' নির্বাচিত' : 'সব'}</span></div>
             <div class="pqb-fs-pills">${renderPills('exams', facets.examEntries)}</div>
           </div>
 
           <div>
-            <div class="pqb-fs-sec-lbl"><span>সাল / সেশন (একাধিক বাছাই)</span><span style="color:#ddd6fe;">${ui.years.size ? bn(ui.years.size) + ' নির্বাচিত' : 'সব'}</span></div>
+            <div class="pqb-fs-sec-lbl"><span>সাল / সেশন</span><span style="color:#ddd6fe;">${ui.years.size ? bn(ui.years.size) + ' নির্বাচিত' : 'সব'}</span></div>
             <div class="pqb-fs-pills">${renderPills('years', facets.yearEntries)}</div>
           </div>
 
@@ -1542,7 +1554,7 @@
           <div>
             <div class="pqb-fs-sec-lbl"><span>অধ্যায় (${bn(facets.chapterEntries.length)})</span><span style="color:#5eead4;">${ui.chapters.size ? bn(ui.chapters.size) + ' নির্বাচিত' : 'সব'}</span></div>
             ${facets.chapterEntries.length >= 8 ? `<input id="pqb-fs-ch-search" type="search" class="pqb-ms-search" style="margin-bottom:7px;" placeholder="অধ্যায় খুঁজো..." value="${esc(chSearch)}" />` : ''}
-            <div class="pqb-fs-pills" style="max-height:165px;overflow-y:auto;">${renderPills('chapters', chShown)}</div>
+            <div id="pqb-fs-chapters" class="pqb-fs-pills" style="max-height:165px;overflow-y:auto;">${renderPills('chapters', facets.chapterEntries)}</div>
           </div>` : ''}
 
           ${facets.typeEntries.length ? `
@@ -1558,7 +1570,7 @@
         </div>
         <div class="pqb-fs-foot">
           <button type="button" class="pqb-btn" id="pqb-fs-reset-bot">সব ক্লিয়ার</button>
-          <button type="button" class="pqb-btn pqb-btn-exam" id="pqb-fs-apply-btn" style="height:36px;padding:0 18px;font-size:12.5px;">✓ ${bn(filteredNow.length)}টি প্রশ্ন দেখাও</button>
+          <button type="button" class="pqb-btn pqb-btn-exam" id="pqb-fs-apply-btn" style="height:36px;padding:0 18px;font-size:12.5px;">${bn(filteredNow.length)}টি প্রশ্ন দেখাও</button>
         </div>
       </div>`;
 
@@ -1573,14 +1585,14 @@
             if (ui[g].has(v)) ui[g].delete(v);
             else ui[g].add(v);
           }
-          syncLegacyFilterAliases(); ui.page = 1; refreshView(); draw();
+          syncLegacyFilterAliases(); ui.page = 1; bd.dataset.dirty='1'; draw();
         });
       });
       bd.querySelectorAll('[data-fs-flag]').forEach((b) => {
         b.addEventListener('click', () => {
           const fk = b.dataset.fsFlag;
           ui[fk] = !ui[fk];
-          ui.page = 1; refreshView(); draw();
+          ui.page = 1; bd.dataset.dirty='1'; draw();
         });
       });
       bd.querySelector('#pqb-fs-save-preset')?.addEventListener('click', () => {
@@ -1608,15 +1620,25 @@
         });
       });
       const cs = bd.querySelector('#pqb-fs-ch-search');
-      if (cs) {
-        cs.addEventListener('input', (e) => {
-          chSearch = e.target.value || '';
-          const pos = cs.selectionStart;
-          draw();
-          const n = bd.querySelector('#pqb-fs-ch-search');
-          if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} }
-        });
+      const chapters = bd.querySelector('#pqb-fs-chapters');
+      const filterChapters = () => {
+        const query = chSearch.trim().toLowerCase();
+        for (const chip of chapters.children) chip.hidden = !chip.dataset.fsVal.toLowerCase().includes(query);
+      };
+      if (cs && chapters) {
+        filterChapters();
+        cs.oninput = () => { chSearch = cs.value; filterChapters(); };
       }
+      if (chapters) chapters.scrollTop = chapterScroll;
+      bd.querySelector('.pqb-fs-body').scrollTop = scroll;
+      window.PallaDrawIcon?.(bd.querySelector('[data-fs-close] svg'),'close');
+      for (const chip of bd.querySelectorAll('button.pqb-fs-pill')) {
+        chip.setAttribute('aria-pressed',String(chip.classList.contains('is-on')));
+        if (active && ((active.fsFlag && active.fsFlag === chip.dataset.fsFlag) ||
+          (active.fsGrp && active.fsGrp === chip.dataset.fsGrp && active.fsVal === chip.dataset.fsVal)))
+          chip.focus({preventScroll:true});
+      }
+      bd.classList.add('is-ready');
     };
     bd.addEventListener('click', (e) => { if (e.target === bd) closeFilterSheet(); });
     document.body.appendChild(bd);
@@ -2007,6 +2029,11 @@
         else if (el.querySelector('svg')) openLightboxSvg(el.innerHTML);
       });
     });
+    for (const svg of scopeEl.querySelectorAll('.pqb-card-acts button svg')) {
+      const b=svg.parentElement.dataset;
+      const name=b.pqbDel?'trash':b.pqbEdit?'edit':b.pqbDraft?'draft':b.pqbBookmark?'saved-quizzes':b.pqbReset?'refresh':'';
+      if (name) window.PallaDrawIcon?.(svg,name);
+    }
     scopeEl.querySelectorAll('[data-pqb-goto-formula]').forEach((el) => {
       const getMatchForBtn = () => {
         const qid = el.dataset.pqbGotoFormula;
@@ -2239,12 +2266,12 @@
               <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
                 ${(() => {
                   const altCnt = (q.alternatives && q.alternatives.length) || (window.PallaQuickPeek?.extractAltText?.(raw)?.length || 0);
-                  return altCnt ? `<button type="button" class="pqb-pill pqp-btn-chip pqp-chip-alt" data-qp-kind="alt" data-qp-qid="${esc(raw.id)}" title="হোভার বা ক্লিক করে বিকল্প কৌশল দেখো">✦ ${bn(altCnt)} বিকল্প</button>` : '';
+                  return altCnt ? `<button type="button" class="pqb-pill pqp-btn-chip pqp-chip-alt" data-qp-kind="alt" data-qp-qid="${esc(raw.id)}" aria-label="বিকল্প কৌশল দেখো">✦ ${bn(altCnt)} বিকল্প</button>` : '';
                 })()}
-                ${q.twists && q.twists.length ? `<button type="button" class="pqb-pill pqp-btn-chip pqp-chip-twist" data-qp-kind="twist" data-qp-qid="${esc(raw.id)}" title="হোভার বা ক্লিক করে টুইস্ট দেখো">⚡ ${bn(q.twists.length)} টুইস্ট</button>` : ''}
-                ${cvLinks.graphIds.length ? `<button type="button" class="palla-link-chip is-graph pqp-btn-chip" data-qp-kind="graph" data-qp-id="${esc(cvLinks.graphIds[0])}" data-qp-qid="${esc(raw.id)}" data-cv-open="graph" data-cv-id="${esc(cvLinks.graphIds[0])}" data-cv-from-q="${esc(raw.id)}" title="হোভার বা ক্লিক করে গ্রাফ দেখো">∿ গ্রাফ (${bn(cvLinks.graphIds.length)})</button>` : `<button type="button" class="palla-link-chip is-graph" data-pqb-extract-graph="${esc(raw.id)}" title="এই প্রশ্ন থেকে গ্রাফ ভান্ডারে এক্সট্রাক্ট/তৈরি করো">∿ গ্রাফ +</button>`}
-                ${cvLinks.flowchartIds.length ? `<button type="button" class="palla-link-chip is-flow pqp-btn-chip" data-qp-kind="flow" data-qp-id="${esc(cvLinks.flowchartIds[0])}" data-qp-qid="${esc(raw.id)}" data-cv-open="flow" data-cv-id="${esc(cvLinks.flowchartIds[0])}" data-cv-from-q="${esc(raw.id)}" title="হোভার বা ক্লিক করে ভিজ্যুয়াল ফ্লোচার্ট দেখো">ফ্লোচার্ট</button>` : ''}
-                ${(q.formulas && q.formulas.length) || (q.topics && q.topics.length) ? `<button type="button" class="palla-link-chip is-formula" data-pqb-goto-formula="${esc(raw.id)}" title="হোভার বা ক্লিক করে সংশ্লিষ্ট সূত্র দেখো">∑ সূত্র</button>` : ''}
+                ${q.twists && q.twists.length ? `<button type="button" class="pqb-pill pqp-btn-chip pqp-chip-twist" data-qp-kind="twist" data-qp-qid="${esc(raw.id)}" aria-label="টুইস্ট দেখো">⚡ ${bn(q.twists.length)} টুইস্ট</button>` : ''}
+                ${cvLinks.graphIds.length ? `<button type="button" class="palla-link-chip is-graph pqp-btn-chip" data-qp-kind="graph" data-qp-id="${esc(cvLinks.graphIds[0])}" data-qp-qid="${esc(raw.id)}" data-cv-open="graph" data-cv-id="${esc(cvLinks.graphIds[0])}" data-cv-from-q="${esc(raw.id)}" aria-label="গ্রাফ দেখো">∿ গ্রাফ (${bn(cvLinks.graphIds.length)})</button>` : `<button type="button" class="palla-link-chip is-graph" data-pqb-extract-graph="${esc(raw.id)}" title="এই প্রশ্ন থেকে গ্রাফ ভান্ডারে এক্সট্রাক্ট/তৈরি করো">∿ গ্রাফ +</button>`}
+                ${cvLinks.flowchartIds.length ? `<button type="button" class="palla-link-chip is-flow pqp-btn-chip" data-qp-kind="flow" data-qp-id="${esc(cvLinks.flowchartIds[0])}" data-qp-qid="${esc(raw.id)}" data-cv-open="flow" data-cv-id="${esc(cvLinks.flowchartIds[0])}" data-cv-from-q="${esc(raw.id)}" aria-label="ভিজ্যুয়াল ফ্লোচার্ট দেখো">ফ্লোচার্ট</button>` : ''}
+                ${(q.formulas && q.formulas.length) || (q.topics && q.topics.length) ? `<button type="button" class="palla-link-chip is-formula" data-pqb-goto-formula="${esc(raw.id)}" aria-label="সংশ্লিষ্ট সূত্র দেখো">∑ সূত্র</button>` : ''}
               </div>
             </div>
             <div class="pqb-study-wrap${footOpen ? ' is-open' : ''}" aria-hidden="${footOpen ? 'false' : 'true'}">
@@ -3245,7 +3272,7 @@
             <span class="pqb-fp-crumb">∑ ${esc(crumb || 'সূত্র ভান্ডার')}</span>
             <div class="pqb-fp-title">${richMathInline(f.title || 'সংশ্লিষ্ট সূত্র')}</div>
           </div>
-          <button type="button" class="pqb-ico-btn" data-fp-close="1" style="width:24px;height:24px;flex-shrink:0;" aria-label="বন্ধ করো">×</button>
+          <button type="button" class="pqb-ico-btn" data-fp-close="1" style="width:24px;height:24px;flex-shrink:0;" aria-label="বন্ধ করো"><svg></svg></button>
         </div>
         ${relBtns}
         <div class="pqb-fp-eq">${eqHtml}</div>
@@ -3258,6 +3285,8 @@
           </button>
         </div>
       `;
+      window.PallaDrawIcon?.(card.querySelector('[data-fp-close] svg'),'close');
+      window.PallaDrawIcon?.(card.querySelector('#pqb-fp-detail-btn svg'),'arrow');
       card.querySelector('[data-fp-close]')?.addEventListener('click', (e) => { e.stopPropagation(); closeFormulaPeek(); });
       card.querySelectorAll('[data-fp-pick]').forEach((b) => b.addEventListener('click', (e) => {
         e.stopPropagation();

@@ -4,6 +4,10 @@
   'use strict';
   const icons = Object.freeze({
     book:'<path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/>',
+    print:'<path d="M6 8V4h12v4M6 17H3v-6q0-3 3-3h12q3 0 3 3v6h-3M6 14h12v7H6zM17 11h.1"/>',
+    key:'<circle cx="7" cy="12" r="4.5"/><path d="M12 12H22M19 12v4M15 12v3"/>',
+    notes:'<path d="M6 3H18Q21 3 21 6V15L15 21H6Q3 21 3 18V6Q3 3 6 3ZM15 21V15H21M8 8H16M8 12H12"/>',
+    draft:'<path d="M13 3H6Q4 3 4 5V19Q4 21 6 21H18Q20 21 20 19V10L13 3V10H20M9 15H15M12 12V18"/>',
     launcher:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
     pin:'<path d="M6 4H18L16 6V11L19 15H5L8 11V6ZM12 15V21"/>',
     swords:'<path d="M3 3L8 4L17 14L14 17L4 8ZM13 18L18 13M16 16L21 21M14 6L16 4L21 3L20 8L18 10M6 13L11 18M3 21L10 14"/>',
@@ -72,8 +76,30 @@
     for (const path of svg.children) path.setAttribute('pathLength','1');
   }
   window.PallaDrawIcon = replace;
+  function addGlyph(b, name) {
+    if (!b) return;
+    let svg=b.querySelector('svg');
+    if (!svg) {
+      svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      b.prepend(svg);
+    }
+    replace(svg,name);
+  }
+  function studyHeaders(){
+    replace(document.querySelector('#formula-cmd-left .study-brand svg'),'formulas');
+    replace(document.querySelector('#formula-filter-card .relative svg'),'search');
+    const practice=document.getElementById('fl-quiz-toggle');
+    replace(practice?.querySelector('svg'),practice?.classList.contains('active')?'eyeOff':'eye');
+    const more=document.getElementById('palla-qb-more-btn');
+    if (more && !more.querySelector('svg')) {more.textContent='';addGlyph(more,'more')}
+    addGlyph(document.querySelector('label[for="import-quizzes-json-input"]'),'upload');
+    addGlyph(document.getElementById('go-create-new-quiz-btn'),'plus');
+    addGlyph(document.getElementById('qbank-open-add-drawer-btn'),'plus');
+    addGlyph(document.querySelector('#view-saved-quizzes .rw-page-header h2'),'saved-quizzes');
+  }
   const byId = {
     'sidebar-custom-chat-btn':'chat','sidebar-commentary-btn':'megaphone','sidebar-game-toggles-btn':'sliders','palette-open-mobile-btn':'palette',
+    'formula-hdr-print-btn':'print','qbank-key-modal-btn':'key','qbank-reset-marks-btn':'refresh',
     'formula-return-btn':'back','formula-toggle-add-btn':'plus','formula-col-studio-btn':'cols',
     'formula-fullscreen-btn':'fullscreen','formula-more-tools-btn':'more',
     'fl-unified-filter-btn':'filter','gr-unified-filter-btn':'filter',
@@ -89,7 +115,7 @@
     'battle-instant-next-btn':'next','battle-commentary-toggle-btn':'megaphone','battle-dock-layout-btn':'sliders',
     'battle-dock-sections-btn':'dashboard','battle-dock-collapse-btn':'panel','battle-live-chat-send':'send',
     'battle-live-chat-save-send':'saved-quizzes','pause-autonext-btn':'pause','skip-autonext-btn':'next',
-    'pqb-more-filter-btn':'filter','pqb-reset-filter-btn':'refresh','pqb-toggle-exp-btn':'qbank',
+    'pqb-more-filter-btn':'filter','pqb-reset-filter-btn':'refresh','pqb-toggle-exp-btn':'notes',
     'pqb-toggle-cols-btn':'cols','pqb-exam-settings-btn':'settings','pqb-launch-self-btn':'play',
     'pqb-launch-room-btn':'rooms','pqb-bulk-self-btn':'play','pqb-bulk-room-btn':'rooms',
     'pqb-clear-sel-chip':'close','pqb-bulk-draft-btn':'plus','pqb-bulk-del-btn':'trash',
@@ -185,18 +211,34 @@
     }
   }
   // Keep the hit box at rest. Restart a single interruptible spring on the glyph.
-  function spring(icon,pressed){
+  const heldIcons = new Map();
+  function spring(icon, pressed) {
+    if (!pressed && [...heldIcons.values()].includes(icon)) return;
     iconAnimations.get(icon)?.cancel();
-    const frames=pressed?[1,.9,1.09,.99,1]:[1,1.07,.99,1.01,1];
-    const anim=icon.animate(frames.map(scale=>({scale:String(scale)})),
-      {duration:pressed?350:390,easing:'linear',id:'palla-icon-spring'});
+    const frames = pressed ? [.9,1.095,.985,1] : [1,1.065,.995,1];
+    const anim = icon.animate(frames.map((scale,i)=>({
+      scale:String(scale),offset:[0,.36,.68,1][i],easing:'cubic-bezier(.25,.75,.35,1)'
+    })), {duration:350,id:'palla-icon-spring'});
     iconAnimations.set(icon,anim);
   }
   function pressIcon(event) {
     if (!motionAllowed() || event.repeat || event.button>0) return;
     if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
     const icon=controlIcon(event.target.closest?.(controlSelector));
-    if(icon&&!icon.closest('.math-render'))spring(icon,true);
+    if (!icon || icon.closest('.math-render')) return;
+    const id = event.pointerId ?? event.key;
+    heldIcons.set(id,icon);
+    iconAnimations.get(icon)?.cancel();
+    iconAnimations.set(icon,icon.animate([{scale:'1'},{scale:'.9'}],
+      {duration:75,easing:'ease-out',fill:'forwards',id:'palla-icon-hold'}));
+  }
+  function releaseIcon(event) {
+    const id = event.pointerId ?? event.key;
+    const icon = heldIcons.get(id);
+    if (!icon) return;
+    heldIcons.delete(id);
+    iconAnimations.get(icon)?.cancel();
+    if (event.type !== 'pointercancel' && icon.isConnected && motionAllowed()) spring(icon,true);
   }
 
   let priorSidebar=null, forced=false;
@@ -291,6 +333,7 @@
     document.querySelectorAll('#view-dashboard .pv-hero button[data-go="home"] svg').forEach(s=>replace(s,'home'));
     document.querySelectorAll('#view-dashboard .pv-kpi-arrow').forEach(s=>replace(s,'arrow'));
     document.querySelectorAll('#view-flow [data-fl-del] svg').forEach(s=>replace(s,'trash'));
+    studyHeaders();
     refreshCompact();
     syncStudySidebar();
   }
@@ -315,16 +358,27 @@
     refresh();
     document.addEventListener('pointerover',traceIcon,{passive:true});
     document.addEventListener('focusin',traceIcon);
-    document.addEventListener('click',schedule,{passive:true});
+    // Dynamic study headers are observed below. Hover ink and page clicks
+    // must not rescan every sidebar, quiz card and sheet.
+    document.addEventListener('click',e=>{
+      if(!e.target.closest?.('#view-flow,#view-formulas,#view-qbank,#pqb-fs-backdrop,#pqb-formula-peek,#view-saved-quizzes'))schedule();
+    },{passive:true});
     document.addEventListener('pointerdown',pressIcon,{passive:true,capture:true});
     document.addEventListener('keydown',pressIcon,{passive:true,capture:true});
+    for (const type of ['pointerup','pointercancel','keyup']) {
+      window.addEventListener(type,releaseIcon,{passive:true,capture:true});
+    }
+    window.addEventListener('blur',()=>{
+      for (const icon of heldIcons.values()) iconAnimations.get(icon)?.cancel();
+      heldIcons.clear();
+    });
     document.getElementById('battle-gear-menu-btn')?.addEventListener('click',e=>openStudyGear(e.currentTarget));
     const battle=document.getElementById('view-battle');
     window.matchMedia('(min-width: 1024px)').addEventListener('change',schedule);
     if(battle)new MutationObserver(schedule).observe(battle,{attributes:true,attributeFilter:['class']});
     for(const id of ['sidebar','palla-bottom-nav','formula-hero-header','fl-top-chrome','gr-top-chrome','palla-qb-top-chrome','battle-top-hud','battle-stage-meta-right','battle-bottom-dock','battle-q-zoom-slot','battle-options-container','saved-quizzes-grid','full-open-rooms-list','home-open-rooms-list']){
       const node=document.getElementById(id);if(node)new MutationObserver(records=>{
-        if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&!n.closest?.('svg'))))schedule();
+        if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&!n.matches('.material-press,[data-ink-trace]')&&!n.closest?.('svg'))))schedule();
       }).observe(node,{childList:true,subtree:true});
     }
   }

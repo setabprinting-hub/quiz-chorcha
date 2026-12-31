@@ -16,7 +16,7 @@
     { id: 'vision-glass', name: 'Vision Glass', sub: 'Apple/VisionOS স্কোয়ার্কল', defRound: 11, defW: 26, defH: 26 },
     { id: 'linear-ring',  name: 'Linear Ring',  sub: 'Linear/Stripe হেয়ারলাইন রিং', defRound: 999, defW: 24, defH: 24 },
     { id: 'arc-pill',     name: 'Arc Pill',     sub: 'Arc/Raycast ক্যাপসুল মরফ', defRound: 999, defW: 30, defH: 20 },
-    { id: 'framer-tag',   name: 'Glass Arrow',   sub: 'নীল কাচের গোল তীর', defRound: 8, defW: 20, defH: 20 },
+    { id: 'framer-tag',   name: 'Glass Arrow',   sub: 'থিম অনুযায়ী রঙিন তীর', defRound: 8, defW: 20, defH: 20 },
     { id: 'lusion-drop',  name: 'Lusion Drop',  sub: 'ফ্লুইড গ্লাস ড্রপ + ইনর্শিয়া', defRound: 999, defW: 26, defH: 26 },
     { id: 'stripe-sheen', name: 'Stripe Sheen', sub: 'প্রিসিশন + নিউট্রাল এজ শীন', defRound: 10, defW: 24, defH: 24 },
     { id: 'notion-beam',  name: 'Notion Beam',  sub: 'রিডিং বিম (সূত্র ও বাংলা)', defRound: 6, defW: 6, defH: 28 },
@@ -43,6 +43,7 @@
   // Saved choices take precedence over this first-run pointer.
   const DEFAULT_PREFS = {
     preset: 'framer-tag', roundness: 10, depth: 28, frost: 'clear',
+    arrowSize: 26, arrowColor: 'theme', arrowHex: '#7854b8',
     size: 'sm', tint: 'slate', physics: 'tight',
     hoverMorph: false, hoverTag: false, clickStyle: 'ring', touchRipple: false
   };
@@ -60,7 +61,10 @@
         if (Number.isFinite(Number(s.depth))) prefs.depth = Math.max(0, Math.min(100, Number(s.depth)));
         if (['clear', 'frost', 'lens'].includes(s.frost)) prefs.frost = s.frost;
         if (['sm', 'md', 'lg'].includes(s.size)) prefs.size = s.size;
-        if (TINT_MAP[s.tint]) prefs.tint = s.tint;
+        prefs.arrowSize = Number.isFinite(s.arrowSize) ? Math.max(18, Math.min(44, s.arrowSize)) : {sm:26,md:31,lg:38}[prefs.size];
+        if (['theme','ink','custom','tint'].includes(s.arrowColor)) prefs.arrowColor = s.arrowColor;
+        if (/^#[a-f0-9]{6}$/i.test(s.arrowHex)) prefs.arrowHex = s.arrowHex;
+        if (Object.hasOwn(TINT_MAP,s.tint)) prefs.tint = s.tint;
         if (PHYSICS_MAP[s.physics]) prefs.physics = s.physics;
         if (typeof s.hoverMorph === 'boolean') prefs.hoverMorph = s.hoverMorph;
         if (typeof s.hoverTag === 'boolean') prefs.hoverTag = s.hoverTag;
@@ -119,21 +123,10 @@
 
     ptrSvgWrap = document.createElement('div');
     ptrSvgWrap.style.cssText = 'position:absolute;top:0;left:0;width:26px;height:26px;display:none;transform-origin:3px 2px;';
-    // Glass highlights stay inside the silhouette. The press pivots at (3, 2).
+    // Pivot the silhouette at the same hotspot at every size.
     ptrSvgWrap.innerHTML = `<svg class="pgc-pointer-svg" viewBox="0 0 78 78" aria-hidden="true">
-      <defs>
-        <linearGradient id="pgc-ice" x1=".65" y1="0" x2=".36" y2="1">
-          <stop stop-color="#3096ad"/><stop class="pgc-arrow-tint" offset=".36" stop-color="#004b72"/>
-          <stop offset=".76" stop-color="#081454"/><stop offset="1" stop-color="#193a92"/>
-        </linearGradient>
-        <linearGradient id="pgc-glint" x2=".25" y2=".95">
-          <stop stop-color="#fff"/><stop offset=".5" stop-color="#c9edff" stop-opacity=".78"/>
-          <stop offset=".78" stop-color="#94b9ff"/><stop offset="1" stop-color="#e0edff"/>
-        </linearGradient>
-      </defs>
       <path d="M6 21C3 9 12 1 23 5L61 18C73 22 74 38 62 43L52 47Q47 48 46 55L44 62C41 75 22 75 18 62Z"
-        fill="url(#pgc-ice)" stroke="url(#pgc-glint)" stroke-width="3"/>
-      <path d="M10 23Q7 5 25 10L55 20Q32 14 10 23Z" fill="white" opacity=".23"/>
+        fill="currentColor" stroke="var(--sc-panel,#111)" stroke-width="3"/>
     </svg>`;
 
     tagEl = document.createElement('span');
@@ -171,6 +164,17 @@
 
   function applyTokens() {
     if (!rootEl || !shellEl || !dotEl) return;
+    const isLight = document.documentElement.classList.contains('light-mode');
+    const t = TINT_MAP[prefs.tint] || TINT_MAP.crystal;
+    const color = {theme:'var(--ex-accent,var(--pt-accent))', ink:'var(--sc-ink)', custom:prefs.arrowHex,
+      tint:isLight ? t.dotLight : t.dotDark}[prefs.arrowColor];
+    ptrSvgWrap.style.color = color;
+    const preview = document.getElementById('pgc-sample');
+    if (preview) {
+      preview.style.color = color;
+      preview.style.width = preview.style.height = prefs.arrowSize + 'px';
+    }
+    ptrSvgWrap.style.transform = 'scale(' + prefs.arrowSize/26 + ')';
     if (!canShowCursor()) {
       hideCursor();
       rootEl.style.display = 'none';
@@ -178,10 +182,6 @@
       return;
     }
     rootEl.style.display = '';
-    const isLight = document.documentElement.classList.contains('light-mode');
-    const t = TINT_MAP[prefs.tint] || TINT_MAP.crystal;
-    const arrowTint = ptrSvgWrap.querySelector('.pgc-arrow-tint');
-    arrowTint.style.stopColor = prefs.tint === 'slate' ? '#004b72' : t.dotDark;
     const d = prefs.depth / 100;
     const bg = prefs.frost === 'frost'
       ? (isLight ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.085)')
@@ -237,13 +237,13 @@
 
     if (prefs.preset === 'framer-tag') {
       rootEl.style.transform = `translate3d(${(sim.x - 3).toFixed(2)}px, ${(sim.y - 2).toFixed(2)}px, 0)`;
-      ptrSvgWrap.style.transform = `scale(${(sim.ps * SIZE_MULT[prefs.size] / SIZE_MULT.sm).toFixed(3)})`;
+      ptrSvgWrap.style.transform = `scale(${(sim.ps * prefs.arrowSize / 26).toFixed(3)})`;
     } else {
       rootEl.style.transform = `translate3d(${sim.x.toFixed(2)}px, ${sim.y.toFixed(2)}px, 0)`;
       shellEl.style.width = `${sim.w.toFixed(1)}px`;
       shellEl.style.height = `${sim.h.toFixed(1)}px`;
       shellEl.style.borderRadius = `${Math.round(sim.r)}px`;
-      shellEl.style.transform = `translate3d(${(-sim.w * 0.5).toFixed(1)}px, ${(-sim.h * 0.5).toFixed(1)}px, 0) scale(${(sim.ps * SIZE_MULT[prefs.size] / SIZE_MULT.sm).toFixed(3)})`;
+      shellEl.style.transform = `translate3d(${(-sim.w * 0.5).toFixed(1)}px, ${(-sim.h * 0.5).toFixed(1)}px, 0) scale(${sim.ps.toFixed(3)})`;
     }
 
     const done = Math.abs(tgtX - sim.x) < 0.15 && Math.abs(tgtY - sim.y) < 0.15 &&
@@ -314,7 +314,7 @@
       if (e.pointerType !== 'mouse' || !canShowCursor() || sim.overText) return;
       sim.tx = e.clientX;
       sim.ty = e.clientY;
-      dotEl.style.transform = `translate3d(${sim.tx}px, ${sim.ty}px, 0)`;
+      if (prefs.preset !== 'framer-tag') dotEl.style.transform = `translate3d(${sim.tx}px, ${sim.ty}px, 0)`;
       if (!sim.vis) {
         sim.x = sim.tx;
         sim.y = sim.ty;
@@ -404,7 +404,13 @@
     bd.id = 'palla-cursor-studio-bd';
     bd.className = 'palla-modal-bd';
     document.documentElement.classList.add('palla-modal-open');
-    const close = () => { bd.remove(); document.documentElement.classList.remove('palla-modal-open'); };
+    const previous=document.activeElement;
+    const close = () => {
+      bd.remove();
+      if (!document.querySelector('.palla-modal-bd')) document.documentElement.classList.remove('palla-modal-open');
+      previous?.focus({preventScroll:true});
+    };
+    bd.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
     const card = document.createElement('div');
     card.className = 'palla-modal-card';
     card.setAttribute('role', 'dialog');
@@ -413,15 +419,23 @@
 
     const draw = () => {
       const seg = (k, arr) => arr.map(([v, l]) => `<button type="button" class="pcs-seg-btn ${prefs[k] === v ? 'is-active' : ''}" data-pcs-set="${k}" data-pcs-val="${v}">${l}</button>`).join('');
+      const scroll = card.querySelector('.palla-modal-body')?.scrollTop || 0;
       card.innerHTML = `
         <div class="palla-modal-hdr">
-          <strong style="font-size:14.5px;">3D গ্লাস কার্সর স্টুডিও (Zero-Fight 120Hz)</strong>
+          <strong style="font-size:14.5px;">কার্সর স্টুডিও</strong>
           <button type="button" class="palla-peek-close" data-pcs-close aria-label="বন্ধ করো">✕</button>
         </div>
         <div class="palla-modal-body">
           ${!isFine() ? '<div style="font-size:11.5px;padding:8px 10px;border-radius:10px;border:1px solid var(--pt-border);background:var(--pt-surface-elev);color:var(--pt-text-muted);">মোবাইলে ফ্লোটিং কার্সর বন্ধ থাকে; নিচের <strong>টাচ গ্লাস রিপল</strong> কাজ করবে।</div>' : ''}
+          <div class="pcs-ctrl-row pcs-arrow">
+            <div class="pcs-ctrl-lbl"><label for="pgc-arrow-size">তীরের আকার</label><span id="pgc-sample" aria-hidden="true"></span><output for="pgc-arrow-size">${prefs.arrowSize}px</output></div>
+            <input type="range" min="18" max="44" step="1" id="pgc-arrow-size" value="${prefs.arrowSize}" data-pcs-range="arrowSize">
+            <div class="pcs-seg">${seg('arrowColor',[['theme','থিমের রং'],['ink','সাদা / কালো'],['custom','নিজের রং']])}
+              <input id="pgc-custom-color" type="color" aria-label="তীরের নিজস্ব রং" value="${prefs.arrowHex}">
+            </div>
+          </div>
           <div class="pcs-preview-pad">
-            <p>গ্লাসের ভেতর দিয়ে বাংলা ও সমীকরণ একদম পরিষ্কার দেখা যায় (E = mc², H₂O, ১/২)</p>
+            <p>কার্সর এখানে পরীক্ষা করুন (E = mc², H₂O, ১/২)</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
               <button type="button" class="pcs-preview-btn" data-pqb-goto-graph="1">গ্রাফ</button>
               <button type="button" class="pcs-preview-btn" data-pqb-goto-formula="1">সূত্র</button>
@@ -443,7 +457,7 @@
             <input type="range" min="0" max="100" step="2" value="${prefs.depth}" data-pcs-range="depth" style="accent-color:var(--pt-accent);width:100%;" />
           </div>
           <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>গ্লাস ফ্রস্ট</span></div><div class="pcs-seg">${seg('frost', [['clear', 'ক্রিস্টাল ক্লিয়ার'], ['frost', 'হালকা ফ্রস্ট'], ['lens', 'অপটিক্যাল লেন্স']])}</div></div>
-          <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>সাইজ ও রিম টিন্ট</span></div><div class="pcs-seg">${seg('size', [['sm', 'ছোট'], ['md', 'স্ট্যান্ডার্ড'], ['lg', 'বড়']])}${seg('tint', [['crystal', 'ক্রিস্টাল'], ['warm', 'ওয়ার্ম'], ['slate', 'স্লেট'], ['maroon', 'মেরুন এজ']])}</div></div>
+          <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>সাইজ ও রং</span></div><div class="pcs-seg">${seg('size', [['sm', 'ছোট'], ['md', 'স্ট্যান্ডার্ড'], ['lg', 'বড়']])}${seg('tint', [['crystal', 'ক্রিস্টাল'], ['warm', 'ওয়ার্ম'], ['slate', 'স্লেট'], ['maroon', 'মেরুন এজ']])}</div></div>
           <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>ফিজিক্স / ইনর্শিয়া</span></div><div class="pcs-seg">${seg('physics', [['tight', 'Instant Snap'], ['fluid', 'Fluid Optical'], ['elastic', 'Elastic Wobble']])}</div></div>
           <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>ক্লিক অ্যানিমেশন (জিরো গ্লো)</span></div><div class="pcs-seg">${seg('clickStyle', [['tuck', 'টাক'], ['ring', 'হেয়ারলাইন রিং'], ['double', 'ডাবল রিং'], ['off', 'বন্ধ']])}</div></div>
           <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;">
@@ -456,6 +470,20 @@
           <button type="button" class="pcs-seg-btn" data-pcs-reset>ডিফল্ট</button>
           <button type="button" class="pcs-seg-btn is-active" data-pcs-close>সম্পন্ন</button>
         </div>`;
+      card.querySelector('.palla-modal-body').scrollTop = scroll;
+      const sample = ptrSvgWrap.firstElementChild.cloneNode(true);
+      sample.removeAttribute('class');
+      card.querySelector('#pgc-sample').append(sample);
+      applyTokens();
+      const picker = card.querySelector('#pgc-custom-color');
+      picker.oninput = () => {
+        prefs.arrowHex = picker.value;
+        prefs.arrowColor = 'custom';
+        prefs.preset = 'framer-tag';
+        card.querySelectorAll('[data-pcs-set=arrowColor]').forEach(b => b.classList.toggle('is-active', b.dataset.pcsVal === 'custom'));
+        applyTokens();
+      };
+      picker.onchange = () => {savePrefs();draw()};
       card.querySelectorAll('[data-pcs-close]').forEach((b) => { b.onclick = close; });
       card.querySelectorAll('[data-pcs-preset]').forEach((b) => {
         b.onclick = () => {
@@ -465,10 +493,25 @@
           savePrefs(); clearMorph(); applyTokens(); draw();
         };
       });
-      card.querySelectorAll('[data-pcs-set]').forEach((b) => { b.onclick = () => { prefs[b.dataset.pcsSet] = b.dataset.pcsVal; savePrefs(); applyTokens(); draw(); }; });
+      card.querySelectorAll('[data-pcs-set]').forEach((b) => { b.onclick = () => { const {pcsSet:key,pcsVal:value}=b.dataset;
+        prefs[key] = value;
+        if (key === 'size') prefs.arrowSize={sm:22,md:30,lg:38}[value];
+        if (key === 'tint') prefs.arrowColor='tint';
+        if (key === 'arrowColor') prefs.preset='framer-tag';
+        savePrefs();clearMorph();draw();
+        card.querySelector('[data-pcs-set="'+key+'"][data-pcs-val="'+value+'"]')?.focus({preventScroll:true}); }; });
       card.querySelectorAll('[data-pcs-range]').forEach((inp) => {
+        inp.onchange = savePrefs;
         inp.oninput = () => {
-          prefs[inp.dataset.pcsRange] = Number(inp.value); savePrefs(); applyTokens();
+          if (inp.dataset.pcsRange === 'arrowSize') {
+            prefs.arrowSize = Number(inp.value);
+            prefs.preset = 'framer-tag';
+            card.querySelectorAll('[data-pcs-preset]').forEach(b=>b.classList.toggle('is-active',b.dataset.pcsPreset===prefs.preset));
+            card.querySelector('output').value = inp.value+'px';
+            applyTokens();
+            return;
+          }
+          prefs[inp.dataset.pcsRange] = Number(inp.value); applyTokens();
           const l = inp.previousElementSibling?.querySelector('span:last-child');
           if (l) l.textContent = inp.dataset.pcsRange === 'roundness' ? `${inp.value}px` : `${inp.value}%`;
         };
@@ -477,16 +520,20 @@
       card.querySelector('[data-pcs-reset]')?.addEventListener('click', () => { prefs = { ...DEFAULT_PREFS }; savePrefs(); clearMorph(); applyTokens(); draw(); });
     };
     bd.addEventListener('click', (e) => { if (e.target === bd) close(); });
-    draw();
     document.body.appendChild(bd);
+    draw();
+    card.querySelector('#pgc-arrow-size').focus({preventScroll:true});
   }
 
-  function boot() { loadPrefs(); buildDom(); applyTokens(); wire(); }
+  function boot() {
+    loadPrefs(); buildDom(); applyTokens(); wire();
+    document.getElementById('study-cursor-prefs')?.addEventListener('click',openStudio);
+  }
   window.PallaCursor = {
     openSettings: openStudio, cycle: openStudio,
     setMode: (m) => { prefs.preset = PRESETS.some((p) => p.id === m) ? m : (m === 'off' ? 'native' : 'vision-glass'); savePrefs(); clearMorph(); applyTokens(); },
     setPreset: (id) => { if (PRESETS.some((p) => p.id === id)) { prefs.preset = id; savePrefs(); clearMorph(); applyTokens(); } },
-    setTint: (t) => { if (TINT_MAP[t]) { prefs.tint = t; savePrefs(); applyTokens(); } },
+    setTint: (t) => { if (TINT_MAP[t]) { prefs.tint = t; prefs.arrowColor = 'tint'; savePrefs(); applyTokens(); } },
     getPrefs: () => ({ ...prefs }),
     getMode: () => prefs.preset,
     getPresets: () => PRESETS.slice(),
