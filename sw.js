@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v114 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v114';
+// Palla Local-First Service Worker palla-pwa-v115 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v115';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./palla.html",
@@ -15,7 +15,7 @@ const PRECACHE_ASSETS = [
   "./assets/css/minimal-theme-v85.8cb5b5a4.css",
   "./assets/css/v98-design-system.61b20b9b.css",
   "./assets/css/rebuild-ui.68429c49.css",
-  "./assets/css/quiz-canvas.414fe8b8.css",
+  "./assets/css/quiz-canvas.769ddf96.css",
   "./assets/js/qb-topic-classifier.26fada7e.js",
   "./assets/js/qb-engine.374b05ce.js",
   "./assets/js/store.418d83f3.js",
@@ -87,7 +87,7 @@ const PRECACHE_ASSETS = [
   "./data/formulas/physics-1.0714a0f9.json",
   "./data/formulas/physics-2.23926f1d.json",
   "./data/default-qbank.da950523.json",
-  "./data/manifest.97f5850a.json"
+  "./data/manifest.a79f11a8.json"
 ];
 
 self.addEventListener('install', (event) => {
