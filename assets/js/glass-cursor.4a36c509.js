@@ -119,25 +119,21 @@
 
     ptrSvgWrap = document.createElement('div');
     ptrSvgWrap.style.cssText = 'position:absolute;top:0;left:0;width:26px;height:26px;display:none;transform-origin:3px 2px;';
-    // Tip sits at (3,2). Paint the diffuse light outside the SVG viewport
-    // so size changes and a press always pivot around the hit point.
-    ptrSvgWrap.innerHTML = `<svg class="pgc-pointer-svg" viewBox="0 0 78 78" style="overflow:visible" aria-hidden="true">
+    // Glass highlights stay inside the silhouette. The press pivots at (3, 2).
+    ptrSvgWrap.innerHTML = `<svg class="pgc-pointer-svg" viewBox="0 0 78 78" aria-hidden="true">
       <defs>
-        <radialGradient id="pgc-sky"><stop stop-color="#9bfaff"/><stop offset=".6" stop-color="#38dcff" stop-opacity=".8"/><stop offset="1" stop-color="#32ccff" stop-opacity="0"/></radialGradient>
-        <radialGradient id="pgc-depth"><stop stop-color="#2545fa"/><stop offset="1" stop-color="#196dff" stop-opacity="0"/></radialGradient>
-        <linearGradient id="pgc-ice" x1=".58" y1="0" x2=".38" y2="1">
-          <stop stop-color="#006585"/><stop class="pgc-arrow-tint" offset=".34" stop-color="#004b72"/>
-          <stop offset=".72" stop-color="#00054d"/><stop offset="1" stop-color="#00106a"/>
+        <linearGradient id="pgc-ice" x1=".65" y1="0" x2=".36" y2="1">
+          <stop stop-color="#3096ad"/><stop class="pgc-arrow-tint" offset=".36" stop-color="#004b72"/>
+          <stop offset=".76" stop-color="#081454"/><stop offset="1" stop-color="#193a92"/>
         </linearGradient>
-        <linearGradient id="pgc-glint" x2=".2" y2=".95">
-          <stop stop-color="#a3faff" stop-opacity=".56"/><stop offset=".28" stop-color="white" stop-opacity="0"/>
-          <stop offset=".88" stop-color="#135cff" stop-opacity="0"/><stop offset="1" stop-color="#67a5ff" stop-opacity=".55"/>
+        <linearGradient id="pgc-glint" x2=".25" y2=".95">
+          <stop stop-color="#fff"/><stop offset=".5" stop-color="#c9edff" stop-opacity=".78"/>
+          <stop offset=".78" stop-color="#94b9ff"/><stop offset="1" stop-color="#e0edff"/>
         </linearGradient>
       </defs>
-      <circle cx="36" cy="36" r="58" fill="url(#pgc-sky)"/>
-      <ellipse cx="33" cy="60" rx="46" ry="33" fill="url(#pgc-depth)"/>
       <path d="M6 21C3 9 12 1 23 5L61 18C73 22 74 38 62 43L52 47Q47 48 46 55L44 62C41 75 22 75 18 62Z"
-        fill="url(#pgc-ice)" stroke="url(#pgc-glint)" stroke-width="2"/>
+        fill="url(#pgc-ice)" stroke="url(#pgc-glint)" stroke-width="3"/>
+      <path d="M10 23Q7 5 25 10L55 20Q32 14 10 23Z" fill="white" opacity=".23"/>
     </svg>`;
 
     tagEl = document.createElement('span');
