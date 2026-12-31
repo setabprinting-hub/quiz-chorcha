@@ -10508,7 +10508,7 @@
                       : ''))
               : '';
             const voterBadges = isCollectiveRevealed && voters.length > 0
-              ? `<div class="flex items-center gap-1.5 ml-1 shrink-0">
+              ? `<div class="answer-votes flex items-center gap-1.5 shrink-0">
                   <span class="text-[11px] font-bold text-slate-300 tabular-nums">${toBnNum(pct)}%</span>
                   <div class="flex items-center -space-x-1.5">
                     ${voters.map((v) => {
@@ -13960,24 +13960,12 @@ function renderDashboard() {
 
     splineWrap.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" class="w-full h-full overflow-visible" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <linearGradient id="pvAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.38"/>
-            <stop offset="55%" stop-color="#22D3EE" stop-opacity="0.12"/>
-            <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="pvStrokeGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#A78BFA"/>
-            <stop offset="55%" stop-color="#22D3EE"/>
-            <stop offset="100%" stop-color="#34D399"/>
-          </linearGradient>
-        </defs>
         <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="rgba(148,163,184,0.1)" stroke-dasharray="3 4"/>
         <line x1="${padX}" y1="${H / 2}" x2="${W - padX}" y2="${H / 2}" stroke="rgba(148,163,184,0.1)" stroke-dasharray="3 4"/>
         <line x1="${padX}" y1="${targetY.toFixed(1)}" x2="${W - padX}" y2="${targetY.toFixed(1)}" stroke="#A3E635" stroke-opacity="0.58" stroke-width="1.3" stroke-dasharray="4 4"/>
         <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="rgba(148,163,184,0.18)"/>
-        <path d="${areaD}" fill="url(#pvAreaGrad)"/>
-        <path d="${d}" fill="none" stroke="url(#pvStrokeGrad)" stroke-width="3.2" stroke-linecap="round" class="pv-spline-draw"/>
+        <path d="${areaD}" fill="var(--ex-accent)" fill-opacity=".1"/>
+        <path d="${d}" fill="none" stroke="var(--ex-accent)" stroke-width="3.2" stroke-linecap="round" class="pv-spline-draw"/>
         ${coords.map((c) => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.6" fill="#090A0F" stroke="#22D3EE" stroke-width="2"><title>${c.v}%</title></circle>`).join('')}
       </svg>`;
   }
@@ -13988,16 +13976,12 @@ function renderDashboard() {
     let activeDays = 0;
     const hasAnyData = Object.keys(allTimeDays).length > 0;
     const previewLvls = [0,0,1,2,1,0,0, 0,1,3,4,2,1,0, 1,2,4,4,3,1,0, 0,2,3,4,3,2,1, 0,0,1,2,2,1,0];
-    const isLight = document.documentElement.classList.contains('light-mode');
     const dowEl = document.getElementById('db-heatmap-dow');
     const firstDt = new Date(now - 34 * 86400000);
     if (dowEl) {
       const dowNames = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
       dowEl.innerHTML = Array.from({ length: 7 }, (_, c) => `<span>${dowNames[(firstDt.getDay() + c) % 7]}</span>`).join('');
     }
-    const lvlColorsDark = ['rgba(148,163,184,0.08)', 'rgba(124,58,237,0.34)', 'rgba(124,58,237,0.62)', '#7C3AED', 'linear-gradient(135deg,#A78BFA,#6D28D9)'];
-    const lvlColorsLight = ['#F1F5F9', 'rgba(139,92,246,0.22)', 'rgba(139,92,246,0.48)', '#7C3AED', 'linear-gradient(135deg,#6D28D9,#4C1D95)'];
-    const palette = isLight ? lvlColorsLight : lvlColorsDark;
     const cells = [];
     for (let i = 34; i >= 0; i--) {
       const idx = 34 - i;
@@ -14009,14 +13993,12 @@ function renderDashboard() {
       const lvl = hasAnyData
         ? (cnt === 0 ? 0 : (cnt <= 5 ? 1 : (cnt <= 12 ? 2 : (cnt <= 25 ? 3 : 4))))
         : previewLvls[idx];
-      const bg = palette[lvl];
-      const glow = lvl >= 3 ? `box-shadow:0 0 ${hasAnyData ? 12 : 8}px rgba(124,58,237,${hasAnyData ? 0.45 : 0.28});` : '';
       const clsState = lvl === 0 ? 'is-empty' : (lvl === 1 ? 'is-lvl1' : 'is-active');
       const todayCls = i === 0 ? 'is-today' : '';
       const label = hasAnyData
         ? `${dt.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' })}: ${cnt} প্রশ্ন`
         : `${dt.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' })}: ডেমো প্রিভিউ`;
-      cells.push(`<div class="pv-heat-cell ${clsState} ${todayCls} cursor-pointer" style="--hi:${idx};background:${bg};${glow}" data-hm-tip="${label}" title="${label}"><span class="pv-heat-date">${dayNum}</span>${cnt > 0 ? '<span class="pv-heat-dot"></span>' : ''}</div>`);
+      cells.push(`<div class="pv-heat-cell ${clsState} ${todayCls} cursor-pointer" style="--hi:${idx}" data-level="${lvl}" data-hm-tip="${label}" title="${label}"><span class="pv-heat-date">${dayNum}</span>${cnt > 0 ? '<span class="pv-heat-dot"></span>' : ''}</div>`);
     }
     hmWrap.innerHTML = cells.join('');
     setTxt('db-active-days-pill', hasAnyData ? `${activeDays} দিন সক্রিয়` : 'ডেমো প্রিভিউ');
@@ -14054,7 +14036,7 @@ function renderDashboard() {
       return `<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
         <div class="pv-bar-track">
           ${(!useDemo && d.cnt > 0) ? `<span class="pv-bar-val tabular-nums" style="bottom:calc(${Math.min(82, pct)}% + 6px)">${d.cnt}</span>` : ''}
-          <div class="pv-bar-item w-full rounded-[10px]" style="--bi:${i};height:${pct}%;opacity:${opacity};background:linear-gradient(180deg,#C4B5FD 0%,#8B5CF6 48%,rgba(56,189,248,0.28) 100%);box-shadow:0 -4px 16px -4px rgba(139,92,246,0.52)"></div>
+          <div class="pv-bar-item w-full rounded-[10px]" style="--bi:${i};height:${pct}%;opacity:${opacity};background:var(--ex-accent)"></div>
         </div>
         <span class="text-[10.5px] font-bold ${d.isToday ? 'text-cyan-400' : 'text-slate-400'}">${d.label}</span>
       </div>`;
@@ -14581,6 +14563,7 @@ function showView(viewId, opts) {
         try { window.__pallaBeforeViewChange(prevView, viewId, opts || {}); } catch (e) {}
       }
       state.currentViewId = viewId;
+      document.documentElement.dataset.workspaceView = viewId;
 
       const mobileHdr = document.getElementById('mobile-top-header');
       if (mobileHdr) {
@@ -22193,6 +22176,18 @@ function showView(viewId, opts) {
 
     // Public Formula Deep-Link API (ensures hydrated data, resets hiding filters & returns exact groupKey!)
     window.PallaFormulaAPI = {
+      readerItems() {
+        if (!state.formulas?.length) loadFormulas();
+        return state.formulas || [];
+      },
+      readerImage: getFormulaGraphDataUrl,
+      readerLines: splitFormulaEquations,
+      readerText(target, text, kind) {
+        target.innerHTML = kind === 'symbol' ? formatVarSymHtml(text) :
+          kind === 'unit' ? formatUnitLatexHtml(text) : renderCleanRichTextHtml(text);
+        renderMathAll(target);
+      },
+      readerProfile: () => state.activeProfile?.id || 'guest',
       focusFormula(formulaId, fallbackHint) {
         if ((!Array.isArray(state.formulas) || !state.formulas.length) && window.PallaStore && typeof window.PallaStore.getAllFormulas === 'function') {
           const sArr = window.PallaStore.getAllFormulas();

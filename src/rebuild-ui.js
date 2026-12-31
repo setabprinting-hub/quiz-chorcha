@@ -3,16 +3,20 @@
 (() => {
   'use strict';
   const icons = Object.freeze({
-    dashboard:'<rect x="3" y="3" width="8" height="8" rx="3"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><rect x="13" y="13" width="8" height="8" rx="3"/>',
+    book:'<path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/>',
+    launcher:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
+    pin:'<path d="M6 4H18L16 6V11L19 15H5L8 11V6ZM12 15V21"/>',
+    swords:'<path d="M3 3L8 4L17 14L14 17L4 8ZM13 18L18 13M16 16L21 21M14 6L16 4L21 3L20 8L18 10M6 13L11 18M3 21L10 14"/>',
+    dashboard:'<rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     home:'<path d="m13.5 2.5-8 11h6l-1 8 8-11h-6l1-8Z"/>',
     rooms:'<circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3Q4 12 12 21Q20 12 12 3Z"/>',
-    'saved-quizzes':'<path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z"/><path d="m9 10 2 2 4-4"/>',
-    qbank:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6m-6 4h6m-6 4h3"/>',
-    flow:'<rect x="8.5" y="3" width="7" height="5.5" rx="1.2"/><rect x="3" y="16" width="7" height="5" rx="1.2"/><rect x="14" y="16" width="7" height="5" rx="1.2"/><path d="M12 8.5v3.5M6.5 16v-4h11v4"/>',
-    formulas:'<path d="M19 4H5l7 8-7 8h14"/><path d="M16 4v3m0 10v3"/>',
-    graphs:'<path d="M4 4v16h16M7 16l4-6 4 3 5-7"/><circle cx="11" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.2" fill="currentColor" stroke="none"/>',
-    profiles:'<circle cx="10" cy="8" r="3.4"/><path d="M3.5 20v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2m.5-14a3 3 0 0 1 0 6m2 2a4 4 0 0 1 2 3.5V20"/>',
-    history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l4 2M3 4v4h4"/>',
+    'saved-quizzes':'<path d="M5 7Q5 3 9 3H15Q19 3 19 7V20L12 16L5 20ZM9 9L11 11L15 7"/>',
+    qbank:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6V18C4 22 20 22 20 18V6M4 12C4 16 20 16 20 12"/>',
+    flow:'<rect x="8" y="3" width="8" height="6" rx="2.5"/><rect x="3" y="15" width="7" height="6" rx="2.5"/><rect x="14" y="15" width="7" height="6" rx="2.5"/><path d="M12 9V12M6.5 15V14Q6.5 12 8.5 12H15.5Q17.5 12 17.5 14V15"/>',
+    formulas:'<path d="M19 7V4H5L12 12L5 20H19V17"/>',
+    graphs:'<path d="M3 4V17Q3 21 7 21H21M7 15L11 9L15 12L21 4"/><circle cx="11" cy="9" r="1.3" fill="currentColor"/>',
+    profiles:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18Q12 11 18.5 18"/>',
+    history:'<path d="M3.5 4V9H8.5M4 9A8.5 8.5 0 1 1 4 15M12 7V12L16 14"/>',
     admin:'<path d="m12 3 8 3.5V12c0 4-3 7-8 9-5-2-8-5-8-9V6.5L12 3Z"/><path d="m9 12 2 2 4-4"/>',
     menu:'<path d="M4 6h16M4 12h12M4 18h16"/>',
     panel:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 5V19M14 10L16 12L14 14"/>',
@@ -69,6 +73,7 @@
   }
   window.PallaDrawIcon = replace;
   const byId = {
+    'sidebar-custom-chat-btn':'chat','sidebar-commentary-btn':'megaphone','sidebar-game-toggles-btn':'sliders','palette-open-mobile-btn':'palette',
     'formula-return-btn':'back','formula-toggle-add-btn':'plus','formula-col-studio-btn':'cols',
     'formula-fullscreen-btn':'fullscreen','formula-more-tools-btn':'more',
     'fl-unified-filter-btn':'filter','gr-unified-filter-btn':'filter',
@@ -148,7 +153,8 @@
       !matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   function controlIcon(control) {
-    if (!control || control.disabled || control.matches('.battle-option-btn')) return null;
+    if (!control || control.disabled || control.matches('[aria-disabled=true]')) return null;
+    if (control.matches('.battle-option-btn')) return control.querySelector('.option-letter-badge');
     return control.querySelector(
       '.rw-icon, svg.v86-ico, :scope > svg, :scope > .nav-icon svg, :scope > .pbn-ico svg'
     );
@@ -160,40 +166,37 @@
     if (!control || (event.relatedTarget instanceof Node && control.contains(event.relatedTarget))) return;
     if (event.type === 'focusin' && !control.matches(':focus-visible')) return;
     const icon = controlIcon(control);
-    if (!icon || icon.matches('.palla-battle-logo') || icon.closest('.math-render')) return;
-    icon.classList.add('palla-trace-icon');
-    const paths = [...icon.querySelectorAll('path,rect,circle,line,polyline,polygon,ellipse')]
-      .filter(path => {
-        const style = getComputedStyle(path);
-        return style.stroke !== 'none' && style.fill === 'none';
-      });
-    let delay = 0;
-    for (const path of paths) {
-      iconAnimations.get(path)?.cancel();
-      const length = path.getTotalLength();
-      if (!Number.isFinite(length) || length <= 0) continue;
-      // Use path units for legacy icons and normalized units for registry icons.
-      const dash = path.hasAttribute('pathLength') ? Number(path.getAttribute('pathLength')) : length;
-      const animation = path.animate([
-        {strokeDasharray: String(dash), strokeDashoffset: dash, opacity: .22},
-        {strokeDasharray: String(dash), strokeDashoffset: 0, opacity: 1}
-      ], {duration: 260, delay, easing: 'cubic-bezier(.22,1,.36,1)'});
-      iconAnimations.set(path, animation);
-      delay = Math.min(110, delay + 22);
+    if (!icon || icon.closest('.math-render')) return;
+    spring(icon,false);
+    // The original stroke stays visible. Trace only normalized UI paths,
+    // never the dashboard cards, chart marks or educational diagrams.
+    if (!icon.matches('svg.rw-icon') || icon.closest('#view-dashboard')) return;
+    icon.querySelectorAll('[data-ink-trace]').forEach(n => n.remove());
+    for (const path of [...icon.children]) {
+      if (!path.hasAttribute('pathLength') || path.hasAttribute('fill')) continue;
+      const ink = path.cloneNode(false);
+      ink.dataset.inkTrace = '';
+      ink.style.cssText = 'pointer-events:none;fill:none;stroke:var(--ex-accent);stroke-dasharray:1';
+      icon.append(ink);
+      const trace = ink.animate([
+        {strokeDashoffset:1,opacity:.8}, {strokeDashoffset:0,opacity:.65,offset:.75}, {strokeDashoffset:0,opacity:0}
+      ], {duration:360,easing:'ease-out'});
+      trace.onfinish = trace.oncancel = () => ink.remove();
     }
   }
-  function pressIcon(event) {
-    if (!motionAllowed()) return;
-    if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
-    const icon = controlIcon(event.target.closest?.(controlSelector));
-    if (!icon) return;
+  // Keep the hit box at rest. Restart a single interruptible spring on the glyph.
+  function spring(icon,pressed){
     iconAnimations.get(icon)?.cancel();
-    // Animate the ink, leaving the control and icon centered at their existing sizes.
-    const animation = icon.animate(
-      [{opacity: 1}, {opacity: .58}, {opacity: 1}, {opacity: 1}],
-      {duration: 210, easing: 'ease-out'}
-    );
-    iconAnimations.set(icon, animation);
+    const frames=pressed?[1,.9,1.09,.99,1]:[1,1.07,.99,1.01,1];
+    const anim=icon.animate(frames.map(scale=>({scale:String(scale)})),
+      {duration:pressed?350:390,easing:'linear',id:'palla-icon-spring'});
+    iconAnimations.set(icon,anim);
+  }
+  function pressIcon(event) {
+    if (!motionAllowed() || event.repeat || event.button>0) return;
+    if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
+    const icon=controlIcon(event.target.closest?.(controlSelector));
+    if(icon&&!icon.closest('.math-render'))spring(icon,true);
   }
 
   let priorSidebar=null, forced=false;
@@ -272,6 +275,7 @@
     });
   }
   function refresh() {
+    replace(document.querySelector('.pbn-center svg'),'swords');
     document.querySelectorAll('#sidebar [data-nav] .nav-icon svg').forEach(s=>replace(s,s.closest('[data-nav]').dataset.nav));
     document.querySelectorAll('#palla-bottom-nav [data-pbn] .pbn-ico svg:not(.palla-battle-logo)').forEach(s=>replace(s,s.closest('[data-pbn]').dataset.pbn));
     document.querySelectorAll('.palla-inline-sb-btn svg').forEach(s=>replace(s,'panel'));
@@ -294,6 +298,20 @@
   const schedule=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;refresh();});};
   // Observe insertion/replacement of controls only, not large educational datasets.
   function init(){
+    for (const select of document.querySelectorAll('#material-settings [data-icon-theme]')) {
+      const theme = select.dataset.iconTheme;
+      const key = 'palla_icon_weight_' + theme;
+      const apply = () => document.documentElement.style.setProperty('--icon-' + theme, select.value);
+      try {
+        const value = localStorage.getItem(key);
+        if ([...select.options].some(o => o.value === value)) select.value = value;
+      } catch {}
+      apply();
+      select.addEventListener('change', () => {
+        apply();
+        try { localStorage.setItem(key, select.value); } catch {}
+      });
+    }
     refresh();
     document.addEventListener('pointerover',traceIcon,{passive:true});
     document.addEventListener('focusin',traceIcon);

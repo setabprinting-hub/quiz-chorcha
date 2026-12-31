@@ -157,50 +157,52 @@
 
   /* ---- Research-Backed Accessible Hover Tooltip (350ms intentional delay!) ---- */
   function setupHoverTooltip() {
-    if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
-    if (document.getElementById('palla-ico-tip')) return;
-    const tip = document.createElement('div');
-    tip.id = 'palla-ico-tip';
-    tip.setAttribute('role', 'tooltip');
-    document.body.appendChild(tip);
-
-    let timer = 0;
-    let activeEl = null;
-    const hide = () => {
+    if(document.getElementById('palla-ico-tip'))return;
+    const tip=document.createElement('div');
+    tip.id='palla-ico-tip';
+    tip.setAttribute('role','tooltip');
+    document.body.append(tip);
+    const selector='.palla-inline-sb-btn,.puvf-trigger-btn,.palla-uh-fs-btn,#formula-hero-header button,#fl-quiz-toggle,#sidebar.dsb-rail .nav-item,button[aria-label],button[title],button[data-kbd]';
+    let active=null,timer,title;
+    function hide(){
       clearTimeout(timer);
-      activeEl = null;
+      if(active){
+        if(title&&!active.hasAttribute('title'))active.title=title;
+        active.removeAttribute('data-m-tip');
+        if(active.getAttribute('aria-describedby')===tip.id)active.removeAttribute('aria-describedby');
+      }
+      active=null;
       tip.classList.remove('is-shown');
-    };
-    const showFor = (tgt) => {
-      const text = (tgt.getAttribute('title') || tgt.getAttribute('aria-label') || '').trim();
-      if (!text) return;
-      tip.textContent = text;
-      const r = tgt.getBoundingClientRect();
-      const x = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 10, r.left + r.width / 2 - tip.offsetWidth / 2));
-      const y = (r.bottom + 36 < window.innerHeight) ? (r.bottom + 6) : Math.max(8, r.top - 30);
-      tip.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
-      tip.classList.add('is-shown');
-    };
-    document.addEventListener('pointerover', (e) => {
-      const lm = document.documentElement.getAttribute('data-palla-labels') || 'icon-only';
-      const inRail = e.target.closest?.('#sidebar.dsb-rail .nav-item');
-      const isIconBtn = e.target.closest?.('.palla-inline-sb-btn, .puvf-trigger-btn, .palla-uh-fs-btn, #formula-hero-header button, #fl-quiz-toggle');
-      if (lm === 'always-label' && !inRail && !isIconBtn) return;
-      const tgt = isIconBtn || inRail;
-      if (!tgt || tgt === activeEl) return;
+    }
+    function enter(e){
+      if(e.pointerType==='touch')return;
+      const b=e.target.closest?.(selector);
+      if(!b||active===b||b.disabled||b.closest('.math-render,.battle-option-btn')||
+        (e.type==='focusin'&&!b.matches(':focus-visible')))return;
       hide();
-      activeEl = tgt;
-      timer = setTimeout(() => { if (activeEl === tgt) showFor(tgt); }, lm === 'hover-label' ? 220 : 380);
-    }, { passive: true });
-    document.addEventListener('pointerout', (e) => {
-      if (activeEl && !activeEl.contains(e.relatedTarget)) hide();
-    }, { passive: true });
-    document.addEventListener('focusin', (e) => {
-      const tgt = e.target.closest?.('.palla-inline-sb-btn, .puvf-trigger-btn, .palla-uh-fs-btn, #formula-hero-header button, #fl-quiz-toggle');
-      if (tgt) { activeEl = tgt; showFor(tgt); }
-    });
-    document.addEventListener('focusout', hide);
-    window.addEventListener('scroll', hide, { passive: true });
+      const key=document.documentElement.classList.contains('hide-kbd-hints')?'':b.dataset.kbd;
+      const label=(b.title||b.getAttribute('aria-label')||b.querySelector('.truncate')?.textContent||'').trim();
+      if(!key&&(!label||label===b.innerText.trim()))return;
+      active=b;title=b.title;
+      if(title)b.removeAttribute('title');
+      b.dataset.mTip='1';
+      timer=setTimeout(()=>{
+        if(active!==b||!b.isConnected||!b.getClientRects().length)return hide();
+        tip.textContent=label;
+        if(key&&key!==label){const k=document.createElement('kbd');k.textContent=key;tip.append(k)}
+        if(!b.hasAttribute('aria-describedby'))b.setAttribute('aria-describedby',tip.id);
+        const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+        const x=Math.max(8,Math.min(innerWidth-w-12,r.left+(r.width-w)/2));
+        const y=r.bottom+h+16<=innerHeight?r.bottom+8:Math.max(8,r.top-h-8);
+        tip.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)';
+        tip.classList.add('is-shown');
+      },e.type==='focusin'?0:280);
+    }
+    document.addEventListener('pointerover',enter,{passive:true});
+    document.addEventListener('focusin',enter);
+    document.addEventListener('pointerout',e=>{if(active&&!active.contains(e.relatedTarget))hide()},{passive:true});
+    for(const name of ['focusout','pointerdown','scroll','resize','blur'])window.addEventListener(name,hide,{capture:true,passive:true});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
   }
 
   function setupGraphMorePortal() {

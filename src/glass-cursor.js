@@ -16,7 +16,7 @@
     { id: 'vision-glass', name: 'Vision Glass', sub: 'Apple/VisionOS স্কোয়ার্কল', defRound: 11, defW: 26, defH: 26 },
     { id: 'linear-ring',  name: 'Linear Ring',  sub: 'Linear/Stripe হেয়ারলাইন রিং', defRound: 999, defW: 24, defH: 24 },
     { id: 'arc-pill',     name: 'Arc Pill',     sub: 'Arc/Raycast ক্যাপসুল মরফ', defRound: 999, defW: 30, defH: 20 },
-    { id: 'framer-tag',   name: 'Glass Arrow',   sub: 'Framer পয়েন্টার + মাইক্রো ট্যাগ', defRound: 8, defW: 20, defH: 20 },
+    { id: 'framer-tag',   name: 'Glass Arrow',   sub: 'নীল কাচের গোল তীর', defRound: 8, defW: 20, defH: 20 },
     { id: 'lusion-drop',  name: 'Lusion Drop',  sub: 'ফ্লুইড গ্লাস ড্রপ + ইনর্শিয়া', defRound: 999, defW: 26, defH: 26 },
     { id: 'stripe-sheen', name: 'Stripe Sheen', sub: 'প্রিসিশন + নিউট্রাল এজ শীন', defRound: 10, defW: 24, defH: 24 },
     { id: 'notion-beam',  name: 'Notion Beam',  sub: 'রিডিং বিম (সূত্র ও বাংলা)', defRound: 6, defW: 6, defH: 28 },
@@ -119,14 +119,25 @@
 
     ptrSvgWrap = document.createElement('div');
     ptrSvgWrap.style.cssText = 'position:absolute;top:0;left:0;width:26px;height:26px;display:none;transform-origin:3px 2px;';
-    ptrSvgWrap.innerHTML = `<svg class="pgc-pointer-svg" viewBox="0 0 26 26">
-      <defs><linearGradient id="arrowIce" x1="0%" y1="0%" x2="70%" y2="100%">
-        <stop stop-color="white"/><stop class="pgc-arrow-tint" offset=".48" stop-color="#bceeff"/><stop offset="1" stop-color="#5666bc"/>
-      </linearGradient></defs>
-      <path d="M3 2 23 13 14 15 9 24Z" stroke="#233454" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M3 2 23 13 14 15 9 24Z" fill="url(#arrowIce)" stroke="white" stroke-linejoin="round"/>
-      <path d="M3 2 14 15 9 23Z" fill="#5366ad" opacity=".72"/>
-      <path d="M3 2 18 12 22 13Z" fill="white"/><path d="M3 2 14 15" stroke="white" opacity=".8"/>
+    // Tip sits at (3,2). Paint the diffuse light outside the SVG viewport
+    // so size changes and a press always pivot around the hit point.
+    ptrSvgWrap.innerHTML = `<svg class="pgc-pointer-svg" viewBox="0 0 78 78" style="overflow:visible" aria-hidden="true">
+      <defs>
+        <radialGradient id="pgc-sky"><stop stop-color="#9bfaff"/><stop offset=".6" stop-color="#38dcff" stop-opacity=".8"/><stop offset="1" stop-color="#32ccff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="pgc-depth"><stop stop-color="#2545fa"/><stop offset="1" stop-color="#196dff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="pgc-ice" x1=".58" y1="0" x2=".38" y2="1">
+          <stop stop-color="#006585"/><stop class="pgc-arrow-tint" offset=".34" stop-color="#004b72"/>
+          <stop offset=".72" stop-color="#00054d"/><stop offset="1" stop-color="#00106a"/>
+        </linearGradient>
+        <linearGradient id="pgc-glint" x2=".2" y2=".95">
+          <stop stop-color="#a3faff" stop-opacity=".56"/><stop offset=".28" stop-color="white" stop-opacity="0"/>
+          <stop offset=".88" stop-color="#135cff" stop-opacity="0"/><stop offset="1" stop-color="#67a5ff" stop-opacity=".55"/>
+        </linearGradient>
+      </defs>
+      <circle cx="36" cy="36" r="58" fill="url(#pgc-sky)"/>
+      <ellipse cx="33" cy="60" rx="46" ry="33" fill="url(#pgc-depth)"/>
+      <path d="M6 21C3 9 12 1 23 5L61 18C73 22 74 38 62 43L52 47Q47 48 46 55L44 62C41 75 22 75 18 62Z"
+        fill="url(#pgc-ice)" stroke="url(#pgc-glint)" stroke-width="2"/>
     </svg>`;
 
     tagEl = document.createElement('span');
@@ -174,7 +185,7 @@
     const isLight = document.documentElement.classList.contains('light-mode');
     const t = TINT_MAP[prefs.tint] || TINT_MAP.crystal;
     const arrowTint = ptrSvgWrap.querySelector('.pgc-arrow-tint');
-    arrowTint.style.stopColor = prefs.tint === 'slate' ? '#bceeff' : t.dotDark;
+    arrowTint.style.stopColor = prefs.tint === 'slate' ? '#004b72' : t.dotDark;
     const d = prefs.depth / 100;
     const bg = prefs.frost === 'frost'
       ? (isLight ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.085)')
@@ -219,7 +230,7 @@
     const tgtY = m ? m.cy : sim.ty;
 
     // 100% overshoot-free, strictly monotonic exponential lerp (ZERO bounce/explosion at ANY framerate!)
-    const posA = isReduced() ? 1 : (1 - Math.exp(-(ph.rate || 24) * dt));
+    const posA = isReduced() || (prefs.preset === 'framer-tag' && prefs.physics === 'tight') ? 1 : (1 - Math.exp(-(ph.rate || 24) * dt));
     const dimA = isReduced() ? 1 : (1 - Math.exp(-26 * dt));
     sim.x += (tgtX - sim.x) * posA;
     sim.y += (tgtY - sim.y) * posA;
@@ -230,13 +241,13 @@
 
     if (prefs.preset === 'framer-tag') {
       rootEl.style.transform = `translate3d(${(sim.x - 3).toFixed(2)}px, ${(sim.y - 2).toFixed(2)}px, 0)`;
-      ptrSvgWrap.style.transform = `scale(${sim.ps.toFixed(3)})`;
+      ptrSvgWrap.style.transform = `scale(${(sim.ps * SIZE_MULT[prefs.size] / SIZE_MULT.sm).toFixed(3)})`;
     } else {
       rootEl.style.transform = `translate3d(${sim.x.toFixed(2)}px, ${sim.y.toFixed(2)}px, 0)`;
       shellEl.style.width = `${sim.w.toFixed(1)}px`;
       shellEl.style.height = `${sim.h.toFixed(1)}px`;
       shellEl.style.borderRadius = `${Math.round(sim.r)}px`;
-      shellEl.style.transform = `translate3d(${(-sim.w * 0.5).toFixed(1)}px, ${(-sim.h * 0.5).toFixed(1)}px, 0) scale(${sim.ps.toFixed(3)})`;
+      shellEl.style.transform = `translate3d(${(-sim.w * 0.5).toFixed(1)}px, ${(-sim.h * 0.5).toFixed(1)}px, 0) scale(${(sim.ps * SIZE_MULT[prefs.size] / SIZE_MULT.sm).toFixed(3)})`;
     }
 
     const done = Math.abs(tgtX - sim.x) < 0.15 && Math.abs(tgtY - sim.y) < 0.15 &&

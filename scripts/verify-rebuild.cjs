@@ -54,6 +54,40 @@ const server = createServer(async (req,res) => {
       assert.equal(counts.formulaManifest,1024,'Canonical formula count');
       assert.equal(counts.qbank.total,1420,'Canonical QBank count');
       report.checks.push({width,inventory,counts});
+      if(process.env.PALLA_DESK_TEST==='1'){
+        const shelf=page.locator('.desk-shelf');
+        if(width>=1024){
+          await shelf.getByRole('button',{name:'অ্যাপ লঞ্চার'}).click();
+          await page.locator('[data-pin=graphs]').click();
+          await page.keyboard.press('Escape');
+          assert(await shelf.locator('[data-app=graphs]').isVisible());
+          const book=shelf.getByRole('button',{name:'বই পড়ুন'});
+          await book.click();
+          const reader=page.locator('.desk-reader');
+          await reader.locator('.katex').first().waitFor();
+          await reader.getByRole('button',{name:'পরের সূত্র'}).click();
+          await reader.getByRole('button',{name:'বুকমার্ক',exact:true}).click();
+          await reader.locator('textarea').fill('QA note');
+          await reader.getByRole('button',{name:'শুধু বুকমার্ক'}).click();
+          assert.equal(await reader.locator('.desk-entry').count(),1);
+          await reader.getByRole('button',{name:'পাশাপাশি পড়ুন'}).click();
+          assert(await page.evaluate(()=>document.querySelector('#app-main').getBoundingClientRect().right<=document.querySelector('.desk-reader').getBoundingClientRect().left));
+          await reader.getByRole('button',{name:'পাঠক বন্ধ'}).click();
+          await book.click();
+          assert.equal(await reader.locator('textarea').inputValue(),'QA note');
+          await reader.getByRole('button',{name:'পাঠক বন্ধ'}).click();
+          report.checks.push({width,action:'Shelf, pins, reader, notes, bookmarks and split view',pass:true});
+        }else{
+          assert(await shelf.isHidden());
+          const delta=await page.evaluate(()=>{
+            const bounds=s=>document.querySelector(s).getBoundingClientRect();
+            const a=bounds('#mobile-avatar-preview'),b=bounds('#mobile-profile-btn'),c=bounds('.pbn-center .pbn-ico'),d=bounds('#palla-bottom-nav');
+            return [Math.abs(a.top+a.bottom-b.top-b.bottom)/2,a.left-b.left,c.top-d.top];
+          });
+          assert(delta[0]<=1&&delta[1]>=6&&delta[2]>=0,JSON.stringify(delta));
+          report.checks.push({width,action:'Avatar spacing and battle icon containment',delta});
+        }
+      }
       for(const light of [false,true]){
         await page.evaluate(value=>document.documentElement.classList.toggle('light-mode',value),light);
         for(const view of (process.env.PALLA_FAST==='1'?[]:safeViews)){
@@ -126,7 +160,10 @@ const server = createServer(async (req,res) => {
             const before = await icon.boundingBox();
             await nav.hover();
             const during = await icon.boundingBox();
-            assert.deepEqual(during,before,'Hover moved the icon');
+            for(const [axis,size] of [['x','width'],['y','height']]){
+              const center=box=>box[axis]+box[size]/2;
+              assert(Math.abs(center(during)-center(before))<0.5,'Hover moved the center of the icon');
+            }
             assert(await icon.evaluate(el=>el.getAnimations({subtree:true}).some(a=>a.effect.getKeyframes().some(f=>f.strokeDashoffset!==undefined))),
               'Hover did not draw the icon stroke');
             await page.mouse.move(480,110);

@@ -3,16 +3,20 @@
 (() => {
   'use strict';
   const icons = Object.freeze({
-    dashboard:'<rect x="3" y="3" width="8" height="8" rx="3"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><rect x="13" y="13" width="8" height="8" rx="3"/>',
+    book:'<path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/>',
+    launcher:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
+    pin:'<path d="M6 4H18L16 6V11L19 15H5L8 11V6ZM12 15V21"/>',
+    swords:'<path d="M3 3L8 4L17 14L14 17L4 8ZM13 18L18 13M16 16L21 21M14 6L16 4L21 3L20 8L18 10M6 13L11 18M3 21L10 14"/>',
+    dashboard:'<rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     home:'<path d="m13.5 2.5-8 11h6l-1 8 8-11h-6l1-8Z"/>',
     rooms:'<circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3Q4 12 12 21Q20 12 12 3Z"/>',
-    'saved-quizzes':'<path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z"/><path d="m9 10 2 2 4-4"/>',
-    qbank:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6m-6 4h6m-6 4h3"/>',
-    flow:'<rect x="8.5" y="3" width="7" height="5.5" rx="1.2"/><rect x="3" y="16" width="7" height="5" rx="1.2"/><rect x="14" y="16" width="7" height="5" rx="1.2"/><path d="M12 8.5v3.5M6.5 16v-4h11v4"/>',
-    formulas:'<path d="M19 4H5l7 8-7 8h14"/><path d="M16 4v3m0 10v3"/>',
-    graphs:'<path d="M4 4v16h16M7 16l4-6 4 3 5-7"/><circle cx="11" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.2" fill="currentColor" stroke="none"/>',
-    profiles:'<circle cx="10" cy="8" r="3.4"/><path d="M3.5 20v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2m.5-14a3 3 0 0 1 0 6m2 2a4 4 0 0 1 2 3.5V20"/>',
-    history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l4 2M3 4v4h4"/>',
+    'saved-quizzes':'<path d="M5 7Q5 3 9 3H15Q19 3 19 7V20L12 16L5 20ZM9 9L11 11L15 7"/>',
+    qbank:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6V18C4 22 20 22 20 18V6M4 12C4 16 20 16 20 12"/>',
+    flow:'<rect x="8" y="3" width="8" height="6" rx="2.5"/><rect x="3" y="15" width="7" height="6" rx="2.5"/><rect x="14" y="15" width="7" height="6" rx="2.5"/><path d="M12 9V12M6.5 15V14Q6.5 12 8.5 12H15.5Q17.5 12 17.5 14V15"/>',
+    formulas:'<path d="M19 7V4H5L12 12L5 20H19V17"/>',
+    graphs:'<path d="M3 4V17Q3 21 7 21H21M7 15L11 9L15 12L21 4"/><circle cx="11" cy="9" r="1.3" fill="currentColor"/>',
+    profiles:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18Q12 11 18.5 18"/>',
+    history:'<path d="M3.5 4V9H8.5M4 9A8.5 8.5 0 1 1 4 15M12 7V12L16 14"/>',
     admin:'<path d="m12 3 8 3.5V12c0 4-3 7-8 9-5-2-8-5-8-9V6.5L12 3Z"/><path d="m9 12 2 2 4-4"/>',
     menu:'<path d="M4 6h16M4 12h12M4 18h16"/>',
     panel:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 5V19M14 10L16 12L14 14"/>',
@@ -69,6 +73,7 @@
   }
   window.PallaDrawIcon = replace;
   const byId = {
+    'sidebar-custom-chat-btn':'chat','sidebar-commentary-btn':'megaphone','sidebar-game-toggles-btn':'sliders','palette-open-mobile-btn':'palette',
     'formula-return-btn':'back','formula-toggle-add-btn':'plus','formula-col-studio-btn':'cols',
     'formula-fullscreen-btn':'fullscreen','formula-more-tools-btn':'more',
     'fl-unified-filter-btn':'filter','gr-unified-filter-btn':'filter',
@@ -148,7 +153,8 @@
       !matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   function controlIcon(control) {
-    if (!control || control.disabled || control.matches('.battle-option-btn')) return null;
+    if (!control || control.disabled || control.matches('[aria-disabled=true]')) return null;
+    if (control.matches('.battle-option-btn')) return control.querySelector('.option-letter-badge');
     return control.querySelector(
       '.rw-icon, svg.v86-ico, :scope > svg, :scope > .nav-icon svg, :scope > .pbn-ico svg'
     );
@@ -160,40 +166,37 @@
     if (!control || (event.relatedTarget instanceof Node && control.contains(event.relatedTarget))) return;
     if (event.type === 'focusin' && !control.matches(':focus-visible')) return;
     const icon = controlIcon(control);
-    if (!icon || icon.matches('.palla-battle-logo') || icon.closest('.math-render')) return;
-    icon.classList.add('palla-trace-icon');
-    const paths = [...icon.querySelectorAll('path,rect,circle,line,polyline,polygon,ellipse')]
-      .filter(path => {
-        const style = getComputedStyle(path);
-        return style.stroke !== 'none' && style.fill === 'none';
-      });
-    let delay = 0;
-    for (const path of paths) {
-      iconAnimations.get(path)?.cancel();
-      const length = path.getTotalLength();
-      if (!Number.isFinite(length) || length <= 0) continue;
-      // Use path units for legacy icons and normalized units for registry icons.
-      const dash = path.hasAttribute('pathLength') ? Number(path.getAttribute('pathLength')) : length;
-      const animation = path.animate([
-        {strokeDasharray: String(dash), strokeDashoffset: dash, opacity: .22},
-        {strokeDasharray: String(dash), strokeDashoffset: 0, opacity: 1}
-      ], {duration: 260, delay, easing: 'cubic-bezier(.22,1,.36,1)'});
-      iconAnimations.set(path, animation);
-      delay = Math.min(110, delay + 22);
+    if (!icon || icon.closest('.math-render')) return;
+    spring(icon,false);
+    // The original stroke stays visible. Trace only normalized UI paths,
+    // never the dashboard cards, chart marks or educational diagrams.
+    if (!icon.matches('svg.rw-icon') || icon.closest('#view-dashboard')) return;
+    icon.querySelectorAll('[data-ink-trace]').forEach(n => n.remove());
+    for (const path of [...icon.children]) {
+      if (!path.hasAttribute('pathLength') || path.hasAttribute('fill')) continue;
+      const ink = path.cloneNode(false);
+      ink.dataset.inkTrace = '';
+      ink.style.cssText = 'pointer-events:none;fill:none;stroke:var(--ex-accent);stroke-dasharray:1';
+      icon.append(ink);
+      const trace = ink.animate([
+        {strokeDashoffset:1,opacity:.8}, {strokeDashoffset:0,opacity:.65,offset:.75}, {strokeDashoffset:0,opacity:0}
+      ], {duration:360,easing:'ease-out'});
+      trace.onfinish = trace.oncancel = () => ink.remove();
     }
   }
-  function pressIcon(event) {
-    if (!motionAllowed()) return;
-    if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
-    const icon = controlIcon(event.target.closest?.(controlSelector));
-    if (!icon) return;
+  // Keep the hit box at rest. Restart a single interruptible spring on the glyph.
+  function spring(icon,pressed){
     iconAnimations.get(icon)?.cancel();
-    // Animate the ink, leaving the control and icon centered at their existing sizes.
-    const animation = icon.animate(
-      [{opacity: 1}, {opacity: .58}, {opacity: 1}, {opacity: 1}],
-      {duration: 210, easing: 'ease-out'}
-    );
-    iconAnimations.set(icon, animation);
+    const frames=pressed?[1,.9,1.09,.99,1]:[1,1.07,.99,1.01,1];
+    const anim=icon.animate(frames.map(scale=>({scale:String(scale)})),
+      {duration:pressed?350:390,easing:'linear',id:'palla-icon-spring'});
+    iconAnimations.set(icon,anim);
+  }
+  function pressIcon(event) {
+    if (!motionAllowed() || event.repeat || event.button>0) return;
+    if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
+    const icon=controlIcon(event.target.closest?.(controlSelector));
+    if(icon&&!icon.closest('.math-render'))spring(icon,true);
   }
 
   let priorSidebar=null, forced=false;
@@ -272,6 +275,7 @@
     });
   }
   function refresh() {
+    replace(document.querySelector('.pbn-center svg'),'swords');
     document.querySelectorAll('#sidebar [data-nav] .nav-icon svg').forEach(s=>replace(s,s.closest('[data-nav]').dataset.nav));
     document.querySelectorAll('#palla-bottom-nav [data-pbn] .pbn-ico svg:not(.palla-battle-logo)').forEach(s=>replace(s,s.closest('[data-pbn]').dataset.pbn));
     document.querySelectorAll('.palla-inline-sb-btn svg').forEach(s=>replace(s,'panel'));
@@ -294,6 +298,20 @@
   const schedule=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;refresh();});};
   // Observe insertion/replacement of controls only, not large educational datasets.
   function init(){
+    for (const select of document.querySelectorAll('#material-settings [data-icon-theme]')) {
+      const theme = select.dataset.iconTheme;
+      const key = 'palla_icon_weight_' + theme;
+      const apply = () => document.documentElement.style.setProperty('--icon-' + theme, select.value);
+      try {
+        const value = localStorage.getItem(key);
+        if ([...select.options].some(o => o.value === value)) select.value = value;
+      } catch {}
+      apply();
+      select.addEventListener('change', () => {
+        apply();
+        try { localStorage.setItem(key, select.value); } catch {}
+      });
+    }
     refresh();
     document.addEventListener('pointerover',traceIcon,{passive:true});
     document.addEventListener('focusin',traceIcon);
@@ -701,3 +719,233 @@
   }
 })();
 document.getElementById('battle-links')?.addEventListener('click',function(){this.hidePopover()});
+
+/* Desktop study shelf. All launch targets are existing navigation controls. */
+(() => {
+  const wide=matchMedia('(min-width:1024px)'),root=document.documentElement;
+  function el(tag,parent,cls,text){
+    const n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(text!=null)n.textContent=text;
+    parent.append(n);return n;
+  }
+  function action(parent,icon,name,fn,label=false){
+    const b=el('button',parent,'desk-key');b.type='button';b.setAttribute('aria-label',name);
+    if(icon){
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      b.append(svg);window.PallaDrawIcon(svg,icon);
+    }
+    if(label)el('span',b,'',name);
+    b.onclick=fn;return b;
+  }
+  function read(k,fallback){try{return JSON.parse(localStorage.getItem('palla.desk.'+k))??fallback}catch{return fallback}}
+  function write(k,v){try{localStorage.setItem('palla.desk.'+k,JSON.stringify(v));return true}catch{return false}}
+  const apps=new Map();
+  for(const n of document.querySelectorAll('#sidebar [data-nav]')){
+    if(n.dataset.nav==='admin')continue;
+    apps.set(n.dataset.nav,{n,label:n.querySelector('.truncate')?.textContent.trim()||n.innerText.trim()||n.dataset.nav});
+  }
+  let pins=read('pins',['dashboard','formulas','qbank','saved-quizzes']);
+  if(!Array.isArray(pins))pins=[];
+  pins=pins.filter(k=>apps.has(k)).slice(0,6);
+  const desk=el('div',document.body,'palla-desktop'),shelf=el('nav',desk,'desk-shelf');
+  shelf.setAttribute('aria-label','ডেস্কটপ শেলফ');
+  const popup=el('section',desk,'desk-popup');popup.hidden=true;
+  const reader=el('aside',desk,'desk-reader');reader.hidden=true;reader.setAttribute('aria-label','সূত্র পাঠক');
+  let owner=null;
+  function dismiss(){
+    popup.hidden=true;owner?.setAttribute('aria-expanded','false');owner=null;
+  }
+  function open(b){
+    const same=owner===b;dismiss();if(same)return false;
+    popup.replaceChildren();popup.hidden=false;owner=b;b.setAttribute('aria-expanded','true');return true;
+  }
+  const launcher=action(shelf,'launcher','অ্যাপ লঞ্চার',()=>{
+    if(!open(launcher))return;
+    const query=el('input',popup,'desk-query');query.placeholder='অ্যাপ খুঁজুন';query.setAttribute('aria-label',query.placeholder);
+    const grid=el('div',popup,'desk-apps');
+    const message=el('small',popup,'desk-note');message.setAttribute('role','status');
+    function populate(){
+      grid.replaceChildren();
+      for(const [key,{label}] of apps){
+        if(!(key+' '+label).toLowerCase().includes(query.value.trim().toLowerCase()))continue;
+        const item=el('div',grid,'desk-item');
+        action(item,key,label,()=>go(key),true);
+        const pinned=pins.includes(key);
+        const pin=action(item,'pin',(pinned?'পিন সরান · ':'পিন করুন · ')+label,()=>{
+          if(!pinned&&pins.length>=6){message.textContent='ছয়টি পিন আছে। আগে একটি সরান।';return}
+          pins=pinned?pins.filter(x=>x!==key):[...pins,key];write('pins',pins);
+          renderPins();populate();grid.querySelector('[data-pin="'+key+'"]')?.focus();
+        });
+        pin.dataset.pin=key;pin.setAttribute('aria-pressed',String(pinned));
+      }
+      message.textContent=grid.children.length?'শেলফে পিন · '+pins.length+' / 6':'কোনো বিভাগ মেলেনি';
+    }
+    query.oninput=populate;
+    query.onkeydown=e=>{if(e.key==='Enter')grid.querySelector('button')?.click()};
+    populate();query.focus();
+  });
+  const pinnedBar=el('div',shelf,'desk-pins');
+  function go(k){dismiss();apps.get(k)?.n.click()}
+  function renderPins(){
+    pinnedBar.replaceChildren();
+    for(const k of pins){
+      const b=action(pinnedBar,k,apps.get(k).label,()=>go(k));b.dataset.app=k;
+      if(k===(root.dataset.workspaceView||'dashboard'))b.setAttribute('aria-current','page');
+    }
+  }
+  const book=action(shelf,'book','বই পড়ুন',()=>reader.hidden?openReader():closeReader(),true);
+  const quick=action(shelf,'sliders','দ্রুত সেটিংস',()=>{
+    if(!open(quick))return;
+    el('strong',popup,'','দ্রুত সেটিংস');
+    const options=el('div',popup,'desk-apps');
+    for(const [name,icon,id] of [['আলো ও অন্ধকার','palette','palla-dm-toggle'],['গেম কন্ট্রোল','settings','sidebar-game-toggles-btn'],['কীবোর্ড','keyboard','battle-shortcuts-btn']]){
+      action(options,icon,name,()=>{dismiss();document.getElementById(id)?.click()},true);
+    }
+    const compact=action(options,'panel','ছোট শেলফ',()=>{
+      desk.classList.toggle('desk-mini');write('mini',desk.classList.contains('desk-mini'));dismiss()
+    },true);
+    compact.setAttribute('aria-pressed',String(desk.classList.contains('desk-mini')));
+    options.firstChild.focus();
+  });
+  desk.classList.toggle('desk-mini',!!read('mini',false));
+  function clock(){
+    if(!wide.matches||desk.hidden)return;
+    const time=new Date().toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit',hour12:false});
+    (quick.querySelector('time')||el('time',quick)).textContent=time;
+  }
+  let clockId;
+  document.addEventListener('pointerdown',e=>{if(!popup.hidden&&!popup.contains(e.target)&&!owner?.contains(e.target))dismiss()},{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&(!popup.hidden||(!reader.hidden&&desk.contains(e.target)))){
+      e.stopPropagation();e.preventDefault();
+      if(owner){const b=owner;dismiss();b.focus()}else closeReader();
+    }
+  },true);
+  const top=el('div',reader,'desk-tools');
+  const toc=action(top,'menu','সূচি',()=>{index.hidden=!index.hidden;toc.setAttribute('aria-expanded',String(!index.hidden));if(!index.hidden)search.focus()});
+  el('strong',top,'','সূত্র পাঠক');
+  const mark=action(top,'saved-quizzes','বুকমার্ক',()=>{
+    if(!current)return;
+    const key='mark.'+profile+'.'+current.id;
+    if(!write(key,!read(key,false)))return warn();
+    updateMark();if(!index.hidden)filter();
+  });
+  const split=action(top,'cols','পাশাপাশি পড়ুন',()=>{
+    setSplit(!desk.classList.contains('desk-split'));
+    write('split',desk.classList.contains('desk-split'));
+  });
+  action(top,'close','পাঠক বন্ধ',closeReader);
+  const layout=el('div',reader,'desk-layout'),index=el('div',layout,'desk-index');
+  const search=el('input',index,'desk-query');search.placeholder='শিরোনাম বা অধ্যায়';search.setAttribute('aria-label',search.placeholder);
+  const subject=el('select',index);subject.setAttribute('aria-label','বিষয়');
+  let onlyMarked=false;
+  const marks=action(index,'saved-quizzes','শুধু বুকমার্ক',()=>{onlyMarked=!onlyMarked;marks.setAttribute('aria-pressed',String(onlyMarked));filter()},true);
+  const list=el('div',index,'desk-list');
+  const page=el('article',layout,'desk-paper');page.tabIndex=0;
+  const toolbar=el('div',reader,'desk-tools');
+  const prev=action(toolbar,'back','আগের সূত্র',()=>turn(-1));
+  const counter=el('span',toolbar,'desk-counter');counter.setAttribute('aria-live','polite');
+  const next=action(toolbar,'next','পরের সূত্র',()=>turn(1));
+  let size=Number(read('font',20))||20;
+  function font(d){size=Math.min(32,Math.max(16,size+d));page.style.fontSize=size+'px';write('font',size)}
+  action(toolbar,null,'A−',()=>font(-2),true);action(toolbar,null,'A+',()=>font(2),true);
+  action(toolbar,'palette','কাগজের রং',()=>{
+    const v=({auto:'cream',cream:'night',night:'auto'})[page.dataset.paper]||'auto';
+    page.dataset.paper=v;write('paper',v);
+  });
+  page.dataset.paper=read('paper','auto');
+  let items=[],current,profile,results=[];
+  function setSplit(v){
+    desk.classList.toggle('desk-split',v);root.classList.toggle('desk-reading-side',v);
+    split.setAttribute('aria-pressed',String(v));index.hidden=v;toc.setAttribute('aria-expanded',String(!v));
+  }
+  function closeReader(){
+    if(reader.hidden)return;
+    reader.hidden=true;setSplit(false);book.setAttribute('aria-pressed','false');
+    current=null;page.replaceChildren();book.focus({preventScroll:true});
+  }
+  function warn(){counter.textContent='সেভ হয়নি'}
+  function updateMark(){mark.setAttribute('aria-pressed',String(!!read('mark.'+profile+'.'+current.id,false)))}
+  function filter(){
+    const q=search.value.trim().toLowerCase();
+    results=items.filter(f=>(!subject.value||f.subject===subject.value)&&(!onlyMarked||read('mark.'+profile+'.'+f.id,false))&&
+      (f.title+' '+f.topic+' '+f.latex).toLowerCase().includes(q));
+    list.replaceChildren();
+    if(!results.length)el('p',list,'','কোনো সূত্র মেলেনি');
+    let shown=0;
+    function more(){
+      for(const f of results.slice(shown,shown+50)){
+        const b=el('button',list,'desk-entry',f.title||'সূত্র');b.dataset.entry=f.id;
+        if(f===current)b.setAttribute('aria-current','page');
+        b.onclick=()=>{display(f);if(desk.classList.contains('desk-split'))toc.click();page.focus()};
+      }
+      shown+=50;
+      if(shown<results.length){const b=el('button',list,'desk-entry','আরও দেখুন');b.onclick=()=>{b.remove();more()}}
+    }
+    more();list.scrollTop=0;
+  }
+  subject.onchange=search.oninput=filter;
+  function turn(n){const i=items.indexOf(current)+n;if(items[i])display(items[i])}
+  page.onkeydown=e=>{if(e.target===page&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}};
+  function display(f){
+    current=f;write('position.'+profile,f.id);updateMark();
+    const i=items.indexOf(f);
+    counter.textContent=(i+1)+' / '+items.length;prev.disabled=i===0;next.disabled=i===items.length-1;
+    list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    list.querySelector('[data-entry="'+CSS.escape(String(f.id))+'"]')?.setAttribute('aria-current','page');
+    page.replaceChildren();page.scrollTop=0;
+    const rich=window.PallaFormulaAPI.readerText;
+    el('small',page,'',f.topic);rich(el('h2',page),f.title||'সূত্র');
+    const math=(target,s,block=false)=>{
+      if(!window.katex){target.textContent=s;return}
+      try{window.katex.render(String(s),target,{throwOnError:true,trust:false,displayMode:block,output:'htmlAndMathml'})}
+      catch{target.textContent=s}
+    };
+    for(const eq of window.PallaFormulaAPI.readerLines(f.latex))math(el('div',page,'desk-equation'),eq,true);
+    const url=window.PallaFormulaAPI.readerImage(f);
+    if(url){const img=el('img',page);img.alt=f.title;img.onerror=()=>img.hidden=true;img.src=url}
+    for(const row of f.vars||[]){
+      if(!Array.isArray(row))continue;
+      const line=el('p',page,'desk-var');
+      rich(el('b',line),String(row[0]||''),'symbol');
+      const detail=el('span',line);
+      rich(detail,String(row[1]||''));
+      if(row[2]&&!/^[—– -]*$/.test(row[2]))rich(el('span',detail,'desk-unit'),String(row[2]),'unit');
+    }
+    if(f.tip)rich(el('p',page,'desk-tip'),f.tip);
+    const label=el('label',page,'desk-notes','নিজের নোট · এই ডিভাইসে');
+    const note=el('textarea',label);note.rows=3;note.placeholder='এখানে লিখুন…';
+    const noteKey='note.'+profile+'.'+f.id;note.value=read(noteKey,'');
+    page.scrollTop=0;
+    note.oninput=()=>{if(!write(noteKey,note.value))warn()};
+  }
+  async function openReader(){
+    dismiss();reader.hidden=false;book.setAttribute('aria-pressed','true');setSplit(!!read('split',false));font(0);
+    page.textContent='সূত্র খুলছি…';toc.focus();
+    await window.PallaStore?.ready;
+    if(reader.hidden)return;
+    const api=window.PallaFormulaAPI;
+    items=api?.readerItems()?.filter(f=>f.id&&f.latex)||[];
+    if(!items.length){page.textContent='সূত্র পাওয়া যায়নি। সূত্র ভান্ডার খুলে আবার চেষ্টা করুন।';return}
+    profile=api.readerProfile();search.value='';onlyMarked=false;marks.setAttribute('aria-pressed','false');
+    subject.replaceChildren(new Option('সব বিষয়',''));
+    for(const key of new Set(items.map(f=>f.subject).filter(Boolean)))subject.add(new Option(({physics:'পদার্থবিজ্ঞান',chemistry:'রসায়ন',math:'গণিত'})[key]||key,key));
+    const id=read('position.'+profile,null);
+    display(items.find(f=>f.id===id)||items[0]);filter();
+  }
+  function sync(){
+    desk.hidden=!wide.matches||['battle','lobby','victory'].includes(root.dataset.workspaceView);
+    dismiss();if(desk.hidden||(!reader.hidden&&!desk.classList.contains('desk-split')))closeReader();
+    clearInterval(clockId);
+    if(!desk.hidden){renderPins();clock();clockId=setInterval(clock,30000)}
+  }
+  // Don't leave one player's notes visible after switching profiles.
+  const avatar=document.getElementById('sidebar-username');
+  if(avatar)new MutationObserver(()=>{
+    if(!reader.hidden&&profile!==window.PallaFormulaAPI?.readerProfile())closeReader();
+  }).observe(avatar,{childList:true,characterData:true,subtree:true});
+  wide.addEventListener('change',sync);
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-workspace-view']});
+  sync();
+})();
