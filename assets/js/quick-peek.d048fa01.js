@@ -327,6 +327,7 @@
   /* ---- Global Delegated Hover (PC) + Click (PC/Mobile) Listeners (pointerover/out prevents child-span flicker!) ---- */
   function wireDelegation() {
     document.addEventListener('pointerover', (e) => {
+        if (window.__pallaIsScrolling) return;
       if (e.pointerType !== 'mouse') return;
       const btn = e.target?.closest?.('[data-qp-kind], [data-cv-open="flow"], [data-cv-open="graph"]');
       if (!btn || btn.closest('#palla-qp-card') || btn.closest('#palla-peek-drawer')) return;

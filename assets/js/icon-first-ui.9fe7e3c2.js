@@ -167,7 +167,8 @@
     const hoverDevice=matchMedia('(any-hover: hover)');
     let active=null,timer,title;
     function hide(){
-      clearTimeout(timer);
+      if(!active&&!timer)return;
+      clearTimeout(timer);timer=0;
       if(active){
         if(title&&!active.hasAttribute('title'))active.title=title;
         active.removeAttribute('data-m-tip');
@@ -178,14 +179,14 @@
     }
     function enter(e){
       // A touch browser can synthesize mouse entry under a dismissed drawer.
-      if(e.pointerType==='touch'||(e.type==='pointerover'&&!hoverDevice.matches))return;
+      if(e.pointerType==='touch'||(e.type==='pointerover'&&(window.__pallaIsScrolling||!hoverDevice.matches)))return;
       const b=e.target.closest?.(selector);
       if(!b||active===b||b.disabled||b.closest('.math-render,.battle-option-btn,[data-qp-kind],[data-pqb-goto-formula],[data-pqb-goto-graph],[data-pqb-goto-flow]')||
         (e.type==='focusin'&&!b.matches(':focus-visible')))return;
       hide();
       const key=document.documentElement.classList.contains('hide-kbd-hints')?'':b.dataset.kbd;
       const label=(b.title||b.getAttribute('aria-label')||b.querySelector('.truncate')?.textContent||'').trim();
-      if(!key&&(!label||label===b.innerText.trim()))return;
+      if(!key&&(!label||label===b.textContent.trim()))return;
       active=b;title=b.title;
       if(title)b.removeAttribute('title');
       if(!b.hasAttribute('aria-label')&&!b.textContent.trim())b.setAttribute('aria-label',label);

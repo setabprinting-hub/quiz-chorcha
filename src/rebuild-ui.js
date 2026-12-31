@@ -187,7 +187,7 @@
   }
   function traceIcon(event) {
     if (!motionAllowed()) return;
-    if (event.type === 'pointerover' && event.pointerType !== 'mouse') return;
+    if (event.type === 'pointerover' && (window.__pallaIsScrolling || event.pointerType !== 'mouse')) return;
     const control = event.target.closest?.(controlSelector);
     if (!control || (event.relatedTarget instanceof Node && control.contains(event.relatedTarget))) return;
     if (event.type === 'focusin' && !control.matches(':focus-visible')) return;

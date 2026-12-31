@@ -223,11 +223,12 @@
     const el = ensureDock();
     dockShown = Boolean(show);
     el.classList.toggle('is-shown', dockShown);
-    document.documentElement.classList.toggle('palla-qd-shown', dockShown);
+    document.getElementById('fullscreen-home-pill')?.classList.toggle('palla-qd-shown', dockShown);
     el.style.pointerEvents = dockShown ? 'auto' : 'none';
   }
 
   function syncFormulaStackMode() {
+    refreshLocks = true;
     const isFs = document.documentElement.classList.contains('formula-fullscreen-mode');
     const isSheet = isFormulaSheetOrFs();
     const stack = document.getElementById('formula-chrome-stack');
@@ -336,16 +337,33 @@
     }
   }
 
-  function isOverlayOpen() {
-    if (document.documentElement.classList.contains('in-battle-active')) return true;
-    if (document.documentElement.classList.contains('ft-fs-open')) return true;
-    return Boolean(document.querySelector('#sidebar.translate-x-0:not(.lg\\:translate-x-0), .pqb-popover, .pqb-ms-pop, #pqb-fs-backdrop, #palla-qp-card'));
+  // Query modal selectors only on UI changes. A scroll frame must not walk
+  // thousands of offscreen KaTeX nodes to decide whether to hide the dock.
+  const dialogSelector = '[role=dialog]:not(#ft-fs-overlay),.fixed[id$="-modal"],.puvf-backdrop,#formula-fbc-popover,#formula-fs-more-menu';
+  let overlayOpen = false;
+  let sheetMode = false;
+  let refreshLocks = true;
+  function refreshContext() {
+    refreshLocks = false;
+    overlayOpen = Boolean(document.querySelector(
+      '#sidebar.translate-x-0:not(.lg\\:translate-x-0),.pqb-popover,.pqb-ms-pop,#pqb-fs-backdrop,#palla-qp-card,' +
+      '[role=dialog]:not(#ft-fs-overlay):not(.hidden):not([aria-hidden=true]),.fixed[id$="-modal"]:not(.hidden),.puvf-backdrop:not(.hidden),#formula-fbc-popover:not(.hidden),#formula-fs-more-menu:not(.hidden)'
+    ));
+    sheetMode = activeVault === 'view-formulas' && isFormulaSheetOrFs();
+  }
+
+  // Only invalidate the four fixed surfaces, never the entire document.
+  let hideJump = false;
+  function hideSurface(id, hidden) {
+    const el = document.getElementById(id);
+    if (el && el.hasAttribute('data-scroll-away') !== hidden) el.toggleAttribute('data-scroll-away', hidden);
   }
 
   function onTick() {
     rafId = 0;
     const vault = getActiveVault();
-    if (vault !== activeVault) {
+    const vaultChanged = vault !== activeVault;
+    if (vaultChanged) {
       activeVault = vault;
       accumUp = 0;
       accumDn = 0;
@@ -354,13 +372,13 @@
       setDockShown(false);
     }
     const root = document.documentElement;
-    const y = Math.max(0, Math.min(window.scrollY, root.scrollHeight - innerHeight));
+    const y = Math.max(0, window.scrollY);
+    if (refreshLocks || vaultChanged) refreshContext();
     const dy = Math.max(-80, Math.min(80, y - lastY));
     lastY = y;
     if (window.visualViewport?.scale > 1) return;
-    const locked = isOverlayOpen() || root.matches('.menu-drawer-open,.palla-modal-open,.palla-peek-open') ||
+    const locked = overlayOpen || root.matches('.in-battle-active,.ft-fs-open,.menu-drawer-open,.palla-modal-open,.palla-peek-open') ||
       document.activeElement?.matches('input,textarea,select,[contenteditable=true]') ||
-      document.querySelector('[role=dialog]:not(#ft-fs-overlay):not(.hidden):not([aria-hidden=true]),.fixed[id$="-modal"]:not(.hidden),.puvf-backdrop:not(.hidden),#formula-fbc-popover:not(.hidden),#formula-fs-more-menu:not(.hidden)') ||
       (activeVault === 'view-formulas' && (holdAfterJump || window.PallaFormulaChrome?.isProgrammaticJump?.()));
     if (locked || y <= 16) {
       accumDn = accumUp = 0;
@@ -376,14 +394,16 @@
     }
     const auto = descending && options.header;
     const fixed = options.always;
-    root.classList.toggle('palla-chrome-hidden', fixed || auto || root.classList.contains('palla-focus-mode'));
-    root.classList.toggle('scroll-bottom', descending && options.bottom);
-    const hideJump = fixed || (descending && options.jump);
-    const changed = root.classList.contains('scroll-jump') !== hideJump;
-    root.classList.toggle('scroll-jump', hideJump);
-    if (changed && activeVault === 'view-formulas') window.PallaFormulaChrome?.step?.();
+    const wasHidden = hideJump;
+    hideJump = fixed || (descending && options.jump);
+    hideSurface('mobile-top-header', fixed || auto || root.classList.contains('palla-focus-mode'));
+    hideSurface('palla-bottom-nav', descending && options.bottom);
+    hideSurface('palla-mob-install-bar', descending && options.bottom);
+    hideSurface('formula-chrome-stack', hideJump);
+    hideSurface('palla-quick-dock', hideJump);
+    if (wasHidden !== hideJump && activeVault === 'view-formulas') window.PallaFormulaChrome?.requestStep?.();
     if (restore.hidden === fixed) restore.hidden = !fixed;
-    const sheet = activeVault === 'view-formulas' && isFormulaSheetOrFs();
+    const sheet = sheetMode;
     const show = !hideJump && (y > 110 || root.classList.contains('formula-fullscreen-mode'));
     if (sheet && !window.PallaFormulaChrome && stackShown !== show) setFormulaStackShown(show);
     const dock = !!activeVault && !sheet && show && !locked;
@@ -431,9 +451,12 @@
     document.getElementById('palla-sb-autohide-btn')?.addEventListener('click', sync);
     for (const event of ['focusin','focusout','click','keydown']) document.addEventListener(event,onScroll,true);
     const observer = new MutationObserver(onScroll);
-    document.querySelectorAll('.fixed[id$="-modal"],#sidebar').forEach(el=>observer.observe(el,{attributes:true,attributeFilter:['class']}));
+    document.querySelectorAll(dialogSelector + ',#sidebar').forEach(el =>
+      observer.observe(el,{attributes:true,attributeFilter:['class','aria-hidden']}));
+    const grid = document.getElementById('formula-list-grid');
+    if (grid) observer.observe(grid, {childList:true});
     observer.observe(document.body,{childList:true});
-    window.Scrollinger = {refresh:sync, holdJump() {
+    window.Scrollinger = {refresh:sync, get jumpHidden() { return hideJump; }, holdJump() {
       holdAfterJump = true;
       onScroll();
     }};
@@ -458,7 +481,8 @@
     sync();
   }
 
-  function onScroll() {
+  function onScroll(event) {
+    if (event?.type !== 'scroll') refreshLocks = true;
     if (!rafId) rafId = requestAnimationFrame(onTick);
   }
 

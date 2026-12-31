@@ -2997,9 +2997,6 @@
       const sm = getScrollMetrics(st.scroller);
       st.cachedMaxScrollY = Math.max(0, (sm.scrollHeight || 0) - (sm.clientHeight || 0));
       root.style.setProperty('--chrome-stack-h', (isFormulaFs && openNow ? (fsBarH || 46) : 0) + 'px');
-      const ribbonH = (st.chromeVisible && openNow) ? (isFormulaFs ? fsBarH : st.cachedChipH) : 0;
-      root.style.setProperty('--jump-header-h', ribbonH + 'px');
-      root.style.setProperty('--jump-ribbon-h', ribbonH + 'px');
     }
 
     function syncGeometry() {
@@ -3060,10 +3057,6 @@
         st.lastStackVis = showChips;
         st.lastStackTrans = 'none';
       }
-      const ribbonH = showChips ? rowH : 0;
-      root.style.setProperty('--palla-bar-vis-h', ribbonH + 'px');
-      root.style.setProperty('--jump-header-h', ribbonH + 'px');
-      root.style.setProperty('--jump-ribbon-h', ribbonH + 'px');
     }
 
     /* ---- D. Synced Customizable Table Column Header Bar (Widths + 14px Resizers + Hide/Restore) ---- */
@@ -3326,7 +3319,7 @@
         scrollingFlag = false;
         window.__pallaIsScrolling = false;
         if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
-        scheduleIdleBlockSync();
+        if (isFormulaOpen()) scheduleIdleBlockSync();
       }, 120);
     }
 
@@ -3401,11 +3394,7 @@
         for (let i = cache.length - 1; i >= 0; i--) {
           if (cache[i].hasTable && cache[i].top <= probeY) { blk = cache[i].el; break; }
         }
-        if (!blk) {
-          const vf = document.getElementById('view-formulas');
-          const firstTbl = vf ? vf.querySelector('.formula-book-table') : null;
-          blk = firstTbl ? firstTbl.closest('.formula-topic-block') : null;
-        }
+        if (!blk) blk = cache.find(block => block.hasTable)?.el || null;
       }
       const zoomState = window.PallaZoomEngine ? window.PallaZoomEngine.state() : null;
       const isZoomLocked = Boolean(zoomState && (zoomState.pinching || zoomState.scale > 1.02));
@@ -3423,7 +3412,7 @@
 
       // Clean, rock-solid auto-hide: BOTH Row 1 + Synced Table Header glide UP/DOWN TOGETHER as ONE stack!
       if (window.Scrollinger) {
-        st.chromeVisible = !root.classList.contains('scroll-jump');
+        st.chromeVisible = !window.Scrollinger.jumpHidden;
       } else if (isZoomLocked || rawY <= 16) {
         st.chromeVisible = true;
         st.downAccum = 0;
@@ -3462,9 +3451,6 @@
           stack.classList.toggle('fcs-visible', visible);
           stack.style.transform = visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, -108%, 0)';
         }
-        root.style.setProperty('--palla-bar-vis-h', visible ? `${totalH}px` : '0px');
-        root.style.setProperty('--jump-header-h', visible ? `${rowH}px` : '0px');
-        root.style.setProperty('--jump-ribbon-h', visible ? `${rowH}px` : '0px');
       }
       // Re-measure column divider positions ONLY when active block changed and bar is visible (zero thrash per scroll tick!)
       if (st.pendingTblSync && showTblNow && st.activeBlock) {
@@ -3487,28 +3473,35 @@
     }
 
     function onActiveScroll() {
-      cancelSettle();
+      // Other views use the universal dock. Re-portaling a hidden formula
+      // header on every scroll invalidates the entire page's style tree.
       markScrollingActive();
+      if (!isFormulaOpen()) return;
+      cancelSettle();
       if (!st.rafId) st.rafId = requestAnimationFrame(stepFrame);
     }
 
     function onGestureStart() {
+      if (!isFormulaOpen()) return;
       st.isTouchActive = true;
       cancelSettle();
       cancelProgrammaticJump();
     }
 
     function onGestureMove() {
+      if (!st.isTouchActive) return;
       cancelSettle();
       markScrollingActive();
     }
 
     function onGestureEnd() {
+      if (!st.isTouchActive) return;
       st.isTouchActive = false;
       scheduleSettle();
     }
 
     function onWheelPassive() {
+      if (!isFormulaOpen()) return;
       cancelSettle();
       cancelProgrammaticJump();
       markScrollingActive();
@@ -4069,6 +4062,7 @@
       isProgrammaticJump: () => st.isProgrammaticJump,
       cancelJump: cancelProgrammaticJump,
       step: stepFrame,
+      requestStep() { if (!st.rafId) st.rafId = requestAnimationFrame(stepFrame); },
       reveal: () => {
         measureGeometryNow();
         const blk = pickActiveTableBlock();

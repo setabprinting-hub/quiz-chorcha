@@ -273,6 +273,7 @@
       btn.setAttribute('aria-label', `পরীক্ষার প্রশ্ন ${bn(qs.length)}টি`);
       btn.innerHTML = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>${bn(qs.length)}</span>`;
       btn.addEventListener('pointerenter', (e) => {
+        if (window.__pallaIsScrolling) return;
         if (e.pointerType !== 'mouse') return;
         clearTimeout(popHideTimer);
         const fTitle = el.querySelector('span, .text-white')?.textContent || 'সূত্র';

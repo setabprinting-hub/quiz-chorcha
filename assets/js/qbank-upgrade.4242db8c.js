@@ -2045,6 +2045,7 @@
         return { rec, norm, qForMatch };
       };
       el.addEventListener('pointerenter', (e) => {
+        if (window.__pallaIsScrolling) return;
         if (e.pointerType !== 'mouse') return;
         if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
         clearTimeout(fpHideTimer);

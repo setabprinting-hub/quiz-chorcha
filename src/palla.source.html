@@ -19033,7 +19033,15 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       }).join('');
     }
 
+    // Presence and voice snapshots can arrive in bursts. Coalesce visual
+    // refreshes while reading, without delaying peer signaling or writing data.
+    let profilePaintTimer = 0;
     function renderProfilesUI() {
+      clearTimeout(profilePaintTimer);
+      if (window.__pallaIsScrolling && !state.roomCode) {
+        profilePaintTimer = setTimeout(renderProfilesUI, 160);
+        return;
+      }
       const p = state.activeProfile;
       const activeCol = p ? getPlayerProfileColor(p) : '#0891b2';
       const activeFrame = getAvatarFrameClass(p?.avatarFrame);
@@ -24486,7 +24494,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
 
     function hideFloatingOmrTooltip() {
       const hoverTooltip = document.getElementById('omr-hover-tooltip');
-      if (hoverTooltip) hoverTooltip.classList.add('hidden');
+      if (hoverTooltip && !hoverTooltip.classList.contains('hidden')) hoverTooltip.classList.add('hidden');
     }
 
     function selectVictoryOmrPreviewBox(qIdx, focusPlayerId = null) {
@@ -25828,7 +25836,7 @@ function showView(viewId, opts) {
         mobileHdr.classList.toggle('hidden', viewId === 'battle');
       }
 
-      document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
+      document.querySelectorAll('.view-section:not(.hidden)').forEach((s) => s.classList.add('hidden'));
       const target = document.getElementById(`view-${viewId}`);
       if (target) {
         target.classList.remove('hidden');
@@ -34721,7 +34729,7 @@ function showView(viewId, opts) {
       let hoveredFormulaId = '';
       document.addEventListener('pointerover', (e) => {
         const mode = state.formulaHoverMode || 'off';
-        if (mode === 'off') return;
+        if (mode === 'off' || window.__pallaIsScrolling) return;
         const anchor = e.target.closest?.('.formula-card[data-formula-id], .formula-book-table tbody tr[data-formula-id]');
         if (!anchor) return;
         const isRow = anchor.tagName === 'TR';
@@ -38372,9 +38380,6 @@ function showView(viewId, opts) {
       const sm = getScrollMetrics(st.scroller);
       st.cachedMaxScrollY = Math.max(0, (sm.scrollHeight || 0) - (sm.clientHeight || 0));
       root.style.setProperty('--chrome-stack-h', (isFormulaFs && openNow ? (fsBarH || 46) : 0) + 'px');
-      const ribbonH = (st.chromeVisible && openNow) ? (isFormulaFs ? fsBarH : st.cachedChipH) : 0;
-      root.style.setProperty('--jump-header-h', ribbonH + 'px');
-      root.style.setProperty('--jump-ribbon-h', ribbonH + 'px');
     }
 
     function syncGeometry() {
@@ -38435,10 +38440,6 @@ function showView(viewId, opts) {
         st.lastStackVis = showChips;
         st.lastStackTrans = 'none';
       }
-      const ribbonH = showChips ? rowH : 0;
-      root.style.setProperty('--palla-bar-vis-h', ribbonH + 'px');
-      root.style.setProperty('--jump-header-h', ribbonH + 'px');
-      root.style.setProperty('--jump-ribbon-h', ribbonH + 'px');
     }
 
     /* ---- D. Synced Customizable Table Column Header Bar (Widths + 14px Resizers + Hide/Restore) ---- */
@@ -38701,7 +38702,7 @@ function showView(viewId, opts) {
         scrollingFlag = false;
         window.__pallaIsScrolling = false;
         if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
-        scheduleIdleBlockSync();
+        if (isFormulaOpen()) scheduleIdleBlockSync();
       }, 120);
     }
 
@@ -38776,11 +38777,7 @@ function showView(viewId, opts) {
         for (let i = cache.length - 1; i >= 0; i--) {
           if (cache[i].hasTable && cache[i].top <= probeY) { blk = cache[i].el; break; }
         }
-        if (!blk) {
-          const vf = document.getElementById('view-formulas');
-          const firstTbl = vf ? vf.querySelector('.formula-book-table') : null;
-          blk = firstTbl ? firstTbl.closest('.formula-topic-block') : null;
-        }
+        if (!blk) blk = cache.find(block => block.hasTable)?.el || null;
       }
       const zoomState = window.PallaZoomEngine ? window.PallaZoomEngine.state() : null;
       const isZoomLocked = Boolean(zoomState && (zoomState.pinching || zoomState.scale > 1.02));
@@ -38798,7 +38795,7 @@ function showView(viewId, opts) {
 
       // Clean, rock-solid auto-hide: BOTH Row 1 + Synced Table Header glide UP/DOWN TOGETHER as ONE stack!
       if (window.Scrollinger) {
-        st.chromeVisible = !root.classList.contains('scroll-jump');
+        st.chromeVisible = !window.Scrollinger.jumpHidden;
       } else if (isZoomLocked || rawY <= 16) {
         st.chromeVisible = true;
         st.downAccum = 0;
@@ -38837,9 +38834,6 @@ function showView(viewId, opts) {
           stack.classList.toggle('fcs-visible', visible);
           stack.style.transform = visible ? 'translate3d(0, 0, 0)' : 'translate3d(0, -108%, 0)';
         }
-        root.style.setProperty('--palla-bar-vis-h', visible ? `${totalH}px` : '0px');
-        root.style.setProperty('--jump-header-h', visible ? `${rowH}px` : '0px');
-        root.style.setProperty('--jump-ribbon-h', visible ? `${rowH}px` : '0px');
       }
       // Re-measure column divider positions ONLY when active block changed and bar is visible (zero thrash per scroll tick!)
       if (st.pendingTblSync && showTblNow && st.activeBlock) {
@@ -38862,28 +38856,35 @@ function showView(viewId, opts) {
     }
 
     function onActiveScroll() {
-      cancelSettle();
+      // Other views use the universal dock. Re-portaling a hidden formula
+      // header on every scroll invalidates the entire page's style tree.
       markScrollingActive();
+      if (!isFormulaOpen()) return;
+      cancelSettle();
       if (!st.rafId) st.rafId = requestAnimationFrame(stepFrame);
     }
 
     function onGestureStart() {
+      if (!isFormulaOpen()) return;
       st.isTouchActive = true;
       cancelSettle();
       cancelProgrammaticJump();
     }
 
     function onGestureMove() {
+      if (!st.isTouchActive) return;
       cancelSettle();
       markScrollingActive();
     }
 
     function onGestureEnd() {
+      if (!st.isTouchActive) return;
       st.isTouchActive = false;
       scheduleSettle();
     }
 
     function onWheelPassive() {
+      if (!isFormulaOpen()) return;
       cancelSettle();
       cancelProgrammaticJump();
       markScrollingActive();
@@ -39444,6 +39445,7 @@ function showView(viewId, opts) {
       isProgrammaticJump: () => st.isProgrammaticJump,
       cancelJump: cancelProgrammaticJump,
       step: stepFrame,
+      requestStep() { if (!st.rafId) st.rafId = requestAnimationFrame(stepFrame); },
       reveal: () => {
         measureGeometryNow();
         const blk = pickActiveTableBlock();

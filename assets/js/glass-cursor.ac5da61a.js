@@ -341,6 +341,7 @@
         hideCursor();
         return;
       }
+      if (window.__pallaIsScrolling) return;
       if (prefs.preset === 'framer-tag') {
         const lbl = prefs.hoverTag ? resolveTag(t) : '';
         tagEl.textContent = lbl;

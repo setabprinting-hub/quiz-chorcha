@@ -7799,7 +7799,15 @@
       }).join('');
     }
 
+    // Presence and voice snapshots can arrive in bursts. Coalesce visual
+    // refreshes while reading, without delaying peer signaling or writing data.
+    let profilePaintTimer = 0;
     function renderProfilesUI() {
+      clearTimeout(profilePaintTimer);
+      if (window.__pallaIsScrolling && !state.roomCode) {
+        profilePaintTimer = setTimeout(renderProfilesUI, 160);
+        return;
+      }
       const p = state.activeProfile;
       const activeCol = p ? getPlayerProfileColor(p) : '#0891b2';
       const activeFrame = getAvatarFrameClass(p?.avatarFrame);
@@ -13252,7 +13260,7 @@
 
     function hideFloatingOmrTooltip() {
       const hoverTooltip = document.getElementById('omr-hover-tooltip');
-      if (hoverTooltip) hoverTooltip.classList.add('hidden');
+      if (hoverTooltip && !hoverTooltip.classList.contains('hidden')) hoverTooltip.classList.add('hidden');
     }
 
     function selectVictoryOmrPreviewBox(qIdx, focusPlayerId = null) {
@@ -14594,7 +14602,7 @@ function showView(viewId, opts) {
         mobileHdr.classList.toggle('hidden', viewId === 'battle');
       }
 
-      document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
+      document.querySelectorAll('.view-section:not(.hidden)').forEach((s) => s.classList.add('hidden'));
       const target = document.getElementById(`view-${viewId}`);
       if (target) {
         target.classList.remove('hidden');
@@ -23523,7 +23531,7 @@ function showView(viewId, opts) {
       let hoveredFormulaId = '';
       document.addEventListener('pointerover', (e) => {
         const mode = state.formulaHoverMode || 'off';
-        if (mode === 'off') return;
+        if (mode === 'off' || window.__pallaIsScrolling) return;
         const anchor = e.target.closest?.('.formula-card[data-formula-id], .formula-book-table tbody tr[data-formula-id]');
         if (!anchor) return;
         const isRow = anchor.tagName === 'TR';
