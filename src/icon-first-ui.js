@@ -163,6 +163,7 @@
     tip.setAttribute('role','tooltip');
     document.body.append(tip);
     const selector='.palla-inline-sb-btn,.puvf-trigger-btn,.palla-uh-fs-btn,#formula-hero-header button,#fl-quiz-toggle,#sidebar.dsb-rail .nav-item,button[aria-label],button[title],button[data-kbd]';
+    const hoverDevice=matchMedia('(any-hover: hover)');
     let active=null,timer,title;
     function hide(){
       clearTimeout(timer);
@@ -175,7 +176,8 @@
       tip.classList.remove('is-shown');
     }
     function enter(e){
-      if(e.pointerType==='touch')return;
+      // A touch browser can synthesize mouse entry under a dismissed drawer.
+      if(e.pointerType==='touch'||(e.type==='pointerover'&&!hoverDevice.matches))return;
       const b=e.target.closest?.(selector);
       if(!b||active===b||b.disabled||b.closest('.math-render,.battle-option-btn')||
         (e.type==='focusin'&&!b.matches(':focus-visible')))return;
@@ -188,7 +190,8 @@
       b.dataset.mTip='1';
       timer=setTimeout(()=>{
         if(active!==b||!b.isConnected||!b.getClientRects().length)return hide();
-        tip.textContent=label;
+        const suffix='['+key+']';
+        tip.textContent=key&&label.endsWith(suffix)?label.slice(0,-suffix.length).trim():label;
         if(key&&key!==label){const k=document.createElement('kbd');k.textContent=key;tip.append(k)}
         if(!b.hasAttribute('aria-describedby'))b.setAttribute('aria-describedby',tip.id);
         const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
@@ -198,6 +201,7 @@
         tip.classList.add('is-shown');
       },e.type==='focusin'?0:280);
     }
+    hoverDevice.addEventListener('change',hide);
     document.addEventListener('pointerover',enter,{passive:true});
     document.addEventListener('focusin',enter);
     document.addEventListener('pointerout',e=>{if(active&&!active.contains(e.relatedTarget))hide()},{passive:true});
