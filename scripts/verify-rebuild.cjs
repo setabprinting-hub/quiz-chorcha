@@ -360,7 +360,11 @@ const server = createServer(async (req,res) => {
           const grid=await page.locator('#battle-options-container').evaluate(e=>getComputedStyle(e).gridTemplateColumns);
           assert(grid.split(' ').length>=2,'Short responses should use grid');
           await page.screenshot({path:path.join(dir,width+'-five-option.png')});
-          const measure=()=>page.locator('#battle-options-container .battle-option-btn').evaluateAll(nodes=>nodes.map(n=>[n.offsetTop,n.offsetLeft,n.offsetWidth,n.offsetHeight]));
+          // offsetTop misses movement when the whole grid shifts under a shorter question.
+          const measure=()=>page.locator('#battle-options-container .battle-option-btn').evaluateAll(nodes=>nodes.map(n=>{
+            const r=n.getBoundingClientRect();
+            return [r.top+scrollY,r.left+scrollX,r.width,r.height].map(Math.round);
+          }));
           const dimensions=()=>page.evaluate(()=>['html','body','#app-main','#view-battle','#battle-workspace','#battle-stage','.canvas-board'].map(s=>{const e=document.querySelector(s);return [s,e.offsetWidth,e.clientWidth,getComputedStyle(e).overflowY]}));
           const geometryBefore=await dimensions();
           const before=await measure();
