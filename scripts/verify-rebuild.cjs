@@ -291,17 +291,20 @@ const server = createServer(async (req,res) => {
             const opts=page.locator('#battle-options-container');
             const wave=()=>page.evaluate(()=>{
               const bar=document.getElementById('battle-timer-bar');
-              const css=getComputedStyle(bar,'::before');
-              return [css.animationName,css.transform,getComputedStyle(bar).clipPath];
+              const path=bar.querySelector('svg path:last-child');
+              return [path.getAttribute('stroke-linecap'),path.getAttribute('d')?.split(' C')[0],getComputedStyle(bar).clipPath];
             });
             const start=await wave();
             await page.waitForTimeout(450);
             const end=await wave();
-            assert.equal(start[0],'material-wave',JSON.stringify(start));
+            assert.equal(start[0],'round',JSON.stringify(start));
             assert.notEqual(start[1],end[1]);
-            assert(start[2].startsWith('inset'));
+            assert.equal(start[2],'none');
             await page.emulateMedia({reducedMotion:'reduce'});
-            assert.equal((await wave())[0],'none');
+            await page.waitForTimeout(200);
+            const paused=await wave();
+            await page.waitForTimeout(350);
+            assert.equal((await wave())[1],paused[1]);
             await page.emulateMedia({reducedMotion:'no-preference'});
             assert.equal(await page.locator('#battle-question-card').evaluate(e=>getComputedStyle(e).borderTopColor),'rgba(0, 0, 0, 0)');
             assert(await page.locator('.ex-fab').evaluate(b=>{

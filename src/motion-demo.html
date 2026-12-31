@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bn" class="canvas-movingWave">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>কুইজ চর্চা · মোশন ল্যাব</title>
+<link rel="stylesheet" href="motion.css">
+<style>
+*{box-sizing:border-box}
+:root{--sc-panel:#171519;--sc-ink:#f8f1fb;--material-high:#352c3a;--ex-accent:#e3b6ff;--ex-wash:#56376a;--sc-mint:#80edc0;--sc-mint-wash:#164839;--sc-rose:#ff9dae;--ex-r:24px;color-scheme:dark}
+body{margin:auto;padding:36px 14px 100px;max-width:980px;background:#050506;color:var(--sc-ink);font:16px/1.5 'Noto Sans Bengali',system-ui}
+h1,h2{margin:4px 0 14px}h1{font-size:clamp(32px,6vw,58px)}h2{font-size:20px}
+small{color:var(--ex-accent);font-weight:700}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:12px}
+section,dialog{border:0;border-radius:30px;padding:22px;background:var(--sc-panel);min-width:0}
+button{position:relative;overflow:hidden;border:none;background:var(--material-high);font:inherit;font-weight:650;color:inherit;min-height:48px;padding:0 16px;cursor:pointer;border-radius:40px}
+button:disabled{opacity:.38;cursor:default}button[aria-pressed=true],.ex-fab{background:var(--ex-accent);color:var(--sc-panel);border-radius:16px}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0}
+.m-standard{flex-wrap:nowrap}.m-standard button{padding:0 6px}
+#battle-options-container{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#battle-options-container button{display:flex;align-items:center;gap:10px;height:84px;padding:10px}
+.option-letter-badge{display:grid;place-items:center;height:36px;width:36px}
+#battle-timer-bar,#edge-circular-ring{color:var(--ex-accent)}
+.ex-tools{display:flex;gap:4px;justify-content:center;position:relative;background:var(--material-high);padding:6px;border-radius:40px;width:max-content;max-width:100%;margin:auto}
+.ex-menu{position:absolute;bottom:100%;z-index:3;padding:8px;background:#251c2a;border-radius:24px}
+.ex-menu button{width:100%;margin:2px 0}
+dialog{margin:0 0 0 auto;height:100dvh;max-height:100dvh;max-width:min(400px,100%);color:inherit;border-radius:28px 0 0 28px}
+dialog::backdrop{background:#0009}
+input{width:100%;accent-color:var(--ex-accent);height:32px}
+output{display:block;min-height:56px;margin-top:12px}
+#snack{position:fixed;bottom:16px;left:50%;translate:-50% 0;border-radius:20px;background:var(--ex-accent);color:#22112c;padding:12px 24px}
+#snack:empty{display:none}
+.size button:nth-child(1){height:32px;min-height:32px;--press-r:8px}
+.size button:nth-child(2){height:40px;min-height:40px;--press-r:8px}
+.size button:nth-child(3){height:56px}
+.size button:nth-child(4){height:96px;--press-r:16px}
+.size button:nth-child(5){height:136px;--press-r:16px}
+#tiles button{touch-action:none;flex:1}
+</style>
+<small>QUIZ CHORCHA 3X　 /　 MATERIAL 3 EXPRESSIVE</small>
+<h1>মোশন ল্যাব</h1>
+<main>
+<section><h2>স্পর্শ ও নির্বাচন</h2>
+<div class="row"><button>স্বাভাবিক</button><button style="box-shadow:inset 0 0 0 100px #ffffff14">হোভার</button><button style="border-radius:12px;background:#503c58">চাপ</button><button aria-pressed="true" id="toggle">✓ নির্বাচিত</button><button disabled>নিষ্ক্রিয়</button></div>
+<div class="row size"><button>XS</button><button>S</button><button>M</button><button>L</button><button>XL</button></div>
+</section>
+<section><h2>গ্রুপ ও মেনু</h2>
+<div class="row m-standard"><button>শেখা</button><button>খেলা</button><button>রিভিউ</button></div>
+<div class="row m-connected"><button aria-pressed="true">মিউজিক</button><button>দীর্ঘ ঢেউ</button><button>সরল</button></div>
+<div class="m-split"><button id="start">আবার শুরু</button><button popovertarget="battle-links" aria-label="মেনু"><svg width="24" height="24"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+<div popover id="battle-links"><button data-sheet>সেটিংস</button><button data-load>লোডিং দেখুন</button></div></div>
+</section>
+<section><h2>সময় ও গতি</h2><div id="battle-timer-bar" data-remaining=".64"></div>
+<div class="row"><svg width="96" height="96" viewBox="0 0 80 80" style="rotate:-90deg;color:var(--ex-accent)"><circle cx="40" cy="40" r="34" stroke="var(--m-track)" stroke-width="5" fill="none"/><circle id="edge-circular-ring" cx="40" cy="40" r="34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="213.63"/></svg><button id="pause">ঢেউ থামান</button></div>
+<input aria-label="বাকি সময়" type="range" value="64">
+<div class="row"><button data-load>লোডিং দেখুন</button><i id="loader"></i></div>
+</section>
+<section id="view-battle"><h2 id="stem">আলোর বেগের একক কী?</h2>
+<div id="battle-options-container"></div><output id="answer"></output>
+<div class="ex-tools"><button data-sheet>সেটিংস</button><button class="ex-fab" aria-expanded="false" aria-label="টুলস">＋</button><button id="next">পরেরটি</button>
+<div class="ex-menu" hidden><button class="ex-key" data-sheet>লেআউট</button><button class="ex-key" data-load>লোডিং</button><button class="ex-key" id="reset">রিসেট</button></div></div>
+</section>
+</main>
+<dialog class="modal-pop-in" id="sheet"><button id="close">বন্ধ করুন ×</button><h2>লেআউট</h2>বক্স টেনে স্থান বদলান<div class="row" id="tiles"><button>প্রশ্ন</button><button>চিত্র</button><button>চ্যাট</button></div></dialog>
+<div id="snack" role="status"></div>
+<script src="motion.js"></script>
+<script>
+const $=s=>document.querySelector(s), root=document.documentElement, bar=$('#battle-timer-bar'),fab=$('.ex-fab'),menu=$('.ex-menu');
+const quiet=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let timer,step=0;
+function toast(s){$('#snack').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#snack').textContent='',1800)}
+function reveal(show){menu.hidden=!show;fab.textContent=show?'×':'＋';fab.setAttribute('aria-expanded',show)}
+fab.onclick=()=>reveal(menu.hidden);
+document.onkeydown=e=>{if(e.key==='Escape')reveal(false)};
+document.onpointerdown=e=>{
+ if(!e.target.closest('.ex-tools'))reveal(false);
+ const b=e.target.closest('button:enabled');if(!b||quiet())return;
+ const r=b.getBoundingClientRect(),i=document.createElement('i');
+ i.style.cssText='position:absolute;pointer-events:none;width:300px;height:300px;border-radius:50%;translate:-50% -50%;background:currentColor;left:'+(e.clientX-r.x)+'px;top:'+(e.clientY-r.y)+'px';
+ b.append(i);i.animate([{scale:0,opacity:.1},{scale:1,opacity:0}],400).onfinish=()=>i.remove();
+};
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b!==fab)reveal(false);
+ if(b.matches('[data-sheet]')){$('#sheet').showModal();if(!quiet())$('#sheet').animate([{translate:'80px 0'},{translate:'0 0'}],{duration:500,easing:'cubic-bezier(.38,1.21,.22,1)'})}
+ if(b.matches('[data-load]')){$('#loader').className='m-loader';setTimeout(()=>{$('#loader').className='';toast('প্রস্তুত')},2400)}
+};
+$('#close').onclick=()=>$('#sheet').close();
+$('#toggle').onclick=e=>{const b=e.currentTarget,v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);b.textContent=v?'✓ নির্বাচিত':'নির্বাচন'};
+document.querySelectorAll('.m-connected button').forEach((b,i)=>b.onclick=()=>{root.dataset.wave=['music','wide','line'][i];for(const item of b.parentElement.children)item.setAttribute('aria-pressed',item===b)});
+$('input').oninput=e=>{bar.dataset.remaining=e.target.value/100;$('#edge-circular-ring').style.strokeDashoffset=213.63*(1-e.target.value/100)};
+$('input').dispatchEvent(new Event('input'));
+$('#pause').onclick=e=>e.currentTarget.textContent=root.classList.toggle('canvas-movingWave')?'ঢেউ থামান':'ঢেউ চালান';
+function quiz(){
+ const box=$('#battle-options-container');box.replaceChildren();$('#answer').textContent='';
+ $('#stem').textContent=step?'বলের একক কী?':'আলোর বেগের একক কী?';
+ (step?['J','N','W','kg']:['m/s','m','s','m²']).forEach((v,i)=>{
+ const b=document.createElement('button');box.append(b);b.dataset.optIdx=i;b.dataset.shape=(i+step)%5;
+ b.innerHTML='<span class="option-letter-badge">'+'কখগঘ'[i]+'</span>'+v;
+ b.onclick=()=>{for(const [j,n] of Array.from(box.children).entries()){n.dataset.result=j===step?'right':n===b?'wrong':'idle';n.setAttribute('aria-pressed',n===b);n.classList.add('option-row-animate')}
+ $('#answer').textContent=(i===step?'সঠিক। ':'ভুল। ')+(step?'এক নিউটন = ১ kg·m/s²।':'বেগ হলো একক সময়ে সরণ, তাই m/s।')};
+ });
+}
+$('#next').onclick=()=>{step=1-step;quiz();if(!quiet())$('#view-battle').animate([{opacity:.35,translate:'0 8px'},{opacity:1,translate:'0 0'}],250)};
+$('#reset').onclick=$('#start').onclick=()=>{step=0;quiz();toast('আবার শুরু হয়েছে')};quiz();
+for(const b of $('#tiles').children)b.onpointerdown=e=>{
+ b.setPointerCapture(e.pointerId);b.classList.add('m-drag');
+ b.onpointermove=p=>b.style.translate=(p.clientX-e.clientX)+'px 0';
+ b.onpointerup=p=>{b.onpointermove=null;b.style.translate='';b.classList.remove('m-drag');
+ const t=document.elementFromPoint(p.clientX,p.clientY)?.closest('#tiles button');
+ if(t&&t!==b){const a=b.textContent;b.textContent=t.textContent;t.textContent=a;if(!quiet())t.animate([{scale:.9},{scale:1}],350)}};
+};
+</script></html>

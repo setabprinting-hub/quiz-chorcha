@@ -561,13 +561,14 @@
   const bar = document.getElementById('palla-mob-install-bar');
   const goBtn = document.getElementById('palla-mob-install-go');
   const xBtn = document.getElementById('palla-mob-install-x');
+  let closed=false;
   const DISMISS_KEY = 'palla_mob_install_dismissed_v13';
 
   function updateInstallBar() {
     if (!bar) return;
     let dismissed = false;
     try { dismissed = localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) {}
-    const shouldShow = isMobileViewport() && !isStandalone() && !dismissed;
+    const shouldShow = isMobileViewport() && !isStandalone() && !dismissed && !closed;
     bar.classList.toggle('is-visible', shouldShow);
   }
 
@@ -582,6 +583,7 @@
   }
   if (xBtn) {
     xBtn.addEventListener('click', () => {
+      closed=true;bar.hidden=true;
       try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
       bar?.classList.remove('is-visible');
     });

@@ -37,61 +37,61 @@
         label: 'পান্ডা', sym: 'প',
         bgL: '#ECFEFF', bdL: 'rgba(8,145,178,0.34)', fgL: '#0E7490',
         bgD: 'rgba(34,211,238,0.16)', bdD: 'rgba(34,211,238,0.48)', fgD: '#67E8F9',
-        svg: '<g class="ic-av-ears"><circle cx="7" cy="7.5" r="2.7" fill="currentColor"/><circle cx="17" cy="7.5" r="2.7" fill="currentColor"/></g><g class="ic-av-head"><circle cx="12" cy="13" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="9.6" cy="12.2" rx="1.35" ry="1.6" fill="currentColor"/><ellipse cx="14.4" cy="12.2" rx="1.35" ry="1.6" fill="currentColor"/><circle cx="12" cy="15.2" r="1.15" fill="currentColor"/></g>'
+        svg: '<path d="M5 9C0 7 4 1 8 5Q12 3 16 5C20 1 24 7 19 9C25 25 -1 25 5 9ZM9 12v2m6-2v2m-4 2h2" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
       },
       'mascot:cat': {
         label: 'বিড়াল', sym: 'ব',
         bgL: '#EDE9FE', bdL: 'rgba(109,40,217,0.34)', fgL: '#6D28D9',
         bgD: 'rgba(139,92,246,0.18)', bdD: 'rgba(167,139,250,0.5)', fgD: '#DDD6FE',
-        svg: '<g class="ic-av-head"><path d="M5.5 11.5V5.5l4.2 3.1a7.4 7.4 0 0 1 4.6 0l4.2-3.1v6a6.5 6.5 0 0 1-13 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><g class="ic-av-face"><circle cx="9.6" cy="12.6" r="1.2" fill="currentColor"/><circle cx="14.4" cy="12.6" r="1.2" fill="currentColor"/><path d="M10.7 15.2c.7.65 1.9.65 2.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g></g>'
+        svg: '<path d="M3 5Q3 2 8 7Q12 5 16 7Q21 2 21 5V13C21 23 3 23 3 13ZM7 12l1 1m9-1-1 1m-5 3h2" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
       },
       'mascot:bear': {
         label: 'ভাল্লুক', sym: 'ভ',
         bgL: '#FEF3C7', bdL: 'rgba(180,83,9,0.32)', fgL: '#B45309',
         bgD: 'rgba(251,191,36,0.16)', bdD: 'rgba(251,191,36,0.46)', fgD: '#FDE68A',
-        svg: '<g class="ic-av-ears"><circle cx="6.8" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="7.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></g><g class="ic-av-head"><circle cx="12" cy="13" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.7" cy="12.2" r="1.1" fill="currentColor"/><circle cx="14.3" cy="12.2" r="1.1" fill="currentColor"/><ellipse cx="12" cy="15.2" rx="2.3" ry="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></g>'
+        svg: '<path d="M6 8C1 6 6 0 9 5H15C18 0 23 6 18 8C26 23 -2 23 6 8ZM9 14Q12 10 15 14Q12 20 9 14Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
       },
       'mascot:fox': {
         label: 'ফক্স', sym: 'ফ',
         bgL: '#FFE4E6', bdL: 'rgba(190,18,60,0.32)', fgL: '#BE123C',
         bgD: 'rgba(251,113,133,0.18)', bdD: 'rgba(251,113,133,0.5)', fgD: '#FDA4AF',
-        svg: '<g class="ic-av-head"><path d="M5 5.5 9.2 9h5.6L19 5.5l-1 8.2L12 19.2l-6-5.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><g class="ic-av-face"><circle cx="9.6" cy="12.5" r="1.15" fill="currentColor"/><circle cx="14.4" cy="12.5" r="1.15" fill="currentColor"/></g></g>'
+        svg: '<path d="M3 5L10 8H14L21 5L19 15L12 21L5 15ZM7 12L10 14M17 12L14 14" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
       },
       'mascot:crown': {
         label: 'ক্রাউন', sym: 'ক',
         bgL: '#FEF9C3', bdL: 'rgba(161,98,7,0.34)', fgL: '#A16207',
         bgD: 'rgba(250,204,21,0.16)', bdD: 'rgba(250,204,21,0.48)', fgD: '#FEF08A',
-        svg: '<g class="ic-av-crown"><path d="M4.5 17.5 3.5 8l4.8 3.6L12 5.8l3.7 5.8L20.5 8l-1 9.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></g><path class="ic-av-base" d="M5.5 20h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+        svg: '<path d="M3 7L8 11L12 4L16 11L21 7L19 17H5ZM7 20H17" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
       },
       'mascot:bolt': {
         label: 'বোল্ট', sym: 'ব',
         bgL: '#E0F2FE', bdL: 'rgba(3,105,161,0.32)', fgL: '#0369A1',
         bgD: 'rgba(56,189,248,0.18)', bdD: 'rgba(56,189,248,0.5)', fgD: '#7DD3FC',
-        svg: '<path class="ic-av-bolt" d="M13.2 2.8 5.2 13h6l-.8 8.2 8.4-10.6h-6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+        svg: '<path d="M14 3L4 14H11L10 21L20 10H13Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
       },
       'mascot:star': {
         label: 'স্টার', sym: 'স',
         bgL: '#E0E7FF', bdL: 'rgba(67,56,202,0.32)', fgL: '#4338CA',
         bgD: 'rgba(129,140,248,0.18)', bdD: 'rgba(129,140,248,0.5)', fgD: '#C7D2FE',
-        svg: '<path class="ic-av-star" d="M12 3.2 14.4 9.6l6.4 2.4-6.4 2.4L12 20.8l-2.4-6.4L3.2 12l6.4-2.4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+        svg: '<path d="M12 2Q14 10 22 12Q14 14 12 22Q10 14 2 12Q10 10 12 2Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
       },
       'mascot:flame': {
         label: 'ফ্লেম', sym: 'ফ',
         bgL: '#FFEDD5', bdL: 'rgba(194,65,12,0.32)', fgL: '#C2410C',
         bgD: 'rgba(251,146,60,0.18)', bdD: 'rgba(251,146,60,0.5)', fgD: '#FDBA74',
-        svg: '<path class="ic-av-flame" d="M12.3 3.2c1.6 3.1 5.2 5.2 5.2 9.4a5.5 5.5 0 0 1-11 0c0-2.5 1.3-4.6 2.5-5.7.1 1.4.8 2.3 1.7 2.4-.5-2 .2-4.4 1.6-6.1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+        svg: '<path d="M8 11Q14 7 12 2C23 10 21 21 12 21Q1 20 6 8ZM10 17L12 13L14 17" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
       },
       'mascot:leaf': {
         label: 'লিফ', sym: 'ল',
         bgL: '#D1FAE5', bdL: 'rgba(4,120,87,0.32)', fgL: '#047857',
         bgD: 'rgba(52,211,153,0.16)', bdD: 'rgba(52,211,153,0.48)', fgD: '#6EE7B7',
-        svg: '<g class="ic-av-leaf"><path d="M19.5 4.8c-6.8-.4-12.5 2.4-13.7 8.4-.4 2 .2 4 1.8 5.2 1.2 1.1 3.1 1.3 4.8.7 5.4-1.8 7.5-7.6 7.1-14.3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="ic-av-vein" d="M6.2 18.6c2.5-3.2 5.8-6.2 9.8-8.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></g>'
+        svg: '<path d="M4 18Q1 3 21 4Q20 24 4 18ZM4 20L15 9" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
       },
       'mascot:rocket': {
         label: 'রকেট', sym: 'র',
         bgL: '#F3E8FF', bdL: 'rgba(126,34,206,0.32)', fgL: '#7E22CE',
         bgD: 'rgba(192,132,252,0.18)', bdD: 'rgba(192,132,252,0.5)', fgD: '#E9D5FF',
-        svg: '<g class="ic-av-rocket-body"><path d="M12 2.8c2.6 2.1 4.2 5.4 4.2 9.2v2.4l2.3 2.3v1.6l-3.4-1.2H8.9l-3.4 1.2v-1.6l2.3-2.3V12c0-3.8 1.6-7.1 4.2-9.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10.2" r="1.6" fill="currentColor"/></g><path class="ic-av-rocket-flame" d="M10.2 18.6c.4 1.2 1 2 1.8 2.6.8-.6 1.4-1.4 1.8-2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>'
+        svg: '<path d="M7 13Q10 3 21 3Q21 14 11 17ZM7 13H3L7 8H10M11 17V21L16 17V14M14 10L15 9M4 20L7 17" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
       }
     };
     const MASCOT_META = {
@@ -6782,6 +6782,7 @@
         const opt = btn.dataset.layoutOpt;
         const val = btn.dataset.layoutVal;
         const active = p[opt] === val;
+        btn.setAttribute('aria-pressed',String(active));
         btn.className = active
           ? 'layout-seg-btn btn-fx inline-flex items-center justify-center gap-1 whitespace-nowrap py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow'
           : 'layout-seg-btn btn-fx inline-flex items-center justify-center gap-1 whitespace-nowrap py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white';
@@ -10193,7 +10194,7 @@
           qImgWrap.classList.add('hidden');
         }
 
-        window.PallaExpressive?.question(_stemText.length, Boolean(_qMediaHtml), question.hints || question.hint);
+        window.PallaExpressive?.question(_stemText.length, Boolean(_qMediaHtml), question.hints || question.hint, !isSoloPersonal);
         restartCssAnim(battleStage, 'question-enter');
       }
 
@@ -10524,9 +10525,9 @@
               const posMarkNow = (typeof room?.settings?.positiveMark === 'number' && room.settings.positiveMark > 0) ? room.settings.positiveMark : SCORE_CORRECT;
               const negMarkNow = (typeof room?.settings?.negativeMark === 'number' && Number.isFinite(room.settings.negativeMark)) ? room.settings.negativeMark : SCORE_WRONG;
               if (isCorrectOpt) {
-                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1"><span>✓</span><span>সঠিক উত্তর${isMyPick ? ` (+${toBnNum(posMarkNow)} পয়েন্ট)` : ''}</span></div>`;
+                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1"><span>✓</span><span>সঠিক উত্তর</span></div>`;
               } else if (isMyPick) {
-                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1"><span>✕</span><span>ভুল উত্তর! (${toBnNum(negMarkNow)} পয়েন্ট)</span></div>`;
+                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1"><span>✕</span><span>ভুল উত্তর</span></div>`;
               }
 
               const _Eopt = window.PallaQBEngine;
@@ -10545,7 +10546,7 @@
 
             return `
               <button
-                data-opt-idx="${optIdx}" aria-pressed="${isMyPick}"
+                data-opt-idx="${optIdx}" data-shape="${(optIdx+qIdx)%5}" data-result="${isRevealedForMe ? (isCorrectOpt?'right':isMyPick?'wrong':'idle'):'idle'}" aria-pressed="${isMyPick}"
                 style="--opt-i: ${optIdx}; --answer-h: ${lockedOptH}px; ${heights[optIdx] ? '--measured-h:'+heights[optIdx]+'px;' : ''}"
                 ${isRevealedForMe ? 'disabled' : ''}
                 class="battle-option-btn ${isRevealedForMe ? 'is-opt-revealed' : 'is-opt-idle'} ${rowAnimClass} btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full text-left px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border-2 overflow-hidden flex flex-col justify-center ${cardClass}"
@@ -10875,7 +10876,7 @@
       if (bar) {
         bar.style.transition = 'none';
         bar.style.transformOrigin = 'left center';
-        bar.style.clipPath = `inset(0 ${(1 - ratio) * 100}% 0 0 round 5px)`;
+        bar.dataset.remaining = String(ratio);
       }
       if (circRing) {
         circRing.style.strokeDashoffset = String((213.63 * (1 - ratio)).toFixed(2));
@@ -22023,7 +22024,7 @@ function showView(viewId, opts) {
             const serialCell = showSerial ? `<td${rsAttr} class="text-center font-extrabold text-cyan-300 tabular-nums">${toBnNum(serial)}</td>` : '';
             const visualCell = hasAnyVisual ? `<td${rsAttr} class="text-center">
               <div class="text-[0.9em] font-bold text-white${gUrl ? ' mb-1' : ''} leading-snug">${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title))}${!gUrl && isAdv ? ' <span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>
-              ${gUrl ? `<img src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img formula-img-sized cursor-zoom-in max-h-24 w-auto max-w-full mx-auto rounded-lg border border-white/10 object-contain" />` : ''}
+              ${gUrl ? `<img ${!f.image && /#(?:0[0-9a-f]|1[0-9a-f])[0-9a-f]{4}/i.test(f.rawSvg||"#0f172a") ? 'data-m-diagram="dark"' : ''} src="${gUrl}" alt="${escapeHtml(f.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img formula-img-sized cursor-zoom-in max-h-24 w-auto max-w-full mx-auto rounded-lg border border-white/10 object-contain" />` : ''}
             </td>` : '';
             const latexCell = showLatex ? `<td${rsAttr} class="fcol-latex-cell">
               ${!hasAnyVisual ? `<div class="text-[0.9em] font-bold text-white mb-1 flex items-center gap-1 flex-wrap leading-snug"><span>${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title))}</span>${isAdv ? '<span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px] font-extrabold">★</span>' : ''}</div>` : ''}
@@ -22154,7 +22155,7 @@ function showView(viewId, opts) {
                   </div>
                 </div>
                 <div class="formula-eq-box rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2 text-cyan-100 space-y-1">${(f.rLatex ? f.rLatex : renderFormulaLatexBoxHtml(f.latex))}</div>
-                ${gUrl ? `<div class="pt-0.5 text-center"><img src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র চিত্র')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-36 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো (ছবি সরাতে এডিট চাপো)" /></div>` : ''}
+                ${gUrl ? `<div class="pt-0.5 text-center"><img ${!f.image && /#(?:0[0-9a-f]|1[0-9a-f])[0-9a-f]{4}/i.test(f.rawSvg||"#0f172a") ? 'data-m-diagram="dark"' : ''} src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র চিত্র')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-36 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো (ছবি সরাতে এডিট চাপো)" /></div>` : ''}
                 <details class="group rounded-xl bg-[#0D0F17]/65 border border-[#252A3B]/80 px-2.5 py-1.5">
                   <summary class="cursor-pointer text-[10.5px] font-bold text-cyan-300 select-none flex items-center justify-between gap-2">
                     <span>রাশি পরিচিতি ও শর্ত (${toBnNum((f.vars || []).length)})</span>

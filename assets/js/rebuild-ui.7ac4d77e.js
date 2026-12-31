@@ -3,9 +3,9 @@
 (() => {
   'use strict';
   const icons = Object.freeze({
-    dashboard:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.3"/>',
+    dashboard:'<rect x="3" y="3" width="8" height="8" rx="3"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><rect x="13" y="13" width="8" height="8" rx="3"/>',
     home:'<path d="m13.5 2.5-8 11h6l-1 8 8-11h-6l1-8Z"/>',
-    rooms:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 9h4m-4 4h7m3-4v4m-2-2h4"/>',
+    rooms:'<circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3Q4 12 12 21Q20 12 12 3Z"/>',
     'saved-quizzes':'<path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z"/><path d="m9 10 2 2 4-4"/>',
     qbank:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6m-6 4h6m-6 4h3"/>',
     flow:'<rect x="8.5" y="3" width="7" height="5.5" rx="1.2"/><rect x="3" y="16" width="7" height="5" rx="1.2"/><rect x="14" y="16" width="7" height="5" rx="1.2"/><path d="M12 8.5v3.5M6.5 16v-4h11v4"/>',
@@ -15,7 +15,7 @@
     history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l4 2M3 4v4h4"/>',
     admin:'<path d="m12 3 8 3.5V12c0 4-3 7-8 9-5-2-8-5-8-9V6.5L12 3Z"/><path d="m9 12 2 2 4-4"/>',
     menu:'<path d="M4 6h16M4 12h12M4 18h16"/>',
-    panel:'<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M9 4.5v15m-3-9 1.5 1.5L6 13.5"/>',
+    panel:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 5V19M14 10L16 12L14 14"/>',
     back:'<path d="m10 5-7 7 7 7M4 12h16"/>',
     plus:'<path d="M12 5v14M5 12h14"/>',
     minus:'<path d="M5 12h14"/>',
@@ -61,7 +61,7 @@
     if(!svg||!icons[name]||svg.dataset.rwIcon===name)return;
     svg.setAttribute('viewBox','0 0 24 24');
     svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
-    svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+    svg.setAttribute('stroke-width','2.15');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
     svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
     svg.classList.add('rw-icon');svg.dataset.rwIcon=name;
     svg.innerHTML=icons[name];
@@ -233,7 +233,7 @@
   function openStudyGear(btn){
     if(closeGear){closeGear();return;}
     const pop=document.createElement('div');pop.id='battle-gear-popover';pop.className='study-gear-panel';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','ব্যাটেল কন্ট্রোল');
-    const heading=document.createElement('div');heading.className='study-gear-heading';heading.textContent='কুইজ টুলস';pop.appendChild(heading);
+    const heading=document.createElement('div');heading.className='study-gear-heading';heading.textContent='কুইজ টুলস · '+document.getElementById('battle-marking-pill').textContent+' '+document.getElementById('battle-mode-pill').innerText;pop.appendChild(heading);
     const grid=document.createElement('div');grid.className='study-gear-grid';pop.appendChild(grid);
     for(const [id,name,label] of gearItems){
       const b=document.createElement('button');b.type='button';b.dataset.bgp=id;b.className='study-gear-tile';b.title=label;b.setAttribute('aria-label',label);
@@ -328,6 +328,7 @@
   const narrow = matchMedia('(max-width: 759px)');
   const storage = 'palla.expressive.1';
   const defaults = () => ({preset:'auto',dock:'bottom',radius:26,tone:'rose',order:Object.keys(names),sizes:{},chat:false,hint:false});
+  let live=false;
   let config = defaults(), selected='q', hasFigure=false, long=false, step=0, hints=[];
   try {
     const saved=JSON.parse(localStorage.getItem(storage));
@@ -388,7 +389,7 @@
     move(panels.score,dock==='grid'?board:foot,dock==='grid'?null:tools);
     move(chatForm,config.chat?panels.chat:chatHome);
     panels.chat.hidden=!config.chat;
-    panels.hint.hidden=!config.hint;
+    panels.hint.hidden=live||!config.hint;
     config.order.forEach((key,i)=>{
       const panel=panels[key], size=config.sizes[key];
       panel.dataset.tile=key;
@@ -400,7 +401,7 @@
     });
 
     chat.setAttribute('aria-pressed',String(config.chat));
-    hint.setAttribute('aria-pressed',String(config.hint));
+    hint.setAttribute('aria-pressed',String(!live&&config.hint));
   }
   function save(){
     try {localStorage.setItem(storage,JSON.stringify(config));} catch {}
@@ -417,7 +418,7 @@
   button(tools,'mic','চেপে কথা বলুন · Space').classList.add('ptt-hold-btn');
   const fab=button(tools,'plus','কুইজ টুলস',()=>openMenu(menu.hidden));
   fab.classList.add('ex-fab');
-  const hint=button(tools,'sparkle','ধাপে ধাপে ইঙ্গিত',()=>togglePanel('hint'));
+  const hint=button(tools,'sparkle','ধাপে ধাপে ইঙ্গিত',()=>live?window.PallaToggleBattleChatDock?.():togglePanel('hint'));
   button(tools,'sliders','লেআউট স্টুডিও',()=>by('battle-layout-studio-btn').click());
   function openMenu(show){
     menu.hidden=!show;
@@ -446,7 +447,17 @@
     hintText.textContent=(step+1)+' / '+hints.length+'  ·  '+hints[step];
     more.disabled=step>=hints.length-1;
   }
-  window.PallaExpressive={question(length,media,provided){
+  window.PallaExpressive={question(length,media,provided,isLive){
+    live=isLive;
+    hint.title=live?'চ্যাট ও রিঅ্যাকশন':'ধাপে ধাপে ইঙ্গিত';
+    hint.setAttribute('aria-label',hint.title);
+    window.PallaDrawIcon(hint.firstChild,live?'panel':'sparkle');
+    fields.hint.parentElement.hidden=tiles.hint.hidden=live;
+    if(live&&selected==='hint')selected='q';
+    fields.tile.querySelector('[value=hint]').disabled=live;
+    if(!root.matches('.shanto-mode,.canvas-quietMotion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      board.animate([{opacity:.4,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:250,easing:'cubic-bezier(.34,.8,.34,1)'});
+
     long=length>145;hasFigure=media;step=0;
     hints=[provided].flat().filter(s=>typeof s==='string'&&s.trim());
     if(!hints.length)hints=[media?'চিত্রের চিহ্ন ও দিকগুলো মিলিয়ে নাও।':'কী নির্ণয় করতে হবে, আগে চিহ্নিত করো।','প্রদত্ত তথ্যগুলো লিখে একক মিলিয়ে নাও।','উত্তরটি আনুমানিক মান বা মাত্রা দিয়ে যাচাই করো।'];
@@ -519,7 +530,7 @@
       if(e.button!==0)return;
       const x=e.clientX,y=e.clientY,unit=map.clientWidth/12,grip=e.target!==tile;
       const initial=span(key),height=config.sizes[key]?.h||160;
-      tile.setPointerCapture(e.pointerId);selected=key;
+      tile.classList.add("m-drag");tile.setPointerCapture(e.pointerId);selected=key;
       let target=null;
       tile.onpointermove=ev=>{
         if(grip){
@@ -533,6 +544,8 @@
         }
       };
       tile.onlostpointercapture=()=>{
+        tile.classList.remove("m-drag");
+        const before=Object.values(tiles).map(n=>n.getBoundingClientRect());
         tile.onpointermove=null;tile.style.transform='';tile.style.zIndex='';
         if(target){
           const order=config.order,i=order.indexOf(key),j=order.indexOf(target);
@@ -540,6 +553,11 @@
           resize(span(key),config.sizes[key]?.h);
         }
         save();
+        if(target&&!root.matches('.shanto-mode,.canvas-quietMotion')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+          Object.values(tiles).forEach((n,i)=>{
+            const r=n.getBoundingClientRect();
+            n.animate([{translate:(before[i].x-r.x)+'px '+(before[i].y-r.y)+'px'},{translate:'0 0'}],{duration:500,easing:'cubic-bezier(.38,1.21,.22,1)'});
+          });
       };
     };
   }
@@ -568,3 +586,118 @@
   narrow.addEventListener('change',arrange);
   arrange();preview();
 })();
+
+/* Shared motion primitives for the quiz and the interaction gallery. */
+(() => {
+  const root=document.documentElement, reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const quiet=()=>reduced.matches||root.matches('.shanto-mode,.canvas-quietMotion');
+  const ns='http://www.w3.org/2000/svg';
+  const path=(parent,stroke,width)=>{
+    const p=document.createElementNS(ns,'path');
+    Object.entries({fill:'none',stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round'}).forEach(([k,v])=>p.setAttribute(k,v));
+    parent.append(p);return p;
+  };
+  const bar=document.getElementById('battle-timer-bar'), ring=document.getElementById('edge-circular-ring');
+  if(bar){
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('aria-hidden','true');bar.append(svg);
+    const track=path(svg,'var(--m-track)',5), active=path(svg,'currentColor',6);
+    const arc=ring&&path(ring.parentNode,'currentColor',5);
+    let width=0,visible=false,circular=false,frame=0,phase=0,last=0;
+    const observe=new IntersectionObserver(entries=>{
+      for(const item of entries)if(item.target===bar)visible=item.isIntersecting;else circular=item.isIntersecting;
+      schedule();
+    });
+    observe.observe(bar);if(ring)observe.observe(ring);
+    new ResizeObserver(([entry])=>{width=entry.contentRect.width;schedule()}).observe(bar);
+    function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+    function draw(now){
+      frame=0;
+      if(!visible&&!circular)return;
+      const fraction=Math.max(0,Math.min(1,Number(bar.dataset.remaining??1)));
+      const type=root.dataset.wave||'music', wave=type!=='line';
+      const moving=wave&&fraction>0&&!quiet()&&root.classList.contains('canvas-movingWave')&&!bar.matches('[data-phase=paused],[data-phase=manual]');
+      if(moving)phase=(phase+Math.min(now-last,50)*.0019)%(2*Math.PI);
+      last=now;
+      if(visible&&width>7){
+        const end=3+(width-6)*fraction, k=2*Math.PI/(type==='wide'?72:38);
+        const y=x=>wave?8+2.55*Math.sin(x*k+phase):8;
+        // Cubic Hermite interpolation keeps a round cap at the exact time
+        // coordinate, including partial cycles and very short tracks.
+        const dy=x=>wave?2.55*k*Math.cos(x*k+phase):0;
+        let d='M3 '+y(3);
+        for(let x=3;x<end;){
+          const b=Math.min(end,x+9),h=(b-x)/3;
+          d+=' C'+[x+h,y(x)+h*dy(x),b-h,y(b)-h*dy(b),b,y(b)].map(n=>n.toFixed(2)).join(' ');
+          x=b;
+        }
+        active.setAttribute('d',fraction?d:'');
+        track.setAttribute('d',end+10<width-3?'M'+(fraction?end+10:3)+' 8 H'+(width-3):'');
+      }
+      if(circular&&ring){
+        ring.style.opacity=wave?'0':'';
+        arc.style.stroke=ring.style.stroke||ring.getAttribute('stroke');
+        let d='';
+        if(wave&&fraction)for(let i=0;i<=Math.ceil(128*fraction);i++){
+          const a=Math.min(fraction,i/128)*Math.PI*2,r=34+1.8*Math.sin(a*9+phase);
+          d+=(i?'L':'M')+(40+r*Math.cos(a)).toFixed(2)+' '+(40+r*Math.sin(a)).toFixed(2);
+        }
+        arc.setAttribute('d',d);
+      }
+      if(moving)schedule();
+    }
+    new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class','data-wave']});
+    new MutationObserver(schedule).observe(bar,{attributes:true,attributeFilter:['data-remaining','data-phase']});
+    reduced.addEventListener('change',schedule);
+  }
+
+  const studio=document.querySelector('#layout-studio-modal .overflow-y-auto');
+  if(studio){
+    const editor=studio.querySelector('.ex-editor'), view=document.getElementById('canvas-settings').parentElement;
+    const controls=view.nextElementSibling, advanced=document.getElementById('studio-advanced-details');
+    const sections=[editor,view,...controls.firstElementChild.children,advanced];
+    const labels=['সাজান','প্রিভিউ','অপশন','বার','ব্যাখ্যা','লেখা','কার্ড','টাইমার','মাপ','কীবোর্ড','আরও'];
+    const nav=document.createElement('nav');nav.className='m-sections';nav.setAttribute('aria-label','স্টুডিও বিভাগ');
+    studio.prepend(nav);
+    sections.forEach((s,i)=>{
+      s.classList.add('m-panel');
+      const b=document.createElement('button');b.textContent=labels[i];b.type='button';nav.append(b);
+      b.onclick=()=>{
+        if(s===advanced)advanced.open=true;
+        const top=studio.scrollTop+s.getBoundingClientRect().top-studio.getBoundingClientRect().top-nav.offsetHeight-8;
+        studio.scrollTo({top,behavior:quiet()?'instant':'smooth'});
+        for(const item of nav.children)item.setAttribute('aria-pressed',String(item===b));
+        nav.scrollLeft+=b.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-b.offsetWidth)/2;
+      };
+    });
+    nav.firstChild.setAttribute('aria-pressed','true');
+    controls.firstElementChild.className='m-stack';
+    const select=document.createElement('select');
+    select.innerHTML='<option value="music">মিউজিক</option><option value="wide">দীর্ঘ ঢেউ</option><option value="line">সরল রেখা</option>';
+    const label=document.createElement('label');label.append('টাইমার রেখা',select);
+    sections[7].prepend(label);
+    try{select.value=localStorage.getItem('qcWave')||'music'}catch{}
+    root.dataset.wave=select.value;
+    select.onchange=()=>{root.dataset.wave=select.value;try{localStorage.setItem('qcWave',select.value)}catch{}};
+    document.querySelector('#canvas-reset')?.addEventListener('click',()=>{select.value='music';select.onchange()});
+    for(const b of studio.querySelectorAll('.layout-seg-btn'))b.parentElement.classList.add('m-connected');
+  }
+  for(const g of document.querySelectorAll('.pv-seg-group,.m-standard')){
+    const items=Array.from(g.children);
+    const events=['pointerup','pointercancel','blur'];
+    const reset=()=>{
+      items.forEach(b=>b.style.removeProperty('--share'));
+      for(const ev of events)window.removeEventListener(ev,reset);
+    };
+    for(const [i,b] of items.entries()){
+      b.addEventListener('pointerdown',()=>{
+        if(b.disabled||items.length<2||quiet())return;
+        const near=[items[i-1],items[i+1]].filter(Boolean);
+        b.style.setProperty('--share',1.15);
+        near.forEach(n=>n.style.setProperty('--share',1-.15/near.length));
+        for(const ev of events)window.addEventListener(ev,reset,{once:true});
+      });
+    }
+  }
+})();
+document.getElementById('battle-links')?.addEventListener('click',function(){this.hidePopover()});

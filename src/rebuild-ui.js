@@ -3,9 +3,9 @@
 (() => {
   'use strict';
   const icons = Object.freeze({
-    dashboard:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.3"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.3"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.3"/>',
+    dashboard:'<rect x="3" y="3" width="8" height="8" rx="3"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><rect x="13" y="13" width="8" height="8" rx="3"/>',
     home:'<path d="m13.5 2.5-8 11h6l-1 8 8-11h-6l1-8Z"/>',
-    rooms:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 9h4m-4 4h7m3-4v4m-2-2h4"/>',
+    rooms:'<circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3Q4 12 12 21Q20 12 12 3Z"/>',
     'saved-quizzes':'<path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1Z"/><path d="m9 10 2 2 4-4"/>',
     qbank:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6m-6 4h6m-6 4h3"/>',
     flow:'<rect x="8.5" y="3" width="7" height="5.5" rx="1.2"/><rect x="3" y="16" width="7" height="5" rx="1.2"/><rect x="14" y="16" width="7" height="5" rx="1.2"/><path d="M12 8.5v3.5M6.5 16v-4h11v4"/>',
@@ -15,7 +15,7 @@
     history:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l4 2M3 4v4h4"/>',
     admin:'<path d="m12 3 8 3.5V12c0 4-3 7-8 9-5-2-8-5-8-9V6.5L12 3Z"/><path d="m9 12 2 2 4-4"/>',
     menu:'<path d="M4 6h16M4 12h12M4 18h16"/>',
-    panel:'<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M9 4.5v15m-3-9 1.5 1.5L6 13.5"/>',
+    panel:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 5V19M14 10L16 12L14 14"/>',
     back:'<path d="m10 5-7 7 7 7M4 12h16"/>',
     plus:'<path d="M12 5v14M5 12h14"/>',
     minus:'<path d="M5 12h14"/>',
@@ -61,7 +61,7 @@
     if(!svg||!icons[name]||svg.dataset.rwIcon===name)return;
     svg.setAttribute('viewBox','0 0 24 24');
     svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');
-    svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+    svg.setAttribute('stroke-width','2.15');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
     svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
     svg.classList.add('rw-icon');svg.dataset.rwIcon=name;
     svg.innerHTML=icons[name];
@@ -233,7 +233,7 @@
   function openStudyGear(btn){
     if(closeGear){closeGear();return;}
     const pop=document.createElement('div');pop.id='battle-gear-popover';pop.className='study-gear-panel';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','ব্যাটেল কন্ট্রোল');
-    const heading=document.createElement('div');heading.className='study-gear-heading';heading.textContent='কুইজ টুলস';pop.appendChild(heading);
+    const heading=document.createElement('div');heading.className='study-gear-heading';heading.textContent='কুইজ টুলস · '+document.getElementById('battle-marking-pill').textContent+' '+document.getElementById('battle-mode-pill').innerText;pop.appendChild(heading);
     const grid=document.createElement('div');grid.className='study-gear-grid';pop.appendChild(grid);
     for(const [id,name,label] of gearItems){
       const b=document.createElement('button');b.type='button';b.dataset.bgp=id;b.className='study-gear-tile';b.title=label;b.setAttribute('aria-label',label);

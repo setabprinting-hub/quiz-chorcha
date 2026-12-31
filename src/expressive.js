@@ -13,6 +13,7 @@
   const narrow = matchMedia('(max-width: 759px)');
   const storage = 'palla.expressive.1';
   const defaults = () => ({preset:'auto',dock:'bottom',radius:26,tone:'rose',order:Object.keys(names),sizes:{},chat:false,hint:false});
+  let live=false;
   let config = defaults(), selected='q', hasFigure=false, long=false, step=0, hints=[];
   try {
     const saved=JSON.parse(localStorage.getItem(storage));
@@ -73,7 +74,7 @@
     move(panels.score,dock==='grid'?board:foot,dock==='grid'?null:tools);
     move(chatForm,config.chat?panels.chat:chatHome);
     panels.chat.hidden=!config.chat;
-    panels.hint.hidden=!config.hint;
+    panels.hint.hidden=live||!config.hint;
     config.order.forEach((key,i)=>{
       const panel=panels[key], size=config.sizes[key];
       panel.dataset.tile=key;
@@ -85,7 +86,7 @@
     });
 
     chat.setAttribute('aria-pressed',String(config.chat));
-    hint.setAttribute('aria-pressed',String(config.hint));
+    hint.setAttribute('aria-pressed',String(!live&&config.hint));
   }
   function save(){
     try {localStorage.setItem(storage,JSON.stringify(config));} catch {}
@@ -102,7 +103,7 @@
   button(tools,'mic','চেপে কথা বলুন · Space').classList.add('ptt-hold-btn');
   const fab=button(tools,'plus','কুইজ টুলস',()=>openMenu(menu.hidden));
   fab.classList.add('ex-fab');
-  const hint=button(tools,'sparkle','ধাপে ধাপে ইঙ্গিত',()=>togglePanel('hint'));
+  const hint=button(tools,'sparkle','ধাপে ধাপে ইঙ্গিত',()=>live?window.PallaToggleBattleChatDock?.():togglePanel('hint'));
   button(tools,'sliders','লেআউট স্টুডিও',()=>by('battle-layout-studio-btn').click());
   function openMenu(show){
     menu.hidden=!show;
@@ -131,7 +132,17 @@
     hintText.textContent=(step+1)+' / '+hints.length+'  ·  '+hints[step];
     more.disabled=step>=hints.length-1;
   }
-  window.PallaExpressive={question(length,media,provided){
+  window.PallaExpressive={question(length,media,provided,isLive){
+    live=isLive;
+    hint.title=live?'চ্যাট ও রিঅ্যাকশন':'ধাপে ধাপে ইঙ্গিত';
+    hint.setAttribute('aria-label',hint.title);
+    window.PallaDrawIcon(hint.firstChild,live?'panel':'sparkle');
+    fields.hint.parentElement.hidden=tiles.hint.hidden=live;
+    if(live&&selected==='hint')selected='q';
+    fields.tile.querySelector('[value=hint]').disabled=live;
+    if(!root.matches('.shanto-mode,.canvas-quietMotion')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      board.animate([{opacity:.4,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:250,easing:'cubic-bezier(.34,.8,.34,1)'});
+
     long=length>145;hasFigure=media;step=0;
     hints=[provided].flat().filter(s=>typeof s==='string'&&s.trim());
     if(!hints.length)hints=[media?'চিত্রের চিহ্ন ও দিকগুলো মিলিয়ে নাও।':'কী নির্ণয় করতে হবে, আগে চিহ্নিত করো।','প্রদত্ত তথ্যগুলো লিখে একক মিলিয়ে নাও।','উত্তরটি আনুমানিক মান বা মাত্রা দিয়ে যাচাই করো।'];
@@ -204,7 +215,7 @@
       if(e.button!==0)return;
       const x=e.clientX,y=e.clientY,unit=map.clientWidth/12,grip=e.target!==tile;
       const initial=span(key),height=config.sizes[key]?.h||160;
-      tile.setPointerCapture(e.pointerId);selected=key;
+      tile.classList.add("m-drag");tile.setPointerCapture(e.pointerId);selected=key;
       let target=null;
       tile.onpointermove=ev=>{
         if(grip){
@@ -218,6 +229,8 @@
         }
       };
       tile.onlostpointercapture=()=>{
+        tile.classList.remove("m-drag");
+        const before=Object.values(tiles).map(n=>n.getBoundingClientRect());
         tile.onpointermove=null;tile.style.transform='';tile.style.zIndex='';
         if(target){
           const order=config.order,i=order.indexOf(key),j=order.indexOf(target);
@@ -225,6 +238,11 @@
           resize(span(key),config.sizes[key]?.h);
         }
         save();
+        if(target&&!root.matches('.shanto-mode,.canvas-quietMotion')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+          Object.values(tiles).forEach((n,i)=>{
+            const r=n.getBoundingClientRect();
+            n.animate([{translate:(before[i].x-r.x)+'px '+(before[i].y-r.y)+'px'},{translate:'0 0'}],{duration:500,easing:'cubic-bezier(.38,1.21,.22,1)'});
+          });
       };
     };
   }
