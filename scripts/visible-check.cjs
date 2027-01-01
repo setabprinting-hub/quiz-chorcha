@@ -1,0 +1,122 @@
+// NODE_PATH points to the locally installed Playwright. Pass a preview folder or "live".
+const {chromium} = require('playwright');
+const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
+const {Script, SourceTextModule} = require('node:vm');
+const assert = require('node:assert/strict');
+const live = process.argv[2] === 'live', root = path.resolve(live ? '.' : process.argv[2]);
+const dir = fs.mkdtempSync('/tmp/palla-check-');
+const types = {html:'text/html',js:'application/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml',woff2:'font/woff2',webmanifest:'application/manifest+json'};
+const server = http.createServer((req,res)=>{
+  const file = path.resolve(root, '.' + new URL(req.url,'http://localhost').pathname);
+  if (!file.startsWith(root + '/') || !fs.statSync(file,{throwIfNoEntry:false})?.isFile()) return res.writeHead(404).end();
+  res.setHeader('Content-Type',types[file.split('.').pop()] || 'application/octet-stream');
+  fs.createReadStream(file).pipe(res);
+});
+const errors=[];
+let fullscreen=Promise.resolve();
+function syntax(){
+  const html = fs.readFileSync(path.join(root,'palla.html'),'utf8');
+  for(const [,attrs,source] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+    const ref=attrs.match(/src="\.\/([^"]+)"/)?.[1];
+    const js=ref ? fs.readFileSync(path.join(root,ref),'utf8') : source;
+    if(/json/.test(attrs)) JSON.parse(js);
+    else if(/module/.test(attrs.replace(/src="[^"]*"/,''))) new SourceTextModule(js);
+    else new Script(js);
+  }
+}
+async function run(browser,url,width){
+  const m=width===360;
+  const ctx=await browser.newContext({viewport:{width,height:800},isMobile:m,hasTouch:m,deviceScaleFactor:m?2:1});
+  const page=await ctx.newPage(), cdp=await ctx.newCDPSession(page);
+  const wait=(ms=2100)=>page.waitForTimeout(ms);
+  page.on('pageerror',e=>errors.push([width,e.message]));
+  page.on('console',e=>{if(e.type()==='error')errors.push([width,e.text().slice(0,100)])});
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+  await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+  console.log('opening',width);await page.bringToFront();await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.PallaFormulaAPI?.getAll().length>0,null,{polling:350,timeout:60000});
+  const version=await page.evaluate(async()=> (await (await fetch('sw.js')).text()).match(/palla-pwa-v\d+/)?.[0]);
+  console.log(width,version);
+  assert.equal(version,fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/palla-pwa-v\d+/)[0]);
+  const nav=v=>page.evaluate(v=>document.querySelector('[data-nav="'+v+'"]').click(),v);
+  for(const theme of ['dark','light']){
+    const prefix=width+'-'+theme;
+    async function check(name){
+      await wait();
+      const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+      console.log(prefix,name,overflow);
+      await page.screenshot({path:path.join(dir,prefix+'-'+name+'.png')});
+      if(overflow>0)errors.push([prefix,name,'overflow',overflow]);
+    }
+    await page.evaluate(t=>document.documentElement.classList.toggle('light-mode',t==='light'),theme);
+    if(await page.isVisible('#profile-modal'))await page.click('#close-profile-modal');
+    await check('dashboard');
+    await nav('formulas');await wait();
+    await page.click('[data-formula-view=card]');await check('cards');
+    if(process.env.PALLA_TRACE){
+      await require('./frame-check.cjs')(page,cdp,path.join(dir,prefix+'.json'));
+      return;
+    }
+    await page.click('[data-formula-view=table]');await check('sheet');
+    if(!m)assert(await page.evaluate(()=>{
+      const r=document.querySelector('#desktop-expand-sidebar-btn').getBoundingClientRect();
+      return !r.width||['#formula-filter-card button:not(.hidden)','th[data-col-key=serial]'].every(s=>{
+        const b=document.querySelector(s)?.getBoundingClientRect();
+        return !b||r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom;
+      });
+    }),'menu collision');
+    // A native fullscreen window takes the foreground on macOS.
+    const previous=fullscreen;
+    let release;
+    fullscreen=new Promise(resolve=>{release=resolve});
+    await previous;
+    try{
+    await page.bringToFront();
+    await page.click('#formula-fullscreen-btn');await check('full');
+    const trail=await page.locator('.fbc-seg').evaluateAll(nodes=>nodes.map(n=>[n.innerText,n.getBoundingClientRect().left,n.getBoundingClientRect().right]));
+    console.log(prefix,trail);
+    if(trail.length<4||trail.some(([,l,r])=>l<0||r>width||l===r))errors.push([prefix,'trail']);
+    await page.click('[data-fbc-seg=topic]');
+    const item=page.locator('[data-fbc-pick-topic]').last(), id=await item.getAttribute('data-fbc-pick-topic');
+    await item.click();await check('jump');
+    const y=await page.evaluate(id=>document.querySelector('[data-formula-id="'+CSS.escape(id)+'"]')?.getBoundingClientRect().top,id);
+    console.log(prefix,'landing',y);
+    if(!(y>=0&&y<800))errors.push([prefix,'jump',y]);
+    await page.bringToFront();
+    console.log('exit',prefix,await page.locator('#formula-fs-exit-btn').evaluate(el=>{
+      const r=el.getBoundingClientRect(),stack=el.closest('#formula-chrome-stack');
+      return [r.x,r.y,document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')?.id,
+              stack?.className,stack?.dataset.jumpHeld,window.Scrollinger?.jumpHidden];
+    }));
+    await page.click('#formula-fs-exit-btn',{noWaitAfter:true,timeout:12000});await page.waitForFunction(()=>!document.documentElement.classList.contains('formula-fullscreen-mode'));}finally{release()}
+    await nav('dashboard');await wait();
+    if(m){
+      const touch=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:390}]:[]});
+      await touch('touchStart',5);
+      const positions=[];
+      for(const x of [32,70,110,155,225,275]){
+        await touch('touchMove',x);await wait(100);
+        positions.push(await page.locator('#sidebar').evaluate(el=>el.getBoundingClientRect().left));
+      }
+      await touch('touchEnd');await check('swipe');
+      console.log('drawer',positions);
+      if(positions.at(-1)-positions[0]<195)errors.push([prefix,'swipe']);
+      await page.click('#close-sidebar-btn');
+    }
+  }
+}
+(async()=>{
+  console.log(dir);syntax();
+  if(!live) await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const base=live?'https://setabprinting-hub.github.io/quiz-chorcha/':'http://127.0.0.1:'+server.address().port+'/';
+  const browser=await chromium.launch({channel:'chrome',headless:false});
+  try{
+    const verify=w=>run(browser,base+'palla.html?cb='+Date.now(),w).catch(e=>{
+      console.error(w,e.message.slice(0,480));errors.push([w,e.stack.slice(0,500)]);
+    });
+    if(process.env.PALLA_TRACE) for (const width of [360,1280]) await verify(width);
+    else await Promise.all([360,1280].map(verify));
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
