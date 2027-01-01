@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v117 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v117';
+// Palla Local-First Service Worker palla-pwa-v118 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v118';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./codex-v2/index.html",
@@ -16,13 +16,13 @@ const PRECACHE_ASSETS = [
   "./assets/css/minimal-theme-v85.e9752712.css",
   "./assets/css/v98-design-system.61b20b9b.css",
   "./assets/css/rebuild-ui.68429c49.css",
-  "./assets/css/quiz-canvas.88857d09.css",
+  "./assets/css/quiz-canvas.fa309553.css",
   "./assets/js/qb-topic-classifier.26fada7e.js",
   "./assets/js/qb-engine.374b05ce.js",
   "./assets/js/store.418d83f3.js",
   "./assets/js/compute-worker.3e47a3d0.js",
-  "./assets/js/module-app.f390862b.js",
-  "./assets/js/chrome-ui.faefedb0.js",
+  "./assets/js/module-app.0b4ec987.js",
+  "./assets/js/chrome-ui.21ee5d16.js",
   "./assets/js/glass-cursor.ac5da61a.js",
   "./assets/js/live-room-studio.6e3387d8.js",
   "./assets/js/layout-schema.b6270c7f.js",
@@ -34,11 +34,11 @@ const PRECACHE_ASSETS = [
   "./assets/js/desktop-sidebar-modes.abd400c1.js",
   "./assets/js/pro-features.ad909547.js",
   "./assets/js/unified-header-ux.8063236e.js",
-  "./assets/js/icon-first-ui.9fe7e3c2.js",
-  "./assets/js/unified-command-bar.dcbc2938.js",
+  "./assets/js/icon-first-ui.9bd02748.js",
+  "./assets/js/unified-command-bar.5d1526e2.js",
   "./assets/js/cross-vault.4859dcd4.js",
   "./assets/js/qbank-upgrade.ce2aa120.js",
-  "./assets/js/rebuild-ui.532dc334.js",
+  "./assets/js/rebuild-ui.f97079c3.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
@@ -88,7 +88,7 @@ const PRECACHE_ASSETS = [
   "./data/formulas/physics-1.0714a0f9.json",
   "./data/formulas/physics-2.23926f1d.json",
   "./data/default-qbank.da950523.json",
-  "./data/manifest.8e66f55e.json"
+  "./data/manifest.f676749e.json"
 ];
 
 self.addEventListener('install', (event) => {

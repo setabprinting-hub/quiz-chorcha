@@ -64,18 +64,18 @@
 
   function injectInlineSidebarToggles() {
     const slots = [
-      { id: 'sb-inl-dash', sel: '#view-dashboard .db-hero, #view-dashboard > div:first-child' },
+      { id: 'sb-inl-dash', sel: '#view-dashboard .day-intro' },
       { id: 'sb-inl-home', sel: '#banner-profile-card > div:first-child' },
-      { id: 'sb-inl-rooms', sel: '#view-rooms > div:first-child' },
-      { id: 'sb-inl-saved', sel: '#view-saved-quizzes > div:first-child' },
+      { id: 'sb-inl-rooms', sel: '#view-rooms > header' },
+      { id: 'sb-inl-saved', sel: '#view-saved-quizzes > header' },
       { id: 'sb-inl-qb', sel: '#palla-qb-top-chrome .pqb-row1, #palla-qb-top-chrome .pqb-hdr-l, #palla-qb-top-chrome > div:first-child' },
       { id: 'sb-inl-fl', sel: '#fl-top-chrome > div:first-child > div:first-child' },
       { id: 'sb-inl-gr', sel: '#gr-cmd-left, #gr-top-chrome > div:first-child' },
       { id: 'sb-inl-fm', sel: '#formula-cmd-left, #formula-hero-header > div:first-child' },
-      { id: 'sb-inl-prof', sel: '#view-profiles > div:first-child' },
-      { id: 'sb-inl-hist', sel: '#view-history > div:first-child' },
-      { id: 'sb-inl-adm', sel: '#view-admin > div:first-child' },
-      { id: 'sb-inl-vic', sel: '#view-victory > div:first-child' }
+      { id: 'sb-inl-prof', sel: '#view-profiles > header' },
+      { id: 'sb-inl-hist', sel: '#view-history > header' },
+      { id: 'sb-inl-adm', sel: '#view-admin > header' },
+      { id: 'sb-inl-vic', sel: '#view-victory > header' }
     ];
     slots.forEach(({ id, sel }) => {
       if (document.getElementById(id)) return;

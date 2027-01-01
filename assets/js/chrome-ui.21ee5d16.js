@@ -2899,20 +2899,26 @@ window.addEventListener('beforeprint',()=>{
     }
 
     /* ---- E. Strict Direction-Aware Scroll Step (ZERO getBoundingClientRect() in scroll/touchmove!) ---- */
-    let scrollingFlag = false;
-    function markScrollingActive() {
-      if (!scrollingFlag) {
-        scrollingFlag = true;
-        window.__pallaIsScrolling = true;
-        if (window.__pallaMarkInteract) window.__pallaMarkInteract(true);
+    let scrollingFlag = false, scrollDeadline = 0;
+    function finishScroll() {
+      const remaining = scrollDeadline - performance.now();
+      if (remaining > 0) {
+        st.scrollingTimer = setTimeout(finishScroll, Math.ceil(remaining));
+        return;
       }
-      clearTimeout(st.scrollingTimer);
-      st.scrollingTimer = setTimeout(() => {
-        scrollingFlag = false;
-        window.__pallaIsScrolling = false;
-        if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
-        if (isFormulaOpen() && !window.PallaFormulaVirtual?.isCardView()) scheduleIdleBlockSync();
-      }, 120);
+      st.scrollingTimer = 0;
+      scrollingFlag = window.__pallaIsScrolling = false;
+      window.__pallaMarkInteract?.(false);
+      if (isFormulaOpen() && !window.PallaFormulaVirtual?.isCardView()) scheduleIdleBlockSync();
+    }
+
+    function markScrollingActive() {
+      // A single trailing timer per gesture, shared by touch, wheel and scroll.
+      scrollDeadline = performance.now() + 120;
+      if (scrollingFlag) return;
+      scrollingFlag = window.__pallaIsScrolling = true;
+      window.__pallaMarkInteract?.(true);
+      st.scrollingTimer = setTimeout(finishScroll, 120);
     }
 
     function cancelSettle() {
@@ -3102,6 +3108,8 @@ window.addEventListener('beforeprint',()=>{
 
     function onWheelPassive() {
       if (!isFormulaOpen()) return;
+      if (!st.isProgrammaticJump && !st.settleTimer && window.PallaFormulaVirtual?.isCardView()
+          && !root.classList.contains('formula-fullscreen-mode')) return;
       cancelSettle();
       cancelProgrammaticJump();
       markScrollingActive();

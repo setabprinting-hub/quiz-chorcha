@@ -12409,93 +12409,7 @@
 
       if (!isFirstVictoryRender) return;
 
-      // 1. Sleek Glass Championship Podium Cards (Theme-Adaptive)
-      const podiumOrder = [
-        {
-          player: sorted[1],
-          rank: 2,
-          crown: '<span class="text-[11px] font-extrabold text-slate-300">২</span>',
-          label: '২য় স্থান',
-          cardStyle: 'bg-[#151823] border-slate-400/50',
-          avatarRing: 'border-slate-300',
-          ribbon: 'bg-slate-500/20 text-slate-300 border border-slate-400/35',
-          barColor: 'bg-slate-400',
-          height: 'pt-6 sm:pt-7',
-          delay: '140ms'
-        },
-        {
-          player: sorted[0],
-          rank: 1,
-          crown: uiSvg('crown', 'w-3.5 h-3.5 text-amber-400'),
-          label: 'চ্যাম্পিয়ন',
-          cardStyle: 'bg-[#151823] border-amber-400/75 ring-1 ring-amber-400/35 shadow-xl shadow-amber-500/10',
-          avatarRing: 'border-amber-400',
-          ribbon: 'bg-amber-500/20 text-amber-300 border border-amber-400/45',
-          barColor: 'bg-amber-400',
-          height: 'pt-0 -mt-2',
-          delay: '50ms'
-        },
-        {
-          player: sorted[2],
-          rank: 3,
-          crown: '<span class="text-[11px] font-extrabold text-orange-300">৩</span>',
-          label: '৩য় স্থান',
-          cardStyle: 'bg-[#151823] border-orange-400/45',
-          avatarRing: 'border-orange-400/80',
-          ribbon: 'bg-orange-500/20 text-orange-300 border border-orange-400/35',
-          barColor: 'bg-orange-400',
-          height: 'pt-9 sm:pt-11',
-          delay: '220ms'
-        }
-      ];
-
-      document.getElementById('victory-podium').innerHTML = podiumOrder.map((slot) => {
-        const p = slot.player;
-        if (!p) return '<div></div>';
-        const accPct = Math.round((p.correctCount / totalQ) * 100);
-        const isMeCard = p.id === myId;
-        const isHuman = !p.isBot;
-        const pCol = getPlayerProfileColor(p);
-        const micBadge = VoiceEngine.buildMicBadgeHtml(p, false);
-        const speakingCls = VoiceEngine.speakingSet.has(p.id) ? 'voice-speaking' : '';
-        return `
-          <div style="--podium-delay: ${slot.delay};" class="podium-rise flex flex-col items-center ${slot.height}">
-            <div class="relative z-10 -mb-5">
-              <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} data-voice-card="${escapeHtml(p.id)}" class="relative w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#0D0F17] border-[3px] shadow-lg flex items-center justify-center text-2xl sm:text-4xl transition ${isHuman ? 'voice-profile-card' : ''} ${speakingCls}" style="border-color: ${pCol}; box-shadow: 0 8px 24px -6px ${pCol}88;" ${isHuman ? `title="${isMeCard ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
-                ${renderAvatarHtml(p.avatar, 'w-9 h-9 sm:w-12 sm:h-12')}
-                ${isHuman ? VoiceEngine.buildAvatarWavePillHtml() : ''}
-              </div>
-              <span class="absolute -top-2 -right-2 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#0D0F17] border border-amber-400/50 flex items-center justify-center text-xs sm:text-sm shadow">
-                ${slot.crown}
-              </span>
-            </div>
-            <div ${isHuman ? `data-voice-player="${escapeHtml(p.id)}"` : ''} class="victory-podium-card w-full rounded-2xl border p-3 pt-7 text-center transition ${isHuman ? 'voice-profile-card' : ''} ${slot.cardStyle} ${isMeCard ? 'ring-2 ring-violet-500/40' : ''}" ${isHuman ? `title="${isMeCard ? 'নিজের প্রোফাইলে ক্লিক করে মাইক চালু/বন্ধ করো' : 'ক্লিক করে মিউট/আনমিউট করো'}"` : ''}>
-              <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(p.name)}</div>
-              <div class="mt-1 flex items-center justify-center gap-1 flex-wrap">
-                <span class="inline-block px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold tracking-wide ${slot.ribbon}">
-                  ${slot.label}${isMeCard ? ' • তুমি' : ''}
-                </span>
-                ${micBadge}
-              </div>
-              <div class="mt-2.5 flex items-baseline justify-center gap-1">
-                <span class="text-xl sm:text-2xl font-extrabold ${getScoreColorClass(p.score)}">${formatScore(p.score)}</span>
-                <span class="text-[11px] font-semibold text-slate-400">/ ${toBnNum(totalQ)}</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full bg-[#0D0F17] overflow-hidden mt-2 mb-1.5 border border-[#252A3B]">
-                <div class="h-full ${slot.barColor} rounded-full transition-[width] duration-500" style="width: ${Math.max(4, accPct)}%"></div>
-              </div>
-              <div class="text-[10px] flex items-center justify-center gap-1.5 flex-wrap">
-                <span class="text-emerald-400 font-bold">✓${toBnNum(p.correctCount)}</span>
-                <span class="text-rose-400 font-bold">✕${toBnNum(p.wrongCount)}</span>
-                <span class="text-amber-300 font-bold">•${toBnNum(p.unansweredCount)}</span>
-              </div>
-              <div class="mt-2 pt-2 border-t border-[#252A3B] text-[10px] sm:text-[11px] text-slate-400 font-semibold space-y-0.5">
-                <div class="inline-flex items-center justify-center gap-1">${uiSvg('clock', 'w-3 h-3 text-sky-300')} উত্তর: <span class="text-sky-300">${formatSecondsBn(p.totalTimeTaken)}</span></div>
-                <div class="inline-flex items-center justify-center gap-1">${uiSvg('search', 'w-3 h-3 text-fuchsia-300')} বিশ্লেষণ: <span class="text-fuchsia-300">${formatSecondsBn(p.totalAnalysisTime)}</span></div>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
+      paintStandings(sorted, myId, totalQ);
 
       // 1B. 4-Card Match Highlights Strip (Winner, Speed King, Accuracy, Best Time Saver)
       const winnerPlayer = sorted[0];
@@ -12534,15 +12448,10 @@
             accent: 'border-violet-500/40 bg-violet-500/10 text-violet-300'
           }
         ];
-        highlightsEl.innerHTML = cards.map((c) => `
-          <div class="rounded-2xl bg-[#0D0F17]/95 border border-[#252A3B] p-3 sm:p-3.5 flex items-center gap-3 shadow-sm">
-            <div class="w-10 h-10 rounded-xl border ${c.accent} flex items-center justify-center text-lg shrink-0">${c.icon}</div>
-            <div class="min-w-0">
-              <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">${c.label}</div>
-              <div class="text-xs sm:text-sm font-extrabold text-white truncate inline-flex items-center gap-1.5">${c.player ? `<span class="inline-flex items-center shrink-0">${renderAvatarHtml(c.player.avatar, 'w-4 h-4')}</span><span class="truncate">${escapeHtml(c.player.name)}</span>` : '-'}</div>
-              <div class="text-[11px] font-semibold text-emerald-400 truncate">${c.stat}</div>
-            </div>
-          </div>`).join('');
+        highlightsEl.innerHTML = cards.map(c => `
+          <article><span>${c.icon}${c.label}</span>
+            <strong>${c.player ? renderAvatarHtml(c.player.avatar,'w-6 h-6') + escapeHtml(c.player.name) : '—'}</strong>
+            <small>${c.stat}</small></article>`).join('');
       }
 
       // 2. Accurate Summary Scorecard & Timing Table (With Visual Accuracy Bars)
@@ -12727,7 +12636,7 @@
       const lbl2 = document.getElementById('analysis-save-history-label');
       const rem1 = document.getElementById('victory-remove-history-btn');
       const rem2 = document.getElementById('analysis-remove-history-btn');
-      if (lbl1) lbl1.textContent = saved ? '✓ অ্যানালাইসিস হিস্ট্রিতে স্থায়ীভাবে সেভ আছে' : 'এই অ্যানালাইসিস হিস্ট্রিতে স্থায়ীভাবে সেভ করো';
+      if (lbl1) lbl1.textContent = saved ? 'সেভ করা আছে' : 'ফল সেভ করো';
       if (lbl2) lbl2.textContent = saved ? '✓ সেভ করা আছে' : 'হিস্ট্রিতে সেভ';
       if (rem1) rem1.classList.toggle('hidden', !saved);
       if (rem2) rem2.classList.toggle('hidden', !saved);
@@ -14841,6 +14750,7 @@ function showView(viewId, opts) {
 
       // Smooth Modal Backdrop Click & Full Keyboard Shortcuts System
       const ALL_MODAL_IDS = ['profile-modal', 'profile-pin-modal', 'custom-chat-modal', 'palette-modal', 'commentary-modal', 'game-toggles-modal', 'analysis-modal', 'confirm-modal', 'shortcuts-modal', 'layout-studio-modal', 'svg-studio-modal', 'img-zoom-modal', 'pwa-guide-modal', 'auth-modal', 'formula-move-modal', 'topic-note-modal'];
+      const dismissTopSheet = watchSheets(ALL_MODAL_IDS);
       ALL_MODAL_IDS.forEach((mid) => {
         const modalEl = document.getElementById(mid);
         if (modalEl) {
@@ -15546,12 +15456,7 @@ function showView(viewId, opts) {
           }
           document.getElementById('live-time-popover')?.classList.add('hidden');
           closePrevBtnContextMenu();
-          ALL_MODAL_IDS.forEach((mid) => {
-            const modalEl = document.getElementById(mid);
-            if (modalEl && !modalEl.classList.contains('hidden')) {
-              modalEl.classList.add('hidden');
-            }
-          });
+          if (dismissTopSheet()) { e.preventDefault(); return; }
           hideFloatingOmrTooltip();
           restoreReactionPopoverHome();
           closeMobileSidebar();
@@ -21810,11 +21715,103 @@ function showView(viewId, opts) {
       });
     }
 
+    // One shared sheet lifecycle. Never replace the controls containing form data.
+function watchSheets(ids) {
+  const stack = [];
+  const previous = new WeakMap();
+  const top = () => stack[stack.length-1];
+  for (const id of ids) {
+    const sheet = document.getElementById(id);
+    if (!sheet) continue;
+    sheet.classList.add('study-sheet');
+    sheet.setAttribute('role','dialog');
+    sheet.setAttribute('aria-modal','true');
+    const title = sheet.querySelector('h1,h2,h3,[id$="-title"]');
+    if (title) {
+      title.id ||= id+'-heading';
+      sheet.setAttribute('aria-labelledby',title.id);
+    }
+    const close = document.getElementById('close-'+id);
+    if (close) {
+      close.setAttribute('aria-label','বন্ধ করুন');
+      close.classList.add('sheet-dismiss');
+      close.innerHTML = '<svg data-symbol="close" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-linecap="round" stroke-width="2.2"/></svg>';
+    }
+    const sync = () => {
+      const index = stack.indexOf(sheet);
+      if (!sheet.classList.contains('hidden')) {
+        if (index !== -1) return;
+        stack.push(sheet);
+        previous.set(sheet,document.activeElement);
+        if (!sheet.contains(document.activeElement)) (close || sheet.querySelector('button'))?.focus({preventScroll:true});
+      } else if (index !== -1) {
+        const current = top() === sheet;
+        stack.splice(index,1);
+        const origin = previous.get(sheet);
+        if (current && origin?.isConnected && (!top() || top().contains(origin))) origin.focus({preventScroll:true});
+      }
+    };
+    new MutationObserver(sync).observe(sheet,{attributes:true,attributeFilter:['class']});
+    sync();
+  }
+  document.addEventListener('keydown',e=>{
+    const sheet=top();
+    if (e.key!=='Tab' || !sheet || !sheet.contains(e.target)) return;
+    const list = Array.from(sheet.querySelectorAll('button,input,textarea,select,a[href],[tabindex]'))
+      .filter(el=>!el.disabled && el.tabIndex>=0 && el.getClientRects().length);
+    if (!list.length) return;
+    const first=list[0], last=list[list.length-1];
+    if (e.shiftKey ? e.target===first : e.target===last) {
+      e.preventDefault();
+      (e.shiftKey?last:first).focus();
+    }
+  });
+  return () => {
+    const sheet=top();
+    if(!sheet) return false;
+    const close=document.getElementById('close-'+sheet.id);
+    (close || sheet).click();
+    return true;
+  };
+}
+
+    // Scores and ranks come from the match engine. Keep voice hooks on the player
+// hit target so changing the presentation never starts a second stream.
+function paintStandings(players, myId, total) {
+  const podium = document.getElementById('victory-podium');
+  podium.innerHTML = players.map((player, i) => {
+    const id = escapeHtml(player.id);
+    const score = formatScore(player.score);
+    const percent = Math.round(100 * player.correctCount / Math.max(1,total));
+    const tag = player.isBot ? 'article' : 'button';
+    const voice = player.isBot ? '' : `type="button" data-voice-player="${id}"`;
+    const speaking = VoiceEngine.speakingSet.has(player.id);
+    return `<${tag} ${voice} class="finish-person">
+      <span class="finish-position">${toBnNum(i + 1)}</span>
+      <span class="finish-face ${speaking?'voice-speaking':''}" data-voice-card="${id}">
+        ${renderAvatarHtml(player.avatar,'w-10 h-10')}
+        ${player.isBot?'':VoiceEngine.buildAvatarWavePillHtml()}
+      </span>
+      <span class="finish-ident"><strong>${escapeHtml(player.name)}</strong>
+        ${player.id===myId?'তুমি':''} ${VoiceEngine.buildMicBadgeHtml(player,false)}
+      </span>
+      <strong class="finish-score">${score}<small> / ${toBnNum(total)}</small></strong>
+      <span class="finish-details">
+        <span>সঠিক ${toBnNum(player.correctCount)} · ভুল ${toBnNum(player.wrongCount)} · ফাঁকা ${toBnNum(player.unansweredCount)}</span>
+        <span>উত্তর ${formatSecondsBn(player.totalTimeTaken)} · বিশ্লেষণ ${formatSecondsBn(player.totalAnalysisTime)}</span>
+      </span>
+      <span class="finish-rate"><progress max="100" value="${percent}" aria-label="নির্ভুলতা"></progress>${toBnNum(percent)}%</span>
+    </${tag}>`;
+  }).join('');
+}
+
     // Compiled inside the app module. Use the same math, escaping and delegated actions as the sheet.
 function formulaCard(f, index) {
   const id = escapeHtml(f.id);
   const title = renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title));
   const image = getFormulaGraphDataUrl(f);
+  const count = formulaTerms(f).length;
+  const tip = formulaCondition(f);
   const advanced = f.level === 'advanced';
   const action = (name, label, d) =>
     `<button type="button" class="formula-${name}-btn" data-formula-${name}="${id}" aria-label="${label}" title="${label}"
@@ -21828,7 +21825,7 @@ function formulaCard(f, index) {
     <div class="formula-eq-box">${formulaEquation(f)}</div>
     ${image ? `<img class="zoomable-media-img" loading="lazy" decoding="async" src="${escapeHtml(image)}" alt="${escapeHtml(f.title||'সূত্রের চিত্র')}" ${!f.image && /#(?:0[0-9a-f]|1[0-9a-f])[0-9a-f]{4}/i.test(f.rawSvg||'#0f172a')?'data-m-diagram="dark"':''}>` : ''}
     <footer>
-      <details data-atlas-vars><summary>রাশি ও শর্ত · ${toBnNum(f.vars?.length||0)}</summary></details>
+      ${count || tip ? `<details data-atlas-vars><summary>রাশি ও শর্ত${count?' · '+toBnNum(count):''}</summary></details>` : ''}
       <details class="atlas-tools"><summary aria-label="সূত্রের আরও কাজ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="4"/></svg></summary>
         <div>${action('copy','LaTeX কপি','M9 8h11v13H9zM5 16H4V3h11v1')}
         ${action('move','অন্য টপিকে সরাও','M3 7h17l-4-4M21 17H4l4 4')}
@@ -21839,21 +21836,81 @@ function formulaCard(f, index) {
   </article>`;
 }
 
-function loadFormulaVars(details) {
-  if (details.childElementCount > 1) return;
+function formulaTerms(f) {
+  return Array.isArray(f.vars) ? f.vars.filter(row => Array.isArray(row) &&
+    row.some(value => /[^—–\s-]/.test(String(value ?? '')))) : [];
+}
+
+function formulaCondition(f) {
+  if (state.formulaShowTips === false) return '';
+  const text = formatFormulaTipDisplay(f.tip);
+  return /[^—–\s-]/.test(text) ? text : '';
+}
+
+function loadFormulaVars(details, target = details) {
+  if (target === details && details.childElementCount > 1) return;
   const id = details.closest('[data-formula-id]').dataset.formulaId;
-  const f = state.formulas.find(item=>String(item.id)===id);
+  const f = state.formulas.find(item => String(item.id) === id);
   if (!f) return;
   const panel = document.createElement('div');
-  const vars = Array.isArray(f.vars) ? f.vars : [];
-  panel.innerHTML = vars.map(([symbol,desc,unit])=>
-    `<p class="formula-var-text"><strong>${formatVarSymHtml(symbol)}</strong> ${renderCleanRichTextHtml(desc||'')}
+  const tip = formulaCondition(f);
+  panel.innerHTML = formulaTerms(f).map(([symbol, desc, unit]) =>
+    `<p class="formula-var-text"><strong>${formatVarSymHtml(symbol || '')}</strong> ${renderCleanRichTextHtml(desc || '')}
     ${unit && !/^[—–\s-]*$/.test(unit) ? ' · '+formatUnitLatexHtml(unit) : ''}</p>`).join('');
-  if (!vars.length) panel.textContent='রাশির পরিচয় যোগ করা হয়নি।';
-  if (state.formulaShowTips!==false && formatFormulaTipDisplay(f.tip))
-    panel.insertAdjacentHTML('beforeend',`<p class="formula-tip-text">${renderCleanRichTextHtml(formatFormulaTipDisplay(f.tip))}</p>`);
-  details.append(panel);
+  if (tip) panel.insertAdjacentHTML('beforeend', `<p class="formula-tip-text">${renderCleanRichTextHtml(tip)}</p>`);
+  if (!panel.childElementCount) return;
+  target.append(panel);
   renderMathAll(panel);
+  return panel;
+}
+
+// One detached preview avoids changing grid row heights while the mouse moves.
+// Native details remains the persistent, keyboard and touch path.
+function bindFormulaPreview(grid) {
+  if (!grid) return;
+  const preview = document.createElement('aside');
+  preview.className = 'atlas-preview';
+  preview.hidden = true;
+  document.body.append(preview);
+  let anchor, timer;
+  function hide() {
+    clearTimeout(timer);
+    anchor = null;
+    preview.hidden = true;
+    preview.replaceChildren();
+  }
+  function leave() {
+    clearTimeout(timer);
+    timer = setTimeout(hide, 160);
+  }
+  function show() {
+    if (!anchor?.isConnected || !anchor.matches(':hover') || anchor.parentElement.open || window.__pallaIsScrolling) return hide();
+    if (!loadFormulaVars(anchor.parentElement, preview)) return hide();
+    const rect = anchor.getBoundingClientRect();
+    preview.hidden = false;
+    const above = rect.top > innerHeight - rect.bottom;
+    preview.style.maxHeight = Math.max(80, (above ? rect.top : innerHeight - rect.bottom) - 20) + 'px';
+    preview.style.top = (above ? rect.top - preview.offsetHeight - 6 : rect.bottom + 6) + 'px';
+    preview.style.left = Math.max(10,Math.min(innerWidth - preview.offsetWidth - 10,rect.left)) + 'px';
+  }
+  grid.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse' || window.__pallaIsScrolling) return;
+    const summary = e.target.closest('[data-atlas-vars]:not([open]) > summary');
+    if (!summary) return;
+    if (summary === anchor && !preview.hidden) { clearTimeout(timer); return; }
+    hide();
+    anchor = summary;
+    timer = setTimeout(show, 145);
+  });
+  grid.addEventListener('pointerout', e => {
+    if (anchor?.contains(e.target) && !anchor.contains(e.relatedTarget)) leave();
+  });
+  preview.addEventListener('pointerenter', () => clearTimeout(timer));
+  preview.addEventListener('pointerleave', leave);
+  document.addEventListener('pointerdown',e=>{if (anchor && !preview.contains(e.target)) hide()},true);
+  document.addEventListener('keydown',e=>{if (anchor) hide()});
+  window.addEventListener('scroll',e=>{if (anchor && !preview.contains(e.target instanceof Node ? e.target : null)) hide()},{passive:true,capture:true});
+  window.addEventListener('resize',hide);
 }
 
 
@@ -22282,6 +22339,7 @@ function loadFormulaVars(details) {
       }
     }
 
+    bindFormulaPreview(document.getElementById('formula-list-grid'));
     document.getElementById('formula-list-grid')?.addEventListener('toggle', e => {
       if (!e.target.open) return;
       if (e.target.hasAttribute('data-atlas-vars')) loadFormulaVars(e.target);
