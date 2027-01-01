@@ -1,7 +1,8 @@
-// Palla Local-First Service Worker palla-pwa-v116 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v116';
+// Palla Local-First Service Worker palla-pwa-v117 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v117';
 const PRECACHE_ASSETS = [
   "./index.html",
+  "./codex-v2/index.html",
   "./palla.html",
   "./manifest.webmanifest",
   "./favicon.svg",
@@ -10,34 +11,34 @@ const PRECACHE_ASSETS = [
   "./icon-maskable-512.png",
   "./assets/css/fonts.8fe0705d.css",
   "./assets/css/tailwind.8dbd7fc6.css",
-  "./assets/css/app.4c6b3f13.css",
-  "./assets/css/design-tokens.54712470.css",
+  "./assets/css/app.866c4c0c.css",
+  "./assets/css/design-tokens.3e5424db.css",
   "./assets/css/minimal-theme-v85.e9752712.css",
   "./assets/css/v98-design-system.61b20b9b.css",
   "./assets/css/rebuild-ui.68429c49.css",
-  "./assets/css/quiz-canvas.cdbb4804.css",
+  "./assets/css/quiz-canvas.88857d09.css",
   "./assets/js/qb-topic-classifier.26fada7e.js",
   "./assets/js/qb-engine.374b05ce.js",
   "./assets/js/store.418d83f3.js",
   "./assets/js/compute-worker.3e47a3d0.js",
-  "./assets/js/module-app.a0beddb4.js",
-  "./assets/js/chrome-ui.360e44a8.js",
+  "./assets/js/module-app.f390862b.js",
+  "./assets/js/chrome-ui.faefedb0.js",
   "./assets/js/glass-cursor.ac5da61a.js",
   "./assets/js/live-room-studio.6e3387d8.js",
   "./assets/js/layout-schema.b6270c7f.js",
-  "./assets/js/book-sheet-engine.d6d61c6c.js",
+  "./assets/js/book-sheet-engine.e9ea5391.js",
   "./assets/js/flowchart-engine.4ad7176f.js",
   "./assets/js/quick-peek.d048fa01.js",
-  "./assets/js/auto-hide-header.501b62dc.js",
+  "./assets/js/auto-hide-header.54fbb29f.js",
   "./assets/js/universal-filter.83983e7a.js",
   "./assets/js/desktop-sidebar-modes.abd400c1.js",
   "./assets/js/pro-features.ad909547.js",
-  "./assets/js/unified-header-ux.df0f3886.js",
+  "./assets/js/unified-header-ux.8063236e.js",
   "./assets/js/icon-first-ui.9fe7e3c2.js",
-  "./assets/js/unified-command-bar.b7ce9d0a.js",
+  "./assets/js/unified-command-bar.dcbc2938.js",
   "./assets/js/cross-vault.4859dcd4.js",
-  "./assets/js/qbank-upgrade.4242db8c.js",
-  "./assets/js/rebuild-ui.ae4a47b9.js",
+  "./assets/js/qbank-upgrade.ce2aa120.js",
+  "./assets/js/rebuild-ui.532dc334.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
@@ -87,21 +88,20 @@ const PRECACHE_ASSETS = [
   "./data/formulas/physics-1.0714a0f9.json",
   "./data/formulas/physics-2.23926f1d.json",
   "./data/default-qbank.da950523.json",
-  "./data/manifest.4d54676a.json"
+  "./data/manifest.8e66f55e.json"
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(PRECACHE_ASSETS.map((u) => cache.add(new Request(u, { cache: 'reload' })))))
-      .then(() => self.skipWaiting())
+      .then((cache) => cache.addAll(PRECACHE_ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => /^palla-pwa-v[0-9]+$/.test(k) && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -112,6 +112,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  if (req.mode === 'navigate' && url.pathname === new URL('./codex-v2/', self.location).pathname) {
+    const target = new URL('./palla.html', self.location);
+    target.search = url.search;
+    event.respondWith(Response.redirect(target.href, 302));
+    return;
+  }
   const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/sw.js') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/');
   if (isHtml) {
     event.respondWith((() => {
@@ -129,7 +135,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => {
           if (tid) clearTimeout(tid);
-          return caches.match(req, { ignoreSearch: true }).then((m) => m || caches.match('./palla.html'));
+          return caches.match(req, { ignoreSearch: true, cacheName: CACHE_NAME }).then((m) => m || caches.match('./palla.html', { cacheName: CACHE_NAME }));
         });
     })());
     return;
@@ -137,7 +143,7 @@ self.addEventListener('fetch', (event) => {
 
   // Cache-First for immutable content-hashed assets, fonts, KaTeX, and formula JSON chunks
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { cacheName: CACHE_NAME }).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((resp) => {
         if (resp && resp.status === 200) {
@@ -150,6 +156,4 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-self.addEventListener('message', (event) => {
-  if (event.data === 'SKIP_WAITING') self.skipWaiting();
-});
+// No forced takeover. Activation waits for existing sessions to finish.

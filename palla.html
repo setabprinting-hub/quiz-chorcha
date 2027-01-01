@@ -30,21 +30,6 @@
         window.__pallaBIP = null;
       });
       try {
-        var logoSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" fill="none">' +
-          '<defs><linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">' +
-          '<stop offset="0%" stop-color="#1E1B4B"/><stop offset="50%" stop-color="#0E1020"/><stop offset="100%" stop-color="#082F49"/></linearGradient>' +
-          '<radialGradient id="v" cx="22%" cy="18%" r="65%"><stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.72"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>' +
-          '<radialGradient id="c" cx="82%" cy="84%" r="62%"><stop offset="0%" stop-color="#22D3EE" stop-opacity="0.58"/><stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/></radialGradient></defs>' +
-          '<rect width="64" height="64" rx="14" fill="url(#bg)"/><rect width="64" height="64" rx="14" fill="url(#v)"/><rect width="64" height="64" rx="14" fill="url(#c)"/>' +
-          '<rect x="1" y="1" width="62" height="62" rx="13" stroke="#A78BFA" stroke-opacity="0.5" stroke-width="1.5"/>' +
-          '<g transform="translate(32 32) scale(0.94)">' +
-          '<g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE"/>' +
-          '<path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/>' +
-          '<path d="M11.8 11.8 L17.6 17.6" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round"/><circle cx="18.9" cy="18.9" r="2.6" fill="#A78BFA"/></g>' +
-          '<path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF"/>' +
-          '<path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/>' +
-          '<path d="M11.8 11.8 L17.6 17.6" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round"/><circle cx="18.9" cy="18.9" r="2.6" fill="#38BDF8"/></g></svg>';
-        var svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(logoSvg);
         var href = String((window.location && window.location.href) || '');
         var isHttp = href.indexOf('http://') === 0 || href.indexOf('https://') === 0;
         var touchEl = document.getElementById('apple-touch-icon-link');
@@ -59,55 +44,9 @@
             navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(function() {});
           }
         } else {
-          if (favEl) favEl.href = svgDataUrl;
-          var iconUrl = svgDataUrl;
+          var iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" width=\"64\" height=\"64\" aria-hidden=\"true\">\n  <rect width=\"64\" height=\"64\" rx=\"21\" fill=\"#342454\"/>\n  <path fill=\"#d9c3ff\" d=\"M9 17Q21 14 30 23V51Q21 44 9 45Z\"/>\n  <path fill=\"#82e9cf\" d=\"M34 23Q44 14 55 17V45Q44 44 34 51Z\"/>\n  <path fill=\"none\" stroke=\"#342454\" stroke-width=\"3.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\" d=\"M16 25Q24 25 25 34Q20 29 16 34M25 27V40M40 29l3 3 7-9\"/>\n  <circle cx=\"32\" cy=\"12\" r=\"4.5\" fill=\"#ffb5c6\"/>\n</svg>");
           var iconType = 'image/svg+xml';
-          var cvs = document.createElement('canvas');
-          if (cvs && cvs.getContext) {
-            cvs.width = 192; cvs.height = 192;
-            var ctx = cvs.getContext('2d');
-            if (ctx) {
-              var g = ctx.createLinearGradient(0, 0, 192, 192);
-              g.addColorStop(0, '#1E1B4B'); g.addColorStop(0.5, '#0E1020'); g.addColorStop(1, '#082F49');
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              if (ctx.roundRect) ctx.roundRect(0, 0, 192, 192, 42); else ctx.rect(0, 0, 192, 192);
-              ctx.fill();
-              var rv = ctx.createRadialGradient(42, 34, 4, 42, 34, 120);
-              rv.addColorStop(0, 'rgba(139,92,246,0.72)'); rv.addColorStop(1, 'rgba(139,92,246,0)');
-              ctx.fillStyle = rv; ctx.fillRect(0, 0, 192, 192);
-              var rc = ctx.createRadialGradient(156, 160, 4, 156, 160, 118);
-              rc.addColorStop(0, 'rgba(34,211,238,0.58)'); rc.addColorStop(1, 'rgba(34,211,238,0)');
-              ctx.fillStyle = rc; ctx.fillRect(0, 0, 192, 192);
-              function drawSword(mirror, bladeCol, guardCol, pommelCol) {
-                ctx.save();
-                ctx.translate(96, 96);
-                ctx.scale(mirror ? -2.82 : 2.82, 2.82);
-                ctx.fillStyle = bladeCol;
-                ctx.beginPath();
-                ctx.moveTo(-19, -19); ctx.lineTo(-12.5, -17); ctx.lineTo(10.5, 7); ctx.lineTo(7, 10.5); ctx.lineTo(-17, -12.5);
-                ctx.closePath(); ctx.fill();
-                ctx.fillStyle = guardCol;
-                ctx.beginPath();
-                ctx.moveTo(13.5, 4.2); ctx.quadraticCurveTo(15.6, 3.0, 16.2, 4.9); ctx.lineTo(14.4, 8.6);
-                ctx.lineTo(8.6, 14.4); ctx.lineTo(4.9, 16.2); ctx.quadraticCurveTo(3.0, 15.6, 4.2, 13.5);
-                ctx.closePath(); ctx.fill();
-                ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-                ctx.beginPath(); ctx.moveTo(11.8, 11.8); ctx.lineTo(17.5, 17.5); ctx.stroke();
-                ctx.fillStyle = pommelCol;
-                ctx.beginPath(); ctx.arc(18.9, 18.9, 2.6, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.beginPath(); ctx.arc(18.9, 18.9, 1.15, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-              }
-              drawSword(true, '#E0F2FE', '#67E8F9', '#A78BFA');
-              drawSword(false, '#FFFFFF', '#C4B5FD', '#38BDF8');
-              var pngUrl = cvs.toDataURL('image/png');
-              if (pngUrl && pngUrl.indexOf('data:image/png') === 0) {
-                iconUrl = pngUrl; iconType = 'image/png';
-              }
-            }
-          }
+          if (favEl) favEl.href = iconUrl;
           if (touchEl) touchEl.href = iconUrl;
           var manifestObj = {
             name: 'Palla — কাস্টম কুইজ ও লাইভ ব্যাটেল',
@@ -271,12 +210,12 @@
   <link rel="stylesheet" href="./assets/css/fonts.8fe0705d.css" />
   <link rel="stylesheet" href="./assets/css/tailwind.8dbd7fc6.css" />
   <link rel="stylesheet" href="./assets/vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="./assets/css/app.4c6b3f13.css" />
-  <link rel="stylesheet" href="./assets/css/design-tokens.54712470.css" />
+  <link rel="stylesheet" href="./assets/css/app.866c4c0c.css" />
+  <link rel="stylesheet" href="./assets/css/design-tokens.3e5424db.css" />
   <link rel="stylesheet" href="./assets/css/minimal-theme-v85.e9752712.css" />
   <link rel="stylesheet" href="./assets/css/v98-design-system.61b20b9b.css" />
   <link rel="stylesheet" href="./assets/css/rebuild-ui.68429c49.css" />
-  <link rel="stylesheet" href="./assets/css/quiz-canvas.cdbb4804.css" />
+  <link rel="stylesheet" href="./assets/css/quiz-canvas.88857d09.css" />
   <script defer src="./assets/vendor/katex/katex.min.js"></script>
   <script defer src="./assets/vendor/katex/auto-render.min.js"></script>
 </head>
@@ -503,7 +442,13 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-        <div class="palla-logo-badge w-8 h-8 sm:w-9 sm:h-9"><svg class="palla-battle-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="translate(32 32) scale(1.12)"><g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE" fill-opacity="0.92"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/></g></svg></div>
+        <div class="palla-logo-badge w-8 h-8 sm:w-9 sm:h-9"><svg class="palla-battle-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+  <rect width="64" height="64" rx="21" fill="#342454"/>
+  <path fill="#d9c3ff" d="M9 17Q21 14 30 23V51Q21 44 9 45Z"/>
+  <path fill="#82e9cf" d="M34 23Q44 14 55 17V45Q44 44 34 51Z"/>
+  <path fill="none" stroke="#342454" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" d="M16 25Q24 25 25 34Q20 29 16 34M25 27V40M40 29l3 3 7-9"/>
+  <circle cx="32" cy="12" r="4.5" fill="#ffb5c6"/>
+</svg></div>
         <span class="font-bold text-sm sm:text-lg tracking-tight text-white truncate palla-word">Palla</span>
       </div>
     </div>
@@ -553,7 +498,13 @@
       <!-- Brand Header (ALWAYS pinned at top — never scrolls out of view!) -->
       <div id="sidebar-pinned-hdr" class="px-4 py-3.5 flex items-center justify-between gap-2 border-b border-[#252A3B]/70 shrink-0 bg-[#11141E]">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="palla-logo-badge w-10 h-10"><svg class="palla-battle-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="translate(32 32) scale(1.12)"><g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE" fill-opacity="0.92"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/></g></svg></div>
+          <div class="palla-logo-badge w-10 h-10"><svg class="palla-battle-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+  <rect width="64" height="64" rx="21" fill="#342454"/>
+  <path fill="#d9c3ff" d="M9 17Q21 14 30 23V51Q21 44 9 45Z"/>
+  <path fill="#82e9cf" d="M34 23Q44 14 55 17V45Q44 44 34 51Z"/>
+  <path fill="none" stroke="#342454" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" d="M16 25Q24 25 25 34Q20 29 16 34M25 27V40M40 29l3 3 7-9"/>
+  <circle cx="32" cy="12" r="4.5" fill="#ffb5c6"/>
+</svg></div>
           <div class="min-w-0">
             <h1 class="font-bold text-base leading-tight text-white truncate palla-word">Palla</h1>
             <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-emerald-400 mt-0.5">৩-জন লাইভ ব্যাটেল</span>
@@ -631,6 +582,7 @@
               </span>
               <span class="truncate">ফ্লো চার্ট</span>
             </div>
+            <span id="sidebar-flow-count" class="tabular-nums text-xs font-bold"></span>
           </button>
 <button data-nav="formulas" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -823,327 +775,86 @@
       <!-- ========================================================= -->
       <!-- VIEW 1: BATTLE HUB & EXACT QUESTION BUILDER               -->
       <!-- ========================================================= -->
-      <section id="view-dashboard" class="view-section flex-1 px-3.5 py-4 sm:p-6 lg:p-7 max-w-[1380px] mx-auto w-full min-w-0 max-w-full overflow-x-clip space-y-4 sm:space-y-5 rw-view">
-        <!-- Top Header Row (Loud + Auro clean minimal bar) -->
-        <div class="pv-hero pv-appear" style="--stagger:0">
-          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5 min-w-0">
-              <div id="db-av" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-violet-500/15 border border-violet-400/35 flex items-center justify-center text-violet-300 shrink-0 overflow-hidden shadow-lg shadow-violet-950/50">
-                <div class="palla-logo-badge w-full h-full border-0"><svg class="palla-battle-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="translate(32 32) scale(1.12)"><g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE" fill-opacity="0.92"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/></g></svg></div>
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap mb-1">
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    লাইভ ড্যাশবোর্ড
-                  </span>
-                  <span id="db-date-tag" class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 bangla-date-bold font-bold"></span>
-                </div>
-                <h2 id="db-name" class="text-2xl sm:text-3xl lg:text-[32px] font-extrabold tracking-tight leading-none truncate">স্বাগতম, Palla</h2>
-                <p id="db-subtitle" class="text-sm sm:text-base text-slate-400 mt-0.5 truncate text-opacity-90">আজকের প্রস্তুতি, অ্যাকুরেসি ও স্টাডি অ্যাক্টিভিটি এক নজরে।</p>
-              </div>
-            </div>
+<section id="view-dashboard" class="view-section studio-home" aria-label="ড্যাশবোর্ড">
+  <div class="day-grid">
+    <article class="day-welcome">
+      <div class="day-intro"><div id="db-av"></div><span id="db-date-tag"></span></div>
+      <h1 id="db-name">স্বাগতম, Palla</h1>
+      <p id="db-subtitle">আজ কী নিয়ে চর্চা করবে?</p>
+      <div class="m-split">
+        <button type="button" data-go="home"><svg data-symbol="home"></svg>নতুন ব্যাটেল</button>
+        <button type="button" popovertarget="battle-links" aria-label="আরও ব্যাটেল অপশন"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div id="battle-links" popover><button data-go="rooms">চলমান রুম</button><button data-go="saved-quizzes">সেভ করা কুইজ</button></div>
+      </div>
+      <svg class="day-orbit" viewBox="0 0 252 222" aria-hidden="true">
+        <g transform="translate(128 112) rotate(-32)">
+          <ellipse rx="130" ry="61" fill="none" stroke="#d4c7ff" stroke-width="2"/>
+          <path fill="#b4e9d8" d="M-66-4A66 66 0 1 1 66-4Z"/>
+          <path fill="currentColor" d="M-66 4A66 66 0 0 0 66 4Z"/>
+          <circle cx="-8" cy="-40" r="10" fill="#162321"/>
+          <circle cx="19" cy="-40" r="10" fill="#162321"/>
+          <path d="M-20 21Q0 42 20 21" fill="none" stroke="#21151c" stroke-width="7" stroke-linecap="round"/>
+          <path d="M-92 43Q-26 78 72 51" stroke="#fff" stroke-width="3" fill="none"/>
+          <circle cx="-92" cy="43" r="13" fill="#ffdc89"/>
+        </g>
+        <path d="M34 22Q36 43 55 45Q36 48 34 67Q32 48 13 45Q32 43 34 22" fill="#fff"/>
+      </svg>
+    </article>
+    <article class="day-goal">
+      <h2>আজকের লক্ষ্য</h2><strong id="db-goal-badge"></strong>
+      <div class="day-meter"><div id="db-goal-fill"></div></div>
+      <p id="db-goal-msg"></p>
+      <button data-go="qbank">প্রশ্ন ব্যাংক <svg data-symbol="next"></svg></button>
+    </article>
+    <div class="day-row"><h2>আমার অগ্রগতি</h2>
+      <div id="db-range-tabs" role="group" aria-label="সময়সীমা">
+        <button data-db-range="7" aria-pressed="true" class="active">৭ দিন</button>
+        <button data-db-range="30" aria-pressed="false">৩০ দিন</button>
+        <button data-db-range="all" aria-pressed="false">সব</button>
+      </div>
+    </div>
+    <div class="day-stats">
+      <button data-go="history"><svg data-symbol="trophy"></svg>মোট ম্যাচ<strong id="db-kpi-matches"></strong><small id="db-kpi-matches-delta"></small></button>
+      <button data-go="history"><svg data-symbol="accuracy"></svg>সঠিক উত্তর<strong id="db-kpi-accuracy"></strong><small id="db-kpi-accuracy-delta"></small></button>
+      <button data-go="home"><svg data-symbol="time"></svg>উত্তরের সময়<strong id="db-kpi-speed"></strong><small id="db-kpi-streak">গড় সময়</small></button>
+      <button data-go="formulas"><svg data-symbol="formulas"></svg>স্টাডি ভল্ট<strong id="db-kpi-vault"></strong><small>উপকরণ</small></button>
+    </div>
+    <article class="day-library">
+      <h2>পড়ার টেবিল</h2>
+      <nav aria-label="সরাসরি খোলো">
+        <button data-go="formulas"><svg data-symbol="formulas"></svg>সূত্র ভান্ডার<b data-count="formulas"></b></button>
+        <button data-go="qbank"><svg data-symbol="qbank"></svg>প্রশ্ন ব্যাংক<b data-count="qbank"></b></button>
+        <button data-go="graphs"><svg data-symbol="graphs"></svg>গ্রাফ<b data-count="graphs"></b></button>
+        <button data-go="flow"><svg data-symbol="flow"></svg>ফ্লো চার্ট<b data-count="flow"></b></button>
+        <button data-go="saved-quizzes"><svg data-symbol="saved-quizzes"></svg>সেভ করা কুইজ<b data-count="saved-quizzes"></b></button>
+        <button data-go="home"><svg data-symbol="home"></svg>কুইজ তৈরি<b data-count="home"></b></button>
+      </nav>
+    </article>
+    <article class="day-recent">
+      <header><h2>সাম্প্রতিক ম্যাচ</h2><button data-go="history">সব দেখো <svg data-symbol="next"></svg></button></header>
+      <div id="db-recent-list"></div>
+    </article>
+    <article class="day-trend"><header><h2>সঠিক উত্তরের হার</h2><span id="db-trend-badge"></span></header><div id="db-spline-chart"></div></article>
+    <article class="day-score">
+      <h2>গড় স্কোর</h2>
+      <div class="day-ring">
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="10" aria-hidden="true">
+          <circle cx="60" cy="60" r="48" opacity=".15"/>
+          <circle id="db-gauge-arc" cx="60" cy="60" r="48" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59" transform="rotate(-90 60 60)"/>
+        </svg>
+        <strong id="db-gauge-score"></strong>
+      </div>
+      <footer>সঠিক <b id="db-mini-correct"></b> ভুল <b id="db-mini-wrong"></b> বাদ <b id="db-mini-skip"></b></footer>
+    </article>
+    <article class="day-calendar">
+      <header><h2>চর্চার দিন</h2><span id="db-active-days-pill"></span></header>
+      <div id="db-heatmap-dow"></div><div id="db-heatmap-grid"></div>
+      <p id="db-heatmap-hint">তারিখ বেছে নাও</p>
+    </article>
+    <article class="day-week"><header><h2>গত সাত দিন</h2><span id="db-bar-total"></span></header><div id="db-bar-chart"></div></article>
+  </div>
+</section>
 
-            <div class="flex items-center gap-2 flex-wrap min-w-0">
-              <div class="pv-seg-group" id="db-range-tabs" role="tablist" aria-label="সময়সীমা">
-                <button type="button" data-db-range="7" class="pv-seg-btn active">৭ দিন</button>
-                <button type="button" data-db-range="30" class="pv-seg-btn">৩০ দিন</button>
-                <button type="button" data-db-range="all" class="pv-seg-btn">সব</button>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <div class="m-split"><button type="button" data-go="home" class="pv-pill-white inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-[13px] shrink-0">
-                  <span class="w-4 h-4 inline-flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M4.5 4.5 14.5 14.5"/><path d="M4.5 4.5 8 5.2 16 13.2"/><path d="M12.5 16.5 16.5 12.5"/><path d="M15.2 15.2 19.2 19.2"/><path d="M19.5 4.5 13 11"/><path d="M19.5 4.5 16 5.2 11.8 9.4"/><path d="M11.5 16.5 7.5 12.5"/><path d="M8.8 15.2 4.8 19.2"/></svg></span>
-                  <span>নতুন ব্যাটেল</span>
-                </button>
-                <button type="button" popovertarget="battle-links" aria-label="আরও ব্যাটেল অপশন"><svg width="24" height="24" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                <div id="battle-links" popover><button data-go="rooms">চলমান রুম</button><button data-go="saved-quizzes">সেভ করা কুইজ</button></div>
-                </div>
-                <button type="button" class="hidden open-pwa-install-trigger btn-fx items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-xs font-bold text-slate-200 shrink-0" title="Web App ইনস্টল">
-                  <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-                  <span>অ্যাপ ইনস্টল</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-
-        <!-- Study metrics, preserved data bindings -->
-        <div class="rw-kpi-grid grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-          <button type="button" data-go="history" class="pv-glass pv-kpi pv-appear text-left group min-w-0 hover:translate-y-1 hover:shadow-lg transition-transform active:scale-95" style="--stagger:1;--kpi-glow:rgba(139,92,246,0.28);--kpi-border:rgba(167,139,250,0.42);--kpi-glow-hover:rgba(139,92,246,0.4);--kpi-border-hover:rgba(167,139,250,0.5)">
-            <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
-              <span class="pv-kpi-icon bg-violet-500/10 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 border border-violet-300 dark:border-violet-400/25 rounded-lg">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              </span>
-              <svg class="pv-kpi-arrow w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-            </div>
-            <div class="relative z-10">
-              <div class="text-[11px] font-semibold text-slate-400">মোট ম্যাচ ও কুইজ</div>
-              <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="db-kpi-matches" class="text-2xl sm:text-[28px] font-black tracking-tight tabular-nums">০</span>
-                <span id="db-kpi-matches-delta" class="text-[10.5px] font-bold px-1.5 py-0.5 rounded-full bg-violet-500/20 text-violet-300 hover:text-violet-100 transition-colors">লাইভ</span>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" data-go="history" class="pv-glass pv-kpi pv-appear text-left group min-w-0 hover:translate-y-1 hover:shadow-lg transition-transform active:scale-95" style="--stagger:2;--kpi-glow:rgba(52,211,153,0.25);--kpi-border:rgba(52,211,153,0.42);--kpi-glow-hover:rgba(52,211,153,0.4);--kpi-border-hover:rgba(52,211,153,0.5)">
-            <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
-              <span class="pv-kpi-icon bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-400/25 rounded-lg">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path class="v21-chk-path" pathLength="100" d="M8.1 12.1 10.8 14.8 15.9 9.3"/></svg>
-              </span>
-              <svg class="pv-kpi-arrow w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-            </div>
-            <div class="relative z-10">
-              <div class="text-[11px] font-semibold text-slate-400">গড় সঠিকতার হার</div>
-              <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="db-kpi-accuracy" class="text-2xl sm:text-[28px] font-black tracking-tight tabular-nums">০%</span>
-                <span id="db-kpi-accuracy-delta" class="text-[10.5px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 hover:text-emerald-100 transition-colors">সঠিক</span>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" data-go="home" class="pv-glass pv-kpi pv-appear text-left group min-w-0 hover:translate-y-1 hover:shadow-lg transition-transform active:scale-95" style="--stagger:3;--kpi-glow:rgba(56,189,248,0.26);--kpi-border:rgba(56,189,248,0.42);--kpi-glow-hover:rgba(56,189,248,0.4);--kpi-border-hover:rgba(56,189,248,0.5)">
-            <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
-              <span class="pv-kpi-icon bg-sky-500/10 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300 border border-sky-300 dark:border-sky-400/25 rounded-lg">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
-              </span>
-              <svg class="pv-kpi-arrow w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-            </div>
-            <div class="relative z-10">
-              <div class="text-[11px] font-semibold text-slate-400">গড় উত্তর সময়</div>
-              <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="db-kpi-speed" class="text-2xl sm:text-[28px] font-black tracking-tight tabular-nums">--s</span>
-                <span id="db-kpi-streak" class="text-[10.5px] font-bold px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 hover:text-sky-100 transition-colors">গতি</span>
-              </div>
-            </div>
-          </button>
-
-          <button type="button" data-go="formulas" class="pv-glass pv-kpi pv-appear text-left group min-w-0 hover:translate-y-1 hover:shadow-lg transition-transform active:scale-95" style="--stagger:4;--kpi-glow:rgba(251,191,36,0.22);--kpi-border:rgba(251,191,36,0.38);--kpi-glow-hover:rgba(251,191,36,0.4);--kpi-border-hover:rgba(251,191,36,0.5)">
-            <div class="relative z-10 flex items-start justify-between gap-2 mb-3">
-              <span class="pv-kpi-icon bg-amber-500/10 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-300 dark:border-amber-400/25 rounded-lg">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6.5 8L6 20h12"/></svg>
-              </span>
-              <svg class="pv-kpi-arrow w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-            </div>
-            <div class="relative z-10">
-              <div class="text-[11px] font-semibold text-slate-400">স্টাডি ভান্ডার</div>
-              <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="db-kpi-vault" class="text-2xl sm:text-[28px] font-black tracking-tight tabular-nums">০</span>
-                <span class="text-[10.5px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 hover:text-amber-100 transition-colors">মোট রিসোর্স</span>
-              </div>
-            </div>
-          </button>
-        </div>
-
-        <!-- Daily Study Target Bar (Actionable Live Goal!) -->
-        <div class="rw-daily-goal pv-glass pv-appear px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="--stagger:0.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500/25 to-cyan-500/20 border border-violet-400/30 text-violet-300 inline-flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
-            </span>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold flex items-center gap-2">
-                <span>আজকের লক্ষ্য</span>
-                <span id="db-goal-badge" class="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 text-[10px] font-bold tabular-nums">0 / 20 প্রশ্ন</span>
-              </div>
-              <div class="text-[10.5px] text-slate-400 truncate" id="db-goal-msg">প্রতিদিন অন্তত ২০টি প্রশ্ন সমাধান করলে প্রস্তুতি দ্রুত পাকা হয়।</div>
-            </div>
-          </div>
-          <div class="w-full sm:w-56 h-2.5 rounded-full bg-slate-500/15 border border-slate-500/20 overflow-hidden shrink-0">
-            <div id="db-goal-fill" class="h-full rounded-full transition-all duration-700" style="width:4%;background:var(--ex-accent)"></div>
-          </div>
-        </div>
-
-        <!-- Hero 3-Column Analytics Row: Spline Chart + Radial Ring Gauge + Activity Heatmap -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <!-- Dual-Line Smooth Spline Chart (Loud + Auro + Alexatel) -->
-          <div class="pv-glass pv-appear lg:col-span-5 p-4 sm:p-5 flex flex-col justify-between rounded-2xl" style="--stagger:5">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div>
-                <h3 class="text-sm sm:text-base font-extrabold tracking-tight">পারফরম্যান্স ট্রেন্ড</h3>
-                <div class="flex items-center gap-3 mt-1.5 text-[10px] font-bold text-slate-400">
-                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white/5 border border-white/5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.6)]"></span>
-                    সঠিকতা (%)
-                  </span>
-                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white/5 border border-white/5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-lime-400 shadow-[0_0_8px_rgba(163,230,53,0.6)]"></span>
-                    লক্ষ্য (৭৫%)
-                  </span>
-                </div>
-              </div>
-              <span id="db-trend-badge" class="px-3 py-1 rounded-xl bg-violet-500/15 border border-violet-400/25 text-[11px] font-bold text-violet-300 tabular-nums shadow-sm shadow-violet-500/10">রেডি</span>
-            </div>
-            <div id="db-spline-chart" class="w-full h-[185px] flex items-center justify-center relative"></div>
-          </div>
-
-          <!-- Radial Readiness Ring Gauge (Deep Blue reference) -->
-          <div class="pv-glass pv-appear lg:col-span-3 p-4 sm:p-5 flex flex-col justify-between rounded-2xl" style="--stagger:6">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-sm sm:text-base font-extrabold tracking-tight">প্রস্তুতি স্কোর</h3>
-              <span class="w-7 h-7 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
-              </span>
-            </div>
-            <div class="flex items-center justify-center my-2 relative">
-              <svg viewBox="0 0 120 120" class="w-[138px] h-[138px]" preserveAspectRatio="xMidYMid meet">
-                <defs>
-                  <linearGradient id="pvGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#8B5CF6"/>
-                    <stop offset="52%" stop-color="#22D3EE"/>
-                    <stop offset="100%" stop-color="#34D399"/>
-                  </linearGradient>
-                </defs>
-                <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(148,163,184,0.13)" stroke-width="10"/>
-                <circle id="db-gauge-arc" class="pv-gauge-ring" cx="60" cy="60" r="48" fill="none" stroke="url(#pvGaugeGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="301.59" transform="rotate(-90 60 60)"/>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="db-gauge-score" class="text-[28px] font-black tracking-tight tabular-nums leading-none">০.০</span>
-                <span class="text-[10px] font-bold text-slate-400 mt-1">/ ১০ স্কোর</span>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2 text-center text-[10.5px] font-bold">
-              <div class="rounded-2xl py-2 bg-emerald-500/10 border border-emerald-400/20 text-emerald-300 hover:bg-emerald-500/15 transition-colors">
-                <div id="db-mini-correct" class="text-base font-black tabular-nums leading-tight">০</div>
-                <div class="text-[9px] uppercase tracking-wider opacity-70">সঠিক</div>
-              </div>
-              <div class="rounded-2xl py-2 bg-rose-500/10 border border-rose-400/20 text-rose-300 hover:bg-rose-500/15 transition-colors">
-                <div id="db-mini-wrong" class="text-base font-black tabular-nums leading-tight">০</div>
-                <div class="text-[9px] uppercase tracking-wider opacity-70">ভুল</div>
-              </div>
-              <div class="rounded-2xl py-2 bg-slate-500/10 border border-slate-400/20 text-slate-300 hover:bg-slate-500/15 transition-colors">
-                <div id="db-mini-skip" class="text-base font-black tabular-nums leading-tight">০</div>
-                <div class="text-[9px] uppercase tracking-wider opacity-70">ফাঁকা</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Purple Glowing Activity Block Matrix (Signature Loud Reference!) -->
-          <div class="pv-glass pv-appear lg:col-span-4 p-4 sm:p-5 flex flex-col justify-between rounded-2xl" style="--stagger:7">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div>
-                <h3 class="text-sm sm:text-base font-extrabold tracking-tight">স্টাডি অ্যাক্টিভিটি</h3>
-                <p class="text-[10.5px] text-slate-400 mt-0.5">গত ৩৫ দিনের অনুশীলন</p>
-              </div>
-              <span id="db-active-days-pill" class="px-2 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/25 text-[10.5px] font-bold text-violet-300 tabular-nums">০ দিন</span>
-            </div>
-            <div id="db-heatmap-dow" class="grid grid-cols-7 gap-1.5 mb-1 text-center text-[9.5px] font-extrabold text-slate-400"></div>
-            <div id="db-heatmap-grid" class="grid grid-cols-7 gap-1.5 my-auto"></div>
-            <div class="flex items-center justify-between text-[10px] font-semibold text-slate-400 mt-3 pt-2 border-t border-[var(--pv-border)]">
-              <span id="db-heatmap-hint">তারিখে ট্যাপ/হোভার করো</span>
-              <span class="inline-flex items-center gap-1">কম
-                <i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:rgba(139,92,246,0.22)"></i>
-                <i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:rgba(139,92,246,0.48)"></i>
-                <i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#7C3AED"></i>
-                <i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#5B21B6"></i>
-                বেশি</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Second Row: Glowing Vertical Bar Chart (Auro) + Recent Matches (Loud/Alexatel) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="pv-glass pv-appear lg:col-span-7 p-4 sm:p-5 flex flex-col" style="--stagger:8">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div>
-                <h3 class="text-sm sm:text-base font-extrabold tracking-tight">সাপ্তাহিক অনুশীলন ভলিউম</h3>
-                <p class="text-[10.5px] text-slate-400 mt-0.5">প্রতিদিন কতটি প্রশ্ন সমাধান করেছ</p>
-              </div>
-              <span id="db-bar-total" class="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/25 text-[11px] font-bold text-cyan-300 tabular-nums">০ প্রশ্ন</span>
-            </div>
-            <div id="db-bar-chart" class="flex-1 min-h-[168px] flex items-end justify-between gap-2.5 pt-6 px-1"></div>
-          </div>
-
-          <div class="pv-glass pv-appear lg:col-span-5 p-4 sm:p-5 flex flex-col" style="--stagger:9">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <h3 class="text-sm sm:text-base font-extrabold tracking-tight">সাম্প্রতিক ব্যাটেল ও কুইজ</h3>
-              <button type="button" data-go="history" class="text-[11px] font-bold text-violet-300 hover:text-white transition">সব দেখো →</button>
-            </div>
-            <div id="db-recent-list" class="space-y-2 flex-1"></div>
-          </div>
-        </div>
-
-        <!-- Quick Study Vault Tiles (Alexatel clean unified cards — EXACT matching sidebar icons!) -->
-        <div class="pv-appear" style="--stagger:10">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm sm:text-base font-extrabold tracking-tight">কুইক অ্যাক্সেস ও স্টাডি ভল্ট</h3>
-            <span class="text-[11px] text-slate-400 font-semibold">১ ট্যাপে যেকোনো সেকশনে যাও</span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="home">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 inline-flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M4.5 4.5 14.5 14.5"/><path d="M4.5 4.5 8 5.2 16 13.2"/><path d="M12.5 16.5 16.5 12.5"/><path d="M15.2 15.2 19.2 19.2"/><path d="M19.5 4.5 13 11"/><path d="M19.5 4.5 16 5.2 11.8 9.4"/><path d="M11.5 16.5 7.5 12.5"/><path d="M8.8 15.2 4.8 19.2"/></svg></span>
-                <b data-count="home" class="text-cyan-300 tabular-nums text-lg">→</b>
-              </div>
-              <div>
-                <div class="text-xs font-extrabold leading-snug">ব্যাটেল ও কুইজ</div>
-                <small>নতুন ম্যাচ শুরু</small>
-              </div>
-            </button>
-
-            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="saved-quizzes">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-400/25 inline-flex items-center justify-center">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                </span>
-                <b data-count="saved-quizzes" class="tabular-nums">০</b>
-              </div>
-              <div>
-                <div class="text-xs font-extrabold leading-snug">সেভ করা কুইজ</div>
-                <small>আবার অনুশীলন</small>
-              </div>
-            </button>
-
-            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="qbank">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-teal-500/15 text-teal-300 border border-teal-400/25 inline-flex items-center justify-center">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
-                </span>
-                <b data-count="qbank" class="tabular-nums">০</b>
-              </div>
-              <div>
-                <div class="text-xs font-extrabold leading-snug">প্রশ্ন ব্যাংক (AI)</div>
-                <small>সার্চ ও বাছাই</small>
-              </div>
-            </button>
-
-            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="flow">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/25 inline-flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4"/><path d="M6.5 16v-2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/></svg></span>
-                <b data-count="flow" class="tabular-nums">৩</b>
-              </div>
-              <div>
-                <div class="text-xs font-extrabold leading-snug">ফ্লো চার্ট</div>
-                <small>বিক্রিয়া ম্যাপ</small>
-              </div>
-            </button>
-
-            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="formulas">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/25 inline-flex items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M18 4H6l6.5 8L6 20h12"/></svg></span>
-                <b data-count="formulas" class="tabular-nums">০</b>
-              </div>
-              <div>
-                <div class="text-xs font-extrabold leading-snug">সূত্র ভান্ডার</div>
-                <small>দ্রুত রিভিশন</small>
-              </div>
-            </button>
-
-            <button type="button" class="db-card group text-left flex flex-col gap-3" data-go="graphs">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-400/25 inline-flex items-center justify-center">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16c2-5 4-9 7-9 2 0 3 4 5 7"/></svg>
-                </span>
-                <b data-count="graphs" class="tabular-nums">০</b>
-              </div>
-              <div>
-                <div class="text-xs font-extrabold leading-snug">গ্রাফ ভান্ডার</div>
-                <small>ভিজ্যুয়াল নোট</small>
-              </div>
-            </button>
-          </div>
-        </div>
-      </section>
 <section id="view-flow" class="view-section hidden flex-1 p-4 pb-28 sm:p-6 lg:p-7 max-w-[1280px] mx-auto w-full space-y-4 rw-view">
       <!-- ========================================================= -->
       <!-- STICKY 2-LINE FLOWCHART HEADER (auto-hides smoothly on scroll!) -->
@@ -1151,10 +862,7 @@
       <div id="fl-top-chrome" class="space-y-1.5">
         <div class="flex items-center justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
-            <span class="w-8 h-8 rounded-xl bg-fuchsia-500/18 border border-fuchsia-400/35 text-fuchsia-400 inline-flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/><path d="M12 8v4"/><path d="M6.5 16v-2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v2"/></svg>
-            </span>
-            <h2 class="text-sm sm:text-lg font-extrabold tracking-tight whitespace-nowrap shrink-0">ফ্লো চার্ট</h2>
+            <div class="library-mark"><svg data-symbol="flow"></svg><h2>ফ্লো চার্ট</h2></div>
             <div id="fl-subj-bar" class="fl-subj-bar min-w-0 flex-1" style="contain:paint;overflow-x:auto;"></div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0 relative z-[2]">
@@ -1192,6 +900,7 @@
 
         <div id="fl-list" class="space-y-5"></div>
       </section>
+
 <section id="view-home" class="view-section hidden flex-1 px-3.5 py-4 sm:p-6 lg:px-8 lg:py-5 max-w-6xl mx-auto w-full rw-view">
 
         <!-- Sleek Single-Row Active Profile & Quick Command Toolbar -->
@@ -1245,21 +954,10 @@
           </div>
         </div>
 
-        <!-- TWO SIDE-BY-SIDE CARDS: CUSTOM QUESTION BUILDER (7 cols) + JOIN ROOM & PROFILES (5 cols) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6">
-
-          <!-- LEFT CARD: EXACT CUSTOM QUESTION BUILDER (HOST) -->
-          <div class="lg:col-span-7 dash-card-polish rounded-2xl glass-card border border-[#252A3B] p-4 sm:p-5 flex flex-col rw-panel">
-            <div class="flex items-start justify-between gap-2.5 mb-4 flex-wrap sm:flex-nowrap">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-violet-600/25">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                </span>
-                <div class="min-w-0">
-                  <h2 class="text-base sm:text-lg font-extrabold text-white leading-tight truncate">নিজের প্রশ্ন দিয়ে রুম তৈরি করো</h2>
-                  <p class="text-[11px] text-slate-400 mt-0.5 truncate">LaTeX সমীকরণ, গ্রাফ/ছবি ও ব্যাখ্যাসহ হোস্ট করো</p>
-                </div>
-              </div>
+        <div class="creator-workspace">
+          <div class="creator-compose">
+            <header class="desk-head">
+              <h2><svg data-symbol="home"></svg>কুইজ তৈরি</h2>
               <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
                 <button id="setup-pick-qbank-btn" type="button" onclick="window.PallaLiveRoom?.openCreator?.({ title: 'প্রশ্ন ব্যাংক রুম', questions: (window.PallaQBankAPI?.getFiltered?.() || window.PallaQBankAPI?.getAll?.() || []), openPicker: true, source: 'setup-picker' })" class="dash-btn-lift h-7 px-2.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap" title="প্রশ্ন ব্যাংক থেকে ফিল্টার করে বাছাই করো">
                   <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
@@ -1274,7 +972,7 @@
                   <span><span id="draft-question-count">০</span>টি</span>
                 </span>
               </div>
-            </div>
+            </header>
 
             <!-- Quiz Title & Battle Settings (Uniform h-10 + Crisp Icons) -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-3.5">
@@ -1689,7 +1387,7 @@
           </div>
 
           <!-- RIGHT CARD: JOIN ROOM WITH CODE + 3-PLAYER PROFILES -->
-          <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="creator-join">
 
             <!-- Join with Code Card -->
             <div class="dash-card-polish rounded-2xl glass-card border border-[#252A3B] p-4 sm:p-5 rw-panel">
@@ -1806,40 +1504,30 @@
       <!-- ========================================================= -->
       <!-- VIEW 2: DEDICATED OPEN ROOMS VIEW                         -->
       <!-- ========================================================= -->
-      <section id="view-rooms" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full rw-view">
-        <div class="mb-6 flex items-center justify-between flex-wrap gap-3 rw-page-header">
-          <div>
-            <h2 class="text-2xl font-bold text-white">চলমান ওপেন রুম</h2>
-            <p class="text-sm text-slate-400 mt-1">অপেক্ষমাণ যেকোনো রুমে ১-ক্লিকে জয়েন করুন অথবা অপ্রয়োজনীয়/পুরনো রুম মুছে ফেলুন।</p>
-          </div>
-          <button type="button" class="clear-all-rooms-btn hidden btn-fx px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-            <span>সব রুম খালি করো</span>
-          </button>
-        </div>
-        <div id="full-open-rooms-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 rw-resource-grid"></div>
-      </section>
+<section id="view-rooms" class="view-section hidden collection">
+  <header class="collection-bar">
+    <h1><svg data-symbol="rooms"></svg>চলমান রুম</h1>
+    <button class="clear-all-rooms-btn hidden"><svg data-symbol="trash"></svg>সব রুম খালি করো</button>
+  </header>
+  <div id="full-open-rooms-list" class="collection-list"></div>
+</section>
+
 
       <!-- ========================================================= -->
       <!-- VIEW 3: SAVED CUSTOM QUIZZES LIBRARY                      -->
       <!-- ========================================================= -->
-      <section id="view-saved-quizzes" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full rw-view">
-        <div class="flex items-center justify-between mb-6 flex-wrap gap-3 rw-page-header">
-          <div>
-            <h2 class="text-2xl font-bold text-white">সেভ করা কাস্টম কুইজ ও অফলাইন লাইব্রেরি</h2>
-            <p class="text-sm text-slate-400 mt-1">প্রতিটি কুইজ অফলাইনে স্থায়ীভাবে ক্যাশ করা থাকে — ইন্টারনেট ছাড়াও খেলো বা JSON ফাইলে ব্যাকআপ নাও।</p>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button id="export-quizzes-json-btn" type="button" class="btn-fx px-3.5 py-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-sky-300 text-xs font-bold">↓ JSON ব্যাকআপ</button>
-            <label for="import-quizzes-json-input" class="btn-fx cursor-pointer px-3.5 py-2.5 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-emerald-300 text-xs font-bold">JSON ইমপোর্ট</label>
-            <input id="import-quizzes-json-input" type="file" accept=".json,application/json" class="hidden" />
-            <button id="go-create-new-quiz-btn" class="btn-fx btn-sheen px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-bold">
-              নতুন কুইজ তৈরি করো
-            </button>
-          </div>
-        </div>
-        <div id="saved-quizzes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 rw-resource-grid"></div>
-      </section>
+<section id="view-saved-quizzes" class="view-section hidden collection">
+  <header class="collection-bar">
+    <h1><svg data-symbol="saved-quizzes"></svg>আমার কুইজ</h1>
+    <div class="collection-tools">
+      <button id="export-quizzes-json-btn" aria-label="JSON ব্যাকআপ" title="JSON ব্যাকআপ"><svg data-symbol="download"></svg>ব্যাকআপ</button>
+      <label for="import-quizzes-json-input">JSON আনো<input type="file" id="import-quizzes-json-input" class="sr-only" accept=".json,application/json"></label>
+      <button class="collection-main" id="go-create-new-quiz-btn"><svg data-symbol="plus"></svg>নতুন কুইজ</button>
+    </div>
+  </header>
+  <div id="saved-quizzes-grid" class="collection-list"></div>
+</section>
+
 
       <!-- ========================================================= -->
       <!-- VIEW 3B: MINIMAL QUESTION-FIRST QUESTION BANK (AI + EXAM) -->
@@ -1848,10 +1536,8 @@
         <!-- Strictly 2-Line Unified Sticky Header (Line 1: Identity + Subject Tabs + Single Font/Key/More/Add | Line 2: Search + Filters + View + Launch) -->
         <div id="palla-qb-top-chrome" class="pqb-top-chrome">
           <div id="palla-qb-shell-header" class="pqb-line1">
-            <div class="pqb-line1-left">
-              <span class="pqb-brand-ico" aria-hidden="true">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
-              </span>
+            <div class="pqb-line1-left library-mark">
+              <span class="pqb-brand-ico"><svg data-symbol="qbank"></svg></span>
               <h2 class="pqb-title">প্রশ্ন ব্যাংক</h2>
               <span id="qbank-total-badge" class="pqb-total-badge tabular-nums">০</span>
             </div>
@@ -1971,6 +1657,7 @@
         </div>
       </section>
 
+
       <!-- ========================================================= -->
       <!-- VIEW 3C: SUBJECT-WISE FORMULA VAULT (সূত্র ভান্ডার)         -->
       <!-- ========================================================= -->
@@ -2009,11 +1696,8 @@
           </div>
         </div>
         <div id="formula-hero-header" class="palla-cmd-row flex items-center justify-between gap-2.5 flex-wrap lg:flex-nowrap">
-          <div id="formula-cmd-left" class="min-w-0 flex items-center gap-2 shrink-0">
-            <span class="study-brand w-8 h-8 rounded-lg text-white flex items-center justify-center shadow-sm shadow-cyan-600/20 shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 4H6l7 8-7 8h12"/></svg>
-            </span>
-            <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight whitespace-nowrap">সূত্র ভান্ডার</h2>
+          <div id="formula-cmd-left" class="library-mark">
+            <span class="study-brand"><svg data-symbol="formulas"></svg></span><h2>সূত্র ভান্ডার</h2>
           </div>
           <!-- Inline Subject Pills (moved into single 46px command row — reclaims ~120px vertical space!) -->
           <div id="formula-subject-tabs" class="palla-subj-pills flex-1 min-w-0 order-3 lg:order-2"></div>
@@ -2418,11 +2102,6 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
             <div id="formula-paper-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
             <div id="formula-level-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
             <div id="formula-view-tabs" class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0"></div>
-            <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0" title="ফন্ট সাইজ ছোট/বড় করো">
-              <button id="formula-font-minus" type="button" class="btn-fx h-7 px-1.5 rounded-md text-[10.5px] font-extrabold text-slate-300 hover:text-white">A−</button>
-              <button id="formula-font-reset" type="button" class="btn-fx h-7 px-1 rounded-md text-[10px] font-bold text-cyan-300 tabular-nums">১০০%</button>
-              <button id="formula-font-plus" type="button" class="btn-fx h-7 px-1.5 rounded-md text-[10.5px] font-extrabold text-slate-300 hover:text-white">A+</button>
-            </div>
             <button id="formula-extra-opts-btn" type="button" class="fv-clean-btn h-8 px-2 rounded-lg text-[10.5px] font-bold inline-flex items-center gap-1 shrink-0" title="ক্রম, বাংলা/ইংরেজি ফন্ট ও হোভার সেটিংস" aria-expanded="false" aria-controls="formula-extra-opts-pop">
               <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/></svg>
               <span class="hidden sm:inline">সেটিংস</span>
@@ -2430,6 +2109,12 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           </div>
           <!-- Secondary Formula Settings Popover Row (closed by default — reclaims ~44px!) -->
           <div id="formula-extra-opts-pop" class="hidden flex items-center gap-1.5 flex-wrap pt-2 border-t border-[#252A3B]/70 min-w-0 w-full">
+            <div class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] shrink-0" title="ফন্ট সাইজ ছোট/বড় করো">
+              <button id="formula-font-minus" type="button" class="btn-fx h-7 px-1.5 rounded-md text-[10.5px] font-extrabold text-slate-300 hover:text-white">A−</button>
+              <button id="formula-font-reset" type="button" class="btn-fx h-7 px-1 rounded-md text-[10px] font-bold text-cyan-300 tabular-nums">১০০%</button>
+              <button id="formula-font-plus" type="button" class="btn-fx h-7 px-1.5 rounded-md text-[10.5px] font-extrabold text-slate-300 hover:text-white">A+</button>
+            </div>
+
             <select id="formula-sort-select" class="h-8 px-2 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10.5px] font-bold text-slate-200 outline-none cursor-pointer shrink-0 rw-field" title="সাজানোর ক্রম">
               <option value="chrono">সিলেবাস ক্রম (১ম → শেষ)</option>
               <option value="newest">নতুন আগে</option>
@@ -2500,17 +2185,13 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         <div id="formula-list-grid" class="space-y-4 min-w-0 max-w-full"></div>
       </section>
 
+
       <!-- ========================================================= -->
       <!-- VIEW 3D: DEDICATED GRAPH VAULT (গ্রাফ ভান্ডার)            -->
       <!-- ========================================================= -->
       <section id="view-graphs" class="view-section hidden flex-1 min-w-0 max-w-full px-3.5 py-4 sm:p-6 lg:px-8 lg:py-6 mx-auto w-full space-y-3.5 rw-view" style="max-width:72rem;">
         <div id="gr-top-chrome" class="palla-cmd-row flex items-center justify-between gap-2.5 flex-wrap lg:flex-nowrap">
-          <div id="gr-cmd-left" class="flex items-center gap-2 min-w-0 shrink-0">
-            <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-fuchsia-500 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-fuchsia-600/20 shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16c2-5 4-9 7-9 2 0 3 4 5 7"/></svg>
-            </span>
-            <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight whitespace-nowrap">গ্রাফ ভান্ডার</h2>
-          </div>
+          <div id="gr-cmd-left" class="library-mark"><svg data-symbol="graphs"></svg><h2>গ্রাফ ভান্ডার</h2></div>
           <div id="graph-subject-tabs" class="palla-subj-pills flex-1 min-w-0 order-3 lg:order-2"></div>
           <div id="gr-cmd-right" class="flex items-center gap-1.5 flex-nowrap shrink-0 order-2 lg:order-3">
             <button id="graph-toggle-add-btn" type="button" class="h-8 px-2.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 text-white text-xs font-bold inline-flex items-center gap-1 shadow-sm whitespace-nowrap">
@@ -2631,6 +2312,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         <div id="graph-list-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start"></div>
       </section>
 
+
       <!-- Compact Move Formula / Graph Modal (Fix Mistakenly Categorized Items!) -->
       <div id="formula-move-modal" class="fixed inset-0 z-[65] hidden bg-black/75 flex items-center justify-center p-4">
         <div class="modal-pop-in w-full max-w-sm rounded-2xl bg-[#151823] border border-cyan-500/40 p-4 space-y-3 shadow-2xl">
@@ -2675,137 +2357,61 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       <!-- ========================================================= -->
       <!-- VIEW 4: PLAYER PROFILES & LEADERBOARD                     -->
       <!-- ========================================================= -->
-      <section id="view-profiles" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full space-y-4 rw-view">
-        <div class="rounded-2xl glass-card border border-[#252A3B] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rw-panel rw-page-header">
-          <div class="min-w-0">
-            <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">প্রোফাইল ও অ্যাকাউন্ট</h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">এক ক্লিকে অ্যাকাউন্ট সিংক, পিন-লক ও বন্ধু তালিকা পরিচালনা করো।</p>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap min-w-0">
-            <button type="button" class="open-auth-modal-trigger btn-fx h-9 px-3 rounded-xl bg-[#0D0F17] hover:bg-[#1C2030] border border-[#252A3B] text-emerald-300 text-xs font-bold">Google / OTP</button>
-            <button type="button" class="copy-my-friend-link-btn hidden btn-fx h-9 px-3 rounded-xl bg-sky-600/15 hover:bg-sky-600/30 border border-sky-400/40 text-sky-200 text-xs font-bold">
-              লিংক কপি
-            </button>
-            <button id="profiles-page-add-btn" class="btn-fx btn-sheen h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold">
-              + নতুন প্রোফাইল
-            </button>
-          </div>
-        </div>
+<section id="view-profiles" class="view-section hidden collection">
+  <header class="collection-bar">
+    <h1><svg data-symbol="profiles"></svg>খেলোয়াড়</h1>
+    <div class="collection-tools">
+      <button class="open-auth-modal-trigger">অ্যাকাউন্ট</button>
+      <button class="copy-my-friend-link-btn hidden">লিংক কপি</button>
+      <button class="collection-main" id="profiles-page-add-btn"><svg data-symbol="plus"></svg>প্রোফাইল</button>
+    </div>
+  </header>
+  <div class="collection-filters">
+    <div class="collection-tools">
+      <button data-profile-filter="all" class="profile-filter-btn">সবাই</button>
+      <button data-profile-filter="mine" class="profile-filter-btn">আমার</button>
+      <button data-profile-filter="friends" class="profile-filter-btn">বন্ধুরা</button>
+    </div>
+    <div class="collection-friend">
+      <input id="profiles-add-friend-input" aria-label="বন্ধুর কোড বা লিংক" placeholder="বন্ধুর কোড বা লিংক">
+      <button id="profiles-add-friend-btn" class="collection-main" aria-label="বন্ধু যোগ করো"><svg data-symbol="plus"></svg></button>
+    </div>
+  </div>
+  <div id="profiles-leaderboard-list" class="collection-list"></div>
+</section>
 
-        <!-- Minimal Add Friend + Profile Filter Bar -->
-        <div class="rounded-2xl glass-card border border-[#252A3B] p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rw-panel">
-          <div class="flex items-center gap-2 flex-1 min-w-0">
-            <input id="profiles-add-friend-input" type="text" placeholder="বন্ধুর কোড (QC-XXXXXX) বা লিংক..." class="flex-1 min-w-0 h-9 px-3 rounded-xl bg-[#0D0F17] border border-[#252A3B] focus:border-sky-500 outline-none text-xs text-white placeholder-slate-500 rw-field" />
-            <button id="profiles-add-friend-btn" type="button" class="btn-fx h-9 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0">+ যোগ</button>
-          </div>
-          <div class="grid grid-cols-3 gap-1 p-0.5 rounded-xl bg-[#0D0F17] border border-[#252A3B] shrink-0">
-            <button type="button" data-profile-filter="all" class="profile-filter-btn btn-fx h-8 px-2.5 rounded-lg text-[11px] font-bold bg-violet-600 text-white">সবাই</button>
-            <button type="button" data-profile-filter="mine" class="profile-filter-btn btn-fx h-8 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">আমার</button>
-            <button type="button" data-profile-filter="friends" class="profile-filter-btn btn-fx h-8 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white">বন্ধুরা</button>
-          </div>
-        </div>
-
-        <div id="profiles-leaderboard-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 rw-resource-grid"></div>
-      </section>
 
       <!-- ========================================================= -->
       <!-- VIEW 4B: PERMANENT ANALYSIS HISTORY & MISTAKE TRACKER     -->
       <!-- ========================================================= -->
-      <section id="view-history" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6 rw-view">
-        <div class="flex items-center justify-between flex-wrap gap-3 rw-page-header">
-          <div>
-            <h2 class="text-2xl font-bold text-white flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-              </span>
-              <span>ম্যাচ অ্যানালাইসিস হিস্ট্রি ও ভুলের ধরন</span>
-            </h2>
-            <p class="text-sm text-slate-400 mt-1">আগের সব ম্যাচের স্থায়ী ফলাফল দেখো অথবা প্রয়োজনে হিস্ট্রি অটো-সেভ বন্ধ/রিমুভ করো।</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-pref-key="historyAutoSave" class="game-pref-toggle-btn toggle-history-autosave-btn btn-fx px-3.5 py-2 rounded-xl text-xs font-bold border border-[#252A3B]" title="ম্যাচ শেষে স্বয়ংক্রিয়ভাবে হিস্ট্রি সেভ হবে কি না">
-              অটো-সেভ: চালু ✓
-            </button>
-            <button type="button" class="clear-all-history-btn hidden btn-fx px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-bold inline-flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-              <span>সব হিস্ট্রি রিমুভ করো</span>
-            </button>
-          </div>
-        </div>
+<section id="view-history" class="view-section hidden collection">
+  <header class="collection-bar">
+    <h1><svg data-symbol="history"></svg>ম্যাচ ও ভুলের ইতিহাস</h1>
+    <div class="collection-tools">
+      <button data-pref-key="historyAutoSave" class="game-pref-toggle-btn toggle-history-autosave-btn">অটো-সেভ</button>
+      <button class="clear-all-history-btn hidden" id="clear-all-history-btn"><svg data-symbol="trash"></svg>ইতিহাস মুছো</button>
+    </div>
+  </header>
+  <article class="collection-review">
+    <header><h2>ভুলের বিশ্লেষণ</h2><select id="history-player-select" aria-label="খেলোয়াড় বাছাই"></select></header>
+    <div id="history-player-stats-cards"></div>
+    <header><h3>আবার চর্চা করো</h3><span id="history-mistakes-count"></span></header>
+    <div id="history-mistakes-list"></div>
+  </article>
+  <header class="collection-sub"><h2>সব ম্যাচ</h2><span id="history-matches-total-badge"></span></header>
+  <div id="history-matches-list" class="collection-list"></div>
+</section>
 
-        <!-- Section 1: Per-Player Mistake & Weakness Analyzer -->
-        <div class="rounded-2xl glass-card border border-[#252A3B] p-5 space-y-4 rw-panel">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                <span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                </span>
-                <span>কার ভুল কিরকম হচ্ছে (ভুলের বিশ্লেষণ)</span>
-              </h3>
-              <p class="text-xs text-slate-400">প্লেয়ার বেছে নিয়ে তার মোট পারফরম্যান্স ও ভুল করা প্রশ্নগুলো দেখো</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <select id="history-player-select" class="px-3.5 py-2 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-xs sm:text-sm font-bold text-white outline-none rw-field">
-                <option value="all">সব প্লেয়ারের ভুল</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="history-player-stats-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-rose-300 inline-flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                <span>ভুল ও মিস হওয়া প্রশ্নসমূহের তালিকা:</span>
-              </span>
-              <span id="history-mistakes-count" class="text-xs font-bold text-slate-400">০টি</span>
-            </div>
-            <div id="history-mistakes-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
-          </div>
-        </div>
-
-        <!-- Section 2: Saved Previous Match Analyses -->
-        <div class="rounded-2xl glass-card border border-[#252A3B] p-5 space-y-4 rw-panel">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span class="w-7 h-7 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
-              </span>
-              <span>আগের সেভ করা ম্যাচ অ্যানালাইসিস</span>
-            </h3>
-            <div class="flex items-center gap-2.5">
-              <button id="clear-all-history-btn" type="button" class="clear-all-history-btn hidden btn-fx px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/35 text-rose-300 text-xs font-bold inline-flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                <span>সব খেলা খালি করো</span>
-              </button>
-              <span id="history-matches-total-badge" class="text-xs font-bold text-emerald-400">মোট ০টি ম্যাচ</span>
-            </div>
-          </div>
-          <div id="history-matches-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-        </div>
-      </section>
 
       <!-- ========================================================= -->
       <!-- VIEW 4C: ADMIN PERMISSION, STUDENT DATABASE & PLAY STORE  -->
       <!-- ========================================================= -->
       <section id="view-admin" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6 rw-view">
-        <div class="flex items-center justify-between flex-wrap gap-3 rw-page-header">
-          <div>
-            <h2 class="text-2xl font-bold text-white flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M9 12l2 2 4-4"/></svg>
-              </span>
-              <span>অ্যাডমিন স্টুডেন্ট ডেটাবেস ও অ্যাপ রিলিজ হাব</span>
-            </h2>
-            <p class="text-sm text-slate-400 mt-1">শুধু ভেরিফায়েড অ্যাডমিন গুগল/ফোন অ্যাকাউন্ট থেকে স্টুডেন্ট তথ্য যোগ, এডিট ও সংরক্ষণ করা যাবে।</p>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="admin-role-badge" class="px-3 py-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-xs font-bold text-slate-300">যাচাই হচ্ছে...</span>
-            <button id="admin-open-auth-btn" type="button" class="open-auth-modal-trigger btn-fx px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">Google / OTP অ্যাকাউন্ট</button>
-          </div>
-        </div>
+        <header class="desk-head">
+          <h2><svg data-symbol="admin"></svg>অ্যাডমিন</h2>
+          <span id="admin-role-badge" role="status">যাচাই হচ্ছে</span>
+          <button type="button" id="admin-open-auth-btn">Google / OTP অ্যাকাউন্ট</button>
+        </header>
 
         <!-- Admin Gate Banner (Locked / Claim Owner / Authorized Status) -->
         <div id="admin-gate-banner" class="rounded-2xl glass-card border border-amber-500/35 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rw-panel">
@@ -2951,133 +2557,88 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
         </div>
       </section>
 
+
       <!-- ========================================================= -->
       <!-- VIEW 5: 3-PLAYER CHALLENGE WAITING LOBBY                  -->
       <!-- ========================================================= -->
-      <section id="view-lobby" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto w-full flex flex-col items-center justify-center rw-view">
-        <div class="w-full flex items-center justify-between mb-4 rw-page-header">
-          <button id="lobby-back-btn" class="btn-fx p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white hover:bg-[#1C2030]">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <div class="text-center">
-            <div class="text-xs font-semibold text-violet-400 uppercase tracking-wider">চ্যালেঞ্জ ওয়েটিং লবি</div>
-            <h2 id="lobby-topic-title" class="text-lg sm:text-xl font-bold text-white">কুইজ</h2>
-            <div id="lobby-q-info" class="text-xs text-slate-400 mt-0.5"></div>
-          </div>
-          <button id="lobby-delete-room-btn" class="hidden btn-fx px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold inline-flex items-center gap-1.5" title="রুমটি ডিলিট করে বন্ধ করো">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-            <span>রুম মুছুন</span>
-          </button>
-          <div id="lobby-right-spacer" class="w-10"></div>
-        </div>
+<section id="view-lobby" class="view-section hidden collection match-lounge">
+  <header class="collection-bar">
+    <button id="lobby-back-btn" aria-label="ফিরে যাও"><svg data-symbol="back"></svg></button>
+    <div><h1 id="lobby-topic-title">কুইজ</h1><p id="lobby-q-info"></p></div>
+    <button id="lobby-delete-room-btn" class="hidden" title="রুম মুছো" aria-label="রুম মুছো"><svg data-symbol="trash"></svg></button>
+    <div id="lobby-right-spacer"></div>
+  </header>
+  <div class="match-desk">
+    <article class="match-share">
+      <h2>রুম কোড</h2>
+      <strong id="lobby-room-code">------</strong>
+      <div class="collection-tools">
+        <button id="copy-code-btn" aria-label="কোড কপি"><svg data-symbol="copy"></svg><span>কোড কপি</span></button>
+        <button id="copy-link-btn" aria-label="আমন্ত্রণ লিংক কপি"><svg data-symbol="arrow"></svg><span>লিংক কপি</span></button>
+      </div>
+    </article>
+    <article class="match-players">
+      <p id="lobby-status-text" role="status">খেলোয়াড়দের অপেক্ষায়</p>
+      <div id="lobby-slots"></div>
+      <div id="lobby-voice-bar">
+        <button data-kbd="M" class="toggle-self-mic-btn"><svg data-symbol="mic"></svg><span>মাইক বন্ধ</span></button>
+        <button class="ptt-hold-btn unmute-mic-only-btn"><svg data-symbol="mic"></svg><span>ধরে কথা বলো</span></button>
+        <button class="toggle-mute-all-voices-btn"><svg data-symbol="mute"></svg><span>সবাইকে মিউট</span></button>
+      </div>
+    </article>
+  </div>
+  <div id="lobby-host-controls">
+    <button id="start-battle-btn"><svg data-symbol="play"></svg><span>ব্যাটেল শুরু করো</span></button>
+    <button id="fill-bots-btn"><svg data-symbol="plus"></svg><span>খালি আসনে বট যোগ করো</span></button>
+  </div>
+  <div id="lobby-guest-notice" class="hidden">হোস্ট শুরু করলে এখানেই প্রশ্ন আসবে।</div>
+</section>
 
-        <div class="room-wait">
-          <span aria-hidden="true"></span>
-          <div id="lobby-status-text" class="text-sm font-semibold text-slate-300 mt-1 soft-pulse">প্লেয়ারদের জন্য অপেক্ষা করা হচ্ছে...</div>
-        </div>
-
-        <div class="room-hub">
-        <!-- Shareable Room Code & Invite Link Box -->
-        <div class="w-full rounded-2xl glass-card border border-emerald-500/35 p-4 sm:p-5 my-4 text-center rw-panel">
-          <div class="text-xs text-slate-400 mb-1">বাকি ২ বন্ধুকে ইনভাইট করতে এই ৬-অক্ষরের রুম কোড বা লিংক দাও</div>
-          <div id="lobby-room-code" class="text-3xl sm:text-4xl font-extrabold tracking-[0.3em] text-emerald-400 mb-3">------</div>
-          <div class="flex flex-wrap items-center justify-center gap-2">
-            <button id="copy-code-btn" class="btn-fx px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <span>কোড কপি করো</span>
-            </button>
-            <button id="copy-link-btn" class="btn-fx px-4 py-2 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-xs font-bold inline-flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <span>ইনভাইট লিংক কপি করো</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Live Voice Chat Quick Bar in Lobby (Before Quiz) -->
-        <div id="lobby-voice-bar" class="w-full rounded-2xl glass-card border border-violet-500/30 px-4 py-2.5 mb-3 flex items-center justify-between gap-2 flex-wrap rw-panel">
-          <div class="flex items-center gap-2 flex-wrap min-w-0">
-            <button type="button" data-kbd="M" class="toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition" title="১ চাপে পার্মানেন্ট চালু, ২য় চাপে বন্ধ [M]">
-              <span>আমার মাইক: বন্ধ</span>
-            </button>
-            <button type="button" class="ptt-hold-btn unmute-mic-only-btn btn-fx px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold inline-flex items-center gap-1" data-kbd="Space (হোল্ড)" title="ধরে রাখলে আনমিউট হবে, ছাড়লে সাথে সাথে মিউট [Space হোল্ড]">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-              <span>ধরে কথা বলো</span>
-              <kbd class="kbd-cap">Space</kbd>
-            </button>
-          </div>
-          <button type="button" class="toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
-            <span>সবার মাইক: শুনছি</span>
-          </button>
-        </div>
-
-        </div>
-        <!-- 3 Player Slots (Click your own profile card to toggle Mic ON/OFF; click friend card to mute/unmute) -->
-        <div id="lobby-slots" class="grid grid-cols-3 gap-3 sm:gap-4 w-full mb-5"></div>
-
-        <!-- Host Controls -->
-        <div id="lobby-host-controls" class="w-full space-y-2.5">
-          <button id="start-battle-btn" class="btn-fx btn-sheen w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-base shadow-lg shadow-emerald-600/25 inline-flex items-center justify-center gap-2 rw-primary">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M4.5 4.5 14.5 14.5"/><path d="M4.5 4.5 8 5.2 16 13.2"/><path d="M12.5 16.5 16.5 12.5"/><path d="M15.2 15.2 19.2 19.2"/><path d="M19.5 4.5 13 11"/><path d="M19.5 4.5 16 5.2 11.8 9.4"/><path d="M11.5 16.5 7.5 12.5"/><path d="M8.8 15.2 4.8 19.2"/></svg>
-            <span>ব্যাটেল শুরু করো</span>
-          </button>
-          <button id="fill-bots-btn" class="btn-fx w-full py-3 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-300 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="18" height="10" x="3" y="11" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
-            <span>টেস্ট করার জন্য ফাঁকা স্লটে বট যোগ করো</span>
-          </button>
-        </div>
-
-        <!-- Guest Waiting Notice -->
-        <div id="lobby-guest-notice" class="hidden w-full text-center p-4 rounded-xl bg-[#151823] border border-[#252A3B] text-sm text-slate-300">
-          হোস্ট <strong>"ব্যাটেল শুরু করো"</strong> চাপলেই সবার স্ক্রিনে একসাথে কুইজ শুরু হয়ে যাবে...
-        </div>
-      </section>
 
       <!-- ========================================================= -->
       <!-- VIEW 6: LIVE 3-PLAYER QUIZ BATTLE & INDIVIDUAL REVEAL     -->
       <!-- ========================================================= -->
       <section id="view-battle" class="study-canvas view-section hidden flex-1 flex flex-col justify-between min-h-screen lg:min-h-0 rw-view">
-        <!-- Study Canvas: compact progress HUD, participant strip and action controls. -->
-        <div id="battle-top-hud" class="study-hud sticky top-0 z-20 bg-[#0D0F17] border-b border-[#252A3B] px-2 sm:px-6 pt-1.5 pb-2.5 sm:py-2 transition-colors duration-200">
+        <div role="group" aria-label="ম্যাচের নিয়ন্ত্রণ" id="battle-top-hud" class="study-hud sticky top-0 z-20 bg-[#0D0F17] border-b border-[#252A3B] px-2 sm:px-6 pt-1.5 pb-2.5 sm:py-2 transition-colors duration-200">
           <div class="max-w-4xl lg:max-w-[1680px] mx-auto space-y-1.5 lg:space-y-0">
             <!-- Row 1: Integrated Menu, Exit, Numeric Timer, Q Counter, Tools & Audio -->
             <div class="flex items-center justify-between gap-1 sm:gap-2">
               <div class="flex items-center gap-[3px] sm:gap-2 min-w-0 shrink-0">
                 <button id="battle-mobile-menu-btn" type="button" class="lg:hidden btn-fx p-[5px] sm:p-1.5 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-200 hover:bg-[#1C2030] flex items-center justify-center shrink-0" title="মেনু খুলুন" aria-label="মেনু খুলুন">
-                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                  <svg data-symbol="menu"></svg>
                 </button>
 
                 <button id="battle-top-menu-btn" type="button" data-kbd="J" data-kbd-pos="bottom" class="hidden pc-menu-toggle-action btn-fx px-2.5 py-1.5 rounded-xl bg-[#151823] border border-violet-500/40 text-slate-200 hover:text-white hover:bg-[#1C2030] flex items-center gap-1.5 text-xs font-bold shrink-0" title="সাইড মেনু খুলুন [J]">
-                  <svg class="w-3.5 h-3.5 text-violet-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                  <svg data-symbol="menu"></svg>
                   <span class="hidden xl:inline">মেনু</span>
                 </button>
 
                 <button id="battle-exit-btn" class="btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-400 hover:text-white hover:bg-[#1C2030] shrink-0" title="ব্যাটেল ছাড়ুন">
-                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                  <svg data-symbol="close"></svg>
                 </button>
               </div>
 
-              <div id="battle-timer-bar-wrap" class="max-lg:absolute max-lg:left-0 max-lg:right-0 max-lg:bottom-0 max-lg:h-[3.5px] max-lg:rounded-none max-lg:border-0 lg:flex-1 lg:h-2.5 lg:rounded-full lg:border bg-[#1C2030] border-[#252A3B] overflow-hidden">
-                <div id="battle-timer-bar" class="h-full w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 lg:rounded-full shadow-[0_0_12px_rgba(16,185,129,0.45)]" style="transform-origin: left center; transform: scaleX(1); will-change: transform;"></div>
+              <div id="battle-timer-bar-wrap" class="match-progress" aria-hidden="true">
+                <div id="battle-timer-bar" class="h-full w-full"></div>
               </div>
-
-              <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                <div id="battle-total-timer-pill" class="hidden px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-[10px] sm:text-xs font-extrabold text-amber-300 shrink-0 tabular-nums whitespace-nowrap" title="মোট পরীক্ষার বাকি সময়">মোট ১৫:০০</div>
-                <div id="battle-timer-num" class="text-[11px] sm:text-sm font-extrabold text-emerald-400 min-w-[26px] sm:w-10 text-center tabular-nums">৪৫s</div>
-                <div id="battle-timer-spacer" class="hidden lg:block lg:flex-1"></div>
-                <div id="battle-q-counter" class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-[#151823] border border-[#252A3B] text-[10.5px] sm:text-xs font-bold text-slate-200 shrink-0 tabular-nums">১/৫</div>
+              <div class="match-position">
+                <div id="battle-total-timer-pill" class="hidden" role="timer" aria-label="মোট বাকি সময়"></div>
+                <div id="battle-timer-num" role="timer" aria-label="বাকি সময়"></div>
+                <div id="battle-timer-spacer" hidden></div>
+                <div id="battle-q-counter" aria-label="প্রশ্নের ক্রম"></div>
               </div>
 
               <div class="flex items-center gap-[3px] sm:gap-1.5 shrink-0">
                 <button id="battle-layout-studio-btn" type="button" data-kbd="লেআউট" data-kbd-pos="bottom" class="open-layout-studio-btn hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-emerald-300 hover:text-white items-center justify-center" title="পিসি লেআউট স্টুডিও ও প্রিসেট">
-                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/><path d="M9 11h12"/></svg>
+                  <svg data-symbol="sliders"></svg>
                 </button>
 
                 <button id="battle-layout-swap-btn" type="button" data-kbd="L" data-kbd-pos="bottom" class="unified-swap-btn hidden lg:flex btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-violet-300 hover:text-white items-center justify-center" title="প্যানেল বাম ↔ ডান পাশে অদলবদল করো [L]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                  <svg data-symbol="swap"></svg>
                 </button>
 
                 <button id="battle-top-live-time-btn" type="button" data-kbd="T" data-kbd-pos="bottom" class="open-live-time-btn hidden max-sm:hidden btn-fx p-1.5 sm:p-2 rounded-xl bg-[#151823] border border-emerald-500/45 text-emerald-300 hover:text-white flex items-center justify-center" title="চলমান পরীক্ষার সময় বাড়াও/কমাও (হোস্ট)">
-                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></svg>
+                  <svg data-symbol="time"></svg>
                 </button>
 
                 <button type="button" class="toggle-fullscreen-btn btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-cyan-300 hover:text-white flex items-center justify-center" title="ফুল-স্ক্রিন মোড (উপরের সাইডবার ও ব্রাউজার বার সরাও)" aria-label="ফুল-স্ক্রিন মোড">
@@ -3105,11 +2666,11 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
                 </button>
 
                 <button id="battle-shortcuts-btn" type="button" data-kbd="?" data-kbd-pos="bottom" class="hidden lg:flex kbd-hint-only-desktop btn-fx p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white items-center justify-center" title="সব কীবোর্ড শর্টকাট দেখুন [?]">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></svg>
+                  <svg data-symbol="keyboard"></svg>
                 </button>
 
                 <button id="battle-gear-menu-btn" type="button" class="btn-fx p-[5px] sm:p-2 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-200 hover:text-white hover:border-emerald-400/50 flex items-center justify-center shrink-0" title="ব্যাটেল কন্ট্রোল ও কার্সর মেনু" aria-label="ব্যাটেল মেনু" aria-expanded="false" aria-haspopup="dialog">
-                  <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  <svg data-symbol="settings"></svg>
                 </button>
               </div>
             </div>
@@ -3464,20 +3025,11 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       <!-- ========================================================= -->
       <section id="view-victory" class="view-section hidden flex-1 p-3 sm:p-6 max-w-5xl mx-auto w-full flex flex-col justify-center rw-view">
         <div class="victory-board-shell rounded-3xl p-4 sm:p-8 text-slate-100 overflow-hidden rw-panel">
-          <!-- Championship Top Header -->
-          <div class="text-center mb-6">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-bold tracking-wide mb-2">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              <span>চূড়ান্ত ফলাফল ও অ্যানালাইসিস বোর্ড</span>
-            </div>
-            <h2 id="victory-title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">অভিনন্দন!</h2>
-            <div id="victory-subtitle" class="text-xs sm:text-sm font-medium text-slate-400 mt-1">আল্টিমেট ম্যাচ ফলাফল</div>
-            <div class="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0D0F17] border border-emerald-500/35 text-xs font-bold text-emerald-300 shadow-sm">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>পোস্ট-ম্যাচ ফলাফল ও অ্যানালাইসিস সময়:</span>
-              <span id="post-match-analysis-clock" class="text-white tabular-nums">০s</span>
-            </div>
-          </div>
+          <header class="desk-head score-head">
+            <svg data-symbol="trophy"></svg>
+            <div><h2 id="victory-title">ম্যাচের ফল</h2><p id="victory-subtitle"></p></div>
+            <time id="post-match-analysis-clock" aria-label="বিশ্লেষণের সময়"></time>
+          </header>
 
           <!-- Post-Match Live Voice Bar (After Quiz, Click Podium Profile or Buttons Anytime) -->
           <div id="victory-voice-bar" class="max-w-3xl mx-auto mb-4 rounded-2xl bg-[#0D0F17]/90 border border-[#252A3B] px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
@@ -3585,6 +3137,7 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
           </div>
         </div>
       </section>
+
 
     </main>
   </div>
@@ -5371,7 +4924,13 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
     <div class="pwa-sheet modal-pop-in w-full max-w-md rounded-3xl flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-[var(--pv-modal-border)] flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="palla-logo-badge w-11 h-11"><svg class="palla-battle-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="translate(32 32) scale(1.12)"><g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE" fill-opacity="0.92"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/></g></svg></div>
+          <div class="palla-logo-badge w-11 h-11"><svg class="palla-battle-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+  <rect width="64" height="64" rx="21" fill="#342454"/>
+  <path fill="#d9c3ff" d="M9 17Q21 14 30 23V51Q21 44 9 45Z"/>
+  <path fill="#82e9cf" d="M34 23Q44 14 55 17V45Q44 44 34 51Z"/>
+  <path fill="none" stroke="#342454" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" d="M16 25Q24 25 25 34Q20 29 16 34M25 27V40M40 29l3 3 7-9"/>
+  <circle cx="32" cy="12" r="4.5" fill="#ffb5c6"/>
+</svg></div>
           <div class="min-w-0">
             <h3 class="pwa-title text-base font-extrabold truncate">Palla ওয়েব অ্যাপ ইনস্টল</h3>
             <p class="pwa-muted text-[11px] truncate">যেকোনো ফোন, ট্যাবলেট বা পিসিতে Play Store ছাড়াই</p>
@@ -5595,28 +5154,28 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
   <!-- APPLICATION LOGIC (NO HOSTING / SERVER CONFIG CHANGED)    -->
   <!-- ========================================================= -->
   
-<script>window.__PALLA_MANIFEST__={"version":"palla-pwa-v116","totalFormulas":1024,"prerenderedCount":1024,"chunks":[{"key":"chemistry-1","url":"./data/formulas/chemistry-1.bd3de92f.json","count":37,"bytes":356470},{"key":"chemistry-2","url":"./data/formulas/chemistry-2.89abb66d.json","count":113,"bytes":670380},{"key":"math-1","url":"./data/formulas/math-1.523a3187.json","count":179,"bytes":3146028},{"key":"math-2","url":"./data/formulas/math-2.b08dc136.json","count":95,"bytes":1156373},{"key":"physics-1","url":"./data/formulas/physics-1.0714a0f9.json","count":253,"bytes":3466182},{"key":"physics-2","url":"./data/formulas/physics-2.23926f1d.json","count":347,"bytes":4761625}],"taxonomy":[{"subject":"physics","paper":"1","chapter":"ভৌত জগৎ ও পরিমাপ","count":17},{"subject":"physics","paper":"1","chapter":"ভেক্টর","count":47},{"subject":"physics","paper":"1","chapter":"গতিবিদ্যা","count":26},{"subject":"physics","paper":"1","chapter":"নিউটনীয় বলবিদ্যা","count":79},{"subject":"physics","paper":"1","chapter":"কাজ, শক্তি ও ক্ষমতা","count":17},{"subject":"physics","paper":"1","chapter":"মহাকর্ষ ও অভিকর্ষ","count":15},{"subject":"physics","paper":"1","chapter":"পদার্থের গাঠনিক ধর্ম","count":14},{"subject":"physics","paper":"1","chapter":"আদর্শ গ্যাস ও গতিতত্ত্ব","count":11},{"subject":"physics","paper":"2","chapter":"তাপগতিবিদ্যা","count":52},{"subject":"physics","paper":"2","chapter":"স্থির তড়িৎ","count":34},{"subject":"physics","paper":"2","chapter":"চল তড়িৎ","count":46},{"subject":"physics","paper":"2","chapter":"তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব","count":36},{"subject":"physics","paper":"2","chapter":"তড়িৎ চৌম্বক আবেশ ও পরিবর্তী প্রবাহ","count":16},{"subject":"physics","paper":"2","chapter":"জ্যামিতিক আলোকবিজ্ঞান","count":35},{"subject":"physics","paper":"2","chapter":"ভৌত আলোকবিজ্ঞান","count":25},{"subject":"physics","paper":"2","chapter":"আধুনিক পদার্থবিজ্ঞানের সূচনা","count":32},{"subject":"physics","paper":"2","chapter":"পরমাণুর মডেল এবং নিউক্লিয়ার পদার্থবিজ্ঞান","count":14},{"subject":"physics","paper":"2","chapter":"সেমিকন্ডাক্টর ও ইলেকট্রনিক্স","count":20},{"subject":"physics","paper":"2","chapter":"জ্যোতির্বিজ্ঞান","count":13},{"subject":"math","paper":"1","chapter":"ভেক্টর","count":14},{"subject":"math","paper":"1","chapter":"সরলরেখা","count":33},{"subject":"math","paper":"1","chapter":"ম্যাট্রিক্স ও নির্ণায়ক","count":17},{"subject":"math","paper":"1","chapter":"বৃত্ত","count":13},{"subject":"math","paper":"1","chapter":"বিন্যাস ও সমাবেশ","count":17},{"subject":"math","paper":"1","chapter":"ত্রিকোণমিতিক অনুপাত","count":4},{"subject":"math","paper":"1","chapter":"সংযুক্ত ও যৌগিক কোণের ত্রিকোণমিতিক অনুপাত","count":21},{"subject":"math","paper":"1","chapter":"ফাংশন ও ফাংশনের লেখচিত্র","count":5},{"subject":"math","paper":"1","chapter":"অন্তরীকরণ","count":23},{"subject":"math","paper":"1","chapter":"যোগজীকরণ","count":16},{"subject":"math","paper":"1","chapter":"পেপার ফাইনাল পরীক্ষা","count":10},{"subject":"math","paper":"1","chapter":"অন্তরীকরণ ও ধারা","count":4},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা","count":3},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা","count":5},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ","count":3},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা (T-01)","count":1},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা (T-03)","count":1},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা (T-04)","count":1},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা (T-05)","count":1},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা (T-06)","count":1},{"subject":"math","paper":"2","chapter":"যোগাশ্রয়ী প্রোগ্রাম (T-01)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-01)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-02)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-03)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-04)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-05)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-06 Case-1)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-06 Case-2, 3, 4)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-07)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-08)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-09)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-10)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-11)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-01)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-02)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-03)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-04)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-05)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-06)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-07)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-08)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-09)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-10, T-11, T-12, T-13)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-14, T-15, T-16)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-01)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-02)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-03)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-04)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-05)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-06)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-07)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-08)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-09)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-10)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-11, T-12)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-01)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-02, T-03)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-04, T-05, T-06)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-07, T-08, T-09, T-10)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-11, T-12)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-13, T-14, T-15, T-16, T-17)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-18, T-19)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-20, T-21, T-22, T-23)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-24, T-25)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-26)","count":1},{"subject":"math","paper":"2","chapter":"স্থিতিবিদ্যা (T-17, T-18, T-19, T-20)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-01, T-02)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-03)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-04)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-05)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-06)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-07)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-08)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-09, T-10)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-11, T-12, T-13, T-14)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-15, T-16)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-17, T-18, T-19)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-20, T-21, T-22)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-23, T-24, T-25, T-26)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-01, T-02)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-03, T-04)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-06)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-07)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-08, T-09)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-10, T-11)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-16, T-17)","count":1},{"subject":"math","paper":"2","chapter":"পেপার ফাইনাল পরীক্ষা","count":3},{"subject":"chemistry","paper":"1","chapter":"ল্যাবরেটরির নিরাপদ ব্যবহার (T-01)","count":1},{"subject":"chemistry","paper":"1","chapter":"ল্যাবরেটরির নিরাপদ ব্যবহার (T-01, T-02)","count":1},{"subject":"chemistry","paper":"1","chapter":"ল্যাবরেটরির নিরাপদ ব্যবহার (T-03, T-04)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-01–T-04)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-05–T-07)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-08)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-09, T-10)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-11)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-12)","count":1},{"subject":"chemistry","paper":"1","chapter":"রাসায়নিক পরিবর্তন (T-05, T-06)","count":1},{"subject":"chemistry","paper":"1","chapter":"রাসায়নিক পরিবর্তন (T-07–T-10)","count":1},{"subject":"chemistry","paper":"1","chapter":"রাসায়নিক পরিবর্তন (T-11)","count":1},{"subject":"chemistry","paper":"1","chapter":"রাসায়নিক পরিবর্তন (T-12)","count":1},{"subject":"chemistry","paper":"1","chapter":"কর্মমুখী রসায়ন (T-01)","count":4},{"subject":"chemistry","paper":"1","chapter":"কর্মমুখী রসায়ন (T-02)","count":3},{"subject":"chemistry","paper":"1","chapter":"কর্মমুখী রসায়ন (T-03, T-04)","count":1},{"subject":"chemistry","paper":"1","chapter":"পেপার ফাইনাল পরীক্ষা-০১","count":1},{"subject":"chemistry","paper":"1","chapter":"কর্মমুখী রসায়ন (T-03)","count":1},{"subject":"chemistry","paper":"1","chapter":"কর্মমুখী রসায়ন (T-04)","count":1},{"subject":"physics","paper":"1","chapter":"পর্যাবৃত্ত গতি","count":12},{"subject":"physics","paper":"1","chapter":"তরঙ্গ","count":12},{"subject":"physics","paper":"2","chapter":"চৌম্বক ক্রিয়া","count":1},{"subject":"physics","paper":"2","chapter":"তাড়িতচৌম্বক আবেশ","count":1},{"subject":"physics","paper":"2","chapter":"আধুনিক পদার্থবিজ্ঞান","count":1},{"subject":"physics","paper":"2","chapter":"নিউক্লিয়ার ও সেমিকন্ডাক্টর","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন","count":4},{"subject":"chemistry","paper":"1","chapter":"পর্যায়বৃত্ত ধর্ম ও বন্ধন","count":1},{"subject":"chemistry","paper":"1","chapter":"রাসায়নিক পরিবর্তন","count":8},{"subject":"chemistry","paper":"2","chapter":"পরিবেশ রসায়ন","count":4},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন","count":2},{"subject":"chemistry","paper":"2","chapter":"পরিমাণগত রসায়ন","count":2},{"subject":"chemistry","paper":"2","chapter":"তড়িৎ রসায়ন","count":5},{"subject":"math","paper":"1","chapter":"ত্রিকোণমিতি","count":2},{"subject":"math","paper":"2","chapter":"কণিক: পরাবৃত্ত","count":1},{"subject":"math","paper":"2","chapter":"কণিক: সাধারণ ধারণা","count":1},{"subject":"math","paper":"2","chapter":"বিপরীত ত্রিকোণমিতি","count":1},{"subject":"math","paper":"2","chapter":"স্থিতিবিদ্যা","count":2},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা","count":2},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি","count":1},{"subject":"physics","paper":"2","chapter":"পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান","count":10},{"subject":"physics","paper":"2","chapter":"তাড়িতচৌম্বকীয় আবেশ ও পরিবর্তী প্রবাহ","count":10},{"subject":"physics","paper":"1","chapter":"পেপার ফাইনাল পরীক্ষা","count":3},{"subject":"math","paper":"2","chapter":"যোগাশ্রয়ী প্রোগ্রাম","count":1},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: হাইড্রোকার্বন","count":13},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: হ্যালাইড ও অ্যালকোহল","count":7},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: গ্রিগনার্ড","count":5},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: কার্বনিল যৌগ","count":11},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: এসিড ও জাতক","count":9},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যামিন","count":4},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যারোমেটিক","count":20},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যালকেন","count":3},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যালকিন","count":2},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যালকাইন","count":2},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: হ্যালাইড","count":4},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যালকোহল ও ইথার","count":4},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: কার্বনিল","count":4},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যানিলিন","count":3},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: ডায়াজোনিয়াম","count":3},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: ফেনল ও ঔষধ","count":2},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: গ্লিসারিন","count":2},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: জৈব অণু","count":1},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: পলিমার","count":1}],"defaultQBankUrl":"./data/default-qbank.da950523.json","defaultQBankVersion":"buet-v4-1420-v93","defaultQBankLabel":"ডিফল্ট প্রশ্ন ব্যাংক (1420টি)","defaultQBankTotal":1420};window.__PALLA_WORKER_URL__="./assets/js/compute-worker.3e47a3d0.js";window.__PALLA_DEFAULT_QBANK_URL__="./data/default-qbank.da950523.json";window.__PALLA_DEFAULT_QBANK_META__={"version":"buet-v4-1420-v93","label":"ডিফল্ট প্রশ্ন ব্যাংক (1420টি)","total":1420,"counts":{}};</script>
+<script>window.__PALLA_MANIFEST__={"version":"palla-pwa-v117","totalFormulas":1024,"prerenderedCount":1024,"chunks":[{"key":"chemistry-1","url":"./data/formulas/chemistry-1.bd3de92f.json","count":37,"bytes":356470},{"key":"chemistry-2","url":"./data/formulas/chemistry-2.89abb66d.json","count":113,"bytes":670380},{"key":"math-1","url":"./data/formulas/math-1.523a3187.json","count":179,"bytes":3146028},{"key":"math-2","url":"./data/formulas/math-2.b08dc136.json","count":95,"bytes":1156373},{"key":"physics-1","url":"./data/formulas/physics-1.0714a0f9.json","count":253,"bytes":3466182},{"key":"physics-2","url":"./data/formulas/physics-2.23926f1d.json","count":347,"bytes":4761625}],"taxonomy":[{"subject":"physics","paper":"1","chapter":"ভৌত জগৎ ও পরিমাপ","count":17},{"subject":"physics","paper":"1","chapter":"ভেক্টর","count":47},{"subject":"physics","paper":"1","chapter":"গতিবিদ্যা","count":26},{"subject":"physics","paper":"1","chapter":"নিউটনীয় বলবিদ্যা","count":79},{"subject":"physics","paper":"1","chapter":"কাজ, শক্তি ও ক্ষমতা","count":17},{"subject":"physics","paper":"1","chapter":"মহাকর্ষ ও অভিকর্ষ","count":15},{"subject":"physics","paper":"1","chapter":"পদার্থের গাঠনিক ধর্ম","count":14},{"subject":"physics","paper":"1","chapter":"আদর্শ গ্যাস ও গতিতত্ত্ব","count":11},{"subject":"physics","paper":"2","chapter":"তাপগতিবিদ্যা","count":52},{"subject":"physics","paper":"2","chapter":"স্থির তড়িৎ","count":34},{"subject":"physics","paper":"2","chapter":"চল তড়িৎ","count":46},{"subject":"physics","paper":"2","chapter":"তড়িৎ প্রবাহের চৌম্বক ক্রিয়া ও চুম্বকত্ব","count":36},{"subject":"physics","paper":"2","chapter":"তড়িৎ চৌম্বক আবেশ ও পরিবর্তী প্রবাহ","count":16},{"subject":"physics","paper":"2","chapter":"জ্যামিতিক আলোকবিজ্ঞান","count":35},{"subject":"physics","paper":"2","chapter":"ভৌত আলোকবিজ্ঞান","count":25},{"subject":"physics","paper":"2","chapter":"আধুনিক পদার্থবিজ্ঞানের সূচনা","count":32},{"subject":"physics","paper":"2","chapter":"পরমাণুর মডেল এবং নিউক্লিয়ার পদার্থবিজ্ঞান","count":14},{"subject":"physics","paper":"2","chapter":"সেমিকন্ডাক্টর ও ইলেকট্রনিক্স","count":20},{"subject":"physics","paper":"2","chapter":"জ্যোতির্বিজ্ঞান","count":13},{"subject":"math","paper":"1","chapter":"ভেক্টর","count":14},{"subject":"math","paper":"1","chapter":"সরলরেখা","count":33},{"subject":"math","paper":"1","chapter":"ম্যাট্রিক্স ও নির্ণায়ক","count":17},{"subject":"math","paper":"1","chapter":"বৃত্ত","count":13},{"subject":"math","paper":"1","chapter":"বিন্যাস ও সমাবেশ","count":17},{"subject":"math","paper":"1","chapter":"ত্রিকোণমিতিক অনুপাত","count":4},{"subject":"math","paper":"1","chapter":"সংযুক্ত ও যৌগিক কোণের ত্রিকোণমিতিক অনুপাত","count":21},{"subject":"math","paper":"1","chapter":"ফাংশন ও ফাংশনের লেখচিত্র","count":5},{"subject":"math","paper":"1","chapter":"অন্তরীকরণ","count":23},{"subject":"math","paper":"1","chapter":"যোগজীকরণ","count":16},{"subject":"math","paper":"1","chapter":"পেপার ফাইনাল পরীক্ষা","count":10},{"subject":"math","paper":"1","chapter":"অন্তরীকরণ ও ধারা","count":4},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা","count":3},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা","count":5},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ","count":3},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা (T-01)","count":1},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা (T-03)","count":1},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা (T-04)","count":1},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা (T-05)","count":1},{"subject":"math","paper":"2","chapter":"বাস্তব সংখ্যা ও অসমতা (T-06)","count":1},{"subject":"math","paper":"2","chapter":"যোগাশ্রয়ী প্রোগ্রাম (T-01)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-01)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-02)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-03)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-04)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-05)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-06 Case-1)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-06 Case-2, 3, 4)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-07)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-08)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-09)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-10)","count":1},{"subject":"math","paper":"2","chapter":"জটিল সংখ্যা (T-11)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-01)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-02)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-03)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-04)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-05)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-06)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-07)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-08)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-09)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-10, T-11, T-12, T-13)","count":1},{"subject":"math","paper":"2","chapter":"বহুপদী ও বহুপদী সমীকরণ (T-14, T-15, T-16)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-01)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-02)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-03)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-04)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-05)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-06)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-07)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-08)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-09)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-10)","count":1},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি (T-11, T-12)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-01)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-02, T-03)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-04, T-05, T-06)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-07, T-08, T-09, T-10)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-11, T-12)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-13, T-14, T-15, T-16, T-17)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-18, T-19)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-20, T-21, T-22, T-23)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-24, T-25)","count":1},{"subject":"math","paper":"2","chapter":"কনিক (T-26)","count":1},{"subject":"math","paper":"2","chapter":"স্থিতিবিদ্যা (T-17, T-18, T-19, T-20)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-01, T-02)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-03)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-04)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-05)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-06)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-07)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-08)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-09, T-10)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-11, T-12, T-13, T-14)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-15, T-16)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-17, T-18, T-19)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-20, T-21, T-22)","count":1},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি (T-23, T-24, T-25, T-26)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-01, T-02)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-03, T-04)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-06)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-07)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-08, T-09)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-10, T-11)","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা (T-16, T-17)","count":1},{"subject":"math","paper":"2","chapter":"পেপার ফাইনাল পরীক্ষা","count":3},{"subject":"chemistry","paper":"1","chapter":"ল্যাবরেটরির নিরাপদ ব্যবহার (T-01)","count":1},{"subject":"chemistry","paper":"1","chapter":"ল্যাবরেটরির নিরাপদ ব্যবহার (T-01, T-02)","count":1},{"subject":"chemistry","paper":"1","chapter":"ল্যাবরেটরির নিরাপদ ব্যবহার (T-03, T-04)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-01–T-04)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-05–T-07)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-08)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-09, T-10)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-11)","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন (T-12)","count":1},{"subject":"chemistry","paper":"1","chapter":"রাসায়নিক পরিবর্তন (T-05, T-06)","count":1},{"subject":"chemistry","paper":"1","chapter":"রাসায়নিক পরিবর্তন (T-07–T-10)","count":1},{"subject":"chemistry","paper":"1","chapter":"রাসায়নিক পরিবর্তন (T-11)","count":1},{"subject":"chemistry","paper":"1","chapter":"রাসায়নিক পরিবর্তন (T-12)","count":1},{"subject":"chemistry","paper":"1","chapter":"কর্মমুখী রসায়ন (T-01)","count":4},{"subject":"chemistry","paper":"1","chapter":"কর্মমুখী রসায়ন (T-02)","count":3},{"subject":"chemistry","paper":"1","chapter":"কর্মমুখী রসায়ন (T-03, T-04)","count":1},{"subject":"chemistry","paper":"1","chapter":"পেপার ফাইনাল পরীক্ষা-০১","count":1},{"subject":"chemistry","paper":"1","chapter":"কর্মমুখী রসায়ন (T-03)","count":1},{"subject":"chemistry","paper":"1","chapter":"কর্মমুখী রসায়ন (T-04)","count":1},{"subject":"physics","paper":"1","chapter":"পর্যাবৃত্ত গতি","count":12},{"subject":"physics","paper":"1","chapter":"তরঙ্গ","count":12},{"subject":"physics","paper":"2","chapter":"চৌম্বক ক্রিয়া","count":1},{"subject":"physics","paper":"2","chapter":"তাড়িতচৌম্বক আবেশ","count":1},{"subject":"physics","paper":"2","chapter":"আধুনিক পদার্থবিজ্ঞান","count":1},{"subject":"physics","paper":"2","chapter":"নিউক্লিয়ার ও সেমিকন্ডাক্টর","count":1},{"subject":"chemistry","paper":"1","chapter":"গুণগত রসায়ন","count":4},{"subject":"chemistry","paper":"1","chapter":"পর্যায়বৃত্ত ধর্ম ও বন্ধন","count":1},{"subject":"chemistry","paper":"1","chapter":"রাসায়নিক পরিবর্তন","count":8},{"subject":"chemistry","paper":"2","chapter":"পরিবেশ রসায়ন","count":4},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন","count":2},{"subject":"chemistry","paper":"2","chapter":"পরিমাণগত রসায়ন","count":2},{"subject":"chemistry","paper":"2","chapter":"তড়িৎ রসায়ন","count":5},{"subject":"math","paper":"1","chapter":"ত্রিকোণমিতি","count":2},{"subject":"math","paper":"2","chapter":"কণিক: পরাবৃত্ত","count":1},{"subject":"math","paper":"2","chapter":"কণিক: সাধারণ ধারণা","count":1},{"subject":"math","paper":"2","chapter":"বিপরীত ত্রিকোণমিতি","count":1},{"subject":"math","paper":"2","chapter":"স্থিতিবিদ্যা","count":2},{"subject":"math","paper":"2","chapter":"সমতলে বস্তুকণার গতি","count":1},{"subject":"math","paper":"2","chapter":"বিস্তার পরিমাপ ও সম্ভাবনা","count":2},{"subject":"math","paper":"2","chapter":"দ্বিপদী বিস্তৃতি","count":1},{"subject":"physics","paper":"2","chapter":"পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান","count":10},{"subject":"physics","paper":"2","chapter":"তাড়িতচৌম্বকীয় আবেশ ও পরিবর্তী প্রবাহ","count":10},{"subject":"physics","paper":"1","chapter":"পেপার ফাইনাল পরীক্ষা","count":3},{"subject":"math","paper":"2","chapter":"যোগাশ্রয়ী প্রোগ্রাম","count":1},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: হাইড্রোকার্বন","count":13},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: হ্যালাইড ও অ্যালকোহল","count":7},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: গ্রিগনার্ড","count":5},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: কার্বনিল যৌগ","count":11},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: এসিড ও জাতক","count":9},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যামিন","count":4},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যারোমেটিক","count":20},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যালকেন","count":3},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যালকিন","count":2},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যালকাইন","count":2},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: হ্যালাইড","count":4},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যালকোহল ও ইথার","count":4},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: কার্বনিল","count":4},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: অ্যানিলিন","count":3},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: ডায়াজোনিয়াম","count":3},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: ফেনল ও ঔষধ","count":2},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: গ্লিসারিন","count":2},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: জৈব অণু","count":1},{"subject":"chemistry","paper":"2","chapter":"জৈব রসায়ন: পলিমার","count":1}],"defaultQBankUrl":"./data/default-qbank.da950523.json","defaultQBankVersion":"buet-v4-1420-v93","defaultQBankLabel":"ডিফল্ট প্রশ্ন ব্যাংক (1420টি)","defaultQBankTotal":1420};window.__PALLA_WORKER_URL__="./assets/js/compute-worker.3e47a3d0.js";window.__PALLA_DEFAULT_QBANK_URL__="./data/default-qbank.da950523.json";window.__PALLA_DEFAULT_QBANK_META__={"version":"buet-v4-1420-v93","label":"ডিফল্ট প্রশ্ন ব্যাংক (1420টি)","total":1420,"counts":{}};</script>
 <script src="./assets/js/qb-topic-classifier.26fada7e.js"></script>
 <script src="./assets/js/qb-engine.374b05ce.js"></script>
 <script src="./assets/js/store.418d83f3.js"></script>
-<script type="module" src="./assets/js/module-app.a0beddb4.js"></script>
-<script defer src="./assets/js/chrome-ui.360e44a8.js"></script>
+<script type="module" src="./assets/js/module-app.f390862b.js"></script>
+<script defer src="./assets/js/chrome-ui.faefedb0.js"></script>
 <script defer src="./assets/js/glass-cursor.ac5da61a.js"></script>
 <script defer src="./assets/js/live-room-studio.6e3387d8.js"></script>
 <script defer src="./assets/js/layout-schema.b6270c7f.js"></script>
-<script defer src="./assets/js/book-sheet-engine.d6d61c6c.js"></script>
+<script defer src="./assets/js/book-sheet-engine.e9ea5391.js"></script>
 <script defer src="./assets/js/flowchart-engine.4ad7176f.js"></script>
 <script defer src="./assets/js/quick-peek.d048fa01.js"></script>
-<script defer src="./assets/js/auto-hide-header.501b62dc.js"></script>
+<script defer src="./assets/js/auto-hide-header.54fbb29f.js"></script>
 <script defer src="./assets/js/universal-filter.83983e7a.js"></script>
 <script defer src="./assets/js/desktop-sidebar-modes.abd400c1.js"></script>
 <script defer src="./assets/js/pro-features.ad909547.js"></script>
-<script defer src="./assets/js/unified-header-ux.df0f3886.js"></script>
+<script defer src="./assets/js/unified-header-ux.8063236e.js"></script>
 <script defer src="./assets/js/icon-first-ui.9fe7e3c2.js"></script>
-<script defer src="./assets/js/unified-command-bar.b7ce9d0a.js"></script>
+<script defer src="./assets/js/unified-command-bar.dcbc2938.js"></script>
 <script defer src="./assets/js/cross-vault.4859dcd4.js"></script>
-<script defer src="./assets/js/qbank-upgrade.4242db8c.js"></script>
-<script defer src="./assets/js/rebuild-ui.ae4a47b9.js"></script>
+<script defer src="./assets/js/qbank-upgrade.ce2aa120.js"></script>
+<script defer src="./assets/js/rebuild-ui.532dc334.js"></script>
 
 
 
@@ -5632,7 +5191,13 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
       <span>সূত্র</span>
     </button>
     <button type="button" class="pbn-item pbn-center" data-pbn="home" aria-label="নতুন ব্যাটেল">
-      <span class="pbn-ico"><svg class="palla-battle-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><g transform="translate(32 32) scale(1.12)"><g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE" fill-opacity="0.92"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF" stroke="#0F172A" stroke-opacity="0.28" stroke-width="0.9" stroke-linejoin="round"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/></g></svg></span>
+      <span class="pbn-ico"><svg class="palla-battle-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+  <rect width="64" height="64" rx="21" fill="#342454"/>
+  <path fill="#d9c3ff" d="M9 17Q21 14 30 23V51Q21 44 9 45Z"/>
+  <path fill="#82e9cf" d="M34 23Q44 14 55 17V45Q44 44 34 51Z"/>
+  <path fill="none" stroke="#342454" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" d="M16 25Q24 25 25 34Q20 29 16 34M25 27V40M40 29l3 3 7-9"/>
+  <circle cx="32" cy="12" r="4.5" fill="#ffb5c6"/>
+</svg></span>
       <span>ব্যাটেল</span>
     </button>
     <button type="button" class="pbn-item" data-pbn="flow" aria-label="ফ্লো চার্ট">
@@ -5651,18 +5216,16 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
 
 
 
-
-
   <!-- Clean Dismissible Mobile App Install Pill (mobile/tablet only, hidden when installed) -->
   <div id="palla-mob-install-bar" role="region" aria-label="Palla অ্যাপ ইনস্টল">
     <div class="palla-logo-badge w-9 h-9 shrink-0" style="border-radius:11px;overflow:hidden">
-      <svg class="palla-battle-logo w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect width="64" height="64" rx="14" fill="#1E1B4B"/>
-        <g transform="translate(32 32) scale(0.92)">
-          <g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#A78BFA"/></g>
-          <path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF"/><path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/><path d="M11.8 11.8 L17.4 17.4" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.8" cy="18.8" r="2.5" fill="#38BDF8"/>
-        </g>
-      </svg>
+      <svg class="palla-battle-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+  <rect width="64" height="64" rx="21" fill="#342454"/>
+  <path fill="#d9c3ff" d="M9 17Q21 14 30 23V51Q21 44 9 45Z"/>
+  <path fill="#82e9cf" d="M34 23Q44 14 55 17V45Q44 44 34 51Z"/>
+  <path fill="none" stroke="#342454" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" d="M16 25Q24 25 25 34Q20 29 16 34M25 27V40M40 29l3 3 7-9"/>
+  <circle cx="32" cy="12" r="4.5" fill="#ffb5c6"/>
+</svg>
     </div>
     <div class="min-w-0 flex-1">
       <div class="text-[12.5px] font-extrabold leading-tight truncate text-white light-ink">Palla মোবাইল অ্যাপ</div>
@@ -5671,10 +5234,6 @@ a | শীর্ষ থেকে উপকেন্দ্রের দূরত�
     <button id="palla-mob-install-go" type="button" class="btn-fx px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 text-white text-[11.5px] font-extrabold shrink-0">ইনস্টল</button>
     <button id="palla-mob-install-x" type="button" class="w-7 h-7 rounded-full bg-slate-500/15 text-slate-400 flex items-center justify-center shrink-0 text-xs font-bold" aria-label="বন্ধ করো">×</button>
   </div>
-
-
-
-
 
 
 

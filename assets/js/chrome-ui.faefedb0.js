@@ -173,286 +173,6 @@
       if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
     });
   }
-  // Zero forced reflow on click (removed void t.offsetWidth!)
-  document.addEventListener('click', (e) => {
-    const t = e.target.closest('button, .nav-item, .pbn-item, .fc-toolbar-pill');
-    if (!t || t.disabled) return;
-    t.classList.remove('palla-point-pulse');
-    requestAnimationFrame(() => t.classList.add('palla-point-pulse'));
-  }, { passive: true });
-})();
-
-;
-/*  */
-
-(function(){
-  const NS = 'http://www.w3.org/2000/svg';
-  const wrapEls = (svg, els, cls) => {
-    const valid = els.filter(Boolean);
-    if (!valid.length || valid[0].parentElement?.classList?.contains(cls)) return null;
-    const g = document.createElementNS(NS, 'g');
-    g.setAttribute('class', 'ic-p ' + cls);
-    svg.insertBefore(g, valid[0]);
-    valid.forEach(el => g.appendChild(el));
-    return g;
-  };
-  const tag = (el, cls) => { if (el) el.classList.add('ic-p', cls); };
-
-  function articulateSvg(svg) {
-    if (!svg || svg.dataset.pmArt === '1') return;
-    // Skip charts/plots/KaTeX/avatars that already have custom sub-parts
-    if (svg.closest('.katex, #db-spline-chart, #db-heatmap-grid, .palla-sav')) return;
-    if (svg.id === 'db-spline-svg' || svg.classList.contains('putty-av-svg')) return;
-    svg.dataset.pmArt = '1';
-
-    const host = svg.closest('button, a, label, .nav-item, .pbn-item, .db-card, .pv-kpi');
-    if (host) host.classList.add('ic-host');
-
-    const kids = Array.from(svg.children).filter(el => el.tagName !== 'defs' && el.tagName !== 'title');
-    if (!kids.length) return;
-    const dAll = kids.map(el => el.getAttribute('d') || '').join(' ');
-
-    // 1. Palla Battle Logo (64x64 crossed swords)
-    if (svg.classList.contains('palla-battle-logo')) {
-      const rootG = kids[0];
-      if (rootG && rootG.children.length >= 2) {
-        const leftG = rootG.children[0];
-        const rightEls = Array.from(rootG.children).slice(1);
-        // Wrap leftG so CSS transform never overrides SVG transform="scale(-1 1)"
-        const lgWrap = document.createElementNS(NS, 'g');
-        lgWrap.setAttribute('class', 'ic-p ic-sword-l');
-        rootG.insertBefore(lgWrap, leftG);
-        lgWrap.appendChild(leftG);
-        const rg = document.createElementNS(NS, 'g');
-        rg.setAttribute('class', 'ic-p ic-sword-r');
-        rootG.appendChild(rg);
-        rightEls.forEach(el => rg.appendChild(el));
-      }
-      return;
-    }
-
-    // 2. Dashboard 2x2 grid (4 rects)
-    if (kids.length === 4 && kids.every(k => k.tagName === 'rect')) {
-      ['ic-dash-a', 'ic-dash-b', 'ic-dash-c', 'ic-dash-d'].forEach((c, i) => tag(kids[i], c));
-      return;
-    }
-
-    // 3. Crossed swords nav icon (8 paths)
-    if (dAll.includes('M4.5 4.5 14.5 14.5')) {
-      wrapEls(svg, kids.slice(0, 4), 'ic-sword-l');
-      wrapEls(svg, kids.slice(4, 8), 'ic-sword-r');
-      return;
-    }
-
-    // 4. Globe / Live Rooms
-    if (kids.some(k => k.tagName === 'circle' && k.getAttribute('r') === '10') && dAll.includes('a15.3 15.3')) {
-      const eq = kids.find(k => k.tagName === 'line');
-      const md = kids.find(k => k.tagName === 'path' && (k.getAttribute('d') || '').includes('a15.3'));
-      tag(eq, 'ic-globe-eq');
-      tag(md, 'ic-globe-merid');
-      return;
-    }
-
-    // 5. Open Book / Saved Quizzes
-    if (dAll.includes('M2 3h6a4 4 0 0 1 4 4v14') && kids.length === 2) {
-      tag(kids[0], 'ic-book-l');
-      tag(kids[1], 'ic-book-r');
-      return;
-    }
-
-    // 6. Database / Question Bank (ellipse lid + body + mid arc)
-    if (kids.length === 3 && kids[0].tagName === 'ellipse' && dAll.includes('M3 5V19')) {
-      tag(kids[0], 'ic-db-top');
-      tag(kids[2], 'ic-db-mid');
-      return;
-    }
-
-    // 7. Flow Chart (3 rects OR single compound path)
-    if (kids.length >= 3 && kids.filter(k => k.tagName === 'rect').length >= 3) {
-      const rects = kids.filter(k => k.tagName === 'rect');
-      const edges = kids.filter(k => k.tagName !== 'rect');
-      tag(rects[0], 'ic-flow-top');
-      rects.slice(1).forEach(r => tag(r, 'ic-flow-bot'));
-      edges.forEach(e => tag(e, 'ic-flow-edge'));
-      return;
-    }
-    if (dAll.includes('M4 4h6v6H4zM14 4h6v6h-6z')) {
-      tag(kids[0], 'ic-flow-edge');
-      return;
-    }
-
-    // 8. Sigma / Formula Vault (stroke draw-in)
-    if (dAll.includes('M18 4H6') && kids.length === 1) {
-      tag(kids[0], 'ic-sigma');
-      return;
-    }
-
-    // 9. Graph Vault (axes + curve draw-in)
-    if (dAll.includes('M3 3v18h18') && kids.length >= 2) {
-      tag(kids[1], 'ic-graph-curve');
-      return;
-    }
-
-    // 10. Users / Player Profiles
-    if (dAll.includes('M16 21v-2a4 4 0 0 0-4-4H6') && kids.length === 4) {
-      wrapEls(svg, [kids[0], kids[1]], 'ic-user-main');
-      wrapEls(svg, [kids[2], kids[3]], 'ic-user-peer');
-      return;
-    }
-
-    // 11. History / Rewind Clock
-    if (dAll.includes('M3 12a9 9 0 1 0 9-9')) {
-      wrapEls(svg, kids.slice(0, 2), 'ic-hist-arc');
-      if (kids[2]) tag(kids[2], 'ic-hist-hand');
-      return;
-    }
-
-    // 12. Shield / Admin
-    if (dAll.includes('M12 22s8-4 8-10V5')) {
-      tag(kids[0], 'ic-shield-body');
-      if (kids[1]) tag(kids[1], 'ic-shield-check');
-      return;
-    }
-
-    // 13. Chat bubble
-    if (dAll.includes('M21 15a2 2 0 0 1-2 2H7l-4 4V5')) {
-      tag(kids[0], 'ic-chat-bubble');
-      return;
-    }
-
-    // 14. Megaphone / Commentary
-    if (dAll.includes('m3 11 18-5v12L3 14v-3z')) {
-      tag(kids[0], 'ic-mega-cone');
-      if (kids[1]) tag(kids[1], 'ic-mega-handle');
-      return;
-    }
-
-    // 15. Sliders / Game Controls (9 lines -> 3 vertical groups)
-    if (kids.length === 9 && kids.every(k => k.tagName === 'line')) {
-      tag(kids[6], 'ic-sl-1');
-      tag(kids[7], 'ic-sl-2');
-      tag(kids[8], 'ic-sl-3');
-      return;
-    }
-
-    // 16. Palette / Theme
-    if (dAll.includes('M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10')) {
-      wrapEls(svg, kids, 'ic-pal-body');
-      return;
-    }
-
-    // 17. Menu / Tools Hamburger (3 lines)
-    if (kids.length === 3 && kids.every(k => k.tagName === 'line')) {
-      tag(kids[0], 'ic-bar-1');
-      tag(kids[1], 'ic-bar-2');
-      tag(kids[2], 'ic-bar-3');
-      return;
-    }
-    if (dAll.includes('M4 6h16M7 12h10M10 18h4')) {
-      tag(kids[0], 'ic-bar-2');
-      return;
-    }
-
-    // 18. Double chevron collapse
-    if (dAll.includes('M11 19l-7-7 7-7m8 14l-7-7 7-7')) {
-      tag(kids[0], 'ic-chev-1');
-      return;
-    }
-
-    // 19. Export (↑) & Import (↓)
-    if (dAll.includes('M12 15V3') && kids.length >= 2) {
-      wrapEls(svg, kids.slice(0, 2), 'ic-exp-arrow');
-      return;
-    }
-    if (dAll.includes('M12 3v12') && kids.length >= 2) {
-      wrapEls(svg, kids.slice(0, 2), 'ic-imp-arrow');
-      return;
-    }
-
-    // 20. Refresh (↻)
-    if (dAll.includes('M21 12a9 9 0 0 0-9-9') && dAll.includes('M3 12a9 9 0 0 0 9 9')) {
-      wrapEls(svg, kids, 'ic-refresh-ring');
-      return;
-    }
-
-    // 21. Fullscreen corners
-    if (dAll.includes('M8 3H5a2 2 0 0 0-2 2v3m18 0')) {
-      tag(kids[0], 'ic-fs-tl');
-      return;
-    }
-
-    // 22. Columns / Layout studio
-    if (kids.length === 2 && kids[0].tagName === 'rect' && dAll.includes('M9 4v16')) {
-      tag(kids[1], 'ic-col-bar');
-      return;
-    }
-
-    // 23. Close X
-    if (dAll.includes('M6 18L18 6M6 6l12 12') || dAll.includes('M18 6 6 18M6 6l12 12')) {
-      wrapEls(svg, kids, 'ic-close-x');
-      return;
-    }
-
-    // 24. Trash / Delete
-    if (dAll.includes('M19 6v14') || dAll.includes('M3 6h18')) {
-      const lid = kids.filter(k => (k.getAttribute('d') || '').includes('M3 6h18') || (k.getAttribute('d') || '').includes('M8 6V4'));
-      if (lid.length) wrapEls(svg, lid, 'ic-trash-lid');
-      return;
-    }
-
-    // 25. Trophy
-    if (dAll.includes('M18 2H6v7a6 6 0 0 0 12 0V2Z')) {
-      const cup = kids.filter(k => !(k.getAttribute('d') || '').includes('M4 22h16'));
-      wrapEls(svg, cup, 'ic-trophy-cup');
-      return;
-    }
-
-    // 26. Check Circle
-    if (kids.some(k => k.tagName === 'circle') && (dAll.includes('m8.5 12.5') || dAll.includes('m9 12 2 2'))) {
-      const chk = kids.find(k => k.tagName === 'path');
-      tag(chk, 'ic-check-tick');
-      return;
-    }
-
-    // 27. Clock (KPI + QBank timer)
-    if (kids.some(k => k.tagName === 'circle') && (dAll.includes('M12 6v6l4 2') || kids.some(k => k.tagName === 'polyline'))) {
-      const hand = kids.find(k => k.tagName === 'path' || k.tagName === 'polyline');
-      tag(hand, 'ic-clk-min');
-      return;
-    }
-
-    // 28. Diagonal arrow ↗
-    if (svg.classList.contains('pv-kpi-arrow') || dAll.includes('M7 17 17 7')) {
-      wrapEls(svg, kids, 'ic-diag-arr');
-      return;
-    }
-
-    // 29. Lightning bolt
-    if (dAll.includes('M13 2 4 14h7l-1 8 9-12h-7z')) {
-      tag(kids[0], 'ic-bolt-path');
-      return;
-    }
-
-    // 30. Target concentric circles
-    if (kids.length >= 2 && kids.every(k => k.tagName === 'circle')) {
-      tag(kids[kids.length - 1], 'ic-target-dot');
-      return;
-    }
-  }
-
-  // Prepare legacy glyphs on demand, never scan the entire bank on click.
-  document.addEventListener('click', (e) => {
-    const host=e.target.closest('button, a, label, .nav-item, .pbn-item, .db-card, .pv-kpi, .av-choice');
-    if (!host || host.disabled || host.closest('.math-render,.pqb-card,.battle-option-btn') ||
-        document.documentElement.matches('.shanto-mode,.canvas-quietMotion') ||
-        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const svg=host.querySelector('svg');
-    if (!svg || svg.matches('.rw-icon,.v86-ico') || svg.closest('.katex,.pqb-svg-frame')) return;
-    articulateSvg(svg);
-    host.classList.add('ic-play');
-    clearTimeout(host.__pmTimer);
-    host.__pmTimer=setTimeout(()=>host.classList.remove('ic-play'),620);
-  },{passive:true});
 })();
 
 ;
@@ -516,10 +236,15 @@
         setDiag('diag-warn', '⚠️ অটো-ইনস্টলের জন্য https:// লিংক দরকার (বর্তমান: ' + proto + '//' + (host || 'local') + ')।');
         return;
       }
-      // On HTTPS: LIVE check if required PWA files were actually uploaded!
+      if (!navigator.onLine) {
+        setDiag('diag-info', 'অফলাইনে আছো। সংযোগ ফিরলে ইনস্টল করা যাবে।');
+        return;
+      }
+      // Only confirmed HTTP 404s indicate a missing file. A temporary
+      // network failure should never tell a player to re-upload the app.
       setDiag('diag-info', 'ℹ️ সরাসরি পপআপ না এলে Chrome মেনু (⋮) → "Install app" বা "Add to Home screen" চাপো।');
       const reqFiles = ['manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png'];
-      Promise.all(reqFiles.map((f) => fetch('./' + f, { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok ? null : f).catch(() => f)))
+      Promise.all(reqFiles.map((f) => fetch('./' + f, { method: 'HEAD', cache: 'no-store' }).then((r) => r.status === 404 ? f : null).catch(() => null)))
         .then((res) => {
           if (window.__pallaBIP) return;
           const missing = res.filter(Boolean);
@@ -529,7 +254,12 @@
         }).catch(() => {});
     };
     window.__onPallaBIPReady = () => updateNativeBtnState();
-    setTimeout(updateNativeBtnState, 120);
+    // Only probe install assets while the user is viewing the installation guide.
+    const refreshGuide = () => {
+      if (guideModal && !guideModal.classList.contains('hidden')) updateNativeBtnState();
+    };
+    if (guideModal) new MutationObserver(refreshGuide).observe(guideModal, {attributes:true,attributeFilter:['class']});
+    refreshGuide();
     document.getElementById('pwa-native-install-btn')?.addEventListener('click', () => {
       if (typeof triggerStandaloneAppInstall === 'function') triggerStandaloneAppInstall();
     });
@@ -709,87 +439,6 @@
   const savedLang = (() => { try { return localStorage.getItem('palla_lang') || 'bn'; } catch (e) { return 'bn'; } })();
   if (savedLang === 'en') setTimeout(() => applyLang('en'), 80);
   else setTimeout(syncDmLbl, 80);
-})();
-
-;
-/*  */
-
-(function enhancePallaMotionV16() {
-  function upgradeIcons() {
-    document.querySelectorAll('svg').forEach((svg) => {
-      if (svg.closest('.katex, #db-spline-chart, #db-heatmap-grid, .palla-sav')) return;
-      if (svg.id === 'db-spline-svg' || svg.classList.contains('putty-av-svg')) return;
-
-      // Exact pathLength="100" for silky 0->100% fountain-pen stroke draws
-      svg.querySelectorAll('.ic-sigma, .ic-graph-curve, .ic-shield-check, .ic-flow-edge').forEach((el) => {
-        if (el.getAttribute('pathLength') !== '100') el.setAttribute('pathLength', '100');
-      });
-
-      // Tag Graph axes so they gently ground/rise alongside curve draw
-      const dAll = Array.from(svg.children).map(k => k.getAttribute('d') || '').join(' ');
-      if (dAll.includes('M3 3v18h18') && svg.children[0]) {
-        svg.children[0].classList.add('ic-p', 'ic-graph-axis');
-      }
-
-      // Universal fallback: ensure NO interactive icon anywhere in the app is static!
-      if (!svg.querySelector('.ic-p')) {
-        const kids = Array.from(svg.children).filter(k => k.tagName !== 'defs' && k.tagName !== 'title');
-        if (kids.length >= 1) kids[0].classList.add('ic-p', 'ic-gen-a');
-        if (kids.length >= 2) kids[1].classList.add('ic-p', 'ic-gen-b');
-        const host = svg.closest('button, a, label, .nav-item, .pbn-item, .db-card, .pv-kpi');
-        if (host) host.classList.add('ic-host');
-      }
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(upgradeIcons, 90));
-  } else {
-    setTimeout(upgradeIcons, 90);
-  }
-  document.addEventListener('click', () => setTimeout(upgradeIcons, 140), { passive: true });
-})();
-
-;
-/*  */
-
-(function initPallaSilkV17() {
-  function replayDashboardMotion() {
-    // 1. Staggered Study Activity calendar cells (double-rAF — ZERO forced sync reflow!)
-    const cells = document.querySelectorAll('#db-heatmap-grid .pv-heat-cell');
-    cells.forEach((cell, idx) => {
-      cell.style.setProperty('--hi', String(idx));
-      cell.classList.remove('pm-enter');
-    });
-    const sp = document.getElementById('db-spline-chart');
-    if (sp) sp.classList.remove('pm-spline-reveal');
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      cells.forEach((cell) => cell.classList.add('pm-enter'));
-      if (sp) sp.classList.add('pm-spline-reveal');
-    }));
-    // 3. Re-ensure pathLength="100" on every Sigma, Graph Curve, Shield Check, Accuracy Tick
-    document.querySelectorAll('.ic-sigma, .ic-graph-curve, .ic-shield-check, .ic-check-tick, .ic-flow-edge').forEach((el) => {
-      el.setAttribute('pathLength', '100');
-    });
-    // 4. Tag Graph & Sigma inside Dashboard KPIs / Quick Access tiles too
-    document.querySelectorAll('#view-dashboard svg').forEach((svg) => {
-      const host = svg.closest('.pv-kpi, .db-card, button, a');
-      if (host) host.classList.add('ic-host');
-    });
-  }
-
-  // Initial load choreography
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(replayDashboardMotion, 180));
-  } else {
-    setTimeout(replayDashboardMotion, 180);
-  }
-
-  // Re-trigger smooth choreography on 7 দিন / 30 দিন / সব switches & nav back to Dashboard!
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('.pv-seg-btn') || e.target.closest('[data-nav="dashboard"]') || e.target.closest('[data-pbn="dashboard"]')) {
-      setTimeout(replayDashboardMotion, 60);
-    }
-  }, { passive: true });
 })();
 
 ;
@@ -1875,7 +1524,7 @@
       activeCtx.groups.forEach((grp, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        const isMounted = idx < activeCtx.mountedCount;
+        const isMounted = activeCtx.loaded.has(idx);
         btn.className = 'ftjb-chip' +
           (grp.key === jumpBarState.activeKey ? ' active' : '') +
           (!isMounted ? ' deferred' : '');
@@ -1890,15 +1539,6 @@
     }
 
     /* v32: extra top metadata row permanently deleted */
-
-    function markChipsMounted(upTo) {
-      const track = document.getElementById('formula-topic-jump-track');
-      if (!track || !activeCtx) return;
-      const chips = track.querySelectorAll('.ftjb-chip');
-      chips.forEach((c, idx) => {
-        if (idx < upTo) c.classList.remove('deferred');
-      });
-    }
 
     function setActiveChip(key) {
       jumpBarState.activeKey = key;
@@ -1916,145 +1556,97 @@
       }
     }
 
-    function disconnectObserver() {
-      if (activeObserver) {
-        try { activeObserver.disconnect(); } catch (e) {}
-        activeObserver = null;
-      }
+    // Keep chapter anchors in order. A direct jump costs one chapter, regardless of distance.
+function materialize(ctx, index) {
+  const slot = ctx.slots[index];
+  if (!slot || ctx !== activeCtx) return null;
+  if (ctx.loaded.has(index)) return slot;
+  const group = ctx.groups[index];
+  const template = document.createElement('template');
+  template.innerHTML = ctx.renderGroupHtml(group);
+  const chapter = template.content.firstElementChild;
+  if (!chapter) return null;
+  activeObserver?.unobserve(slot);
+  slot.replaceWith(chapter);
+  ctx.slots[index] = chapter;
+  ctx.loaded.add(index);
+  ctx.onGroupMounted?.(chapter, group);
+  const chip = document.getElementById('formula-topic-jump-track')?.children[index];
+  chip?.classList.remove('deferred');
+  return chapter;
+}
+function mountTopicByKey(key) {
+  if (!activeCtx) return null;
+  return materialize(activeCtx, activeCtx.byKey.get(key));
+}
+function resetChapters() {
+  activeObserver?.disconnect();
+  activeObserver = null;
+  if (activeCtx?.frame) cancelAnimationFrame(activeCtx.frame);
+  activeCtx = null;
+}
+window.PallaFormulaVirtual = {
+  mount(opts) {
+    resetChapters();
+    const {gridEl,groups,mode} = opts;
+    const ctx = activeCtx = {...opts,slots:[],loaded:new Set(),byKey:new Map(),frame:0};
+    const queue = new Set();
+    function drain(){
+      ctx.frame = 0;
+      if(ctx !== activeCtx || !queue.size) return;
+      const i = queue.values().next().value;
+      queue.delete(i);
+      materialize(ctx,i);
+      if(queue.size) ctx.frame=requestAnimationFrame(drain);
     }
-
-    function updateSentinel() {
-      if (!activeCtx) return;
-      const { gridEl, groups, mountedCount } = activeCtx;
-      let sent = document.getElementById('formula-virtual-sentinel');
-      const remaining = groups.length - mountedCount;
-      if (remaining <= 0) {
-        if (sent) sent.remove();
-        disconnectObserver();
-        return;
-      }
-      if (!sent) {
-        sent = document.createElement('div');
-        sent.id = 'formula-virtual-sentinel';
-        sent.innerHTML = '<button type="button" class="formula-load-more-btn" id="formula-load-more-btn"></button>';
-        gridEl.appendChild(sent);
-        sent.querySelector('#formula-load-more-btn')?.addEventListener('click', () => {
-          mountNextChunk(activeCtx.chunkSize + 2);
-        });
-      } else {
-        gridEl.appendChild(sent);
-      }
-      const btn = sent.querySelector('#formula-load-more-btn');
-      if (btn) btn.textContent = 'আরো টপিক দেখো (' + bnNum(remaining) + 'টি বাকি)';
-    }
-
-    function mountRange(startIdx, endIdx) {
-      if (!activeCtx) return;
-      const { gridEl, groups, renderGroupHtml, onGroupMounted } = activeCtx;
-      const clampedEnd = Math.min(groups.length, endIdx);
-      if (clampedEnd <= startIdx) return;
-
-      const sent = document.getElementById('formula-virtual-sentinel');
-      const holder = document.createElement('div');
-      let html = '';
-      for (let i = startIdx; i < clampedEnd; i++) {
-        html += renderGroupHtml(groups[i]);
-      }
-      holder.innerHTML = html;
-      const newNodes = Array.from(holder.children);
-      const frag = document.createDocumentFragment();
-      newNodes.forEach((n) => frag.appendChild(n));
-      if (sent && sent.parentNode === gridEl) {
-        gridEl.insertBefore(frag, sent);
-      } else {
-        gridEl.appendChild(frag);
-      }
-      activeCtx.mountedCount = clampedEnd;
-      markChipsMounted(clampedEnd);
-      updateSentinel();
-
-      // Typeset ONLY newly mounted nodes using IndexedDB + memory cache
-      newNodes.forEach((blk, offset) => {
-        if (typeof onGroupMounted === 'function') {
-          onGroupMounted(blk, groups[startIdx + offset]);
+    if (typeof IntersectionObserver === 'function') {
+      activeObserver = new IntersectionObserver(entries=>{
+        if(ctx !== activeCtx) return;
+        for(const entry of entries){
+          const index=Number(entry.target.dataset.slot);
+          if(entry.isIntersecting) queue.add(index);
+          else queue.delete(index);
         }
-      });
+        if(!ctx.frame && queue.size) ctx.frame=requestAnimationFrame(drain);
+      },{rootMargin:'720px 0px'});
     }
-
-    function mountNextChunk(count) {
-      if (!activeCtx) return;
-      mountRange(activeCtx.mountedCount, activeCtx.mountedCount + (count || activeCtx.chunkSize));
-    }
-
-    function bindObserver() {
-      disconnectObserver();
-      if (!activeCtx || activeCtx.mountedCount >= activeCtx.groups.length) return;
-      const sent = document.getElementById('formula-virtual-sentinel');
-      if (!sent || typeof IntersectionObserver !== 'function') return;
-      const ctx = activeCtx;
-      activeObserver = new IntersectionObserver((entries, observer) => {
-        if (ctx !== activeCtx || observer !== activeObserver || !entries.some(e => e.isIntersecting)) return;
-        observer.unobserve(sent);
-        const append = () => {
-          if (ctx !== activeCtx || observer !== activeObserver || !sent.isConnected) return;
-          mountNextChunk(ctx.chunkSize);
-          if (sent.isConnected && activeObserver === observer) observer.observe(sent);
-        };
-        requestAnimationFrame(() => setTimeout(append,0));
-      }, {rootMargin:'640px 0px'});
-      activeObserver.observe(sent);
-    }
-
-    function mountTopicByKey(key) {
-      if (!activeCtx || !key) return null;
-      const targetIdx = activeCtx.groups.findIndex((g) => g.key === key);
-      if (targetIdx === -1) return null;
-      if (targetIdx >= activeCtx.mountedCount) {
-        mountRange(activeCtx.mountedCount, targetIdx + 1);
-        bindObserver();
-      }
-      const el = activeCtx.gridEl.querySelector(`.formula-topic-block[data-topic-key="${CSS && CSS.escape ? CSS.escape(key) : key.replace(/"/g, '')}"]`);
-      return el;
-    }
-
-    window.PallaFormulaVirtual = {
-      mount(opts) {
-        disconnectObserver();
-        const initialCount = 1;
-        const chunkSize = 1;
-        activeCtx = {
-          gridEl: opts.gridEl,
-          groups: opts.groups || [],
-          mode: opts.mode || 'table',
-          renderGroupHtml: opts.renderGroupHtml,
-          onGroupMounted: opts.onGroupMounted,
-          mountedCount: 0,
-          chunkSize
-        };
-        opts.gridEl.innerHTML = '';
-        jumpBarState.activeKey = activeCtx.groups[0]?.key || '';
-        mountRange(0, Math.min(initialCount, activeCtx.groups.length));
-        refreshJumpChips();
-        if (window.PallaBreadcrumb && typeof window.PallaBreadcrumb.sync === 'function') window.PallaBreadcrumb.sync();
-        bindObserver();
-      },
-      clear() {
-        disconnectObserver();
-        activeCtx = null;
-        const bar = getJumpBarEl();
-        if (bar) bar.classList.add('hidden');
-      },
-      mountTopicByKey,
-      getGroups() {
-        return activeCtx ? activeCtx.groups : [];
-      },
-      getMountedCount() {
-        return activeCtx ? activeCtx.mountedCount : 0;
-      },
-      stats() {
-        return activeCtx ? { total: activeCtx.groups.length, mounted: activeCtx.mountedCount } : { total: 0, mounted: 0 };
-      }
-    };
+    const columns = mode==='card' && innerWidth>=768 ? 2 : 1;
+    const fragment=document.createDocumentFragment();
+    groups.forEach((group,index)=>{
+      const slot=document.createElement('div');
+      slot.dataset.slot=index;
+      slot.style.height=64+Math.ceil(group.items.length/columns)*(mode==='card'?340:130)+'px';
+      const open=document.createElement('button');
+      open.type='button';
+      open.textContent=group.topic || 'অধ্যায় দেখুন';
+      open.onclick=()=>materialize(ctx,index);
+      slot.append(open);
+      fragment.append(slot);
+      ctx.slots.push(slot);
+      ctx.byKey.set(group.key,index);
+      activeObserver?.observe(slot);
+    });
+    gridEl.replaceChildren(fragment);
+    jumpBarState.activeKey=groups[0]?.key||'';
+    materialize(ctx,0);
+    refreshJumpChips();
+    window.PallaBreadcrumb?.sync?.();
+  },
+  clear(){
+    resetChapters();
+    getJumpBarEl()?.classList.add('hidden');
+  },
+  mountTopicByKey,
+  isCardView:()=>activeCtx?.mode==="card",
+  isMounted:key=>!!activeCtx?.loaded.has(activeCtx.byKey.get(key)),
+  getGroups:()=>activeCtx?.groups||[],
+  getMountedCount:()=>activeCtx?.loaded.size||0,
+  stats:()=>({total:activeCtx?.groups.length||0,mounted:activeCtx?.loaded.size||0})
+};
+window.addEventListener('beforeprint',()=>{
+  const ctx=activeCtx;
+  if(ctx && ctx.gridEl.getClientRects().length) ctx.groups.forEach((_,i)=>materialize(ctx,i));
+});
 
     function handleJumpChipClick(ev) {
       const chip = ev.target && ev.target.closest ? ev.target.closest('#formula-topic-jump-track .ftjb-chip') : null;
@@ -3319,7 +2911,7 @@
         scrollingFlag = false;
         window.__pallaIsScrolling = false;
         if (window.__pallaMarkInteract) window.__pallaMarkInteract(false);
-        if (isFormulaOpen()) scheduleIdleBlockSync();
+        if (isFormulaOpen() && !window.PallaFormulaVirtual?.isCardView()) scheduleIdleBlockSync();
       }, 120);
     }
 
@@ -3377,6 +2969,13 @@
       // Ignore only negative iOS rubber-band overscroll (never stall on stale maxScrollY!)
       if (rawY < 0) return;
 
+      // In card mode the unified dock already handles scroll direction.
+      // Avoid measuring absent table columns or reapplying hidden header state.
+      if (window.PallaFormulaVirtual?.isCardView() && window.Scrollinger && !root.classList.contains('formula-fullscreen-mode')) {
+        if (st.chromeVisible || st.tblVisible) applyChromeVisibility(false,false);
+        st.lastY=rawY;
+        return;
+      }
       const dyRaw = rawY - (typeof st.lastY === 'number' ? st.lastY : rawY);
       st.lastY = rawY;
 
@@ -3427,7 +3026,7 @@
         if (st.upAccum > 8) st.chromeVisible = true;
       }
 
-      const visible = Boolean(st.chromeVisible) && canDockFormulaBar(rawY);
+      const visible = (st.chromeVisible || (isFsNow && window.Scrollinger?.holdingJump)) && canDockFormulaBar(rawY);
       const showTblNow = hasTbl && rawY > 140;
       st.tblVisible = showTblNow && visible;
       const tblH = showTblNow ? (st.cachedTblH || 34) : 0;
@@ -3477,6 +3076,7 @@
       // header on every scroll invalidates the entire page's style tree.
       markScrollingActive();
       if (!isFormulaOpen()) return;
+      if (window.PallaFormulaVirtual?.isCardView() && window.Scrollinger && !root.classList.contains('formula-fullscreen-mode')) return;
       cancelSettle();
       if (!st.rafId) st.rafId = requestAnimationFrame(stepFrame);
     }
@@ -3594,7 +3194,7 @@
       const { stack } = ensurePortaled();
       if (stack) stack.classList.remove('fcs-pe-none');
 
-      const reduced = root.classList.contains('shanto-mode') ||
+      const reduced = Math.abs(targetEl.getBoundingClientRect().top)>innerHeight*2 || root.classList.contains('shanto-mode') ||
         Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       const key = topicKey || targetEl.dataset?.topicKey || '';
       const rowH = isFsNow ? (st.cachedFsBarH || 46) : (st.cachedChipH || 36);
@@ -3864,40 +3464,20 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
     }
 
-    /* ---- H. Service Worker controllerchange Guard (Single Reload, Zero Loop) ---- */
+    // A waiting worker activates naturally after the final controlled tab
+    // closes. Never interrupt a room, an unsaved draft or a staging preview.
     function initSwUpdateGuard() {
-      if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
-      if (window.__pallaSwGuardBound) return;
+      if (!navigator.serviceWorker || window.__pallaSwGuardBound) return;
       window.__pallaSwGuardBound = true;
-      const hadController = Boolean(navigator.serviceWorker.controller);
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || window.__pallaSwReloading) return;
+      let lastCheck = Date.now();
+      document.addEventListener('visibilitychange', async () => {
+        if (document.hidden || Date.now() - lastCheck < 3600000) return;
+        lastCheck = Date.now();
         try {
-          const last = Number(sessionStorage.getItem('palla_sw_reloaded_at') || 0);
-          if (Date.now() - last < 15000) return;
-          sessionStorage.setItem('palla_sw_reloaded_at', String(Date.now()));
-        } catch (e) {}
-        window.__pallaSwReloading = true;
-        window.location.reload();
+          const registration = await navigator.serviceWorker.getRegistration();
+          if (registration && !registration.waiting) await registration.update();
+        } catch { /* Offline sessions retain their complete cached build. */ }
       });
-      const checkUpdate = () => {
-        navigator.serviceWorker.getRegistration().then((reg) => {
-          if (!reg) return;
-          if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
-          reg.addEventListener('updatefound', () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed' && navigator.serviceWorker.controller) nw.postMessage('SKIP_WAITING');
-            });
-          });
-          if (reg.update) reg.update().catch(() => {});
-        }).catch(() => {});
-      };
-      checkUpdate();
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') checkUpdate();
-      }, { passive: true });
     }
 
     // Do NOT trigger global data-gesturing style recalc on ordinary 1-finger taps/scrolls!
@@ -4004,6 +3584,7 @@
         if (!isAnyFs) return;
         if (e.clientY <= 48) {
           clearTimeout(hoverLeaveTimer);
+          if (window.Scrollinger?.holdingJump || e.target.closest?.("#formula-chrome-stack")) return;
           if (!st.hoverActive || !st.chromeVisible) {
             st.hoverActive = true;
             measureGeometryNow();
@@ -4270,7 +3851,7 @@
       const hdr = document.createElement('div');
       hdr.className = 'fbc-pop-hdr';
       const frag = document.createDocumentFragment();
-      const mountedCount = getMountedCount();
+
 
       if (seg === 'chapter' || seg === 'topic') {
         const sWrap = document.createElement('div');
@@ -4323,7 +3904,7 @@
         hdr.textContent = `${SUBJ_LBL[bs.subject] || ''} • ${PAPER_LBL[bs.paper] || ''}`;
         frag.appendChild(hdr);
         getChapters(groups, bs.subject, bs.paper).forEach((g) => {
-          const isDef = groups.indexOf(g) >= mountedCount;
+          const isDef = !window.PallaFormulaVirtual?.isMounted(g.key);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'fbc-opt' + (g.key === bs.chapterKey ? ' is-active' : '') + (isDef ? ' is-deferred' : '');
@@ -4353,7 +3934,10 @@
       pop.classList.remove('hidden', 'is-closing');
       renderBar();
     }
+    let landingObserver;
     function cancelBcJump() {
+      landingObserver?.disconnect();
+      landingObserver = null;
       if (bs.jumpRaf) { cancelAnimationFrame(bs.jumpRaf); bs.jumpRaf = 0; }
       if (bs.settleTimer) { clearTimeout(bs.settleTimer); bs.settleTimer = 0; }
       if (bs.isJumping) {
@@ -4384,7 +3968,7 @@
       const rowH = isFs ? Math.max((fsBar && fsBar.offsetHeight) || 46, stackH) : Math.max(46, stackH);
       const tblH = hasTbl ? ((tblBar && tblBar.offsetHeight) || 34) : 0;
       const clearance = (hasTbl ? (rowH + tblH) : (rowH + 14));
-      const reduced = document.documentElement.classList.contains('shanto-mode') ||
+      const reduced = Math.abs(rowEl.getBoundingClientRect().top)>innerHeight*2 || document.documentElement.classList.contains('shanto-mode') ||
         Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
       window.Scrollinger?.holdJump();
@@ -4407,22 +3991,31 @@
           stack.style.transform = 'translate3d(0, 0, 0)';
         }
         highlightGroup(formulaId);
-        bs.settleTimer = setTimeout(() => {
-          const d2 = getTargetY();
-          if (Math.abs(d2 - (window.pageYOffset || 0)) > 24) {
-            window.scrollTo({ top: d2, behavior: 'auto' });
-          }
-          cancelBcJump();
-        }, 180);
+        // Fonts, images and nearby chapter placeholders can settle well after
+        // the first paint. Follow the row only while its dimensions change.
+        const align = () => {
+          if (!bs.isJumping || !chEl.isConnected ||
+              isFs !== document.documentElement.classList.contains('formula-fullscreen-mode') ||
+              !chEl.getClientRects().length) return cancelBcJump();
+          const y = getTargetY();
+          if (Math.abs(y - window.scrollY) > 3) window.scrollTo({top:y,behavior:'instant'});
+        };
+        if (typeof ResizeObserver === 'function') {
+          landingObserver = new ResizeObserver(align);
+          landingObserver.observe(chEl);
+          landingObserver.observe(chEl.parentElement);
+        }
+        bs.settleTimer = setTimeout(() => { align(); cancelBcJump(); }, 1050);
       };
 
-      requestAnimationFrame(() => {
+      bs.jumpRaf = requestAnimationFrame(() => {
+        if (!bs.isJumping || !chEl.isConnected) return cancelBcJump();
         const startY = window.pageYOffset || 0;
         // Measure target ONCE outside rAF loop (ZERO getBoundingClientRect per frame!)
         const targetY = getTargetY();
         const delta = targetY - startY;
         if (reduced || Math.abs(delta) < 2) {
-          window.scrollTo({ top: targetY, behavior: 'auto' });
+          window.scrollTo({ top: targetY, behavior: 'instant' });
           finish();
           return;
         }
@@ -4432,7 +4025,7 @@
           if (!bs.isJumping) return;
           const p = Math.max(0, Math.min(1, (now - t0) / dur));
           const eased = 1 - Math.pow(1 - p, 3);
-          window.scrollTo({ top: startY + delta * eased, behavior: 'auto' });
+          window.scrollTo({ top: startY + delta * eased, behavior: 'instant' });
           if (p < 1) {
             bs.jumpRaf = requestAnimationFrame(tick);
           } else {
@@ -4535,7 +4128,7 @@
       if (e.key === 'Escape' && bs.openSeg) { e.stopPropagation(); closePopover(); }
     }, true);
 
-    ['wheel', 'touchstart'].forEach((evt) => {
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
       window.addEventListener(evt, cancelBcJump, { passive: true });
     });
 
@@ -4829,7 +4422,7 @@
       }
     }, { passive: true });
 
-    document.addEventListener('touchmove', (e) => {
+    function moveZoom(e) {
       if (!isFs()) return;
       if (pz.pinching && e.touches.length === 2) {
         if (e.cancelable) e.preventDefault();
@@ -4855,7 +4448,7 @@
         pz.ty = t.clientY - pz.panStartY;
         scheduleApply();
       }
-    }, { passive: false });
+    }
 
     const endTouchZoom = () => {
       const wasPanning = pz.panning;
@@ -4877,12 +4470,12 @@
     }, { passive: true });
 
     // Desktop trackpad pinch (wheel + ctrlKey)
-    window.addEventListener('wheel', (e) => {
+    function wheelZoom(e) {
       if (!isFs() || !e.ctrlKey || !isInsideGrid(e.target)) return;
       e.preventDefault();
       const factor = Math.exp(-e.deltaY * 0.01);
       setZoomAt(pz.scale * factor, e.clientX, e.clientY, false);
-    }, { passive: false });
+    }
 
     // Double-click toggle on desktop formula sheet
     document.addEventListener('dblclick', (e) => {
@@ -4898,11 +4491,25 @@
       }
     });
 
-    // Auto-reset zoom when leaving fullscreen
-    const moFs = new MutationObserver(() => {
-      if (!isFs() && pz.scale !== 1) resetZoom(false);
-    });
-    moFs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // Reserve blocking input only for the full-screen surface. A permanent
+    // document listener makes even unrelated pages wait for the main thread.
+    let zoomTarget;
+    function syncZoomInput() {
+      const next = isFs() ? getGrid() : null;
+      if (next === zoomTarget) return;
+      zoomTarget?.removeEventListener('touchmove', moveZoom);
+      zoomTarget?.removeEventListener('wheel', wheelZoom);
+      zoomTarget = next;
+      if (next) {
+        next.addEventListener('touchmove', moveZoom, {passive:false});
+        next.addEventListener('wheel', wheelZoom, {passive:false});
+      } else {
+        endTouchZoom();
+        if (pz.scale !== 1) resetZoom(false);
+      }
+    }
+    new MutationObserver(syncZoomInput).observe(document.documentElement, {attributes:true, attributeFilter:['class']});
+    syncZoomInput();
 
     window.PallaZoomEngine = {
       setZoom: setZoomAt,

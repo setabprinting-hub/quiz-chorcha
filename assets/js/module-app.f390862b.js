@@ -37,61 +37,61 @@
         label: 'পান্ডা', sym: 'প',
         bgL: '#ECFEFF', bdL: 'rgba(8,145,178,0.34)', fgL: '#0E7490',
         bgD: 'rgba(34,211,238,0.16)', bdD: 'rgba(34,211,238,0.48)', fgD: '#67E8F9',
-        svg: '<path d="M5 9C0 7 4 1 8 5Q12 3 16 5C20 1 24 7 19 9C25 25 -1 25 5 9ZM9 12v2m6-2v2m-4 2h2" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
+        svg: '<path fill="currentColor" d="M2 9C-1 3 6 1 9 5Q12 4 15 5C18 1 25 3 22 9Q25 22 12 22T2 9"/><g stroke="var(--face-ink)" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M9 11v1m6-1v1"/><path d="M10 15q2 2 4 0"/></g>',
       },
       'mascot:cat': {
         label: 'বিড়াল', sym: 'ব',
         bgL: '#EDE9FE', bdL: 'rgba(109,40,217,0.34)', fgL: '#6D28D9',
         bgD: 'rgba(139,92,246,0.18)', bdD: 'rgba(167,139,250,0.5)', fgD: '#DDD6FE',
-        svg: '<path d="M3 5Q3 2 8 7Q12 5 16 7Q21 2 21 5V13C21 23 3 23 3 13ZM7 12l1 1m9-1-1 1m-5 3h2" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
+        svg: '<path fill="currentColor" d="M2 4Q2 1 9 6H15Q22 1 22 4V13C22 25 2 25 2 13Z"/><g stroke="var(--face-ink)" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M9 11v1m6-1v1"/><path d="M10 15q2 2 4 0"/></g>',
       },
       'mascot:bear': {
         label: 'ভাল্লুক', sym: 'ভ',
         bgL: '#FEF3C7', bdL: 'rgba(180,83,9,0.32)', fgL: '#B45309',
         bgD: 'rgba(251,191,36,0.16)', bdD: 'rgba(251,191,36,0.46)', fgD: '#FDE68A',
-        svg: '<path d="M6 8C1 6 6 0 9 5H15C18 0 23 6 18 8C26 23 -2 23 6 8ZM9 14Q12 10 15 14Q12 20 9 14Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
+        svg: '<path fill="currentColor" d="M3 8A5 5 0 0 1 10 4H14A5 5 0 0 1 21 8V16Q21 22 15 22H9Q3 22 3 16Z"/><g stroke="var(--face-ink)" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M9 11v1m6-1v1"/><path d="M10 15q2 2 4 0"/></g>',
       },
       'mascot:fox': {
         label: 'ফক্স', sym: 'ফ',
         bgL: '#FFE4E6', bdL: 'rgba(190,18,60,0.32)', fgL: '#BE123C',
         bgD: 'rgba(251,113,133,0.18)', bdD: 'rgba(251,113,133,0.5)', fgD: '#FDA4AF',
-        svg: '<path d="M3 5L10 8H14L21 5L19 15L12 21L5 15ZM7 12L10 14M17 12L14 14" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
+        svg: '<path fill="currentColor" d="M2 2L10 7H14L22 2L20 12Q12 30 4 12Z"/><g stroke="var(--face-ink)" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M9 11v1m6-1v1"/><path d="M10 15q2 2 4 0"/></g>',
       },
       'mascot:crown': {
         label: 'ক্রাউন', sym: 'ক',
         bgL: '#FEF9C3', bdL: 'rgba(161,98,7,0.34)', fgL: '#A16207',
         bgD: 'rgba(250,204,21,0.16)', bdD: 'rgba(250,204,21,0.48)', fgD: '#FEF08A',
-        svg: '<path d="M3 7L8 11L12 4L16 11L21 7L19 17H5ZM7 20H17" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
+        svg: '<path fill="currentColor" d="M2 6L7 9L12 2L17 9L22 6L20 18Q12 24 4 18Z"/><g stroke="var(--face-ink)" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M9 11v1m6-1v1"/><path d="M10 15q2 2 4 0"/></g>',
       },
       'mascot:bolt': {
         label: 'বোল্ট', sym: 'ব',
         bgL: '#E0F2FE', bdL: 'rgba(3,105,161,0.32)', fgL: '#0369A1',
         bgD: 'rgba(56,189,248,0.18)', bdD: 'rgba(56,189,248,0.5)', fgD: '#7DD3FC',
-        svg: '<path d="M14 3L4 14H11L10 21L20 10H13Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
+        svg: '<path fill="currentColor" d="M13 1Q16 0 15 7L21 9Q24 12 12 23Q9 24 10 18L4 16Q0 12 13 1"/><g stroke="var(--face-ink)" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M9 11v1m6-1v1"/><path d="M10 15q2 2 4 0"/></g>',
       },
       'mascot:star': {
         label: 'স্টার', sym: 'স',
         bgL: '#E0E7FF', bdL: 'rgba(67,56,202,0.32)', fgL: '#4338CA',
         bgD: 'rgba(129,140,248,0.18)', bdD: 'rgba(129,140,248,0.5)', fgD: '#C7D2FE',
-        svg: '<path d="M12 2Q14 10 22 12Q14 14 12 22Q10 14 2 12Q10 10 12 2Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
+        svg: '<path fill="currentColor" d="M10 3Q12 0 14 3L17 7L22 9Q24 11 20 15L19 21L12 19L5 21L4 15Q0 11 2 9L7 7Z"/><g stroke="var(--face-ink)" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M9 11v1m6-1v1"/><path d="M10 15q2 2 4 0"/></g>',
       },
       'mascot:flame': {
         label: 'ফ্লেম', sym: 'ফ',
         bgL: '#FFEDD5', bdL: 'rgba(194,65,12,0.32)', fgL: '#C2410C',
         bgD: 'rgba(251,146,60,0.18)', bdD: 'rgba(251,146,60,0.5)', fgD: '#FDBA74',
-        svg: '<path d="M8 11Q14 7 12 2C23 10 21 21 12 21Q1 20 6 8ZM10 17L12 13L14 17" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
+        svg: '<path fill="currentColor" d="M10 1Q17 4 17 9L21 6Q26 22 12 22Q-2 22 5 7L8 10Z"/><g stroke="var(--face-ink)" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M9 11v1m6-1v1"/><path d="M10 15q2 2 4 0"/></g>',
       },
       'mascot:leaf': {
         label: 'লিফ', sym: 'ল',
         bgL: '#D1FAE5', bdL: 'rgba(4,120,87,0.32)', fgL: '#047857',
         bgD: 'rgba(52,211,153,0.16)', bdD: 'rgba(52,211,153,0.48)', fgD: '#6EE7B7',
-        svg: '<path d="M4 18Q1 3 21 4Q20 24 4 18ZM4 20L15 9" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
+        svg: '<path fill="currentColor" d="M2 14Q2 1 22 2Q24 22 10 22Q2 22 2 14"/><g stroke="var(--face-ink)" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M9 11v1m6-1v1"/><path d="M10 15q2 2 4 0"/></g>',
       },
       'mascot:rocket': {
         label: 'রকেট', sym: 'র',
         bgL: '#F3E8FF', bdL: 'rgba(126,34,206,0.32)', fgL: '#7E22CE',
         bgD: 'rgba(192,132,252,0.18)', bdD: 'rgba(192,132,252,0.5)', fgD: '#E9D5FF',
-        svg: '<path d="M7 13Q10 3 21 3Q21 14 11 17ZM7 13H3L7 8H10M11 17V21L16 17V14M14 10L15 9M4 20L7 17" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>',
+        svg: '<path fill="currentColor" d="M12 1Q21 5 20 16L22 21L15 19L12 23L9 19L2 21L4 16Q3 5 12 1"/><g stroke="var(--face-ink)" fill="none" stroke-width="2.1" stroke-linecap="round"><path d="M9 11v1m6-1v1"/><path d="M10 15q2 2 4 0"/></g>',
       }
     };
     const MASCOT_META = {
@@ -4332,6 +4332,11 @@
       const txt = document.getElementById('cloud-status-text');
       registerOfflineServiceWorker();
       try {
+        if (!navigator.onLine) {
+          // Follow the same local profile path as a failed cloud connection.
+          window.addEventListener('online', initFirebase, {once:true});
+          throw new Error('Offline');
+        }
         if (!initializeApp) {
           const [appMod, authMod, fsMod] = await Promise.all([
             import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
@@ -4551,6 +4556,18 @@
       broadcastLocalPresence(alive);
     }
 
+    // Heartbeats change timestamps, not necessarily the visible player list.
+    // Keep voice and signalling live without rebuilding unchanged cards.
+    let lastPresenceView = '';
+    function refreshPresenceView() {
+      const signature = JSON.stringify([state.activeProfile?.id, state.profileFilter,
+        state.savedProfiles.map(p => [p.id,p.name,p.avatar,p.avatarFrame,p.profileColor,
+          p.bio,p.tag,p.track,p.wins,p.matchesPlayed,p.totalPoints,p.micOn,
+          isProfileFriend(p),isProfileLockedForMe(p),isProfileOwnedLocally(p),isProfileRemoteOnline(p)])]);
+      if (lastPresenceView === signature) return;
+      lastPresenceView = signature;
+      renderProfilesUI();
+    }
     function startProfilePresenceHeartbeat() {
       if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
       presenceHeartbeatTimer = setInterval(() => {
@@ -4558,11 +4575,12 @@
         if (state.activeProfile?.id && document.visibilityState !== 'hidden') {
           pushProfilePresencePatch(state.activeProfile.id, true);
         }
-        renderProfilesUI();
+        refreshPresenceView();
         if (!state.roomCode) VoiceEngine.syncDashboardPeers();
       }, 15000);
     }
 
+    let offeredFirstProfile = false;
     function subscribeToSavedProfiles() {
       if (!firebaseReady || !currentUser) return;
       const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'player_profiles');
@@ -4600,8 +4618,15 @@
             }
           }
           if (typeof checkUrlFriendParam === 'function') checkUrlFriendParam(true);
-          if (list.length === 0 && !state.activeProfile) {
-            openProfileModal();
+          // A delayed or empty cache snapshot must never interrupt a lesson,
+          // reopen a dismissed picker, or overwrite an active profile edit.
+          if (!snap.metadata?.fromCache && !offeredFirstProfile) {
+            offeredFirstProfile = true;
+            if (!list.length && !state.activeProfile && !state.editingProfileId &&
+                document.getElementById('view-dashboard')?.getClientRects().length &&
+                !document.querySelector('[role="dialog"]:not(.hidden),.fixed[id$="-modal"]:not(.hidden)')) {
+              openProfileModal();
+            }
           }
 
           // Cross-device active presence detection (Blue live notifications)
@@ -4629,7 +4654,7 @@
             });
           }
 
-          renderProfilesUI();
+          refreshPresenceView();
           if (!state.roomCode) {
             VoiceEngine.syncDashboardPeers();
             const myId = state.activeProfile?.id;
@@ -7887,9 +7912,7 @@
 
       document.querySelectorAll('.profile-filter-btn').forEach((btn) => {
         const active = btn.dataset.profileFilter === (state.profileFilter || 'all');
-        btn.className = active
-          ? 'profile-filter-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-600 text-white shadow'
-          : 'profile-filter-btn btn-fx px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white';
+        btn.setAttribute('aria-pressed',String(active));
       });
 
       const homeStrip = document.getElementById('home-profiles-strip');
@@ -8969,42 +8992,22 @@
         return;
       }
 
-      grid.innerHTML = state.savedQuizzes.map((qz) => `
-        <div class="saved-study-card rounded-2xl glass-card border border-[#252A3B] p-5 flex flex-col justify-between gap-4">
-          <div>
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0 flex-1">
-                <h4 class="font-bold text-white text-base truncate">${escapeHtml(qz.title)}</h4>
-                <div class="mt-1 inline-flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/35 text-[10px] font-bold text-sky-300">অফলাইনে সেভ</span>
-                  ${qz.localOnly ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-[10px] font-bold text-amber-300">লোকাল ক্যাশ</span>' : ''}
-                </div>
-              </div>
-              <button data-delete-quiz="${escapeHtml(qz.id)}" class="delete-saved-quiz-btn btn-fx p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 inline-flex items-center justify-center" title="কুইজ মুছুন">${uiSvg('trash', 'w-3.5 h-3.5')}</button>
-            </div>
-            <div class="text-xs text-slate-400 mt-2 flex items-center gap-2 flex-wrap">
-              <span class="inline-flex items-center gap-1">${renderAvatarHtml(qz.authorAvatar || 'putty:pebble', 'w-4 h-4')} <span>${escapeHtml(qz.authorName || 'হোস্ট')}</span></span>
-              <span>•</span>
-              <span class="text-emerald-400 font-semibold">${toBnNum(qz.questions?.length || 0)}টি প্রশ্ন</span>
-              <span>•</span>
-              <span>${toBnNum(qz.timePerQuestion || DEFAULT_QUESTION_TIME)} সেকেন্ড</span>
-            </div>
-          </div>
-          <div class="grid grid-cols-4 gap-1.5">
-            <button data-offline-play-quiz="${escapeHtml(qz.id)}" class="offline-play-saved-quiz-btn btn-fx py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/45 text-sky-200 text-[11px] font-bold inline-flex items-center justify-center gap-1" title="ইন্টারনেট ছাড়াই খেলো">
-              <span>খেলো</span>
-            </button>
-            <button data-qbank-quiz="${escapeHtml(qz.id)}" class="save-quiz-to-qbank-btn btn-fx py-2 rounded-xl bg-teal-600/18 hover:bg-teal-600/30 border border-teal-400/40 text-teal-300 text-[11px] font-bold inline-flex items-center justify-center gap-1" title="এই কুইজের সব প্রশ্ন প্রশ্ন ব্যাংকে সংরক্ষণ করো">
-              ${uiSvg('database', 'w-3 h-3')} <span>ব্যাংকে</span>
-            </button>
-            <button data-load-quiz="${escapeHtml(qz.id)}" class="load-saved-quiz-btn btn-fx py-2 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-[11px] font-bold inline-flex items-center justify-center gap-1">
-              ${uiSvg('pencil', 'w-3 h-3')} <span>এডিট</span>
-            </button>
-            <button data-launch-quiz="${escapeHtml(qz.id)}" class="launch-saved-quiz-btn btn-fx btn-sheen py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1">
-              ${uiSvg('rocket', 'w-3 h-3')} <span>রুম</span>
-            </button>
-          </div>
-        </div>`).join('');
+      grid.innerHTML = state.savedQuizzes.map(qz => {
+        const id = escapeHtml(qz.id);
+        return `<article class="saved-study-card">
+          <header><h2>${escapeHtml(qz.title)}</h2>
+            <button data-delete-quiz="${id}" class="delete-saved-quiz-btn" aria-label="কুইজ মুছো" title="কুইজ মুছো">${uiSvg('trash')}</button>
+          </header>
+          <p>${renderAvatarHtml(qz.authorAvatar || 'mascot:panda','w-6 h-6')} ${escapeHtml(qz.authorName || 'হোস্ট')} · ${qz.localOnly ? 'এই ডিভাইসে' : 'অফলাইনে সেভ'}</p>
+          <p>${toBnNum(qz.questions?.length || 0)}টি প্রশ্ন · ${toBnNum(qz.timePerQuestion || DEFAULT_QUESTION_TIME)} সেকেন্ড</p>
+          <footer>
+            <button data-offline-play-quiz="${id}" class="offline-play-saved-quiz-btn" title="অফলাইনে খেলো"><span>খেলো</span></button>
+            <button data-qbank-quiz="${id}" class="save-quiz-to-qbank-btn" aria-label="প্রশ্ন ব্যাংকে রাখো" title="প্রশ্ন ব্যাংকে রাখো"><span>ব্যাংকে</span></button>
+            <button data-load-quiz="${id}" class="load-saved-quiz-btn" aria-label="সম্পাদনা" title="সম্পাদনা"><span>এডিট</span></button>
+            <button data-launch-quiz="${id}" class="launch-saved-quiz-btn"><span>রুম</span></button>
+          </footer>
+        </article>`;
+      }).join('');
     }
 
     // =========================================================================
@@ -10512,7 +10515,7 @@
                 pollBarClass = 'bg-rose-500/20';
                 pollLineClass = 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.5)]';
                 if (shouldPopNow) {
-                  popClass = state.gamePrefs.wrongShakeEnabled ? 'option-wrong-shake' : 'option-wrong-glow';
+                  popClass = 'response-error';
                 }
               } else if (isCollectiveRevealed && voters.length > 0) {
                 cardClass = 'bg-[#231922] border-rose-500/60 text-slate-200';
@@ -10546,21 +10549,16 @@
             let feedbackBlockHtml = '';
             if (isRevealedForMe) {
               let statusLine = '';
-              const posMarkNow = (typeof room?.settings?.positiveMark === 'number' && room.settings.positiveMark > 0) ? room.settings.positiveMark : SCORE_CORRECT;
-              const negMarkNow = (typeof room?.settings?.negativeMark === 'number' && Number.isFinite(room.settings.negativeMark)) ? room.settings.negativeMark : SCORE_WRONG;
-              if (isCorrectOpt) {
-                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mt-1"><span>✓</span><span>সঠিক উত্তর</span></div>`;
-              } else if (isMyPick) {
-                statusLine = `<div class="flex items-center gap-1.5 text-xs font-bold text-rose-400 mt-1"><span>✕</span><span>ভুল উত্তর</span></div>`;
+              if (isCorrectOpt || isMyPick) {
+                statusLine = `<strong class="response-label">${isCorrectOpt ? 'সঠিক উত্তর' : 'ভুল উত্তর'}</strong>`;
               }
-
               const _Eopt = window.PallaQBEngine;
               const expLine = perOptionExp
                 ? `<div class="math-render option-exp-text ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1 leading-relaxed">${_Eopt && typeof _Eopt.renderRichMathInline === 'function' ? _Eopt.renderRichMathInline(perOptionExp) : escapeHtml(perOptionExp)}</div>`
                 : '';
 
-              if (statusLine || expLine) {
-                feedbackBlockHtml = `<div class="pl-8 sm:pl-11 pr-2 ${shouldPopNow ? 'feedback-reveal-fade' : ''}">${statusLine}${expLine}</div>`;
+              if (statusLine || expLine || voterBadges) {
+                feedbackBlockHtml = `<div class="response-detail ${shouldPopNow ? 'feedback-reveal-fade' : ''}">${statusLine || voterBadges ? `<div class="response-outcome">${statusLine}${voterBadges}</div>` : ''}${expLine}</div>`;
               }
             }
 
@@ -10570,29 +10568,20 @@
 
             return `
               <button
-                data-opt-idx="${optIdx}" data-shape="${(optIdx+qIdx)%5}" data-result="${isRevealedForMe ? (isCorrectOpt?'right':isMyPick?'wrong':'idle'):'idle'}" aria-pressed="${isMyPick}"
+                data-opt-idx="${optIdx}" data-shape="${optIdx}" data-result="${isRevealedForMe ? (isCorrectOpt?'right':isMyPick?'wrong':'idle'):'idle'}" aria-pressed="${isMyPick}"
                 style="--opt-i: ${optIdx}; --answer-h: ${lockedOptH}px; ${heights[optIdx] ? '--measured-h:'+heights[optIdx]+'px;' : ''}"
                 ${isRevealedForMe ? 'disabled' : ''}
                 class="battle-option-btn ${isRevealedForMe ? 'is-opt-revealed' : 'is-opt-idle'} ${rowAnimClass} btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full text-left px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border-2 overflow-hidden flex flex-col justify-center ${cardClass}"
               >
                 ${pollVisualHtml}
-                <div class="option-main-row relative z-10 w-full flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                    <span class="option-letter-badge w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-[#0D0F17]/75 border border-white/10 flex items-center justify-center text-[11px] sm:text-[13px] font-bold shrink-0">
-                      ${OPTION_LABELS[optIdx]}
-                    </span>
-                    <div class="min-w-0 flex-1">
-                      <div class="math-render option-math-text option-main-label font-semibold leading-snug">${escapeHtml(optTextClean)}</div>
-                      ${optMediaHtml}
-                    </div>
+                <div class="option-main-row response-main">
+                  <span class="option-letter-badge">${OPTION_LABELS[optIdx]}</span>
+                  <div class="response-choice">
+                    <div class="math-render option-math-text option-main-label">${window.PallaQBEngine?.renderRichMathInline(optTextClean) ?? escapeHtml(optTextClean)}</div>
+                    ${optMediaHtml}
                   </div>
-                  ${voterBadges
-                    ? `<div class="flex items-center justify-end gap-1 shrink-0"><kbd class="kbd-cap hidden lg:inline-flex">${optIdx + 1}</kbd>${voterBadges}</div>`
-                    : `<kbd class="kbd-cap hidden lg:inline-flex shrink-0">${optIdx + 1}</kbd>`}
                 </div>
-                <div aria-live="polite" class="relative z-10 w-full option-feedback-slot">
-                  ${feedbackBlockHtml}
-                </div>
+                <div aria-live="polite" class="relative z-10 w-full option-feedback-slot">${feedbackBlockHtml}</div>
               </button>`;
           }).join('');
 
@@ -10866,9 +10855,13 @@
             totalPill.dataset.mmss = mmss;
             totalPill.innerHTML = pillHtml;
           }
-          totalPill.className = totalExamRemaining <= 60
+          const urgent = totalExamRemaining <= 60;
+          if (totalPill.dataset.urgent !== String(urgent)) {
+            totalPill.dataset.urgent = String(urgent);
+            totalPill.className = urgent
             ? 'px-1.5 sm:px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/60 text-[10px] sm:text-xs font-extrabold text-rose-300 shrink-0 tabular-nums whitespace-nowrap soft-pulse'
             : 'px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-[10px] sm:text-xs font-extrabold text-amber-300 shrink-0 tabular-nums whitespace-nowrap';
+          }
         }
         // Avoid showing duplicate mm:ss next to #battle-total-timer-pill
         if (numElCheck) numElCheck.classList.add('hidden');
@@ -13876,14 +13869,32 @@ function renderDashboard() {
     } catch (e) { dateEl.textContent = ''; }
   }
 
-  // Sync quick-access tile counts
-  document.querySelectorAll('#view-dashboard [data-count]').forEach((el) => {
-    const key = el.dataset.count;
-    if (key === 'home') { el.textContent = '→'; return; }
-    if (key === 'flow') { el.textContent = String((typeof FLOW_DEFAULTS !== 'undefined' ? FLOW_DEFAULTS.length : 3) + (typeof flowCustom === 'function' ? flowCustom().length : 0)); return; }
-    const val = document.getElementById(`sidebar-${key}-count`)?.textContent || '0';
-    el.textContent = val;
-  });
+  // Badges are populated independently as each library hydrates. Mirror their
+  // numbers without re-rendering the dashboard, charts or the user's selection.
+  if (!window.PallaSyncStudyCounts) {
+    const fields = Array.from(document.querySelectorAll('#view-dashboard [data-count]'), tile =>
+      [tile, document.getElementById('sidebar-' + tile.dataset.count + '-count')]);
+    const total = document.getElementById('db-kpi-vault');
+    const update = (el, value) => {
+      if (el && el.textContent !== value) el.textContent = value;
+    };
+    const sync = () => {
+      let items = 0;
+      for (const [tile, badge] of fields) {
+        if (!badge) { update(tile, '→'); continue; }
+        const value = badge.textContent.trim();
+        update(tile, value);
+        if (['formulas','graphs','qbank'].includes(tile.dataset.count)) {
+          items += Number(value.replace(/[০-৯]/g, d => d.charCodeAt(0) - 0x9e6).replace(/[^0-9]/g,'')) || 0;
+        }
+      }
+      update(total, toBnNum(items));
+    };
+    const badges = new MutationObserver(sync);
+    for (const [, badge] of fields) if (badge) badges.observe(badge, {childList:true,characterData:true,subtree:true});
+    window.PallaSyncStudyCounts = sync;
+  }
+  window.PallaSyncStudyCounts();
 
   // Compute live analytics from state.matchHistory
   const allHist = Array.isArray(state.matchHistory) ? state.matchHistory : [];
@@ -13935,7 +13946,6 @@ function renderDashboard() {
   const totalAttempts = totalCorrect + totalWrong + totalSkip;
   const overallAcc = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
   const avgSec = totalAnsweredForTime > 0 ? (totalTime / totalAnsweredForTime).toFixed(1) : null;
-  const vaultTotal = (state.qbank?.length || state.questionBank?.length || 0) + (state.formulas?.length || 0) + (state.graphs?.length || 0);
 
   const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   setTxt('db-kpi-matches', String(totalMatches));
@@ -13943,7 +13953,6 @@ function renderDashboard() {
   setTxt('db-kpi-accuracy', `${overallAcc}%`);
   setTxt('db-kpi-accuracy-delta', overallAcc >= 75 ? 'দারুণ' : (overallAcc > 0 ? 'উন্নতি হচ্ছে' : 'রেডি'));
   setTxt('db-kpi-speed', avgSec ? `${avgSec}s` : '--s');
-  setTxt('db-kpi-vault', vaultTotal > 0 ? String(vaultTotal) : '1K+');
   setTxt('db-mini-correct', String(totalCorrect));
   setTxt('db-mini-wrong', String(totalWrong));
   setTxt('db-mini-skip', String(totalSkip));
@@ -13967,7 +13976,7 @@ function renderDashboard() {
   if (splineWrap) {
     const rawPts = trendPoints.slice(0, 10).reverse().map((x) => x.acc);
     const hasReal = rawPts.length >= 2;
-    const pts = hasReal ? rawPts : (rawPts.length === 1 ? [Math.max(15, rawPts[0] - 12), rawPts[0], Math.min(98, rawPts[0] + 6)] : [42, 56, 51, 68, 64, 78, 74, 86]);
+    const pts = hasReal ? rawPts : [rawPts[0] || 0, rawPts[0] || 0];
     const W = 400, H = 175, padX = 18, padY = 20;
     const stepX = (W - padX * 2) / Math.max(1, pts.length - 1);
     const coords = pts.map((v, i) => ({ x: padX + i * stepX, y: H - padY - (Math.max(0, Math.min(100, v)) / 100) * (H - padY * 2), v }));
@@ -14016,7 +14025,7 @@ function renderDashboard() {
       if (cnt > 0) activeDays++;
       const lvl = hasAnyData
         ? (cnt === 0 ? 0 : (cnt <= 5 ? 1 : (cnt <= 12 ? 2 : (cnt <= 25 ? 3 : 4))))
-        : previewLvls[idx];
+        : 0;
       const clsState = lvl === 0 ? 'is-empty' : (lvl === 1 ? 'is-lvl1' : 'is-active');
       const todayCls = i === 0 ? 'is-today' : '';
       const label = hasAnyData
@@ -14025,11 +14034,11 @@ function renderDashboard() {
       cells.push(`<div class="pv-heat-cell ${clsState} ${todayCls} cursor-pointer" style="--hi:${idx}" data-level="${lvl}" data-hm-tip="${label}" title="${label}"><span class="pv-heat-date">${dayNum}</span>${cnt > 0 ? '<span class="pv-heat-dot"></span>' : ''}</div>`);
     }
     hmWrap.innerHTML = cells.join('');
-    setTxt('db-active-days-pill', hasAnyData ? `${activeDays} দিন সক্রিয়` : 'ডেমো প্রিভিউ');
+    setTxt('db-active-days-pill', hasAnyData ? `${activeDays} দিন সক্রিয়` : 'চর্চা শুরু করো');
     // Daily Study Goal (20 questions/day)
     const todayCnt = allTimeDays[new Date(now).toDateString()] || 0;
     const goalTarget = 20;
-    const goalPct = Math.min(100, Math.max(todayCnt > 0 ? 6 : 2, Math.round((todayCnt / goalTarget) * 100)));
+    const goalPct = Math.min(100, Math.round((todayCnt / goalTarget) * 100));
     setTxt('db-goal-badge', `${todayCnt} / ${goalTarget} প্রশ্ন`);
     const gFill = document.getElementById('db-goal-fill');
     if (gFill) gFill.style.width = `${goalPct}%`;
@@ -14049,7 +14058,7 @@ function renderDashboard() {
       if (cnt > maxV) maxV = cnt;
       days.push({ label: bnWeek[dt.getDay()], cnt, isToday: i === 0 });
     }
-    const useDemo = sumV === 0;
+    const useDemo = false;
     const demoVals = [12, 22, 16, 28, 19, 10, 24];
     barWrap.innerHTML = days.map((d, i) => {
       const val = useDemo ? demoVals[i] : d.cnt;
@@ -14118,7 +14127,7 @@ document.getElementById('view-dashboard').addEventListener('click', (e) => {
   if (rng) {
     _pallaHaptic(7);
     _dbRange = rng.dataset.dbRange || '7';
-    document.querySelectorAll('#db-range-tabs [data-db-range]').forEach((b) => b.classList.toggle('active', b === rng));
+    document.querySelectorAll('#db-range-tabs [data-db-range]').forEach((b) => {b.classList.toggle('active', b === rng);b.setAttribute('aria-pressed',String(b===rng));});
     renderDashboard();
     return;
   }
@@ -14451,14 +14460,11 @@ function renderFlows() {
   const subjBadgeMap = { chemistry: 'রসায়ন', physics: 'পদার্থবিজ্ঞান', math: 'উচ্চতর গণিত' };
   listEl.innerHTML = shown.map((c) => {
     const totalRx = (c.groups || []).reduce((acc, g) => acc + (g.subs?.length || 0), 0);
-    const header = `<div class="flex items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-[var(--pv-border)]">
-      <div class="flex items-center gap-2 min-w-0 flex-wrap">
-        <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 text-[10px] font-extrabold shrink-0">${subjBadgeMap[c.subject] || 'রসায়ন'}</span>
-        <span class="px-2.5 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-400 border border-fuchsia-400/25 text-[10px] font-extrabold shrink-0">${(c.groups || []).length} শাখা • ${totalRx} ধাপ</span>
-        <h3 class="text-sm sm:text-base font-extrabold truncate">${escapeHtml(c.title)}</h3>
-      </div>
-      ${c.isOwn ? `<button type="button" data-fl-del="${c.idx}" class="btn-fx px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-[11px] font-bold text-rose-400 shrink-0">মুছো</button>` : ''}
-    </div>`;
+    const header = `<header class="flow-head">
+      <div><span>${subjBadgeMap[c.subject] || 'রসায়ন'} · ${toBnNum((c.groups || []).length)} শাখা · ${toBnNum(totalRx)} ধাপ</span>
+        <h3>${escapeHtml(c.title)}</h3></div>
+      ${c.isOwn ? `<button type="button" data-fl-del="${c.idx}" aria-label="ফ্লো চার্ট মুছুন" title="ফ্লো চার্ট মুছুন">${uiSvg('trash')}</button>` : ''}
+    </header>`;
 
     const body = window.PallaFlowEngine?.renderFlowTreeHtml
       ? window.PallaFlowEngine.renderFlowTreeHtml(c, { compact: false })
@@ -16061,6 +16067,7 @@ function showView(viewId, opts) {
       document.getElementById('quick-new-profile-btn').addEventListener('click', openProfileModal);
       document.getElementById('profiles-page-add-btn').addEventListener('click', openProfileModal);
       document.getElementById('close-profile-modal').addEventListener('click', () => {
+        offeredFirstProfile = true;
         document.getElementById('profile-modal').classList.add('hidden');
       });
 
@@ -21803,6 +21810,53 @@ function showView(viewId, opts) {
       });
     }
 
+    // Compiled inside the app module. Use the same math, escaping and delegated actions as the sheet.
+function formulaCard(f, index) {
+  const id = escapeHtml(f.id);
+  const title = renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title));
+  const image = getFormulaGraphDataUrl(f);
+  const advanced = f.level === 'advanced';
+  const action = (name, label, d) =>
+    `<button type="button" class="formula-${name}-btn" data-formula-${name}="${id}" aria-label="${label}" title="${label}"
+      ${name==='star' ? 'aria-pressed="'+advanced+'"' : ''}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
+  return `<article class="formula-card atlas" data-formula-id="${id}">
+    <header><b>${toBnNum(index+1)}</b><h4 class="formula-card-title">${title}</h4>
+      ${action('star','অ্যাডভান্স সূত্র','M12 3 15 9 22 10 17 15 18 22 12 18 6 22 7 15 2 10 9 9Z')}
+    </header>
+    ${f.isAdminShared||f.isAuto ? '<small>'+[f.isAdminShared?'ক্লাউড':'',f.isAuto?'অটো':''].filter(Boolean).join(' · ')+'</small>' : ''}
+    <div class="formula-eq-box">${formulaEquation(f)}</div>
+    ${image ? `<img class="zoomable-media-img" loading="lazy" decoding="async" src="${escapeHtml(image)}" alt="${escapeHtml(f.title||'সূত্রের চিত্র')}" ${!f.image && /#(?:0[0-9a-f]|1[0-9a-f])[0-9a-f]{4}/i.test(f.rawSvg||'#0f172a')?'data-m-diagram="dark"':''}>` : ''}
+    <footer>
+      <details data-atlas-vars><summary>রাশি ও শর্ত · ${toBnNum(f.vars?.length||0)}</summary></details>
+      <details class="atlas-tools"><summary aria-label="সূত্রের আরও কাজ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="4"/></svg></summary>
+        <div>${action('copy','LaTeX কপি','M9 8h11v13H9zM5 16H4V3h11v1')}
+        ${action('move','অন্য টপিকে সরাও','M3 7h17l-4-4M21 17H4l4 4')}
+        ${action('edit','সম্পাদনা','M4 20l1-5L17 3l4 4L9 19zM14 6l4 4')}
+        ${action('del','মুছুন','M4 6h16M9 3h6M6 9l1 12h10l1-12M12 10v7')}</div>
+      </details>
+    </footer>
+  </article>`;
+}
+
+function loadFormulaVars(details) {
+  if (details.childElementCount > 1) return;
+  const id = details.closest('[data-formula-id]').dataset.formulaId;
+  const f = state.formulas.find(item=>String(item.id)===id);
+  if (!f) return;
+  const panel = document.createElement('div');
+  const vars = Array.isArray(f.vars) ? f.vars : [];
+  panel.innerHTML = vars.map(([symbol,desc,unit])=>
+    `<p class="formula-var-text"><strong>${formatVarSymHtml(symbol)}</strong> ${renderCleanRichTextHtml(desc||'')}
+    ${unit && !/^[—–\s-]*$/.test(unit) ? ' · '+formatUnitLatexHtml(unit) : ''}</p>`).join('');
+  if (!vars.length) panel.textContent='রাশির পরিচয় যোগ করা হয়নি।';
+  if (state.formulaShowTips!==false && formatFormulaTipDisplay(f.tip))
+    panel.insertAdjacentHTML('beforeend',`<p class="formula-tip-text">${renderCleanRichTextHtml(formatFormulaTipDisplay(f.tip))}</p>`);
+  details.append(panel);
+  renderMathAll(panel);
+}
+
+
     function renderFormulasView(forceFreshMath = false) {
       cancelAnimationFrame(pendingFormulaPaint);
       pendingFormulaPaint = 0;
@@ -22205,47 +22259,7 @@ function showView(viewId, opts) {
             ${renderTopicHeaderBtns(grp)}
           </div>
           ${renderTopicNoteBlock(grp)}
-          <div class="formula-card-grid grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-            ${grp.items.map((f, idx) => {
-              const gUrl = getFormulaGraphDataUrl(f);
-              const isAdv = f.level === 'advanced';
-              const varsHtml = (Array.isArray(f.vars) && f.vars.length)
-                ? `<div class="grid grid-cols-1 gap-1 pt-1">${f.vars.map((v) => `<div class="flex items-start gap-2 formula-var-text leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><span class="text-slate-300 min-w-0 flex-1">${renderCleanRichTextHtml(v[1] || '')}${v[2] && !/^\s*[—–-]*\s*$/.test(v[2]) ? ` [${formatUnitLatexHtml(v[2])}]` : ''}</span></div>`).join('')}</div>`
-                : '<div class="text-[11px] text-slate-400">রাশি পরিচিতি এখনো যোগ করা হয়নি।</div>';
-              return `<div class="formula-card rounded-2xl bg-[#151823] border ${isAdv ? 'border-amber-500/40' : 'border-[#252A3B]'} p-3.5 space-y-2" data-formula-id="${escapeHtml(f.id)}">
-                <div class="formula-card-hdr flex items-start justify-between gap-2">
-                  <div class="formula-card-title-wrap min-w-0 flex-1">
-                    <div class="formula-card-title text-xs sm:text-sm font-bold text-white leading-snug flex items-center gap-1.5 flex-wrap" style="font-size:calc(0.86rem * var(--formula-scale, 1));">
-                      <span class="px-1.5 py-0.2 rounded bg-cyan-500/12 text-cyan-300 text-[10px] font-extrabold tabular-nums shrink-0">${toBnNum(idx + 1)}</span>
-                      <span class="min-w-0 break-words">${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title))}</span>
-                      ${isAdv ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-extrabold shrink-0">★ অ্যাডভান্স</span>' : ''}
-                      ${f.isAdminShared ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[9px] font-bold shrink-0">ক্লাউড</span>' : ''}
-                      ${f.isAuto ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold shrink-0">অটো</span>' : ''}
-                    </div>
-                  </div>
-                  <div class="formula-card-actions flex items-center gap-1 shrink-0">
-                    <button type="button" data-formula-star="${escapeHtml(f.id)}" class="formula-star-btn btn-fx p-1 rounded-lg border text-xs ${isAdv ? 'bg-amber-500/25 border-amber-400/50 text-amber-300' : 'bg-[#0D0F17] border-[#252A3B] text-slate-500 hover:text-amber-300'}" title="অ্যাডভান্স সূত্র হিসেবে ট্যাগ/আনট্যাগ করো">★</button>
-                    <button type="button" data-formula-move="${escapeHtml(f.id)}" class="formula-move-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] hover:bg-sky-500/20 border border-[#252A3B] text-[10px] font-bold text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
-                    <button type="button" data-formula-copy="${escapeHtml(f.id)}" class="formula-copy-btn btn-fx px-2 py-1 rounded-lg bg-[#0D0F17] hover:bg-cyan-500/20 border border-[#252A3B] text-[10px] font-bold text-cyan-300" title="LaTeX কপি করো">কপি</button>
-                    <button type="button" data-formula-edit="${escapeHtml(f.id)}" class="formula-edit-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-violet-500/20 border border-[#252A3B] text-violet-300" title="এডিট">${uiSvg('pencil', 'w-3 h-3')}</button>
-                    <button type="button" data-formula-del="${escapeHtml(f.id)}" class="formula-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] hover:bg-rose-500/20 border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
-                  </div>
-                </div>
-                <div class="formula-eq-box rounded-xl bg-[#0D0F17] border border-cyan-500/20 px-3 py-2 text-cyan-100 space-y-1">${formulaEquation(f)}</div>
-                ${gUrl ? `<div class="pt-0.5 text-center"><img ${!f.image && /#(?:0[0-9a-f]|1[0-9a-f])[0-9a-f]{4}/i.test(f.rawSvg||"#0f172a") ? 'data-m-diagram="dark"' : ''} src="${gUrl}" alt="${escapeHtml(f.title || 'সূত্র চিত্র')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in max-h-36 w-auto max-w-full mx-auto rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো (ছবি সরাতে এডিট চাপো)" /></div>` : ''}
-                <details class="group rounded-xl bg-[#0D0F17]/65 border border-[#252A3B]/80 px-2.5 py-1.5">
-                  <summary class="cursor-pointer text-[10.5px] font-bold text-cyan-300 select-none flex items-center justify-between gap-2">
-                    <span>রাশি পরিচিতি ও শর্ত (${toBnNum((f.vars || []).length)})</span>
-                    <span class="text-slate-500 group-open:rotate-180 transition-transform">▾</span>
-                  </summary>
-                  <template class="formula-details-template"><div class="mt-2 pt-2 border-t border-[#252A3B]/70 space-y-2">
-                    ${varsHtml}
-                    ${state.formulaShowTips !== false && formatFormulaTipDisplay(f.tip) ? `<div class="formula-tip-text text-[10.5px] text-amber-200 bg-amber-500/10 border border-amber-400/25 rounded-lg px-2 py-1 leading-snug">${renderCleanRichTextHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
-                  </div></template>
-                </details>
-              </div>`;
-            }).join('')}
-          </div>
+          <div class="formula-card-grid atlas-grid">${grp.items.map(formulaCard).join('')}</div>
         </div>`;
       };
       if (window.PallaFormulaVirtual) {
@@ -22270,11 +22284,7 @@ function showView(viewId, opts) {
 
     document.getElementById('formula-list-grid')?.addEventListener('toggle', e => {
       if (!e.target.open) return;
-      const tpl = e.target.querySelector('template.formula-details-template');
-      if (!tpl) return;
-      const content = tpl.content;
-      renderMathAll(content);
-      tpl.replaceWith(content);
+      if (e.target.hasAttribute('data-atlas-vars')) loadFormulaVars(e.target);
     }, true);
 
     // Public Formula Deep-Link API (ensures hydrated data, resets hiding filters & returns exact groupKey!)
@@ -22662,7 +22672,12 @@ function showView(viewId, opts) {
         });
       };
       document.getElementById('formula-fullscreen-btn')?.addEventListener('click', () => { SoundFX.click(); toggleFormulaFullscreen(true); });
-      document.getElementById('formula-fs-exit-btn')?.addEventListener('click', () => { SoundFX.click(); toggleFormulaFullscreen(false); });
+      // Keep the exit action available while the sticky controls move between hosts.
+      document.addEventListener('click', event => {
+        if (!event.target.closest?.('#formula-fs-exit-btn')) return;
+        toggleFormulaFullscreen(false);
+        SoundFX.click();
+      }, true);
       document.getElementById('formula-fs-view-toggle')?.addEventListener('click', () => {
         SoundFX.click();
         state.formulaViewMode = (state.formulaViewMode === 'card') ? 'table' : 'card';
@@ -23745,6 +23760,89 @@ function showView(viewId, opts) {
       return out;
     }
 
+    // Keep link targets and filterable text available even for offscreen graphs.
+// Defer only expensive SVG sanitizing, equation typesetting and plotting.
+let graphObserver;
+let printGraphs;
+function graphPanel(g) {
+  const id = escapeHtml(g.id);
+  const subject = FORMULA_SUBJECT_META[g.subject] || FORMULA_SUBJECT_META.physics;
+  const title = g.title || 'গ্রাফ';
+  const action = (key, label, path) =>
+    `<button class="graph-${key}-btn" type="button" data-graph-${key}="${id}" title="${label}" aria-label="${label}">
+       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>
+     </button>`;
+  return `<article class="graph-card plot" data-graph-id="${id}">
+    <header>
+      <span>${escapeHtml(subject.short)} · ${g.paper==='2'?'২য়':'১ম'} পত্র</span>
+      <span>${escapeHtml(g.topic || 'সাধারণ')}</span>
+    </header>
+    <h3>${window.PallaQBEngine?.renderRichMathInline?.(title) || escapeHtml(title)}</h3>
+    <div class="plot-window" aria-busy="true"></div>
+    ${g.latex ? `<div class="formula-eq-box math-render">$$${escapeHtml(g.latex)}$$</div>` : ''}
+    ${g.note ? `<p>${escapeHtml(g.note)}</p>` : ''}
+    <footer>
+      ${action('move','অন্য টপিকে সরান','M4 8h16l-4-4M20 16H4l4 4')}
+      ${action('dl','SVG ডাউনলোড','M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3')}
+      ${action('del','গ্রাফ মুছুন','M4 6h16M10 3h4M6 9l1 10q0 2 2 2h6q2 0 2-2l1-10M10 10v6m4-6v6')}
+    </footer>
+  </article>`;
+}
+
+function plotGraph(card, graph) {
+  const view = card.querySelector('.plot-window');
+  const raw = graph.rawSvg || graph.svg;
+  const clean = raw && window.PallaQBEngine?.sanitizeSvg?.(raw);
+  if (clean) {
+    view.classList.add('graph-svg-inline');
+    view.dataset.zoomSvg = '1';
+    view.innerHTML = clean;
+  } else {
+    const url = raw ? sanitizeImageSrc(graph.image || '') : getGraphDataUrl(graph);
+    const unavailable = () => { view.textContent = 'গ্রাফ আঁকা যায়নি। ছবি বা সমীকরণটি যাচাই করুন।'; };
+    if (url) {
+      const image = new Image();
+      image.className = 'zoomable-media-img';
+      image.alt = graph.title || 'গ্রাফ';
+      image.decoding = 'async';
+      image.onerror = unavailable;
+      image.src = url;
+      view.replaceChildren(image);
+    } else unavailable();
+  }
+  view.removeAttribute('aria-busy');
+  renderMathAll(card);
+}
+
+function showGraphPanels(grid, graphs) {
+  graphObserver?.disconnect();
+  if (printGraphs) window.removeEventListener('beforeprint', printGraphs);
+  if (!graphs.length) {
+    grid.innerHTML = '<p class="col-span-full p-6 text-center">কোনো গ্রাফ পাওয়া যায়নি। ফিল্টার বদলান বা নতুন গ্রাফ যোগ করুন।</p>';
+    return;
+  }
+  grid.innerHTML = graphs.map(graphPanel).join('');
+  const pending = new Map(Array.from(grid.children, (card,i)=>[card,graphs[i]]));
+  const mount = card => {
+    if (!pending.has(card) || card.parentElement !== grid) return;
+    const graph = pending.get(card);
+    pending.delete(card);
+    observer?.unobserve(card);
+    plotGraph(card,graph);
+  };
+  const observer = graphObserver = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting) mount(entry.target);
+      }, {rootMargin:'600px 0px'})
+    : null;
+  printGraphs = () => { for (const card of pending.keys()) mount(card); };
+  window.addEventListener('beforeprint',printGraphs);
+  for (const card of pending.keys()) {
+    if (observer) observer.observe(card);
+    else mount(card);
+  }
+}
+
     function renderGraphsView() {
       const all = Array.isArray(state.graphs) ? state.graphs : [];
       const sbBadge = document.getElementById('sidebar-graphs-count');
@@ -23810,40 +23908,7 @@ function showView(viewId, opts) {
       const filtered = bySubjPap.filter((g) => (state.graphTopic === 'all' || (g.topic || 'সাধারণ') === state.graphTopic) && (!q || [g.title, g.topic, g.latex, g.note].join(' ').toLowerCase().includes(q)));
       const cp = document.getElementById('graph-count-pill'); if (cp) cp.textContent = `${toBnNum(filtered.length)}টি`;
       const grid = document.getElementById('graph-list-grid'); if (!grid) return;
-      if (!filtered.length) { grid.innerHTML = `<div class="col-span-full rounded-2xl bg-[#151823] border border-dashed border-[#252A3B] p-8 text-center text-xs text-slate-400">কোনো গ্রাফ পাওয়া যায়নি। উপরে “+ নতুন গ্রাফ” থেকে যোগ করো।</div>`; return; }
-      grid.innerHTML = filtered.map((g) => {
-        const subj = FORMULA_SUBJECT_META[g.subject] || FORMULA_SUBJECT_META.physics;
-        const url = getGraphDataUrl(g);
-        return `<div class="graph-card rounded-2xl bg-[#151823] border border-[#252A3B] p-3.5 space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                <span class="px-1.5 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/35 text-[9.5px] font-extrabold text-fuchsia-200">${subj.short} • ${g.paper === '2' ? '২য়' : '১ম'}</span>
-                <span class="px-1.5 py-0.5 rounded bg-[#0D0F17] border border-[#252A3B] text-[9.5px] font-semibold text-slate-300">${escapeHtml(g.topic || 'সাধারণ')}</span>
-              </div>
-              <div class="text-xs sm:text-sm font-bold text-white leading-snug">${window.PallaQBEngine?.renderRichMathInline ? window.PallaQBEngine.renderRichMathInline(g.title || 'গ্রাফ') : escapeHtml(g.title || 'গ্রাফ')}</div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-graph-move="${escapeHtml(g.id)}" class="graph-move-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
-              <button type="button" data-graph-dl="${escapeHtml(g.id)}" class="graph-dl-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-emerald-300" title="SVG ডাউনলোড">SVG</button>
-              <button type="button" data-graph-del="${escapeHtml(g.id)}" class="graph-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
-            </div>
-          </div>
-          ${(() => {
-            const rawInlineSvg = g.rawSvg || g.svg || '';
-            if (rawInlineSvg && window.PallaQBEngine?.sanitizeSvg) {
-              const clean = window.PallaQBEngine.sanitizeSvg(rawInlineSvg);
-              if (clean) return `<div class="graph-svg-inline cursor-zoom-in w-full max-h-56 rounded-xl border border-white/10 bg-[#0D0F17] p-2 flex items-center justify-center overflow-hidden" data-zoom-svg="1" title="বড় করে দেখতে ক্লিক করো">${clean}</div>`;
-            }
-            return url
-              ? `<img src="${url}" alt="${escapeHtml(g.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in w-full max-h-56 rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" />`
-              : '<div class="text-xs text-rose-300 p-4 bg-[#0D0F17] rounded-xl text-center">সমীকরণটি প্লট করা যায়নি — f(x) যাচাই করো।</div>';
-          })()}
-          ${g.latex ? `<div class="formula-eq-box math-render rounded-lg bg-[#0D0F17] border border-[#252A3B] px-2.5 py-1.5 text-xs sm:text-sm text-cyan-100 text-center">$$${g.latex}$$</div>` : ''}
-          ${g.note ? `<div class="text-[11px] text-slate-300 leading-snug bg-[#0D0F17]/60 rounded-lg px-2.5 py-1.5 border border-[#252A3B]/70">${escapeHtml(g.note)}</div>` : ''}
-        </div>`;
-      }).join('');
-      renderMathAll(grid);
+      showGraphPanels(grid, filtered);
     }
 
     function initGraphVaultEvents() {

@@ -2193,12 +2193,6 @@
             <input type="checkbox" class="qbank-select-chk" data-qbank-sel="${esc(raw.id)}" ${isSel ? 'checked' : ''} style="accent-color:#be123c;margin:0;cursor:pointer;" />
             <span class="pqb-num">#${numStr}</span>
             ${examLbl ? `<span class="pqb-pill pqb-pill-exam">${esc(examLbl)}</span>` : ''}
-            ${q.timeSec ? `<span class="pqb-pill pqb-pill-time">${bn(q.timeSec)}s</span>` : ''}
-            ${q.type === 'written' ? `<span class="pqb-pill" style="border-color:rgba(217,70,239,0.45);background:rgba(192,38,211,0.14);color:#f0abfc;">লিখিত${q.marks ? ` • ${bn(q.marks)}` : ''}</span>` : ((q.options || []).length === 5 ? `<span class="pqb-pill" style="border-color:rgba(56,189,248,0.45);background:rgba(14,165,233,0.14);color:#bae6fd;">৫ অপশন</span>` : '')}
-            ${topicShort ? `<span class="pqb-pill pqb-pill-topic" title="${esc(t0.canonicalPath || topicShort)}">${esc(topicShort)}</span>` : ''}
-            ${hasQMedia ? `<span class="pqb-pill pqb-pill-svg">প্রশ্নচিত্র</span>` : ''}
-            ${hasOptImg ? `<span class="pqb-pill pqb-pill-svg">অপশন চিত্র</span>` : ''}
-            ${hasEMedia ? `<span class="pqb-pill pqb-pill-svg">SVG ব্যাখ্যা</span>` : ''}
             ${q.status === 'needsReview' ? `<span class="pqb-pill pqb-pill-warn">⚠ রিভিউ</span>` : (q.status === 'draft' ? `<span class="pqb-pill">ড্রাফট</span>` : '')}
           </div>
           <div class="pqb-card-acts">
@@ -2210,6 +2204,17 @@
           </div>
         </div>
 
+        <details class="question-meta">
+          <summary>প্রশ্নের তথ্য</summary>
+          <div class="pqb-meta-line">
+            ${q.timeSec ? `<span class="pqb-pill pqb-pill-time">${bn(q.timeSec)}s</span>` : ''}
+            ${q.type === 'written' ? `<span class="pqb-pill" style="border-color:rgba(217,70,239,0.45);background:rgba(192,38,211,0.14);color:#f0abfc;">লিখিত${q.marks ? ` • ${bn(q.marks)}` : ''}</span>` : ((q.options || []).length === 5 ? `<span class="pqb-pill" style="border-color:rgba(56,189,248,0.45);background:rgba(14,165,233,0.14);color:#bae6fd;">৫ অপশন</span>` : '')}
+            ${topicShort ? `<span class="pqb-pill pqb-pill-topic" title="${esc(t0.canonicalPath || topicShort)}">${esc(topicShort)}</span>` : ''}
+            ${hasQMedia ? `<span class="pqb-pill pqb-pill-svg">প্রশ্নচিত্র</span>` : ''}
+            ${hasOptImg ? `<span class="pqb-pill pqb-pill-svg">অপশন চিত্র</span>` : ''}
+            ${hasEMedia ? `<span class="pqb-pill pqb-pill-svg">SVG ব্যাখ্যা</span>` : ''}
+          </div>
+        </details>
         <div class="pqb-stem">${richMath(q.stem)}</div>
 
         ${hasQMedia && E ? (() => {
@@ -2246,7 +2251,7 @@
                 ? `<div class="pqb-opt-media" data-pqb-zoom-opt="${esc(raw.id)}:${oi}" title="অপশন চিত্র বড় করো">${om.svg ? E.sanitizeSvg(om.svg) : `<img src="${esc(om.imageUrl)}" alt="অপশন ${esc(opt.label || OPT_LBL[oi])}" loading="lazy" decoding="async" onerror="this.parentElement.remove()" />`}</div>`
                 : '';
               return `
-                <button type="button" class="pqb-opt ${cls}" data-pqb-opt-q="${esc(raw.id)}" data-pqb-opt-i="${oi}">
+                <button type="button" class="pqb-opt ${cls}" data-shape="${oi}" data-pqb-opt-q="${esc(raw.id)}" data-pqb-opt-i="${oi}">
                   <div class="pqb-opt-head">
                     <span class="pqb-opt-key">${esc(opt.label || OPT_LBL[oi] || String(oi + 1))}</span>
                     <span class="pqb-opt-txt">${opt.text ? richMathInline(opt.text) : (omHtml ? '' : '—')}</span>
@@ -2393,6 +2398,7 @@
     const bd = document.getElementById('pqb-drawer-bd');
     parkLegacyGeneratePanel();
     bd?.remove();
+    document.documentElement.removeAttribute('data-editing-bank');
     ui.editId = null;
     bd?.returnTo?.focus?.({preventScroll:true});
   }
@@ -2428,9 +2434,6 @@
     }
     buttons.forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
     bd.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !document.getElementById('pqb-staging-bd')) {
-        e.stopPropagation(); closeDrawer(); return;
-      }
       const idx = buttons.indexOf(e.target);
       if (idx !== -1 && ['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) {
         e.preventDefault(); e.stopPropagation();
@@ -2444,6 +2447,7 @@
       }
     });
     document.body.appendChild(bd);
+    document.documentElement.setAttribute('data-editing-bank', '');
     renderDrawerContent(bd, editRecord);
     bd.querySelector('.pqb-tab.is-active').focus({preventScroll:true});
   }
@@ -3231,8 +3235,21 @@
       if (!e.target.closest('.pqb-popover') && !e.target.closest('.pqb-ms-pop') && !e.target.closest('[data-pqb-ms-btn]') && !e.target.closest('#pqb-queue-menu-btn') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#qbank-reset-marks-btn') && !e.target.closest('#formula-fs-font-btn') && !e.target.closest('#formula-hero-font-btn')) closePopovers();
       if (!e.target.closest('#pqb-formula-peek') && !e.target.closest('[data-pqb-goto-formula]')) closeFormulaPeek();
     });
+    // Switching editors can detach the focused node. Resolve the top sheet
+    // before the global Escape handler blurs it or closes underlying UI.
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented) return;
+      const staging = document.getElementById('pqb-staging-bd');
+      const drawer = document.getElementById('pqb-drawer-bd');
+      if (!staging && !drawer) return;
+      const top = staging || drawer;
+      if (!top.contains(e.target) && e.target.closest?.('[role=dialog],dialog,.modal-pop-in')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (staging) staging.querySelector('[data-close]')?.click();
+      else closeDrawer();
+    }, true);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && document.getElementById('pqb-staging-bd')) { document.querySelector('#pqb-staging-bd [data-close]')?.click(); return; }
       if (e.key === 'Escape') { closePopovers(); closeFilterSheet(); closeFormulaPeek(); if (moreMenu) moreMenu.classList.add('hidden'); return; }
       // Linear-style "/" hotkey focuses Question Bank search when viewing #view-qbank!
       const tag = (e.target && e.target.tagName || '').toLowerCase();

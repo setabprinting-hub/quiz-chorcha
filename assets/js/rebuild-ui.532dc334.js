@@ -1,39 +1,80 @@
+// Adapt only decoration. User preferences and all input handlers stay active.
+(() => {
+  const root = document.documentElement;
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+  let loaded = false, lastDelay = -Infinity, recovery;
+  function update() {
+    root.toggleAttribute('data-light-motion', loaded || quiet.matches ||
+      root.matches('.shanto-mode,.canvas-quietMotion'));
+  }
+  function restore() {
+    if (document.hidden || window.__pallaIsScrolling || window.__pallaIsInteracting?.()) {
+      recovery = setTimeout(restore, 1400);
+      return;
+    }
+    loaded = false;
+    update();
+  }
+  quiet.addEventListener('change', update);
+  new MutationObserver(update).observe(root, {attributes:true,attributeFilter:['class']});
+  update();
+  if (!window.PerformanceObserver) return;
+  const type = ['long-animation-frame','longtask'].find(t=>PerformanceObserver.supportedEntryTypes.includes(t));
+  if (!type) return;
+  const observer = new PerformanceObserver(list=>{
+    if (document.hidden) return;
+    for (const entry of list.getEntries()) {
+      if (loaded || entry.startTime - lastDelay < 1800) {
+        if (!loaded) {
+          loaded = true;
+          update();
+        }
+        clearTimeout(recovery);
+        recovery = setTimeout(restore, 5000);
+      }
+      lastDelay = entry.startTime;
+    }
+  });
+  observer.observe({type,buffered:true});
+})();
+
 /* Original Palla workspace icon registry; only replaces identifiable UI glyphs,
    never question diagrams, KaTeX, profile images, labels, or event-bearing buttons. */
 (() => {
   'use strict';
   const icons = Object.freeze({
-    book:'<path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/>',
+    copy:'<rect x="8" y="8" width="13" height="13" rx="4"/><path d="M4 15Q3 14 3 12V7Q3 3 7 3H12Q14 3 15 4"/>',
+    'book':'<path d="M12 8Q7 4 2 5V18Q8 17 12 21Q16 17 22 18V5Q17 4 12 8V21M6 10L8 11M16 11L18 10"/>',
     print:'<path d="M6 8V4h12v4M6 17H3v-6q0-3 3-3h12q3 0 3 3v6h-3M6 14h12v7H6zM17 11h.1"/>',
     key:'<circle cx="7" cy="12" r="4.5"/><path d="M12 12H22M19 12v4M15 12v3"/>',
     notes:'<path d="M6 3H18Q21 3 21 6V15L15 21H6Q3 21 3 18V6Q3 3 6 3ZM15 21V15H21M8 8H16M8 12H12"/>',
     draft:'<path d="M13 3H6Q4 3 4 5V19Q4 21 6 21H18Q20 21 20 19V10L13 3V10H20M9 15H15M12 12V18"/>',
-    launcher:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
+    'launcher':'<path d="M4 4H9V9H4ZM15 4H20V9H15ZM4 15H9V20H4ZM15 17.5H20M17.5 15V20"/>',
     pin:'<path d="M6 4H18L16 6V11L19 15H5L8 11V6ZM12 15V21"/>',
-    swords:'<path d="M3 3L8 4L17 14L14 17L4 8ZM13 18L18 13M16 16L21 21M14 6L16 4L21 3L20 8L18 10M6 13L11 18M3 21L10 14"/>',
-    dashboard:'<rect x="3" y="3" width="7" height="7" rx="2"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
-    home:'<path d="m13.5 2.5-8 11h6l-1 8 8-11h-6l1-8Z"/>',
-    rooms:'<circle cx="12" cy="12" r="9"/><path d="M3 12H21M12 3Q4 12 12 21Q20 12 12 3Z"/>',
-    'saved-quizzes':'<path d="M5 7Q5 3 9 3H15Q19 3 19 7V20L12 16L5 20ZM9 9L11 11L15 7"/>',
-    qbank:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6V18C4 22 20 22 20 18V6M4 12C4 16 20 16 20 12"/>',
-    flow:'<rect x="8" y="3" width="8" height="6" rx="2.5"/><rect x="3" y="15" width="7" height="6" rx="2.5"/><rect x="14" y="15" width="7" height="6" rx="2.5"/><path d="M12 9V12M6.5 15V14Q6.5 12 8.5 12H15.5Q17.5 12 17.5 14V15"/>',
-    formulas:'<path d="M19 7V4H5L12 12L5 20H19V17"/>',
-    graphs:'<path d="M3 4V17Q3 21 7 21H21M7 15L11 9L15 12L21 4"/><circle cx="11" cy="9" r="1.3" fill="currentColor"/>',
-    profiles:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.5 18Q12 11 18.5 18"/>',
-    history:'<path d="M3.5 4V9H8.5M4 9A8.5 8.5 0 1 1 4 15M12 7V12L16 14"/>',
-    admin:'<path d="m12 3 8 3.5V12c0 4-3 7-8 9-5-2-8-5-8-9V6.5L12 3Z"/><path d="m9 12 2 2 4-4"/>',
-    menu:'<path d="M4 6h16M4 12h12M4 18h16"/>',
-    panel:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 5V19M14 10L16 12L14 14"/>',
+    'swords':'<path d="M12 21C6 17 4 14 4 6L12 3L20 6C20 14 18 17 12 21ZM9 11L12 14L16 9"/>',
+    'dashboard':'<path d="M3 11L12 3 21 11V18Q21 21 18 21H14V14H10V21H6Q3 21 3 18Z"/>',
+    'home':'<path d="M4 16V6Q4 3 7 3H17Q20 3 20 6V16Q20 19 17 19H13L8 22V19H7Q4 19 4 16ZM10 8L15 11L10 14Z"/>',
+    'rooms':'<path d="M8 18H16Q19 18 19 15V9Q19 6 16 6H8Q5 6 5 9V15Q5 18 8 18ZM2 10V14M22 10V14M10 10L14 12L10 14Z"/>',
+    'saved-quizzes':'<path d="M5 7V19Q5 21 7 21H19Q21 21 21 19V7Q21 5 19 5H7Q5 5 5 7ZM2 15V5Q2 2 5 2H15M10 5V14L13 12L16 14V5"/>',
+    'qbank':'<path d="M5 18V6Q5 3 8 3H19V21H8C4 21 4 16 8 16H19M10 8Q12 5 14 8Q15 10 12 11M12 13H12.1"/>',
+    'flow':'<path d="M4 4H11V10H4ZM13 14H20V20H13ZM11 7H16Q19 7 19 10V11M13 17H8Q5 17 5 14V13"/>',
+    'formulas':'<path d="M3 9H7L10 19L14 4H22M15 12L21 18M21 12L15 18"/>',
+    'graphs':'<path d="M3 4V17Q3 20 6 20H21M6 15C10 15 8 7 12 7S15 17 21 4"/>',
+    'profiles':'<path d="M7 9a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 20Q4 15 11 15T19 20M18 5Q22 8 19 11"/>',
+    'history':'<path d="M5 4H19M5 20H19M7 4Q7 10 12 12Q17 10 17 4M7 20Q7 14 12 12Q17 14 17 20M10 18H14"/>',
+    'admin':'<path d="M5 10H19V19Q19 21 17 21H7Q5 21 5 19ZM8 10V7a4 4 0 0 1 8 0V10M12 14V17"/>',
+    'menu':'<path d="M4 7H20M4 12H16M4 17H12"/>',
+    'panel':'<path d="M3 6H21M3 12H13M3 18H13M17 10L20 13L17 16"/>',
     back:'<path d="m10 5-7 7 7 7M4 12h16"/>',
-    plus:'<path d="M12 5v14M5 12h14"/>',
+    'plus':'<path d="M4 12H20M12 4V20"/>',
     minus:'<path d="M5 12h14"/>',
     fullscreen:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
     more:'<circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
-    filter:'<path d="M4 5h16M7 12h10m-7 7h4"/><circle cx="8" cy="5" r="2" fill="var(--rw-card)"/><circle cx="15" cy="12" r="2" fill="var(--rw-card)"/>',
-    cols:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16m4-16v16"/>',
-    trophy:'<path d="M8 4h8v6a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 1h8"/>',
-    accuracy:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m10 12 1.4 1.4 3.1-3.1"/>',
-    time:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2M9 3h6"/>',
+    'filter':'<path d="M4 5H20L14 12V18L10 21V12Z"/>',
+    'cols':'<path d="M4 5H10V19H4ZM15 5H20V19H15Z"/>',
+    'trophy':'<path d="M8 3L12 8L16 3M3 3L7 10M21 3L17 10M5 15a7 7 0 1 0 14 0a7 7 0 1 0-14 0M10 15L12 17L15 13"/>',
+    'accuracy':'<path d="M21 13A9 9 0 1 1 12 3M8 11L12 15L21 5"/>',
+    'time':'<path d="M4 18A10 10 0 1 1 20 18ZM11 14L17 8M6 12H7M12 7V8"/>',
     trash:'<path d="M4 7h16m-11 0V4h6v3m-9 0 1 13h10l1-13M10 10v6m4-6v6"/>',
     arrow:'<path d="M7 17 17 7M8 7h9v9"/>',
     refresh:'<path d="M20 8a8 8 0 1 0 0 8M20 4v4h-4"/>',
@@ -123,7 +164,7 @@
     'export-quizzes-json-btn':'download','save-quiz-set-btn':'saved-quizzes',
     'launch-offline-quiz-btn':'play','create-room-btn':'rooms','home-join-btn':'next',
     'victory-home-btn':'home','victory-rematch-btn':'refresh','victory-save-history-btn':'saved-quizzes',
-    'copy-code-btn':'qbank','copy-link-btn':'arrow','lr-regen-code':'refresh','lr-copy-code':'qbank','lr-copy-link':'arrow','lr-toggle-qbp':'filter','palla-sb-kbd-btn':'keyboard','palla-sb-autohide-btn':'vertical','palla-sb-focus-btn':'fullscreen'
+    'copy-code-btn':'copy','copy-link-btn':'arrow','lr-regen-code':'refresh','lr-copy-code':'qbank','lr-copy-link':'arrow','lr-toggle-qbp':'filter','palla-sb-kbd-btn':'keyboard','palla-sb-autohide-btn':'vertical','palla-sb-focus-btn':'fullscreen'
   };
   function iconize(b, name) {
     if(!b||!icons[name])return;
@@ -186,7 +227,8 @@
     );
   }
   function traceIcon(event) {
-    if (!motionAllowed()) return;
+    if (window.__pallaIsScrolling || document.documentElement.hasAttribute('data-light-motion')) return;
+    if (!motionAllowed() || document.documentElement.hasAttribute('data-light-motion')) return;
     if (event.type === 'pointerover' && (window.__pallaIsScrolling || event.pointerType !== 'mouse')) return;
     const control = event.target.closest?.(controlSelector);
     if (!control || (event.relatedTarget instanceof Node && control.contains(event.relatedTarget))) return;
@@ -194,23 +236,7 @@
     const icon = controlIcon(control);
     if (!icon || icon.closest('.math-render')) return;
     spring(icon,false);
-    // The original stroke stays visible. Trace only normalized UI paths,
-    // never the dashboard cards, chart marks or educational diagrams.
-    if (!icon.matches('svg.rw-icon') || icon.closest('#view-dashboard')) return;
-    icon.querySelectorAll('[data-ink-trace]').forEach(n => n.remove());
-    for (const path of [...icon.children]) {
-      if (!path.hasAttribute('pathLength') || path.hasAttribute('fill')) continue;
-      const ink = path.cloneNode(false);
-      ink.dataset.inkTrace = '';
-      ink.style.cssText = 'pointer-events:none;fill:none;stroke:var(--ex-accent);stroke-dasharray:1';
-      icon.append(ink);
-      const trace = ink.animate([
-        {strokeDashoffset:1,opacity:.8}, {strokeDashoffset:0,opacity:.65,offset:.75}, {strokeDashoffset:0,opacity:0}
-      ], {duration:360,easing:'ease-out'});
-      trace.onfinish = trace.oncancel = () => ink.remove();
-    }
   }
-  // Keep the hit box at rest. Restart a single interruptible spring on the glyph.
   const heldIcons = new Map();
   function spring(icon, pressed) {
     if (!pressed && [...heldIcons.values()].includes(icon)) return;
@@ -317,7 +343,6 @@
     });
   }
   function refresh() {
-    replace(document.querySelector('.pbn-center svg'),'swords');
     document.querySelectorAll('#sidebar [data-nav] .nav-icon svg').forEach(s=>replace(s,s.closest('[data-nav]').dataset.nav));
     document.querySelectorAll('#palla-bottom-nav [data-pbn] .pbn-ico svg:not(.palla-battle-logo)').forEach(s=>replace(s,s.closest('[data-pbn]').dataset.pbn));
     document.querySelectorAll('.palla-inline-sb-btn svg').forEach(s=>replace(s,'panel'));
@@ -341,6 +366,8 @@
   const schedule=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;refresh();});};
   // Observe insertion/replacement of controls only, not large educational datasets.
   function init(){
+    document.querySelectorAll('svg[data-symbol]').forEach(svg=>replace(svg,svg.dataset.symbol));
+
     for (const select of document.querySelectorAll('#material-settings [data-icon-theme]')) {
       const theme = select.dataset.iconTheme;
       const key = 'palla_icon_weight_' + theme;
@@ -358,11 +385,6 @@
     refresh();
     document.addEventListener('pointerover',traceIcon,{passive:true});
     document.addEventListener('focusin',traceIcon);
-    // Dynamic study headers are observed below. Hover ink and page clicks
-    // must not rescan every sidebar, quiz card and sheet.
-    document.addEventListener('click',e=>{
-      if(!e.target.closest?.('#view-flow,#view-formulas,#view-qbank,#pqb-fs-backdrop,#pqb-formula-peek,#view-saved-quizzes'))schedule();
-    },{passive:true});
     document.addEventListener('pointerdown',pressIcon,{passive:true,capture:true});
     document.addEventListener('keydown',pressIcon,{passive:true,capture:true});
     for (const type of ['pointerup','pointercancel','keyup']) {
@@ -691,7 +713,7 @@
       if(!visible&&!circular)return;
       const fraction=Math.max(0,Math.min(1,Number(bar.dataset.remaining??1)));
       const type=root.dataset.wave||'music', wave=type!=='line';
-      const moving=wave&&fraction>0&&!quiet()&&root.classList.contains('canvas-movingWave')&&!bar.matches('[data-phase=paused],[data-phase=manual]');
+      const moving=wave&&fraction>0&&!quiet()&&!root.hasAttribute('data-light-motion')&&root.classList.contains('canvas-movingWave')&&!bar.matches('[data-phase=paused],[data-phase=manual]');
       if(moving)phase=(phase+Math.min(now-last,50)*.0019)%(2*Math.PI);
       last=now;
       if(visible&&width>7){
@@ -721,7 +743,7 @@
       }
       if(moving)schedule();
     }
-    new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class','data-wave']});
+    new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class','data-wave','data-light-motion']});
     new MutationObserver(schedule).observe(bar,{attributes:true,attributeFilter:['data-remaining','data-phase']});
     reduced.addEventListener('change',schedule);
   }
