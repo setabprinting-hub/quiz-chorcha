@@ -15754,6 +15754,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       }, 15000);
     }
 
+    let offeredFirstProfile = false;
     function subscribeToSavedProfiles() {
       if (!firebaseReady || !currentUser) return;
       const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'player_profiles');
@@ -15791,8 +15792,15 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             }
           }
           if (typeof checkUrlFriendParam === 'function') checkUrlFriendParam(true);
-          if (list.length === 0 && !state.activeProfile) {
-            openProfileModal();
+          // A delayed or empty cache snapshot must never interrupt a lesson,
+          // reopen a dismissed picker, or overwrite an active profile edit.
+          if (!snap.metadata?.fromCache && !offeredFirstProfile) {
+            offeredFirstProfile = true;
+            if (!list.length && !state.activeProfile && !state.editingProfileId &&
+                document.getElementById('view-dashboard')?.getClientRects().length &&
+                !document.querySelector('[role="dialog"]:not(.hidden),.fixed[id$="-modal"]:not(.hidden)')) {
+              openProfileModal();
+            }
           }
 
           // Cross-device active presence detection (Blue live notifications)
@@ -25626,14 +25634,11 @@ function renderFlows() {
   const subjBadgeMap = { chemistry: 'রসায়ন', physics: 'পদার্থবিজ্ঞান', math: 'উচ্চতর গণিত' };
   listEl.innerHTML = shown.map((c) => {
     const totalRx = (c.groups || []).reduce((acc, g) => acc + (g.subs?.length || 0), 0);
-    const header = `<div class="flex items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-[var(--pv-border)]">
-      <div class="flex items-center gap-2 min-w-0 flex-wrap">
-        <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 text-[10px] font-extrabold shrink-0">${subjBadgeMap[c.subject] || 'রসায়ন'}</span>
-        <span class="px-2.5 py-0.5 rounded-full bg-fuchsia-500/15 text-fuchsia-400 border border-fuchsia-400/25 text-[10px] font-extrabold shrink-0">${(c.groups || []).length} শাখা • ${totalRx} ধাপ</span>
-        <h3 class="text-sm sm:text-base font-extrabold truncate">${escapeHtml(c.title)}</h3>
-      </div>
-      ${c.isOwn ? `<button type="button" data-fl-del="${c.idx}" class="btn-fx px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-[11px] font-bold text-rose-400 shrink-0">মুছো</button>` : ''}
-    </div>`;
+    const header = `<header class="flow-head">
+      <div><span>${subjBadgeMap[c.subject] || 'রসায়ন'} · ${toBnNum((c.groups || []).length)} শাখা · ${toBnNum(totalRx)} ধাপ</span>
+        <h3>${escapeHtml(c.title)}</h3></div>
+      ${c.isOwn ? `<button type="button" data-fl-del="${c.idx}" aria-label="ফ্লো চার্ট মুছুন" title="ফ্লো চার্ট মুছুন">${uiSvg('trash')}</button>` : ''}
+    </header>`;
 
     const body = window.PallaFlowEngine?.renderFlowTreeHtml
       ? window.PallaFlowEngine.renderFlowTreeHtml(c, { compact: false })
@@ -27236,6 +27241,7 @@ function showView(viewId, opts) {
       document.getElementById('quick-new-profile-btn').addEventListener('click', openProfileModal);
       document.getElementById('profiles-page-add-btn').addEventListener('click', openProfileModal);
       document.getElementById('close-profile-modal').addEventListener('click', () => {
+        offeredFirstProfile = true;
         document.getElementById('profile-modal').classList.add('hidden');
       });
 
@@ -34847,6 +34853,7 @@ function showView(viewId, opts) {
       return out;
     }
 
+    /* PALLA_UI:graph-card */
     function renderGraphsView() {
       const all = Array.isArray(state.graphs) ? state.graphs : [];
       const sbBadge = document.getElementById('sidebar-graphs-count');
@@ -34912,40 +34919,7 @@ function showView(viewId, opts) {
       const filtered = bySubjPap.filter((g) => (state.graphTopic === 'all' || (g.topic || 'সাধারণ') === state.graphTopic) && (!q || [g.title, g.topic, g.latex, g.note].join(' ').toLowerCase().includes(q)));
       const cp = document.getElementById('graph-count-pill'); if (cp) cp.textContent = `${toBnNum(filtered.length)}টি`;
       const grid = document.getElementById('graph-list-grid'); if (!grid) return;
-      if (!filtered.length) { grid.innerHTML = `<div class="col-span-full rounded-2xl bg-[#151823] border border-dashed border-[#252A3B] p-8 text-center text-xs text-slate-400">কোনো গ্রাফ পাওয়া যায়নি। উপরে “+ নতুন গ্রাফ” থেকে যোগ করো।</div>`; return; }
-      grid.innerHTML = filtered.map((g) => {
-        const subj = FORMULA_SUBJECT_META[g.subject] || FORMULA_SUBJECT_META.physics;
-        const url = getGraphDataUrl(g);
-        return `<div class="graph-card rounded-2xl bg-[#151823] border border-[#252A3B] p-3.5 space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap mb-1">
-                <span class="px-1.5 py-0.5 rounded bg-fuchsia-500/15 border border-fuchsia-400/35 text-[9.5px] font-extrabold text-fuchsia-200">${subj.short} • ${g.paper === '2' ? '২য়' : '১ম'}</span>
-                <span class="px-1.5 py-0.5 rounded bg-[#0D0F17] border border-[#252A3B] text-[9.5px] font-semibold text-slate-300">${escapeHtml(g.topic || 'সাধারণ')}</span>
-              </div>
-              <div class="text-xs sm:text-sm font-bold text-white leading-snug">${window.PallaQBEngine?.renderRichMathInline ? window.PallaQBEngine.renderRichMathInline(g.title || 'গ্রাফ') : escapeHtml(g.title || 'গ্রাফ')}</div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-graph-move="${escapeHtml(g.id)}" class="graph-move-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-sky-300" title="অন্য টপিকে সরাও">⇄</button>
-              <button type="button" data-graph-dl="${escapeHtml(g.id)}" class="graph-dl-btn btn-fx px-1.5 py-1 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-[10px] font-bold text-emerald-300" title="SVG ডাউনলোড">SVG</button>
-              <button type="button" data-graph-del="${escapeHtml(g.id)}" class="graph-del-btn btn-fx p-1.5 rounded-lg bg-[#0D0F17] border border-[#252A3B] text-rose-400" title="মুছো">${uiSvg('trash', 'w-3 h-3')}</button>
-            </div>
-          </div>
-          ${(() => {
-            const rawInlineSvg = g.rawSvg || g.svg || '';
-            if (rawInlineSvg && window.PallaQBEngine?.sanitizeSvg) {
-              const clean = window.PallaQBEngine.sanitizeSvg(rawInlineSvg);
-              if (clean) return `<div class="graph-svg-inline cursor-zoom-in w-full max-h-56 rounded-xl border border-white/10 bg-[#0D0F17] p-2 flex items-center justify-center overflow-hidden" data-zoom-svg="1" title="বড় করে দেখতে ক্লিক করো">${clean}</div>`;
-            }
-            return url
-              ? `<img src="${url}" alt="${escapeHtml(g.title || '')}" loading="lazy" decoding="async" class="zoomable-media-img cursor-zoom-in w-full max-h-56 rounded-xl border border-white/10 bg-[#0D0F17] p-0.5 object-contain" title="বড় করে দেখতে ক্লিক করো" />`
-              : '<div class="text-xs text-rose-300 p-4 bg-[#0D0F17] rounded-xl text-center">সমীকরণটি প্লট করা যায়নি — f(x) যাচাই করো।</div>';
-          })()}
-          ${g.latex ? `<div class="formula-eq-box math-render rounded-lg bg-[#0D0F17] border border-[#252A3B] px-2.5 py-1.5 text-xs sm:text-sm text-cyan-100 text-center">$$${g.latex}$$</div>` : ''}
-          ${g.note ? `<div class="text-[11px] text-slate-300 leading-snug bg-[#0D0F17]/60 rounded-lg px-2.5 py-1.5 border border-[#252A3B]/70">${escapeHtml(g.note)}</div>` : ''}
-        </div>`;
-      }).join('');
-      renderMathAll(grid);
+      showGraphPanels(grid, filtered);
     }
 
     function initGraphVaultEvents() {
@@ -39125,7 +39099,10 @@ function showView(viewId, opts) {
       pop.classList.remove('hidden', 'is-closing');
       renderBar();
     }
+    let landingObserver;
     function cancelBcJump() {
+      landingObserver?.disconnect();
+      landingObserver = null;
       if (bs.jumpRaf) { cancelAnimationFrame(bs.jumpRaf); bs.jumpRaf = 0; }
       if (bs.settleTimer) { clearTimeout(bs.settleTimer); bs.settleTimer = 0; }
       if (bs.isJumping) {
@@ -39179,22 +39156,31 @@ function showView(viewId, opts) {
           stack.style.transform = 'translate3d(0, 0, 0)';
         }
         highlightGroup(formulaId);
-        bs.settleTimer = setTimeout(() => {
-          const d2 = getTargetY();
-          if (Math.abs(d2 - (window.pageYOffset || 0)) > 24) {
-            window.scrollTo({ top: d2, behavior: 'auto' });
-          }
-          cancelBcJump();
-        }, 180);
+        // Fonts, images and nearby chapter placeholders can settle well after
+        // the first paint. Follow the row only while its dimensions change.
+        const align = () => {
+          if (!bs.isJumping || !chEl.isConnected ||
+              isFs !== document.documentElement.classList.contains('formula-fullscreen-mode') ||
+              !chEl.getClientRects().length) return cancelBcJump();
+          const y = getTargetY();
+          if (Math.abs(y - window.scrollY) > 3) window.scrollTo({top:y,behavior:'instant'});
+        };
+        if (typeof ResizeObserver === 'function') {
+          landingObserver = new ResizeObserver(align);
+          landingObserver.observe(chEl);
+          landingObserver.observe(chEl.parentElement);
+        }
+        bs.settleTimer = setTimeout(() => { align(); cancelBcJump(); }, 1050);
       };
 
-      requestAnimationFrame(() => {
+      bs.jumpRaf = requestAnimationFrame(() => {
+        if (!bs.isJumping || !chEl.isConnected) return cancelBcJump();
         const startY = window.pageYOffset || 0;
         // Measure target ONCE outside rAF loop (ZERO getBoundingClientRect per frame!)
         const targetY = getTargetY();
         const delta = targetY - startY;
         if (reduced || Math.abs(delta) < 2) {
-          window.scrollTo({ top: targetY, behavior: 'auto' });
+          window.scrollTo({ top: targetY, behavior: 'instant' });
           finish();
           return;
         }
@@ -39204,7 +39190,7 @@ function showView(viewId, opts) {
           if (!bs.isJumping) return;
           const p = Math.max(0, Math.min(1, (now - t0) / dur));
           const eased = 1 - Math.pow(1 - p, 3);
-          window.scrollTo({ top: startY + delta * eased, behavior: 'auto' });
+          window.scrollTo({ top: startY + delta * eased, behavior: 'instant' });
           if (p < 1) {
             bs.jumpRaf = requestAnimationFrame(tick);
           } else {
@@ -39307,7 +39293,7 @@ function showView(viewId, opts) {
       if (e.key === 'Escape' && bs.openSeg) { e.stopPropagation(); closePopover(); }
     }, true);
 
-    ['wheel', 'touchstart'].forEach((evt) => {
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
       window.addEventListener(evt, cancelBcJump, { passive: true });
     });
 

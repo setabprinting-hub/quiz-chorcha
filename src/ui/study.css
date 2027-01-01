@@ -83,3 +83,46 @@
   .match-position {font-size:14px;gap:4px}
   .match-position #battle-q-counter {padding:4px 7px}
 }
+
+/* Keep chart previews stable while their SVG or image is being prepared. */
+@layer materialSurfaces {
+  html body #graph-list-grid .plot,html body #fl-list .ft-board {
+    min-width:0;border:0!important;box-shadow:none!important;
+    background:var(--sc-panel)!important;color:var(--sc-ink)!important;
+    padding:clamp(14px,2vw,24px)!important;border-radius:28px!important;
+  }
+  #graph-list-grid .plot {display:flex;flex-direction:column;gap:12px;contain:layout style}
+  #graph-list-grid .plot :is(header,footer),#fl-list .flow-head {
+    display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+  }
+  #fl-list .flow-head {justify-content:space-between;margin-bottom:14px}
+  #fl-list .flow-head>div {flex:1;min-width:0}
+  #graph-list-grid .plot header span,#fl-list .flow-head span {
+    font-weight:650;font-size:14px;line-height:1.5;color:var(--ex-accent);
+  }
+  #graph-list-grid .plot header span+span {color:var(--sc-muted,inherit)}
+  #graph-list-grid .plot h3,#fl-list .flow-head h3 {
+    font-size:clamp(17px,1.4vw,21px);font-weight:750;line-height:1.5;overflow-wrap:anywhere;
+  }
+  html body #graph-list-grid .plot-window {
+    height:clamp(190px,26vw,292px);display:grid;place-items:center;min-width:0;
+    padding:10px!important;overflow:hidden;cursor:zoom-in;
+    border:0!important;border-radius:22px!important;background:var(--sc-bg)!important
+  }
+  html body #graph-list-grid .plot-window :is(img,svg) {
+    width:100%!important;height:100%!important;min-height:0;max-height:100%!important;object-fit:contain;
+  }
+  #graph-list-grid .plot .formula-eq-box {overflow:auto;text-align:center}
+  #graph-list-grid .plot p {font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+  #graph-list-grid .plot footer {margin-top:auto;justify-content:flex-end}
+  html body :is(#graph-list-grid .plot footer,#fl-list .flow-head) button {
+    display:grid;place-items:center;width:48px;height:48px;padding:0!important;
+    color:var(--sc-ink)!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:24px!important
+  }
+  html body :is(#graph-list-grid .plot footer,#fl-list .flow-head) button:is(:hover,:focus-visible,:active) {
+    color:var(--ex-accent)!important;background:var(--ex-wash)!important;
+  }
+  :is(#graph-list-grid .plot footer,#fl-list .flow-head) button svg {
+    width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;
+  }
+}

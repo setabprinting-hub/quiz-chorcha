@@ -82,44 +82,62 @@ async function run(browser,url,width){
     await page.evaluate(t=>document.documentElement.classList.toggle('light-mode',t==='light'),theme);
     if(await page.isVisible('#profile-modal'))await page.click('#close-profile-modal');
     await check('dashboard');
-    await nav('formulas');await wait();
-    await page.click('[data-formula-view=card]');await check('cards');
-    if(process.env.PALLA_TRACE){
-      await require('./frame-check.cjs')(page,cdp,path.join(dir,prefix+'.json'));
-      return;
+    if (!live && process.env.PALLA_STUDY) {
+      await nav('graphs');
+      await page.waitForSelector('.plot-window :is(svg,img)',{timeout:20000});
+      await check('graphs');
+      const count=await page.locator('.plot-window').count();
+      const waiting=await page.locator('.plot-window[aria-busy]').count();
+      console.log(prefix,'deferred',waiting,'of',count);
+      assert(waiting>0 && waiting<count);
+      const last=page.locator('.plot').last();
+      await last.scrollIntoViewIfNeeded();
+      await last.locator('.plot-window :is(svg,img)').first().waitFor({timeout:10000});
+      assert.equal(await last.locator('footer button').count(),3);
+      await nav('flow');
+      await page.waitForSelector('.flow-head h3',{timeout:18000});
+      await check('flow');
     }
-    await page.click('[data-formula-view=table]');await check('sheet');
-    if(!m)assert(await page.evaluate(()=>{
-      const r=document.querySelector('#desktop-expand-sidebar-btn').getBoundingClientRect();
-      return !r.width||['#formula-filter-card button:not(.hidden)','th[data-col-key=serial]'].every(s=>{
-        const b=document.querySelector(s)?.getBoundingClientRect();
-        return !b||r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom;
-      });
-    }),'menu collision');
     // A native fullscreen window takes the foreground on macOS.
     const previous=fullscreen;
     let release;
     fullscreen=new Promise(resolve=>{release=resolve});
     await previous;
     try{
-    await page.bringToFront();
-    await page.click('#formula-fullscreen-btn');await check('full');
-    const trail=await page.locator('.fbc-seg').evaluateAll(nodes=>nodes.map(n=>[n.innerText,n.getBoundingClientRect().left,n.getBoundingClientRect().right]));
-    console.log(prefix,trail);
-    if(trail.length<4||trail.some(([,l,r])=>l<0||r>width||l===r))errors.push([prefix,'trail']);
-    await page.click('[data-fbc-seg=topic]');
-    const item=page.locator('[data-fbc-pick-topic]').last(), id=await item.getAttribute('data-fbc-pick-topic');
-    await item.click();await check('jump');
-    const y=await page.evaluate(id=>document.querySelector('[data-formula-id="'+CSS.escape(id)+'"]')?.getBoundingClientRect().top,id);
-    console.log(prefix,'landing',y);
-    if(!(y>=0&&y<800))errors.push([prefix,'jump',y]);
-    await page.bringToFront();
-    console.log('exit',prefix,await page.locator('#formula-fs-exit-btn').evaluate(el=>{
-      const r=el.getBoundingClientRect(),stack=el.closest('#formula-chrome-stack');
-      return [r.x,r.y,document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')?.id,
-              stack?.className,stack?.dataset.jumpHeld,window.Scrollinger?.jumpHidden];
-    }));
-    await page.click('#formula-fs-exit-btn',{noWaitAfter:true,timeout:12000});await page.waitForFunction(()=>!document.documentElement.classList.contains('formula-fullscreen-mode'));}finally{release()}
+      await page.bringToFront();
+      await nav('formulas');await wait();
+      await page.click('[data-formula-view=card]');await check('cards');
+      if(process.env.PALLA_TRACE){
+        await require('./frame-check.cjs')(page,cdp,path.join(dir,prefix+'.json'));
+        return;
+      }
+      await page.click('[data-formula-view=table]');await check('sheet');
+      if(!m)assert(await page.evaluate(()=>{
+        const r=document.querySelector('#desktop-expand-sidebar-btn').getBoundingClientRect();
+        return !r.width||['#formula-filter-card button:not(.hidden)','th[data-col-key=serial]'].every(s=>{
+          const b=document.querySelector(s)?.getBoundingClientRect();
+          return !b||r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom;
+        });
+      }),'menu collision');
+      await page.click('#formula-fullscreen-btn');await check('full');
+      const trail=await page.locator('.fbc-seg').evaluateAll(nodes=>nodes.map(n=>[n.innerText,n.getBoundingClientRect().left,n.getBoundingClientRect().right]));
+      console.log(prefix,trail);
+      if(trail.length<4||trail.some(([,l,r])=>l<0||r>width||l===r))errors.push([prefix,'trail']);
+      await page.click('[data-fbc-seg=topic]');
+      const item=page.locator('[data-fbc-pick-topic]').last(), id=await item.getAttribute('data-fbc-pick-topic');
+      await item.click();await check('jump');
+      const y=await page.evaluate(id=>document.querySelector('[data-formula-id="'+CSS.escape(id)+'"]')?.getBoundingClientRect().top,id);
+      console.log(prefix,'landing',y);
+      if(!(y>=0&&y<800))errors.push([prefix,'jump',y]);
+      await page.bringToFront();
+      console.log('exit',prefix,await page.locator('#formula-fs-exit-btn').evaluate(el=>{
+        const r=el.getBoundingClientRect(),stack=el.closest('#formula-chrome-stack');
+        return [r.x,r.y,document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')?.id,
+                stack?.className,stack?.dataset.jumpHeld,window.Scrollinger?.jumpHidden];
+      }));
+      await page.click('#formula-fs-exit-btn',{noWaitAfter:true,timeout:12000});
+      await page.waitForFunction(()=>!document.documentElement.classList.contains('formula-fullscreen-mode'));
+    }finally{release()}
     await nav('dashboard');await wait();
     if(m){
       const touch=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:390}]:[]});
