@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v118 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v118';
+// Palla Local-First Service Worker palla-pwa-v119 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v119';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./codex-v2/index.html",
@@ -16,7 +16,7 @@ const PRECACHE_ASSETS = [
   "./assets/css/minimal-theme-v85.e9752712.css",
   "./assets/css/v98-design-system.61b20b9b.css",
   "./assets/css/rebuild-ui.68429c49.css",
-  "./assets/css/quiz-canvas.fa309553.css",
+  "./assets/css/quiz-canvas.ef1dce7e.css",
   "./assets/js/qb-topic-classifier.26fada7e.js",
   "./assets/js/qb-engine.374b05ce.js",
   "./assets/js/store.418d83f3.js",
@@ -35,10 +35,10 @@ const PRECACHE_ASSETS = [
   "./assets/js/pro-features.ad909547.js",
   "./assets/js/unified-header-ux.8063236e.js",
   "./assets/js/icon-first-ui.9bd02748.js",
-  "./assets/js/unified-command-bar.5d1526e2.js",
+  "./assets/js/unified-command-bar.b97d52b1.js",
   "./assets/js/cross-vault.4859dcd4.js",
   "./assets/js/qbank-upgrade.ce2aa120.js",
-  "./assets/js/rebuild-ui.f97079c3.js",
+  "./assets/js/rebuild-ui.4ec46938.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
@@ -88,7 +88,7 @@ const PRECACHE_ASSETS = [
   "./data/formulas/physics-1.0714a0f9.json",
   "./data/formulas/physics-2.23926f1d.json",
   "./data/default-qbank.da950523.json",
-  "./data/manifest.f676749e.json"
+  "./data/manifest.8d46bad4.json"
 ];
 
 self.addEventListener('install', (event) => {
