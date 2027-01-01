@@ -188,7 +188,7 @@
   }
   function traceIcon(event) {
     if (window.__pallaIsScrolling || document.documentElement.hasAttribute('data-light-motion')) return;
-    if (!motionAllowed() || document.documentElement.hasAttribute('data-light-motion')) return;
+    if (!motionAllowed()) return;
     if (event.type === 'pointerover' && (window.__pallaIsScrolling || event.pointerType !== 'mouse')) return;
     const control = event.target.closest?.(controlSelector);
     if (!control || (event.relatedTarget instanceof Node && control.contains(event.relatedTarget))) return;
@@ -201,48 +201,90 @@
   function spring(icon, pressed) {
     if (!pressed && [...heldIcons.values()].includes(icon)) return;
     iconAnimations.get(icon)?.cancel();
-    const frames = pressed ? [.87,1.15,.972,1] : [1,1.065,.995,1];
+    const frames = !pressed ? [1,1.065,.995,1] :
+      icon.matches(controlSelector) ? [.94,1.06,.98,1] : [.85,1.22,.94,1];
     const anim = icon.animate(frames.map((scale,i)=>({
       scale:String(scale),offset:[0,.36,.68,1][i],easing:'cubic-bezier(.25,.75,.35,1)'
-    })), {duration:350,id:'palla-icon-spring'});
+    })), {duration:pressed?415:350,id:'palla-icon-spring'});
     iconAnimations.set(icon,anim);
   }
-  // Animate the glyph where possible. No flex resizing, layout reads or
-  // input delays. One animation per neighbour even during rapid presses.
+  // Read the small local group before any animation writes. Never walk an entire
+  // question bank. A wrapper, separator or hidden control is not a neighbour.
   const impulses = new WeakMap();
+  const enabled = el => el?.matches(controlSelector) &&
+    !el.matches(':disabled,[aria-disabled=true],[hidden],.hidden');
+  function neighbours(control) {
+    const origin=control.getBoundingClientRect();
+    if (!origin.width || !origin.height) return [];
+    const targets=new Map();
+    function consider(other) {
+      if (!enabled(other) || other===control) return;
+      const r=other.getBoundingClientRect();
+      if (!r.width || !r.height || r.right<=0 || r.bottom<=0 || r.left>=innerWidth || r.top>=innerHeight) return;
+      const dx=r.left+r.width/2-origin.left-origin.width/2;
+      const dy=r.top+r.height/2-origin.top-origin.height/2;
+      const xGap=Math.abs(dx)-(origin.width+r.width)/2;
+      const yGap=Math.abs(dy)-(origin.height+r.height)/2;
+      if (Math.max(xGap,yGap)>56 || (xGap>0 && yGap>0)) return;
+      const horizontal=xGap>yGap;
+      const direction=Math.sign(horizontal?dx:dy);
+      if (!direction) return;
+      const axis=horizontal?'x':'y', key=axis+direction;
+      const distance=Math.max(0,xGap,yGap)+Math.abs(horizontal?dy:dx);
+      if (targets.has(key) && targets.get(key).distance<=distance) return;
+      targets.set(key,{other,axis,direction,distance});
+    }
+    // Most groups are rows or small grids. Bound the search even on long rails.
+    for (const side of ['previousElementSibling','nextElementSibling']) {
+      let node=control;
+      for(let i=0;i<8 && (node=node[side]);i++) consider(node);
+    }
+    const group=control.closest('.desk-shelf,.pqd-inner,.ex-foot,.pqb-card-acts,.m-split,[role=toolbar],[role=group]');
+    if (group && group!==control.parentElement && group.childElementCount<=12) {
+      for(const child of group.children) {
+        if(child===control.parentElement) continue;
+        if(child.matches(controlSelector)) consider(child);
+        else if(child.childElementCount<=8) for(const item of child.children) consider(item);
+      }
+    }
+    return targets.values();
+  }
+  // A directional compression, rebound and short settling tail. Independent
+  // translate/scale channels preserve existing transforms and layout metrics.
+  const pulse=[0,1,-.46,.19,-.055,0];
+  const offsets=[0,.19,.42,.64,.83,1];
   function pressGroup(control) {
-    if (!control || control.matches(':disabled,[aria-disabled=true]') ||
-        document.documentElement.hasAttribute('data-light-motion') ||
-        control.closest('.m-standard,.pv-seg-group')) return;
-    const host = control.parentElement;
-    if (!host) return;
-    const vertical = host.matches('nav:not(.day-library nav),.ex-menu,.nav-list');
-    for (const direction of [-1,1]) {
-      const neighbour = direction < 0 ? control.previousElementSibling : control.nextElementSibling;
-      if (!neighbour?.matches('button:not(:disabled,[hidden],.hidden,[aria-disabled=true])')) continue;
-      const glyph = controlIcon(neighbour);
-      const part = glyph || neighbour;
+    const light=document.documentElement.hasAttribute('data-light-motion');
+    const nearby=neighbours(control);
+    for(const {other,axis,direction} of nearby) {
+      const part=other.querySelector(':scope > .option-main-row') || other;
       impulses.get(part)?.cancel();
-      const axis = distance => vertical ? '0 '+distance+'px' : distance+'px 0';
-      const frames = [0,1,-.33,.1,0].map((n,i)=>({
-        translate:axis(glyph ? direction*3.5*n : 0),
-        scale:String(1-n*(glyph ? .085 : .045)),
-        offset:[0,.22,.53,.77,1][i],easing:'cubic-bezier(.25,.8,.4,1)'
-      }));
-      impulses.set(part,part.animate(frames,{duration:395,id:'palla-neighbour'}));
+      const frames=pulse.map((strength,i)=>{
+        const n=strength*(light ? .72 : 1);
+        const shift=direction*6*n+'px';
+        const compression=1-.115*n, stretch=1+.052*n;
+        return {
+          translate:axis==='x'?shift+' 0':'0 '+shift,
+          scale:axis==='x'?compression+' '+stretch:stretch+' '+compression,
+          offset:offsets[i],easing:'cubic-bezier(.22,.72,.32,1)'
+        };
+      });
+      impulses.set(part,part.animate(frames,{duration:light?360:475,id:'palla-neighbour'}));
     }
   }
   function pressIcon(event) {
     if (!motionAllowed() || event.repeat || event.button>0) return;
     if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
     const control=event.target.closest?.(controlSelector);
+    if (!enabled(control) || event.target.closest('input,select,textarea,[contenteditable=true]')) return;
     pressGroup(control);
-    const icon=controlIcon(control);
+    impulses.get(control)?.cancel();
+    const icon=controlIcon(control) || control;
     if (!icon || icon.closest('.math-render')) return;
     const id = event.pointerId ?? event.key;
     heldIcons.set(id,icon);
     iconAnimations.get(icon)?.cancel();
-    iconAnimations.set(icon,icon.animate([{scale:'1'},{scale:'.9'}],
+    iconAnimations.set(icon,icon.animate([{scale:'1'},{scale:icon===control?'.94':'.85'}],
       {duration:75,easing:'ease-out',fill:'forwards',id:'palla-icon-hold'}));
   }
   function releaseIcon(event) {
@@ -386,8 +428,8 @@
     refresh();
     document.addEventListener('pointerover',traceIcon,{passive:true});
     document.addEventListener('focusin',traceIcon);
-    document.addEventListener('pointerdown',pressIcon,{passive:true,capture:true});
-    document.addEventListener('keydown',pressIcon,{passive:true,capture:true});
+    window.addEventListener('pointerdown',pressIcon,{passive:true,capture:true});
+    window.addEventListener('keydown',pressIcon,{passive:true,capture:true});
     for (const type of ['pointerup','pointercancel','keyup']) {
       window.addEventListener(type,releaseIcon,{passive:true,capture:true});
     }

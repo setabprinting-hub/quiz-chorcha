@@ -86,26 +86,54 @@
     width:24px!important;height:24px!important;margin:0!important;display:block;flex:none
   }
   html body #palla-quick-dock {
-    height:60px!important;padding:6px 10px!important;background:var(--sc-panel)!important;
-    border:0!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--sc-ink)!important
+    --dock-surface:color-mix(in srgb,var(--sc-panel) 92%,var(--ex-accent));
+    --dock-emphasis:color-mix(in srgb,var(--sc-panel) 78%,var(--ex-accent));
+    container-type:inline-size;pointer-events:none!important;
+    height:78px!important;padding:8px clamp(8px,1.35vw,22px)!important;
+    gap:clamp(16px,8vw,144px);justify-content:space-between;
+    background:transparent!important;border:0!important;box-shadow:none!important;
+    backdrop-filter:none!important;color:var(--sc-ink)!important
   }
-  html body #palla-quick-dock .pqd-inner {gap:4px;padding:0!important;height:48px}
   html body #palla-quick-dock :is(button,.pqd-zoom-grp) {
     height:48px!important;min-width:48px!important;flex:none!important;align-items:center!important;
     justify-content:center!important;border-radius:24px!important;background:transparent!important;
     border:0!important;box-shadow:none!important;font-size:15px!important;color:var(--sc-ink)!important
   }
+  html body #palla-quick-dock :is(.pqd-inner,button.pqd-up) {
+    width:max-content!important;max-width:100%;height:62px!important;padding:7px!important;
+    background:var(--dock-surface)!important;border-radius:34px!important;
+    box-shadow:0 4px 18px #0002!important;gap:4px
+  }
+  html body #palla-quick-dock.is-shown:not([inert])>:is(.pqd-inner,.pqd-up) {pointer-events:auto!important}
+  html body #palla-quick-dock button.pqd-up {width:56px!important;height:56px!important;min-width:56px!important}
+  #pqd-actions:not([hidden]) {
+    display:flex;gap:2px;min-width:0;align-items:center;overflow-x:auto;scrollbar-width:none;
+    overscroll-behavior-x:contain;transform-origin:left center
+  }
+  #pqd-actions[hidden] {display:none!important}
   html body #palla-quick-dock .pqd-ico-only {padding:0!important}
-  html body #palla-quick-dock :is(.pqd-title,.pqd-zlbl) {color:var(--sc-ink)!important;font-size:15px}
+  html body #palla-quick-dock .pqd-zlbl {color:var(--sc-ink)!important;font-size:15px}
   html body #palla-quick-dock .pqd-btn svg {width:24px!important;height:24px!important}
+  html body #palla-quick-dock button.pqd-fold {color:var(--ex-accent)!important;background:var(--sc-panel)!important}
+  .pqd-fold[aria-expanded=false] svg {rotate:180deg}
   html body #palla-quick-dock :is(button.is-active,.pqd-zoom-grp,button:is(:hover,:focus-visible)),
   html body :is(#desktop-collapse-sidebar-btn,#desktop-expand-sidebar-btn,.palla-inline-sb-btn):is(:hover,:focus-visible) {
-    color:var(--ex-accent)!important;background:var(--ex-wash)!important
+    color:var(--ex-accent)!important;background:var(--dock-emphasis,var(--ex-wash))!important
   }
-  @media(max-width:720px) {
+  @container (max-width:900px) {
     #palla-quick-dock .pqd-btn>span {display:none}
     html body #palla-quick-dock .pqd-btn {padding:0!important}
   }
+  @container (max-width:410px) {
+    #pqd-actions .pqd-zlbl {display:none}
+    html body #palla-quick-dock .pqd-inner {gap:2px;padding:5px!important;height:58px!important}
+    html body #palla-quick-dock button.pqd-up {min-width:48px!important;width:48px!important;height:48px!important}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    html:not(.shanto-mode,.canvas-quietMotion) .pqd-fold svg {transition:rotate var(--m-fast)}
+    html:not(.shanto-mode,.canvas-quietMotion) #pqd-actions:not([hidden]) {animation:pqd-open var(--m-fast)}
+  }
+  @keyframes pqd-open {from{transform:translateX(-6px) scale(.91)}to{transform:none}}
   @media(prefers-reduced-motion:no-preference) {
     html:not(.shanto-mode,.canvas-quietMotion,[data-light-motion]) .atlas-preview:not([hidden]) {
       animation:atlas-enter 300ms cubic-bezier(.38,1.21,.22,1)

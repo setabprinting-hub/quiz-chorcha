@@ -80,23 +80,62 @@
   const quick=action(shelf,'sliders','দ্রুত সেটিংস',()=>{
     if(!open(quick))return;
     el('strong',popup,'','দ্রুত সেটিংস');
-    const options=el('div',popup,'desk-apps');
+    const options=el('div',popup,'desk-apps desk-shortcuts');
     for(const [name,icon,id] of [['আলো ও অন্ধকার','palette','palla-dm-toggle'],['গেম কন্ট্রোল','settings','sidebar-game-toggles-btn'],['কীবোর্ড','keyboard','battle-shortcuts-btn']]){
       action(options,icon,name,()=>{dismiss();document.getElementById(id)?.click()},true);
     }
-    const compact=action(options,'panel','ছোট শেলফ',()=>{
-      desk.classList.toggle('desk-mini');write('mini',desk.classList.contains('desk-mini'));dismiss()
-    },true);
-    compact.setAttribute('aria-pressed',String(desk.classList.contains('desk-mini')));
+    addShelfSettings(el('div',popup,'desk-apps'));
+    el('small',popup,'desk-note','শেলফ লুকালে সাইডবারের গেম কন্ট্রোল থেকে আবার দেখাতে পারবেন।');
     options.firstChild.focus();
   });
-  desk.classList.toggle('desk-mini',!!read('mini',false));
-  function clock(){
-    if(!wide.matches||desk.hidden)return;
-    const time=new Date().toLocaleTimeString('bn-BD',{hour:'2-digit',minute:'2-digit',hour12:false});
-    (quick.querySelector('time')||el('time',quick)).textContent=time;
-  }
+  // Keep the controls reachable from Game Controls even with the shelf hidden.
+  const settings = document.getElementById('material-settings');
+  const shelfChoices = {
+    shelf:['নিচের শেলফ', [['full','সম্পূর্ণ'],['mini','ছোট'],['hidden','লুকানো']]],
+    clock:['ঘড়ির সময়', [['12','১২ ঘণ্টা'],['24','২৪ ঘণ্টা'],['off','ঘড়ি লুকান']]]
+  };
+  const prefs = {shelf:read('shelf',read('mini',false)?'mini':'full'),clock:read('clock','12')};
+  const time = el('time',quick);
   let clockId;
+  function clock() {
+    clearTimeout(clockId);
+    time.hidden = prefs.clock === 'off';
+    if (time.hidden || desk.hidden || shelf.hidden || document.hidden || prefs.shelf==='mini') return;
+    const now = new Date(), hour = now.getHours(), twelve = prefs.clock==='12';
+    const pad = n => String(n).padStart(2,'0').replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+    time.textContent = pad(twelve ? (hour%12 || 12) : hour) + ':' + pad(now.getMinutes())
+      + (twelve ? (hour<12?' AM':' PM') : '');
+    time.dateTime = String(hour).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    clockId = setTimeout(clock,60000 - Date.now()%60000);
+  }
+  function applyShelf(){
+    desk.classList.toggle('desk-mini',prefs.shelf==='mini');
+    shelf.hidden = prefs.shelf==='hidden';
+    root.toggleAttribute('data-shelf-hidden',shelf.hidden);
+    clock();
+  }
+  function addShelfSettings(parent){
+    for(const [key,[name,items]] of Object.entries(shelfChoices)){
+      const row=el('label',parent,'desk-pref',name);
+      const select=el('select',row);
+      select.dataset.deskPref=key;
+      for(const [value,label] of items) select.add(new Option(label,value));
+      select.value=prefs[key];
+      select.onchange=()=>{
+        prefs[key]=select.value;
+        write(key,select.value);
+        for(const other of document.querySelectorAll('[data-desk-pref="'+key+'"]')) other.value=select.value;
+        applyShelf();
+        if(shelf.hidden && popup.contains(select)){
+          dismiss();
+          document.getElementById('sidebar-game-toggles-btn')?.focus({preventScroll:true});
+        }
+      };
+    }
+  }
+  if(settings) addShelfSettings(settings);
+  applyShelf();
+  document.addEventListener('visibilitychange',clock);
   document.addEventListener('pointerdown',e=>{if(!popup.hidden&&!popup.contains(e.target)&&!owner?.contains(e.target))dismiss()},{passive:true});
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&(!popup.hidden||(!reader.hidden&&desk.contains(e.target)))){
@@ -219,8 +258,8 @@
   function sync(){
     desk.hidden=!wide.matches||['battle','lobby','victory'].includes(root.dataset.workspaceView);
     dismiss();if(desk.hidden||(!reader.hidden&&!desk.classList.contains('desk-split')))closeReader();
-    clearInterval(clockId);
-    if(!desk.hidden){renderPins();clock();clockId=setInterval(clock,30000)}
+    if(!desk.hidden)renderPins();
+    clock();
   }
   // Don't leave one player's notes visible after switching profiles.
   const avatar=document.getElementById('sidebar-username');

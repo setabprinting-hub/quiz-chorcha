@@ -87,6 +87,10 @@
     const btn = e.target.closest('[data-qd]');
     if (!btn) return;
     const act = btn.getAttribute('data-qd');
+    if (act === 'fold') {
+      setFolded(btn.getAttribute('aria-expanded') === 'true');
+      return;
+    }
     if (act === 'sb') {
       window.PallaDesktopSidebar?.setMode?.('expanded');
       return;
@@ -155,48 +159,67 @@
     return `<button type="button" class="pqd-btn ${cls || ''}" data-qd="${act}" title="${lbl}" aria-label="${lbl}">${ico}<span>${lbl}</span></button>`;
   }
 
+  const dockTitles = {
+    'view-flow':'ফ্লো চার্ট', 'view-formulas':'সূত্র ভান্ডার',
+    'view-graphs':'গ্রাফ ভান্ডার', 'view-qbank':'প্রশ্ন ব্যাংক'
+  };
+  let folded = false;
+  function setFolded(value) {
+    folded = value;
+    const button = dock.querySelector('[data-qd="fold"]');
+    if (!button) return;
+    button.setAttribute('aria-expanded', String(!value));
+    button.setAttribute('aria-label', dockTitles[dock.dataset.vault] + (value ? ' টুলবার খুলুন' : ' টুলবার গুটিয়ে রাখুন'));
+    dock.querySelector('#pqd-actions').hidden = value;
+  }
+
   function renderDockFor(vaultId) {
     const el = ensureDock();
     if (el.dataset.vault === vaultId) { syncDynamicLabels(); return; }
     el.dataset.vault = vaultId;
     const sbBtn = `<button type="button" class="pqd-btn pqd-ico-only pqd-sb-btn" data-qd="sb" title="সাইডবার খুলুন" aria-label="সাইডবার খুলুন">${I.panel}</button>`;
+    let tools;
     if (vaultId === 'view-qbank') {
-      el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
+      tools =
         btnHtml('qb-filter', I.filter, 'ফিল্টার') +
         btnHtml('qb-ans', I.eye, 'লুকানো', 'pqd-dyn-ans') +
         btnHtml('qb-exp', I.exp, 'ব্যাখ্যা', 'pqd-hide-xs') +
         btnHtml('qb-reset', I.reset, 'রিসেট') +
         btnHtml('qb-self', I.play, 'সেলফ পরীক্ষা', 'is-emerald') +
         btnHtml('qb-room', I.room, 'লাইভ রুম', 'is-violet pqd-hide-xs') +
-        btnHtml('fs', I.fs, 'বের হও', 'pqd-fs-exit-only') +
-        `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
+        btnHtml('fs', I.fs, 'বের হও', 'pqd-fs-exit-only');
     } else if (vaultId === 'view-formulas') {
-      el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
-        `<span class="pqd-title">সূত্র ভান্ডার</span>` +
+      tools =
         btnHtml('fm-filter', I.search, 'খোঁজা / ফিল্টার') +
         btnHtml('fm-view', I.view, 'ভিউ') +
         `<div class="pqd-zoom-grp"><button type="button" class="pqd-zbtn" data-qd="fm-minus" aria-label="ফন্ট ছোট">A−</button><span id="pqd-fm-scale" class="pqd-zlbl">100%</span><button type="button" class="pqd-zbtn" data-qd="fm-plus" aria-label="ফন্ট বড়">A+</button></div>` +
-        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-fs-btn pqd-hide-xs') +
-        `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
+        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-fs-btn pqd-hide-xs');
     } else if (vaultId === 'view-graphs') {
-      el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
-        `<span class="pqd-title">গ্রাফ ভান্ডার</span>` +
+      tools =
         btnHtml('gr-search', I.search, 'খোঁজা') +
         btnHtml('gr-filter', I.filter, 'ফিল্টার') +
         btnHtml('gr-add', I.plus, 'গ্রাফ', 'is-fuchsia') +
-        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-fs-btn pqd-hide-xs') +
-        `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
+        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-fs-btn pqd-hide-xs');
     } else if (vaultId === 'view-flow') {
-      el.innerHTML = `<div class="pqd-inner">${sbBtn}` +
-        `<span class="pqd-title">ফ্লো চার্ট</span>` +
+      tools =
         btnHtml('fl-search', I.search, 'খোঁজা') +
         btnHtml('fl-filter', I.filter, 'ফিল্টার') +
         btnHtml('fl-hide', I.eye, 'হাইড', 'pqd-dyn-fl') +
-        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-fs-btn pqd-hide-xs') +
-        `<button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button></div>`;
+        btnHtml('fs', I.fs, 'ফুলস্ক্রিন', 'pqd-fs-btn pqd-hide-xs');
     } else {
-      el.innerHTML = '';
+      el.replaceChildren();
+      return;
     }
+    // Only the two floating surfaces receive input. The gap belongs to the page.
+    el.innerHTML = `<div class="pqd-inner">${sbBtn}
+      <button type="button" class="pqd-btn pqd-fold" data-qd="fold" aria-controls="pqd-actions">
+        <span>${dockTitles[vaultId]}</span>
+        <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+      </button>
+      <div id="pqd-actions">${tools}</div>
+    </div>
+    <button type="button" class="pqd-btn pqd-ico-only pqd-up" data-qd="top" title="উপরে যাও" aria-label="উপরে যাও">${I.up}</button>`;
+    setFolded(folded);
     syncDynamicLabels();
   }
 
@@ -228,7 +251,7 @@
     dockShown = Boolean(show);
     el.classList.toggle('is-shown', dockShown);
     document.getElementById('fullscreen-home-pill')?.classList.toggle('palla-qd-shown', dockShown);
-    el.style.pointerEvents = dockShown ? 'auto' : 'none';
+    el.inert = !dockShown;
   }
 
   function syncFormulaStackMode() {

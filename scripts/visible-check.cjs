@@ -82,6 +82,72 @@ async function run(browser,url,width){
     await page.evaluate(t=>document.documentElement.classList.toggle('light-mode',t==='light'),theme);
     if(await page.isVisible('#profile-modal'))await page.click('#close-profile-modal');
     await check('dashboard');
+    if (!process.env.PALLA_TRACE && theme==='dark') {
+      const range=page.locator('[data-db-range="30"]');
+      await range.focus();
+      await page.keyboard.down('Enter');
+      const motion=await page.locator('#db-range-tabs').evaluate(group =>
+        group.getAnimations({subtree:true}).filter(a=>a.id==='palla-neighbour')
+          .map(a=>a.effect.getKeyframes()[1].translate));
+      await page.keyboard.up('Enter');
+      console.log(prefix,'spring',motion);
+      assert.equal(motion.length,2);
+      assert(motion[0].startsWith('-') && !motion[1].startsWith('-'));
+      await wait(550);
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.locator('[data-db-range="7"]').click();
+      assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.id==='palla-neighbour').length),0);
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      if (!m) {
+        const quick=page.locator('.desk-shelf button:has(time)');
+        const time=quick.locator('time');
+        assert.match(await time.innerText(),/[AP]M$/);
+        await quick.click();
+        await page.selectOption('.desk-popup [data-desk-pref="clock"]','24');
+        assert.doesNotMatch(await time.innerText(),/[AP]M$/);
+        await page.selectOption('.desk-popup [data-desk-pref="clock"]','off');
+        assert(!await time.isVisible());
+        await page.selectOption('.desk-popup [data-desk-pref="clock"]','12');
+        await check('clock');
+        await page.selectOption('.desk-popup [data-desk-pref="shelf"]','hidden');
+        assert(!await quick.isVisible());
+        await page.locator('#sidebar-game-toggles-btn').click({timeout:8000});
+        await page.selectOption('#material-settings [data-desk-pref="shelf"]','full');
+        await page.keyboard.press('Escape');
+        await quick.waitFor({state:'visible',timeout:5000});
+        await page.evaluate(()=>document.getElementById('sidebar-scroll-body')?.scrollTo(0,0));
+        assert.match(await time.innerText(),/[AP]M$/);
+      }
+    }
+    if (!process.env.PALLA_TRACE) {
+      await nav('flow');
+      await page.waitForSelector('.flow-head h3',{timeout:18000});
+      await check('flow');
+      for (const top of [1400,1050]) {
+        await page.evaluate(top=>window.scrollTo({top,behavior:'instant'}),top);
+        await wait(700);
+      }
+      const fold=page.locator('#palla-quick-dock.is-shown .pqd-fold');
+      await fold.waitFor({timeout:7500});
+      await check('dock');
+      const gap=await page.evaluate(()=>{
+        const left=document.querySelector('.pqd-inner').getBoundingClientRect();
+        const right=document.querySelector('.pqd-up').getBoundingClientRect();
+        const hit=document.elementFromPoint((left.right+right.left)/2,right.top+20);
+        return [right.left-left.right, !!hit?.closest('#palla-quick-dock')];
+      });
+      console.log(prefix,'open gap',gap);
+      assert(gap[0]>=14 && !gap[1]);
+      await fold.click();
+      assert(!await page.locator('#pqd-actions').isVisible());
+      await check('folded');
+      await fold.click();
+      assert(await page.locator('#pqd-actions').isVisible());
+      await page.click('#palla-quick-dock .pqd-up');
+      await page.waitForFunction(()=>scrollY<=1,null,{timeout:6000});
+      await nav('dashboard');
+      await wait(500);
+    }
     if (!m && !process.env.PALLA_TRACE) {
       const mode=await page.evaluate(()=>window.PallaDesktopSidebar.getMode());
       await page.evaluate(()=>window.PallaDesktopSidebar.setMode('hidden'));
@@ -124,9 +190,6 @@ async function run(browser,url,width){
       await last.scrollIntoViewIfNeeded();
       await last.locator('.plot-window :is(svg,img)').first().waitFor({timeout:10000});
       assert.equal(await last.locator('footer button').count(),3);
-      await nav('flow');
-      await page.waitForSelector('.flow-head h3',{timeout:18000});
-      await check('flow');
     }
     // A native fullscreen window takes the foreground on macOS.
     const previous=fullscreen;
