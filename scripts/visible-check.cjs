@@ -24,6 +24,36 @@ function syntax(){
     else new Script(js);
   }
 }
+async function verifyOffline(page,ctx,version){
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{polling:400,timeout:60000});
+  const missing=await page.evaluate(async version=>{
+    const sw=await (await fetch('sw.js')).text();
+    const urls=JSON.parse(sw.split('const PRECACHE_ASSETS = ')[1].split(';')[0]);
+    const cache=await caches.open(version);
+    return (await Promise.all(urls.map(async url=>await cache.match(url)?null:url))).filter(Boolean);
+  }, version);
+  assert.deepEqual(missing,[]);
+  const oldLink=new URL('codex-v2/index.html?cb=offline#dashboard',page.url()).href;
+  const restored=await ctx.newPage();
+  await page.close();
+  restored.on('pageerror',e=>errors.push(['offline',e.message]));
+  restored.on('console',e=>{if(e.type()==='error')errors.push(['offline',e.text().slice(0,100),e.location().url.split('?')[0]])});
+  const cdp=await ctx.newCDPSession(restored);
+  await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+  try{
+    await ctx.setOffline(true);
+    // Keep the renderer's connectivity signal in sync with the offline network stack.
+    await cdp.send('Network.overrideNetworkState',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+    await restored.goto(oldLink,{waitUntil:'domcontentloaded'});
+    await restored.waitForURL('**/palla.html?cb=offline#dashboard',{waitUntil:'domcontentloaded'});
+    assert.equal(await restored.evaluate(()=>navigator.onLine),false);
+    await restored.waitForFunction(()=>window.PallaFormulaAPI?.getAll().length>0,null,{polling:400,timeout:60000});
+    console.log('offline',version,'legacy link, shell, formulas OK');
+  }finally{
+    await restored.close();
+    await ctx.setOffline(false);
+  }
+}
 async function run(browser,url,width){
   const m=width===360;
   const ctx=await browser.newContext({viewport:{width,height:800},isMobile:m,hasTouch:m,deviceScaleFactor:m?2:1});
@@ -105,6 +135,7 @@ async function run(browser,url,width){
       await page.click('#close-sidebar-btn');
     }
   }
+  if(!live && process.env.PALLA_OFFLINE) await verifyOffline(page,ctx,version);
 }
 (async()=>{
   console.log(dir);syntax();

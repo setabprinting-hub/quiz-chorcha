@@ -3,6 +3,7 @@
 (() => {
   'use strict';
   const icons = Object.freeze({
+    copy:'<rect x="8" y="8" width="13" height="13" rx="4"/><path d="M4 15Q3 14 3 12V7Q3 3 7 3H12Q14 3 15 4"/>',
     'book':'<path d="M12 8Q7 4 2 5V18Q8 17 12 21Q16 17 22 18V5Q17 4 12 8V21M6 10L8 11M16 11L18 10"/>',
     print:'<path d="M6 8V4h12v4M6 17H3v-6q0-3 3-3h12q3 0 3 3v6h-3M6 14h12v7H6zM17 11h.1"/>',
     key:'<circle cx="7" cy="12" r="4.5"/><path d="M12 12H22M19 12v4M15 12v3"/>',
@@ -186,6 +187,7 @@
     );
   }
   function traceIcon(event) {
+    if (window.__pallaIsScrolling || document.documentElement.hasAttribute('data-light-motion')) return;
     if (!motionAllowed() || document.documentElement.hasAttribute('data-light-motion')) return;
     if (event.type === 'pointerover' && (window.__pallaIsScrolling || event.pointerType !== 'mouse')) return;
     const control = event.target.closest?.(controlSelector);

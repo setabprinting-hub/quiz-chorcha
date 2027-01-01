@@ -27,7 +27,7 @@
       if(!visible&&!circular)return;
       const fraction=Math.max(0,Math.min(1,Number(bar.dataset.remaining??1)));
       const type=root.dataset.wave||'music', wave=type!=='line';
-      const moving=wave&&fraction>0&&!quiet()&&root.classList.contains('canvas-movingWave')&&!bar.matches('[data-phase=paused],[data-phase=manual]');
+      const moving=wave&&fraction>0&&!quiet()&&!root.hasAttribute('data-light-motion')&&root.classList.contains('canvas-movingWave')&&!bar.matches('[data-phase=paused],[data-phase=manual]');
       if(moving)phase=(phase+Math.min(now-last,50)*.0019)%(2*Math.PI);
       last=now;
       if(visible&&width>7){
@@ -57,7 +57,7 @@
       }
       if(moving)schedule();
     }
-    new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class','data-wave']});
+    new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['class','data-wave','data-light-motion']});
     new MutationObserver(schedule).observe(bar,{attributes:true,attributeFilter:['data-remaining','data-phase']});
     reduced.addEventListener('change',schedule);
   }

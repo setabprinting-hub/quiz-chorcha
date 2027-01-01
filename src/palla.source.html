@@ -30,21 +30,6 @@
         window.__pallaBIP = null;
       });
       try {
-        var logoSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" fill="none">' +
-          '<defs><linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">' +
-          '<stop offset="0%" stop-color="#1E1B4B"/><stop offset="50%" stop-color="#0E1020"/><stop offset="100%" stop-color="#082F49"/></linearGradient>' +
-          '<radialGradient id="v" cx="22%" cy="18%" r="65%"><stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.72"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient>' +
-          '<radialGradient id="c" cx="82%" cy="84%" r="62%"><stop offset="0%" stop-color="#22D3EE" stop-opacity="0.58"/><stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/></radialGradient></defs>' +
-          '<rect width="64" height="64" rx="14" fill="url(#bg)"/><rect width="64" height="64" rx="14" fill="url(#v)"/><rect width="64" height="64" rx="14" fill="url(#c)"/>' +
-          '<rect x="1" y="1" width="62" height="62" rx="13" stroke="#A78BFA" stroke-opacity="0.5" stroke-width="1.5"/>' +
-          '<g transform="translate(32 32) scale(0.94)">' +
-          '<g transform="scale(-1 1)"><path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#E0F2FE"/>' +
-          '<path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#67E8F9"/>' +
-          '<path d="M11.8 11.8 L17.6 17.6" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round"/><circle cx="18.9" cy="18.9" r="2.6" fill="#A78BFA"/></g>' +
-          '<path d="M-19 -19 L-12.5 -17 L10.5 7 L7 10.5 L-17 -12.5 Z" fill="#FFFFFF"/>' +
-          '<path d="M13.5 4.2 C14.6 3.1 16.4 3.4 16.2 4.9 L14.4 8.6 L8.6 14.4 L4.9 16.2 C3.4 16.4 3.1 14.6 4.2 13.5 Z" fill="#C4B5FD"/>' +
-          '<path d="M11.8 11.8 L17.6 17.6" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round"/><circle cx="18.9" cy="18.9" r="2.6" fill="#38BDF8"/></g></svg>';
-        var svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(logoSvg);
         var href = String((window.location && window.location.href) || '');
         var isHttp = href.indexOf('http://') === 0 || href.indexOf('https://') === 0;
         var touchEl = document.getElementById('apple-touch-icon-link');
@@ -59,55 +44,9 @@
             navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(function() {});
           }
         } else {
-          if (favEl) favEl.href = svgDataUrl;
-          var iconUrl = svgDataUrl;
+          var iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(/* PALLA_INLINE_MARK */);
           var iconType = 'image/svg+xml';
-          var cvs = document.createElement('canvas');
-          if (cvs && cvs.getContext) {
-            cvs.width = 192; cvs.height = 192;
-            var ctx = cvs.getContext('2d');
-            if (ctx) {
-              var g = ctx.createLinearGradient(0, 0, 192, 192);
-              g.addColorStop(0, '#1E1B4B'); g.addColorStop(0.5, '#0E1020'); g.addColorStop(1, '#082F49');
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              if (ctx.roundRect) ctx.roundRect(0, 0, 192, 192, 42); else ctx.rect(0, 0, 192, 192);
-              ctx.fill();
-              var rv = ctx.createRadialGradient(42, 34, 4, 42, 34, 120);
-              rv.addColorStop(0, 'rgba(139,92,246,0.72)'); rv.addColorStop(1, 'rgba(139,92,246,0)');
-              ctx.fillStyle = rv; ctx.fillRect(0, 0, 192, 192);
-              var rc = ctx.createRadialGradient(156, 160, 4, 156, 160, 118);
-              rc.addColorStop(0, 'rgba(34,211,238,0.58)'); rc.addColorStop(1, 'rgba(34,211,238,0)');
-              ctx.fillStyle = rc; ctx.fillRect(0, 0, 192, 192);
-              function drawSword(mirror, bladeCol, guardCol, pommelCol) {
-                ctx.save();
-                ctx.translate(96, 96);
-                ctx.scale(mirror ? -2.82 : 2.82, 2.82);
-                ctx.fillStyle = bladeCol;
-                ctx.beginPath();
-                ctx.moveTo(-19, -19); ctx.lineTo(-12.5, -17); ctx.lineTo(10.5, 7); ctx.lineTo(7, 10.5); ctx.lineTo(-17, -12.5);
-                ctx.closePath(); ctx.fill();
-                ctx.fillStyle = guardCol;
-                ctx.beginPath();
-                ctx.moveTo(13.5, 4.2); ctx.quadraticCurveTo(15.6, 3.0, 16.2, 4.9); ctx.lineTo(14.4, 8.6);
-                ctx.lineTo(8.6, 14.4); ctx.lineTo(4.9, 16.2); ctx.quadraticCurveTo(3.0, 15.6, 4.2, 13.5);
-                ctx.closePath(); ctx.fill();
-                ctx.strokeStyle = '#F8FAFC'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-                ctx.beginPath(); ctx.moveTo(11.8, 11.8); ctx.lineTo(17.5, 17.5); ctx.stroke();
-                ctx.fillStyle = pommelCol;
-                ctx.beginPath(); ctx.arc(18.9, 18.9, 2.6, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#FFFFFF';
-                ctx.beginPath(); ctx.arc(18.9, 18.9, 1.15, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-              }
-              drawSword(true, '#E0F2FE', '#67E8F9', '#A78BFA');
-              drawSword(false, '#FFFFFF', '#C4B5FD', '#38BDF8');
-              var pngUrl = cvs.toDataURL('image/png');
-              if (pngUrl && pngUrl.indexOf('data:image/png') === 0) {
-                iconUrl = pngUrl; iconType = 'image/png';
-              }
-            }
-          }
+          if (favEl) favEl.href = iconUrl;
           if (touchEl) touchEl.href = iconUrl;
           var manifestObj = {
             name: 'Palla — কাস্টম কুইজ ও লাইভ ব্যাটেল',
@@ -7861,7 +7800,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       display: none !important;
     }
     @media (min-width: 1024px) {
-      html:has(#sidebar:not(.pc-collapsed)) #desktop-expand-sidebar-btn {
+      html:not([data-dsb-mode="hidden"]) #desktop-expand-sidebar-btn {
         display: none !important;
       }
       /* Normal collapsed desktop mode: sits inside the 56px #app-main left gutter */
@@ -8838,6 +8777,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
               </span>
               <span class="truncate">ফ্লো চার্ট</span>
             </div>
+            <span id="sidebar-flow-count" class="tabular-nums text-xs font-bold"></span>
           </button>
 <button data-nav="formulas" class="nav-item btn-fx w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-semibold text-slate-400 hover:text-white hover:bg-[#181C2A] border border-transparent">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -15566,6 +15506,11 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       const txt = document.getElementById('cloud-status-text');
       registerOfflineServiceWorker();
       try {
+        if (!navigator.onLine) {
+          // Follow the same local profile path as a failed cloud connection.
+          window.addEventListener('online', initFirebase, {once:true});
+          throw new Error('Offline');
+        }
         if (!initializeApp) {
           const [appMod, authMod, fsMod] = await Promise.all([
             import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
@@ -15785,6 +15730,18 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       broadcastLocalPresence(alive);
     }
 
+    // Heartbeats change timestamps, not necessarily the visible player list.
+    // Keep voice and signalling live without rebuilding unchanged cards.
+    let lastPresenceView = '';
+    function refreshPresenceView() {
+      const signature = JSON.stringify([state.activeProfile?.id, state.profileFilter,
+        state.savedProfiles.map(p => [p.id,p.name,p.avatar,p.avatarFrame,p.profileColor,
+          p.bio,p.tag,p.track,p.wins,p.matchesPlayed,p.totalPoints,p.micOn,
+          isProfileFriend(p),isProfileLockedForMe(p),isProfileOwnedLocally(p),isProfileRemoteOnline(p)])]);
+      if (lastPresenceView === signature) return;
+      lastPresenceView = signature;
+      renderProfilesUI();
+    }
     function startProfilePresenceHeartbeat() {
       if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
       presenceHeartbeatTimer = setInterval(() => {
@@ -15792,7 +15749,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
         if (state.activeProfile?.id && document.visibilityState !== 'hidden') {
           pushProfilePresencePatch(state.activeProfile.id, true);
         }
-        renderProfilesUI();
+        refreshPresenceView();
         if (!state.roomCode) VoiceEngine.syncDashboardPeers();
       }, 15000);
     }
@@ -15863,7 +15820,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             });
           }
 
-          renderProfilesUI();
+          refreshPresenceView();
           if (!state.roomCode) {
             VoiceEngine.syncDashboardPeers();
             const myId = state.activeProfile?.id;
@@ -22064,9 +22021,13 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
             totalPill.dataset.mmss = mmss;
             totalPill.innerHTML = pillHtml;
           }
-          totalPill.className = totalExamRemaining <= 60
+          const urgent = totalExamRemaining <= 60;
+          if (totalPill.dataset.urgent !== String(urgent)) {
+            totalPill.dataset.urgent = String(urgent);
+            totalPill.className = urgent
             ? 'px-1.5 sm:px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/60 text-[10px] sm:text-xs font-extrabold text-rose-300 shrink-0 tabular-nums whitespace-nowrap soft-pulse'
             : 'px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/45 text-[10px] sm:text-xs font-extrabold text-amber-300 shrink-0 tabular-nums whitespace-nowrap';
+          }
         }
         // Avoid showing duplicate mm:ss next to #battle-total-timer-pill
         if (numElCheck) numElCheck.classList.add('hidden');
@@ -35553,10 +35514,15 @@ function showView(viewId, opts) {
         setDiag('diag-warn', '⚠️ অটো-ইনস্টলের জন্য https:// লিংক দরকার (বর্তমান: ' + proto + '//' + (host || 'local') + ')।');
         return;
       }
-      // On HTTPS: LIVE check if required PWA files were actually uploaded!
+      if (!navigator.onLine) {
+        setDiag('diag-info', 'অফলাইনে আছো। সংযোগ ফিরলে ইনস্টল করা যাবে।');
+        return;
+      }
+      // Only confirmed HTTP 404s indicate a missing file. A temporary
+      // network failure should never tell a player to re-upload the app.
       setDiag('diag-info', 'ℹ️ সরাসরি পপআপ না এলে Chrome মেনু (⋮) → "Install app" বা "Add to Home screen" চাপো।');
       const reqFiles = ['manifest.webmanifest', 'sw.js', 'icon-192.png', 'icon-512.png'];
-      Promise.all(reqFiles.map((f) => fetch('./' + f, { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok ? null : f).catch(() => f)))
+      Promise.all(reqFiles.map((f) => fetch('./' + f, { method: 'HEAD', cache: 'no-store' }).then((r) => r.status === 404 ? f : null).catch(() => null)))
         .then((res) => {
           if (window.__pallaBIP) return;
           const missing = res.filter(Boolean);
@@ -35566,7 +35532,12 @@ function showView(viewId, opts) {
         }).catch(() => {});
     };
     window.__onPallaBIPReady = () => updateNativeBtnState();
-    setTimeout(updateNativeBtnState, 120);
+    // Only probe install assets while the user is viewing the installation guide.
+    const refreshGuide = () => {
+      if (guideModal && !guideModal.classList.contains('hidden')) updateNativeBtnState();
+    };
+    if (guideModal) new MutationObserver(refreshGuide).observe(guideModal, {attributes:true,attributeFilter:['class']});
+    refreshGuide();
     document.getElementById('pwa-native-install-btn')?.addEventListener('click', () => {
       if (typeof triggerStandaloneAppInstall === 'function') triggerStandaloneAppInstall();
     });
@@ -38686,40 +38657,20 @@ function showView(viewId, opts) {
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
     }
 
-    /* ---- H. Service Worker controllerchange Guard (Single Reload, Zero Loop) ---- */
+    // A waiting worker activates naturally after the final controlled tab
+    // closes. Never interrupt a room, an unsaved draft or a staging preview.
     function initSwUpdateGuard() {
-      if (!('serviceWorker' in navigator) || !/^https?:/.test(location.protocol)) return;
-      if (window.__pallaSwGuardBound) return;
+      if (!navigator.serviceWorker || window.__pallaSwGuardBound) return;
       window.__pallaSwGuardBound = true;
-      const hadController = Boolean(navigator.serviceWorker.controller);
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || window.__pallaSwReloading) return;
+      let lastCheck = Date.now();
+      document.addEventListener('visibilitychange', async () => {
+        if (document.hidden || Date.now() - lastCheck < 3600000) return;
+        lastCheck = Date.now();
         try {
-          const last = Number(sessionStorage.getItem('palla_sw_reloaded_at') || 0);
-          if (Date.now() - last < 15000) return;
-          sessionStorage.setItem('palla_sw_reloaded_at', String(Date.now()));
-        } catch (e) {}
-        window.__pallaSwReloading = true;
-        window.location.reload();
+          const registration = await navigator.serviceWorker.getRegistration();
+          if (registration && !registration.waiting) await registration.update();
+        } catch { /* Offline sessions retain their complete cached build. */ }
       });
-      const checkUpdate = () => {
-        navigator.serviceWorker.getRegistration().then((reg) => {
-          if (!reg) return;
-          if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
-          reg.addEventListener('updatefound', () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed' && navigator.serviceWorker.controller) nw.postMessage('SKIP_WAITING');
-            });
-          });
-          if (reg.update) reg.update().catch(() => {});
-        }).catch(() => {});
-      };
-      checkUpdate();
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') checkUpdate();
-      }, { passive: true });
     }
 
     // Do NOT trigger global data-gesturing style recalc on ordinary 1-finger taps/scrolls!
@@ -39648,7 +39599,7 @@ function showView(viewId, opts) {
       }
     }, { passive: true });
 
-    document.addEventListener('touchmove', (e) => {
+    function moveZoom(e) {
       if (!isFs()) return;
       if (pz.pinching && e.touches.length === 2) {
         if (e.cancelable) e.preventDefault();
@@ -39674,7 +39625,7 @@ function showView(viewId, opts) {
         pz.ty = t.clientY - pz.panStartY;
         scheduleApply();
       }
-    }, { passive: false });
+    }
 
     const endTouchZoom = () => {
       const wasPanning = pz.panning;
@@ -39696,12 +39647,12 @@ function showView(viewId, opts) {
     }, { passive: true });
 
     // Desktop trackpad pinch (wheel + ctrlKey)
-    window.addEventListener('wheel', (e) => {
+    function wheelZoom(e) {
       if (!isFs() || !e.ctrlKey || !isInsideGrid(e.target)) return;
       e.preventDefault();
       const factor = Math.exp(-e.deltaY * 0.01);
       setZoomAt(pz.scale * factor, e.clientX, e.clientY, false);
-    }, { passive: false });
+    }
 
     // Double-click toggle on desktop formula sheet
     document.addEventListener('dblclick', (e) => {
@@ -39717,11 +39668,25 @@ function showView(viewId, opts) {
       }
     });
 
-    // Auto-reset zoom when leaving fullscreen
-    const moFs = new MutationObserver(() => {
-      if (!isFs() && pz.scale !== 1) resetZoom(false);
-    });
-    moFs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // Reserve blocking input only for the full-screen surface. A permanent
+    // document listener makes even unrelated pages wait for the main thread.
+    let zoomTarget;
+    function syncZoomInput() {
+      const next = isFs() ? getGrid() : null;
+      if (next === zoomTarget) return;
+      zoomTarget?.removeEventListener('touchmove', moveZoom);
+      zoomTarget?.removeEventListener('wheel', wheelZoom);
+      zoomTarget = next;
+      if (next) {
+        next.addEventListener('touchmove', moveZoom, {passive:false});
+        next.addEventListener('wheel', wheelZoom, {passive:false});
+      } else {
+        endTouchZoom();
+        if (pz.scale !== 1) resetZoom(false);
+      }
+    }
+    new MutationObserver(syncZoomInput).observe(document.documentElement, {attributes:true, attributeFilter:['class']});
+    syncZoomInput();
 
     window.PallaZoomEngine = {
       setZoom: setZoomAt,

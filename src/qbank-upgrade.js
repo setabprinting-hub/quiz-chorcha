@@ -2398,6 +2398,7 @@
     const bd = document.getElementById('pqb-drawer-bd');
     parkLegacyGeneratePanel();
     bd?.remove();
+    document.documentElement.removeAttribute('data-editing-bank');
     ui.editId = null;
     bd?.returnTo?.focus?.({preventScroll:true});
   }
@@ -2433,9 +2434,6 @@
     }
     buttons.forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
     bd.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !document.getElementById('pqb-staging-bd')) {
-        e.stopPropagation(); closeDrawer(); return;
-      }
       const idx = buttons.indexOf(e.target);
       if (idx !== -1 && ['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) {
         e.preventDefault(); e.stopPropagation();
@@ -2449,6 +2447,7 @@
       }
     });
     document.body.appendChild(bd);
+    document.documentElement.setAttribute('data-editing-bank', '');
     renderDrawerContent(bd, editRecord);
     bd.querySelector('.pqb-tab.is-active').focus({preventScroll:true});
   }
@@ -3236,8 +3235,21 @@
       if (!e.target.closest('.pqb-popover') && !e.target.closest('.pqb-ms-pop') && !e.target.closest('[data-pqb-ms-btn]') && !e.target.closest('#pqb-queue-menu-btn') && !e.target.closest('#pqb-more-filter-btn') && !e.target.closest('#pqb-exam-settings-btn') && !e.target.closest('#qbank-font-btn') && !e.target.closest('#qbank-reset-marks-btn') && !e.target.closest('#formula-fs-font-btn') && !e.target.closest('#formula-hero-font-btn')) closePopovers();
       if (!e.target.closest('#pqb-formula-peek') && !e.target.closest('[data-pqb-goto-formula]')) closeFormulaPeek();
     });
+    // Switching editors can detach the focused node. Resolve the top sheet
+    // before the global Escape handler blurs it or closes underlying UI.
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented) return;
+      const staging = document.getElementById('pqb-staging-bd');
+      const drawer = document.getElementById('pqb-drawer-bd');
+      if (!staging && !drawer) return;
+      const top = staging || drawer;
+      if (!top.contains(e.target) && e.target.closest?.('[role=dialog],dialog,.modal-pop-in')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (staging) staging.querySelector('[data-close]')?.click();
+      else closeDrawer();
+    }, true);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && document.getElementById('pqb-staging-bd')) { document.querySelector('#pqb-staging-bd [data-close]')?.click(); return; }
       if (e.key === 'Escape') { closePopovers(); closeFilterSheet(); closeFormulaPeek(); if (moreMenu) moreMenu.classList.add('hidden'); return; }
       // Linear-style "/" hotkey focuses Question Bank search when viewing #view-qbank!
       const tag = (e.target && e.target.tagName || '').toLowerCase();

@@ -206,7 +206,8 @@
     const ansDst = dock.querySelector('.pqd-dyn-ans span');
     if (ansSrc && ansDst) {
       const txt = (ansSrc.textContent || '').trim();
-      ansDst.textContent = txt.includes('উত্তর') ? 'উত্তর' : 'লুকানো';
+      const label = txt.includes('উত্তর') ? 'উত্তর' : 'লুকানো';
+      if (ansDst.textContent !== label) ansDst.textContent = label;
       dock.querySelector('.pqd-dyn-ans')?.classList.toggle('is-active', txt.includes('উত্তর'));
     }
     const flSrc = document.getElementById('fl-quiz-toggle');
@@ -216,7 +217,10 @@
     }
     const scSrc = document.getElementById('formula-font-reset');
     const scDst = document.getElementById('pqd-fm-scale');
-    if (scSrc && scDst) scDst.textContent = (scSrc.textContent || '100%').trim();
+    if (scSrc && scDst) {
+      const label = (scSrc.textContent || '100%').trim();
+      if (scDst.textContent !== label) scDst.textContent = label;
+    }
   }
 
   function setDockShown(show) {
@@ -361,7 +365,7 @@
 
   function onTick() {
     rafId = 0;
-    const vault = getActiveVault();
+    const vault = refreshLocks ? getActiveVault() : activeVault;
     const vaultChanged = vault !== activeVault;
     if (vaultChanged) {
       activeVault = vault;
@@ -490,6 +494,17 @@
 
   function onScroll(event) {
     if (event?.type !== 'scroll') refreshLocks = true;
+    // Native scrolling needs no JS rendering between threshold crossings.
+    // Keep the last offset current so a single pixel of reverse travel still
+    // reveals the controls. View changes, focus and popovers invalidate this.
+    if (!refreshLocks && !rafId && event?.type === 'scroll' && !holdAfterJump) {
+      const y = Math.max(0, window.scrollY);
+      if ((y > 110) === (lastY > 110) && y > 16 && lastY > 16 &&
+          ((descending && y >= lastY) || (!descending && y <= lastY))) {
+        lastY = y;
+        return;
+      }
+    }
     if (!rafId) rafId = requestAnimationFrame(onTick);
   }
 
@@ -530,6 +545,8 @@
       if (el) el.style.transform = 'translate3d(0, 0, 0)';
     });
     window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('focusin', onScroll);
+    document.addEventListener('focusout', onScroll);
     window.addEventListener('resize', () => {
       syncMobHeaderHeight();
       syncFormulaStackMode();

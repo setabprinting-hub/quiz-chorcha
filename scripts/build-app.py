@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v116'
+CACHE_VERSION = 'palla-pwa-v117'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -124,6 +124,7 @@ def main():
         os.path.join(ROOT, 'src', 'ui', m.group(1) + '.js'), encoding='utf-8').read(), html)
     mark = open(os.path.join(ROOT, 'src', 'ui', 'mark.svg'), encoding='utf-8').read().strip()
     html = html.replace('<!-- PALLA_MARK -->', mark.replace('<svg ', '<svg class="palla-battle-logo" '))
+    html = html.replace('/* PALLA_INLINE_MARK */', json.dumps(mark))
     print(f"Source HTML: {len(html.encode('utf-8')):,} B")
 
     # 1. Extract & chunk default-formulas JSON + sanitize + pre-render KaTeX
@@ -432,11 +433,26 @@ def main():
         f.write(out_bytes)
     print(f"BUILT palla.html: {len(out_bytes):,} B raw ({out_gz/1024:.1f} KB gzip-9!) — down from 4,752,140 B raw / 823.4 KB gzip!")
 
+    # Produce both entry points in the same build. Never publish a partial
+    # migration or purge the old installation's profiles, drafts or databases.
+    install = os.path.join(ROOT, 'src', 'install')
+    legacy = os.path.join(ROOT, 'codex-v2')
+    os.makedirs(legacy, exist_ok=True)
+    with open(os.path.join(install, 'entry.html'), encoding='utf-8') as f:
+        entry = f.read()
+    for target, prefix in [(ROOT, './'), (legacy, '../')]:
+        with open(os.path.join(target, 'index.html'), 'w', encoding='utf-8') as f:
+            f.write(entry.replace('@ROOT@', prefix))
+    shutil.copyfile(os.path.join(install, 'retire-worker.js'), os.path.join(legacy, 'sw.js'))
+    shutil.copyfile(os.path.join(ROOT, 'src', 'ui', 'mark.svg'), os.path.join(ROOT, 'favicon.svg'))
+    for file in ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']:
+        shutil.copyfile(os.path.join(install, file), os.path.join(ROOT, file))
     # 4. Generate full-app precaching sw.js
     katex_fonts = sorted(os.listdir(os.path.join(ROOT, 'assets', 'vendor', 'katex', 'fonts')))
     local_fonts = sorted(os.listdir(os.path.join(ROOT, 'assets', 'fonts')))
     precache_list = [
         './index.html',
+        './codex-v2/index.html',
         './palla.html',
         './manifest.webmanifest',
         './favicon.svg',
@@ -487,15 +503,14 @@ const PRECACHE_ASSETS = {json.dumps(precache_list, indent=2)};
 self.addEventListener('install', (event) => {{
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(PRECACHE_ASSETS.map((u) => cache.add(new Request(u, {{ cache: 'reload' }})))))
-      .then(() => self.skipWaiting())
+      .then((cache) => cache.addAll(PRECACHE_ASSETS.map((u) => new Request(u, {{ cache: 'reload' }}))))
   );
 }});
 
 self.addEventListener('activate', (event) => {{
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => /^palla-pwa-v[0-9]+$/.test(k) && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 }});
@@ -506,6 +521,12 @@ self.addEventListener('fetch', (event) => {{
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  if (req.mode === 'navigate' && url.pathname === new URL('./codex-v2/', self.location).pathname) {{
+    const target = new URL('./palla.html', self.location);
+    target.search = url.search;
+    event.respondWith(Response.redirect(target.href, 302));
+    return;
+  }}
   const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/sw.js') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/');
   if (isHtml) {{
     event.respondWith((() => {{
@@ -523,7 +544,7 @@ self.addEventListener('fetch', (event) => {{
         }})
         .catch(() => {{
           if (tid) clearTimeout(tid);
-          return caches.match(req, {{ ignoreSearch: true }}).then((m) => m || caches.match('./palla.html'));
+          return caches.match(req, {{ ignoreSearch: true, cacheName: CACHE_NAME }}).then((m) => m || caches.match('./palla.html', {{ cacheName: CACHE_NAME }}));
         }});
     }})());
     return;
@@ -531,7 +552,7 @@ self.addEventListener('fetch', (event) => {{
 
   // Cache-First for immutable content-hashed assets, fonts, KaTeX, and formula JSON chunks
   event.respondWith(
-    caches.match(req).then((cached) => {{
+    caches.match(req, {{ cacheName: CACHE_NAME }}).then((cached) => {{
       if (cached) return cached;
       return fetch(req).then((resp) => {{
         if (resp && resp.status === 200) {{
@@ -544,9 +565,7 @@ self.addEventListener('fetch', (event) => {{
   );
 }});
 
-self.addEventListener('message', (event) => {{
-  if (event.data === 'SKIP_WAITING') self.skipWaiting();
-}});
+// No forced takeover. Activation waits for existing sessions to finish.
 """
     with open(os.path.join(ROOT, 'sw.js'), 'w', encoding='utf-8') as f:
         f.write(sw_code)
