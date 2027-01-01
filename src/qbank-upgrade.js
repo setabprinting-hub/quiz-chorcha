@@ -2193,12 +2193,6 @@
             <input type="checkbox" class="qbank-select-chk" data-qbank-sel="${esc(raw.id)}" ${isSel ? 'checked' : ''} style="accent-color:#be123c;margin:0;cursor:pointer;" />
             <span class="pqb-num">#${numStr}</span>
             ${examLbl ? `<span class="pqb-pill pqb-pill-exam">${esc(examLbl)}</span>` : ''}
-            ${q.timeSec ? `<span class="pqb-pill pqb-pill-time">${bn(q.timeSec)}s</span>` : ''}
-            ${q.type === 'written' ? `<span class="pqb-pill" style="border-color:rgba(217,70,239,0.45);background:rgba(192,38,211,0.14);color:#f0abfc;">লিখিত${q.marks ? ` • ${bn(q.marks)}` : ''}</span>` : ((q.options || []).length === 5 ? `<span class="pqb-pill" style="border-color:rgba(56,189,248,0.45);background:rgba(14,165,233,0.14);color:#bae6fd;">৫ অপশন</span>` : '')}
-            ${topicShort ? `<span class="pqb-pill pqb-pill-topic" title="${esc(t0.canonicalPath || topicShort)}">${esc(topicShort)}</span>` : ''}
-            ${hasQMedia ? `<span class="pqb-pill pqb-pill-svg">প্রশ্নচিত্র</span>` : ''}
-            ${hasOptImg ? `<span class="pqb-pill pqb-pill-svg">অপশন চিত্র</span>` : ''}
-            ${hasEMedia ? `<span class="pqb-pill pqb-pill-svg">SVG ব্যাখ্যা</span>` : ''}
             ${q.status === 'needsReview' ? `<span class="pqb-pill pqb-pill-warn">⚠ রিভিউ</span>` : (q.status === 'draft' ? `<span class="pqb-pill">ড্রাফট</span>` : '')}
           </div>
           <div class="pqb-card-acts">
@@ -2210,6 +2204,17 @@
           </div>
         </div>
 
+        <details class="question-meta">
+          <summary>প্রশ্নের তথ্য</summary>
+          <div class="pqb-meta-line">
+            ${q.timeSec ? `<span class="pqb-pill pqb-pill-time">${bn(q.timeSec)}s</span>` : ''}
+            ${q.type === 'written' ? `<span class="pqb-pill" style="border-color:rgba(217,70,239,0.45);background:rgba(192,38,211,0.14);color:#f0abfc;">লিখিত${q.marks ? ` • ${bn(q.marks)}` : ''}</span>` : ((q.options || []).length === 5 ? `<span class="pqb-pill" style="border-color:rgba(56,189,248,0.45);background:rgba(14,165,233,0.14);color:#bae6fd;">৫ অপশন</span>` : '')}
+            ${topicShort ? `<span class="pqb-pill pqb-pill-topic" title="${esc(t0.canonicalPath || topicShort)}">${esc(topicShort)}</span>` : ''}
+            ${hasQMedia ? `<span class="pqb-pill pqb-pill-svg">প্রশ্নচিত্র</span>` : ''}
+            ${hasOptImg ? `<span class="pqb-pill pqb-pill-svg">অপশন চিত্র</span>` : ''}
+            ${hasEMedia ? `<span class="pqb-pill pqb-pill-svg">SVG ব্যাখ্যা</span>` : ''}
+          </div>
+        </details>
         <div class="pqb-stem">${richMath(q.stem)}</div>
 
         ${hasQMedia && E ? (() => {
@@ -2246,7 +2251,7 @@
                 ? `<div class="pqb-opt-media" data-pqb-zoom-opt="${esc(raw.id)}:${oi}" title="অপশন চিত্র বড় করো">${om.svg ? E.sanitizeSvg(om.svg) : `<img src="${esc(om.imageUrl)}" alt="অপশন ${esc(opt.label || OPT_LBL[oi])}" loading="lazy" decoding="async" onerror="this.parentElement.remove()" />`}</div>`
                 : '';
               return `
-                <button type="button" class="pqb-opt ${cls}" data-pqb-opt-q="${esc(raw.id)}" data-pqb-opt-i="${oi}">
+                <button type="button" class="pqb-opt ${cls}" data-shape="${oi}" data-pqb-opt-q="${esc(raw.id)}" data-pqb-opt-i="${oi}">
                   <div class="pqb-opt-head">
                     <span class="pqb-opt-key">${esc(opt.label || OPT_LBL[oi] || String(oi + 1))}</span>
                     <span class="pqb-opt-txt">${opt.text ? richMathInline(opt.text) : (omHtml ? '' : '—')}</span>

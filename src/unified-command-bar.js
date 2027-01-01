@@ -456,8 +456,11 @@
     const grid = document.getElementById('formula-list-grid');
     if (grid) observer.observe(grid, {childList:true});
     observer.observe(document.body,{childList:true});
-    window.Scrollinger = {refresh:sync, get jumpHidden() { return hideJump; }, holdJump() {
+    window.Scrollinger = {refresh:sync, get jumpHidden() { return hideJump; }, get holdingJump() { return holdAfterJump; }, holdJump() {
       holdAfterJump = true;
+      const stack=document.getElementById('formula-chrome-stack');
+      stack?.setAttribute('data-jump-held','');
+      stack?.removeAttribute('data-scroll-away');
       onScroll();
     }};
     // Keep controls reachable while layout and scroll anchoring settle after a jump.
@@ -466,7 +469,11 @@
     document.addEventListener('fullscreenchange', () => {
       if (document.documentElement.classList.contains('formula-fullscreen-mode')) window.Scrollinger.holdJump();
     });
-    const releaseJumpHold = () => { holdAfterJump = false; };
+    const releaseJumpHold = () => {
+      if (!holdAfterJump) return;
+      holdAfterJump = false;
+      document.getElementById('formula-chrome-stack')?.removeAttribute('data-jump-held');
+    };
     for (const event of ['touchmove', 'wheel']) {
       document.addEventListener(event, releaseJumpHold, {passive:true,capture:true});
     }
@@ -475,7 +482,7 @@
           !event.target.closest?.('button, input, textarea, select, [contenteditable]')) releaseJumpHold();
     }, true);
     window.addEventListener('pointerdown', event => {
-      if (event.clientX >= document.documentElement.clientWidth - 8) releaseJumpHold();
+      if (event.clientX >= document.documentElement.clientWidth - 8 && !event.target.closest?.('button,#formula-chrome-stack')) releaseJumpHold();
     }, {passive:true,capture:true});
     window.visualViewport?.addEventListener('resize',onScroll,{passive:true});
     sync();
@@ -499,6 +506,7 @@
   function reset() {
     // Navigation must not inherit the preceding view’s scroll-hidden chrome.
     holdAfterJump = false;
+    document.getElementById("formula-chrome-stack")?.removeAttribute("data-jump-held");
     document.documentElement.classList.remove('palla-chrome-hidden');
     descending = false;
     onScroll();

@@ -122,7 +122,7 @@
     injectStyles();
     discover();
     lastY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    if (!window.PallaUnifiedCommandBar) window.addEventListener('scroll', onScroll, { passive: true });
     // Re-reset cleanly whenever switching views
     const obs = new MutationObserver(() => {
       discover();

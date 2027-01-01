@@ -259,12 +259,15 @@
   function decorateFormulaExamBadges() {
     const view = document.getElementById('view-formulas');
     if (!view || view.classList.contains('hidden')) return;
-    view.querySelectorAll('[data-formula-id]').forEach((el) => {
+    const candidates = view.querySelectorAll('[data-formula-id]:not([data-fex-decorated])');
+    if (!candidates.length) return;
+    const index = buildExamIndex();
+    candidates.forEach((el) => {
       if (el.dataset.fexDecorated === '1') return;
       el.dataset.fexDecorated = '1';
       const fid = el.dataset.formulaId;
       if (!fid) return;
-      const qs = getExamsForFormula(fid);
+      const qs = Array.from(index.get(fid)?.values() || []);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `palla-fex-badge ${qs.length ? 'has-qs' : 'is-zero'}`;
@@ -276,7 +279,7 @@
         if (window.__pallaIsScrolling) return;
         if (e.pointerType !== 'mouse') return;
         clearTimeout(popHideTimer);
-        const fTitle = el.querySelector('span, .text-white')?.textContent || 'সূত্র';
+        const fTitle = el.querySelector('.formula-card-title, .text-white')?.textContent || 'সূত্র';
         showExamPopover(btn, fid, fTitle, false);
       });
       btn.addEventListener('pointerleave', (e) => {
@@ -285,10 +288,10 @@
       });
       btn.addEventListener('click', (e) => {
         e.preventDefault(); e.stopPropagation();
-        const fTitle = el.querySelector('span, .text-white')?.textContent || 'সূত্র';
+        const fTitle = el.querySelector('.formula-card-title, .text-white')?.textContent || 'সূত্র';
         showExamPopover(btn, fid, fTitle, true);
       });
-      const host = el.querySelector('.formula-star-btn')?.parentElement || el.querySelector('td:last-child .flex');
+      const host = el.querySelector('footer') || el.querySelector('.formula-star-btn')?.parentElement || el.querySelector('td:last-child .flex');
       if (host) host.insertBefore(btn, host.firstChild);
     });
   }
@@ -310,7 +313,10 @@
       });
     };
     const grid = document.getElementById('formula-list-grid');
-    if (grid) new MutationObserver(sync).observe(grid, { childList: true, subtree: true });
+    if (grid) new MutationObserver(records => {
+      // Chapter roots are direct children. Ignore math, badges and disclosure changes.
+      if (records.some(r => r.addedNodes.length)) sync();
+    }).observe(grid, { childList: true });
     document.addEventListener('click', (e) => {
       if (!e.target.closest?.('#palla-fex-pop') && !e.target.closest?.('.palla-fex-badge')) closeExamPop();
     });

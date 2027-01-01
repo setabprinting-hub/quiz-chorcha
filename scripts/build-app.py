@@ -120,6 +120,10 @@ def main():
     view_names = view_rx.findall(html)
     assert len(view_names) == len(expected_views) and set(view_names) == expected_views, f'View template inventory mismatch: {view_names}'
     html = view_rx.sub(lambda m: open(os.path.join(ROOT, 'src', 'views', m.group(1) + '.html'), encoding='utf-8').read(), html)
+    html = re.sub(r'/\* PALLA_UI:([a-z-]+) \*/', lambda m: open(
+        os.path.join(ROOT, 'src', 'ui', m.group(1) + '.js'), encoding='utf-8').read(), html)
+    mark = open(os.path.join(ROOT, 'src', 'ui', 'mark.svg'), encoding='utf-8').read().strip()
+    html = html.replace('<!-- PALLA_MARK -->', mark.replace('<svg ', '<svg class="palla-battle-logo" '))
     print(f"Source HTML: {len(html.encode('utf-8')):,} B")
 
     # 1. Extract & chunk default-formulas JSON + sanitize + pre-render KaTeX
@@ -248,7 +252,7 @@ def main():
     v98_raw = open(v98_path, 'r', encoding='utf-8').read() if os.path.exists(v98_path) else ''
     v98_url, _, v98_sz = write_hashed(ASSETS_CSS, 'v98-design-system', 'css', minify_css(v98_raw).encode('utf-8'))
     rw_css_url, _, _ = write_hashed(ASSETS_CSS, 'rebuild-ui', 'css', minify_css(open(os.path.join(ROOT, 'src', 'rebuild-ui.css'), encoding='utf-8').read()).encode('utf-8'))
-    sc_css_url, _, _ = write_hashed(ASSETS_CSS, 'quiz-canvas', 'css', minify_css('\n'.join(open(os.path.join(ROOT, 'src', f), encoding='utf-8').read() for f in ('quiz-canvas.css','expressive.css','motion.css','desktop.css','study-controls.css'))).encode('utf-8'))
+    sc_css_url, _, _ = write_hashed(ASSETS_CSS, 'quiz-canvas', 'css', minify_css('\n'.join(open(os.path.join(ROOT, 'src', f), encoding='utf-8').read() for f in ('quiz-canvas.css','expressive.css','motion.css','desktop.css','study-controls.css','ui/atlas.css','ui/day.css','ui/collection.css','ui/study.css'))).encode('utf-8'))
     print(f"CSS bundled: fonts={fonts_sz:,}B, tailwind={tw_sz:,}B, app={app_css_sz:,}B, tokens={dt_sz:,}B")
 
     # Remove runtime Tailwind CDN, remote Google Fonts <link>, and remote KaTeX CDN tags!
@@ -390,7 +394,7 @@ def main():
     cv_url, _, cv_sz = write_hashed(ASSETS_JS, 'cross-vault', 'js', open(os.path.join(ROOT, 'src', 'cross-vault.js'), 'rb').read())
     qb_url, _, qb_sz = write_hashed(ASSETS_JS, 'qbank-upgrade', 'js', open(os.path.join(ROOT, 'src', 'qbank-upgrade.js'), 'rb').read())
 
-    rw_js_url, _, _ = write_hashed(ASSETS_JS, 'rebuild-ui', 'js', b'\n'.join(open(os.path.join(ROOT, 'src', f), 'rb').read() for f in ('rebuild-ui.js','expressive.js','motion.js','desktop.js')))
+    rw_js_url, _, _ = write_hashed(ASSETS_JS, 'rebuild-ui', 'js', b'\n'.join(open(os.path.join(ROOT, 'src', f), 'rb').read() for f in ('ui/adaptive.js','rebuild-ui.js','expressive.js','motion.js','desktop.js')))
     print(f"JS bundled: clf={clf_sz:,}B, qb-engine={qb_engine_sz:,}B, store={store_sz:,}B, worker={worker_sz:,}B, module-app={mod_sz:,}B, chrome-ui={chrome_sz:,}B, glass-cursor={gc_sz:,}B, live-room={lr_sz:,}B, book-sheet={bs_sz:,}B, flow-engine={fe_sz:,}B, quick-peek={qp_sz:,}B, auto-hide={ahh_sz:,}B, uvf={uvf_sz:,}B, cross-vault={cv_sz:,}B, qbank-upgrade={qb_sz:,}B")
 
     # Inject manifest + modules cleanly

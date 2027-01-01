@@ -1,0 +1,55 @@
+@layer materialSurfaces {
+  #view-formulas #formula-list-grid .atlas-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));
+    gap:14px;
+  }
+  html body #view-formulas #formula-list-grid .atlas {
+    --tone:color-mix(in srgb,var(--ex-accent) 12%,var(--sc-panel));
+    display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;
+    background:var(--sc-panel)!important;color:var(--sc-ink)!important;
+    border:0!important;border-radius:30px!important;box-shadow:none!important;
+  }
+  .atlas :is(header,footer,summary,.atlas-tools>div) {display:flex;align-items:center;gap:8px}
+  .atlas header>b {
+    display:grid;place-items:center;background:var(--tone);color:var(--ex-accent);
+    min-width:38px;height:38px;border-radius:18px 18px 6px;font-weight:800;
+  }
+  .atlas header h4 {flex:1;min-width:0;font-size:calc(1.08rem * var(--formula-scale,1));line-height:1.5;font-weight:700}
+  html body #formula-list-grid .atlas .formula-eq-box {
+    border:0!important;border-radius:20px!important;padding:18px 10px;
+    display:grid;align-content:center;text-align:center;min-height:112px;overflow:auto;
+    background:var(--tone)!important;color:inherit!important;
+  }
+  .atlas .formula-eq-box>* {min-width:0;max-width:100%}
+  .atlas footer {margin-top:auto;flex-wrap:wrap;align-items:flex-start;gap:4px}
+  .atlas details[data-atlas-vars] {flex:1;min-width:0}
+  .atlas details[open] {flex-basis:100%}
+  html body #formula-list-grid .atlas :is(button,summary) {
+    min-width:48px!important;min-height:48px!important;display:inline-flex;align-items:center;
+    justify-content:center;gap:6px;border:0!important;background:transparent!important;
+    color:inherit!important;border-radius:24px!important;list-style:none;font-size:14px;padding:0 10px!important;
+  }
+  .atlas summary::-webkit-details-marker {display:none}
+  .atlas details[data-atlas-vars]>summary::before {content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 5px 0 0}
+  .atlas details[data-atlas-vars][open]>summary::before {transform:rotate(225deg);margin-top:4px}
+  .atlas .atlas-tools[open] {display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-items:center}
+  .atlas .atlas-tools>div {flex-wrap:wrap;justify-content:space-evenly;flex:1;gap:2px}
+  .atlas .formula-var-text {padding:8px 0;overflow-wrap:anywhere}
+  .atlas .formula-var-text strong {color:var(--ex-accent);margin-right:8px}
+  .atlas :is(header,footer) :is(button,summary)>svg {width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .atlas [aria-pressed=true]>svg {fill:currentColor!important}
+  html body #formula-list-grid .atlas :is(details[open]>summary,button[aria-pressed=true],button:hover,summary:hover) {
+    background:var(--tone)!important;color:var(--ex-accent)!important
+  }
+  html body #formula-list-grid .atlas button:active {border-radius:12px!important}
+  @media(max-width:540px){html body #view-formulas #formula-list-grid .atlas{padding:12px;gap:8px}}
+}
+@layer materialSurfaces {
+  html.formula-fullscreen-mode body #formula-chrome-stack[data-jump-held] {
+    transform:translate3d(0,0,0)!important;opacity:1!important;pointer-events:auto!important;top:0!important;z-index:9980!important;
+  }
+  html.formula-fullscreen-mode body #formula-chrome-stack[data-jump-held] #formula-fs-bar {
+    transform:none!important;opacity:1!important;pointer-events:auto!important;
+  }
+}

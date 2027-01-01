@@ -1,77 +1,32 @@
-      <section id="view-lobby" class="view-section hidden flex-1 p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto w-full flex flex-col items-center justify-center rw-view">
-        <div class="w-full flex items-center justify-between mb-4 rw-page-header">
-          <button id="lobby-back-btn" class="btn-fx p-2.5 rounded-xl bg-[#151823] border border-[#252A3B] text-slate-300 hover:text-white hover:bg-[#1C2030]">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-          </button>
-          <div class="text-center">
-            <div class="text-xs font-semibold text-violet-400 uppercase tracking-wider">চ্যালেঞ্জ ওয়েটিং লবি</div>
-            <h2 id="lobby-topic-title" class="text-lg sm:text-xl font-bold text-white">কুইজ</h2>
-            <div id="lobby-q-info" class="text-xs text-slate-400 mt-0.5"></div>
-          </div>
-          <button id="lobby-delete-room-btn" class="hidden btn-fx px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-bold inline-flex items-center gap-1.5" title="রুমটি ডিলিট করে বন্ধ করো">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-            <span>রুম মুছুন</span>
-          </button>
-          <div id="lobby-right-spacer" class="w-10"></div>
-        </div>
-
-        <div class="room-wait">
-          <span aria-hidden="true"></span>
-          <div id="lobby-status-text" class="text-sm font-semibold text-slate-300 mt-1 soft-pulse">প্লেয়ারদের জন্য অপেক্ষা করা হচ্ছে...</div>
-        </div>
-
-        <div class="room-hub">
-        <!-- Shareable Room Code & Invite Link Box -->
-        <div class="w-full rounded-2xl glass-card border border-emerald-500/35 p-4 sm:p-5 my-4 text-center rw-panel">
-          <div class="text-xs text-slate-400 mb-1">বাকি ২ বন্ধুকে ইনভাইট করতে এই ৬-অক্ষরের রুম কোড বা লিংক দাও</div>
-          <div id="lobby-room-code" class="text-3xl sm:text-4xl font-extrabold tracking-[0.3em] text-emerald-400 mb-3">------</div>
-          <div class="flex flex-wrap items-center justify-center gap-2">
-            <button id="copy-code-btn" class="btn-fx px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <span>কোড কপি করো</span>
-            </button>
-            <button id="copy-link-btn" class="btn-fx px-4 py-2 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-200 text-xs font-bold inline-flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              <span>ইনভাইট লিংক কপি করো</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Live Voice Chat Quick Bar in Lobby (Before Quiz) -->
-        <div id="lobby-voice-bar" class="w-full rounded-2xl glass-card border border-violet-500/30 px-4 py-2.5 mb-3 flex items-center justify-between gap-2 flex-wrap rw-panel">
-          <div class="flex items-center gap-2 flex-wrap min-w-0">
-            <button type="button" data-kbd="M" class="toggle-self-mic-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition" title="১ চাপে পার্মানেন্ট চালু, ২য় চাপে বন্ধ [M]">
-              <span>আমার মাইক: বন্ধ</span>
-            </button>
-            <button type="button" class="ptt-hold-btn unmute-mic-only-btn btn-fx px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold inline-flex items-center gap-1" data-kbd="Space (হোল্ড)" title="ধরে রাখলে আনমিউট হবে, ছাড়লে সাথে সাথে মিউট [Space হোল্ড]">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-              <span>ধরে কথা বলো</span>
-              <kbd class="kbd-cap">Space</kbd>
-            </button>
-          </div>
-          <button type="button" class="toggle-mute-all-voices-btn btn-fx px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition">
-            <span>সবার মাইক: শুনছি</span>
-          </button>
-        </div>
-
-        </div>
-        <!-- 3 Player Slots (Click your own profile card to toggle Mic ON/OFF; click friend card to mute/unmute) -->
-        <div id="lobby-slots" class="grid grid-cols-3 gap-3 sm:gap-4 w-full mb-5"></div>
-
-        <!-- Host Controls -->
-        <div id="lobby-host-controls" class="w-full space-y-2.5">
-          <button id="start-battle-btn" class="btn-fx btn-sheen w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-base shadow-lg shadow-emerald-600/25 inline-flex items-center justify-center gap-2 rw-primary">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" preserveAspectRatio="xMidYMid meet"><path d="M4.5 4.5 14.5 14.5"/><path d="M4.5 4.5 8 5.2 16 13.2"/><path d="M12.5 16.5 16.5 12.5"/><path d="M15.2 15.2 19.2 19.2"/><path d="M19.5 4.5 13 11"/><path d="M19.5 4.5 16 5.2 11.8 9.4"/><path d="M11.5 16.5 7.5 12.5"/><path d="M8.8 15.2 4.8 19.2"/></svg>
-            <span>ব্যাটেল শুরু করো</span>
-          </button>
-          <button id="fill-bots-btn" class="btn-fx w-full py-3 rounded-xl bg-[#1C2030] hover:bg-[#252A3B] border border-[#252A3B] text-slate-300 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="18" height="10" x="3" y="11" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
-            <span>টেস্ট করার জন্য ফাঁকা স্লটে বট যোগ করো</span>
-          </button>
-        </div>
-
-        <!-- Guest Waiting Notice -->
-        <div id="lobby-guest-notice" class="hidden w-full text-center p-4 rounded-xl bg-[#151823] border border-[#252A3B] text-sm text-slate-300">
-          হোস্ট <strong>"ব্যাটেল শুরু করো"</strong> চাপলেই সবার স্ক্রিনে একসাথে কুইজ শুরু হয়ে যাবে...
-        </div>
-      </section>
+<section id="view-lobby" class="view-section hidden collection match-lounge">
+  <header class="collection-bar">
+    <button id="lobby-back-btn" aria-label="ফিরে যাও"><svg data-symbol="back"></svg></button>
+    <div><h1 id="lobby-topic-title">কুইজ</h1><p id="lobby-q-info"></p></div>
+    <button id="lobby-delete-room-btn" class="hidden" title="রুম মুছো" aria-label="রুম মুছো"><svg data-symbol="trash"></svg></button>
+    <div id="lobby-right-spacer"></div>
+  </header>
+  <div class="match-desk">
+    <article class="match-share">
+      <h2>রুম কোড</h2>
+      <strong id="lobby-room-code">------</strong>
+      <div class="collection-tools">
+        <button id="copy-code-btn" aria-label="কোড কপি"><svg data-symbol="copy"></svg><span>কোড কপি</span></button>
+        <button id="copy-link-btn" aria-label="আমন্ত্রণ লিংক কপি"><svg data-symbol="arrow"></svg><span>লিংক কপি</span></button>
+      </div>
+    </article>
+    <article class="match-players">
+      <p id="lobby-status-text" role="status">খেলোয়াড়দের অপেক্ষায়</p>
+      <div id="lobby-slots"></div>
+      <div id="lobby-voice-bar">
+        <button data-kbd="M" class="toggle-self-mic-btn"><svg data-symbol="mic"></svg><span>মাইক বন্ধ</span></button>
+        <button class="ptt-hold-btn unmute-mic-only-btn"><svg data-symbol="mic"></svg><span>ধরে কথা বলো</span></button>
+        <button class="toggle-mute-all-voices-btn"><svg data-symbol="mute"></svg><span>সবাইকে মিউট</span></button>
+      </div>
+    </article>
+  </div>
+  <div id="lobby-host-controls">
+    <button id="start-battle-btn"><svg data-symbol="play"></svg><span>ব্যাটেল শুরু করো</span></button>
+    <button id="fill-bots-btn"><svg data-symbol="plus"></svg><span>খালি আসনে বট যোগ করো</span></button>
+  </div>
+  <div id="lobby-guest-notice" class="hidden">হোস্ট শুরু করলে এখানেই প্রশ্ন আসবে।</div>
+</section>

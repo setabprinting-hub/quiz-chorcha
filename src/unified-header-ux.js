@@ -229,7 +229,7 @@
     injectMobileParityIntoQBankMenu();
     fLastY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
 
-    window.addEventListener('scroll', onFormulaWatchScroll, { passive: true });
+    if (!window.PallaUnifiedCommandBar) window.addEventListener('scroll', onFormulaWatchScroll, { passive: true });
     document.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement && document.documentElement.classList.contains('immersive-fullscreen')) {
         document.documentElement.classList.remove('immersive-fullscreen');

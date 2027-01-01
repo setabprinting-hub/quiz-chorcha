@@ -1,0 +1,71 @@
+.creator-workspace {
+  display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);
+  align-items:start;gap:18px;margin-bottom:24px
+}
+.creator-compose,.creator-join {min-width:0;display:flex;flex-direction:column;gap:16px}
+.creator-compose {background:var(--sc-panel);border-radius:32px;padding:clamp(12px,2vw,24px)}
+.desk-head,.desk-head h2,.library-mark {display:flex;align-items:center;gap:12px}
+.library-mark h2 {font-weight:800;white-space:nowrap}
+.desk-head {flex-wrap:wrap;justify-content:space-between;margin-bottom:20px}
+.desk-head h2 {font-weight:800;font-size:clamp(22px,2vw,30px)}
+.desk-head svg[data-symbol],.library-mark svg[data-symbol] {width:24px;height:24px;flex:none;color:var(--ex-accent)}
+.score-head {padding:24px;border-radius:32px;background:var(--material-low);justify-content:flex-start}
+.score-head time {margin-left:auto;font-size:24px;font-weight:800}
+.score-head svg[data-symbol] {width:52px;height:52px}
+.question-meta {font-size:14px;font-weight:650}
+.question-meta summary {cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;padding-block:10px}
+.question-meta summary::after {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.question-meta[open] summary::after {transform:rotate(225deg)}
+.response-main {display:flex;width:100%;align-items:center;gap:clamp(8px,1.2vw,16px);position:relative;z-index:1}
+.response-choice {flex:1;min-width:0;overflow-wrap:anywhere}
+.response-detail {padding:6px 8px 0 48px;text-align:start}
+.response-label {font-size:14px;font-weight:700;color:var(--status,var(--sc-ink))}
+@media(max-width:900px) {
+ .creator-workspace {grid-template-columns:minmax(0,1fr)}
+ .response-detail {padding:6px 0 0}
+}
+@layer materialSurfaces {
+  html body :is(.desk-head,#view-home .creator-compose,.creator-join,.collection) button:not(.hidden) {
+    min-height:48px;box-shadow:none!important;border:0!important;background-image:none!important
+  }
+  html body :is(.library-mark,.desk-head) :is(.study-brand,.pqb-brand-ico) {
+    border:none!important;background:transparent!important;color:var(--ex-accent)!important;box-shadow:none!important;
+  }
+  html body :is(.desk-head,.library-mark) svg[data-symbol] {background:none!important;color:var(--ex-accent)!important;box-shadow:none!important}
+  html body #view-admin .desk-head button {border-radius:28px!important;background:var(--sc-panel)!important;padding:0 20px}
+  html body :is(#graph-list-grid,#fl-list,#view-admin,#admin-workspace)>.glass-card,
+  html body #view-victory .victory-board-shell>div:not(.hidden),html body #view-flow>details {
+    border:none!important;border-radius:26px!important;background:var(--sc-panel)!important;box-shadow:none!important
+  }
+  html body #view-qbank .pqb-card {border:0!important;border-radius:28px!important;box-shadow:none!important}
+  html body #view-qbank .pqb-card-acts {display:flex;flex-wrap:wrap;gap:2px!important}
+  html body #view-qbank .pqb-card-acts .pqb-ico-btn {min-height:48px!important;min-width:48px!important;background:none!important}
+  html body #view-qbank .pqb-card-acts svg {width:24px!important;height:24px!important}
+  html body #view-qbank .pqb-card .pqb-opt {border:none!important;border-radius:24px!important;padding:12px!important;min-height:60px}
+  html body #view-qbank .pqb-card .pqb-opt:nth-child(5):last-child {grid-column:1/-1}
+  html body #view-qbank .pqb-card .pqb-opt-head {align-items:center!important;gap:12px!important}
+  html body :is(#battle-options-container,#qbank-questions-list) button[data-shape] :is(.option-letter-badge,.pqb-opt-key) {
+    display:grid!important;place-items:center!important;flex:0 0 36px!important;min-width:36px!important;
+    width:36px!important;height:36px!important;font:800 18px/1 'Noto Sans Bengali','Hind Siliguri',sans-serif!important;
+    background:var(--status,var(--ex-accent))!important;color:var(--sc-panel)!important;
+    clip-path:var(--badge-edge,none)!important;border-radius:var(--badge-round,0)!important;border:0!important;
+    padding:1px 0 0!important;margin:0!important
+  }
+  button[data-shape="0"] {--badge-edge:path("M18 4C30 -5 41 6 32 18C41 30 30 41 18 32C6 41 -5 30 4 18C-5 6 6 -5 18 4Z")}
+  button[data-shape="1"] {--badge-edge:path("M13 4Q18 -3 23 4Q32 2 32 11Q39 16 33 22Q35 31 26 31Q21 39 14 33Q5 36 5 27Q-3 22 3 15Q1 6 10 7Z")}
+  button[data-shape="2"] {--badge-round:32%}
+  button[data-shape="3"] {--badge-edge:polygon(50% 0,96% 24%,96% 76%,50% 100%,4% 76%,4% 24%)}
+  button[data-shape="4"] {--badge-round:50% 50% 16% 50%}
+  html body #battle-options-container button[data-shape][data-result=right] {--badge-edge:none;--badge-round:50%}
+  html body #battle-options-container button[data-opt-idx="4"]:last-child {grid-column:1/-1}
+  html body #view-battle #battle-topic-badge {display:none!important}
+  html body #view-battle .response-outcome {display:flex;align-items:center;gap:4px;justify-content:space-between;flex-wrap:wrap}
+  html body #view-battle #battle-options-container .response-detail {padding-block:0!important}
+  html body #view-battle #battle-options-container .response-main {text-align:start!important;min-width:0}
+  html body #view-battle #battle-options-container button[data-opt-idx] {outline:none;justify-content:safe center!important}
+  html body #view-battle #battle-options-container button[data-opt-idx]:focus-visible {outline:2px solid currentColor;outline-offset:-4px}
+  @container (width < 200px) {
+    html body #view-battle #battle-options-container .response-outcome {gap:2px}
+    html body #view-battle #battle-options-container .response-label {font-size:12px}
+  }
+}
