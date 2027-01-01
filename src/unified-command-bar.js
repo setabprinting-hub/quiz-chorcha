@@ -365,7 +365,8 @@
 
   function onTick() {
     rafId = 0;
-    const vault = refreshLocks ? getActiveVault() : activeVault;
+    const resync = refreshLocks;
+    const vault = resync ? getActiveVault() : activeVault;
     const vaultChanged = vault !== activeVault;
     if (vaultChanged) {
       activeVault = vault;
@@ -384,6 +385,7 @@
     const locked = overlayOpen || root.matches('.in-battle-active,.ft-fs-open,.menu-drawer-open,.palla-modal-open,.palla-peek-open') ||
       document.activeElement?.matches('input,textarea,select,[contenteditable=true]') ||
       (activeVault === 'view-formulas' && (holdAfterJump || window.PallaFormulaChrome?.isProgrammaticJump?.()));
+    const wasDescending = descending;
     if (locked || y <= 16) {
       accumDn = accumUp = 0;
       descending = false;
@@ -400,14 +402,16 @@
     const fixed = options.always;
     const wasHidden = hideJump;
     hideJump = fixed || (descending && options.jump);
-    hideSurface('mobile-top-header', fixed || auto || root.classList.contains('palla-focus-mode'));
-    hideSurface('palla-bottom-nav', descending && options.bottom);
-    hideSurface('palla-mob-install-bar', descending && options.bottom);
-    hideSurface('formula-chrome-stack', hideJump);
-    hideSurface('palla-quick-dock', hideJump);
-    if (wasHidden !== hideJump && activeVault === 'view-formulas') window.PallaFormulaChrome?.requestStep?.();
-    if (restore.hidden === fixed) restore.hidden = !fixed;
     const sheet = sheetMode;
+    // Only write visibility on a direction change or a context refresh.
+    if (resync || wasDescending !== descending || wasHidden !== hideJump) {
+      hideSurface('mobile-top-header', fixed || auto || root.classList.contains('palla-focus-mode'));
+      hideSurface('palla-bottom-nav', descending && options.bottom);
+      hideSurface('palla-mob-install-bar', descending && options.bottom);
+      hideSurface('formula-chrome-stack', sheet && hideJump);
+      if (sheet && wasHidden !== hideJump) window.PallaFormulaChrome?.requestStep?.();
+      if (restore.hidden === fixed) restore.hidden = !fixed;
+    }
     const show = !hideJump && (y > 110 || root.classList.contains('formula-fullscreen-mode'));
     if (sheet && !window.PallaFormulaChrome && stackShown !== show) setFormulaStackShown(show);
     const dock = !!activeVault && !sheet && show && !locked;

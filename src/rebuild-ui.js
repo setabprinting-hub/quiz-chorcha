@@ -173,7 +173,7 @@
     const exp=document.getElementById('pqb-toggle-exp-btn');
     if(exp){exp.setAttribute('aria-pressed',String(exp.classList.contains('is-on')));}
   }
-  const controlSelector = 'button, a[href], [role="button"]';
+  const controlSelector = 'button, a[href], [role="button"], .atlas summary';
   const iconAnimations = new WeakMap();
   function motionAllowed() {
     return !document.documentElement.matches('.shanto-mode,.canvas-quietMotion') &&
@@ -201,16 +201,43 @@
   function spring(icon, pressed) {
     if (!pressed && [...heldIcons.values()].includes(icon)) return;
     iconAnimations.get(icon)?.cancel();
-    const frames = pressed ? [.9,1.095,.985,1] : [1,1.065,.995,1];
+    const frames = pressed ? [.87,1.15,.972,1] : [1,1.065,.995,1];
     const anim = icon.animate(frames.map((scale,i)=>({
       scale:String(scale),offset:[0,.36,.68,1][i],easing:'cubic-bezier(.25,.75,.35,1)'
     })), {duration:350,id:'palla-icon-spring'});
     iconAnimations.set(icon,anim);
   }
+  // Animate the glyph where possible. No flex resizing, layout reads or
+  // input delays. One animation per neighbour even during rapid presses.
+  const impulses = new WeakMap();
+  function pressGroup(control) {
+    if (!control || control.matches(':disabled,[aria-disabled=true]') ||
+        document.documentElement.hasAttribute('data-light-motion') ||
+        control.closest('.m-standard,.pv-seg-group')) return;
+    const host = control.parentElement;
+    if (!host) return;
+    const vertical = host.matches('nav:not(.day-library nav),.ex-menu,.nav-list');
+    for (const direction of [-1,1]) {
+      const neighbour = direction < 0 ? control.previousElementSibling : control.nextElementSibling;
+      if (!neighbour?.matches('button:not(:disabled,[hidden],.hidden,[aria-disabled=true])')) continue;
+      const glyph = controlIcon(neighbour);
+      const part = glyph || neighbour;
+      impulses.get(part)?.cancel();
+      const axis = distance => vertical ? '0 '+distance+'px' : distance+'px 0';
+      const frames = [0,1,-.33,.1,0].map((n,i)=>({
+        translate:axis(glyph ? direction*3.5*n : 0),
+        scale:String(1-n*(glyph ? .085 : .045)),
+        offset:[0,.22,.53,.77,1][i],easing:'cubic-bezier(.25,.8,.4,1)'
+      }));
+      impulses.set(part,part.animate(frames,{duration:395,id:'palla-neighbour'}));
+    }
+  }
   function pressIcon(event) {
     if (!motionAllowed() || event.repeat || event.button>0) return;
     if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
-    const icon=controlIcon(event.target.closest?.(controlSelector));
+    const control=event.target.closest?.(controlSelector);
+    pressGroup(control);
+    const icon=controlIcon(control);
     if (!icon || icon.closest('.math-render')) return;
     const id = event.pointerId ?? event.key;
     heldIcons.set(id,icon);
@@ -328,6 +355,20 @@
   function init(){
     document.querySelectorAll('svg[data-symbol]').forEach(svg=>replace(svg,svg.dataset.symbol));
 
+    const badge = document.getElementById('answer-badge-style');
+    if (badge) {
+      const key = 'palla_answer_badge';
+      const apply = () => { document.documentElement.dataset.answerBadge = badge.value; };
+      try {
+        const preference = localStorage.getItem(key);
+        if (['soft','round','expressive'].includes(preference)) badge.value = preference;
+      } catch {}
+      apply();
+      badge.addEventListener('change', () => {
+        apply();
+        try { localStorage.setItem(key, badge.value); } catch {}
+      });
+    }
     for (const select of document.querySelectorAll('#material-settings [data-icon-theme]')) {
       const theme = select.dataset.iconTheme;
       const key = 'palla_icon_weight_' + theme;

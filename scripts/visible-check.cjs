@@ -82,6 +82,36 @@ async function run(browser,url,width){
     await page.evaluate(t=>document.documentElement.classList.toggle('light-mode',t==='light'),theme);
     if(await page.isVisible('#profile-modal'))await page.click('#close-profile-modal');
     await check('dashboard');
+    if (!m && !process.env.PALLA_TRACE) {
+      const mode=await page.evaluate(()=>window.PallaDesktopSidebar.getMode());
+      await page.evaluate(()=>window.PallaDesktopSidebar.setMode('hidden'));
+      await check('wide');
+      assert(await page.evaluate(()=>{
+        const hero=document.querySelector('.day-welcome').getBoundingClientRect();
+        const goal=document.querySelector('.day-goal').getBoundingClientRect();
+        return document.querySelector('.day-intro #sb-inl-dash') &&
+          Math.abs(hero.top-goal.top)<1 && goal.left>=hero.right && goal.right<=innerWidth;
+      }), 'Dashboard layout changed when the sidebar was hidden');
+      await page.evaluate(m=>window.PallaDesktopSidebar.setMode(m),mode);
+    }
+    if (!process.env.PALLA_TRACE && theme==='dark') {
+      await nav('qbank');
+      const badge=page.locator('#qbank-questions-list .pqb-opt-key').first();
+      await badge.waitFor({timeout:18000});
+      await check('badges');
+      for(const [style,radius] of [['soft','40%'],['round','50%'],['expressive',null],['soft','40%']]){
+        await page.evaluate(style=>{
+          const s=document.querySelector('#answer-badge-style');
+          s.value=style;s.dispatchEvent(new Event('change',{bubbles:true}));
+        },style);
+        await wait(500);
+        const result=await badge.evaluate(el=>[getComputedStyle(el).borderTopLeftRadius,getComputedStyle(el).clipPath]);
+        console.log(prefix,style,...result);
+        if(radius)assert.deepEqual(result,[radius,'none']);
+      }
+      await nav('dashboard');
+    }
+
     if (!live && process.env.PALLA_STUDY) {
       await nav('graphs');
       await page.waitForSelector('.plot-window :is(svg,img)',{timeout:20000});
@@ -110,6 +140,22 @@ async function run(browser,url,width){
       if(process.env.PALLA_TRACE){
         await require('./frame-check.cjs')(page,cdp,path.join(dir,prefix+'.json'));
         return;
+      }
+      if (theme==='dark') {
+        const target=page.locator('.atlas [data-atlas-vars] > summary').first();
+        // Center the disclosure outside the fixed shelf and mobile bottom bar.
+        await target.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await wait(650);
+        if(!m){
+          await target.hover();
+          await page.locator('.atlas-preview:not([hidden]) p').first().waitFor({timeout:6000});
+          await check('preview');
+        }
+        await target.click();
+        await page.locator('.atlas [data-atlas-vars][open] p').first().waitFor({timeout:6000});
+        await target.click();
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await wait(600);
       }
       await page.click('[data-formula-view=table]');await check('sheet');
       if(!m)assert(await page.evaluate(()=>{

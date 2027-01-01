@@ -22,6 +22,26 @@
     observe.observe(bar);if(ring)observe.observe(ring);
     new ResizeObserver(([entry])=>{width=entry.contentRect.width;schedule()}).observe(bar);
     function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+    // Each period is identical. Construct four relative cubic segments once
+    // per animation frame, then repeat without resampling every 9 pixels.
+    function linearPath(length, period) {
+      if (!length) return '';
+      if (!period) return 'M3 8h'+length;
+      const k=2*Math.PI/period, a=3*k+phase;
+      const y=2.55*Math.sin(a), slope=2.55*Math.cos(a);
+      const levels=[y,slope,-y,-slope], step=period/4;
+      const cubic=(i,h,to,derivative)=>{
+        const dy=to-levels[i];
+        return 'c'+[h/3,levels[(i+1)%4]*k*h/3,2*h/3,dy-derivative*k*h/3,h,dy]
+          .map(n=>n.toFixed(4)).join(' ');
+      };
+      const cycle=levels.map((_,i)=>cubic(i,step,levels[(i+1)%4],levels[(i+2)%4]));
+      const n=Math.floor(length/step), tail=length-n*step;
+      let d='M3 '+(8+y)+cycle.join('').repeat(Math.floor(n/4))+cycle.slice(0,n%4).join('');
+      if(tail>0.0001)d+=cubic(n%4,tail,2.55*Math.sin(a+k*length),2.55*Math.cos(a+k*length));
+      return d;
+    }
+    let lastTrack='';
     function draw(now){
       frame=0;
       if(!visible&&!circular)return;
@@ -31,19 +51,10 @@
       if(moving)phase=(phase+Math.min(now-last,50)*.0019)%(2*Math.PI);
       last=now;
       if(visible&&width>7){
-        const end=3+(width-6)*fraction, k=2*Math.PI/(type==='wide'?72:38);
-        const y=x=>wave?8+2.55*Math.sin(x*k+phase):8;
-        // Cubic Hermite interpolation keeps a round cap at the exact time
-        // coordinate, including partial cycles and very short tracks.
-        const dy=x=>wave?2.55*k*Math.cos(x*k+phase):0;
-        let d='M3 '+y(3);
-        for(let x=3;x<end;){
-          const b=Math.min(end,x+9),h=(b-x)/3;
-          d+=' C'+[x+h,y(x)+h*dy(x),b-h,y(b)-h*dy(b),b,y(b)].map(n=>n.toFixed(2)).join(' ');
-          x=b;
-        }
-        active.setAttribute('d',fraction?d:'');
-        track.setAttribute('d',end+10<width-3?'M'+(fraction?end+10:3)+' 8 H'+(width-3):'');
+        const length=(width-6)*fraction;
+        active.setAttribute('d',linearPath(length,wave?(type==='wide'?72:38):0));
+        const line=length+13<width-3?'M'+(length?length+13:3)+' 8 H'+(width-3):'';
+        if(lastTrack!==line){track.setAttribute('d',line);lastTrack=line}
       }
       if(circular&&ring){
         ring.style.opacity=wave?'0':'';

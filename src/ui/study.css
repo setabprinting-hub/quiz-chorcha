@@ -51,11 +51,22 @@
     clip-path:var(--badge-edge,none)!important;border-radius:var(--badge-round,0)!important;border:0!important;
     padding:1px 0 0!important;margin:0!important
   }
-  button[data-shape="0"] {--badge-edge:path("M18 4C30 -5 41 6 32 18C41 30 30 41 18 32C6 41 -5 30 4 18C-5 6 6 -5 18 4Z")}
-  button[data-shape="1"] {--badge-edge:path("M13 4Q18 -3 23 4Q32 2 32 11Q39 16 33 22Q35 31 26 31Q21 39 14 33Q5 36 5 27Q-3 22 3 15Q1 6 10 7Z")}
-  button[data-shape="2"] {--badge-round:32%}
-  button[data-shape="3"] {--badge-edge:polygon(50% 0,96% 24%,96% 76%,50% 100%,4% 76%,4% 24%)}
-  button[data-shape="4"] {--badge-round:50% 50% 16% 50%}
+  html:not([data-answer-badge="expressive"]) body :is(#battle-options-container,#qbank-questions-list) button[data-shape] :is(.option-letter-badge,.pqb-opt-key) {
+    border-radius:var(--answer-radius,40%)!important;clip-path:none!important;
+    background:var(--ex-wash)!important;color:var(--ex-accent)!important;
+  }
+  html[data-answer-badge="round"] {--answer-radius:50%}
+  html body :is(#battle-options-container,#qbank-questions-list) button[data-shape]:is([data-result=right],.is-correct) :is(.option-letter-badge,.pqb-opt-key) {
+    background:var(--sc-mint)!important;color:var(--sc-panel)!important
+  }
+  html body :is(#battle-options-container,#qbank-questions-list) button[data-shape]:is([data-result=wrong],.is-wrong-pick) :is(.option-letter-badge,.pqb-opt-key) {
+    background:var(--sc-rose)!important;color:var(--sc-panel)!important
+  }
+  html[data-answer-badge="expressive"] button[data-shape="0"] {--badge-edge:path("M18 4C30 -5 41 6 32 18C41 30 30 41 18 32C6 41 -5 30 4 18C-5 6 6 -5 18 4Z")}
+  html[data-answer-badge="expressive"] button[data-shape="1"] {--badge-edge:path("M13 4Q18 -3 23 4Q32 2 32 11Q39 16 33 22Q35 31 26 31Q21 39 14 33Q5 36 5 27Q-3 22 3 15Q1 6 10 7Z")}
+  html[data-answer-badge="expressive"] button[data-shape="2"] {--badge-round:32%}
+  html[data-answer-badge="expressive"] button[data-shape="3"] {--badge-edge:polygon(50% 0,96% 24%,96% 76%,50% 100%,4% 76%,4% 24%)}
+  html[data-answer-badge="expressive"] button[data-shape="4"] {--badge-round:50% 50% 16% 50%}
   html body #battle-options-container button[data-shape][data-result=right] {--badge-edge:none;--badge-round:50%}
   html body #battle-options-container button[data-opt-idx="4"]:last-child {grid-column:1/-1}
   html body #view-battle #battle-topic-badge {display:none!important}
