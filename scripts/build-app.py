@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v127'
+CACHE_VERSION = 'palla-pwa-v128'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -527,27 +527,31 @@ self.addEventListener('fetch', (event) => {{
     event.respondWith(Response.redirect(target.href, 302));
     return;
   }}
-  const isSw = url.pathname.endsWith('/sw.js');
-  const isHtml = !isSw && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/'));
-  if (isHtml) {{
-    // Local-First Instant Open (Stale-While-Revalidate): serve cached HTML in <5ms with ZERO server wait!
-    event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match(req, {{ ignoreSearch: true }}).then((cached) => {{
-          const netUpdate = fetch(req, {{ cache: 'no-cache' }})
-            .then((resp) => {{
-              if (resp && resp.status === 200) cache.put(req, resp.clone()).catch(() => {{}});
-              return resp;
-            }})
-            .catch(() => null);
-          if (cached) {{
-            event.waitUntil(netUpdate);
-            return cached;
-          }}
-          return netUpdate.then((resp) => resp || cache.match('./palla.html'));
-        }})
-      )
-    );
+  // New shells must not reference chunks evicted by an earlier worker.
+  if (url.pathname.endsWith('/sw.js')) return;
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {{
+    event.respondWith((async () => {{
+      const fallback = async () => {{
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match(req, {{ignoreSearch:true}})) || cache.match('./palla.html');
+      }};
+      if (self.navigator.onLine === false) return fallback();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2500);
+      try {{
+        const response = await fetch(req, {{cache:'no-cache', signal:ctrl.signal}});
+        if (response.status === 200) {{
+          const copy = response.clone();
+          url.search = '';
+          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(url.href, copy)).catch(() => {{}}));
+        }}
+        return response;
+      }} catch {{
+        return fallback();
+      }} finally {{
+        clearTimeout(timer);
+      }}
+    }})());
     return;
   }}
 

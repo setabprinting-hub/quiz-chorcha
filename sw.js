@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v127 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v127';
+// Palla Local-First Service Worker palla-pwa-v128 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v128';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./codex-v2/index.html",
@@ -12,7 +12,7 @@ const PRECACHE_ASSETS = [
   "./assets/css/fonts.716dad69.css",
   "./assets/css/tailwind.8dbd7fc6.css",
   "./assets/css/app.8dc5eea7.css",
-  "./assets/css/design-tokens.6102a251.css",
+  "./assets/css/design-tokens.d3982da1.css",
   "./assets/css/minimal-theme-v85.802fe4fd.css",
   "./assets/css/v98-design-system.61b20b9b.css",
   "./assets/css/rebuild-ui.68429c49.css",
@@ -21,9 +21,9 @@ const PRECACHE_ASSETS = [
   "./assets/js/qb-engine.b3b7fe03.js",
   "./assets/js/store.418d83f3.js",
   "./assets/js/compute-worker.3e47a3d0.js",
-  "./assets/js/module-app.833cd0d8.js",
+  "./assets/js/module-app.86e2bcff.js",
   "./assets/js/chrome-ui.a9f3444c.js",
-  "./assets/js/glass-cursor.bfa575b4.js",
+  "./assets/js/glass-cursor.fd55efe7.js",
   "./assets/js/live-room-studio.6e3387d8.js",
   "./assets/js/layout-schema.b6270c7f.js",
   "./assets/js/book-sheet-engine.36cc126d.js",
@@ -93,7 +93,7 @@ const PRECACHE_ASSETS = [
   "./data/formulas/physics-1.1f269203.json",
   "./data/formulas/physics-2.849012c3.json",
   "./data/default-qbank.a41a6fa7.json",
-  "./data/manifest.46bcfb08.json"
+  "./data/manifest.5547bff4.json"
 ];
 
 self.addEventListener('install', (event) => {
@@ -123,27 +123,31 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(Response.redirect(target.href, 302));
     return;
   }
-  const isSw = url.pathname.endsWith('/sw.js');
-  const isHtml = !isSw && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/'));
-  if (isHtml) {
-    // Local-First Instant Open (Stale-While-Revalidate): serve cached HTML in <5ms with ZERO server wait!
-    event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
-        cache.match(req, { ignoreSearch: true }).then((cached) => {
-          const netUpdate = fetch(req, { cache: 'no-cache' })
-            .then((resp) => {
-              if (resp && resp.status === 200) cache.put(req, resp.clone()).catch(() => {});
-              return resp;
-            })
-            .catch(() => null);
-          if (cached) {
-            event.waitUntil(netUpdate);
-            return cached;
-          }
-          return netUpdate.then((resp) => resp || cache.match('./palla.html'));
-        })
-      )
-    );
+  // New shells must not reference chunks evicted by an earlier worker.
+  if (url.pathname.endsWith('/sw.js')) return;
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
+    event.respondWith((async () => {
+      const fallback = async () => {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match(req, {ignoreSearch:true})) || cache.match('./palla.html');
+      };
+      if (self.navigator.onLine === false) return fallback();
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2500);
+      try {
+        const response = await fetch(req, {cache:'no-cache', signal:ctrl.signal});
+        if (response.status === 200) {
+          const copy = response.clone();
+          url.search = '';
+          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(url.href, copy)).catch(() => {}));
+        }
+        return response;
+      } catch {
+        return fallback();
+      } finally {
+        clearTimeout(timer);
+      }
+    })());
     return;
   }
 

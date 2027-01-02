@@ -183,7 +183,19 @@
     return { w: Math.round(p.defW * m), h: Math.round(p.defH * m), r: rad };
   }
 
+  // A global cursor rule invalidates every KaTeX leaf when the mouse enters.
+  // Only suppress the native pointer on the hit element. Use a data attribute
+  // so control-class observers don't mistake pointer movement for new content.
+  let pointerHit = null;
+  function setPointerHit(target) {
+    if (pointerHit === target) return;
+    pointerHit?.removeAttribute('data-palla-pointer-hit');
+    pointerHit = target instanceof Element ? target : null;
+    pointerHit?.setAttribute('data-palla-pointer-hit', '');
+  }
+
   function hideCursor(keepActive = false) {
+    setPointerHit(null);
     resetTrail();
     sim.vis = false;
     if (!keepActive) document.documentElement.classList.remove('palla-glass-cursor-active');
@@ -376,7 +388,12 @@
     // Keep pointer events free of layout reads. Paint the latest sample on each refresh.
     function movePointer(e) {
       if (e.pointerType !== 'mouse' || !canShowCursor()) return;
-      if (sim.overText && e.target?.closest?.(editable)) return;
+      if (!(e.target instanceof Element)) return;
+      if (pointerHit !== e.target && e.target.closest(editable)) {
+        sim.overText = true;
+        if (sim.vis) hideCursor(true);
+        return;
+      }
       sim.overText = false;
       sim.tx = e.clientX;
       sim.ty = e.clientY;
@@ -392,6 +409,7 @@
         // The replacement is positioned before cursor suppression takes effect.
         document.documentElement.classList.add('palla-glass-cursor-active');
       }
+      setPointerHit(e.target);
       wake();
     }
     document.addEventListener('pointermove', movePointer, {passive:true,capture:true});
@@ -411,6 +429,7 @@
         return;
       }
       if (!sim.vis) movePointer(e);
+      else setPointerHit(t);
       if (window.__pallaIsScrolling) return;
       if (prefs.preset === 'framer-tag') {
         const lbl = prefs.hoverTag ? resolveTag(t) : '';

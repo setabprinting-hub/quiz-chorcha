@@ -14372,9 +14372,10 @@ function renderFlows(opts) {
     subjBar.innerHTML = tabs.map(([k, lbl]) => `<button type="button" data-fl-subj="${k}" class="fl-subj-tab ${_flSubjFilter === k ? 'is-active' : ''}">${lbl}</button>`).join('');
     subjBar.querySelectorAll('[data-fl-subj]').forEach((b) => {
       b.addEventListener('click', () => {
-        _flSubjFilter = b.dataset.flSubj || 'all';
+        const subject = b.dataset.flSubj || 'all';
+        if (subject !== _flSubjFilter) _flChapterFilter = 'all';
+        _flSubjFilter = subject;
         _flFilter = 'all';
-        _flRenderLimit = 12;
         renderFlows();
       });
     });
@@ -14395,7 +14396,6 @@ function renderFlows(opts) {
       chSel.addEventListener('change', () => {
         _flChapterFilter = chSel.value || 'all';
         _flFilter = 'all';
-        _flRenderLimit = 12;
         renderFlows();
       });
     }
@@ -14442,14 +14442,13 @@ function renderFlows(opts) {
       (c.groups || []).some((g) => (g.label || '').toLowerCase().includes(q) || (g.subs || []).some((ch) => ch.some((s) => `${s.r} ${s.p} ${s.n}`.toLowerCase().includes(q))));
   });
 
-  if (!keepLimit && !opts?.preserveLimit) {
-    const nextSig = `${_flSubjFilter}|${_flChapterFilter}|${_flFilter}|${q}|${_flQuiz ? 1 : 0}|${all.length}`;
-    if (nextSig !== _flRenderedSig) _flRenderLimit = 12;
-  }
-  const visibleSlice = shown.slice(0, Math.max(12, _flRenderLimit));
-  const curSig = `${_flSubjFilter}|${_flChapterFilter}|${_flFilter}|${q}|${_flQuiz ? 1 : 0}|${all.length}|${visibleSlice.length}`;
-  if (curSig === _flRenderedSig && listEl.children.length > 0 && !opts?.force) return;
-  _flRenderedSig = curSig;
+  // Pagination retains the mounted trees, including zoom and quiz reveals.
+  const signature = JSON.stringify([_flSubjFilter, _flChapterFilter, _flFilter, q, _flQuiz, all.length]);
+  if (!keepLimit && !opts?.preserveLimit && signature !== _flRenderedSig) _flRenderLimit = 12;
+  if (signature === _flRenderedSig && listEl.children.length && !opts?.force) return;
+  _flRenderedSig = signature;
+  _flSentObs?.disconnect();
+  _flSentObs = null;
 
   if (!shown.length) {
     listEl.innerHTML = `<div class="ft-board text-center py-10 text-sm text-slate-400">কোনো মিল পাওয়া যায়নি।</div>`;
@@ -14457,8 +14456,7 @@ function renderFlows(opts) {
   }
 
   const subjBadgeMap = { chemistry: 'রসায়ন', physics: 'পদার্থবিজ্ঞান', math: 'উচ্চতর গণিত' };
-  const remaining = Math.max(0, shown.length - visibleSlice.length);
-  const cardsHtml = visibleSlice.map((c) => {
+  function renderBoard(c) {
     const totalRx = (c.groups || []).reduce((acc, g) => acc + (g.subs?.length || 0), 0);
     const header = `<header class="flow-head">
       <div><span>${subjBadgeMap[c.subject] || 'রসায়ন'} · ${toBnNum((c.groups || []).length)} শাখা · ${toBnNum(totalRx)} ধাপ</span>
@@ -14471,28 +14469,37 @@ function renderFlows(opts) {
       : '';
 
     return `<article class="ft-board ${_flQuiz ? 'ft-quiz-on' : ''}" data-flow-id="${escapeHtml(c.id)}">${header}${body}</article>`;
-  }).join('');
+  }
+  const remaining = shown.length - _flRenderLimit;
+  const cardsHtml = shown.slice(0, _flRenderLimit).map(renderBoard).join('');
   const moreHtml = remaining > 0
     ? `<div id="fl-load-more-wrap" style="display:flex;justify-content:center;padding:12px 0 24px;">
          <button type="button" id="fl-load-more-btn" class="fl-subj-tab" style="height:36px;padding:0 18px;font-size:12.5px;">আরও দেখো (${toBnNum(remaining)}টি বাকি)</button>
        </div>`
     : '';
   listEl.innerHTML = cardsHtml + moreHtml;
-  if (_flSentObs) { _flSentObs.disconnect(); _flSentObs = null; }
   const moreBtn = document.getElementById('fl-load-more-btn');
   if (moreBtn) {
+    const footer = moreBtn.parentElement;
     const loadMore = () => {
-      _flRenderLimit += 12;
-      renderFlows({ keepLimit: true, force: true });
+      if (!moreBtn.isConnected || signature !== _flRenderedSig) return;
+      _flSentObs?.unobserve(moreBtn);
+      const batch = shown.slice(_flRenderLimit, _flRenderLimit + 12);
+      footer.insertAdjacentHTML('beforebegin', batch.map(renderBoard).join(''));
+      _flRenderLimit += batch.length;
+      const left = shown.length - _flRenderLimit;
+      if (left <= 0) {
+        footer.remove();
+        _flSentObs = null;
+        return;
+      }
+      moreBtn.textContent = `আরও দেখো (${toBnNum(left)}টি বাকি)`;
+      _flSentObs?.observe(moreBtn);
     };
     moreBtn.addEventListener('click', loadMore);
     if (typeof IntersectionObserver === 'function') {
       _flSentObs = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting) && !document.getElementById('view-flow')?.classList.contains('hidden')) {
-          _flSentObs?.disconnect();
-          _flSentObs = null;
-          loadMore();
-        }
+        if (entries.some(e => e.isIntersecting) && !document.getElementById('view-flow')?.classList.contains('hidden')) loadMore();
       }, { rootMargin: '260px 0px' });
       _flSentObs.observe(moreBtn);
     }
@@ -14528,9 +14535,12 @@ window.PallaFlowAPI = {
     _flSubjFilter = 'all';
     _flChapterFilter = 'all';
     _flFilter = 'all';
-    if (pos >= 0) _flRenderLimit = Math.max(12, Math.ceil((pos + 1) / 12) * 12);
+    const search = document.getElementById('fl-search');
+    if (search) search.value = '';
     if (typeof showView === 'function') showView('flow');
     requestAnimationFrame(() => {
+      if (state.currentViewId !== 'flow') return;
+      _flRenderLimit = Math.max(12, Math.ceil((pos + 1) / 12) * 12);
       renderFlows({ keepLimit: true, force: true });
       const el = document.querySelector(`.ft-board[data-flow-id="${CSS && CSS.escape ? CSS.escape(id) : id}"]`);
       if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.outline = '2px solid #d946ef'; setTimeout(() => { el.style.outline = ''; }, 2400); }

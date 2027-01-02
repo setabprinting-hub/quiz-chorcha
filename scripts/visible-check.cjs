@@ -177,6 +177,17 @@ async function run(browser,url,width){
       await nav('flow');
       await page.waitForSelector('.flow-head h3',{timeout:18000});
       await check('flow');
+      if (theme==='dark') {
+        const preserved=await page.evaluate(()=>{
+          const list=document.querySelector('#fl-list');
+          const first=list.querySelector('[data-flow-id]');
+          const count=list.querySelectorAll('[data-flow-id]').length;
+          list.querySelector('#fl-load-more-btn').click();
+          const rows=[...list.querySelectorAll('[data-flow-id]')];
+          return first===rows[0] && rows.length===count+12 && new Set(rows.map(el=>el.dataset.flowId)).size===rows.length;
+        });
+        assert(preserved,'Appending flowcharts must retain existing boards and unique IDs');
+      }
       for (const top of [1400,1050]) {
         await page.evaluate(top=>window.scrollTo({top,behavior:'instant'}),top);
         await wait(700);
@@ -235,6 +246,16 @@ async function run(browser,url,width){
         }),m);
       assert(aligned,'Flow preview arrows must reach their product');
       await page.evaluate(()=>window.PallaQuickPeek.close());
+      const chip=page.locator('#qbank-questions-list [data-qp-kind="flow"]').first();
+      if (await chip.count()) {
+        await chip.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await wait(550);
+        if (m) await chip.tap(); else await chip.hover();
+        await page.waitForSelector('#palla-qp-card .ft-arrow-line',{timeout:5000});
+        await check('flow-chip');
+        await page.evaluate(()=>window.PallaQuickPeek.close());
+        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      }
       if (!m) {
         await page.locator('#qbank-open-add-drawer-btn').evaluate(el=>el.click());
         const input=page.locator('#pqb-drawer-bd textarea:visible').first();
