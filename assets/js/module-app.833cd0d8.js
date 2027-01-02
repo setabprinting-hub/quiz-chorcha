@@ -6524,13 +6524,19 @@
       renderGamePrefsUI();
     }
 
-    function applyTimerDialPrefs() {
+    let _dialPrefSig = '';
+    function applyTimerDialPrefs(force = false) {
       const p = state.gamePrefs;
+      const inBattleNow = Boolean(state.currentViewId === 'battle' && state.roomData && state.roomData.status === 'playing' && !document.documentElement.classList.contains('mcq-fullscreen-focus'));
+      const sig = `${inBattleNow ? 1 : 0}|${window.innerWidth || 0}x${window.innerHeight || 0}|${state.sidebarCollapsed ? 1 : 0}|${p.timerDialLook}|${p.timerDialAccent}|${p.timerDialSize}|${p.timerDialCorner}|${p.showBattleTimer}|${p.topHudMode}|${p.showCircularTimer}|${p.timerDialCustomPos?.x || ''},${p.timerDialCustomPos?.y || ''}`;
+      if (!force && sig === _dialPrefSig) return;
+      _dialPrefSig = sig;
       const dialEl = document.getElementById('edge-circular-timer');
       const secEl = document.getElementById('edge-circular-sec');
       const topRow = document.getElementById('edge-hud-top-row');
       const hudBox = document.getElementById('edge-hud-box');
       if (!dialEl) return;
+      if (!inBattleNow && dialEl.classList.contains('hidden')) return;
       if (hudBox) hudBox.classList.remove('dial-dock-drop-active');
       const hintEl = dialEl.querySelector('.dial-drag-hint');
       if (hintEl) hintEl.textContent = '⋮⋮ সরাও';
@@ -6854,9 +6860,17 @@
       if (typeof renderPortalPreview === 'function') renderPortalPreview();
     }
 
-    function applyStageHeaderLayout() {
+    let _stageHdrSig = '';
+    function applyStageHeaderLayout(force = false) {
       const p = state.gamePrefs;
       const isPC = (window.innerWidth || 1280) >= 1024;
+      const edgeHudBox = document.getElementById('edge-hud-box');
+      const dockElTmp = document.getElementById('battle-bottom-dock');
+      const hudBoxOpenTmp = Boolean(isPC && edgeHudBox && !edgeHudBox.classList.contains('hidden'));
+      const dockHiddenTmp = Boolean(!dockElTmp || dockElTmp.classList.contains('hidden'));
+      const sig = `${isPC ? 1 : 0}|${p.stageTitleBarPos}|${p.stageControlsPos}|${p.topHudMode}|${p.showProgressMeta}|${hudBoxOpenTmp ? 1 : 0}|${dockHiddenTmp ? 1 : 0}`;
+      if (!force && sig === _stageHdrSig) return;
+      _stageHdrSig = sig;
       const headerRow = document.getElementById('battle-stage-header-row');
       const bottomBar = document.getElementById('battle-stage-bottom-bar');
       const titleGroup = document.getElementById('battle-stage-title-group');
@@ -6865,7 +6879,6 @@
       const stageMenuBtn = document.getElementById('battle-stage-menu-btn');
       const commBtn = document.getElementById('battle-commentary-toggle-btn');
       const ansProg = document.getElementById('battle-answered-progress');
-      const edgeHudBox = document.getElementById('edge-hud-box');
       if (!headerRow || !bottomBar) return;
 
       const titlePos = ['fixed-top', 'bottom', 'hidden'].includes(p.stageTitleBarPos) ? p.stageTitleBarPos : 'fixed-top';
@@ -14641,6 +14654,10 @@ function showView(viewId, opts) {
           _flRenderLimit = 12;
         }
       }
+      if (prevView === 'formulas' && viewId !== 'formulas' && document.documentElement.classList.contains('formula-fullscreen-mode')) {
+        state.formulaFullscreen = false;
+        document.documentElement.classList.remove('formula-fullscreen-mode');
+      }
 
       document.querySelectorAll('.nav-item').forEach((btn) => {
         const active = btn.dataset.nav === viewId;
@@ -19562,16 +19579,28 @@ function showView(viewId, opts) {
       ]
     };
 
+    const _chMetaCache = new Map();
     function getChapterMetaForTopic(subject, paper, topic) {
-      const key = `${subject || 'physics'}_${paper === '2' ? '2' : '1'}`;
+      const pKey = paper === '2' ? '2' : '1';
+      const sKey = subject || 'physics';
+      const rawT = String(topic || '');
+      const cKey = `${sKey}|${pKey}|${rawT}`;
+      const hit = _chMetaCache.get(cKey);
+      if (hit) return hit;
+      const key = `${sKey}_${pKey}`;
       const list = SYLLABUS_CHAPTERS[key] || [];
-      const t = normalizeTopicName(topic);
+      const t = normalizeTopicName(rawT);
+      let res = null;
       for (let i = 0; i < list.length; i++) {
         if (list[i].title === t || list[i].re.test(t)) {
-          return { num: list[i].num, canonical: list[i].title };
+          res = { num: list[i].num, canonical: list[i].title };
+          break;
         }
       }
-      return { num: 99, canonical: t };
+      if (!res) res = { num: 99, canonical: t };
+      if (_chMetaCache.size > 500) _chMetaCache.clear();
+      _chMetaCache.set(cKey, res);
+      return res;
     }
     const ADMIN_FORMULAS_VER_KEY = 'qc3x_admin_formulas_ver_v1';
     const ADMIN_FORMULAS_DEL_KEY = 'qc3x_admin_formulas_del_v1';
@@ -20201,15 +20230,25 @@ function showView(viewId, opts) {
           if (kx) items.push({ ln, kx, isCard: Boolean(ln.closest('.formula-card')), hadFontSize: Boolean(kx.style.fontSize) });
         });
         if (!items.length) return;
-        // Pass 1: Reset any previous scaling
-        items.forEach(({ kx, hadFontSize }) => { if (hadFontSize) kx.style.fontSize = ''; });
-        // Pass 2: Batch all geometry reads in ONE layout pass
-        const updates = [];
-        items.forEach(({ ln, kx, isCard }) => {
+        // Pass 1: Read widths once; skip unchanged equations completely (ZERO redundant fontSize reset/reflow!)
+        const changed = [];
+        items.forEach(({ ln, kx, isCard, hadFontSize }) => {
           const box = isCard ? (ln.closest('.formula-eq-box') || ln) : ln;
-          const avail = box.clientWidth - (isCard ? 22 : 4);
+          const cw = box.clientWidth;
+          if (!cw || cw <= 60) return;
+          const avail = cw - (isCard ? 22 : 4);
+          const fSig = avail + '|' + (state.formulaFontScale || 1);
+          if (ln.dataset.fitW === fSig) return;
+          changed.push({ ln, kx, isCard, avail, fSig, hadFontSize });
+        });
+        if (!changed.length) return;
+        changed.forEach(({ kx, hadFontSize }) => { if (hadFontSize) kx.style.fontSize = ''; });
+        // Pass 2: Batch scrollWidth reads strictly for changed items
+        const updates = [];
+        changed.forEach(({ ln, kx, isCard, avail, fSig }) => {
+          ln.dataset.fitW = fSig;
           const need = kx.scrollWidth;
-          if (avail > 60 && need > avail + 2) {
+          if (need > avail + 2) {
             const minScale = isCard ? 0.68 : 0.62;
             const ratio = Math.max(minScale, Math.min(0.98, (avail / need) * 0.96));
             updates.push({ kx, size: `${ratio.toFixed(3)}em` });
@@ -20284,8 +20323,12 @@ function showView(viewId, opts) {
       return `<span class="formula-unit-latex math-render text-emerald-300">$${escapeHtml(conv)}$</span>${suffix ? `<div class="text-[9.5px] text-emerald-300/80 leading-tight mt-0.5">${escapeHtml(suffix)}</div>` : ''}`;
     }
 
+    const _normTopicCache = new Map();
     function normalizeTopicName(raw = '') {
-      let s = String(raw || '').normalize('NFC');
+      const rawStr = String(raw || '');
+      const cached = _normTopicCache.get(rawStr);
+      if (cached !== undefined) return cached;
+      let s = rawStr.normalize('NFC');
       // Unify composed/decomposed Bengali nukta letters (য় vs য়, ড় vs ড়, ঢ় vs ঢ়)
       s = s.replace(/\u09DF/g, '\u09AF\u09BC')
            .replace(/\u09DC/g, '\u09A1\u09BC')
@@ -20293,19 +20336,22 @@ function showView(viewId, opts) {
            .replace(/[\u200B\uFEFF]/g, '')
            .replace(/\s+/g, ' ')
            .trim();
-      if (!s) return 'সাধারণ';
+      let out = s;
+      if (!s) out = 'সাধারণ';
       // Canonicalize frequent Bengali textbook spelling variants so duplicates NEVER split into 2 tabs!
-      if (/নিউটন[িী][য়য]়?(?:ান|য়|য|ের)?\s*বলবিদ্যা|নিউটনীয়\s*বলবিদ্যা|নিউটনিয়ান\s*বলবিদ্যা/i.test(s)) return 'নিউটনীয় বলবিদ্যা';
-      if (/^ভৌত\s*জগত(?:\s*ও\s*পরিমাপ)?$/i.test(s)) return 'ভৌত জগৎ ও পরিমাপ';
-      if (/^গতিবিদ্যা\s*ও\s*প্রক্ষেপক$/i.test(s)) return 'গতিবিদ্যা';
-      if (/^জ(?:ড়|ড়)তার\s*ভ্রামক$/i.test(s)) return 'নিউটনীয় বলবিদ্যা';
-      if (/^ইলেকট্রনিকস$/i.test(s) || /সেমিকন্ডাক্টর\s*ও\s*ইলেকট্রনিকস$/i.test(s)) return 'সেমিকন্ডাক্টর ও ইলেকট্রনিক্স';
-      if (/^ত(?:ড়|ড়)ি[ৎত]\s*চুম্বক/i.test(s)) return 'তাড়িতচৌম্বক আবেশ';
-      if (/^আদর্শ\s*গ্যাস/i.test(s)) return 'আদর্শ গ্যাস ও গতিতত্ত্ব';
-      if (/^কাজ[,\s]+শক্তি/i.test(s)) return 'কাজ, শক্তি ও ক্ষমতা';
-      if (/^পর(?:া|্যা)বৃত্ত\s*গতি$/i.test(s)) return 'পর্যাবৃত্ত গতি';
-      if (/^পদার্থের\s*গাঠনিক/i.test(s)) return 'পদার্থের গাঠনিক ধর্ম';
-      return s;
+      else if (/নিউটন[িী][য়য]়?(?:ান|য়|য|ের)?\s*বলবিদ্যা|নিউটনীয়\s*বলবিদ্যা|নিউটনিয়ান\s*বলবিদ্যা/i.test(s)) out = 'নিউটনীয় বলবিদ্যা';
+      else if (/^ভৌত\s*জগত(?:\s*ও\s*পরিমাপ)?$/i.test(s)) out = 'ভৌত জগৎ ও পরিমাপ';
+      else if (/^গতিবিদ্যা\s*ও\s*প্রক্ষেপক$/i.test(s)) out = 'গতিবিদ্যা';
+      else if (/^জ(?:ড়|ড়)তার\s*ভ্রামক$/i.test(s)) out = 'নিউটনীয় বলবিদ্যা';
+      else if (/^ইলেকট্রনিকস$/i.test(s) || /সেমিকন্ডাক্টর\s*ও\s*ইলেকট্রনিকস$/i.test(s)) out = 'সেমিকন্ডাক্টর ও ইলেকট্রনিক্স';
+      else if (/^ত(?:ড়|ড়)ি[ৎত]\s*চুম্বক/i.test(s)) out = 'তাড়িতচৌম্বক আবেশ';
+      else if (/^আদর্শ\s*গ্যাস/i.test(s)) out = 'আদর্শ গ্যাস ও গতিতত্ত্ব';
+      else if (/^কাজ[,\s]+শক্তি/i.test(s)) out = 'কাজ, শক্তি ও ক্ষমতা';
+      else if (/^পর(?:া|্যা)বৃত্ত\s*গতি$/i.test(s)) out = 'পর্যাবৃত্ত গতি';
+      else if (/^পদার্থের\s*গাঠনিক/i.test(s)) out = 'পদার্থের গাঠনিক ধর্ম';
+      if (_normTopicCache.size > 500) _normTopicCache.clear();
+      _normTopicCache.set(rawStr, out);
+      return out;
     }
 
     // Automatic Bengali/English Sub-Topic Classifier (e.g. নিউটনীয় বলবিদ্যা -> ঘর্ষণ | রাস্তার ব্যাংকিং | জড়তার ভ্রামক | রকেট...)
@@ -22852,6 +22898,7 @@ function bindFormulaPreview(grid) {
       });
 
       // Dedicated Formula Fullscreen / Focus Reading Mode (All Devices!)
+      // Wrap in rAF? Wait: toggleFormulaFullscreen is already super snappy without blocking OS fullscreen on mobile!
       const toggleFormulaFullscreen = (forceState = null) => {
         const next = forceState === null ? !document.documentElement.classList.contains('formula-fullscreen-mode') : Boolean(forceState);
         state.formulaFullscreen = next;
@@ -22861,13 +22908,10 @@ function bindFormulaPreview(grid) {
         requestAnimationFrame(() => requestAnimationFrame(() => {
           document.documentElement.classList.remove('fs-switching');
           if (typeof window.__pallaUpdateJumpBarTop === 'function') window.__pallaUpdateJumpBarTop();
-          // No scroll event fires if the viewport switches at scrollY = 0.
           window.PallaFormulaChrome?.step();
         }));
         const vtBtn = document.getElementById('formula-fs-view-toggle');
         if (vtBtn) vtBtn.title = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';
-        // On mobile/touch devices, skip OS requestFullscreen() which causes a 300-800ms solid BLACK flash!
-        // Our CSS formula-fullscreen-mode already fills 100dvh edge-to-edge smoothly on frame 0.
         const isMobileTouch = (window.innerWidth || 0) <= 1023 ||
           Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
         if (!isMobileTouch) {
@@ -22879,11 +22923,12 @@ function bindFormulaPreview(grid) {
             }
           } catch (e) {}
         }
-        // Recompute edge-to-edge optimum spacing after layout settles
-        requestAnimationFrame(() => {
-          applyAllTopicOptimalWidths();
-          fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
-        });
+        setTimeout(() => {
+          requestAnimationFrame(() => {
+            applyAllTopicOptimalWidths();
+            fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+          });
+        }, 120);
       };
       document.getElementById('formula-fullscreen-btn')?.addEventListener('click', () => { SoundFX.click(); toggleFormulaFullscreen(true); });
       // Keep the exit action available while the sticky controls move between hosts.

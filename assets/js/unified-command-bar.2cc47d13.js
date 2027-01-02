@@ -411,8 +411,14 @@
     const dy = Math.max(-80, Math.min(80, y - lastY));
     lastY = y;
     if (window.visualViewport?.scale > 1) return;
-    const locked = overlayOpen || root.matches('.in-battle-active,.ft-fs-open,.menu-drawer-open,.palla-modal-open,.palla-peek-open') ||
-      document.activeElement?.matches('input,textarea,select,[contenteditable=true]') ||
+    const rl = root.classList;
+    const ae = document.activeElement;
+    const isEditing = Boolean(ae && ae !== document.body && ae !== document.documentElement && (
+      ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable
+    ));
+    const locked = overlayOpen || rl.contains('in-battle-active') || rl.contains('ft-fs-open') ||
+      rl.contains('menu-drawer-open') || rl.contains('palla-modal-open') || rl.contains('palla-peek-open') ||
+      isEditing ||
       (activeVault === 'view-formulas' && (holdAfterJump || window.PallaFormulaChrome?.isProgrammaticJump?.()));
     const wasDescending = descending;
     if (locked || y <= 16) {
@@ -562,12 +568,14 @@
     if (!rafId) rafId = requestAnimationFrame(onTick);
   }
 
+  let lastMobHdrH = 0;
   function syncMobHeaderHeight() {
     if (window.innerWidth >= 1024) return;
     const mh = document.getElementById('mobile-top-header');
-    if (!mh) return;
+    if (!mh || mh.classList.contains('hidden')) return;
     const h = Math.round(mh.getBoundingClientRect().height || 56);
-    if (h > 30 && h < 120) {
+    if (h > 30 && h < 120 && h !== lastMobHdrH) {
+      lastMobHdrH = h;
       document.documentElement.style.setProperty('--mob-top-h', h + 'px');
     }
   }

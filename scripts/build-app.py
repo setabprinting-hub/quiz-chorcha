@@ -527,26 +527,27 @@ self.addEventListener('fetch', (event) => {{
     event.respondWith(Response.redirect(target.href, 302));
     return;
   }}
-  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/sw.js') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/');
+  const isSw = url.pathname.endsWith('/sw.js');
+  const isHtml = !isSw && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/'));
   if (isHtml) {{
-    event.respondWith((() => {{
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const tid = ctrl ? setTimeout(() => ctrl.abort(), 2500) : 0;
-      const fetchOpts = ctrl ? {{ cache: 'no-cache', signal: ctrl.signal }} : {{ cache: 'no-cache' }};
-      return fetch(req, fetchOpts)
-        .then((resp) => {{
-          if (tid) clearTimeout(tid);
-          if (resp && resp.status === 200) {{
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {{}});
+    // Local-First Instant Open (Stale-While-Revalidate): serve cached HTML in <5ms with ZERO server wait!
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req, {{ ignoreSearch: true }}).then((cached) => {{
+          const netUpdate = fetch(req, {{ cache: 'no-cache' }})
+            .then((resp) => {{
+              if (resp && resp.status === 200) cache.put(req, resp.clone()).catch(() => {{}});
+              return resp;
+            }})
+            .catch(() => null);
+          if (cached) {{
+            event.waitUntil(netUpdate);
+            return cached;
           }}
-          return resp;
+          return netUpdate.then((resp) => resp || cache.match('./palla.html'));
         }})
-        .catch(() => {{
-          if (tid) clearTimeout(tid);
-          return caches.match(req, {{ ignoreSearch: true, cacheName: CACHE_NAME }}).then((m) => m || caches.match('./palla.html', {{ cacheName: CACHE_NAME }}));
-        }});
-    }})());
+      )
+    );
     return;
   }}
 

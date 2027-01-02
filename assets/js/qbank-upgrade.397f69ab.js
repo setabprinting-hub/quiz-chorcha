@@ -1051,11 +1051,22 @@
     if (ui.hasAlt) chips.push({ group: 'flag', v: 'hasAlt', l: 'বিকল্প', cls: '' });
     if (ui.hasTwist) chips.push({ group: 'flag', v: 'hasTwist', l: 'টুইস্ট', cls: '' });
 
-    // Memoized diagnostic check (NEVER run JSON.stringify across 400 Qs on every filter/keystroke!)
+    // Non-blocking background diagnostic check (NEVER run JSON.stringify across 2,425 Qs on click path!)
     const diagSig = `${ui.allItems.length}_${ui.allItems[0]?.id || ''}_${ui.allItems[ui.allItems.length - 1]?.id || ''}`;
     if (ui._diagSig !== diagSig) {
       ui._diagSig = diagSig;
-      ui._diagCache = E ? E.diagnoseCorruptedQuestions(ui.allItems) : { bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, ansMismatchCount: 0 };
+      ui._diagCache = ui._diagCache || { bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, ansMismatchCount: 0 };
+      const runDiag = () => {
+        if (ui._diagSig !== diagSig || !E) return;
+        try {
+          ui._diagCache = E.diagnoseCorruptedQuestions(ui.allItems);
+          const wt = ui._diagCache.bleedCount + ui._diagCache.rawHeaderCount + ui._diagCache.spoilerMediaCount + (ui._diagCache.ansMismatchCount || 0);
+          const btn = document.getElementById('pqb-open-diag-inline');
+          if (btn) btn.textContent = wt > 0 ? `ডায়াগনস্টিক (${bn(wt)})` : 'ডায়াগনস্টিক';
+        } catch (e) {}
+      };
+      if (typeof requestIdleCallback === 'function') setTimeout(() => requestIdleCallback(runDiag, { timeout: 2500 }), 1800);
+      else setTimeout(runDiag, 1800);
     }
     const diag = ui._diagCache || { bleedCount: 0, rawHeaderCount: 0, spoilerMediaCount: 0, ansMismatchCount: 0 };
     const warnTotal = diag.bleedCount + diag.rawHeaderCount + diag.spoilerMediaCount + (diag.ansMismatchCount || 0);

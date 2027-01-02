@@ -7188,10 +7188,7 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       transition-delay: 0ms !important;
       scroll-behavior: auto !important;
     }
-    html.fs-switching,
-    html.fs-switching *,
-    html.fs-switching *::before,
-    html.fs-switching *::after {
+    html.fs-switching :is(#view-formulas, #formula-chrome-stack, #sidebar, #mobile-top-header, #palla-bottom-nav) {
       transition: none !important;
       animation: none !important;
     }
@@ -17736,13 +17733,19 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       renderGamePrefsUI();
     }
 
-    function applyTimerDialPrefs() {
+    let _dialPrefSig = '';
+    function applyTimerDialPrefs(force = false) {
       const p = state.gamePrefs;
+      const inBattleNow = Boolean(state.currentViewId === 'battle' && state.roomData && state.roomData.status === 'playing' && !document.documentElement.classList.contains('mcq-fullscreen-focus'));
+      const sig = `${inBattleNow ? 1 : 0}|${window.innerWidth || 0}x${window.innerHeight || 0}|${state.sidebarCollapsed ? 1 : 0}|${p.timerDialLook}|${p.timerDialAccent}|${p.timerDialSize}|${p.timerDialCorner}|${p.showBattleTimer}|${p.topHudMode}|${p.showCircularTimer}|${p.timerDialCustomPos?.x || ''},${p.timerDialCustomPos?.y || ''}`;
+      if (!force && sig === _dialPrefSig) return;
+      _dialPrefSig = sig;
       const dialEl = document.getElementById('edge-circular-timer');
       const secEl = document.getElementById('edge-circular-sec');
       const topRow = document.getElementById('edge-hud-top-row');
       const hudBox = document.getElementById('edge-hud-box');
       if (!dialEl) return;
+      if (!inBattleNow && dialEl.classList.contains('hidden')) return;
       if (hudBox) hudBox.classList.remove('dial-dock-drop-active');
       const hintEl = dialEl.querySelector('.dial-drag-hint');
       if (hintEl) hintEl.textContent = '⋮⋮ সরাও';
@@ -18066,9 +18069,17 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       if (typeof renderPortalPreview === 'function') renderPortalPreview();
     }
 
-    function applyStageHeaderLayout() {
+    let _stageHdrSig = '';
+    function applyStageHeaderLayout(force = false) {
       const p = state.gamePrefs;
       const isPC = (window.innerWidth || 1280) >= 1024;
+      const edgeHudBox = document.getElementById('edge-hud-box');
+      const dockElTmp = document.getElementById('battle-bottom-dock');
+      const hudBoxOpenTmp = Boolean(isPC && edgeHudBox && !edgeHudBox.classList.contains('hidden'));
+      const dockHiddenTmp = Boolean(!dockElTmp || dockElTmp.classList.contains('hidden'));
+      const sig = `${isPC ? 1 : 0}|${p.stageTitleBarPos}|${p.stageControlsPos}|${p.topHudMode}|${p.showProgressMeta}|${hudBoxOpenTmp ? 1 : 0}|${dockHiddenTmp ? 1 : 0}`;
+      if (!force && sig === _stageHdrSig) return;
+      _stageHdrSig = sig;
       const headerRow = document.getElementById('battle-stage-header-row');
       const bottomBar = document.getElementById('battle-stage-bottom-bar');
       const titleGroup = document.getElementById('battle-stage-title-group');
@@ -18077,7 +18088,6 @@ html.light-mode #view-dashboard{--c:#fff;--l:#e2e8f0;--t:#0f172a;--m:#64748b}
       const stageMenuBtn = document.getElementById('battle-stage-menu-btn');
       const commBtn = document.getElementById('battle-commentary-toggle-btn');
       const ansProg = document.getElementById('battle-answered-progress');
-      const edgeHudBox = document.getElementById('edge-hud-box');
       if (!headerRow || !bottomBar) return;
 
       const titlePos = ['fixed-top', 'bottom', 'hidden'].includes(p.stageTitleBarPos) ? p.stageTitleBarPos : 'fixed-top';
@@ -25853,6 +25863,10 @@ function showView(viewId, opts) {
           _flRenderLimit = 12;
         }
       }
+      if (prevView === 'formulas' && viewId !== 'formulas' && document.documentElement.classList.contains('formula-fullscreen-mode')) {
+        state.formulaFullscreen = false;
+        document.documentElement.classList.remove('formula-fullscreen-mode');
+      }
 
       document.querySelectorAll('.nav-item').forEach((btn) => {
         const active = btn.dataset.nav === viewId;
@@ -30774,16 +30788,28 @@ function showView(viewId, opts) {
       ]
     };
 
+    const _chMetaCache = new Map();
     function getChapterMetaForTopic(subject, paper, topic) {
-      const key = `${subject || 'physics'}_${paper === '2' ? '2' : '1'}`;
+      const pKey = paper === '2' ? '2' : '1';
+      const sKey = subject || 'physics';
+      const rawT = String(topic || '');
+      const cKey = `${sKey}|${pKey}|${rawT}`;
+      const hit = _chMetaCache.get(cKey);
+      if (hit) return hit;
+      const key = `${sKey}_${pKey}`;
       const list = SYLLABUS_CHAPTERS[key] || [];
-      const t = normalizeTopicName(topic);
+      const t = normalizeTopicName(rawT);
+      let res = null;
       for (let i = 0; i < list.length; i++) {
         if (list[i].title === t || list[i].re.test(t)) {
-          return { num: list[i].num, canonical: list[i].title };
+          res = { num: list[i].num, canonical: list[i].title };
+          break;
         }
       }
-      return { num: 99, canonical: t };
+      if (!res) res = { num: 99, canonical: t };
+      if (_chMetaCache.size > 500) _chMetaCache.clear();
+      _chMetaCache.set(cKey, res);
+      return res;
     }
     const ADMIN_FORMULAS_VER_KEY = 'qc3x_admin_formulas_ver_v1';
     const ADMIN_FORMULAS_DEL_KEY = 'qc3x_admin_formulas_del_v1';
@@ -31377,15 +31403,25 @@ function showView(viewId, opts) {
           if (kx) items.push({ ln, kx, isCard: Boolean(ln.closest('.formula-card')), hadFontSize: Boolean(kx.style.fontSize) });
         });
         if (!items.length) return;
-        // Pass 1: Reset any previous scaling
-        items.forEach(({ kx, hadFontSize }) => { if (hadFontSize) kx.style.fontSize = ''; });
-        // Pass 2: Batch all geometry reads in ONE layout pass
-        const updates = [];
-        items.forEach(({ ln, kx, isCard }) => {
+        // Pass 1: Read widths once; skip unchanged equations completely (ZERO redundant fontSize reset/reflow!)
+        const changed = [];
+        items.forEach(({ ln, kx, isCard, hadFontSize }) => {
           const box = isCard ? (ln.closest('.formula-eq-box') || ln) : ln;
-          const avail = box.clientWidth - (isCard ? 22 : 4);
+          const cw = box.clientWidth;
+          if (!cw || cw <= 60) return;
+          const avail = cw - (isCard ? 22 : 4);
+          const fSig = avail + '|' + (state.formulaFontScale || 1);
+          if (ln.dataset.fitW === fSig) return;
+          changed.push({ ln, kx, isCard, avail, fSig, hadFontSize });
+        });
+        if (!changed.length) return;
+        changed.forEach(({ kx, hadFontSize }) => { if (hadFontSize) kx.style.fontSize = ''; });
+        // Pass 2: Batch scrollWidth reads strictly for changed items
+        const updates = [];
+        changed.forEach(({ ln, kx, isCard, avail, fSig }) => {
+          ln.dataset.fitW = fSig;
           const need = kx.scrollWidth;
-          if (avail > 60 && need > avail + 2) {
+          if (need > avail + 2) {
             const minScale = isCard ? 0.68 : 0.62;
             const ratio = Math.max(minScale, Math.min(0.98, (avail / need) * 0.96));
             updates.push({ kx, size: `${ratio.toFixed(3)}em` });
@@ -31460,8 +31496,12 @@ function showView(viewId, opts) {
       return `<span class="formula-unit-latex math-render text-emerald-300">$${escapeHtml(conv)}$</span>${suffix ? `<div class="text-[9.5px] text-emerald-300/80 leading-tight mt-0.5">${escapeHtml(suffix)}</div>` : ''}`;
     }
 
+    const _normTopicCache = new Map();
     function normalizeTopicName(raw = '') {
-      let s = String(raw || '').normalize('NFC');
+      const rawStr = String(raw || '');
+      const cached = _normTopicCache.get(rawStr);
+      if (cached !== undefined) return cached;
+      let s = rawStr.normalize('NFC');
       // Unify composed/decomposed Bengali nukta letters (য় vs য়, ড় vs ড়, ঢ় vs ঢ়)
       s = s.replace(/\u09DF/g, '\u09AF\u09BC')
            .replace(/\u09DC/g, '\u09A1\u09BC')
@@ -31469,19 +31509,22 @@ function showView(viewId, opts) {
            .replace(/[\u200B\uFEFF]/g, '')
            .replace(/\s+/g, ' ')
            .trim();
-      if (!s) return 'সাধারণ';
+      let out = s;
+      if (!s) out = 'সাধারণ';
       // Canonicalize frequent Bengali textbook spelling variants so duplicates NEVER split into 2 tabs!
-      if (/নিউটন[িী][য়য]়?(?:ান|য়|য|ের)?\s*বলবিদ্যা|নিউটনীয়\s*বলবিদ্যা|নিউটনিয়ান\s*বলবিদ্যা/i.test(s)) return 'নিউটনীয় বলবিদ্যা';
-      if (/^ভৌত\s*জগত(?:\s*ও\s*পরিমাপ)?$/i.test(s)) return 'ভৌত জগৎ ও পরিমাপ';
-      if (/^গতিবিদ্যা\s*ও\s*প্রক্ষেপক$/i.test(s)) return 'গতিবিদ্যা';
-      if (/^জ(?:ড়|ড়)তার\s*ভ্রামক$/i.test(s)) return 'নিউটনীয় বলবিদ্যা';
-      if (/^ইলেকট্রনিকস$/i.test(s) || /সেমিকন্ডাক্টর\s*ও\s*ইলেকট্রনিকস$/i.test(s)) return 'সেমিকন্ডাক্টর ও ইলেকট্রনিক্স';
-      if (/^ত(?:ড়|ড়)ি[ৎত]\s*চুম্বক/i.test(s)) return 'তাড়িতচৌম্বক আবেশ';
-      if (/^আদর্শ\s*গ্যাস/i.test(s)) return 'আদর্শ গ্যাস ও গতিতত্ত্ব';
-      if (/^কাজ[,\s]+শক্তি/i.test(s)) return 'কাজ, শক্তি ও ক্ষমতা';
-      if (/^পর(?:া|্যা)বৃত্ত\s*গতি$/i.test(s)) return 'পর্যাবৃত্ত গতি';
-      if (/^পদার্থের\s*গাঠনিক/i.test(s)) return 'পদার্থের গাঠনিক ধর্ম';
-      return s;
+      else if (/নিউটন[িী][য়য]়?(?:ান|য়|য|ের)?\s*বলবিদ্যা|নিউটনীয়\s*বলবিদ্যা|নিউটনিয়ান\s*বলবিদ্যা/i.test(s)) out = 'নিউটনীয় বলবিদ্যা';
+      else if (/^ভৌত\s*জগত(?:\s*ও\s*পরিমাপ)?$/i.test(s)) out = 'ভৌত জগৎ ও পরিমাপ';
+      else if (/^গতিবিদ্যা\s*ও\s*প্রক্ষেপক$/i.test(s)) out = 'গতিবিদ্যা';
+      else if (/^জ(?:ড়|ড়)তার\s*ভ্রামক$/i.test(s)) out = 'নিউটনীয় বলবিদ্যা';
+      else if (/^ইলেকট্রনিকস$/i.test(s) || /সেমিকন্ডাক্টর\s*ও\s*ইলেকট্রনিকস$/i.test(s)) out = 'সেমিকন্ডাক্টর ও ইলেকট্রনিক্স';
+      else if (/^ত(?:ড়|ড়)ি[ৎত]\s*চুম্বক/i.test(s)) out = 'তাড়িতচৌম্বক আবেশ';
+      else if (/^আদর্শ\s*গ্যাস/i.test(s)) out = 'আদর্শ গ্যাস ও গতিতত্ত্ব';
+      else if (/^কাজ[,\s]+শক্তি/i.test(s)) out = 'কাজ, শক্তি ও ক্ষমতা';
+      else if (/^পর(?:া|্যা)বৃত্ত\s*গতি$/i.test(s)) out = 'পর্যাবৃত্ত গতি';
+      else if (/^পদার্থের\s*গাঠনিক/i.test(s)) out = 'পদার্থের গাঠনিক ধর্ম';
+      if (_normTopicCache.size > 500) _normTopicCache.clear();
+      _normTopicCache.set(rawStr, out);
+      return out;
     }
 
     // Automatic Bengali/English Sub-Topic Classifier (e.g. নিউটনীয় বলবিদ্যা -> ঘর্ষণ | রাস্তার ব্যাংকিং | জড়তার ভ্রামক | রকেট...)
@@ -33833,6 +33876,7 @@ function showView(viewId, opts) {
       });
 
       // Dedicated Formula Fullscreen / Focus Reading Mode (All Devices!)
+      // Wrap in rAF? Wait: toggleFormulaFullscreen is already super snappy without blocking OS fullscreen on mobile!
       const toggleFormulaFullscreen = (forceState = null) => {
         const next = forceState === null ? !document.documentElement.classList.contains('formula-fullscreen-mode') : Boolean(forceState);
         state.formulaFullscreen = next;
@@ -33842,13 +33886,10 @@ function showView(viewId, opts) {
         requestAnimationFrame(() => requestAnimationFrame(() => {
           document.documentElement.classList.remove('fs-switching');
           if (typeof window.__pallaUpdateJumpBarTop === 'function') window.__pallaUpdateJumpBarTop();
-          // No scroll event fires if the viewport switches at scrollY = 0.
           window.PallaFormulaChrome?.step();
         }));
         const vtBtn = document.getElementById('formula-fs-view-toggle');
         if (vtBtn) vtBtn.title = (state.formulaViewMode === 'card') ? 'বই শিটে যাও' : 'কার্ডে যাও';
-        // On mobile/touch devices, skip OS requestFullscreen() which causes a 300-800ms solid BLACK flash!
-        // Our CSS formula-fullscreen-mode already fills 100dvh edge-to-edge smoothly on frame 0.
         const isMobileTouch = (window.innerWidth || 0) <= 1023 ||
           Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
         if (!isMobileTouch) {
@@ -33860,11 +33901,12 @@ function showView(viewId, opts) {
             }
           } catch (e) {}
         }
-        // Recompute edge-to-edge optimum spacing after layout settles
-        requestAnimationFrame(() => {
-          applyAllTopicOptimalWidths();
-          fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
-        });
+        setTimeout(() => {
+          requestAnimationFrame(() => {
+            applyAllTopicOptimalWidths();
+            fitFormulaEquationsToCells(document.getElementById('formula-list-grid'));
+          });
+        }, 120);
       };
       document.getElementById('formula-fullscreen-btn')?.addEventListener('click', () => { SoundFX.click(); toggleFormulaFullscreen(true); });
       // Keep the exit action available while the sticky controls move between hosts.
@@ -37621,19 +37663,32 @@ function showView(viewId, opts) {
 
     const root = document.documentElement;
 
-    /* ---- A. Unified Active Scroller Detector (window OR nested scroll container) ---- */
-    function resolveScrollRoot() {
+    /* ---- A. Unified Active Scroller Detector (Zero Forced Layout Thrash!) ---- */
+    let _cachedScroller = null;
+    let _cachedScrollerSig = '';
+    function resolveScrollRoot(forceCheck = false) {
+      const isFs = root.classList.contains('formula-fullscreen-mode');
+      const sig = (isFs ? '1' : '0') + ':' + (root.dataset.workspaceView || '');
+      if (!forceCheck && _cachedScroller && _cachedScrollerSig === sig) return _cachedScroller;
+      _cachedScrollerSig = sig;
+      // On Palla, normal mode always scrolls window — skip walking DOM & reading scrollHeight!
+      if (!isFs) {
+        _cachedScroller = window;
+        return window;
+      }
       const vf = document.getElementById('view-formulas');
       let node = vf;
       while (node && node !== document.body && node !== document.documentElement) {
         try {
           const cs = getComputedStyle(node);
-          if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 2) {
+          if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') {
+            _cachedScroller = node;
             return node;
           }
         } catch (e) {}
         node = node.parentElement;
       }
+      _cachedScroller = window;
       return window;
     }
 
@@ -37719,11 +37774,11 @@ function showView(viewId, opts) {
     }
 
     function isShownEl(el) {
-      if (!el) return false;
-      const cs = getComputedStyle(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+      if (!el || el.hidden || el.classList?.contains('hidden')) return false;
       const r = el.getBoundingClientRect();
-      return r.width > 1 && r.height > 1;
+      if (r.width <= 1 || r.height <= 1) return false;
+      const cs = getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0';
     }
 
     /* ---- C. Single State Machine (DOWN = SHOW, UP = HIDE; ZERO pinned override!) ---- */
@@ -37765,9 +37820,18 @@ function showView(viewId, opts) {
       }
     }
 
+    function setRootVarCached(k, v) {
+      const sv = String(v);
+      const cache = st.lastVars || (st.lastVars = Object.create(null));
+      if (cache[k] === sv) return;
+      cache[k] = sv;
+      root.style.setProperty(k, sv);
+    }
+
     function measureGeometryNow() {
       st.geomRaf = 0;
       const { stack, chipBar, tblBar, shield: shEl } = ensurePortaled();
+      const openNow = isFormulaOpen();
       const vw = window.innerWidth || root.clientWidth || 360;
       const isFormulaFs = root.classList.contains('formula-fullscreen-mode');
       const isImmersiveFs = root.classList.contains('immersive-fullscreen') && !root.classList.contains('in-battle-active');
@@ -37778,6 +37842,7 @@ function showView(viewId, opts) {
       const hero = document.getElementById('formula-hero-header');
       const filterCard = document.getElementById('formula-filter-card');
 
+      // === PASS 1: BATCH ALL DOM/LAYOUT READS FIRST (ZERO read-after-write thrashing!) ===
       let topOffset = 0;
       let stackTop = 0;
       let topPad = 0;
@@ -37785,61 +37850,52 @@ function showView(viewId, opts) {
       let padL = 8;
       let padR = 8;
       let noTopHdr = false;
+      let fsBarHMeasured = 0;
+      let expShown = false;
 
       if (isFormulaFs) {
-        const fsH = (fsBar && fsBar.offsetHeight > 0) ? Math.round(fsBar.offsetHeight) : 46;
+        fsBarHMeasured = (fsBar && fsBar.offsetHeight > 0) ? Math.round(fsBar.offsetHeight) : 46;
         stackTop = 0;
-        topOffset = fsH;
+        topOffset = fsBarHMeasured;
         leftOffset = 0;
-        root.style.setProperty('--fs-bar-h', fsH + 'px');
       } else {
-        root.style.setProperty('--fs-bar-h', '0px');
         if (vw >= 1024) {
           const sb = document.getElementById('sidebar');
           if (sb && !sb.classList.contains('pc-collapsed') && isShownEl(sb)) {
             const sr = sb.getBoundingClientRect();
             if (sr.right > 20 && sr.left >= -2) leftOffset = Math.round(sr.right);
           }
+          if (leftOffset === 0 && isShownEl(expBtn)) {
+            expShown = true;
+            const er = expBtn.getBoundingClientRect();
+            padL = Math.max(isImmersiveFs ? 42 : 48, Math.ceil(er.right + 8));
+          }
         }
         if (isImmersiveFs) {
           stackTop = 0;
-          const pillShown = isShownEl(fsPill);
-          if (vw < 1024 && pillShown) {
+          noTopHdr = true;
+          if (vw < 1024 && isShownEl(fsPill)) {
             const pr = fsPill.getBoundingClientRect();
             topPad = Math.max(0, Math.round(pr.bottom + 4));
-            topOffset = 0;
-            noTopHdr = true;
-          } else {
-            topPad = 0;
-            topOffset = 0;
-            noTopHdr = true;
-            if (leftOffset === 0 && vw >= 1024 && isShownEl(expBtn)) {
-              const er = expBtn.getBoundingClientRect();
-              padL = Math.max(42, Math.ceil(er.right + 8));
-            }
           }
-        } else {
-          if (vw < 1024) {
-            if (isShownEl(mobHdr)) {
-              const hr = mobHdr.getBoundingClientRect();
-              topOffset = Math.max(0, Math.round(hr.bottom > 0 ? hr.bottom : hr.height));
-            } else {
-              noTopHdr = true;
-            }
-          } else if (leftOffset === 0 && isShownEl(expBtn)) {
-            const er = expBtn.getBoundingClientRect();
-            padL = Math.max(48, Math.ceil(er.right + 8));
+        } else if (vw < 1024) {
+          if (isShownEl(mobHdr)) {
+            const hr = mobHdr.getBoundingClientRect();
+            topOffset = Math.max(0, Math.round(hr.bottom > 0 ? hr.bottom : hr.height));
+          } else {
+            noTopHdr = true;
           }
         }
       }
 
-      if (noTopHdr) root.setAttribute('data-no-top-hdr', '1');
-      else root.removeAttribute('data-no-top-hdr');
+      const heroHidden = openNow ? (!hero || !isShownEl(hero)) : false;
+      const filterHidden = openNow ? (!filterCard || !isShownEl(filterCard)) : false;
+      const chipHRead = (chipBar && openNow && !stack?.classList.contains('hidden')) ? chipBar.offsetHeight : 0;
+      const tblHRead = (tblBar && openNow && !tblBar.classList.contains('hidden')) ? tblBar.offsetHeight : 0;
+      const stackHRead = (stack && openNow && !stack.classList.contains('hidden')) ? stack.offsetHeight : 0;
+      const sm = openNow ? getScrollMetrics(st.scroller) : null;
 
-      const heroHidden = !hero || !isShownEl(hero);
-      const filterHidden = !filterCard || !isShownEl(filterCard);
-      root.classList.toggle('formula-chrome-collapsed', isFormulaOpen() && heroHidden && filterHidden);
-
+      // === PASS 2: BATCH ALL STYLE/CLASS/ATTR WRITES (guarded by equality caches!) ===
       if (!isImmersiveFs) stackTop = topOffset;
       st.cachedTopOffset = topOffset;
       st.cachedStackTop = stackTop;
@@ -37848,42 +37904,59 @@ function showView(viewId, opts) {
       st.cachedIsFs = isFormulaFs;
       st.cachedIsImmFs = isImmersiveFs;
       st.els = { stack, chipBar, tblBar };
-      root.style.setProperty('--fcs-top', stackTop + 'px');
-      root.style.setProperty('--fcs-left', leftOffset + 'px');
-      root.style.setProperty('--sidebar-w', leftOffset + 'px');
-      root.setAttribute('data-formulas-open', isFormulaOpen() ? '1' : '0');
-      root.style.setProperty('--fcs-top-pad', isImmersiveFs && topPad > 0 ? topPad + 'px' : 'env(safe-area-inset-top, 0px)');
-      root.style.setProperty('--active-header-h', topOffset + 'px');
-      root.style.setProperty('--active-top-offset', topOffset + 'px');
-      root.style.setProperty('--mobile-header-h', (vw < 1024 ? topOffset : 0) + 'px');
-      root.style.setProperty('--jumper-top', topOffset + 'px');
 
-      const openNow = isFormulaOpen();
-      if (stack) {
-        stack.classList.toggle('hidden', !openNow);
-      }
-      if (shEl) {
-        shEl.classList.toggle('hidden', !(isImmersiveFs && openNow));
-      }
-      if (chipBar) {
-        const expDocked = !isFormulaFs && vw >= 1024 && leftOffset === 0 && isShownEl(expBtn);
-        chipBar.classList.toggle('has-docked-menu-btn', expDocked);
-        chipBar.style.setProperty('--fdjh-pad-l', padL + 'px');
-        chipBar.style.setProperty('--fdjh-pad-r', padR + 'px');
-        const ch = chipBar.offsetHeight;
-        if (ch > 0) st.cachedChipH = Math.round(ch);
-      }
-      root.style.setProperty('--chip-bar-h', (st.cachedChipH || 34) + 'px');
-      if (tblBar && !tblBar.classList.contains('hidden') && tblBar.offsetHeight > 0) {
-        st.cachedTblH = Math.round(tblBar.offsetHeight);
-      }
-      const fsBarH = (isFormulaFs && fsBar && fsBar.offsetHeight > 0) ? Math.round(fsBar.offsetHeight) : 0;
-      const stackH = stack && openNow ? Math.max(isFormulaFs ? fsBarH : (st.cachedChipH || 34), Math.round(stack.offsetHeight)) : (st.cachedChipH || 34);
+      if (chipHRead > 0) st.cachedChipH = Math.round(chipHRead);
+      if (tblHRead > 0) st.cachedTblH = Math.round(tblHRead);
+      const fsBarH = isFormulaFs ? fsBarHMeasured : 0;
+      const stackH = openNow
+        ? Math.max(isFormulaFs ? fsBarH : (st.cachedChipH || 34), Math.round(stackHRead || 0))
+        : (st.cachedChipH || 34);
       st.cachedStackH = stackH;
       st.cachedFsBarH = fsBarH;
-      const sm = getScrollMetrics(st.scroller);
-      st.cachedMaxScrollY = Math.max(0, (sm.scrollHeight || 0) - (sm.clientHeight || 0));
-      root.style.setProperty('--chrome-stack-h', (isFormulaFs && openNow ? (fsBarH || 46) : 0) + 'px');
+      if (sm) st.cachedMaxScrollY = Math.max(0, (sm.scrollHeight || 0) - (sm.clientHeight || 0));
+
+      const hasNoTopHdr = root.getAttribute('data-no-top-hdr') === '1';
+      if (noTopHdr !== hasNoTopHdr) {
+        if (noTopHdr) root.setAttribute('data-no-top-hdr', '1');
+        else root.removeAttribute('data-no-top-hdr');
+      }
+      const collapsedNow = openNow && heroHidden && filterHidden;
+      if (root.classList.contains('formula-chrome-collapsed') !== collapsedNow) {
+        root.classList.toggle('formula-chrome-collapsed', collapsedNow);
+      }
+      const fOpenStr = openNow ? '1' : '0';
+      if (root.getAttribute('data-formulas-open') !== fOpenStr) {
+        root.setAttribute('data-formulas-open', fOpenStr);
+      }
+
+      setRootVarCached('--fs-bar-h', (isFormulaFs ? fsBarHMeasured : 0) + 'px');
+      setRootVarCached('--fcs-top', stackTop + 'px');
+      setRootVarCached('--fcs-left', leftOffset + 'px');
+      setRootVarCached('--sidebar-w', leftOffset + 'px');
+      setRootVarCached('--fcs-top-pad', isImmersiveFs && topPad > 0 ? topPad + 'px' : 'env(safe-area-inset-top, 0px)');
+      setRootVarCached('--active-header-h', topOffset + 'px');
+      setRootVarCached('--active-top-offset', topOffset + 'px');
+      setRootVarCached('--mobile-header-h', (vw < 1024 ? topOffset : 0) + 'px');
+      setRootVarCached('--jumper-top', topOffset + 'px');
+      setRootVarCached('--chip-bar-h', (st.cachedChipH || 34) + 'px');
+      setRootVarCached('--chrome-stack-h', (isFormulaFs && openNow ? (fsBarH || 46) : 0) + 'px');
+
+      if (stack && stack.classList.contains('hidden') !== !openNow) {
+        stack.classList.toggle('hidden', !openNow);
+      }
+      const hideShield = !(isImmersiveFs && openNow);
+      if (shEl && shEl.classList.contains('hidden') !== hideShield) {
+        shEl.classList.toggle('hidden', hideShield);
+      }
+      if (chipBar) {
+        const expDocked = !isFormulaFs && vw >= 1024 && leftOffset === 0 && expShown;
+        if (chipBar.classList.contains('has-docked-menu-btn') !== expDocked) {
+          chipBar.classList.toggle('has-docked-menu-btn', expDocked);
+        }
+        const padLS = padL + 'px', padRS = padR + 'px';
+        if (st.lastPadL !== padLS) { st.lastPadL = padLS; chipBar.style.setProperty('--fdjh-pad-l', padLS); }
+        if (st.lastPadR !== padRS) { st.lastPadR = padRS; chipBar.style.setProperty('--fdjh-pad-r', padRS); }
+      }
     }
 
     function syncGeometry() {
@@ -40706,15 +40779,19 @@ ${buildSampleJson()}
       return toks;
     }
 
+    const _rfMemo = new Map();
     function resolveFormulasForQuestion(q, limit) {
       const all = getAllFormulas();
       const maxN = Math.max(1, Number(limit || 3));
       if (!q || !all.length) return { mode: 'none', formulas: [], bestScore: 0 };
+      const memoKey = (q.id || '') + '|' + all.length + '|' + maxN;
+      if (q.id && _rfMemo.has(memoKey)) return _rfMemo.get(memoKey);
+      const saveMemo = (res) => { if (q.id) { if (_rfMemo.size > 600) _rfMemo.clear(); _rfMemo.set(memoKey, res); } return res; };
 
       if (Array.isArray(q.formulaIds) && q.formulaIds.length) {
         const idSet = new Set(q.formulaIds);
         const exact = all.filter((f) => idSet.has(f.id));
-        if (exact.length) return { mode: 'exact', formulas: exact.slice(0, maxN), bestScore: 999 };
+        if (exact.length) return saveMemo({ mode: 'exact', formulas: exact.slice(0, maxN), bestScore: 999 });
       }
 
       const qTopics = getItemTopics(q);
@@ -40838,7 +40915,7 @@ ${buildSampleJson()}
       scored.sort((a, b) => b.score - a.score);
       const top = scored[0];
       const mode = (top.exprMatched || top.score >= 78) ? 'matched' : (top.chHit ? 'topic' : 'auto');
-      return { mode, formulas: scored.slice(0, maxN).map((x) => x.f), bestScore: top.score };
+      return saveMemo({ mode, formulas: scored.slice(0, maxN).map((x) => x.f), bestScore: top.score });
     }
 
     function ensureReturnPill() {

@@ -2353,19 +2353,32 @@ window.addEventListener('beforeprint',()=>{
 
     const root = document.documentElement;
 
-    /* ---- A. Unified Active Scroller Detector (window OR nested scroll container) ---- */
-    function resolveScrollRoot() {
+    /* ---- A. Unified Active Scroller Detector (Zero Forced Layout Thrash!) ---- */
+    let _cachedScroller = null;
+    let _cachedScrollerSig = '';
+    function resolveScrollRoot(forceCheck = false) {
+      const isFs = root.classList.contains('formula-fullscreen-mode');
+      const sig = (isFs ? '1' : '0') + ':' + (root.dataset.workspaceView || '');
+      if (!forceCheck && _cachedScroller && _cachedScrollerSig === sig) return _cachedScroller;
+      _cachedScrollerSig = sig;
+      // On Palla, normal mode always scrolls window — skip walking DOM & reading scrollHeight!
+      if (!isFs) {
+        _cachedScroller = window;
+        return window;
+      }
       const vf = document.getElementById('view-formulas');
       let node = vf;
       while (node && node !== document.body && node !== document.documentElement) {
         try {
           const cs = getComputedStyle(node);
-          if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 2) {
+          if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') {
+            _cachedScroller = node;
             return node;
           }
         } catch (e) {}
         node = node.parentElement;
       }
+      _cachedScroller = window;
       return window;
     }
 
@@ -2451,11 +2464,11 @@ window.addEventListener('beforeprint',()=>{
     }
 
     function isShownEl(el) {
-      if (!el) return false;
-      const cs = getComputedStyle(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+      if (!el || el.hidden || el.classList?.contains('hidden')) return false;
       const r = el.getBoundingClientRect();
-      return r.width > 1 && r.height > 1;
+      if (r.width <= 1 || r.height <= 1) return false;
+      const cs = getComputedStyle(el);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0';
     }
 
     /* ---- C. Single State Machine (DOWN = SHOW, UP = HIDE; ZERO pinned override!) ---- */
@@ -2497,9 +2510,18 @@ window.addEventListener('beforeprint',()=>{
       }
     }
 
+    function setRootVarCached(k, v) {
+      const sv = String(v);
+      const cache = st.lastVars || (st.lastVars = Object.create(null));
+      if (cache[k] === sv) return;
+      cache[k] = sv;
+      root.style.setProperty(k, sv);
+    }
+
     function measureGeometryNow() {
       st.geomRaf = 0;
       const { stack, chipBar, tblBar, shield: shEl } = ensurePortaled();
+      const openNow = isFormulaOpen();
       const vw = window.innerWidth || root.clientWidth || 360;
       const isFormulaFs = root.classList.contains('formula-fullscreen-mode');
       const isImmersiveFs = root.classList.contains('immersive-fullscreen') && !root.classList.contains('in-battle-active');
@@ -2510,6 +2532,7 @@ window.addEventListener('beforeprint',()=>{
       const hero = document.getElementById('formula-hero-header');
       const filterCard = document.getElementById('formula-filter-card');
 
+      // === PASS 1: BATCH ALL DOM/LAYOUT READS FIRST (ZERO read-after-write thrashing!) ===
       let topOffset = 0;
       let stackTop = 0;
       let topPad = 0;
@@ -2517,61 +2540,52 @@ window.addEventListener('beforeprint',()=>{
       let padL = 8;
       let padR = 8;
       let noTopHdr = false;
+      let fsBarHMeasured = 0;
+      let expShown = false;
 
       if (isFormulaFs) {
-        const fsH = (fsBar && fsBar.offsetHeight > 0) ? Math.round(fsBar.offsetHeight) : 46;
+        fsBarHMeasured = (fsBar && fsBar.offsetHeight > 0) ? Math.round(fsBar.offsetHeight) : 46;
         stackTop = 0;
-        topOffset = fsH;
+        topOffset = fsBarHMeasured;
         leftOffset = 0;
-        root.style.setProperty('--fs-bar-h', fsH + 'px');
       } else {
-        root.style.setProperty('--fs-bar-h', '0px');
         if (vw >= 1024) {
           const sb = document.getElementById('sidebar');
           if (sb && !sb.classList.contains('pc-collapsed') && isShownEl(sb)) {
             const sr = sb.getBoundingClientRect();
             if (sr.right > 20 && sr.left >= -2) leftOffset = Math.round(sr.right);
           }
+          if (leftOffset === 0 && isShownEl(expBtn)) {
+            expShown = true;
+            const er = expBtn.getBoundingClientRect();
+            padL = Math.max(isImmersiveFs ? 42 : 48, Math.ceil(er.right + 8));
+          }
         }
         if (isImmersiveFs) {
           stackTop = 0;
-          const pillShown = isShownEl(fsPill);
-          if (vw < 1024 && pillShown) {
+          noTopHdr = true;
+          if (vw < 1024 && isShownEl(fsPill)) {
             const pr = fsPill.getBoundingClientRect();
             topPad = Math.max(0, Math.round(pr.bottom + 4));
-            topOffset = 0;
-            noTopHdr = true;
-          } else {
-            topPad = 0;
-            topOffset = 0;
-            noTopHdr = true;
-            if (leftOffset === 0 && vw >= 1024 && isShownEl(expBtn)) {
-              const er = expBtn.getBoundingClientRect();
-              padL = Math.max(42, Math.ceil(er.right + 8));
-            }
           }
-        } else {
-          if (vw < 1024) {
-            if (isShownEl(mobHdr)) {
-              const hr = mobHdr.getBoundingClientRect();
-              topOffset = Math.max(0, Math.round(hr.bottom > 0 ? hr.bottom : hr.height));
-            } else {
-              noTopHdr = true;
-            }
-          } else if (leftOffset === 0 && isShownEl(expBtn)) {
-            const er = expBtn.getBoundingClientRect();
-            padL = Math.max(48, Math.ceil(er.right + 8));
+        } else if (vw < 1024) {
+          if (isShownEl(mobHdr)) {
+            const hr = mobHdr.getBoundingClientRect();
+            topOffset = Math.max(0, Math.round(hr.bottom > 0 ? hr.bottom : hr.height));
+          } else {
+            noTopHdr = true;
           }
         }
       }
 
-      if (noTopHdr) root.setAttribute('data-no-top-hdr', '1');
-      else root.removeAttribute('data-no-top-hdr');
+      const heroHidden = openNow ? (!hero || !isShownEl(hero)) : false;
+      const filterHidden = openNow ? (!filterCard || !isShownEl(filterCard)) : false;
+      const chipHRead = (chipBar && openNow && !stack?.classList.contains('hidden')) ? chipBar.offsetHeight : 0;
+      const tblHRead = (tblBar && openNow && !tblBar.classList.contains('hidden')) ? tblBar.offsetHeight : 0;
+      const stackHRead = (stack && openNow && !stack.classList.contains('hidden')) ? stack.offsetHeight : 0;
+      const sm = openNow ? getScrollMetrics(st.scroller) : null;
 
-      const heroHidden = !hero || !isShownEl(hero);
-      const filterHidden = !filterCard || !isShownEl(filterCard);
-      root.classList.toggle('formula-chrome-collapsed', isFormulaOpen() && heroHidden && filterHidden);
-
+      // === PASS 2: BATCH ALL STYLE/CLASS/ATTR WRITES (guarded by equality caches!) ===
       if (!isImmersiveFs) stackTop = topOffset;
       st.cachedTopOffset = topOffset;
       st.cachedStackTop = stackTop;
@@ -2580,42 +2594,59 @@ window.addEventListener('beforeprint',()=>{
       st.cachedIsFs = isFormulaFs;
       st.cachedIsImmFs = isImmersiveFs;
       st.els = { stack, chipBar, tblBar };
-      root.style.setProperty('--fcs-top', stackTop + 'px');
-      root.style.setProperty('--fcs-left', leftOffset + 'px');
-      root.style.setProperty('--sidebar-w', leftOffset + 'px');
-      root.setAttribute('data-formulas-open', isFormulaOpen() ? '1' : '0');
-      root.style.setProperty('--fcs-top-pad', isImmersiveFs && topPad > 0 ? topPad + 'px' : 'env(safe-area-inset-top, 0px)');
-      root.style.setProperty('--active-header-h', topOffset + 'px');
-      root.style.setProperty('--active-top-offset', topOffset + 'px');
-      root.style.setProperty('--mobile-header-h', (vw < 1024 ? topOffset : 0) + 'px');
-      root.style.setProperty('--jumper-top', topOffset + 'px');
 
-      const openNow = isFormulaOpen();
-      if (stack) {
-        stack.classList.toggle('hidden', !openNow);
-      }
-      if (shEl) {
-        shEl.classList.toggle('hidden', !(isImmersiveFs && openNow));
-      }
-      if (chipBar) {
-        const expDocked = !isFormulaFs && vw >= 1024 && leftOffset === 0 && isShownEl(expBtn);
-        chipBar.classList.toggle('has-docked-menu-btn', expDocked);
-        chipBar.style.setProperty('--fdjh-pad-l', padL + 'px');
-        chipBar.style.setProperty('--fdjh-pad-r', padR + 'px');
-        const ch = chipBar.offsetHeight;
-        if (ch > 0) st.cachedChipH = Math.round(ch);
-      }
-      root.style.setProperty('--chip-bar-h', (st.cachedChipH || 34) + 'px');
-      if (tblBar && !tblBar.classList.contains('hidden') && tblBar.offsetHeight > 0) {
-        st.cachedTblH = Math.round(tblBar.offsetHeight);
-      }
-      const fsBarH = (isFormulaFs && fsBar && fsBar.offsetHeight > 0) ? Math.round(fsBar.offsetHeight) : 0;
-      const stackH = stack && openNow ? Math.max(isFormulaFs ? fsBarH : (st.cachedChipH || 34), Math.round(stack.offsetHeight)) : (st.cachedChipH || 34);
+      if (chipHRead > 0) st.cachedChipH = Math.round(chipHRead);
+      if (tblHRead > 0) st.cachedTblH = Math.round(tblHRead);
+      const fsBarH = isFormulaFs ? fsBarHMeasured : 0;
+      const stackH = openNow
+        ? Math.max(isFormulaFs ? fsBarH : (st.cachedChipH || 34), Math.round(stackHRead || 0))
+        : (st.cachedChipH || 34);
       st.cachedStackH = stackH;
       st.cachedFsBarH = fsBarH;
-      const sm = getScrollMetrics(st.scroller);
-      st.cachedMaxScrollY = Math.max(0, (sm.scrollHeight || 0) - (sm.clientHeight || 0));
-      root.style.setProperty('--chrome-stack-h', (isFormulaFs && openNow ? (fsBarH || 46) : 0) + 'px');
+      if (sm) st.cachedMaxScrollY = Math.max(0, (sm.scrollHeight || 0) - (sm.clientHeight || 0));
+
+      const hasNoTopHdr = root.getAttribute('data-no-top-hdr') === '1';
+      if (noTopHdr !== hasNoTopHdr) {
+        if (noTopHdr) root.setAttribute('data-no-top-hdr', '1');
+        else root.removeAttribute('data-no-top-hdr');
+      }
+      const collapsedNow = openNow && heroHidden && filterHidden;
+      if (root.classList.contains('formula-chrome-collapsed') !== collapsedNow) {
+        root.classList.toggle('formula-chrome-collapsed', collapsedNow);
+      }
+      const fOpenStr = openNow ? '1' : '0';
+      if (root.getAttribute('data-formulas-open') !== fOpenStr) {
+        root.setAttribute('data-formulas-open', fOpenStr);
+      }
+
+      setRootVarCached('--fs-bar-h', (isFormulaFs ? fsBarHMeasured : 0) + 'px');
+      setRootVarCached('--fcs-top', stackTop + 'px');
+      setRootVarCached('--fcs-left', leftOffset + 'px');
+      setRootVarCached('--sidebar-w', leftOffset + 'px');
+      setRootVarCached('--fcs-top-pad', isImmersiveFs && topPad > 0 ? topPad + 'px' : 'env(safe-area-inset-top, 0px)');
+      setRootVarCached('--active-header-h', topOffset + 'px');
+      setRootVarCached('--active-top-offset', topOffset + 'px');
+      setRootVarCached('--mobile-header-h', (vw < 1024 ? topOffset : 0) + 'px');
+      setRootVarCached('--jumper-top', topOffset + 'px');
+      setRootVarCached('--chip-bar-h', (st.cachedChipH || 34) + 'px');
+      setRootVarCached('--chrome-stack-h', (isFormulaFs && openNow ? (fsBarH || 46) : 0) + 'px');
+
+      if (stack && stack.classList.contains('hidden') !== !openNow) {
+        stack.classList.toggle('hidden', !openNow);
+      }
+      const hideShield = !(isImmersiveFs && openNow);
+      if (shEl && shEl.classList.contains('hidden') !== hideShield) {
+        shEl.classList.toggle('hidden', hideShield);
+      }
+      if (chipBar) {
+        const expDocked = !isFormulaFs && vw >= 1024 && leftOffset === 0 && expShown;
+        if (chipBar.classList.contains('has-docked-menu-btn') !== expDocked) {
+          chipBar.classList.toggle('has-docked-menu-btn', expDocked);
+        }
+        const padLS = padL + 'px', padRS = padR + 'px';
+        if (st.lastPadL !== padLS) { st.lastPadL = padLS; chipBar.style.setProperty('--fdjh-pad-l', padLS); }
+        if (st.lastPadR !== padRS) { st.lastPadR = padRS; chipBar.style.setProperty('--fdjh-pad-r', padRS); }
+      }
     }
 
     function syncGeometry() {
@@ -5192,15 +5223,19 @@ ${buildSampleJson()}
       return toks;
     }
 
+    const _rfMemo = new Map();
     function resolveFormulasForQuestion(q, limit) {
       const all = getAllFormulas();
       const maxN = Math.max(1, Number(limit || 3));
       if (!q || !all.length) return { mode: 'none', formulas: [], bestScore: 0 };
+      const memoKey = (q.id || '') + '|' + all.length + '|' + maxN;
+      if (q.id && _rfMemo.has(memoKey)) return _rfMemo.get(memoKey);
+      const saveMemo = (res) => { if (q.id) { if (_rfMemo.size > 600) _rfMemo.clear(); _rfMemo.set(memoKey, res); } return res; };
 
       if (Array.isArray(q.formulaIds) && q.formulaIds.length) {
         const idSet = new Set(q.formulaIds);
         const exact = all.filter((f) => idSet.has(f.id));
-        if (exact.length) return { mode: 'exact', formulas: exact.slice(0, maxN), bestScore: 999 };
+        if (exact.length) return saveMemo({ mode: 'exact', formulas: exact.slice(0, maxN), bestScore: 999 });
       }
 
       const qTopics = getItemTopics(q);
@@ -5324,7 +5359,7 @@ ${buildSampleJson()}
       scored.sort((a, b) => b.score - a.score);
       const top = scored[0];
       const mode = (top.exprMatched || top.score >= 78) ? 'matched' : (top.chHit ? 'topic' : 'auto');
-      return { mode, formulas: scored.slice(0, maxN).map((x) => x.f), bestScore: top.score };
+      return saveMemo({ mode, formulas: scored.slice(0, maxN).map((x) => x.f), bestScore: top.score });
     }
 
     function ensureReturnPill() {

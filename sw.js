@@ -11,7 +11,7 @@ const PRECACHE_ASSETS = [
   "./icon-maskable-512.png",
   "./assets/css/fonts.716dad69.css",
   "./assets/css/tailwind.8dbd7fc6.css",
-  "./assets/css/app.6232ab60.css",
+  "./assets/css/app.8dc5eea7.css",
   "./assets/css/design-tokens.6102a251.css",
   "./assets/css/minimal-theme-v85.802fe4fd.css",
   "./assets/css/v98-design-system.61b20b9b.css",
@@ -21,8 +21,8 @@ const PRECACHE_ASSETS = [
   "./assets/js/qb-engine.b3b7fe03.js",
   "./assets/js/store.418d83f3.js",
   "./assets/js/compute-worker.3e47a3d0.js",
-  "./assets/js/module-app.4e7b3538.js",
-  "./assets/js/chrome-ui.31200a95.js",
+  "./assets/js/module-app.833cd0d8.js",
+  "./assets/js/chrome-ui.a9f3444c.js",
   "./assets/js/glass-cursor.bfa575b4.js",
   "./assets/js/live-room-studio.6e3387d8.js",
   "./assets/js/layout-schema.b6270c7f.js",
@@ -35,9 +35,9 @@ const PRECACHE_ASSETS = [
   "./assets/js/pro-features.ad909547.js",
   "./assets/js/unified-header-ux.8063236e.js",
   "./assets/js/icon-first-ui.9bd02748.js",
-  "./assets/js/unified-command-bar.70187c77.js",
-  "./assets/js/cross-vault.359bbee3.js",
-  "./assets/js/qbank-upgrade.3845d582.js",
+  "./assets/js/unified-command-bar.2cc47d13.js",
+  "./assets/js/cross-vault.8609b904.js",
+  "./assets/js/qbank-upgrade.397f69ab.js",
   "./assets/js/rebuild-ui.55ed709a.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
@@ -123,26 +123,27 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(Response.redirect(target.href, 302));
     return;
   }
-  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/sw.js') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/');
+  const isSw = url.pathname.endsWith('/sw.js');
+  const isHtml = !isSw && (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/' || url.pathname.endsWith('/quiz-chorcha/'));
   if (isHtml) {
-    event.respondWith((() => {
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const tid = ctrl ? setTimeout(() => ctrl.abort(), 2500) : 0;
-      const fetchOpts = ctrl ? { cache: 'no-cache', signal: ctrl.signal } : { cache: 'no-cache' };
-      return fetch(req, fetchOpts)
-        .then((resp) => {
-          if (tid) clearTimeout(tid);
-          if (resp && resp.status === 200) {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+    // Local-First Instant Open (Stale-While-Revalidate): serve cached HTML in <5ms with ZERO server wait!
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(req, { ignoreSearch: true }).then((cached) => {
+          const netUpdate = fetch(req, { cache: 'no-cache' })
+            .then((resp) => {
+              if (resp && resp.status === 200) cache.put(req, resp.clone()).catch(() => {});
+              return resp;
+            })
+            .catch(() => null);
+          if (cached) {
+            event.waitUntil(netUpdate);
+            return cached;
           }
-          return resp;
+          return netUpdate.then((resp) => resp || cache.match('./palla.html'));
         })
-        .catch(() => {
-          if (tid) clearTimeout(tid);
-          return caches.match(req, { ignoreSearch: true, cacheName: CACHE_NAME }).then((m) => m || caches.match('./palla.html', { cacheName: CACHE_NAME }));
-        });
-    })());
+      )
+    );
     return;
   }
 
