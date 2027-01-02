@@ -156,60 +156,93 @@
     applyLabelMode();
   }
 
-  /* ---- Research-Backed Accessible Hover Tooltip (350ms intentional delay!) ---- */
+  /* ---- Unified Material Expressive Tooltip (Smart Delay + Warm Handoff + Caret!) ---- */
   function setupHoverTooltip() {
-    if(document.getElementById('palla-ico-tip'))return;
-    const tip=document.createElement('div');
-    tip.id='palla-ico-tip';
-    tip.setAttribute('role','tooltip');
+    if (document.getElementById('palla-ico-tip')) return;
+    const tip = document.createElement('div');
+    tip.id = 'palla-ico-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.innerHTML = '<span class="pit-text"></span><kbd class="pit-kbd" hidden></kbd><span class="pit-arrow" aria-hidden="true"></span>';
     document.body.append(tip);
-    const selector='.palla-inline-sb-btn,.puvf-trigger-btn,.palla-uh-fs-btn,#formula-hero-header button,#fl-quiz-toggle,#sidebar.dsb-rail .nav-item,button[aria-label],button[title],button[data-kbd]';
-    const hoverDevice=matchMedia('(any-hover: hover)');
-    let active=null,timer,title;
-    function hide(){
-      if(!active&&!timer)return;
-      clearTimeout(timer);timer=0;
-      if(active){
-        if(title&&!active.hasAttribute('title'))active.title=title;
+    const txtEl = tip.querySelector('.pit-text');
+    const kbdEl = tip.querySelector('.pit-kbd');
+    const arrowEl = tip.querySelector('.pit-arrow');
+    const selector = '.palla-inline-sb-btn,.puvf-trigger-btn,.palla-uh-fs-btn,#formula-hero-header button,#fl-quiz-toggle,#sidebar.dsb-rail .nav-item,[data-voice-badge][title],.victory-omr-btn[title],.victory-q-chip[title],#victory-rematch-btn[title],button[aria-label],button[title],button[data-kbd],a[title]';
+    const hoverDevice = matchMedia('(any-hover: hover)');
+    let active = null, timer = 0, lastHideAt = 0, title = '';
+
+    function hide(markWarm = false) {
+      if (!active && !timer) return;
+      clearTimeout(timer); timer = 0;
+      if (active) {
+        if (title && !active.hasAttribute('title')) active.title = title;
         active.removeAttribute('data-m-tip');
-        if(active.getAttribute('aria-describedby')===tip.id)active.removeAttribute('aria-describedby');
+        if (active.getAttribute('aria-describedby') === tip.id) active.removeAttribute('aria-describedby');
       }
-      active=null;
-      tip.classList.remove('is-shown');
+      active = null;
+      title = '';
+      if (tip.classList.contains('is-shown')) {
+        if (markWarm) lastHideAt = performance.now();
+        tip.classList.remove('is-shown');
+      }
     }
-    function enter(e){
-      // A touch browser can synthesize mouse entry under a dismissed drawer.
-      if(e.pointerType==='touch'||(e.type==='pointerover'&&(window.__pallaIsScrolling||!hoverDevice.matches)))return;
-      const b=e.target.closest?.(selector);
-      if(!b||active===b||b.disabled||b.closest('.math-render,.battle-option-btn,[data-qp-kind],[data-pqb-goto-formula],[data-pqb-goto-graph],[data-pqb-goto-flow]')||
-        (e.type==='focusin'&&!b.matches(':focus-visible')))return;
-      hide();
-      const key=document.documentElement.classList.contains('hide-kbd-hints')?'':b.dataset.kbd;
-      const label=(b.title||b.getAttribute('aria-label')||b.querySelector('.truncate')?.textContent||'').trim();
-      if(!key&&(!label||label===b.textContent.trim()))return;
-      active=b;title=b.title;
-      if(title)b.removeAttribute('title');
-      if(!b.hasAttribute('aria-label')&&!b.textContent.trim())b.setAttribute('aria-label',label);
-      b.dataset.mTip='1';
-      timer=setTimeout(()=>{
-        if(active!==b||!b.isConnected||!b.getClientRects().length)return hide();
-        const suffix='['+key+']';
-        tip.textContent=key&&label.endsWith(suffix)?label.slice(0,-suffix.length).trim():label;
-        if(key&&key!==label){const k=document.createElement('kbd');k.textContent=key;tip.append(k)}
-        if(!b.hasAttribute('aria-describedby'))b.setAttribute('aria-describedby',tip.id);
-        const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
-        const x=Math.max(8,Math.min(innerWidth-w-12,r.left+(r.width-w)/2));
-        const y=r.bottom+h+16<=innerHeight?r.bottom+8:Math.max(8,r.top-h-8);
-        tip.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)';
+
+    function placeTip(b) {
+      const r = b.getBoundingClientRect();
+      const w = tip.offsetWidth || 120;
+      const h = tip.offsetHeight || 36;
+      const cx = r.left + r.width / 2;
+      const x = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2));
+      const below = r.bottom + h + 14 <= innerHeight;
+      const y = below ? r.bottom + 9 : Math.max(8, r.top - h - 9);
+      const ax = Math.max(12, Math.min(w - 12, cx - x));
+      tip.dataset.side = below ? 'bottom' : 'top';
+      tip.style.setProperty('--pit-ax', `${Math.round(ax)}px`);
+      tip.style.transformOrigin = `${Math.round(ax)}px ${below ? 'top' : 'bottom'}`;
+      tip.style.transform = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
+      if (arrowEl) arrowEl.style.left = `${Math.round(ax)}px`;
+    }
+
+    function enter(e) {
+      if (e.pointerType === 'touch' || (e.type === 'pointerover' && (window.__pallaIsScrolling || !hoverDevice.matches))) return;
+      const b = e.target.closest?.(selector);
+      if (!b || active === b || b.closest('.math-render,.battle-option-btn,[data-qp-kind],[data-pqb-goto-formula],[data-pqb-goto-graph],[data-pqb-goto-flow]') ||
+        (e.type === 'focusin' && !b.matches(':focus-visible'))) return;
+      // Allow tooltip on disabled rematch button so users learn why it is locked
+      if (b.disabled && b.id !== 'victory-rematch-btn') return;
+      const key = document.documentElement.classList.contains('hide-kbd-hints') ? '' : (b.dataset.kbd || '');
+      const label = (b.title || b.getAttribute('aria-label') || b.querySelector('.truncate')?.textContent || '').trim();
+      if (!key && (!label || label === b.textContent.trim())) return;
+      const wasWarm = tip.classList.contains('is-shown') || (performance.now() - lastHideAt < 260);
+      hide(true);
+      active = b; title = b.title || '';
+      if (title) b.removeAttribute('title');
+      if (!b.hasAttribute('aria-label') && !b.textContent.trim()) b.setAttribute('aria-label', label);
+      b.dataset.mTip = '1';
+      const showNow = () => {
+        if (active !== b || !b.isConnected || !b.getClientRects().length) return hide(false);
+        const suffix = '[' + key + ']';
+        txtEl.textContent = key && label.endsWith(suffix) ? label.slice(0, -suffix.length).trim() : label;
+        if (key && key !== label) {
+          kbdEl.textContent = key;
+          kbdEl.hidden = false;
+        } else {
+          kbdEl.hidden = true;
+          kbdEl.textContent = '';
+        }
+        if (!b.hasAttribute('aria-describedby')) b.setAttribute('aria-describedby', tip.id);
+        placeTip(b);
         tip.classList.add('is-shown');
-      },e.type==='focusin'?0:280);
+      };
+      if (e.type === 'focusin' || wasWarm) showNow();
+      else timer = setTimeout(showNow, 220);
     }
-    hoverDevice.addEventListener('change',hide);
-    document.addEventListener('pointerover',enter,{passive:true});
-    document.addEventListener('focusin',enter);
-    document.addEventListener('pointerout',e=>{if(active&&!active.contains(e.relatedTarget))hide()},{passive:true});
-    for(const name of ['focusout','pointerdown','scroll','resize','blur'])window.addEventListener(name,hide,{capture:true,passive:true});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+    hoverDevice.addEventListener('change', () => hide(false));
+    document.addEventListener('pointerover', enter, { passive: true });
+    document.addEventListener('focusin', enter);
+    document.addEventListener('pointerout', (e) => { if (active && !active.contains(e.relatedTarget)) hide(true); }, { passive: true });
+    for (const name of ['focusout', 'pointerdown', 'scroll', 'resize', 'blur']) window.addEventListener(name, () => hide(false), { capture: true, passive: true });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(false); });
   }
 
   function setupGraphMorePortal() {

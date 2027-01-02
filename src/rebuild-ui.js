@@ -123,7 +123,6 @@
     'graph-toggle-add-btn':'plus','graph-export-btn':'download','formula-export-btn':'download',
     'export-quizzes-json-btn':'download','save-quiz-set-btn':'saved-quizzes',
     'launch-offline-quiz-btn':'play','create-room-btn':'rooms','home-join-btn':'next',
-    'victory-home-btn':'home','victory-rematch-btn':'refresh','victory-save-history-btn':'saved-quizzes',
     'copy-code-btn':'copy','copy-link-btn':'arrow','lr-regen-code':'refresh','lr-copy-code':'qbank','lr-copy-link':'arrow','lr-toggle-qbp':'filter','palla-sb-kbd-btn':'keyboard','palla-sb-autohide-btn':'vertical','palla-sb-focus-btn':'fullscreen'
   };
   function iconize(b, name) {
@@ -507,8 +506,21 @@
     });
     document.getElementById('battle-gear-menu-btn')?.addEventListener('click',e=>openStudyGear(e.currentTarget));
     const battle=document.getElementById('view-battle');
+    const syncDockH=()=>{
+      if(!battle)return;
+      const foot=battle.querySelector('.ex-foot');
+      const h=foot&&foot.offsetHeight>0?Math.ceil(foot.offsetHeight):0;
+      if(h>0)battle.style.setProperty('--battle-dock-h',h+'px');
+    };
+    if(battle&&typeof ResizeObserver==='function'){
+      const ro=new ResizeObserver(syncDockH);
+      const watchFoot=()=>{const f=battle.querySelector('.ex-foot');if(f){ro.disconnect();ro.observe(f);syncDockH();}};
+      watchFoot();
+      new MutationObserver(watchFoot).observe(battle,{childList:true,subtree:true});
+    }
+    window.addEventListener('resize',syncDockH,{passive:true});
     window.matchMedia('(min-width: 1024px)').addEventListener('change',schedule);
-    if(battle)new MutationObserver(schedule).observe(battle,{attributes:true,attributeFilter:['class']});
+    if(battle)new MutationObserver(()=>{schedule();syncDockH();}).observe(battle,{attributes:true,attributeFilter:['class']});
     for(const id of ['sidebar','palla-bottom-nav','formula-hero-header','fl-top-chrome','gr-top-chrome','palla-qb-top-chrome','battle-top-hud','battle-stage-meta-right','battle-bottom-dock','battle-q-zoom-slot','battle-options-container','saved-quizzes-grid','full-open-rooms-list','home-open-rooms-list']){
       const node=document.getElementById(id);
       if (!node) continue;

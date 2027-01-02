@@ -421,7 +421,8 @@
       questionFontId: 'tatsam',
       fontScope: 'questions',
       optionBoxStyle: 'card',
-      optionShrinkOnReveal: true,
+      optionShrinkOnReveal: false,
+      battleFocusClean: false,
       optionPollStyle: 'none',
       timerDialSize: 80,
       timerDialCorner: 'dock',
@@ -517,9 +518,15 @@
 
     function formatSecondsBn(sec) {
       const n = Number(sec);
-      if (!Number.isFinite(n) || n < 0) return `${toBnNum(0)}s`;
+      if (!Number.isFinite(n) || n < 0) return `${toBnNum(0)}সে`;
+      if (n >= 60) {
+        const mins = Math.floor(n / 60);
+        const rem = Math.round(n - mins * 60);
+        if (rem >= 60) return `${toBnNum(mins + 1)}মি`;
+        return rem > 0 ? `${toBnNum(mins)}মি ${toBnNum(rem)}সে` : `${toBnNum(mins)}মি`;
+      }
       const rounded = Math.round(n * 10) / 10;
-      return `${toBnNum(rounded)}s`;
+      return `${toBnNum(rounded)}সে`;
     }
 
     function getScoreColorClass(val) {
@@ -3201,12 +3208,12 @@
         const iconSize = compact ? 'w-3 h-3' : 'w-3.5 h-3.5';
 
         if (!isMe && muted) {
-          return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/45 text-rose-300 text-[9px] font-bold shrink-0" title="মিউট করা (ক্লিক করে আনমিউট করো)">${uiSvg('micOff', iconSize)}${compact ? '' : '<span>মিউট</span>'}</span>`;
+          return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="palla-mic-pill is-muted" title="মিউট করা (ক্লিক করে আনমিউট করো)">${uiSvg('micOff', iconSize)}${compact ? '' : '<span>মিউট</span>'}</span>`;
         }
         if (micOn) {
-          return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/55 text-emerald-300 text-[9px] font-bold shrink-0" title="${isMe ? 'মাইক চালু (M দিয়ে বন্ধ/চালু)' : 'মাইক চালু (ক্লিক করে মিউট করো)'}">${uiSvg('mic', iconSize)}${this.buildWaveBarsHtml()}</span>`;
+          return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="palla-mic-pill is-live" title="${isMe ? 'মাইক চালু (M দিয়ে বন্ধ/চালু)' : 'মাইক চালু (ক্লিক করে মিউট করো)'}">${uiSvg('mic', iconSize)}${this.buildWaveBarsHtml()}</span>`;
         }
-        return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#1C2030] border border-[#252A3B] text-slate-400 text-[9px] font-semibold shrink-0" title="${isMe ? 'মাইক বন্ধ — ক্লিক বা M চাপুন' : 'মাইক বন্ধ (ক্লিক করে মিউট করো)'}">${uiSvg('micOff', iconSize)}</span>`;
+        return `<span data-voice-badge="${escapeHtml(player.id)}" data-compact="${compact ? '1' : '0'}" class="palla-mic-pill is-off" title="${isMe ? 'মাইক বন্ধ — ক্লিক বা M চাপুন' : 'মাইক বন্ধ (ক্লিক করে মিউট করো)'}">${uiSvg('micOff', iconSize)}${compact ? '' : '<span>বন্ধ</span>'}</span>`;
       },
 
       refreshVoiceControlsUI() {
@@ -3604,6 +3611,12 @@
           prefs.autoHidePanel = true;
         }
       } catch (e) {}
+      // One-time migration: stop shrinking option labels by default when revealed.
+      if (!localStorage.getItem('palla_opt_noshrink_v1')) {
+        prefs.optionShrinkOnReveal = false;
+        try { localStorage.setItem('palla_opt_noshrink_v1', '1'); } catch (_) {}
+      }
+      document.documentElement.classList.toggle('battle-focus-clean', Boolean(prefs.battleFocusClean));
       // Commentary is ALWAYS OFF by default for everyone on page load (user can toggle ON anytime)
       prefs.commentaryEnabled = false;
       return prefs;
@@ -6274,7 +6287,7 @@
       }
 
       document.querySelectorAll('.game-pref-toggle-btn').forEach((btn) => {
-        if (btn.id === 'side-kbd-vis-btn' || btn.id === 'side-resize-vis-btn' || btn.id === 'autoplay-global-btn') return;
+        if (btn.id === 'side-kbd-vis-btn' || btn.id === 'side-resize-vis-btn' || btn.id === 'autoplay-global-btn' || btn.id === 'battle-focus-clean-btn') return;
         const key = btn.dataset.prefKey;
         const on = Boolean(p[key]);
         if (key === 'historyAutoSave' && btn.classList.contains('toggle-history-autosave-btn')) {
@@ -6344,6 +6357,16 @@
         sideKbdBtn.setAttribute('title', p.showShortcutHints ? 'কীবোর্ড শর্টকাট চালু (লুকাতে ক্লিক করো)' : 'কীবোর্ড শর্টকাট বন্ধ (চালু করতে ক্লিক করো)');
       }
 
+      const focusCleanBtn = document.getElementById('battle-focus-clean-btn');
+      if (focusCleanBtn) {
+        const cleanOn = Boolean(p.battleFocusClean);
+        document.documentElement.classList.toggle('battle-focus-clean', cleanOn);
+        focusCleanBtn.setAttribute('aria-pressed', cleanOn ? 'true' : 'false');
+        focusCleanBtn.setAttribute('title', cleanOn ? 'ফোকাস মোড চালু (সব দেখাও)' : 'ফোকাস মোড: অপ্রয়োজনীয় অংশ হাইড করো');
+        focusCleanBtn.innerHTML = cleanOn
+          ? '<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
+          : '<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      }
       if (typeof applyStageHeaderLayout === 'function') applyStageHeaderLayout();
 
       const topHudEl = document.getElementById('battle-top-hud');
@@ -6750,13 +6773,13 @@
       const p = state.gamePrefs;
       const mode = p.optionFontSize || 'auto';
       const customPx = Math.min(30, Math.max(15, Number(p.optionFontPx) || 22));
-      const shrinkOn = p.optionShrinkOnReveal !== false;
-      const presetMap = { auto: 21, lg: 18, xl: 20, '2xl': 23, custom: customPx };
+      const shrinkOn = p.optionShrinkOnReveal === true;
+      const presetMap = { auto: 19, lg: 17, xl: 19, '2xl': 22, custom: customPx };
       const qPx = presetMap[mode] || 19;
-      const rPx = shrinkOn ? Math.max(13.5, Math.min(15.5, Math.round(qPx * 0.76 * 2) / 2)) : qPx;
-      const qMobPx = Math.max(14, Math.round(qPx * 0.82));
-      const rMobPx = shrinkOn ? Math.max(12.5, Math.min(14, Math.round(rPx * 0.92 * 2) / 2)) : qMobPx;
-      const expPx = Math.max(11.5, Math.min(13.5, Math.round((rPx - 2.0) * 10) / 10));
+      const rPx = shrinkOn ? Math.max(13.5, Math.min(15.5, Math.round(qPx * 0.78 * 2) / 2)) : qPx;
+      const qMobPx = mode === 'auto' ? 14.5 : Math.max(13.5, Math.min(18, Math.round(qPx * 0.76 * 2) / 2));
+      const rMobPx = shrinkOn ? Math.max(12.5, Math.min(14, Math.round(rPx * 0.9 * 2) / 2)) : qMobPx;
+      const expPx = Math.max(12, Math.min(13.5, Math.round((rPx - 2.0) * 10) / 10));
 
       const optContainer = document.getElementById('battle-options-container');
       if (optContainer) {
@@ -8234,10 +8257,11 @@
     }
 
     function getEffectiveQuestionTimeSec(room, qIdx = null) {
-      const idx = qIdx === null ? (room?.currentQuestionIndex || 0) : qIdx;
-      const qTime = Number(room?.questions?.[idx]?.timeSec) || 0;
-      if (qTime >= 5) return Math.min(600, Math.round(qTime));
-      return Number(room?.settings?.timePerQuestion) || DEFAULT_QUESTION_TIME;
+      // A selected duration applies even when a bank item carries its own default.
+      const configured = Number(room?.settings?.timePerQuestion);
+      const item = Number(room?.questions?.[qIdx ?? room?.currentQuestionIndex ?? 0]?.timeSec);
+      const seconds = Number.isFinite(configured) && configured >= 5 ? configured : item;
+      return Number.isFinite(seconds) && seconds >= 5 ? Math.min(600, Math.round(seconds)) : DEFAULT_QUESTION_TIME;
     }
 
       function normalizeQuestionObj(raw) {
@@ -9110,22 +9134,36 @@
       return String(raw).trim();
     }
 
-    function getAnswerPoints(ans, question = null, room = null) {
+    function roomMarks(settings) {
+      const positive = Number(settings?.positiveMark);
+      const negative = settings?.negativeMark;
+      return {
+        positiveMark: Number.isFinite(positive) && positive > 0 ? roundScore(positive) : SCORE_CORRECT,
+        negativeMark: negative != null && negative !== '' && Number.isFinite(Number(negative))
+          ? roundScore(-Math.abs(Number(negative))) : SCORE_WRONG
+      };
+    }
+
+    function markingLabel(room) {
+      const { positiveMark, negativeMark } = roomMarks(room.settings);
+      return formatScore(positiveMark, true) + ' / ' + formatScore(negativeMark);
+    }
+
+    function getAnswerPoints(ans, question, room) {
       if (!ans) return SCORE_UNANSWERED;
-      const posSetting = room?.settings?.positiveMark;
-      const posPts = (typeof posSetting === 'number' && Number.isFinite(posSetting) && posSetting > 0) ? posSetting : SCORE_CORRECT;
+      const { positiveMark, negativeMark } = roomMarks(room?.settings);
       if (question?.type === 'written' || ans.isWritten) {
-        if (typeof ans.pointsEarned === 'number' && Number.isFinite(ans.pointsEarned)) {
-          return roundScore(ans.pointsEarned);
-        }
-        return ans.isCorrect ? posPts : 0;
+        // Written work can have partial credit and pending manual review.
+        if (Number.isFinite(ans.pointsEarned)) return roundScore(ans.pointsEarned);
+        return ans.isCorrect ? positiveMark : 0;
       }
-      const isRight = question && typeof ans.optionIndex === 'number'
-        ? ans.optionIndex === question.correctIndex
-        : Boolean(ans.isCorrect);
-      const negSetting = room?.settings?.negativeMark;
-      const wrongPts = (typeof negSetting === 'number' && Number.isFinite(negSetting)) ? negSetting : ((typeof ans.pointsEarned === 'number' && ans.pointsEarned <= 0) ? ans.pointsEarned : SCORE_WRONG);
-      return isRight ? posPts : wrongPts;
+      const correct = question && Number.isInteger(ans.optionIndex)
+        ? ans.optionIndex === question.correctIndex : Boolean(ans.isCorrect);
+      if (room?.settings?.[correct ? 'positiveMark' : 'negativeMark'] == null &&
+          Number.isFinite(ans.pointsEarned) && (correct ? ans.pointsEarned > 0 : ans.pointsEarned <= 0)) {
+        return roundScore(ans.pointsEarned);
+      }
+      return correct ? positiveMark : negativeMark;
     }
 
     function normalizeWrittenMathText(str) {
@@ -9245,7 +9283,7 @@
         };
         await updateRoomFields({
           [`answers.${qKey}.${playerId}.isCorrect`]: aiCorrect,
-          [`answers.${qKey}.${playerId}.pointsEarned`]: roundScore(aiScore),
+          [`answers.${qKey}.${playerId}.pointsEarned`]: roundScore(aiScore * roomMarks(room.settings).positiveMark),
           [`answers.${qKey}.${playerId}.aiFeedback`]: aiFeedback
         });
         state.lastOptionsRenderKey = '';
@@ -9269,7 +9307,6 @@
       const { hideCurrentOthers = false, myId = null } = opts;
       const players = getOrderedPlayers(room);
       const totalQ = room.questions?.length || 1;
-      const defaultTime = room.settings?.timePerQuestion || DEFAULT_QUESTION_TIME;
       const defaultReviewTime = room.settings?.autoNextSec || DEFAULT_AUTONEXT_TIME;
       const currentQIdx = room.currentQuestionIndex || 0;
       const limitQ = room.status === 'finished' ? totalQ : Math.min(totalQ, currentQIdx + 1);
@@ -9305,6 +9342,7 @@
         const isCompletedQ = !isCurrentLiveQ || room.phase === 'revealed' || room.status === 'finished';
 
         // Determine when all players finished answering this question (or timed out)
+        const defaultTime = getEffectiveQuestionTimeSec(room, qIdx);
         let qLastSubmitTime = defaultTime;
         const answeredTimes = players
           .map((p) => qAnsMap[p.id])
@@ -9342,7 +9380,7 @@
               : (qObj && typeof ans.optionIndex === 'number'
                   ? ans.optionIndex === qObj.correctIndex
                   : Boolean(ans.isCorrect));
-            const pts = getAnswerPoints(ans, qObj);
+            const pts = getAnswerPoints(ans, qObj, room);
             const preRevealReview = isCompletedQ ? Math.max(0, Number((qLastSubmitTime - t).toFixed(1))) : 0;
             const qAnalysisTime = isCompletedQ ? Number((preRevealReview + qCollectiveReview).toFixed(1)) : 0;
             const remainingTime = Number(Math.max(0, defaultTime - t).toFixed(1));
@@ -9649,8 +9687,7 @@
           timePerQuestion: settings?.timePerQuestion || DEFAULT_QUESTION_TIME,
           autoNextSec: settings?.autoNextSec || DEFAULT_AUTONEXT_TIME,
           totalExamTimeSec: Number(settings?.totalExamTimeSec) > 0 ? Math.round(Number(settings.totalExamTimeSec)) : 0,
-          positiveMark: (typeof settings?.positiveMark === 'number' && Number.isFinite(settings.positiveMark) && settings.positiveMark > 0) ? settings.positiveMark : SCORE_CORRECT,
-          negativeMark: (typeof settings?.negativeMark === 'number' && Number.isFinite(settings.negativeMark)) ? settings.negativeMark : SCORE_WRONG,
+          ...roomMarks(settings),
           privacy: settings?.privacy || 'public',
           botDifficulty: botDiff
         },
@@ -9758,8 +9795,7 @@
           timePerQuestion: Number(settings?.timePerQuestion) || DEFAULT_QUESTION_TIME,
           autoNextSec: Number(settings?.autoNextSec) || DEFAULT_AUTONEXT_TIME,
           totalExamTimeSec: Number(settings?.totalExamTimeSec) > 0 ? Math.round(Number(settings.totalExamTimeSec)) : 0,
-          positiveMark: (typeof settings?.positiveMark === 'number' && Number.isFinite(settings.positiveMark) && settings.positiveMark > 0) ? settings.positiveMark : SCORE_CORRECT,
-          negativeMark: (typeof settings?.negativeMark === 'number' && Number.isFinite(settings.negativeMark)) ? settings.negativeMark : SCORE_WRONG
+          ...roomMarks(settings)
         },
         examStartedAt: Date.now(),
         questions: JSON.parse(JSON.stringify(questions)),
@@ -9969,7 +10005,7 @@
     function renderLobby(room) {
       const players = getOrderedPlayers(room);
       document.getElementById('lobby-topic-title').textContent = room.title;
-      document.getElementById('lobby-q-info').textContent = `${toBnNum(room.questions.length)}টি প্রশ্ন • ${toBnNum(room.settings.timePerQuestion || DEFAULT_QUESTION_TIME)} সেকেন্ড • (+১ / -০.২৫ / ০)`;
+      document.getElementById('lobby-q-info').textContent = `${toBnNum(room.questions.length)}টি প্রশ্ন • ${toBnNum(room.settings.timePerQuestion || DEFAULT_QUESTION_TIME)} সেকেন্ড • (${markingLabel(room)} / ০)`;
       document.getElementById('lobby-room-code').textContent = room.code;
 
       const myId = state.activeProfile?.id;
@@ -10083,7 +10119,7 @@
       if (room.phase === 'answering' && !state.localQuestionStartMap[qAnimKey]) {
         const diffFromHost = Date.now() - (room.questionStartedAt || Date.now());
         // If synced within normal latency (< 6s) or transitioning live, anchor to local clock
-        state.localQuestionStartMap[qAnimKey] = Math.abs(diffFromHost) < 6000 ? Date.now() : (room.questionStartedAt || Date.now());
+        state.localQuestionStartMap[qAnimKey] = !isHost && Math.abs(diffFromHost) < 6000 ? Date.now() : (room.questionStartedAt || Date.now());
       }
 
       if (isHost && !isCollectiveRevealed && Object.keys(qAnswers).length >= players.length && players.length > 0) {
@@ -10311,11 +10347,7 @@
       const optionsContainer = document.getElementById('battle-options-container');
       const isWrittenQ = question.type === 'written';
       const _mpEl = document.getElementById('battle-marking-pill');
-      if (_mpEl) {
-        const _pm = (typeof room?.settings?.positiveMark === 'number' && room.settings.positiveMark > 0) ? room.settings.positiveMark : SCORE_CORRECT;
-        const _nm = (typeof room?.settings?.negativeMark === 'number' && Number.isFinite(room.settings.negativeMark)) ? room.settings.negativeMark : SCORE_WRONG;
-        _mpEl.textContent = `+${toBnNum(_pm)} / ${toBnNum(_nm)}`;
-      }
+      if (_mpEl) _mpEl.textContent = markingLabel(room);
       const gridMode = (!isWrittenQ && state.gamePrefs.optionGridMode === 'grid') ? 'grid' : 'list';
       optionsContainer.className = isWrittenQ
         ? 'space-y-2.5'
@@ -10377,7 +10409,7 @@
             const myWork = myAnswer?.writtenWork || '';
             const aiFb = myAnswer?.aiFeedback || null;
             const localRes = myAnswer ? gradeWrittenAnswerLocal(myText, question) : { matched: false, isCorrect: false, points: 0, note: 'সময় শেষ — উত্তর দেওয়া হয়নি।' };
-            const effectivePts = myAnswer ? getAnswerPoints(myAnswer, question) : 0;
+            const effectivePts = myAnswer ? getAnswerPoints(myAnswer, question, room) : 0;
             const effectiveRight = myAnswer ? Boolean(myAnswer.isCorrect) : false;
             const hasGeminiKey = Boolean(getSavedGeminiApiKey());
 
@@ -10387,7 +10419,7 @@
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     ${players.filter((p) => p.id !== myId).map((p) => {
                       const pa = qAnswers[p.id];
-                      const pPts = pa ? formatScore(getAnswerPoints(pa, question), true) : '০';
+                      const pPts = pa ? formatScore(getAnswerPoints(pa, question, room), true) : '০';
                       return `
                         <div class="px-2.5 py-2 rounded-xl border ${!pa ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' : pa.isCorrect ? 'bg-[#102922]/85 border-emerald-500/45 text-emerald-100' : 'bg-[#2D161D]/85 border-rose-500/45 text-rose-100'} text-xs">
                           <div class="flex items-center justify-between gap-1 font-bold mb-0.5">
@@ -10451,30 +10483,30 @@
           const boxStyle = state.gamePrefs.optionBoxStyle || 'card';
           const pollStyle = state.gamePrefs.optionPollStyle || 'line';
           const optMinPref = Number(state.gamePrefs.optionsMinHeightPx) || 0;
-          const shrinkOn = state.gamePrefs.optionShrinkOnReveal !== false;
+          const shrinkOn = state.gamePrefs.optionShrinkOnReveal === true;
           const qFontPx = (() => {
             const m = state.gamePrefs.optionFontSize || 'auto';
             const customP = Math.min(30, Math.max(15, Number(state.gamePrefs.optionFontPx) || 19));
-            return ({ auto: 21, lg: 18, xl: 20, '2xl': 23, custom: customP }[m]) || 19;
+            return ({ auto: 19, lg: 17, xl: 19, '2xl': 22, custom: customP }[m]) || 19;
           })();
-          const rFontPx = shrinkOn ? Math.max(13.5, Math.min(15.5, Math.round(qFontPx * 0.76 * 2) / 2)) : qFontPx;
+          const rFontPx = shrinkOn ? Math.max(13.5, Math.min(15.5, Math.round(qFontPx * 0.78 * 2) / 2)) : qFontPx;
           const computeLockedOptionHeight = () => {
             const vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 1280;
             const isMobile = vw < 640;
             const styleFloorMap = isMobile
-              ? { compact: 54, card: 60, spacious: 78 }
-              : { compact: 70, card: 82, spacious: 104 };
+              ? { compact: 44, card: 48, spacious: 64 }
+              : { compact: 52, card: 58, spacious: 76 };
             const padMap = isMobile
-              ? { compact: 10, card: 12, spacious: 16 }
-              : { compact: 14, card: 16, spacious: 20 };
-            const styleFloor = styleFloorMap[boxStyle] || (isMobile ? 60 : 82);
-            const basePad = padMap[boxStyle] || (isMobile ? 12 : 16);
+              ? { compact: 8, card: 10, spacious: 14 }
+              : { compact: 12, card: 14, spacious: 18 };
+            const styleFloor = styleFloorMap[boxStyle] || (isMobile ? 48 : 66);
+            const basePad = padMap[boxStyle] || (isMobile ? 10 : 14);
             // Full-width option text space (no wasted 68px empty spacer on mobile!)
             const charsPerPreOptLine = (gridMode === 'grid' && vw >= 1024) ? 28 : (isMobile ? 34 : 58);
             const charsPerPostOptLine = (gridMode === 'grid' && vw >= 1024) ? 34 : (isMobile ? 38 : 68);
             const charsPerExpLine = (gridMode === 'grid' && vw >= 1024) ? 40 : (isMobile ? 42 : 80);
-            const preFontUsed = isMobile ? Math.max(14, Math.round(qFontPx * 0.82)) : qFontPx;
-            const postFontUsed = isMobile ? Math.max(12.5, Math.min(14, Math.round(rFontPx * 0.92 * 2) / 2)) : rFontPx;
+            const preFontUsed = isMobile ? 14.5 : qFontPx;
+            const postFontUsed = isMobile ? (shrinkOn ? 13 : 14.5) : rFontPx;
             const hasOptMedia = (idx) => {
               const om = question.optionMedia?.[idx];
               if (om && (om.svg || om.imageUrl)) return true;
@@ -10500,15 +10532,16 @@
               const imgH = (anyOptHasImg && (gridMode === 'grid' || hasOptMedia(idx))) ? (isMobile ? 96 : 120) : 0;
 
               const preRevealTotal = basePad + Math.max(isMobile ? 24 : 30, preOptH) + imgH;
-              const postRevealTotal = basePad + Math.max(isMobile ? 22 : 24, postOptH) + imgH + (expH ? 16 : 0) + expH;
-              const cardTotal = Math.max(preRevealTotal, postRevealTotal);
+              const postRevealTotal = basePad + Math.max(isMobile ? 22 : 24, postOptH) + imgH + (expH ? 14 : 0) + expH;
+              // Size pre-answer options strictly for option content; revealed cards expand cleanly.
+              const cardTotal = preRevealTotal;
               if (cardTotal > maxCardH) maxCardH = cardTotal;
             });
 
             if (optMinPref >= 52) {
               return Math.min(320, Math.round(optMinPref));
             }
-            const autoMaxCap = anyOptHasImg ? 320 : (isMobile ? 168 : 220);
+            const autoMaxCap = anyOptHasImg ? 320 : (isMobile ? 112 : 160);
             return Math.min(autoMaxCap, Math.ceil(maxCardH / 2) * 2);
           };
 
@@ -10730,14 +10763,14 @@
             cardStyle = 'bg-amber-500/10 border-amber-500/50';
             statusHtml = '<span class="sm:hidden text-[10px] font-bold text-amber-400">⏱</span><span class="hidden sm:inline text-[11px] font-bold text-amber-400">সময় শেষ (০)</span>';
           } else if (ans.isCorrect) {
-            const pts = getAnswerPoints(ans, question);
+            const pts = getAnswerPoints(ans, question, room);
             cardStyle = 'bg-[#102922] border-emerald-500 shadow-sm shadow-emerald-500/15';
             statusHtml = `<span class="sm:hidden text-[10.5px] font-extrabold text-emerald-400">✓</span><span class="hidden sm:inline text-[11px] font-bold text-emerald-400">✓ সঠিক (${formatScore(pts, true)}) • ${toBnNum(ans.timeTaken)}s</span>`;
             if (isMe && shouldPopNow) {
               popHtml = `<span class="score-pop absolute -top-4 right-2 text-xs font-extrabold text-emerald-300 bg-emerald-950/90 px-2 py-0.5 rounded-full border border-emerald-400">${formatScore(pts, true)}</span>`;
             }
           } else {
-            const pts = getAnswerPoints(ans, question);
+            const pts = getAnswerPoints(ans, question, room);
             cardStyle = 'bg-[#2D161D] border-rose-500 shadow-sm shadow-rose-500/15';
             statusHtml = `<span class="sm:hidden text-[10.5px] font-extrabold text-rose-400">✕</span><span class="hidden sm:inline text-[11px] font-bold text-rose-400">✕ ভুল (${formatScore(pts, true)}) • ${toBnNum(ans.timeTaken)}s</span>`;
             if (isMe && shouldPopNow) {
@@ -10808,7 +10841,7 @@
               inlineBorder = 'style="border-left-width: 3px;"';
               statusChip = '<span class="text-[10px] font-bold text-amber-300">সময় শেষ (০)</span>';
             } else if (ans) {
-              const pts = getAnswerPoints(ans, question);
+              const pts = getAnswerPoints(ans, question, room);
               if (ans.isCorrect) {
                 rowBg = 'bg-[#102922]/95 border-emerald-500/85 shadow-[0_4px_14px_-4px_rgba(16,185,129,0.45)]';
                 inlineBorder = `style="border-left-width: 3px; border-left-color: ${pCol};"`;
@@ -11012,16 +11045,16 @@
       if (!room || room.status !== 'playing' || room.phase !== 'answering' || state.questionTimerPaused || room.revisitPaused) {
         return;
       }
-      let lastTs = performance.now();
-      const step = (now) => {
+      // Anchor the whole run, excluding explicit pauses. A slow frame must
+      // not extend an exam or allow extra time after switching tabs.
+      const startMs = Date.now() - state.questionTimerElapsed * 1000;
+      const step = () => {
         const curRoom = state.roomData;
         if (!curRoom || curRoom.status !== 'playing' || curRoom.phase !== 'answering' || state.questionTimerPaused || curRoom.revisitPaused) {
           state.timerRafId = null;
           return;
         }
-        const dt = (now - lastTs) / 1000;
-        lastTs = now;
-        state.questionTimerElapsed += Math.min(0.25, Math.max(0, dt));
+        state.questionTimerElapsed = Math.max(0, (Date.now() - startMs) / 1000);
         const { remaining, totalExamExpired } = applyQuestionTimerVisualFrame(curRoom, state.questionTimerElapsed, false);
         if (totalExamExpired) {
           state.timerRafId = null;
@@ -11121,7 +11154,7 @@
       const cleanWork = String(writtenWork || '').trim();
       const question = room.questions[qIdx];
       const grade = gradeWrittenAnswerLocal(cleanText, question);
-      const totalSec = room.settings.timePerQuestion || DEFAULT_QUESTION_TIME;
+      const totalSec = getEffectiveQuestionTimeSec(room, qIdx);
       const animKey = `${room.code}_${qIdx}_${room.questionStartedAt}`;
       const localAnchor = (!playerId.startsWith('bot_') && state.localQuestionStartMap[animKey])
         ? state.localQuestionStartMap[animKey]
@@ -11133,7 +11166,7 @@
         writtenText: cleanText,
         writtenWork: cleanWork,
         isCorrect: Boolean(grade.isCorrect),
-        pointsEarned: roundScore(grade.points),
+        pointsEarned: grade.isCorrect ? roomMarks(room.settings).positiveMark : 0,
         timeTaken: Number(Math.min(totalSec, elapsedSec).toFixed(1)),
         answeredAt: Date.now()
       };
@@ -11167,7 +11200,7 @@
       const ans = room.answers?.[qKey]?.[playerId];
       if (!ans) return;
       const isRight = Boolean(markCorrect);
-      const pts = isRight ? SCORE_CORRECT : 0;
+      const pts = isRight ? roomMarks(room.settings).positiveMark : 0;
       await updateRoomFields({
         [`answers.${qKey}.${playerId}.isCorrect`]: isRight,
         [`answers.${qKey}.${playerId}.pointsEarned`]: pts
@@ -11202,9 +11235,7 @@
         ? state.localQuestionStartMap[animKey]
         : (room.questionStartedAt || Date.now());
       const elapsedSec = Math.max(0.1, (Date.now() - localAnchor) / 1000);
-      const negSetting = room?.settings?.negativeMark;
-      const wrongPts = (typeof negSetting === 'number' && Number.isFinite(negSetting)) ? negSetting : SCORE_WRONG;
-      const pointsEarned = isCorrect ? SCORE_CORRECT : wrongPts;
+      const pointsEarned = getAnswerPoints({ optionIndex, isCorrect }, question, room);
 
       const ansObj = {
         optionIndex,
@@ -11408,7 +11439,7 @@
         }
         const delta = now - lastTs;
         lastTs = now;
-        state.autoNextElapsed += Math.min(250, Math.max(0, delta));
+        state.autoNextElapsed += Math.max(0, delta);
 
         const { dynDurationMs } = renderAutoNextVisualFrame(curRoom, state.autoNextElapsed);
         if (state.autoNextElapsed >= dynDurationMs) {
@@ -12392,9 +12423,7 @@
       clearInterval(state.postMatchClockInterval);
       const updateClocks = () => {
         const sec = Math.floor((Date.now() - state.postMatchStartedAt) / 1000);
-        const mins = Math.floor(sec / 60);
-        const rem = sec % 60;
-        const formatted = mins > 0 ? `${toBnNum(mins)}m ${toBnNum(rem)}s` : `${toBnNum(rem)}s`;
+        const formatted = formatSecondsBn(sec);
         const el1 = document.getElementById('post-match-analysis-clock');
         const el2 = document.getElementById('analysis-modal-live-clock');
         if (el1) el1.textContent = formatted;
@@ -12415,7 +12444,8 @@
       startPostMatchAnalysisClock();
 
       const totalQ = room.questions.length;
-      const perQAlloc = room.settings?.timePerQuestion || DEFAULT_QUESTION_TIME;
+      const perQAlloc = getEffectiveQuestionTimeSec(room);
+      const maximumScore = roundScore(totalQ * roomMarks(room.settings).positiveMark);
       const totalAlloc = totalQ * perQAlloc;
 
       const sorted = computePlayerStats(room).sort((a, b) => {
@@ -12432,9 +12462,15 @@
         2: 'দারুণ খেলেছো! ২য় স্থান অর্জন',
         3: 'ভালো চেষ্টা! পরেরবার জিতবে'
       };
+      const marksNow = roomMarks(room.settings);
+      const wrongPenaltyAbs = Math.abs(marksNow.negativeMark);
       document.getElementById('victory-title').textContent = titleMap[myRank] || 'আল্টিমেট ম্যাচ ফলাফল';
-      document.getElementById('victory-subtitle').textContent = `${room.title} • মোট ${toBnNum(totalQ)}টি প্রশ্ন • (+১ / -০.২৫ / ০)`;
-      document.getElementById('victory-allocated-badge').textContent = `মোট বরাদ্দ সময়: ${toBnNum(totalAlloc)}s (${toBnNum(perQAlloc)}s/প্রশ্ন)`;
+      document.getElementById('victory-subtitle').textContent = `${room.title} • মোট ${toBnNum(totalQ)}টি প্রশ্ন • (${markingLabel(room)} / ০)`;
+      const omrLegendEl = document.getElementById('victory-omr-legend');
+      if (omrLegendEl) {
+        omrLegendEl.textContent = `সঠিক ${formatScore(marksNow.positiveMark, true)} · ভুল ${formatScore(marksNow.negativeMark)} · ফাঁকা ০`;
+      }
+      document.getElementById('victory-allocated-badge').textContent = `মোট বরাদ্দ সময়: ${formatSecondsBn(totalAlloc)} (${formatSecondsBn(perQAlloc)}/প্রশ্ন)`;
 
       if (!state.hasUpdatedStatsForMatch && me) {
         state.hasUpdatedStatsForMatch = true;
@@ -12463,7 +12499,7 @@
             icon: uiSvg('crown', 'w-4 h-4'),
             label: 'ম্যাচ চ্যাম্পিয়ন',
             player: winnerPlayer,
-            stat: `${formatScore(winnerPlayer?.score || 0)} / ${toBnNum(totalQ)} পয়েন্ট`,
+            stat: `${formatScore(winnerPlayer?.score || 0)} / ${toBnNum(maximumScore)} পয়েন্ট`,
             accent: 'border-amber-500/40 bg-amber-500/10 text-amber-300'
           },
           {
@@ -12494,11 +12530,11 @@
             <small>${c.stat}</small></article>`).join('');
       }
 
-      // 2. Accurate Summary Scorecard & Timing Table (With Visual Accuracy Bars)
+      // 2. Accurate Summary Scorecard & Timing Table (Theme-matched tonal surfaces)
       document.getElementById('victory-summary-table').innerHTML = `
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
-            <tr class="border-b border-[#252A3B] text-[11px] text-slate-400">
+            <tr class="border-b text-[11.5px]">
               <th class="py-2 pr-3">অবস্থান ও প্লেয়ার</th>
               <th class="py-2 px-2 text-center">সঠিক / ভুল / ফাঁকা</th>
               <th class="py-2 px-2 text-center">নিট নম্বর</th>
@@ -12507,48 +12543,46 @@
               <th class="py-2 pl-2 text-center">বিশ্লেষণ সময়</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-[#252A3B]/70">
+          <tbody class="divide-y">
             ${sorted.map((p, idx) => {
               const medal = rankBadgeHtml(idx);
               const accPct = Math.round((p.correctCount / totalQ) * 100);
               return `
-                <tr class="${p.id === myId ? 'bg-violet-500/10' : ''}">
+                <tr class="${p.id === myId ? 'vs-row-me' : ''}">
                   <td class="py-2.5 pr-3">
                     <div class="flex items-center gap-2">
                       <span>${medal}</span>
                       <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-6 h-6')}</span>
                       <div class="min-w-0">
-                        <div class="font-bold text-white truncate max-w-[120px] sm:max-w-[160px]">${escapeHtml(p.name)}</div>
+                        <div class="font-bold truncate max-w-[120px] sm:max-w-[160px]" style="color:var(--sc-ink);">${escapeHtml(p.name)}</div>
                         <div class="flex items-center gap-1.5 mt-0.5">
-                          <div class="w-14 h-1.5 rounded-full bg-[#1C2030] overflow-hidden">
-                            <div class="h-full bg-emerald-400 rounded-full" style="width: ${Math.max(3, accPct)}%"></div>
-                          </div>
-                          <span class="text-[10px] text-slate-400">${toBnNum(accPct)}%</span>
+                          <div class="vs-acc-track"><div class="vs-acc-fill" style="width:${Math.max(3, accPct)}%"></div></div>
+                          <span class="text-[10.5px]" style="color:var(--sc-sub);">${toBnNum(accPct)}%</span>
                         </div>
                       </div>
                     </div>
                   </td>
                   <td class="py-2.5 px-2 text-center whitespace-nowrap">
-                    <span class="text-emerald-400 font-bold">+${toBnNum(p.correctCount)}</span>
-                    <span class="text-slate-500 mx-0.5">/</span>
-                    <span class="text-rose-400 font-bold">-${toBnNum(roundScore(p.wrongCount * 0.25))}</span>
-                    <span class="text-slate-500 mx-0.5">/</span>
-                    <span class="text-amber-300 font-bold">${toBnNum(p.unansweredCount)}</span>
+                    <span class="font-bold" style="color:var(--sc-mint);">+${toBnNum(p.correctCount)}</span>
+                    <span class="mx-0.5" style="color:var(--sc-sub);">/</span>
+                    <span class="font-bold" style="color:var(--sc-rose);">-${toBnNum(roundScore(p.wrongCount * wrongPenaltyAbs))}</span>
+                    <span class="mx-0.5" style="color:var(--sc-sub);">/</span>
+                    <span class="font-bold" style="color:var(--sc-sun);">${toBnNum(p.unansweredCount)}</span>
                   </td>
-                  <td class="py-2.5 px-2 text-center font-extrabold ${getScoreColorClass(p.score)} whitespace-nowrap">
-                    ${formatScore(p.score)} / ${toBnNum(totalQ)}
-                  </td>
-                  <td class="py-2.5 px-2 text-center whitespace-nowrap">
-                    <div class="font-bold text-slate-200">${formatSecondsBn(p.totalTimeTaken)} / ${toBnNum(totalAlloc)}s</div>
-                    <div class="text-[10px] text-emerald-400">সাশ্রয়: ${formatSecondsBn(p.savedTime)}</div>
+                  <td class="py-2.5 px-2 text-center font-extrabold whitespace-nowrap" style="color:${p.score < 0 ? 'var(--sc-rose)' : p.score === 0 ? 'var(--sc-sub)' : 'var(--sc-mint)'};">
+                    ${formatScore(p.score)} / ${toBnNum(maximumScore)}
                   </td>
                   <td class="py-2.5 px-2 text-center whitespace-nowrap">
-                    <div class="font-bold text-sky-300">${formatSecondsBn(p.avgTimeTaken)}</div>
-                    ${p.fastestQ ? `<div class="text-[10px] text-slate-400">দ্রুততম: প্র.${toBnNum(p.fastestQ.qIdx + 1)} (${formatSecondsBn(p.fastestQ.timeTaken)})</div>` : ''}
+                    <div class="font-bold" style="color:var(--sc-ink);">${formatSecondsBn(p.totalTimeTaken)} / ${formatSecondsBn(totalAlloc)}</div>
+                    <div class="text-[10.5px]" style="color:var(--sc-mint);">সাশ্রয়: ${formatSecondsBn(p.savedTime)}</div>
+                  </td>
+                  <td class="py-2.5 px-2 text-center whitespace-nowrap">
+                    <div class="font-bold" style="color:var(--sc-sky);">${formatSecondsBn(p.avgTimeTaken)}</div>
+                    ${p.fastestQ ? `<div class="text-[10.5px]" style="color:var(--sc-sub);">দ্রুততম: প্র.${toBnNum(p.fastestQ.qIdx + 1)} (${formatSecondsBn(p.fastestQ.timeTaken)})</div>` : ''}
                   </td>
                   <td class="py-2.5 pl-2 text-center whitespace-nowrap">
-                    <div class="font-bold text-fuchsia-300">${formatSecondsBn(p.totalAnalysisTime)}</div>
-                    <div class="text-[10px] text-slate-400">গড়: ${formatSecondsBn(p.avgAnalysisTime)}/প্র</div>
+                    <div class="font-bold" style="color:var(--ex-accent);">${formatSecondsBn(p.totalAnalysisTime)}</div>
+                    <div class="text-[10.5px]" style="color:var(--sc-sub);">গড়: ${formatSecondsBn(p.avgAnalysisTime)}/প্র</div>
                   </td>
                 </tr>`;
             }).join('')}
@@ -12593,58 +12627,55 @@
         const first = vGridEl.querySelector('[data-victory-q]');
         if (first) requestAnimationFrame(() => first.click());
       }
-      // 4. Detailed Per-Player & Per-Question Answering + Analysis Time Breakdown (Hover/Tap Interactive)
+      // 4. Detailed Per-Player & Per-Question Answering + Analysis Time Breakdown (Theme-matched tonal chips)
       document.getElementById('victory-time-breakdown').innerHTML = sorted.map((p, idx) => {
         const medal = rankBadgeHtml(idx);
         const qChips = p.perQuestionTimes.map((qt) => {
-          const chipStyle = !qt.answered
-            ? 'bg-amber-500/15 border-amber-500/40 text-amber-200 hover:border-amber-300'
-            : qt.isCorrect
-            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 hover:border-emerald-300'
-            : 'bg-rose-500/15 border-rose-500/40 text-rose-200 hover:border-rose-300';
+          const chipStyle = !qt.answered ? 'is-skip' : (qt.isCorrect ? 'is-ok' : 'is-bad');
           const markText = !qt.answered ? '০' : formatScore(qt.pointsEarned, true);
           return `
             <button
               type="button"
               data-victory-q="${qt.qIdx}"
               data-victory-player="${escapeHtml(p.id)}"
-              class="victory-q-chip btn-fx w-full text-left px-2.5 py-1.5 rounded-xl border text-[11px] cursor-pointer transition ${chipStyle}"
+              class="victory-q-chip vt-chip btn-fx ${chipStyle}"
+              title="প্রশ্ন #${toBnNum(qt.qIdx + 1)} প্রিভিউ দেখো"
             >
               <div class="flex items-center justify-between gap-2 font-bold">
-                <span class="inline-flex items-center gap-1">প্র.${toBnNum(qt.qIdx + 1)} ${qt.isFastest ? uiSvg('zap', 'w-3 h-3 text-amber-300 inline') : ''}</span>
+                <span class="inline-flex items-center gap-1">প্র.${toBnNum(qt.qIdx + 1)} ${qt.isFastest ? uiSvg('zap', 'w-3 h-3 inline') : ''}</span>
                 <span>(${markText})</span>
               </div>
-              <div class="text-[10px] opacity-90 mt-0.5">
-                উত্তর: <strong>${formatSecondsBn(qt.timeTaken)}</strong>/${toBnNum(qt.allocated)}s • বাকি: ${formatSecondsBn(qt.remainingTime)}
+              <div class="text-[10.5px] opacity-90 mt-0.5">
+                উত্তর: <strong>${formatSecondsBn(qt.timeTaken)}</strong>/${formatSecondsBn(qt.allocated)} • বাকি: ${formatSecondsBn(qt.remainingTime)}
               </div>
-              <div class="text-[10px] text-fuchsia-200/90 mt-0.5">
+              <div class="text-[10.5px] mt-0.5" style="color:var(--ex-accent);">
                 বিশ্লেষণ: <strong>${formatSecondsBn(qt.analysisTime)}</strong>
               </div>
             </button>`;
         }).join('');
 
         return `
-          <div class="rounded-xl bg-[#151823] border border-[#252A3B] p-3.5">
+          <div class="vt-card">
             <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
               <div class="flex items-center gap-2">
                 <span class="text-sm">${medal}</span>
                 <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-6 h-6')}</span>
-                <span class="text-sm font-bold text-white">${escapeHtml(p.name)}</span>
-                <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-[#0D0F17] ${getScoreColorClass(p.score)} inline-flex items-center gap-1">${uiSvg('star', 'w-3 h-3 inline')} ${formatScore(p.score)}</span>
+                <span class="text-sm font-bold" style="color:var(--sc-ink);">${escapeHtml(p.name)}</span>
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1" style="background:var(--ex-wash);color:${p.score < 0 ? 'var(--sc-rose)' : p.score === 0 ? 'var(--sc-sub)' : 'var(--sc-mint)'};">${uiSvg('star', 'w-3 h-3 inline')} ${formatScore(p.score)}</span>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] font-bold flex-wrap">
-                <span class="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 inline-flex items-center gap-1">
+                <span class="px-2.5 py-1 rounded-full inline-flex items-center gap-1" style="background:color-mix(in srgb,var(--sc-sky) 14%,var(--sc-panel));color:var(--sc-sky);">
                   ${uiSvg('clock', 'w-3 h-3 shrink-0')} উত্তর: ${formatSecondsBn(p.totalTimeTaken)} (গড় ${formatSecondsBn(p.avgTimeTaken)})
                 </span>
-                <span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 inline-flex items-center gap-1">
+                <span class="px-2.5 py-1 rounded-full inline-flex items-center gap-1" style="background:var(--sc-mint-wash);color:var(--sc-mint);">
                   ${uiSvg('zap', 'w-3 h-3 shrink-0')} সাশ্রয়: ${formatSecondsBn(p.savedTime)}
                 </span>
-                <span class="px-2 py-1 rounded-lg bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 inline-flex items-center gap-1">
+                <span class="px-2.5 py-1 rounded-full inline-flex items-center gap-1" style="background:var(--ex-wash);color:var(--ex-accent);">
                   ${uiSvg('search', 'w-3 h-3 shrink-0')} বিশ্লেষণ: ${formatSecondsBn(p.totalAnalysisTime)}
                 </span>
               </div>
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-1.5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
               ${qChips}
             </div>
           </div>`;
@@ -12913,7 +12944,7 @@
             if (!ans) {
               totalSkipped += 1;
               mistakes.push({
-                matchId: m.id,
+                matchId: m.id, settings: m.settings,
                 matchTitle: m.title,
                 finishedAt: m.finishedAt,
                 player: p,
@@ -12924,12 +12955,12 @@
               });
             } else if (ans.isCorrect) {
               totalCorrect += 1;
-              totalScoreSum = roundScore(totalScoreSum + getAnswerPoints(ans, q));
+              totalScoreSum = roundScore(totalScoreSum + getAnswerPoints(ans, q, m));
             } else {
               totalWrong += 1;
-              totalScoreSum = roundScore(totalScoreSum + getAnswerPoints(ans, q));
+              totalScoreSum = roundScore(totalScoreSum + getAnswerPoints(ans, q, m));
               mistakes.push({
-                matchId: m.id,
+                matchId: m.id, settings: m.settings,
                 matchTitle: m.title,
                 finishedAt: m.finishedAt,
                 player: p,
@@ -12950,11 +12981,11 @@
           <div class="text-base font-extrabold text-white mt-0.5">${toBnNum(totalMatchesCount)} / ${toBnNum(totalQuestionsSeen)}</div>
         </div>
         <div class="p-3 rounded-xl bg-[#102922] border border-emerald-500/40 text-center">
-          <div class="text-[11px] text-emerald-300">মোট সঠিক (+১)</div>
+          <div class="text-[11px] text-emerald-300">মোট সঠিক</div>
           <div class="text-base font-extrabold text-emerald-400 mt-0.5">${toBnNum(totalCorrect)} <span class="text-xs font-semibold">(${toBnNum(accPct)}%)</span></div>
         </div>
         <div class="p-3 rounded-xl bg-[#2D161D] border border-rose-500/40 text-center">
-          <div class="text-[11px] text-rose-300">মোট ভুল (-০.২৫)</div>
+          <div class="text-[11px] text-rose-300">মোট ভুল</div>
           <div class="text-base font-extrabold text-rose-400 mt-0.5">${toBnNum(totalWrong)}টি</div>
         </div>
         <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-center">
@@ -12982,7 +13013,7 @@
           const wrongLetter = mk.ans ? (isWrittenMk ? 'লিখিত' : (OPTION_LABELS[mk.ans.optionIndex] || '?')) : null;
           const wrongOptText = mk.ans ? (isWrittenMk ? (mk.ans.writtenText || '—') : (mk.q.options?.[mk.ans.optionIndex] || '')) : '';
           const wrongExp = mk.ans && !isWrittenMk ? (mk.q.optionExplanations?.[mk.ans.optionIndex] || '') : '';
-          const wrongPtsStr = mk.ans ? formatScore(getAnswerPoints(mk.ans, mk.q), true) : '০';
+          const wrongPtsStr = mk.ans ? formatScore(getAnswerPoints(mk.ans, mk.q, mk), true) : '০';
 
           return `
             <div class="rounded-xl bg-[#0D0F17] border ${mk.type === 'wrong' ? 'border-rose-500/45' : 'border-amber-500/40'} p-3.5 space-y-2">
@@ -13128,17 +13159,17 @@
         if (fp) {
           if (!fa) {
             focusBannerHtml = `
-              <div class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-200 font-semibold flex items-center gap-1.5">
+              <div class="px-2.5 py-1.5 rounded-xl text-[11.5px] font-semibold flex items-center gap-1.5" style="background:color-mix(in srgb,var(--sc-sun) 13%,var(--sc-panel));border:1px solid color-mix(in srgb,var(--sc-sun) 35%,transparent);color:var(--sc-ink);">
                 <span class="inline-flex items-center shrink-0">${renderAvatarHtml(fp.avatar, 'w-4 h-4')}</span>
                 <span>${escapeHtml(fp.name)}: উত্তর দেয়নি (০)</span>
               </div>`;
           } else {
             const pLetter = isWrittenQ ? 'লিখিত' : (OPTION_LABELS[fa.optionIndex] || '?');
             const pOptText = isWrittenQ ? (fa.writtenText || '—') : safeOptText(q.options?.[fa.optionIndex]);
-            const pts = formatScore(getAnswerPoints(fa, q), true);
+            const pts = formatScore(getAnswerPoints(fa, q, room), true);
             focusBannerHtml = `
-              <div class="px-2.5 py-1.5 rounded-lg ${fa.isCorrect ? 'bg-[#102922] border-emerald-500/50 text-emerald-200' : 'bg-[#2D161D] border-rose-500/50 text-rose-200'} border text-[11px] math-render">
-                <strong class="inline-flex items-center gap-1 mr-1"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(fp.avatar, 'w-4 h-4')}</span>${escapeHtml(fp.name)} ${fa.isCorrect ? 'দিয়েছে' : 'ভুল দিয়েছে'} (${pLetter}):</strong>${escapeHtml(pOptText)} <span class="opacity-85">(${pts} • ${toBnNum(fa.timeTaken)}s)</span>
+              <div class="px-2.5 py-1.5 rounded-xl text-[11.5px] math-render" style="background:${fa.isCorrect ? 'var(--sc-mint-wash)' : 'color-mix(in srgb,var(--sc-rose) 14%,var(--sc-panel))'};border:1px solid ${fa.isCorrect ? 'color-mix(in srgb,var(--sc-mint) 42%,transparent)' : 'color-mix(in srgb,var(--sc-rose) 42%,transparent)'};color:var(--sc-ink);">
+                <strong class="inline-flex items-center gap-1 mr-1"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(fp.avatar, 'w-4 h-4')}</span>${escapeHtml(fp.name)} ${fa.isCorrect ? 'দিয়েছে' : 'ভুল দিয়েছে'} (${pLetter}):</strong>${escapeHtml(pOptText)} <span class="opacity-85">(${pts} • ${formatSecondsBn(fa.timeTaken)})</span>
               </div>`;
           }
         }
@@ -13148,17 +13179,17 @@
         const a = qAnsMap[p.id];
         if (!a) {
           return `
-            <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px]">
-              <span class="inline-flex items-center gap-1 truncate text-slate-200"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span><span class="truncate">${escapeHtml(p.name)}</span></span>
-              <span class="font-bold text-amber-300 shrink-0">ফাঁকা (০)</span>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[11.5px]" style="background:color-mix(in srgb,var(--sc-sun) 11%,var(--sc-panel));border:1px solid color-mix(in srgb,var(--sc-sun) 30%,transparent);">
+              <span class="inline-flex items-center gap-1 truncate" style="color:var(--sc-ink);"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span><span class="truncate">${escapeHtml(p.name)}</span></span>
+              <span class="font-bold shrink-0" style="color:var(--sc-sun);">ফাঁকা (০)</span>
             </div>`;
         }
         const chosen = isWrittenQ ? (a.writtenText ? `${String(a.writtenText).slice(0, 18)}${String(a.writtenText).length > 18 ? '…' : ''}` : 'লিখিত') : (OPTION_LABELS[a.optionIndex] || '?');
-        const pts = formatScore(getAnswerPoints(a, q), true);
+        const pts = formatScore(getAnswerPoints(a, q, room), true);
         return `
-          <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg ${a.isCorrect ? 'bg-emerald-500/10 border-emerald-500/35' : 'bg-rose-500/10 border-rose-500/35'} border text-[11px]">
-            <span class="inline-flex items-center gap-1 truncate text-slate-200"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span><span class="truncate">${escapeHtml(p.name)}</span></span>
-            <span class="font-bold ${a.isCorrect ? 'text-emerald-300' : 'text-rose-300'} shrink-0 truncate max-w-[165px]">${escapeHtml(chosen)} (${pts} • ${toBnNum(a.timeTaken)}s)</span>
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[11.5px]" style="background:${a.isCorrect ? 'color-mix(in srgb,var(--sc-mint) 12%,var(--sc-panel))' : 'color-mix(in srgb,var(--sc-rose) 12%,var(--sc-panel))'};border:1px solid ${a.isCorrect ? 'color-mix(in srgb,var(--sc-mint) 34%,transparent)' : 'color-mix(in srgb,var(--sc-rose) 34%,transparent)'};">
+            <span class="inline-flex items-center gap-1 truncate" style="color:var(--sc-ink);"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span><span class="truncate">${escapeHtml(p.name)}</span></span>
+            <span class="font-bold shrink-0 truncate max-w-[165px]" style="color:${a.isCorrect ? 'var(--sc-mint)' : 'var(--sc-rose)'};">${escapeHtml(chosen)} (${pts} • ${formatSecondsBn(a.timeTaken)})</span>
           </div>`;
       }).join('');
 
@@ -13166,19 +13197,19 @@
 
       return `
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold text-violet-300">প্রশ্ন #${toBnNum(qIdx + 1)}</span>
-          <span class="text-[11px] font-bold text-emerald-400">${isWrittenQ ? '✍️ লিখিত উত্তর' : `সঠিক উত্তর: ${correctLetter})`}</span>
+          <span class="text-xs font-extrabold px-2 py-0.5 rounded-full" style="background:var(--ex-wash);color:var(--ex-accent);">প্রশ্ন #${toBnNum(qIdx + 1)}</span>
+          <span class="text-[11px] font-bold" style="color:var(--sc-mint);">${isWrittenQ ? 'লিখিত উত্তর' : `সঠিক উত্তর: ${correctLetter})`}</span>
         </div>
-        <div class="text-xs font-semibold text-white leading-snug ${detailedOptions ? '' : 'line-clamp-3'} math-render">${escapeHtml(q.question || 'চিত্র প্রশ্ন')}</div>
+        <div class="text-xs font-semibold leading-snug ${detailedOptions ? '' : 'line-clamp-3'} math-render" style="color:var(--sc-ink);">${escapeHtml(q.question || 'চিত্র প্রশ্ন')}</div>
         ${focusBannerHtml}
-        <div class="px-2.5 py-1.5 rounded-lg bg-[#102922] border border-emerald-500/40 text-[11px] text-emerald-200 math-render">
-          <strong>✓ সঠিক (${correctLetter}):</strong> ${escapeHtml(correctText)}
+        <div class="px-2.5 py-2 rounded-xl text-[11.5px] math-render" style="background:var(--sc-mint-wash);border:1px solid color-mix(in srgb,var(--sc-mint) 38%,transparent);color:var(--sc-ink);">
+          <strong style="color:var(--sc-mint);">✓ সঠিক (${correctLetter}):</strong> ${escapeHtml(correctText)}
           ${detailedOptions && correctExp ? `<div class="mt-1 opacity-90">↳ ${escapeHtml(correctExp)}</div>` : ''}
         </div>
-        <div class="space-y-1">${playersHtml}</div>
+        <div class="space-y-1.5">${playersHtml}</div>
         ${includeJumpBtn ? `
           <div class="pt-1 flex justify-end">
-            <button type="button" data-open-detail-q="${qIdx}" data-detail-source="${jumpSource}" class="omr-open-detail-btn btn-fx px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-bold inline-flex items-center gap-1.5">
+            <button type="button" data-open-detail-q="${qIdx}" data-detail-source="${jumpSource}" class="omr-open-detail-btn btn-fx px-3.5 py-2 rounded-full text-[11.5px] font-bold inline-flex items-center gap-1.5" style="background:var(--ex-accent);color:var(--sc-panel);">
               ${uiSvg('clipboard', 'w-3.5 h-3.5 shrink-0')} <span>বিস্তারিত ব্যাখ্যা ও অপশন দেখো ↓</span>
             </button>
           </div>` : ''}`;
@@ -13378,7 +13409,7 @@
         const { q, qIdx, qAnsMap, myAns, wrongCount, nonCorrectCount } = item;
         const isWrittenQ = q.type === 'written';
         const qImg = sanitizeImageSrc(q.image);
-        const myPtsStr = myAns ? formatScore(getAnswerPoints(myAns, q), true) : '০';
+        const myPtsStr = myAns ? formatScore(getAnswerPoints(myAns, q, room), true) : '০';
 
         const myBadge = !myAns
           ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold">তুমি উত্তর দাওনি (০)</span>'
@@ -13401,7 +13432,7 @@
                 ${players.map((pk) => {
                   const pa = qAnsMap[pk.id];
                   if (!pa) return '';
-                  const pPts = formatScore(getAnswerPoints(pa, q), true);
+                  const pPts = formatScore(getAnswerPoints(pa, q, room), true);
                   return `
                     <div class="p-2.5 rounded-xl border ${pa.isCorrect ? 'bg-[#102922]/75 border-emerald-500/50 text-emerald-100' : 'bg-[#2D161D]/75 border-rose-500/50 text-rose-100'} text-xs space-y-1">
                       <div class="flex items-center justify-between gap-1 font-bold">
@@ -13472,7 +13503,7 @@
             return `<span class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 inline-flex items-center gap-1"><span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span>${escapeHtml(p.name)}: উত্তর দেয়নি (০)${analysisStr}</span>`;
           }
           const chosenLetter = isWrittenQ ? 'লিখিত' : (OPTION_LABELS[a.optionIndex] || '?');
-          const pts = formatScore(getAnswerPoints(a, q), true);
+          const pts = formatScore(getAnswerPoints(a, q, room), true);
           return `<span class="text-[11px] px-2.5 py-1 rounded-lg border ${a.isCorrect ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300' : 'bg-rose-500/10 border-rose-500/35 text-rose-300'} inline-flex items-center gap-1">
             <span class="inline-flex items-center shrink-0">${renderAvatarHtml(p.avatar, 'w-3.5 h-3.5')}</span><span>${escapeHtml(p.name)}: <strong>${chosenLetter}</strong> (${pts} •</span> ${uiSvg('clock', 'w-3 h-3 shrink-0')} <span>${toBnNum(a.timeTaken)}s${analysisStr})</span>
           </span>`;
@@ -14343,7 +14374,7 @@ function getAllUnifiedFlows() {
 }
 function syncFlowSidebarBadge(cnt) {
   const fc = document.getElementById('sidebar-flow-count');
-  if (fc) fc.textContent = String(cnt != null ? cnt : getAllUnifiedFlows().length);
+  if (fc) fc.textContent = toBnNum(cnt != null ? cnt : getAllUnifiedFlows().length);
 }
 let _flRenderLimit = 12;
 let _flRenderedSig = '';
@@ -14602,11 +14633,11 @@ function storeFlows(list) { try { localStorage.setItem('palla_flows', JSON.strin
 document.getElementById('fl-add').addEventListener('click', () => {
   const box = document.getElementById('fl-in');
   if (box.value.trim().split('\n').length < 3) { showToast('শিরোনাম, মূল যৌগ ও অন্তত একটি শাখা দাও', 'error'); return; }
-  if (storeFlows([box.value.trim(), ...flowCustom()])) { box.value = ''; renderFlows(); const fc = document.getElementById('sidebar-flow-count'); if (fc) fc.textContent = String(FLOW_DEFAULTS.length + flowCustom().length); if (typeof renderDashboard === 'function') renderDashboard(); }
+  if (storeFlows([box.value.trim(), ...flowCustom()])) { box.value = ''; renderFlows(); const fc = document.getElementById('sidebar-flow-count'); if (fc) fc.textContent = toBnNum(FLOW_DEFAULTS.length + flowCustom().length); if (typeof renderDashboard === 'function') renderDashboard(); }
 });
 document.getElementById('fl-list').addEventListener('click', (e) => {
   const b = e.target.closest('[data-fl-del]');
-  if (b) { const l = flowCustom(); l.splice(+b.dataset.flDel, 1); storeFlows(l); renderFlows(); const fc = document.getElementById('sidebar-flow-count'); if (fc) fc.textContent = String(FLOW_DEFAULTS.length + flowCustom().length); if (typeof renderDashboard === 'function') renderDashboard(); }
+  if (b) { const l = flowCustom(); l.splice(+b.dataset.flDel, 1); storeFlows(l); renderFlows(); const fc = document.getElementById('sidebar-flow-count'); if (fc) fc.textContent = toBnNum(FLOW_DEFAULTS.length + flowCustom().length); if (typeof renderDashboard === 'function') renderDashboard(); }
 });
 document.getElementById('avatar-grid').insertAdjacentHTML('afterend', '<div class="flex gap-2 mt-2 mb-1"><input id="emoji-av" maxlength="8" placeholder="ঐচ্ছিক: যেকোনো ইমোজি যোগ করো (যেমন: 🦋)" class="flex-1 min-w-0 h-9 px-3 rounded-xl text-xs focus:outline-none"><button type="button" id="emoji-av-add" class="btn-fx h-9 px-3.5 rounded-xl text-xs font-bold shrink-0">যোগ করো</button></div>');
 document.getElementById('emoji-av-add').addEventListener('click', () => {
@@ -16557,7 +16588,7 @@ function showView(viewId, opts) {
         const posVal = Number(document.getElementById('setting-posmark')?.value);
         const negVal = Number(document.getElementById('setting-negmark')?.value);
         const positiveMark = Number.isFinite(posVal) && posVal > 0 ? posVal : SCORE_CORRECT;
-        const negativeMark = Number.isFinite(negVal) && negVal >= 0 ? -Math.abs(negVal) : SCORE_WRONG;
+        const negativeMark = Number.isFinite(negVal) ? -Math.abs(negVal) : SCORE_WRONG;
         startOfflineQuiz(title, state.draftQuestions, { timePerQuestion, autoNextSec, positiveMark, negativeMark }, true);
       });
       document.getElementById('create-room-btn').addEventListener('click', () => {
@@ -16568,7 +16599,7 @@ function showView(viewId, opts) {
         const posVal = Number(document.getElementById('setting-posmark')?.value);
         const negVal = Number(document.getElementById('setting-negmark')?.value);
         const positiveMark = Number.isFinite(posVal) && posVal > 0 ? posVal : SCORE_CORRECT;
-        const negativeMark = Number.isFinite(negVal) && negVal >= 0 ? -Math.abs(negVal) : SCORE_WRONG;
+        const negativeMark = Number.isFinite(negVal) ? -Math.abs(negVal) : SCORE_WRONG;
         createLiveRoom(title, state.draftQuestions, { timePerQuestion, autoNextSec, positiveMark, negativeMark });
       });
 
@@ -17714,6 +17745,11 @@ function showView(viewId, opts) {
             }
             if (['optionShrinkOnReveal', 'wrongShakeEnabled'].includes(key)) {
               state.lastOptionsRenderKey = '';
+            }
+            if (key === 'battleFocusClean') {
+              document.documentElement.classList.toggle('battle-focus-clean', Boolean(state.gamePrefs.battleFocusClean));
+              const fBtn = document.getElementById('battle-focus-clean-btn');
+              if (fBtn) fBtn.setAttribute('aria-pressed', String(Boolean(state.gamePrefs.battleFocusClean)));
             }
             saveGamePrefs();
             if (key === 'autoHidePanel') {
@@ -21706,22 +21742,22 @@ function showView(viewId, opts) {
       if (!tipEl || !f || (window.matchMedia && !window.matchMedia('(hover: hover)').matches)) return;
       const subj = FORMULA_SUBJECT_META[f.subject] || FORMULA_SUBJECT_META.physics;
       const varsRows = (Array.isArray(f.vars) && f.vars.length)
-        ? f.vars.map((v) => `<div class="flex items-start gap-2 text-[0.92em] leading-snug"><span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-bold shrink-0">${formatVarSymHtml(v[0])}</span><div class="min-w-0 flex-1"><span class="text-slate-100">${renderCleanRichTextHtml(v[1] || '')}</span>${v[2] ? ` <span class="text-[0.88em]">(${formatUnitLatexHtml(v[2])})</span>` : ''}</div></div>`).join('')
-        : `<div class="text-[0.9em] text-slate-300">বিস্তারিত রাশি পরিচিতি যোগ করতে “এডিট” বাটনে ক্লিক করো।</div>`;
+        ? f.vars.map((v) => `<div class="flex items-start gap-2 text-[0.92em] leading-snug"><span class="px-1.5 py-0.5 rounded-lg font-bold shrink-0" style="background:var(--ex-wash);color:var(--ex-accent);">${formatVarSymHtml(v[0])}</span><div class="min-w-0 flex-1"><span style="color:var(--sc-ink);">${renderCleanRichTextHtml(v[1] || '')}</span>${v[2] ? ` <span class="text-[0.88em]" style="color:var(--sc-sub);">(${formatUnitLatexHtml(v[2])})</span>` : ''}</div></div>`).join('')
+        : `<div class="text-[0.9em]" style="color:var(--sc-sub);">বিস্তারিত রাশি পরিচিতি যোগ করতে “এডিট” বাটনে ক্লিক করো।</div>`;
       const eqPreview = isTableRow
-        ? `<div class="formula-eq-box rounded-lg bg-[#090D18] border border-cyan-500/25 px-2.5 py-1.5 text-[0.95em] text-cyan-100">${formulaEquation(f)}</div>`
+        ? `<div class="formula-eq-box rounded-xl px-2.5 py-2 text-[0.95em]" style="background:var(--material-low,var(--sc-bg));border:1px solid color-mix(in srgb,var(--sc-line) 65%,transparent);color:var(--sc-ink);">${formulaEquation(f)}</div>`
         : '';
-      tipEl.innerHTML = `<div class="rounded-2xl bg-[#0F1320] border border-cyan-400/60 p-3 shadow-2xl space-y-2">
-        <div class="flex items-start justify-between gap-2 border-b border-[#252A3B] pb-1.5">
+      tipEl.innerHTML = `<div class="rounded-2xl p-3.5 shadow-2xl space-y-2.5" style="background:var(--material-high,var(--sc-panel));border:1px solid color-mix(in srgb,var(--sc-line) 76%,transparent);color:var(--sc-ink);">
+        <div class="flex items-start justify-between gap-2 pb-2" style="border-bottom:1px solid color-mix(in srgb,var(--sc-line) 65%,transparent);">
           <div class="min-w-0">
-            <div class="text-[1em] font-extrabold text-white leading-snug">${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title || 'সূত্র'))}</div>
-            <div class="text-[0.8em] text-slate-400">${escapeHtml(f.topic || 'সাধারণ')}</div>
+            <div class="text-[1em] font-extrabold leading-snug" style="color:var(--sc-ink);">${renderCleanRichTextHtml(formatFormulaTitleDisplay(f.title || 'সূত্র'))}</div>
+            <div class="text-[0.8em]" style="color:var(--sc-sub);">${escapeHtml(f.topic || 'সাধারণ')}</div>
           </div>
-          <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-[0.78em] font-bold text-cyan-200 shrink-0">${subj.short} • ${f.paper === '2' ? '২য়' : '১ম'}</span>
+          <span class="px-2 py-0.5 rounded-full text-[0.78em] font-bold shrink-0" style="background:var(--ex-wash);color:var(--ex-accent);">${subj.short} • ${f.paper === '2' ? '২য়' : '১ম'}</span>
         </div>
         ${eqPreview}
         <div class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5">${varsRows}</div>
-        ${formatFormulaTipDisplay(f.tip) ? `<div class="formula-tip-text text-[0.88em] text-amber-200 bg-amber-500/12 border border-amber-400/35 rounded-lg px-2.5 py-1.5 leading-snug">${renderCleanRichTextHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
+        ${formatFormulaTipDisplay(f.tip) ? `<div class="formula-tip-text text-[0.88em] rounded-xl px-2.5 py-1.5 leading-snug" style="background:color-mix(in srgb,var(--sc-sun) 13%,var(--sc-panel));border:1px solid color-mix(in srgb,var(--sc-sun) 32%,transparent);color:var(--sc-ink);">${renderCleanRichTextHtml(formatFormulaTipDisplay(f.tip))}</div>` : ''}
       </div>`;
       renderMathAll(tipEl);
       tipEl.classList.remove('hidden');
@@ -21991,28 +22027,38 @@ function watchSheets(ids) {
 // hit target so changing the presentation never starts a second stream.
 function paintStandings(players, myId, total) {
   const podium = document.getElementById('victory-podium');
+  const maxScore = typeof state !== 'undefined' && state.roomData
+    ? roundScore(total * roomMarks(state.roomData.settings).positiveMark)
+    : total;
   podium.innerHTML = players.map((player, i) => {
     const id = escapeHtml(player.id);
     const score = formatScore(player.score);
-    const percent = Math.round(100 * player.correctCount / Math.max(1,total));
+    const percent = Math.max(0, Math.min(100, Math.round(100 * player.correctCount / Math.max(1, total))));
     const tag = player.isBot ? 'article' : 'button';
     const voice = player.isBot ? '' : `type="button" data-voice-player="${id}"`;
     const speaking = VoiceEngine.speakingSet.has(player.id);
-    return `<${tag} ${voice} class="finish-person">
+    const isMe = player.id === myId;
+    return `<${tag} ${voice} class="finish-person" data-rank="${i + 1}" data-is-me="${isMe ? '1' : '0'}">
       <span class="finish-position">${toBnNum(i + 1)}</span>
-      <span class="finish-face ${speaking?'voice-speaking':''}" data-voice-card="${id}">
-        ${renderAvatarHtml(player.avatar,'w-10 h-10')}
-        ${player.isBot?'':VoiceEngine.buildAvatarWavePillHtml()}
+      <span class="finish-face ${speaking ? 'voice-speaking' : ''}" data-voice-card="${id}">
+        ${renderAvatarHtml(player.avatar, 'w-10 h-10')}
+        ${player.isBot ? '' : VoiceEngine.buildAvatarWavePillHtml()}
       </span>
-      <span class="finish-ident"><strong>${escapeHtml(player.name)}</strong>
-        ${player.id===myId?'তুমি':''} ${VoiceEngine.buildMicBadgeHtml(player,false)}
+      <span class="finish-ident">
+        <span class="finish-name-row"><strong>${escapeHtml(player.name)}</strong>${isMe ? '<span class="finish-me-chip">তুমি</span>' : ''}</span>
+        <span class="finish-meta-row">${VoiceEngine.buildMicBadgeHtml(player, false)}</span>
       </span>
-      <strong class="finish-score">${score}<small> / ${toBnNum(total)}</small></strong>
+      <strong class="finish-score">${score}<small> / ${toBnNum(maxScore)}</small></strong>
       <span class="finish-details">
-        <span>সঠিক ${toBnNum(player.correctCount)} · ভুল ${toBnNum(player.wrongCount)} · ফাঁকা ${toBnNum(player.unansweredCount)}</span>
-        <span>উত্তর ${formatSecondsBn(player.totalTimeTaken)} · বিশ্লেষণ ${formatSecondsBn(player.totalAnalysisTime)}</span>
+        <span class="finish-stat-group"><em class="is-ok">সঠিক ${toBnNum(player.correctCount)}</em> · <em class="is-bad">ভুল ${toBnNum(player.wrongCount)}</em> · <em class="is-skip">ফাঁকা ${toBnNum(player.unansweredCount)}</em></span>
+        <span class="finish-time-group">উত্তর ${formatSecondsBn(player.totalTimeTaken)} · বিশ্লেষণ ${formatSecondsBn(player.totalAnalysisTime)}</span>
       </span>
-      <span class="finish-rate"><progress max="100" value="${percent}" aria-label="নির্ভুলতা"></progress>${toBnNum(percent)}%</span>
+      <span class="finish-rate">
+        <span class="finish-rate-track" role="progressbar" aria-label="নির্ভুলতা" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}">
+          <span class="finish-rate-fill" style="--rate:${(percent / 100).toFixed(4)}"></span>
+        </span>
+        <span class="finish-rate-pct">${toBnNum(percent)}%</span>
+      </span>
     </${tag}>`;
   }).join('');
 }

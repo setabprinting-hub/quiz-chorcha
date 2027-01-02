@@ -5490,29 +5490,28 @@ ${buildSampleJson()}
       ].join('');
 
       const res = resolveFormulasForQuestion(q, 3);
+      if (res.mode === 'none') return;
       let fHtml = '';
-      if (res.mode === 'none') {
-        fHtml = `<div style="font-size:11.5px;color:#94a3b8;">এই প্রশ্নে সরাসরি সূত্র লিঙ্ক নেই — সংশ্লিষ্ট টপিকের মূল তথ্য দেখো।</div>`;
-      } else {
+      if (res.formulas && res.formulas.length) {
         const primary = res.formulas[0];
         const chKey = `${primary.subject || 'physics'}__${primary.paper || '1'}__${stripChapterSuffix(primary.topic)}`;
         const badgeLbl = res.mode === 'exact' ? 'সংশ্লিষ্ট সূত্র (লিঙ্কড)' : (res.mode === 'matched' ? 'একদম মিলানো সূত্র' : 'টপিক থেকে মিলানো সূত্র');
         const varsHtml = (Array.isArray(primary.vars) && primary.vars.length)
-          ? `<div style="font-size:11px;color:#cbd5e1;">${primary.vars.map((v) => `<strong>${esc(v[0])}</strong>: ${esc(v[1] || '')}`).join(' • ')}</div>`
+          ? `<div style="font-size:11px;color:var(--sc-sub);">${primary.vars.map((v) => `<strong>${esc(v[0])}</strong>: ${esc(v[1] || '')}`).join(' • ')}</div>`
           : '';
         const extraMatches = res.formulas.slice(1);
         const relHtml = extraMatches.length
           ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">${extraMatches.map((r) => `<button type="button" class="qbe-card-badge qbe-topic-badge pfb-rel-btn" style="cursor:pointer;" data-fid="${esc(r.id)}" data-chkey="${esc(`${r.subject || 'physics'}__${r.paper || '1'}__${stripChapterSuffix(r.topic)}`)}">→ ${esc(r.title)}</button>`).join('')}</div>`
           : '';
         fHtml = `
-          <div class="pfb-formula-card">
-            <div style="font-size:10px;font-weight:800;color:#38bdf8;">${badgeLbl}</div>
+          <div class="pfb-formula-card" style="background:var(--material-low,var(--sc-panel));border:1px solid color-mix(in srgb,var(--sc-line) 68%,transparent);border-radius:14px;color:var(--sc-ink);">
+            <div style="font-size:10px;font-weight:800;color:var(--ex-accent);">${badgeLbl}</div>
             <div style="font-weight:800;">${esc(primary.title || '')}</div>
             <div class="math-render" style="font-size:13px;">$$${String(primary.latex || '').replace(/^\$\$|\$\$$/g, '')}$$</div>
             ${varsHtml}
-            ${primary.tip ? `<div style="font-size:11px;color:#fcd34d;">সতর্কতা: ${esc(primary.tip)}</div>` : ''}
+            ${primary.tip ? `<div style="font-size:11px;color:var(--sc-sun);">সতর্কতা: ${esc(primary.tip)}</div>` : ''}
             ${relHtml}
-            <button type="button" class="pfb-jump-btn" id="pfb-deep-link-btn" data-fid="${esc(primary.id)}" data-chkey="${esc(chKey)}">এই সূত্র ভান্ডারে দেখো →</button>
+            <button type="button" class="pfb-jump-btn" id="pfb-deep-link-btn" data-fid="${esc(primary.id)}" data-chkey="${esc(chKey)}" style="background:var(--ex-wash);color:var(--ex-accent);border:0;border-radius:999px;">এই সূত্র ভান্ডারে দেখো →</button>
           </div>`;
       }
       box.innerHTML = `<div class="pfb-attr-strip">${attrHtml}</div>${fHtml}`;

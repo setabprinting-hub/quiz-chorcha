@@ -142,7 +142,7 @@
       botDiff: 'medium',    // 'easy' | 'medium' | 'pro'
       qCount: opts?.preselected ? pool.length : Math.min(pool.length, pool.length >= 20 ? 20 : pool.length),
       timerSec: Number(opts?.settings?.timePerQuestion) || 20,
-      totalExamMin: 0,
+      totalExamMin: Math.max(0, Math.round((Number(opts?.settings?.totalExamTimeSec) || 0) / 60)),
       negMark: Number.isFinite(Number(opts?.settings?.negativeMark)) ? Number(opts.settings.negativeMark) : -0.25,
       posMark: Number.isFinite(Number(opts?.settings?.positiveMark)) && Number(opts.settings.positiveMark) > 0 ? Number(opts.settings.positiveMark) : 1,
       privacy: 'public',    // 'public' | 'private'
@@ -262,7 +262,7 @@
                 <input id="lr-totalmin-inp" class="pab-inp" type="number" min="0" max="300" step="1" value="${cfg.totalExamMin}" style="width:78px;font-weight:800;font-variant-numeric:tabular-nums;" placeholder="মোট মি." aria-label="মোট পরীক্ষার সময় মিনিট" />
                 <span style="font-size:10.5px;color:var(--pt-text-muted);">মি. (০=অফ)</span>
               </div>
-              <div class="pcs-seg">${seg('timerSec', [[10, '10s'], [15, '15s'], [20, '20s'], [30, '30s'], [45, '45s']])}</div>
+              <div class="pcs-seg">${seg('timerSec', [[10, '10s'], [15, '15s'], [20, '20s'], [30, '30s'], [45, '45s'], [120, '120s']])}</div>
             </div>
           </div>
 
@@ -271,9 +271,9 @@
               <div id="lr-score-summary" style="font-size:11px;font-weight:700;color:var(--pt-text-muted);margin-bottom:5px;">স্কোরিং: সঠিক +${bn(cfg.posMark)} / ভুল ${bn(cfg.negMark)} • মোট নম্বর: ${bn(Math.round(cfg.qCount * cfg.posMark * 100) / 100)}</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;align-items:center;">
                 <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--sc-mint,#34d399);">+<input id="lr-pos-inp" class="pab-inp" type="number" min="0.25" max="100" step="0.25" value="${cfg.posMark}" style="width:72px;font-weight:800;padding:5px 7px;" aria-label="কাস্টম সঠিক মার্ক" /></label>
-                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--sc-rose,#fb7185);">−<input id="lr-neg-inp" class="pab-inp" type="number" min="0" max="50" step="0.05" value="${Math.abs(cfg.negMark)}" style="width:72px;font-weight:800;padding:5px 7px;" aria-label="কাস্টম নেগেটিভ মার্ক" /></label>
-                <div class="pcs-seg">${seg('posMark', [[1, '+1'], [2, '+2'], [4, '+4']])}</div>
-                <div class="pcs-seg">${seg('negMark', [[0, '০'], [-0.25, '-0.25'], [-0.5, '-0.50']])}</div>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--sc-rose,#fb7185);">−<input id="lr-neg-inp" class="pab-inp" type="number" min="-50" max="50" step="0.05" value="${Math.abs(cfg.negMark)}" style="width:72px;font-weight:800;padding:5px 7px;" aria-label="কাস্টম নেগেটিভ মার্ক" /></label>
+                <div class="pcs-seg">${seg('posMark', [[1, '+1'], [2, '+2'], [4, '+4'], [6, '+6']])}</div>
+                <div class="pcs-seg">${seg('negMark', [[0, '০'], [-0.25, '-0.25'], [-0.5, '-0.50'], [-1.5, '-1.5']])}</div>
               </div>
             </div>
             <div style="display:flex;gap:12px;font-size:12px;flex-wrap:wrap;">
@@ -345,7 +345,7 @@
       });
       card.querySelector('#lr-neg-inp')?.addEventListener('input', (e) => {
         const v = Number(e.target.value);
-        if (Number.isFinite(v) && v >= 0) { cfg.negMark = v === 0 ? 0 : -Math.abs(v); syncSummary(); }
+        if (e.target.value !== '' && Number.isFinite(v)) { cfg.negMark = v === 0 ? 0 : -Math.abs(v); syncSummary(); }
       });
       card.querySelector('#lr-shuf-q')?.addEventListener('change', (e) => { cfg.shuffleQ = e.target.checked; });
       card.querySelector('#lr-shuf-opt')?.addEventListener('change', (e) => { cfg.shuffleOpt = e.target.checked; });
@@ -361,6 +361,11 @@
       });
 
       card.querySelector('#lr-start-btn')?.addEventListener('click', () => {
+        for (const key of ['timer','pos','neg']) {
+          const field = card.querySelector('#lr-' + key + '-inp');
+          field.required = true;
+          if (!field.reportValidity()) return;
+        }
         let qs = pool.slice();
         if (cfg.shuffleQ) {
           for (let i = qs.length - 1; i > 0; i--) {
