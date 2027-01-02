@@ -91,37 +91,77 @@ html body #battle-options-container button[data-result=wrong][data-shape] .optio
 }
 html body #battle-options-container .option-row-animate[data-result=right] .option-letter-badge{animation:m-pop var(--m-fast) both!important}
 html body #battle-options-container .option-feedback-slot>div{
- padding:10px 12px!important;
- margin-top:2px!important;
- border-radius:12px!important;
- background:color-mix(in srgb,var(--status,var(--sc-ink)) 10%,var(--sc-panel))!important;
- border:1px solid color-mix(in srgb,var(--status,var(--sc-line)) 26%,transparent)!important;
- display:flex!important;flex-direction:column!important;gap:5px!important;
+ padding:0!important;
+ margin:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
 }
-html body #battle-options-container .response-outcome{
- display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+html body #battle-options-container .option-feedback-slot:empty{
+ display:none!important;
 }
 html body #battle-options-container .response-label{
- display:inline-flex!important;align-items:center!important;gap:5px!important;
- font-family:var(--btn-font-family)!important;
- font-size:12.5px!important;font-weight:700!important;line-height:1.2!important;
- padding:4px 10px!important;border-radius:999px!important;
- color:var(--sc-panel)!important;
- background:var(--status,var(--ex-accent))!important;
+ display:none!important;
+}
+html body #battle-options-container .option-inline-votes{
+ margin-left:auto!important;flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;
 }
 html body #battle-options-container .option-exp-text{
- font-size:max(.9em,13.5px)!important;line-height:1.58!important;
- color:var(--sc-ink)!important;margin:0!important;padding:0!important;
+ font-size:max(.86em,13px)!important;line-height:1.5!important;
+ color:var(--sc-sub)!important;margin:0!important;padding:0!important;
+}
+html body #battle-options-container button[data-result=right] .option-exp-text{
+ color:color-mix(in srgb,var(--sc-mint) 82%,var(--sc-ink))!important;
+}
+html body #battle-options-container button[data-result=wrong] .option-exp-text{
+ color:color-mix(in srgb,var(--sc-rose) 70%,var(--sc-ink))!important;
 }
 html body #battle-options-container .battle-option-btn.is-opt-revealed[data-opt-idx]{
- justify-content:flex-start!important;
+ justify-content:center!important;
  align-items:stretch!important;
  height:auto!important;
  min-height:auto!important;
  max-height:none!important;
+ gap:6px!important;
 }
 html body #battle-options-container .battle-option-btn[data-opt-idx] .option-main-row{
  width:100%!important;align-items:center!important;gap:12px!important;
+}
+/* Optimized side-by-side inline option + explanation on wide desktop */
+@media(min-width:960px){
+ html body #battle-options-container .battle-option-btn.is-opt-revealed[data-opt-idx]:has(.option-exp-text){
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important;
+  align-items:center!important;
+  column-gap:16px!important;
+  row-gap:0!important;
+ }
+ html body #battle-options-container .battle-option-btn.is-opt-revealed[data-opt-idx]:has(.option-exp-text) .option-feedback-slot{
+  padding-left:14px!important;
+  border-left:1px solid color-mix(in srgb,var(--sc-line) 65%,transparent)!important;
+ }
+}
+/* Keep mobile explanation cleanly aligned under the option text (zero outer box!) */
+@media(max-width:959px){
+ html body #battle-options-container .battle-option-btn.is-opt-revealed[data-opt-idx] .option-feedback-slot{
+  padding-left:46px!important;
+ }
+}
+/* Sleek, non-bloated Material Expressive Formula Sheet breadcrumb pills */
+html body #formula-fs-breadcrumb{
+ gap:4px!important;align-items:center!important;padding:0!important;height:100%!important;
+}
+html body #formula-fs-breadcrumb .fbc-seg{
+ min-height:32px!important;height:32px!important;padding:0 12px!important;
+ flex:0 1 auto!important;max-width:250px!important;
+ border-radius:999px!important;font-size:12px!important;
+}
+@media(max-width:640px){
+ html body #formula-fs-breadcrumb .fbc-seg{
+  min-height:30px!important;height:30px!important;padding:0 9px!important;
+  font-size:11px!important;max-width:140px!important;
+ }
 }
 /* Mobile strictly stacks all 4/5 options vertically (1 column) + rock-solid fixed bottom dock */
 @media(max-width:759px){
@@ -834,7 +874,7 @@ html body #layout-studio-modal .layout-edit-mode-btn{
 }
 /* Formula Sheet Material Expressive header polish */
 html body #formula-fs-breadcrumb{
-  gap:4px!important;align-items:center!important;padding:4px 2px!important;
+  gap:4px!important;align-items:center!important;padding:0!important;height:100%!important;
 }
 html body #formula-fbc-popover,
 html body #formula-col-popover{

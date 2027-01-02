@@ -3977,10 +3977,12 @@ window.addEventListener('beforeprint',()=>{
         window.PallaFormulaChromeController.reveal();
       }
       const hasTbl = Boolean(rowEl.closest('.formula-book-table'));
-      const stackH = stack ? Math.ceil(stack.getBoundingClientRect().height || 0) : 0;
-      const rowH = isFs ? Math.max((fsBar && fsBar.offsetHeight) || 46, stackH) : Math.max(46, stackH);
-      const tblH = hasTbl ? ((tblBar && tblBar.offsetHeight) || 34) : 0;
-      const clearance = (hasTbl ? (rowH + tblH) : (rowH + 14));
+      const chipEl = document.getElementById('formula-docked-jump-header');
+      const liveStackH = stack ? Math.ceil(stack.getBoundingClientRect().height || 0) : 0;
+      const chipH = (!isFs && chipEl) ? Math.ceil(chipEl.getBoundingClientRect().height || 48) : 0;
+      const fsH = (isFs && fsBar) ? Math.ceil(fsBar.getBoundingClientRect().height || 48) : 0;
+      const tblH = hasTbl ? Math.ceil((tblBar && tblBar.getBoundingClientRect().height) || 36) : 0;
+      const clearance = Math.max(liveStackH, (isFs ? fsH : chipH) + tblH) + 8;
       const reduced = Math.abs(rowEl.getBoundingClientRect().top)>innerHeight*2 || document.documentElement.classList.contains('shanto-mode') ||
         Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

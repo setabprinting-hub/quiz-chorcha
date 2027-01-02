@@ -3556,8 +3556,12 @@
               Object.assign(prefs, defLayoutPatch, { pcLayoutPreset: 'study-canvas' });
             }
             if (!parsed._optLockV1) {
-              prefs.optionPollStyle = 'line';
+              prefs.optionPollStyle = 'none';
               prefs.wrongShakeEnabled = false;
+            }
+            if (!parsed._cleanRevealV1) {
+              prefs.freeResizeHandles = false;
+              prefs.optionPollStyle = 'none';
             }
             if (!parsed._optLockV2) {
               prefs.optionShrinkOnReveal = true;
@@ -6199,7 +6203,7 @@
     function saveGamePrefs() {
       try {
         // Persist user prefs while always keeping commentary default-OFF across fresh loads
-        const persisted = { ...state.gamePrefs, commentaryEnabled: false, _fsV2: true, _layoutV3: true, _optLockV1: true, _optLockV2: true, _headerFixV1: true, _uiPolishV3: true, _uiPolishV4: true, _studyCanvasV1: true };
+        const persisted = { ...state.gamePrefs, commentaryEnabled: false, _fsV2: true, _layoutV3: true, _optLockV1: true, _optLockV2: true, _headerFixV1: true, _uiPolishV3: true, _uiPolishV4: true, _studyCanvasV1: true, _cleanRevealV1: true };
         localStorage.setItem('qc3x_game_prefs', JSON.stringify(persisted));
         localStorage.setItem('qc3x_battle_dock_collapsed', state.gamePrefs.autoHidePanel ? '1' : '0');
       } catch (e) {}
@@ -10557,17 +10561,13 @@
 
             let feedbackBlockHtml = '';
             if (isRevealedForMe) {
-              let statusLine = '';
-              if (isCorrectOpt || isMyPick) {
-                statusLine = `<strong class="response-label">${isCorrectOpt ? 'সঠিক উত্তর' : 'ভুল উত্তর'}</strong>`;
-              }
               const _Eopt = window.PallaQBEngine;
               const expLine = perOptionExp
-                ? `<div class="math-render option-exp-text ${isCorrectOpt ? 'text-emerald-100/95' : isMyPick ? 'text-rose-100/95' : 'text-slate-300/95'} mt-1 leading-relaxed">${_Eopt && typeof _Eopt.renderRichMathInline === 'function' ? _Eopt.renderRichMathInline(perOptionExp) : escapeHtml(perOptionExp)}</div>`
+                ? `<div class="math-render option-exp-text leading-relaxed">${_Eopt && typeof _Eopt.renderRichMathInline === 'function' ? _Eopt.renderRichMathInline(perOptionExp) : escapeHtml(perOptionExp)}</div>`
                 : '';
 
-              if (statusLine || expLine || voterBadges) {
-                feedbackBlockHtml = `<div class="response-detail ${shouldPopNow ? 'feedback-reveal-fade' : ''}">${statusLine || voterBadges ? `<div class="response-outcome">${statusLine}${voterBadges}</div>` : ''}${expLine}</div>`;
+              if (expLine) {
+                feedbackBlockHtml = `<div class="response-detail ${shouldPopNow ? 'feedback-reveal-fade' : ''}">${expLine}</div>`;
               }
             }
 
@@ -10589,6 +10589,7 @@
                     <div class="math-render option-math-text option-main-label">${window.PallaQBEngine?.renderRichMathInline(optTextClean) ?? escapeHtml(optTextClean)}</div>
                     ${optMediaHtml}
                   </div>
+                  ${voterBadges ? `<div class="option-inline-votes">${voterBadges}</div>` : ''}
                 </div>
                 <div aria-live="polite" class="relative z-10 w-full option-feedback-slot">${feedbackBlockHtml}</div>
                 ${pollStyle === 'line' ? pollVisualHtml : ''}

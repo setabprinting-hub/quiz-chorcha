@@ -1955,13 +1955,17 @@
       });
     });
     // Surgical option click: ZERO navigation, ZERO full-list re-render, ZERO scroll jump!
+    // Written questions toggle cleanly between "উত্তর দেখো" and "লুকাও".
     scopeEl.querySelectorAll('[data-pqb-opt-q]').forEach((b) => {
       b.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         const qid = b.dataset.pqbOptQ;
         const oi = Number(b.dataset.pqbOptI);
-        ui.revealedOpts.set(qid, oi);
+        const rec = ui.allItems.find((x) => x.id === qid);
+        const isWritten = Boolean(rec && getNorm(rec).type === 'written');
+        if (isWritten && ui.revealedOpts.has(qid)) ui.revealedOpts.delete(qid);
+        else ui.revealedOpts.set(qid, oi);
         savePracticeState();
         patchCardInPlace(qid);
         updateLiveAccuracyUI();

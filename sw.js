@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v123 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v123';
+// Palla Local-First Service Worker palla-pwa-v124 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v124';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./codex-v2/index.html",
@@ -11,18 +11,18 @@ const PRECACHE_ASSETS = [
   "./icon-maskable-512.png",
   "./assets/css/fonts.716dad69.css",
   "./assets/css/tailwind.8dbd7fc6.css",
-  "./assets/css/app.7e8af633.css",
+  "./assets/css/app.85d3ca68.css",
   "./assets/css/design-tokens.8a389148.css",
   "./assets/css/minimal-theme-v85.e9752712.css",
   "./assets/css/v98-design-system.61b20b9b.css",
   "./assets/css/rebuild-ui.68429c49.css",
-  "./assets/css/quiz-canvas.8fd23bf9.css",
+  "./assets/css/quiz-canvas.0bf3da34.css",
   "./assets/js/qb-topic-classifier.513fe189.js",
   "./assets/js/qb-engine.b3b7fe03.js",
   "./assets/js/store.418d83f3.js",
   "./assets/js/compute-worker.3e47a3d0.js",
-  "./assets/js/module-app.50f7f75e.js",
-  "./assets/js/chrome-ui.ac0a3755.js",
+  "./assets/js/module-app.9f505476.js",
+  "./assets/js/chrome-ui.0a3a8c90.js",
   "./assets/js/glass-cursor.bfa575b4.js",
   "./assets/js/live-room-studio.6e3387d8.js",
   "./assets/js/layout-schema.b6270c7f.js",
@@ -37,7 +37,7 @@ const PRECACHE_ASSETS = [
   "./assets/js/icon-first-ui.9bd02748.js",
   "./assets/js/unified-command-bar.70187c77.js",
   "./assets/js/cross-vault.4859dcd4.js",
-  "./assets/js/qbank-upgrade.255e8029.js",
+  "./assets/js/qbank-upgrade.e4e6b98c.js",
   "./assets/js/rebuild-ui.65a44a2e.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
@@ -93,7 +93,7 @@ const PRECACHE_ASSETS = [
   "./data/formulas/physics-1.990e1cac.json",
   "./data/formulas/physics-2.7a3efe24.json",
   "./data/default-qbank.97a424f8.json",
-  "./data/manifest.6a4715d2.json"
+  "./data/manifest.ed92bcd6.json"
 ];
 
 self.addEventListener('install', (event) => {
