@@ -595,8 +595,16 @@
       .ft-tree.is-compact-peek .ft-prod-formula { font-size:11.5px !important; line-height:1.5 !important; }
       .ft-tree.is-compact-peek .ft-prod-name { font-size:10px !important; line-height:1.4 !important; margin-top:2px; }
       .ft-tree.is-compact-peek .ft-reagent-txt { grid-row:1 !important; align-self:end !important; justify-self:center !important; padding:0 10px 4px 10px !important; font-size:10.5px !important; line-height:1.3 !important; white-space:nowrap !important; position:relative !important; }
-      .ft-tree .katex { font-family:KaTeX_Main,'Times New Roman',serif; font-size:0.98em; line-height:1.25; }
+      .ft-tree .katex { font-size:1.02em; font-weight:400 !important; line-height:1.25; }
       .ft-tree .katex-display { margin:0.15em 0 !important; }
+      /* Unified Flowchart Typography Harmony: smooth Hind Siliguri 500–600 paired with native KaTeX (ZERO bold-LaTeX-bold jarring!) */
+      .ft-tree { font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif; }
+      .ft-tree .ft-root-box strong { font-weight:600 !important; letter-spacing:0; }
+      .ft-tree .ft-root-box small { font-weight:500 !important; opacity:0.86; }
+      .ft-tree .ft-cat-badge { font-weight:600 !important; letter-spacing:0; }
+      .ft-tree .ft-reagent-txt { font-weight:500 !important; letter-spacing:0; }
+      .ft-tree .ft-prod-formula { font-weight:500 !important; letter-spacing:0; }
+      .ft-tree .ft-prod-name { font-weight:400 !important; opacity:0.86; }
       /* ---- Mobile Vertical Stacked Flowchart Tree (<= 640px: 100% readable, ZERO sideways cutoff!) ---- */
       @media (max-width:640px) {
         .ft-board .ft-zoom-bar, .ft-board .ft-zoom-toolbar, .ft-board .ft-zoom-hint { display:none !important; }

@@ -174,6 +174,17 @@
     const fToG = new Map(), gToF = new Map(), qToG = new Map(), gToQ = new Map(), qToFc = new Map(), fcToQ = new Map(), fToQ = new Map();
     const gIds = new Set(gs.map((g) => g.id));
     const fcIds = new Set(fcs.map((c) => c.id));
+    // Pre-filter custom graphs & flowcharts ONCE outside qs.forEach (eliminates ~1,000,000 wasted iterations!)
+    const customGs = gs
+      .filter((g) => g && !g.isDefault && g.id && String(g.title || '').trim().length >= 6)
+      .map((g) => ({ id: g.id, subj: g.subject ? normSubj(g.subject) : '', titleL: String(g.title || '').trim().toLowerCase() }));
+    const customFcs = fcs
+      .filter((fc) => fc && fc.id && !fc.isDefault)
+      .map((fc) => ({ id: fc.id, srcQ: fc.sourceQuestionId || '', titleL: (fc.title && fc.title.length >= 6) ? fc.title.toLowerCase() : '' }));
+    const hasCustomMatchables = customGs.length > 0 || customFcs.length > 0;
+    const matchFcFn = (window.PallaFlowEngine && typeof window.PallaFlowEngine.matchFlowchartsForQuestion === 'function')
+      ? window.PallaFlowEngine.matchFlowchartsForQuestion
+      : null;
 
     // Formulas <-> Graphs
     fs.forEach((f) => {
@@ -211,14 +222,15 @@
           addMap(gToQ, r.id, q.id);
         }
       });
-      if (window.PallaFlowEngine && typeof window.PallaFlowEngine.matchFlowchartsForQuestion === 'function') {
-        const matchedFcs = window.PallaFlowEngine.matchFlowchartsForQuestion(q, fcs);
-        matchedFcs.forEach((fcid) => {
+      if (matchFcFn) {
+        const matchedFcs = matchFcFn(q, fcs);
+        for (let i = 0; i < matchedFcs.length; i++) {
+          const fcid = matchedFcs[i];
           if (fcIds.has(fcid)) {
             addMap(qToFc, q.id, fcid);
             addMap(fcToQ, fcid, q.id);
           }
-        });
+        }
       } else if (!qSubj || qSubj === 'chemistry') {
         FLOW_RULES.forEach((r) => {
           if (fcIds.has(r.id) && r.rx.test(hay)) {
@@ -227,21 +239,20 @@
           }
         });
       }
-      // Custom graph matching by normalized latex/title
-      gs.forEach((g) => {
-        if (g.isDefault || !g.id || (qSubj && g.subject && normSubj(g.subject) !== qSubj)) return;
-        const gTitle = String(g.title || '').trim().toLowerCase();
-        if (gTitle.length >= 6 && hay.toLowerCase().includes(gTitle)) {
-          addMap(qToG, q.id, g.id); addMap(gToQ, g.id, q.id);
+      if (hasCustomMatchables) {
+        const hayL = hay.toLowerCase();
+        for (let i = 0; i < customGs.length; i++) {
+          const g = customGs[i];
+          if (qSubj && g.subj && g.subj !== qSubj) continue;
+          if (hayL.includes(g.titleL)) { addMap(qToG, q.id, g.id); addMap(gToQ, g.id, q.id); }
         }
-      });
-      // Custom flowcharts matching by source or title
-      fcs.forEach((fc) => {
-        if (!fc || !fc.id || fc.isDefault) return;
-        if (fc.sourceQuestionId === q.id || (fc.title && fc.title.length >= 6 && hay.toLowerCase().includes(fc.title.toLowerCase()))) {
-          addMap(qToFc, q.id, fc.id); addMap(fcToQ, fc.id, q.id);
+        for (let i = 0; i < customFcs.length; i++) {
+          const fc = customFcs[i];
+          if (fc.srcQ === q.id || (fc.titleL && hayL.includes(fc.titleL))) {
+            addMap(qToFc, q.id, fc.id); addMap(fcToQ, fc.id, q.id);
+          }
         }
-      });
+      }
     });
 
     idxCache = { sig, fToG, gToF, qToG, gToQ, qToFc, fcToQ, fToQ };

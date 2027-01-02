@@ -31,8 +31,30 @@
     texts.forEach((x) => { fix(x); subscript(x); });
   };
   walk(document.body);
-  new MutationObserver((list) => list.forEach((m) => (m.type === 'characterData' ? fix(m.target) : m.addedNodes.forEach(walk))))
-    .observe(document.body, { childList: true, subtree: true, characterData: true });
+  const _pendingFixes = new Set();
+  let _fixTimer = 0;
+  const flushFixes = () => {
+    _fixTimer = 0;
+    const batch = Array.from(_pendingFixes);
+    _pendingFixes.clear();
+    batch.forEach((n) => { if (n.isConnected) walk(n); });
+  };
+  new MutationObserver((list) => {
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      if (m.type === 'characterData') {
+        const t = m.target;
+        if (t && t.nodeType === 3 && t.parentElement && !t.parentElement.closest(skip)) _pendingFixes.add(t);
+      } else {
+        for (let j = 0; j < m.addedNodes.length; j++) {
+          const n = m.addedNodes[j];
+          if (n.nodeType === 1 && !n.closest?.(skip + ',.katex,.ft-tree,.formula-book-table')) _pendingFixes.add(n);
+          else if (n.nodeType === 3 && n.parentElement && !n.parentElement.closest(skip + ',.katex,.ft-tree,.formula-book-table')) _pendingFixes.add(n);
+        }
+      }
+    }
+    if (_pendingFixes.size && !_fixTimer) _fixTimer = setTimeout(flushFixes, 120);
+  }).observe(document.body, { childList: true, subtree: true });
 })();
 
 ;
@@ -1613,7 +1635,7 @@ window.PallaFormulaVirtual = {
           else queue.delete(index);
         }
         if(!ctx.frame && queue.size) ctx.frame=requestAnimationFrame(drain);
-      },{rootMargin:'720px 0px'});
+      },{rootMargin:'220px 0px'});
     }
     const columns = mode==='card' && innerWidth>=768 ? 2 : 1;
     const fragment=document.createDocumentFragment();

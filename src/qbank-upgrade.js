@@ -521,7 +521,7 @@
       .pqb-fs-body { flex:1; overflow-y:auto; padding:12px 16px; display:flex; flex-direction:column; gap:14px; }
       .pqb-fs-sec-lbl { font-size:11px; font-weight:800; color:#94a3b8; display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; letter-spacing:0.01em; }
       .pqb-fs-pills { display:flex; flex-wrap:wrap; gap:6px; }
-      .pqb-fs-pill { padding:5px 10px; border-radius:999px; border:1px solid #26344a; background:#111827; color:#cbd5e1; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all 130ms ease; }
+      .pqb-fs-pill { padding:5px 10px; border-radius:999px; border:1px solid #26344a; background:#111827; color:#cbd5e1; font-size:11.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
       .pqb-fs-pill:hover { border-color:#475569; color:#fff; }
       .pqb-fs-pill.is-on { border-color:#14b8a6; background:rgba(20,184,166,0.18); color:#5eead4; }
       .pqb-fs-pill.is-zero { opacity:0.4; }

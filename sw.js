@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v125 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v125';
+// Palla Local-First Service Worker palla-pwa-v126 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v126';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./codex-v2/index.html",
@@ -11,9 +11,9 @@ const PRECACHE_ASSETS = [
   "./icon-maskable-512.png",
   "./assets/css/fonts.716dad69.css",
   "./assets/css/tailwind.8dbd7fc6.css",
-  "./assets/css/app.ea2f8f3e.css",
-  "./assets/css/design-tokens.cef4faf2.css",
-  "./assets/css/minimal-theme-v85.e9752712.css",
+  "./assets/css/app.6232ab60.css",
+  "./assets/css/design-tokens.6102a251.css",
+  "./assets/css/minimal-theme-v85.802fe4fd.css",
   "./assets/css/v98-design-system.61b20b9b.css",
   "./assets/css/rebuild-ui.68429c49.css",
   "./assets/css/quiz-canvas.3fa378b2.css",
@@ -21,13 +21,13 @@ const PRECACHE_ASSETS = [
   "./assets/js/qb-engine.b3b7fe03.js",
   "./assets/js/store.418d83f3.js",
   "./assets/js/compute-worker.3e47a3d0.js",
-  "./assets/js/module-app.128c8aba.js",
-  "./assets/js/chrome-ui.64758094.js",
+  "./assets/js/module-app.0334f144.js",
+  "./assets/js/chrome-ui.31200a95.js",
   "./assets/js/glass-cursor.bfa575b4.js",
   "./assets/js/live-room-studio.6e3387d8.js",
   "./assets/js/layout-schema.b6270c7f.js",
   "./assets/js/book-sheet-engine.36cc126d.js",
-  "./assets/js/flowchart-engine.f63ce580.js",
+  "./assets/js/flowchart-engine.e9bd5cfa.js",
   "./assets/js/quick-peek.3a39a1e0.js",
   "./assets/js/auto-hide-header.54a11ba8.js",
   "./assets/js/universal-filter.83983e7a.js",
@@ -36,9 +36,9 @@ const PRECACHE_ASSETS = [
   "./assets/js/unified-header-ux.8063236e.js",
   "./assets/js/icon-first-ui.9bd02748.js",
   "./assets/js/unified-command-bar.70187c77.js",
-  "./assets/js/cross-vault.4859dcd4.js",
-  "./assets/js/qbank-upgrade.e4e6b98c.js",
-  "./assets/js/rebuild-ui.65a44a2e.js",
+  "./assets/js/cross-vault.359bbee3.js",
+  "./assets/js/qbank-upgrade.3845d582.js",
+  "./assets/js/rebuild-ui.e3961119.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
   "./assets/vendor/katex/auto-render.min.js",
@@ -92,8 +92,8 @@ const PRECACHE_ASSETS = [
   "./data/formulas/math-2.5ba443b7.json",
   "./data/formulas/physics-1.1f269203.json",
   "./data/formulas/physics-2.849012c3.json",
-  "./data/default-qbank.21aaa925.json",
-  "./data/manifest.44860453.json"
+  "./data/default-qbank.a41a6fa7.json",
+  "./data/manifest.70521e28.json"
 ];
 
 self.addEventListener('install', (event) => {

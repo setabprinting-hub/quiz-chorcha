@@ -282,8 +282,7 @@
     if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
     const control=event.target.closest?.(controlSelector);
     if (!enabled(control) || event.target.closest('input,select,textarea,[contenteditable=true]')) return;
-    pressGroup(control);
-    impulses.get(control)?.cancel();
+    // Zero-reflow instant feedback strictly on the tapped control itself (no sibling getBoundingClientRect jitter!)
     const icon=controlIcon(control) || control;
     if (!icon || icon.closest('.math-render')) return;
     const id = event.pointerId ?? event.key;
@@ -293,8 +292,8 @@
     }
     heldIcons.set(id,icon);
     iconAnimations.get(icon)?.cancel();
-    iconAnimations.set(icon,icon.animate([{scale:'1'},{scale:'.945'}],
-      {duration:75,easing:'ease-out',fill:'forwards',id:'palla-icon-hold'}));
+    iconAnimations.set(icon,icon.animate([{scale:'1'},{scale:'.955'}],
+      {duration:65,easing:'ease-out',fill:'forwards',id:'palla-icon-hold'}));
   }
   function releaseIcon(event) {
     const id = event.pointerId ?? event.key;
@@ -437,8 +436,15 @@
     refreshCompact();
     syncStudySidebar();
   }
-  let scheduled=false;
-  const schedule=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;refresh();});};
+  let scheduled=false, schedTimer=0;
+  const schedule=()=>{
+    if(scheduled)return;
+    scheduled=true;
+    clearTimeout(schedTimer);
+    schedTimer=setTimeout(()=>{
+      requestAnimationFrame(()=>{scheduled=false;if(!window.__pallaIsScrolling)refresh();});
+    },90);
+  };
   // Observe insertion/replacement of controls only, not large educational datasets.
   function init(){
     document.querySelectorAll('svg[data-symbol]').forEach(svg=>replace(svg,svg.dataset.symbol));

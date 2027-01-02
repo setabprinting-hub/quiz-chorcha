@@ -50,7 +50,7 @@ window.PallaFormulaVirtual = {
           else queue.delete(index);
         }
         if(!ctx.frame && queue.size) ctx.frame=requestAnimationFrame(drain);
-      },{rootMargin:'720px 0px'});
+      },{rootMargin:'220px 0px'});
     }
     const columns = mode==='card' && innerWidth>=768 ? 2 : 1;
     const fragment=document.createDocumentFragment();
