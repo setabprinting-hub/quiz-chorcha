@@ -1,12 +1,5 @@
-/* ============================================================================
-   Palla Silky Zero-Fight 120Hz 3D Optical Glass Cursor Studio
-   - ZERO CSS transitions on transform/left/top/width/height/radius (ZERO fight w/ rAF!)
-   - ZERO getBoundingClientRect() or elementFromPoint() inside pointermove!
-   - Caches hovered target rects on pointerover; invalidates on scroll/resize.
-   - 8 sculpted zero-glow optical presets (default: vision-glass)
-   - True 2nd-order spring-damper solver; auto-pauses when idle (0% CPU).
-   - Auto-disabled on touch devices w/ optional non-glowing hairline tap ripple.
-   ============================================================================ */
+// One refresh-driven controller. The tip tracks the pointer while the body
+// leans with velocity. Only morphing presets need to update shell dimensions.
 (function () {
   'use strict';
 
@@ -81,11 +74,12 @@
     !document.documentElement.classList.contains('shanto-mode') &&
     (!document.fullscreenElement || document.fullscreenElement === document.documentElement ||
       document.fullscreenElement === document.body);
-  const isReduced = () => document.documentElement.matches('.shanto-mode,.canvas-quietMotion') || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const isReduced = () => reduced.matches || document.documentElement.matches('.shanto-mode,.canvas-quietMotion');
 
   let rootEl = null, shellEl = null, dotEl = null, tagEl = null, ptrSvgWrap = null;
   const sim = {
-    x: -200, y: -200, vx: 0, vy: 0,
+    x: -200, y: -200, lean: 0, angularSpeed: 0,
     tx: -200, ty: -200,
     w: 26, h: 26, vw: 0, vh: 0, tw: 26, th: 26,
     r: 11, tr: 11,
@@ -153,9 +147,11 @@
     return { w: Math.round(p.defW * m), h: Math.round(p.defH * m), r: rad };
   }
 
-  function hideCursor() {
+  function hideCursor(keepActive = false) {
     sim.vis = false;
-    document.documentElement.classList.remove('palla-glass-cursor-active');
+    if (!keepActive) document.documentElement.classList.remove('palla-glass-cursor-active');
+    sim.lean = sim.angularSpeed = sim.lastTs = 0;
+    sim.tps = sim.ps = 1;
     rootEl.classList.remove('is-visible');
     dotEl.classList.remove('is-visible');
     if (sim.raf) cancelAnimationFrame(sim.raf);
@@ -216,18 +212,28 @@
   }
 
   function tick(ts) {
-    if (!sim.lastTs) sim.lastTs = ts;
-    const dt = Math.min(0.033, Math.max(0.001, (ts - sim.lastTs) / 1000));
+    const dt = sim.lastTs ? Math.min(.05,Math.max(.001,(ts-sim.lastTs)/1000)) : 1/60;
     sim.lastTs = ts;
 
-    const ph = isReduced() ? PHYSICS_MAP.tight : (PHYSICS_MAP[prefs.physics] || PHYSICS_MAP.fluid);
+    const quiet = isReduced();
+    const ph = quiet ? PHYSICS_MAP.tight : (PHYSICS_MAP[prefs.physics] || PHYSICS_MAP.fluid);
     const m = sim.cachedMorph;
     const tgtX = m ? m.cx : sim.tx;
     const tgtY = m ? m.cy : sim.ty;
 
-    // 100% overshoot-free, strictly monotonic exponential lerp (ZERO bounce/explosion at ANY framerate!)
-    const posA = isReduced() || (prefs.preset === 'framer-tag' && prefs.physics === 'tight') ? 1 : (1 - Math.exp(-(ph.rate || 24) * dt));
-    const dimA = isReduced() ? 1 : (1 - Math.exp(-26 * dt));
+    const arrow = prefs.preset === 'framer-tag';
+    const posA = quiet || (arrow && prefs.physics === 'tight') ? 1 : -Math.expm1(-ph.rate * dt);
+    const dimA = quiet ? 1 : -Math.expm1(-30 * dt);
+    if (arrow && !quiet) {
+      // Exact damped spring step, independent of the display refresh rate.
+      // Cap tilt, not frame rate, and rotate around the tip (3px, 2px).
+      const speed = ((tgtX-sim.x) - .32*(tgtY-sim.y))*posA/dt;
+      const target = 10*Math.tanh(speed/1150);
+      const x = sim.lean-target, v = sim.angularSpeed;
+      const decay = Math.exp(-24*dt), c = Math.cos(17*dt), k = Math.sin(17*dt)/17;
+      sim.lean = target + decay*(x*c+(v+24*x)*k);
+      sim.angularSpeed = decay*(v*c-(865*x+24*v)*k);
+    } else sim.lean = sim.angularSpeed = 0;
     sim.x += (tgtX - sim.x) * posA;
     sim.y += (tgtY - sim.y) * posA;
     sim.w += (sim.tw - sim.w) * dimA;
@@ -237,7 +243,7 @@
 
     if (prefs.preset === 'framer-tag') {
       rootEl.style.transform = `translate3d(${(sim.x - 3).toFixed(2)}px, ${(sim.y - 2).toFixed(2)}px, 0)`;
-      ptrSvgWrap.style.transform = `scale(${(sim.ps * prefs.arrowSize / 26).toFixed(3)})`;
+      ptrSvgWrap.style.transform = `rotate(${sim.lean.toFixed(2)}deg) scale(${(sim.ps * prefs.arrowSize / 26).toFixed(3)})`;
     } else {
       rootEl.style.transform = `translate3d(${sim.x.toFixed(2)}px, ${sim.y.toFixed(2)}px, 0)`;
       shellEl.style.width = `${sim.w.toFixed(1)}px`;
@@ -246,11 +252,13 @@
       shellEl.style.transform = `translate3d(${(-sim.w * 0.5).toFixed(1)}px, ${(-sim.h * 0.5).toFixed(1)}px, 0) scale(${sim.ps.toFixed(3)})`;
     }
 
-    const done = Math.abs(tgtX - sim.x) < 0.15 && Math.abs(tgtY - sim.y) < 0.15 &&
+    const done = Math.abs(sim.lean)<.025 && Math.abs(sim.angularSpeed)<.6 && Math.abs(tgtX - sim.x) < 0.15 && Math.abs(tgtY - sim.y) < 0.15 &&
                  Math.abs(sim.tw - sim.w) < 0.2 && Math.abs(sim.th - sim.h) < 0.2 &&
                  Math.abs(sim.tps - sim.ps) < 0.004;
     if (done) {
       sim.x = tgtX; sim.y = tgtY; sim.w = sim.tw; sim.h = sim.th; sim.r = sim.tr; sim.ps = sim.tps;
+      sim.lean = sim.angularSpeed = 0;
+      if (arrow) ptrSvgWrap.style.transform = 'scale(' + prefs.arrowSize*sim.ps/26 + ')';
       sim.raf = 0; sim.lastTs = 0;
     } else {
       sim.raf = requestAnimationFrame(tick);
@@ -280,10 +288,13 @@
         const arrow = ptrSvgWrap.firstElementChild;
         arrow.getAnimations().forEach(a=>a.cancel());
         arrow.style.transformOrigin='3px 2px';
-        arrow.animate([0,32,-10,0].map(angle=>({transform:'perspective(72px) rotateX('+angle+'deg) rotateY('+(-angle/2)+'deg)'})),{duration:290,easing:'ease-out'});
-      }
-      sim.tps = 0.86;
-      wake();
+        arrow.animate([
+          {transform:'scale(1)',easing:'ease-out'},
+          {transform:'scale(.86) rotate(-4deg)',offset:.24,easing:'cubic-bezier(.22,.72,.35,1)'},
+          {transform:'scale(1.045) rotate(1deg)',offset:.61,easing:'ease-in-out'},
+          {transform:'scale(1)'}
+        ],{duration:290,id:'palla-cursor-click'});
+      } else { sim.tps = .9; wake(); }
     }
     if (prefs.clickStyle === 'ring' || prefs.clickStyle === 'double') {
       const r1 = document.createElement('span');
@@ -309,8 +320,8 @@
   }
 
   function wire() {
-    // ZERO layout reads in pointermove! Only pure coordinate updates + dot 1:1 lock!
-    document.addEventListener('pointermove', (e) => {
+    // Keep pointer events free of layout reads. Paint the latest sample on each refresh.
+    function movePointer(e) {
       if (e.pointerType !== 'mouse' || !canShowCursor() || sim.overText) return;
       sim.tx = e.clientX;
       sim.ty = e.clientY;
@@ -327,7 +338,9 @@
         document.documentElement.classList.add('palla-glass-cursor-active');
       }
       wake();
-    }, { passive: true });
+    }
+    document.addEventListener('pointermove', movePointer, {passive:true});
+    document.addEventListener('pointerenter', movePointer, {passive:true});
 
     // Cache target rect ONLY on pointerover (never every frame!)
     document.addEventListener('pointerover', (e) => {
@@ -335,16 +348,18 @@
       const t = e.target;
       const isText = Boolean(t?.closest?.('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]'));
       sim.overText = isText;
-      document.documentElement.classList.toggle('palla-cursor-text-hover', isText);
+      // CSS supplies the native I-beam. Do not invalidate the cursor style
+      // on thousands of math nodes each time a text field passes underneath.
       if (isText) {
         clearMorph();
-        hideCursor();
+        hideCursor(true);
         return;
       }
+      if (!sim.vis) movePointer(e);
       if (window.__pallaIsScrolling) return;
       if (prefs.preset === 'framer-tag') {
         const lbl = prefs.hoverTag ? resolveTag(t) : '';
-        tagEl.textContent = lbl;
+        if (tagEl.textContent !== lbl) tagEl.textContent = lbl;
         tagEl.classList.toggle('is-shown', Boolean(lbl));
         clearMorph();
         return;
@@ -374,17 +389,26 @@
     window.addEventListener('resize', invalidate, { passive: true });
 
     document.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch' || e.pointerType === 'pen') { hideCursor(); spawnClick(e.clientX, e.clientY, true); return; }
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') { if (sim.vis) hideCursor(); return; }
       if (e.pointerType !== 'mouse' || prefs.preset === 'native' || !isFine()) return;
       spawnClick(e.clientX, e.clientY, false);
     }, { passive: true });
-    document.addEventListener('pointerup', () => { sim.tps = 1; wake(); }, { passive: true });
+    document.addEventListener('click', e => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen' || (!e.pointerType && e.detail && e.sourceCapabilities?.firesTouchEvents)) spawnClick(e.clientX,e.clientY,true);
+    }, {passive:true,capture:true});
+    document.addEventListener('pointerup', () => { if (sim.tps !== 1) { sim.tps = 1; wake(); } }, { passive: true });
     const restoreNative = () => {
       sim.overText = false;
       clearMorph();
       hideCursor();
     };
-    document.addEventListener('pointerleave', restoreNative);
+    // Keep the cursor policy across document edges. Flipping a universal
+    // selector on every re-entry re-styles the whole page under the wheel.
+    document.addEventListener('pointerleave', () => {
+      sim.overText = false;
+      clearMorph();
+      hideCursor(true);
+    });
     document.addEventListener('pointercancel', restoreNative);
     window.addEventListener('blur', restoreNative);
     document.addEventListener('visibilitychange', restoreNative);

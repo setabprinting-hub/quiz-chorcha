@@ -115,6 +115,11 @@
   }
 
   function onScroll() {
+    // A deferred bundle can install the unified controller after init.
+    if (window.PallaUnifiedCommandBar) {
+      window.removeEventListener('scroll', onScroll);
+      return;
+    }
     if (!rafId) rafId = requestAnimationFrame(tick);
   }
 

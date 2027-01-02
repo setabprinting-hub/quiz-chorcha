@@ -8981,6 +8981,9 @@
 
     function renderSavedQuizzesUI() {
       document.getElementById('sidebar-saved-quizzes-count').textContent = toBnNum(state.savedQuizzes.length);
+      // Keep cloud state, counters and offline storage current. Materialize
+      // the cards only when their destination is visible.
+      if (state.currentViewId !== 'saved-quizzes') return;
       const grid = document.getElementById('saved-quizzes-grid');
       if (!state.savedQuizzes.length) {
         grid.innerHTML = `
@@ -9387,8 +9390,11 @@
       });
     }
 
+    let latestRoomList = [];
     function renderOpenRooms(rooms) {
+      latestRoomList = rooms;
       document.getElementById('sidebar-open-rooms-count').textContent = toBnNum(rooms.length);
+      if (state.currentViewId !== 'home' && state.currentViewId !== 'rooms') return;
 
       const emptyHtml = `
         <div class="col-span-full rounded-xl bg-[#0D0F17] border border-dashed border-[#252A3B] p-6 text-center">
@@ -9440,8 +9446,8 @@
           </div>`;
       }).join('');
 
-      document.getElementById('home-open-rooms-list').innerHTML = cardsHtml;
-      document.getElementById('full-open-rooms-list').innerHTML = cardsHtml;
+      const listId = state.currentViewId === 'home' ? 'home-open-rooms-list' : 'full-open-rooms-list';
+      document.getElementById(listId).innerHTML = cardsHtml;
       document.querySelectorAll('.clear-all-rooms-btn').forEach((btn) => {
         btn.classList.toggle('hidden', rooms.length === 0);
       });
@@ -12814,6 +12820,7 @@
     function renderHistoryView() {
       const countBadge = document.getElementById('sidebar-history-count');
       if (countBadge) countBadge.textContent = toBnNum(state.matchHistory.length);
+      if (state.currentViewId !== 'history') return;
       const totalBadge = document.getElementById('history-matches-total-badge');
       if (totalBadge) totalBadge.textContent = `মোট ${toBnNum(state.matchHistory.length)}টি ম্যাচ`;
       document.querySelectorAll('.clear-all-history-btn').forEach((btn) => {
@@ -14525,6 +14532,9 @@ function showView(viewId, opts) {
       }
 
       if (window.__pallaEnsureViewRendered) window.__pallaEnsureViewRendered(viewId);
+      if (viewId === 'saved-quizzes') renderSavedQuizzesUI();
+      if (viewId === 'history') renderHistoryView();
+      if (viewId === 'home' || viewId === 'rooms') renderOpenRooms(latestRoomList);
       document.querySelectorAll('.nav-item').forEach((btn) => {
         const active = btn.dataset.nav === viewId;
         btn.classList.toggle('nav-is-active', active);
@@ -14700,7 +14710,14 @@ function showView(viewId, opts) {
     function initEventListeners() {
       const paintPress = e => spawnButtonRipple(e, e.target.closest?.(
         'button, a[href], summary, [role="button"], [role="tab"], .nav-item, .btn-fx, .canvas-controls label, label[for], [data-go], .pqb-chip'));
-      document.addEventListener('pointerdown', paintPress, {capture:true, passive:true});
+      // Only a browser-confirmed tap gets ink. Keep pointerdown for mouse
+      // and pen, and leave touch holds (including PTT) entirely independent.
+      document.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'touch') paintPress(e);
+      }, {capture:true, passive:true});
+      document.addEventListener('click', e => {
+        if (e.pointerType === 'touch' || (!e.pointerType && e.detail && e.sourceCapabilities?.firesTouchEvents)) paintPress(e);
+      }, {capture:true, passive:true});
       document.addEventListener('keydown', e => {
         if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) paintPress(e);
       }, true);
@@ -24154,10 +24171,9 @@ function showGraphPanels(grid, graphs) {
       if (_lazyRendered.has(viewId)) return;
       _lazyRendered.add(viewId);
       try {
-        if (viewId === 'qbank') { if (typeof loadQuestionBank === 'function') loadQuestionBank(); if (typeof renderQBankView === 'function') renderQBankView(); }
+        if (viewId === 'qbank') loadQuestionBank();
         if (viewId === 'formulas') loadFormulas();
-        if (viewId === 'graphs') { if (typeof loadGraphs === 'function') loadGraphs(); if (typeof renderGraphsView === 'function') renderGraphsView(); }
-        if (viewId === 'history') { if (typeof renderHistoryView === 'function') renderHistoryView(); }
+        if (viewId === 'graphs') loadGraphs();
         if (viewId === 'admin') { if (typeof renderAdminStudentsView === 'function') renderAdminStudentsView(); }
       } catch (e) { console.error('[Palla lazy]', viewId, e); }
     };
@@ -24200,11 +24216,11 @@ function showGraphPanels(grid, graphs) {
     const _idlePrewarm = () => {
       safeBootStep('loadGraphs', () => loadGraphs());
       safeBootStep('loadQBank', () => loadQuestionBank());
-      safeBootStep('renderQBankInit', () => { if (typeof renderQBankView === 'function') renderQBankView(); });
+      if (state.currentViewId === 'qbank') safeBootStep('renderQBankInit', () => renderQBankView());
       safeBootStep('customChats', () => renderCustomChatsUI());
       safeBootStep('customEmojis', () => renderCustomEmojisUI());
       safeBootStep('commentary', () => renderCommentaryModalUI());
-      if (typeof renderDashboard === 'function') safeBootStep('refreshDash', () => renderDashboard());
+      if (state.currentViewId === 'dashboard') safeBootStep('refreshDash', () => renderDashboard());
     };
     if (window.requestIdleCallback) window.requestIdleCallback(_idlePrewarm, { timeout: 1400 });
     else setTimeout(_idlePrewarm, 280);

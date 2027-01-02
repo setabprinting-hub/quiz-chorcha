@@ -3,10 +3,9 @@
 (() => {
   const re = /[০-৯]/g, skip = 'script,style,textarea,svg,.katex,#db-heatmap-grid,#db-spline-chart,[contenteditable="true"]';
   const fix = (t) => {
+    if (window.__pallaUiNumStyle === 'bn' || !/[০-৯]|[0-9](?=ম|য|র্থ|ষ্ঠ)/.test(t.nodeValue)) return;
     const p = t.parentElement;
     if (!p || p.closest(skip)) return;
-    if (typeof window !== 'undefined' && window.__pallaUiNumStyle === 'bn') return;
-    if (!/[০-৯]|[0-9](?=ম|য|র্থ|ষ্ঠ)/.test(t.nodeValue)) return;
     if (p.tagName === 'OPTION' && !p.hasAttribute('value')) p.setAttribute('value', p.textContent);
     const next = t.nodeValue
       .replace(/[0-9০-৯]+(?=(ম|য়|য়|র্থ|ষ্ঠ)(?![\u0980-\u09FF]))|[০-৯]/g, (d, suffix) =>
@@ -23,7 +22,9 @@
     t.replaceWith(frag);
   };
   const walk = (n) => {
+    if (!n.isConnected) return;
     if (n.nodeType === 3) { fix(n); return subscript(n); }
+    if (n.nodeType !== 1 || n.closest(skip)) return;
     const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
     const texts = [];
     while (w.nextNode()) texts.push(w.currentNode);
@@ -829,6 +830,10 @@
     container.addEventListener('pointercancel', (e) => onPointerEnd(e, true), { passive: true });
 
     container.addEventListener('wheel', (e) => {
+      // Ordinary vertical wheel input belongs to the page. Measuring the
+      // chart here forces layout of partially visible diagrams and equations.
+      if (!alwaysPan && !e.ctrlKey && !e.metaKey &&
+          Math.abs(e.deltaX) <= Math.max(1.5, Math.abs(e.deltaY))) return;
       refreshBounds();
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
