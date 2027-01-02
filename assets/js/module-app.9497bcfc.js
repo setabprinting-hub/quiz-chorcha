@@ -14405,7 +14405,8 @@ window.PallaFlowAPI = {
     });
     if (added) {
       try { localStorage.setItem('palla_flows', JSON.stringify(own)); } catch (e) {}
-      renderFlows();
+      if (state.currentViewId === 'flow') renderFlows();
+      else syncFlowSidebarBadge();
     } else {
       syncFlowSidebarBadge();
     }
@@ -17767,7 +17768,7 @@ function showView(viewId, opts) {
       const builtin = {
         kind: 'builtin',
         version: String(bm.version || 'buet-preli-24-25-v56'),
-        label: String(bm.label || 'BUET Preli 24-25 (100টি যাচাইকৃত প্রশ্ন)'),
+        label: String(bm.label || 'বুয়েট ও কুয়েট · ২,৪২৫টি প্রশ্ন'),
         total: Number(bm.total || 0),
         counts: bm.counts || {},
         url: String(window.__PALLA_DEFAULT_QBANK_URL__ || ''),
@@ -17794,10 +17795,10 @@ function showView(viewId, opts) {
       _qbankDefaultLoading = true;
       const E = window.PallaQBEngine;
       try {
-        const targetTotalMeta = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 1420);
+        const targetTotalMeta = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 2425);
         const adminRaw = !forceBuiltin ? getAdminDefaultSnapshot() : null;
-        // Never let a stale small admin snapshot (e.g. legacy 200-Q BUET 24-25) trap auto-load below 1420!
-        const admin = (adminRaw && Array.isArray(adminRaw.questions) && (!opts.auto || adminRaw.questions.length >= Math.min(targetTotalMeta, 600))) ? adminRaw : null;
+        // Never let a stale smaller admin snapshot (e.g. legacy 200-Q or 1420-Q BUET) trap auto-load below full built-in bank!
+        const admin = (adminRaw && Array.isArray(adminRaw.questions) && (!opts.auto || adminRaw.questions.length >= targetTotalMeta)) ? adminRaw : null;
         const staleSmallAdminExtras = (!admin && adminRaw && Array.isArray(adminRaw.questions) && adminRaw.questions.length) ? adminRaw.questions : [];
         let arr = [];
         let payload = null;
@@ -17829,8 +17830,8 @@ function showView(viewId, opts) {
             }
           }
           const bm = window.__PALLA_DEFAULT_QBANK_META__ || {};
-          label = String((payload && payload.label) || bm.label || 'ডিফল্ট প্রশ্ন ব্যাংক (1420টি)');
-          version = String((payload && payload.version) || bm.version || 'buet-v4-1420-v93');
+          label = String((payload && payload.label) || bm.label || 'ডিফল্ট প্রশ্ন ব্যাংক (2425টি)');
+          version = String((payload && payload.version) || bm.version || 'buet-kuet-v6-2425');
           action = opts.auto ? 'auto-seed' : 'builtin-restore';
         }
         if (!arr.length) throw new Error('ডিফল্ট প্রশ্ন তালিকা খালি');
@@ -17882,7 +17883,15 @@ function showView(viewId, opts) {
           if (g.rawSvg || g.svg) graphSvgMap.set(g.id, g.rawSvg || g.svg);
           if (g.placement) graphPlaceMap.set(g.id, g.placement);
         });
-        const normalized = arr.map((q) => {
+        // Let input and animation frames run between normalization batches.
+        const normalized = [];
+        let sliceStart = performance.now();
+        for (const q of arr) {
+          if (performance.now() - sliceStart > 5) {
+            if (window.scheduler?.yield) await window.scheduler.yield();
+            else await new Promise(resolve => setTimeout(resolve, 0));
+            sliceStart = performance.now();
+          }
           const usedInQOrOpt = new Set(Array.isArray(q.questionGraphIds) ? q.questionGraphIds : []);
           const rawOpts = Array.isArray(q.options) ? q.options.map((o) => {
             if (o && typeof o === 'object' && o.graphId && graphSvgMap.has(o.graphId)) {
@@ -17916,10 +17925,11 @@ function showView(viewId, opts) {
             id: String(q.id || generateId('qb')),
             createdAt: Number(q.createdAt || q.addedAt) || Date.now()
           };
-          return (E && typeof E.normalizeQuestion === 'function') ? E.normalizeQuestion(base) : normalizeQuestionObj(base);
-        });
+          normalized.push(E?.normalizeQuestion ? E.normalizeQuestion(base) : normalizeQuestionObj(base));
+        }
+        if (opts.auto && localStorage.getItem(QBANK_USER_CLEARED_KEY)) return false;
         if ((opts.mergeExisting && Array.isArray(state.questionBank) && state.questionBank.length) || (typeof staleSmallAdminExtras !== 'undefined' && staleSmallAdminExtras.length)) {
-          // Non-destructive smart merge: keep ANY custom user-added questions while adding ALL 1420 built-in questions!
+          // Non-destructive smart merge: keep ANY custom user-added questions while adding ALL 2425 built-in questions!
           const existingIds = new Set(normalized.map((q) => String(q.id || '')).filter(Boolean));
           const makeK = (q) => {
             const h = q.stemHash || (E ? E.computeStemHash(q.stem || q.question) : '');
@@ -17942,17 +17952,24 @@ function showView(viewId, opts) {
             if (qid) seenExtra.add(qid);
             return true;
           });
+          // An upgrade must retain local edits and progress even when IDs match.
+          if (opts.auto && opts.mergeExisting) {
+            const previous = new Map(state.questionBank.map(q => [q.id, q]));
+            normalized.forEach((q,i) => {
+              const saved = previous.get(q.id);
+              if (saved) normalized[i] = E?.isNormalized?.(saved) ? saved : E.normalizeQuestion(saved);
+            });
+          }
           state.questionBank = normalized.concat(userExtras);
         } else {
           state.questionBank = normalized;
         }
         state.qbankSelectedIds.clear();
-        window.__PALLA_QBANK_HYDRATED_VER__ = version || 'buet-v4-1420-v93';
+        window.__PALLA_QBANK_HYDRATED_VER__ = version || 'buet-kuet-v6-2425';
         // Persist via IndexedDB first & free stale localStorage bank BEFORE writing metadata keys (prevents QuotaExceededError abort!)
         saveQuestionBank();
         try { localStorage.removeItem(QBANK_USER_CLEARED_KEY); } catch (e) {}
-        try { localStorage.setItem(QBANK_SEEDED_KEY, version || 'buet-v4-1420-v93'); } catch (e) {}
-        try { if (typeof renderGraphsView === 'function') renderGraphsView(); } catch (e) {}
+        try { localStorage.setItem(QBANK_SEEDED_KEY, version || 'buet-kuet-v6-2425'); } catch (e) {}
         try { logQBankUpdate({ action, label, total: state.questionBank.length, added: normalized.length, version, counts: computeQBankCounts(state.questionBank) }); } catch (e) {}
         if (typeof renderQBankView === 'function') renderQBankView();
         const qbSide = document.getElementById('sidebar-qbank-count');
@@ -18092,8 +18109,8 @@ function showView(viewId, opts) {
 
     function loadQuestionBank() {
       const E = window.PallaQBEngine;
-      const targetVer = (window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.version) || 'buet-v4-1420-v93';
-      const targetTotal = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 1420);
+      const targetVer = (window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.version) || 'buet-kuet-v6-2425';
+      const targetTotal = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 2425);
       // Never overwrite an already-hydrated full in-memory bank with stale localStorage!
       if (window.__PALLA_QBANK_HYDRATED_VER__ === targetVer && Array.isArray(state.questionBank) && state.questionBank.length >= targetTotal) {
         return;
@@ -18103,7 +18120,7 @@ function showView(viewId, opts) {
         const raw = useIdbOnly ? null : localStorage.getItem(QBANK_STORAGE_KEY);
         if (useIdbOnly && window.PallaStore?.getMeta) {
           window.PallaStore.getMeta('qbank_v72').then((idbArr) => {
-            if (Array.isArray(idbArr) && idbArr.length >= targetTotal) {
+            if (Array.isArray(idbArr) && idbArr.length >= targetTotal && localStorage.getItem(QBANK_SEEDED_KEY) === targetVer) {
               state.questionBank = idbArr;
               window.__PALLA_QBANK_HYDRATED_VER__ = targetVer;
               if (typeof renderQBankView === 'function') renderQBankView();
@@ -18150,7 +18167,7 @@ function showView(viewId, opts) {
             // ALWAYS auto-upgrade stale seeded banks (100, 200, 398, 400, 499, 500, starter, or stale version!)
             // non-destructively via mergeExisting so ZERO user-added questions are lost!
             const curSeed = localStorage.getItem(QBANK_SEEDED_KEY) || '';
-            const needUpgrade = (curSeed !== targetVer) || (state.questionBank.length < Math.min(targetTotal, 600)) || (Array.isArray(state.graphs) && state.graphs.length < 144 && curSeed !== targetVer);
+            const needUpgrade = (curSeed !== targetVer) || (state.questionBank.length < targetTotal) || (Array.isArray(state.graphs) && state.graphs.length < 326 && curSeed !== targetVer);
             if (needUpgrade && !localStorage.getItem(QBANK_USER_CLEARED_KEY) && window.__PALLA_DEFAULT_QBANK_URL__) {
               setTimeout(() => { applyDefaultQBank({ auto: true, silent: true, forceBuiltin: true, mergeExisting: true }); }, 0);
             }
@@ -18406,7 +18423,6 @@ function showView(viewId, opts) {
 
       const listEl = document.getElementById('qbank-questions-list');
       if (!listEl) return;
-      const filtered = getFilteredQBankItems();
       window.PallaQBankAPI = {
         getAll: () => state.questionBank,
         getFiltered: getFilteredQBankItems,
@@ -18446,8 +18462,8 @@ function showView(viewId, opts) {
         isUserCleared: () => { try { return localStorage.getItem(QBANK_USER_CLEARED_KEY) === '1'; } catch (e) { return false; } },
         hasStaleSmallAdmin: () => {
           const a = getAdminDefaultSnapshot();
-          const t = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 1420);
-          return Boolean(a && Array.isArray(a.questions) && a.questions.length < Math.min(t, 600));
+          const t = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 2425);
+          return Boolean(a && Array.isArray(a.questions) && a.questions.length < t);
         },
         getUpdates: getQBankUpdates,
         logUpdate: logQBankUpdate,
@@ -18532,10 +18548,11 @@ function showView(viewId, opts) {
 
       // Delegate rendering to minimal Question-First PallaQBankUI when loaded
       if (window.PallaQBankUI && typeof window.PallaQBankUI.render === 'function') {
-        window.PallaQBankUI.render(state.questionBank, filtered);
+        if (state.currentViewId === 'qbank') window.PallaQBankUI.render(state.questionBank);
         return;
       }
 
+      const filtered = getFilteredQBankItems();
       if (!filtered.length) {
         listEl.innerHTML = `<div class="col-span-full rounded-2xl bg-[#0D0F17] border border-dashed border-[#252A3B] p-8 text-center text-xs sm:text-sm text-slate-400">এই ফিল্টারে কোনো প্রশ্ন নেই। উপরে AI দিয়ে প্রশ্ন তৈরি করো, পেস্ট করো, অথবা ড্রাফট/সেভ করা কুইজ থেকে "ব্যাংকে" চাপো।</div>`;
         return;
@@ -18614,7 +18631,11 @@ function showView(viewId, opts) {
       }
       const reviewSkipped = rawPool.filter((q) => q.status === 'needsReview').length;
       const cleanPool = rawPool.filter((q) => q.status !== 'needsReview');
-      if (reviewSkipped > 0 && cleanPool.length > 0) {
+      if (!cleanPool.length) {
+        showToast('বাছাই করা সব প্রশ্নের উত্তর রিভিউ দরকার।', 'info');
+        return;
+      }
+      if (reviewSkipped > 0) {
         rawPool = cleanPool;
         showToast(`${toBnNum(reviewSkipped)}টি 'রিভিউ দরকার' প্রশ্ন পরীক্ষা থেকে বাদ রাখা হয়েছে।`, 'info');
       }
@@ -23720,7 +23741,7 @@ function bindFormulaPreview(grid) {
           if (!g || !g.id || have.has(g.id)) return;
           state.graphs.unshift(g); have.add(g.id); added++;
         });
-        if (added) { saveGraphs(); renderGraphsView(); }
+        if (added) { saveGraphs(); if (state.currentViewId === 'graphs') renderGraphsView(); }
         return added;
       },
       focusGraph: (gid) => {
@@ -23839,6 +23860,56 @@ function bindFormulaPreview(grid) {
 // Defer only expensive SVG sanitizing, equation typesetting and plotting.
 let graphObserver;
 let printGraphs;
+// Keep explicit TeX untouched. Group legacy runs as expressions so the
+// operator, its inverse exponent, and its argument share one math baseline.
+function graphCaption(text) {
+  const source = String(text || '');
+  const engine = window.PallaQBEngine;
+  if (!engine) return escapeHtml(source);
+  const parts = source.split(/(\$\$[^$]+\$\$|\$[^$]+\$|\\\(.+?\\\))/g);
+  const marked = parts.map((part, i) => {
+    if (i % 2) return part;
+    return part.replace(/[^\u0980-\u09ff,;\n$]+/g, run => {
+      const expr = run.trim();
+      if (!/[=√⇒→≤≥±⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀-₉α-ω]|[A-Za-z]_[A-Za-z0-9]|\b(?:sin|cos|tan|cot|log|ln)\b/.test(expr)) return run;
+      // Keep prose, identifiers and existing commands outside auto-conversion.
+      if (/\\|\b(?!Area\b|sin\b|cos\b|tan\b|cot\b|log\b)[A-Za-z]{3,}\b/.test(expr)) return run;
+      const tex = asciiMathToTex(expr)
+        .replace(/→/g, '\\to ')
+        .replace(/\bArea(?=_|\b)/g, '\\mathrm{Area}')
+        .replace(/(\d)\s+(mA|mV|kV|V|A|Hz|kg|cm|mm|mol|Pa)\b/g, '$1\\,\\mathrm{$2}');
+      return run.replace(expr, () => '$' + tex + '$');
+    });
+  }).join('');
+  return engine.renderRichMathInline(marked);
+}
+
+// Older saved SVGs can still have the truncated label and 320-unit canvas.
+// Only repair the known legacy drawing. User-edited labels remain untouched.
+function fitGraphLabels(svg, id) {
+  if (!svg) return;
+  if (id === 'g_kuet_1920_m09_triangles' && svg.getAttribute('viewBox') === '0 0 320 200') {
+    svg.setAttribute('viewBox','0 0 346 200');
+    for (const t of svg.querySelectorAll('text[y="44"]')) {
+      if (t.textContent.includes('tan⁻¹...')) t.textContent = t.textContent.replace('tan⁻¹...', 'tan⁻¹(√(1−x²)/x)');
+      t.setAttribute('x', t.textContent.includes('θ') ? '81' : '235');
+      t.setAttribute('text-anchor','middle');
+    }
+  }
+  for (const t of svg.querySelectorAll('text')) {
+    if (t.children.length || !/\b[IVR]_[A-Z]/.test(t.textContent)) continue;
+    const parts = t.textContent.split(/(?<=\b[IVR])_([A-Z]{1,3})\b/);
+    t.replaceChildren(...parts.map((value,i)=>{
+      if (!(i%2)) return value;
+      const sub = document.createElementNS(svg.namespaceURI,'tspan');
+      sub.setAttribute('baseline-shift','sub');
+      sub.setAttribute('font-size','72%');
+      sub.textContent = value;
+      return sub;
+    }));
+  }
+}
+
 function graphPanel(g) {
   const id = escapeHtml(g.id);
   const subject = FORMULA_SUBJECT_META[g.subject] || FORMULA_SUBJECT_META.physics;
@@ -23852,7 +23923,7 @@ function graphPanel(g) {
       <span>${escapeHtml(subject.short)} · ${g.paper==='2'?'২য়':'১ম'} পত্র</span>
       <span>${escapeHtml(g.topic || 'সাধারণ')}</span>
     </header>
-    <h3>${window.PallaQBEngine?.renderRichMathInline?.(title) || escapeHtml(title)}</h3>
+    <h3>${escapeHtml(title)}</h3>
     <div class="plot-window" aria-busy="true"></div>
     ${g.latex ? `<div class="formula-eq-box math-render">$$${escapeHtml(g.latex)}$$</div>` : ''}
     ${g.note ? `<p>${escapeHtml(g.note)}</p>` : ''}
@@ -23866,12 +23937,16 @@ function graphPanel(g) {
 
 function plotGraph(card, graph) {
   const view = card.querySelector('.plot-window');
+  for (const label of card.querySelectorAll('h3, p, header span+span')) {
+    label.innerHTML = graphCaption(label.textContent);
+  }
   const raw = graph.rawSvg || graph.svg;
   const clean = raw && window.PallaQBEngine?.sanitizeSvg?.(raw);
   if (clean) {
     view.classList.add('graph-svg-inline');
     view.dataset.zoomSvg = '1';
     view.innerHTML = clean;
+    fitGraphLabels(view.querySelector('svg'),graph.id);
   } else {
     const url = raw ? sanitizeImageSrc(graph.image || '') : getGraphDataUrl(graph);
     const unavailable = () => { view.textContent = 'গ্রাফ আঁকা যায়নি। ছবি বা সমীকরণটি যাচাই করুন।'; };
@@ -24212,7 +24287,7 @@ function showGraphPanels(grid, graphs) {
         if (fcCnt > 0) flEl.textContent = String(fcCnt);
       }
     });
-    // Immediately hydrate graphs + default 1420-Q QBank (non-blocking local precached JSON fetch!)
+    // Immediately hydrate graphs + default 2425-Q QBank (non-blocking local precached JSON fetch!)
     const _idlePrewarm = () => {
       safeBootStep('loadGraphs', () => loadGraphs());
       safeBootStep('loadQBank', () => loadQuestionBank());

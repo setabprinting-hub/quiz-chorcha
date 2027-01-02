@@ -381,37 +381,74 @@
   let closeGear=null;
   function openStudyGear(btn){
     if(closeGear){closeGear();return;}
-    const pop=document.createElement('div');pop.id='battle-gear-popover';pop.className='study-gear-panel';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','ব্যাটেল কন্ট্রোল');
-    const heading=document.createElement('div');heading.className='study-gear-heading';heading.textContent='কুইজ টুলস · '+document.getElementById('battle-marking-pill').textContent+' '+document.getElementById('battle-mode-pill').innerText;pop.appendChild(heading);
+    const pop=document.createElement('div');pop.id='battle-gear-popover';pop.className='study-gear-panel';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','কুইজ টুলস');
+    const heading=document.createElement('div');heading.className='study-gear-heading';
+    const titleEl=document.createElement('span');titleEl.className='study-gear-title';titleEl.textContent='কুইজ টুলস';
+    heading.appendChild(titleEl);
+    const metaWrap=document.createElement('div');metaWrap.className='study-gear-meta';
+    const markText=(document.getElementById('battle-marking-pill')?.textContent||'').trim();
+    if(markText){const mp=document.createElement('span');mp.className='study-gear-chip';mp.textContent=markText;metaWrap.appendChild(mp);}
+    const modePill=document.getElementById('battle-mode-pill');
+    const fullMode=(modePill?.querySelector('.hidden.sm\\:inline')?.textContent||modePill?.querySelector('.sm\\:hidden')?.textContent||modePill?.textContent||'').replace(/\s+/g,' ').trim();
+    if(fullMode){const md=document.createElement('span');md.className='study-gear-chip is-mode';md.textContent=fullMode;metaWrap.appendChild(md);}
+    if(metaWrap.children.length)heading.appendChild(metaWrap);
+    pop.appendChild(heading);
+
     const grid=document.createElement('div');grid.className='study-gear-grid';pop.appendChild(grid);
     for(const [id,name,label] of gearItems){
       const b=document.createElement('button');b.type='button';b.dataset.bgp=id;b.className='study-gear-tile';b.title=label;b.setAttribute('aria-label',label);
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');b.appendChild(svg);replace(svg,name);
       const t=document.createElement('span');t.textContent=label;b.appendChild(t);grid.appendChild(b);
     }
+
     const zoom=document.getElementById('battle-q-zoom-slot');
     const home=zoom?.parentNode;
-    if (zoom) pop.append(zoom);
-    const tints=document.createElement('div');tints.className='study-gear-tints';
-    const tintLabel=document.createElement('span');tintLabel.textContent='কার্সর রঙ';tints.appendChild(tintLabel);
-    for(const [name,col] of [['obsidian','#0f172a'],['teal','#10bfa5'],['violet','#7950e8'],['sky','#38bdf8']]){
-      const b=document.createElement('button');b.type='button';b.dataset.ct=name;b.className='study-gear-swatch';b.title=name;b.setAttribute('aria-label','কার্সর রঙ '+name);b.style.background=col;tints.appendChild(b);
+    if(zoom){
+      const zoomSec=document.createElement('div');zoomSec.className='study-gear-section study-gear-zoom-sec';
+      const zoomLbl=document.createElement('div');zoomLbl.className='study-gear-sec-label';zoomLbl.textContent='প্রশ্নের জুম';
+      zoomSec.appendChild(zoomLbl);
+      zoomSec.appendChild(zoom);
+      pop.appendChild(zoomSec);
     }
+
+    const cursorSec=document.createElement('div');cursorSec.className='study-gear-section study-gear-cursor-sec';
     const glass=document.createElement('button');
     glass.type='button';
-    glass.className='study-gear-tile';
-    glass.textContent='গ্লাস কার্সর';
-    glass.addEventListener('click',()=>window.PallaCursor?.setPreset?.('framer-tag'));
-    pop.appendChild(glass);
-    pop.appendChild(tints);document.body.appendChild(pop);btn.setAttribute('aria-expanded','true');
-    const r=btn.getBoundingClientRect();pop.style.top=Math.max(6,Math.min(r.bottom+6,innerHeight-pop.offsetHeight-8))+'px';pop.style.right=Math.max(8,innerWidth-r.right)+'px';
-    const close=()=>{if(home)home.append(zoom);pop.remove();btn.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escape,true);closeGear=null;};
+    glass.className='study-gear-glass-btn';
+    const gSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');glass.appendChild(gSvg);replace(gSvg,'sparkle');
+    const gLbl=document.createElement('span');gLbl.textContent='গ্লাস কার্সর';glass.appendChild(gLbl);
+    const syncGlassState=()=>{
+      const cur=window.PallaCursor?.getPrefs?.()||{};
+      const isGlass=cur.preset==='framer-tag';
+      glass.setAttribute('aria-pressed',isGlass?'true':'false');
+      pop.querySelectorAll('[data-ct]').forEach(el=>el.setAttribute('aria-pressed',(el.dataset.ct===cur.tint)?'true':'false'));
+    };
+    glass.addEventListener('click',()=>{
+      window.PallaCursor?.setPreset?.('framer-tag');
+      setTimeout(syncGlassState,0);
+    });
+    cursorSec.appendChild(glass);
+
+    const tints=document.createElement('div');tints.className='study-gear-tints';
+    const tintLabel=document.createElement('span');tintLabel.className='study-gear-tint-label';tintLabel.textContent='কার্সর রঙ';tints.appendChild(tintLabel);
+    const swatchRow=document.createElement('div');swatchRow.className='study-gear-swatches';
+    for(const [name,col] of [['obsidian','#1e293b'],['teal','#10bfa5'],['violet','#7c3aed'],['sky','#0ea5e9']]){
+      const b=document.createElement('button');b.type='button';b.dataset.ct=name;b.className='study-gear-swatch';b.title=name;b.setAttribute('aria-label','কার্সর রঙ '+name);b.style.setProperty('--swatch-col',col);b.style.backgroundColor=col;swatchRow.appendChild(b);
+    }
+    tints.appendChild(swatchRow);
+    cursorSec.appendChild(tints);
+    pop.appendChild(cursorSec);
+
+    syncGlassState();
+    document.body.appendChild(pop);btn.setAttribute('aria-expanded','true');
+    const r=btn.getBoundingClientRect();pop.style.top=Math.max(8,Math.min(r.bottom+8,innerHeight-pop.offsetHeight-8))+'px';pop.style.right=Math.max(8,innerWidth-r.right)+'px';
+    const close=()=>{if(home&&zoom)home.append(zoom);pop.remove();btn.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escape,true);closeGear=null;};
     const outside=e=>{if(!pop.contains(e.target)&&!btn.contains(e.target))close();};
     const escape=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();btn.focus();}};
     closeGear=close;document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',escape,true);
     pop.addEventListener('click',e=>{
       const tint=e.target.closest?.('[data-ct]');
-      if(tint){window.PallaCursor?.setPreset?.('framer-tag');window.PallaCursor?.setTint?.(tint.dataset.ct);return;}
+      if(tint){window.PallaCursor?.setPreset?.('framer-tag');window.PallaCursor?.setTint?.(tint.dataset.ct);setTimeout(syncGlassState,0);return;}
       const b=e.target.closest?.('[data-bgp]');if(!b)return;
       const id=b.dataset.bgp;close();
       if(id==='toggle-chat-dock')window.PallaToggleBattleChatDock?.();

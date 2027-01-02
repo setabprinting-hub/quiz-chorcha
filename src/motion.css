@@ -26,7 +26,7 @@ html body :is(#sidebar,.ex-tools,.study-gear-grid,#mobile-top-header,#view-lobby
 #sidebar.dsb-rail :is(button,.nav-item):not(.hidden){justify-content:center!important;padding-inline:0!important;margin-inline:auto!important}
 #sidebar.dsb-rail .nav-icon{display:grid!important;place-items:center!important;border-radius:50%!important;background:transparent!important}
 #sidebar.dsb-rail .nav-is-active{border-radius:22px!important;background:var(--ex-wash)!important}
-#desktop-collapse-sidebar-btn,#palla-mob-install-x,.study-gear-swatch{min-height:48px!important;min-width:48px!important}
+#desktop-collapse-sidebar-btn,#palla-mob-install-x{min-height:48px!important;min-width:48px!important}
 html body #palla-mob-install-bar:not(.is-visible),html body #palla-mob-install-bar[hidden],html[data-workspace-view="lobby"] #palla-mob-install-bar{display:none!important}
 html body #palla-mob-install-bar{background:var(--material-high)!important;color:var(--sc-ink)!important;border:0!important;border-radius:24px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
 html body #palla-mob-install-go,#view-lobby #start-battle-btn{background:var(--ex-accent)!important;color:var(--sc-panel)!important;border-radius:32px!important;min-height:48px!important}
@@ -65,10 +65,252 @@ html body #battle-options-container .option-exp-text{font-size:max(.88em,14px)!i
 html body #battle-explanation-wrap{border-radius:var(--ex-r)!important;background:var(--material-low)!important;padding:8px!important}
 html body #battle-explanation-wrap :is(details,.rounded-xl){border:0!important;background:var(--material-high)!important;border-radius:16px!important}
 html.light-mode #view-formulas img[data-m-diagram=dark]{filter:invert(1) hue-rotate(180deg);mix-blend-mode:multiply}
-html body .study-gear-panel{background:var(--sc-panel)!important;padding:14px!important;border-radius:28px!important;max-height:calc(100dvh - 20px)!important;overflow:auto!important}
-.study-gear-grid{gap:4px!important}
-html body .study-gear-panel .study-gear-tile{background:var(--material-high)!important;color:var(--sc-ink)!important;border-radius:18px!important;min-width:0!important;min-height:52px!important}
-html body .study-gear-tints{flex-wrap:wrap!important}
+/* Unified, spacious Quiz Tools popover (Dark + Light, Mobile 360px + Desktop) */
+html body #battle-gear-popover.study-gear-panel{
+  position:fixed!important;
+  z-index:9996!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:14px!important;
+  width:min(332px,calc(100vw - 20px))!important;
+  max-height:calc(100dvh - 20px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:16px!important;
+  border-radius:24px!important;
+  background:var(--sc-panel)!important;
+  border:1px solid var(--sc-line)!important;
+  box-shadow:0 20px 50px rgba(0,0,0,.38)!important;
+  font-family:'Hind Siliguri','Noto Sans Bengali','Inter',system-ui,sans-serif!important;
+}
+html.light-mode body #battle-gear-popover.study-gear-panel{
+  box-shadow:0 18px 42px rgba(15,23,42,.16)!important;
+}
+html body #battle-gear-popover .study-gear-heading{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:7px!important;
+  margin:0!important;
+  padding-bottom:10px!important;
+  border-bottom:1px solid var(--sc-line)!important;
+}
+html body #battle-gear-popover .study-gear-title{
+  font-size:14.5px!important;
+  font-weight:700!important;
+  line-height:1.25!important;
+  color:var(--sc-ink)!important;
+  letter-spacing:0!important;
+}
+html body #battle-gear-popover .study-gear-meta{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  gap:6px!important;
+}
+html body #battle-gear-popover .study-gear-chip{
+  display:inline-flex!important;
+  align-items:center!important;
+  padding:3px 9px!important;
+  border-radius:999px!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  line-height:1.3!important;
+  background:color-mix(in srgb,var(--ex-accent,var(--sc-lav)) 12%,var(--sc-panel))!important;
+  color:var(--sc-sub)!important;
+  border:1px solid var(--sc-line)!important;
+}
+html body #battle-gear-popover .study-gear-chip.is-mode{
+  color:var(--sc-mint)!important;
+  background:var(--sc-mint-wash)!important;
+  border-color:color-mix(in srgb,var(--sc-mint) 32%,transparent)!important;
+}
+html body #battle-gear-popover .study-gear-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;
+}
+html body #battle-gear-popover .study-gear-tile{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  min-width:0!important;
+  min-height:66px!important;
+  padding:10px 6px!important;
+  border-radius:14px!important;
+  background:var(--material-high)!important;
+  border:1px solid color-mix(in srgb,var(--sc-line) 75%,transparent)!important;
+  color:var(--sc-ink)!important;
+  margin:0!important;
+  font-family:inherit!important;
+}
+html body #battle-gear-popover .study-gear-tile svg{
+  width:21px!important;
+  height:21px!important;
+  color:var(--ex-accent,var(--sc-lav))!important;
+  flex-shrink:0!important;
+}
+html body #battle-gear-popover .study-gear-tile span{
+  font-size:11.5px!important;
+  font-weight:600!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  color:var(--sc-ink)!important;
+}
+html body #battle-gear-popover .study-gear-section{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:9px!important;
+}
+html body #battle-gear-popover .study-gear-sec-label{
+  font-size:11.5px!important;
+  font-weight:600!important;
+  color:var(--sc-sub)!important;
+  line-height:1.2!important;
+  padding-inline:2px!important;
+}
+html body #battle-gear-popover #battle-q-zoom-slot{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+}
+html body #battle-gear-popover #battle-q-zoom-slot > div{
+  display:block!important;
+  width:100%!important;
+}
+html body #battle-gear-popover #battle-q-zoom-slot .pv-pz-bar{
+  display:grid!important;
+  grid-template-columns:44px minmax(0,1fr) 44px 44px!important;
+  align-items:center!important;
+  gap:8px!important;
+  width:100%!important;
+  margin:0!important;
+  padding:6px!important;
+  border-radius:16px!important;
+  background:var(--material-low)!important;
+  border:1px solid var(--sc-line)!important;
+  box-shadow:none!important;
+}
+html body #battle-gear-popover #battle-q-zoom-slot .ft-zbtn{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:44px!important;
+  height:40px!important;
+  min-width:44px!important;
+  min-height:40px!important;
+  padding:0!important;
+  margin:0!important;
+  border-radius:12px!important;
+  background:var(--material-high)!important;
+  border:1px solid color-mix(in srgb,var(--sc-line) 75%,transparent)!important;
+  color:var(--sc-ink)!important;
+  font-size:18px!important;
+  font-weight:600!important;
+}
+html body #battle-gear-popover #battle-q-zoom-slot .ft-zbtn[data-qpz="reset"]{
+  background:color-mix(in srgb,var(--ex-accent,var(--sc-lav)) 14%,var(--material-high))!important;
+  color:var(--ex-accent,var(--sc-lav))!important;
+  border-color:color-mix(in srgb,var(--ex-accent,var(--sc-lav)) 28%,transparent)!important;
+}
+html body #battle-gear-popover #battle-q-zoom-slot .ft-zbtn svg{
+  width:18px!important;
+  height:18px!important;
+}
+html body #battle-gear-popover #battle-q-zoom-slot .ft-zlbl{
+  text-align:center!important;
+  font-family:'Hind Siliguri','Inter',system-ui,sans-serif!important;
+  font-size:13.5px!important;
+  font-weight:700!important;
+  font-variant-numeric:tabular-nums!important;
+  color:var(--sc-ink)!important;
+  padding:0 4px!important;
+}
+html body #battle-gear-popover .study-gear-cursor-sec{
+  padding-top:12px!important;
+  border-top:1px solid var(--sc-line)!important;
+  gap:10px!important;
+}
+html body #battle-gear-popover .study-gear-glass-btn{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  width:100%!important;
+  min-height:46px!important;
+  padding:0 14px!important;
+  border-radius:14px!important;
+  background:var(--material-high)!important;
+  border:1px solid color-mix(in srgb,var(--sc-line) 75%,transparent)!important;
+  color:var(--sc-ink)!important;
+  font-family:inherit!important;
+  font-size:13px!important;
+  font-weight:700!important;
+  cursor:pointer!important;
+}
+html body #battle-gear-popover .study-gear-glass-btn svg{
+  width:18px!important;
+  height:18px!important;
+  color:var(--ex-accent,var(--sc-lav))!important;
+  flex-shrink:0!important;
+}
+html body #battle-gear-popover .study-gear-glass-btn[aria-pressed="true"]{
+  background:color-mix(in srgb,var(--ex-accent,var(--sc-lav)) 18%,var(--sc-panel))!important;
+  border-color:color-mix(in srgb,var(--ex-accent,var(--sc-lav)) 55%,transparent)!important;
+  color:var(--ex-accent,var(--sc-lav))!important;
+}
+html body #battle-gear-popover .study-gear-tints{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  margin:0!important;
+  padding:2px 2px 0!important;
+  flex-wrap:nowrap!important;
+}
+html body #battle-gear-popover .study-gear-tint-label{
+  font-size:12px!important;
+  font-weight:600!important;
+  color:var(--sc-sub)!important;
+  white-space:nowrap!important;
+  flex-shrink:0!important;
+}
+html body #battle-gear-popover .study-gear-swatches{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+}
+html body #battle-gear-popover .study-gear-swatch{
+  width:38px!important;
+  height:38px!important;
+  min-width:38px!important;
+  min-height:38px!important;
+  padding:5px!important;
+  margin:0!important;
+  border-radius:50%!important;
+  border:2px solid color-mix(in srgb,var(--sc-line) 55%,transparent)!important;
+  background-clip:content-box!important;
+  box-shadow:none!important;
+  flex:0 0 auto!important;
+  cursor:pointer!important;
+  transition:border-color 160ms ease,transform 160ms ease!important;
+}
+html.light-mode body #battle-gear-popover .study-gear-swatch{
+  border-color:color-mix(in srgb,var(--sc-line) 75%,transparent)!important;
+}
+html body #battle-gear-popover .study-gear-swatch[aria-pressed="true"]{
+  border-color:var(--ex-accent,var(--sc-lav))!important;
+}
+html body #battle-gear-popover .study-gear-swatch:hover{
+  transform:scale(1.06)!important;
+  box-shadow:none!important;
+}
+html body #battle-gear-popover .study-gear-swatch:focus-visible{
+  outline:2px solid var(--ex-accent,var(--sc-lav))!important;
+  outline-offset:2px!important;
+}
 html body .ex-menu:not([hidden]) .ex-key{animation:m-menu var(--m-space) backwards!important}
 html body .ex-menu .ex-key:nth-child(2){animation-delay:40ms!important}
 html body .ex-menu .ex-key:nth-child(3){animation-delay:80ms!important}

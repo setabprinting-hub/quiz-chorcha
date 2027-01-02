@@ -9,6 +9,7 @@
   'use strict';
 
   const SUBJECT_MAP = [
+    { re: /ইংরেজি|english/i, name: 'ইংরেজি' },
     { re: /পদার্থ|physics|\bphy\b/i, name: 'পদার্থবিজ্ঞান' },
     { re: /রসায়ন|রসায়ন|chemistry|\bchem\b/i, name: 'রসায়ন' },
     { re: /গণিত|গনিত|math/i, name: 'উচ্চতর গণিত' },

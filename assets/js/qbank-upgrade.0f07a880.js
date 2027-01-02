@@ -47,6 +47,7 @@
     'রসায়ন': '#34d399',
     'উচ্চতর গণিত': '#a78bfa',
     'জীববিজ্ঞান': '#fbbf24',
+    'ইংরেজি': '#fbbf24',
     'আইসিটি': '#f472b6'
   };
   const FONT_PREF_KEY = 'palla_font_prefs';
@@ -65,6 +66,7 @@
   const normCache = new WeakMap();
   function getNorm(raw) {
     if (!raw || typeof raw !== 'object') return E ? E.normalizeQuestion({}) : {};
+    if (E?.isNormalized?.(raw)) return raw;
     let hit = normCache.get(raw);
     if (!hit) {
       hit = E ? E.normalizeQuestion(raw) : raw;
@@ -653,6 +655,7 @@
       .pqb-stem { font-family:PallaLatin,var(--bn-font-family,var(--pqb-bn-font,'Hind Siliguri','Noto Sans Bengali',sans-serif)); font-size:var(--pqb-stem-px,15px); font-weight:var(--bn-font-weight,500); font-style:var(--bn-font-style,normal); font-synthesis:weight style; color:#f8fafc; line-height:var(--pqb-lh,1.62); word-break:break-word; overflow-x:auto; }
       html.light-mode .pqb-stem { color:#0f172a; }
       .pqb-stem .katex, .pqb-opt-txt .katex, .pqb-opt-rat .katex, .pqb-study-box .katex { font-family:KaTeX_Main,'Times New Roman',serif; font-size:1.07em; font-weight:400; font-style:normal; vertical-align:-0.04em; }
+      .pqb-stem .katex .mtext, .pqb-opt-txt .katex .mtext, .pqb-opt-rat .katex .mtext, .pqb-study-box .katex .mtext, .pqb-fp-vars .katex .mtext, .pqb-fp-tip .katex .mtext, .pqb-fp-title .katex .mtext { font-family:var(--bn-font-family,'Hind Siliguri','Noto Sans Bengali',sans-serif) !important; }
       .pqb-math-block { margin:6px 0; overflow-x:auto; padding:4px 0; }
       .pqb-math-block .katex-display { margin:0.25em 0 !important; }
 
@@ -893,7 +896,7 @@
       const id = raw.id || q.id;
       const marked = ui.revealedOpts.has(id);
       if (ui.quickQueue === 'unanswered' && marked) return false;
-      if (ui.quickQueue === 'wrong' && !(marked && ui.revealedOpts.get(id) !== q.correctIndex)) return false;
+      if (ui.quickQueue === 'wrong' && !(marked && Number.isInteger(q.correctIndex) && ui.revealedOpts.get(id) !== q.correctIndex)) return false;
       if (ui.quickQueue === 'bookmarked' && !ui.bookmarks.has(id)) return false;
       if (ui.quickQueue === 'hasGraph' || ui.quickQueue === 'hasFormula' || ui.quickQueue === 'hasFlow') {
         const cv = window.PallaCrossVault?.getLinksForQuestion?.(q);
@@ -1066,7 +1069,7 @@
       </button>`;
 
     const qLblMap = { all: 'সব প্রশ্ন', unanswered: 'অনুত্তরিত', wrong: 'ভুল', bookmarked: 'বুকমার্ক', hasGraph: 'গ্রাফযুক্ত', hasFormula: 'সূত্রযুক্ত', hasFlow: 'ফ্লোচার্টযুক্ত' };
-    const targetTotalMeta = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 1420);
+    const targetTotalMeta = Number((window.__PALLA_DEFAULT_QBANK_META__ && window.__PALLA_DEFAULT_QBANK_META__.total) || 2425);
     const missingBuiltin = ui.allItems.length < targetTotalMeta && Boolean(window.__PALLA_DEFAULT_QBANK_URL__);
     const isClearedFlag = Boolean(getApi()?.isUserCleared?.());
     const hasSmallAdmin = Boolean(getApi()?.hasStaleSmallAdmin?.());
@@ -1837,7 +1840,7 @@
     const byId = new Map(ui.allItems.map((q) => [q.id, q]));
     ui.revealedOpts.forEach((pickedIdx, qid) => {
       const raw = byId.get(qid);
-      if (!raw) return;
+      if (!raw || !Number.isInteger(getNorm(raw).correctIndex)) return;
       answered++;
       if (pickedIdx === getNorm(raw).correctIndex) correct++;
     });
@@ -2244,7 +2247,7 @@
           <div class="pqb-opts-grid">
             ${(q.options || []).map((opt, oi) => {
               const isCorr = oi === q.correctIndex;
-              const isWrong = tapped === oi && !isCorr;
+              const isWrong = Number.isInteger(q.correctIndex) && tapped === oi && !isCorr;
               const cls = showAns ? (isCorr ? 'is-correct' : (isWrong ? 'is-wrong-pick' : '')) : '';
               const om = opt.media || {};
               const omHtml = (om.svg || om.imageUrl) && E
@@ -2608,7 +2611,7 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
             <select id="pqb-m-subj" class="pqb-sel" style="max-width:none;">
-              ${['পদার্থবিজ্ঞান', 'রসায়ন', 'উচ্চতর গণিত', 'জীববিজ্ঞান', 'আইসিটি'].map((s) => `<option value="${s}" ${normSubj(t0.subject) === s ? 'selected' : ''}>${s}</option>`).join('')}
+              ${['পদার্থবিজ্ঞান', 'রসায়ন', 'উচ্চতর গণিত', 'জীববিজ্ঞান', 'আইসিটি', 'ইংরেজি'].map((s) => `<option value="${s}" ${normSubj(t0.subject) === s ? 'selected' : ''}>${s}</option>`).join('')}
             </select>
             <select id="pqb-m-paper" class="pqb-sel" style="max-width:none;">
               <option value="১ম পত্র" ${normPaper(t0.paper) !== '২য় পত্র' ? 'selected' : ''}>১ম পত্র</option>

@@ -2,6 +2,56 @@
 // Defer only expensive SVG sanitizing, equation typesetting and plotting.
 let graphObserver;
 let printGraphs;
+// Keep explicit TeX untouched. Group legacy runs as expressions so the
+// operator, its inverse exponent, and its argument share one math baseline.
+function graphCaption(text) {
+  const source = String(text || '');
+  const engine = window.PallaQBEngine;
+  if (!engine) return escapeHtml(source);
+  const parts = source.split(/(\$\$[^$]+\$\$|\$[^$]+\$|\\\(.+?\\\))/g);
+  const marked = parts.map((part, i) => {
+    if (i % 2) return part;
+    return part.replace(/[^\u0980-\u09ff,;\n$]+/g, run => {
+      const expr = run.trim();
+      if (!/[=√⇒→≤≥±⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀-₉α-ω]|[A-Za-z]_[A-Za-z0-9]|\b(?:sin|cos|tan|cot|log|ln)\b/.test(expr)) return run;
+      // Keep prose, identifiers and existing commands outside auto-conversion.
+      if (/\\|\b(?!Area\b|sin\b|cos\b|tan\b|cot\b|log\b)[A-Za-z]{3,}\b/.test(expr)) return run;
+      const tex = asciiMathToTex(expr)
+        .replace(/→/g, '\\to ')
+        .replace(/\bArea(?=_|\b)/g, '\\mathrm{Area}')
+        .replace(/(\d)\s+(mA|mV|kV|V|A|Hz|kg|cm|mm|mol|Pa)\b/g, '$1\\,\\mathrm{$2}');
+      return run.replace(expr, () => '$' + tex + '$');
+    });
+  }).join('');
+  return engine.renderRichMathInline(marked);
+}
+
+// Older saved SVGs can still have the truncated label and 320-unit canvas.
+// Only repair the known legacy drawing. User-edited labels remain untouched.
+function fitGraphLabels(svg, id) {
+  if (!svg) return;
+  if (id === 'g_kuet_1920_m09_triangles' && svg.getAttribute('viewBox') === '0 0 320 200') {
+    svg.setAttribute('viewBox','0 0 346 200');
+    for (const t of svg.querySelectorAll('text[y="44"]')) {
+      if (t.textContent.includes('tan⁻¹...')) t.textContent = t.textContent.replace('tan⁻¹...', 'tan⁻¹(√(1−x²)/x)');
+      t.setAttribute('x', t.textContent.includes('θ') ? '81' : '235');
+      t.setAttribute('text-anchor','middle');
+    }
+  }
+  for (const t of svg.querySelectorAll('text')) {
+    if (t.children.length || !/\b[IVR]_[A-Z]/.test(t.textContent)) continue;
+    const parts = t.textContent.split(/(?<=\b[IVR])_([A-Z]{1,3})\b/);
+    t.replaceChildren(...parts.map((value,i)=>{
+      if (!(i%2)) return value;
+      const sub = document.createElementNS(svg.namespaceURI,'tspan');
+      sub.setAttribute('baseline-shift','sub');
+      sub.setAttribute('font-size','72%');
+      sub.textContent = value;
+      return sub;
+    }));
+  }
+}
+
 function graphPanel(g) {
   const id = escapeHtml(g.id);
   const subject = FORMULA_SUBJECT_META[g.subject] || FORMULA_SUBJECT_META.physics;
@@ -15,7 +65,7 @@ function graphPanel(g) {
       <span>${escapeHtml(subject.short)} · ${g.paper==='2'?'২য়':'১ম'} পত্র</span>
       <span>${escapeHtml(g.topic || 'সাধারণ')}</span>
     </header>
-    <h3>${window.PallaQBEngine?.renderRichMathInline?.(title) || escapeHtml(title)}</h3>
+    <h3>${escapeHtml(title)}</h3>
     <div class="plot-window" aria-busy="true"></div>
     ${g.latex ? `<div class="formula-eq-box math-render">$$${escapeHtml(g.latex)}$$</div>` : ''}
     ${g.note ? `<p>${escapeHtml(g.note)}</p>` : ''}
@@ -29,12 +79,16 @@ function graphPanel(g) {
 
 function plotGraph(card, graph) {
   const view = card.querySelector('.plot-window');
+  for (const label of card.querySelectorAll('h3, p, header span+span')) {
+    label.innerHTML = graphCaption(label.textContent);
+  }
   const raw = graph.rawSvg || graph.svg;
   const clean = raw && window.PallaQBEngine?.sanitizeSvg?.(raw);
   if (clean) {
     view.classList.add('graph-svg-inline');
     view.dataset.zoomSvg = '1';
     view.innerHTML = clean;
+    fitGraphLabels(view.querySelector('svg'),graph.id);
   } else {
     const url = raw ? sanitizeImageSrc(graph.image || '') : getGraphDataUrl(graph);
     const unavailable = () => { view.textContent = 'গ্রাফ আঁকা যায়নি। ছবি বা সমীকরণটি যাচাই করুন।'; };

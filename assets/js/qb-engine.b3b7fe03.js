@@ -335,6 +335,7 @@
   }
 
   /* ---- 4. Universal Canonical Schema Adapter (KILLS [object Object] FOREVER) ---- */
+  const canonicalRecords = new WeakSet();
   function normalizeQuestion(raw, defaults) {
     const src = raw && typeof raw === 'object' ? raw : {};
     const def = defaults && typeof defaults === 'object' ? defaults : {};
@@ -489,7 +490,7 @@
     }
 
     // Topics (also accept flat subject / paper / chapter / topic from palla-topic-bundle-v1!)
-    const SUBJ_MAP_BN = { physics: 'পদার্থবিজ্ঞান', chemistry: 'রসায়ন', math: 'উচ্চতর গণিত', 'higher math': 'উচ্চতর গণিত', 'গণিত': 'উচ্চতর গণিত' };
+    const SUBJ_MAP_BN = { english: 'ইংরেজি', physics: 'পদার্থবিজ্ঞান', chemistry: 'রসায়ন', math: 'উচ্চতর গণিত', 'higher math': 'উচ্চতর গণিত', 'গণিত': 'উচ্চতর গণিত' };
     const PAPER_MAP_BN = { '1': '১ম পত্র', '1st': '১ম পত্র', '১': '১ম পত্র', '2': '২য় পত্র', '2nd': '২য় পত্র', '২': '২য় পত্র' };
     const rawTopics = Array.isArray(src.topics) && src.topics.length ? src.topics : (Array.isArray(def.topics) ? def.topics : []);
     let topics = rawTopics.map(parseTopicPath).filter(Boolean);
@@ -645,7 +646,7 @@
     const status = src.status === 'draft' ? 'draft' : (needsReview ? 'needsReview' : (src.status === 'needsReview' ? 'needsReview' : 'published'));
     const refLabel = exams.length ? exams.map((e) => e.label || `${e.institution} ${e.year}`.trim()).join('; ') : '';
 
-    return {
+    const record = {
       id: String(src.id || ''),
       number: Number.isFinite(Number(src.number)) && Number(src.number) > 0 ? Number(src.number) : null,
       type: isWritten ? 'written' : 'mcq',
@@ -697,6 +698,8 @@
       createdAt: Number(src.createdAt || src.addedAt || Date.now()),
       updatedAt: Number(src.updatedAt || Date.now())
     };
+    canonicalRecords.add(record);
+    return record;
   }
 
   /* ---- 5. Projection to Legacy Quiz/Battle Format (ANTI-SPOILER & 100% COMPATIBLE!) ---- */
@@ -1571,6 +1574,7 @@ ${CANONICAL_SAMPLE_WRITTEN_TEXT}
   }
 
   const API = {
+    isNormalized: q => canonicalRecords.has(q),
     toEnDigits,
     toBnDigits,
     escapeHtml,
