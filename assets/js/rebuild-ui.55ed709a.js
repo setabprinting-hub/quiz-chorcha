@@ -230,7 +230,7 @@
     );
   }
   function traceIcon(event) {
-    if (window.__pallaIsScrolling || document.documentElement.hasAttribute('data-light-motion')) return;
+    if (window.__pallaIsScrolling) return;
     if (!motionAllowed()) return;
     if (event.type === 'pointerover' && (window.__pallaIsScrolling || event.pointerType !== 'mouse')) return;
     const control = event.target.closest?.(controlSelector);
@@ -258,6 +258,8 @@
   const enabled = el => el?.matches(controlSelector) &&
     !el.matches(':disabled,[aria-disabled=true],[hidden],.hidden');
   function neighbours(control) {
+    if (!control.previousElementSibling && !control.nextElementSibling &&
+        !control.closest('.desk-shelf,.pqd-inner,.ex-foot,.pqb-card-acts,.m-split,[role=toolbar],[role=group]')) return [];
     const origin=control.getBoundingClientRect();
     if (!origin.width || !origin.height) return [];
     const targets=new Map();
@@ -281,7 +283,7 @@
     // Most groups are rows or small grids. Bound the search even on long rails.
     for (const side of ['previousElementSibling','nextElementSibling']) {
       let node=control;
-      for(let i=0;i<8 && (node=node[side]);i++) consider(node);
+      for(let i=0;i<4 && (node=node[side]);i++) consider(node);
     }
     const group=control.closest('.desk-shelf,.pqd-inner,.ex-foot,.pqb-card-acts,.m-split,[role=toolbar],[role=group]');
     if (group && group!==control.parentElement && group.childElementCount<=12) {
@@ -322,7 +324,10 @@
     if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
     const control=event.target.closest?.(controlSelector);
     if (!enabled(control) || event.target.closest('input,select,textarea,[contenteditable=true]')) return;
-    // Zero-reflow instant feedback strictly on the tapped control itself (no sibling getBoundingClientRect jitter!)
+    // Measure before the first animation write, once per confirmed gesture.
+    // A handoff from neighbour to pressed button must cancel its old scale.
+    pressGroup(control);
+    impulses.get(control.querySelector(':scope > .option-main-row') || control)?.cancel();
     const icon=controlIcon(control) || control;
     if (!icon || icon.closest('.math-render')) return;
     const id = event.pointerId ?? event.key;
@@ -476,14 +481,20 @@
     refreshCompact();
     syncStudySidebar();
   }
-  let scheduled=false, schedTimer=0;
+  let scheduled=false;
+  function flushControls(){
+    // Keep a pending update when content arrives during kinetic scrolling.
+    if (window.__pallaIsScrolling) {
+      setTimeout(flushControls,120);
+      return;
+    }
+    scheduled=false;
+    refresh();
+  }
   const schedule=()=>{
-    if(scheduled)return;
+    if (scheduled) return;
     scheduled=true;
-    clearTimeout(schedTimer);
-    schedTimer=setTimeout(()=>{
-      requestAnimationFrame(()=>{scheduled=false;if(!window.__pallaIsScrolling)refresh();});
-    },90);
+    requestAnimationFrame(flushControls);
   };
   // Observe insertion/replacement of controls only, not large educational datasets.
   function init(){

@@ -23978,6 +23978,30 @@ function bindFormulaPreview(grid) {
 // Defer only expensive SVG sanitizing, equation typesetting and plotting.
 let graphObserver;
 let printGraphs;
+// Permit wrapping only between complete equations. A comma in a
+// fraction, coordinate, matrix or decimal is part of the expression.
+function graphEquation(part) {
+  const tex = part.replace(/^\$\$?|\$\$?$/g, '')
+    .replace(/\b([IVR])_([A-Z]{2,})\b/g, '$1_{\\mathrm{$2}}')
+    .replace(/\bArea(?=_)/g, '\\mathrm{Area}')
+    .replace(/(\d)\s+(mA|mV|kV|V|A|Hz|kg|cm|mm|mol|Pa)\b/g, '$1\\,\\mathrm{$2}');
+  if (part.startsWith('\\(') || /\\(?:begin|left|right)\b/.test(tex)) return part;
+  let depth=0, start=0;
+  const pieces=[];
+  for (let i=0;i<tex.length;i++) {
+    if ('([{'.includes(tex[i])) depth++;
+    if (')]}'.includes(tex[i])) depth--;
+    if (depth || i===start) continue;
+    if ((tex[i]===',' && /\s/.test(tex[i+1]) && /^[\s\w_{}\\]+\s*=/.test(tex.slice(i+1))) ||
+        tex.startsWith('\\Rightarrow ',i)) {
+      const comma=tex[i]===',';
+      pieces.push('$'+tex.slice(start,i).trim()+'$'+(comma?', ':' '));
+      start=i+Number(comma);
+    }
+  }
+  return pieces.join('')+'$'+tex.slice(start).trim()+'$';
+}
+
 // Keep explicit TeX untouched. Group legacy runs as expressions so the
 // operator, its inverse exponent, and its argument share one math baseline.
 function graphCaption(text) {
@@ -23986,7 +24010,7 @@ function graphCaption(text) {
   if (!engine) return escapeHtml(source);
   const parts = source.split(/(\$\$[^$]+\$\$|\$[^$]+\$|\\\(.+?\\\))/g);
   const marked = parts.map((part, i) => {
-    if (i % 2) return part;
+    if (i % 2) return graphEquation(part);
     return part.replace(/[^\u0980-\u09ff,;\n$]+/g, run => {
       const expr = run.trim();
       if (!/[=√⇒→≤≥±⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀-₉α-ω½¼¾∫]|[A-Za-z]_[A-Za-z0-9]|\b(?:sin|cos|tan|cot|log|ln)\b/.test(expr)) return run;
@@ -24001,6 +24025,8 @@ function graphCaption(text) {
   }).join('');
   return engine.renderRichMathInline(marked);
 }
+
+window.PallaGraphCaption = graphCaption;
 
 // Older saved SVGs can still have the truncated label and 320-unit canvas.
 // Only repair the known legacy drawing. User-edited labels remain untouched.

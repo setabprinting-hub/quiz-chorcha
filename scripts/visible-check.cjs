@@ -219,6 +219,22 @@ async function run(browser,url,width){
       const badge=page.locator('#qbank-questions-list .pqb-opt-key').first();
       await badge.waitFor({timeout:18000});
       await check('badges');
+      const anchor=page.locator('#qbank-questions-list .pqb-opt').first();
+      await anchor.evaluate((el,m)=>{
+        const flow=window.PallaFlowAPI.getAll().find(f=>f.groups?.length>=2 && f.groups.some(g=>g.subs.length>1));
+        window.PallaQuickPeek.open(el,'flow',flow.id,'',{pinned:m});
+      },m);
+      await page.waitForSelector('#palla-qp-card .ft-arrow-line');
+      await check('flow-preview');
+      const aligned=await page.locator('#palla-qp-card .ft-arrow-line').evaluateAll((lines,m)=>
+        lines.length>0 && lines.every(el=>{
+          const line=el.getBoundingClientRect();
+          const out=el.parentElement.nextElementSibling.getBoundingClientRect();
+          return m ? line.height>=16 && line.width===2 && line.bottom<=out.top+1 :
+            line.width>0 && Math.abs(line.bottom+line.top-out.top-out.bottom)<3 && Math.abs(line.right-out.left)<4;
+        }),m);
+      assert(aligned,'Flow preview arrows must reach their product');
+      await page.evaluate(()=>window.PallaQuickPeek.close());
       if (!m) {
         await page.locator('#qbank-open-add-drawer-btn').evaluate(el=>el.click());
         const input=page.locator('#pqb-drawer-bd textarea:visible').first();
@@ -231,7 +247,7 @@ async function run(browser,url,width){
         await page.waitForSelector('#palla-glass-cursor.is-visible .pgc-pointer-svg');
         await close.click();
       }
-      for(const [style,radius] of [['soft','40%'],['round','50%'],['expressive',null],['soft','40%']]){
+      for(const [style,radius] of [['soft','11px'],['round','50%'],['expressive',null],['soft','11px']]){
         await page.evaluate(style=>{
           const s=document.querySelector('#answer-badge-style');
           s.value=style;s.dispatchEvent(new Event('change',{bubbles:true}));
@@ -240,6 +256,7 @@ async function run(browser,url,width){
         const result=await badge.evaluate(el=>[getComputedStyle(el).borderTopLeftRadius,getComputedStyle(el).clipPath]);
         console.log(prefix,style,...result);
         if(radius)assert.deepEqual(result,[radius,'none']);
+        else assert.notEqual(result[1],'none');
       }
       await nav('dashboard');
     }

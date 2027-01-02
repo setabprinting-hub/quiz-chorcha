@@ -41,7 +41,7 @@
         background:#0b1220; color:#e2e8f0; border:1px solid #2b3b55;
         box-shadow:0 20px 44px rgba(2,6,23,0.58); overflow:hidden;
         transform-origin:top center; opacity:0; transform:translate3d(0, 6px, 0) scale(0.98);
-        transition:opacity 120ms cubic-bezier(0.22,1,0.36,1), transform 140ms cubic-bezier(0.22,1,0.36,1);
+        transition:none;
       }
       #palla-qp-card.is-wide { width:min(740px, calc(100vw - 24px)); }
       #palla-qp-card.is-shown { opacity:1; transform:translate3d(0, 0, 0) scale(1); }
@@ -143,19 +143,22 @@
   function positionCard(card, anchorEl, isMobile) {
     if (isMobile || !anchorEl) return;
     const ar = anchorEl.getBoundingClientRect();
-    const cr = card.getBoundingClientRect();
+    const cr = { width:card.offsetWidth, height:card.offsetHeight };
     let left = Math.min(window.innerWidth - cr.width - 12, Math.max(12, ar.right - cr.width));
     if (left < 12) left = 12;
     let top = ar.top - cr.height - 10;
     if (top < 12) top = Math.min(window.innerHeight - cr.height - 12, ar.bottom + 10);
     card.style.left = `${Math.round(left)}px`;
     card.style.top = `${Math.round(top)}px`;
+    const pivot = Math.max(0, Math.min(cr.width,ar.left + ar.width/2 - left));
+    card.style.transformOrigin = `${pivot}px ${top < ar.top ? 'bottom' : 'top'}`;
   }
 
   function renderAndShow(anchorEl, kind, itemId, qid, opts) {
     injectStyles();
     const pinned = Boolean(opts && opts.pinned);
     const isMobileModal = window.innerWidth <= 640 && pinned;
+    const caption = window.PallaGraphCaption || richInline;
     const key = `${kind}:${itemId}:${qid}`;
     if (!pinned && activeKey === key && document.getElementById('palla-qp-card')) return;
 
@@ -210,13 +213,13 @@
         <div class="pqp-hdr">
           <div style="min-width:0;">
             <span class="pqp-badge is-graph">∿ গ্রাফ ভান্ডার</span>
-            <h3 class="pqp-title">${richInline(g.title || 'গ্রাফ')}</h3>
+            <h3 class="pqp-title">${caption(g.title || 'গ্রাফ')}</h3>
           </div>
           <button type="button" class="pqp-close" data-pqp-close aria-label="বন্ধ করো">×</button>
         </div>
         <div class="pqp-body">
           ${safeSvg ? `<div class="pqp-media" data-pqp-zoom title="বড় করে দেখো">${safeSvg}</div>` : ''}
-          ${g.note || g.desc ? `<div style="font-size:12.5px;line-height:1.55;">${richBlock(g.note || g.desc)}</div>` : ''}
+          ${g.note || g.desc ? `<div style="font-size:12.5px;line-height:1.55;">${caption(g.note || g.desc)}</div>` : ''}
         </div>
         <div class="pqp-foot">
           <button type="button" class="pqp-primary is-graph" id="pqp-open-full-btn">গ্রাফ ভান্ডারে খোলো ↗</button>
@@ -322,7 +325,17 @@
     document.body.appendChild(card);
     if (typeof onMount === 'function') onMount(card);
     positionCard(card, anchorEl, isMobileModal);
-    requestAnimationFrame(() => card.classList.add('is-shown'));
+    if (isMobileModal) card.style.transformOrigin='center bottom';
+    card.classList.add('is-shown');
+    if (!document.documentElement.matches('.shanto-mode,.canvas-quietMotion') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // Play on insertion even if the browser coalesces the first style update.
+      card.animate([
+        {scale:'.955', opacity:0, easing:'cubic-bezier(.2,.7,.25,1)'},
+        {scale:'1.009', opacity:1, offset:.58, easing:'ease-out'},
+        {scale:'1', opacity:1}
+      ],{duration:285,id:'palla-peek-spring'});
+    }
   }
 
   /* ---- Global Delegated Hover (PC) + Click (PC/Mobile) Listeners (pointerover/out prevents child-span flicker!) ---- */

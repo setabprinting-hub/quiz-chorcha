@@ -606,7 +606,7 @@
       .ft-tree .ft-prod-formula { font-weight:500 !important; letter-spacing:0; }
       .ft-tree .ft-prod-name { font-weight:400 !important; opacity:0.86; }
       /* ---- Mobile Vertical Stacked Flowchart Tree (<= 640px: 100% readable, ZERO sideways cutoff!) ---- */
-      @media (max-width:640px) {
+      @media (max-width:767px) {
         .ft-board .ft-zoom-bar, .ft-board .ft-zoom-toolbar, .ft-board .ft-zoom-hint { display:none !important; }
         .ft-board .ft-viewport, .ft-board .ft-canvas-stage, .ft-board .ft-zoom-viewport, .ft-board .ft-zoom-stage {
           display:block !important; position:static !important; width:100% !important; height:auto !important;
@@ -685,6 +685,82 @@
       }
       .fl-subj-bar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:0; }
       .fl-subj-tab { height:30px; padding:0 12px; border-radius:999px; border:1px solid var(--pv-border,#243247); background:var(--pv-card,#0f172a); color:var(--pv-text,#cbd5e1); font-size:12px; font-weight:700; cursor:pointer; transition:background 130ms ease, border-color 130ms ease; }
+      /* Compact trees have their own geometry. Keep branch endpoints independent
+         of the fullscreen zoom stage, viewport and KaTeX line height. */
+      .ft-scroll.is-compact-peek { flex:none; max-width:100%; }
+      @media (min-width:768px) {
+        /* Start tall previews at the root, not halfway down a long branch list. */
+        .ft-scroll.is-compact-peek .ft-tree.is-compact-peek {
+          flex-direction:column !important; align-items:flex-start !important;
+          padding-left:4px; width:max-content !important;
+        }
+        .ft-tree.is-compact-peek .ft-root-wrap { padding-bottom:10px; position:relative; }
+        .ft-tree.is-compact-peek .ft-root-box { max-width:340px !important; }
+        .ft-tree.is-compact-peek .ft-stem-line { display:none !important; }
+        .ft-tree.is-compact-peek .ft-groups { margin-left:12px !important; }
+        .ft-tree.is-compact-peek .ft-group-row:first-child > .ft-v-grp {
+          display:block !important; top:-10px !important;
+        }
+        .ft-tree.is-compact-peek { min-width:max-content !important; gap:0 !important; }
+        .ft-tree.is-compact-peek :is(.ft-root-wrap,.ft-group-row,.ft-sub-row) {
+          gap:0 !important; align-items:center !important; flex-direction:row !important;
+        }
+        .ft-tree.is-compact-peek .ft-arrow-step {
+          grid-template-rows:minmax(max-content,1fr) 2px 1fr !important;
+          padding:0 !important;
+        }
+        .ft-tree.is-compact-peek .ft-arrow-line {
+          display:block !important; margin:0 -1px !important; align-self:center !important;
+        }
+        .ft-tree.is-compact-peek .ft-reagent-txt {
+          position:static !important; transform:none !important; white-space:normal !important;
+          text-align:center; overflow-wrap:anywhere;
+        }
+        .ft-tree.is-compact-peek .ft-group-row:only-child::before { width:21px !important; }
+      }
+      @media (max-width:767px) {
+        /* Mobile is a vertical tree. Use a single stem with elbows terminating
+           at the last branch, and a downward arrow for every product. */
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-groups {
+          padding-left:15px !important; border:0 !important; gap:0 !important;
+        }
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-group-row {
+          position:relative; margin:0 0 10px !important;
+        }
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-group-row::before {
+          left:-11px !important; width:11px !important; top:20px !important;
+        }
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-group-row > .ft-v-grp {
+          display:block !important; left:-12px !important; top:-12px !important; bottom:-1px !important;
+        }
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-group-row:last-child > .ft-v-grp {
+          bottom:auto !important; height:33px !important;
+        }
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-sub-list {
+          margin:0 !important; padding:0 !important; min-width:0 !important;
+        }
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-sub-row {
+          margin:0 !important; padding:4px 0 !important; background:none !important; border:0 !important;
+        }
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-sub-row::before { content:none !important; }
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-arrow-step {
+          display:flex !important; flex-flow:row-reverse nowrap !important;
+          justify-content:flex-end !important; margin:0 !important;
+        }
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-arrow-line {
+          display:block !important; flex:none !important; align-self:stretch !important;
+          width:2px !important; min-width:2px !important; height:auto !important;
+          min-height:18px; margin:0 6px 0 14px !important; transform:none !important;
+        }
+        :is(#fl-list,.ft-scroll) .ft-tree .ft-arrow-line::after {
+          top:auto !important; bottom:-3px !important; left:-3px !important;
+          right:auto !important; transform:none !important;
+          border:4px solid transparent !important; border-top:6px solid #22d3ee !important;
+          border-bottom:0 !important;
+        }
+        html.light-mode :is(#fl-list,.ft-scroll) .ft-tree .ft-arrow-line::after { border-top-color:#0891b2 !important; }
+        #palla-qp-card .pqp-scroll-hint { display:none; }
+      }
       .fl-subj-tab.is-active { background:rgba(192,38,211,0.18); border-color:rgba(217,70,239,0.55); color:#f0abfc; }
       html.light-mode .fl-subj-tab.is-active { background:#fae8ff; border-color:#c026d3; color:#86198f; }
     `;
