@@ -2685,6 +2685,22 @@ window.addEventListener('beforeprint',()=>{
       // Skip measuring zero-width hidden/unlaid-out tables
       if (!thRects[0] || thRects[thRects.length - 1].right - thRects[0].left < 60) return;
 
+      // Flush-align #ftsh-scroll-mask directly over the visible table wrapper (ZERO dead empty side gap!)
+      const barRect = tblBar.getBoundingClientRect();
+      const swRect = scrollWrap.getBoundingClientRect();
+      if (barRect.width >= 60) {
+        const restoreW = (restoreBtn && !restoreBtn.classList.contains('hidden')) ? restoreBtn.getBoundingClientRect().width : 0;
+        const leftGutter = Math.max(0, Math.round(swRect.left - barRect.left));
+        const rightGutter = Math.max(0, Math.round((barRect.right - restoreW) - swRect.right));
+        mask.style.marginLeft = leftGutter + 'px';
+        mask.style.marginRight = rightGutter + 'px';
+        mask.style.borderLeftWidth = leftGutter > 0 ? '1px' : '0px';
+        mask.style.borderRightWidth = rightGutter > 0 ? '1px' : '0px';
+      } else {
+        mask.style.marginLeft = '0px';
+        mask.style.marginRight = '0px';
+      }
+
       const mRect = mask.getBoundingClientRect();
       const scL = scrollWrap.scrollLeft || 0;
       // Exact fractional X where col 0 begins inside #ftsh-scroll-mask when scrollLeft === 0

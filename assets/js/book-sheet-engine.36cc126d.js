@@ -21,7 +21,7 @@
   const DEFAULT_COLS = [
     { key: 'serial',  label: 'ক্রম',            w: 52,  min: 42,  vis: true },
     { key: 'title',   label: 'বস্তু ও চিত্র',   w: 190, min: 110, vis: true },
-    { key: 'latex',   label: 'সূত্র (LaTeX)',   w: 360, min: 200, vis: true },
+    { key: 'latex',   label: 'সূত্র',           w: 360, min: 200, vis: true },
     { key: 'vars',    label: 'পরিচিতি',         w: 240, min: 130, vis: true },
     { key: 'unit',    label: 'একক',             w: 90,  min: 60,  vis: true },
     { key: 'actions', label: 'অ্যাকশন',         w: 100, min: 70,  vis: true }

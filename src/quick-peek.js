@@ -87,6 +87,7 @@
       .pqp-chip-alt { border-color:rgba(52,211,153,0.45) !important; background:rgba(16,185,129,0.14) !important; color:#a7f3d0 !important; }
       html.light-mode .pqp-chip-twist { background:#fef3c7 !important; color:#92400e !important; border-color:#f59e0b !important; }
       html.light-mode .pqp-chip-alt { background:#d1fae5 !important; color:#065f46 !important; border-color:#10b981 !important; }
+      @media (max-width:640px) { .pqp-scroll-hint { display:none !important; } }
       html.shanto-mode #palla-qp-card { transition:none !important; }
       @media (prefers-reduced-motion: reduce) { #palla-qp-card { transition:none !important; } }
     `;
@@ -176,14 +177,14 @@
       html = `
         <div class="pqp-hdr">
           <div style="min-width:0;">
-            <span class="pqp-badge is-flow">ফ্লোচার্ট • ${esc(fc.root || '')}</span>
+            <span class="pqp-badge is-flow">ফ্লোচার্ট • ${richInline(fc.root || '')}</span>
             <h3 class="pqp-title">${richInline(fc.title || 'ফ্লোচার্ট')}</h3>
           </div>
           <button type="button" class="pqp-close" data-pqp-close aria-label="বন্ধ করো">×</button>
         </div>
         <div class="pqp-body">
           ${treeHtml}
-          <div style="font-size:10.5px;opacity:0.7;">←→ ডানে-বামে স্ক্রল করে সব শাখা ও তীর দেখো</div>
+          <div class="pqp-scroll-hint" style="font-size:10.5px;opacity:0.7;">←→ ডানে-বামে স্ক্রল করে সব শাখা ও তীর দেখো</div>
         </div>
         <div class="pqp-foot">
           <button type="button" class="pqp-primary is-flow" id="pqp-open-full-btn">ফ্লোচার্ট সেকশনে খোলো ↗</button>

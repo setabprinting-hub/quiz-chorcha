@@ -14383,7 +14383,7 @@ function renderFlows() {
     const totalRx = (c.groups || []).reduce((acc, g) => acc + (g.subs?.length || 0), 0);
     const header = `<header class="flow-head">
       <div><span>${subjBadgeMap[c.subject] || 'রসায়ন'} · ${toBnNum((c.groups || []).length)} শাখা · ${toBnNum(totalRx)} ধাপ</span>
-        <h3>${escapeHtml(c.title)}</h3></div>
+        <h3>${window.PallaQBEngine?.renderRichMathInline ? window.PallaQBEngine.renderRichMathInline(c.title) : escapeHtml(c.title)}</h3></div>
       ${c.isOwn ? `<button type="button" data-fl-del="${c.idx}" aria-label="ফ্লো চার্ট মুছুন" title="ফ্লো চার্ট মুছুন">${uiSvg('trash')}</button>` : ''}
     </header>`;
 
@@ -19376,7 +19376,7 @@ function showView(viewId, opts) {
     const FORMULA_COL_META = {
       serial:  { label: 'ক্রম',         short: 'ক্রম',   min: 58,  max: 140 },
       visual:  { label: 'বস্তু ও চিত্র', short: 'চিত্র',  min: 96,  max: 420 },
-      latex:   { label: 'সূত্র (LaTeX)', short: 'সূত্র',  min: 190, max: 900 },
+      latex:   { label: 'সূত্র', short: 'সূত্র',  min: 190, max: 900 },
       vars:    { label: 'পরিচিতি',      short: 'পরিচিতি', min: 120, max: 600 },
       unit:    { label: 'একক (LaTeX)',  short: 'একক',   min: 72,  max: 320 },
       actions: { label: 'অ্যাকশন',      short: 'অ্যাকশন', min: 76,  max: 240 }
@@ -22228,7 +22228,7 @@ function bindFormulaPreview(grid) {
             ${showUnit ? '<col data-col-key="unit" style="width:var(--fcol-unit);" />' : ''}
             ${showActions ? '<col data-col-key="actions" style="width:var(--fcol-actions);" />' : ''}
           </colgroup>`;
-          const lblMap = { serial: 'ক্রম', visual: 'বস্তু ও চিত্র', latex: 'সূত্র (LaTeX)', vars: 'পরিচিতি', unit: 'একক', actions: 'অ্যাকশন' };
+          const lblMap = { serial: 'ক্রম', visual: 'বস্তু ও চিত্র', latex: 'সূত্র', vars: 'পরিচিতি', unit: 'একক', actions: 'অ্যাকশন' };
           const thead = `<thead><tr>${tblKeys.map((tk, ti) => mkTh(tk, lblMap[tk] || tk, ti < tblKeys.length - 1)).join('')}</tr></thead>`;
           const rowsHtml = grp.items.map((f, fIdx) => {
             serial++;
