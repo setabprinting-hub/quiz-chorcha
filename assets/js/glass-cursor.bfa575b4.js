@@ -38,6 +38,7 @@
     preset: 'framer-tag', roundness: 10, depth: 28, frost: 'clear',
     arrowSize: 26, arrowColor: 'theme', arrowHex: '#7854b8',
     size: 'sm', tint: 'slate', physics: 'tight',
+    motion: true, tilt: true, echo: false, clickTint: true,
     hoverMorph: false, hoverTag: false, clickStyle: 'ring', touchRipple: false
   };
 
@@ -59,6 +60,9 @@
         if (/^#[a-f0-9]{6}$/i.test(s.arrowHex)) prefs.arrowHex = s.arrowHex;
         if (Object.hasOwn(TINT_MAP,s.tint)) prefs.tint = s.tint;
         if (PHYSICS_MAP[s.physics]) prefs.physics = s.physics;
+        for (const key of ['motion','tilt','echo','clickTint']) {
+          if (typeof s[key] === 'boolean') prefs[key] = s[key];
+        }
         if (typeof s.hoverMorph === 'boolean') prefs.hoverMorph = s.hoverMorph;
         if (typeof s.hoverTag === 'boolean') prefs.hoverTag = s.hoverTag;
         if (['tuck', 'ring', 'double', 'off'].includes(s.clickStyle)) prefs.clickStyle = s.clickStyle;
@@ -75,7 +79,7 @@
     (!document.fullscreenElement || document.fullscreenElement === document.documentElement ||
       document.fullscreenElement === document.body);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const isReduced = () => reduced.matches || document.documentElement.matches('.shanto-mode,.canvas-quietMotion');
+  const isReduced = () => !prefs.motion || reduced.matches || document.documentElement.matches('.shanto-mode,.canvas-quietMotion');
 
   let rootEl = null, shellEl = null, dotEl = null, tagEl = null, ptrSvgWrap = null;
   const sim = {
@@ -100,6 +104,30 @@
     if (el.closest('.pqb-opt')) return 'উত্তর';
     if (el.closest('button, a, [role="button"]')) return 'খোলো';
     return '';
+  }
+
+  // Three short, time-based echoes. The arrow tip itself tracks the actual hit
+  // point. Only the silhouettes ease behind it, even on a high-refresh display.
+  const echoes = [];
+  function resetTrail() {
+    for (const trail of echoes) {
+      trail.x = trail.y = 0;
+      trail.el.style.opacity = '0';
+    }
+  }
+  function paintTrail(dx, dy, dt) {
+    let moving = false;
+    for (const trail of echoes) {
+      const decay = Math.exp(-dt / trail.lag);
+      trail.x = (trail.x - dx) * decay;
+      trail.y = (trail.y - dy) * decay;
+      const r = Math.hypot(trail.x,trail.y);
+      const limit = Math.min(1, prefs.arrowSize / (r || 1));
+      trail.el.style.transform = `translate3d(${(trail.x*limit).toFixed(2)}px,${(trail.y*limit).toFixed(2)}px,0) ${ptrSvgWrap.style.transform}`;
+      trail.el.style.opacity = String(trail.alpha * Math.min(1,r / 6));
+      moving ||= r > .1;
+    }
+    return moving;
   }
 
   function buildDom() {
@@ -127,6 +155,14 @@
     tagEl.className = 'pgc-tag';
 
     rootEl.appendChild(shellEl);
+    for (let i = 3; i >= 1; --i) {
+      const el = ptrSvgWrap.cloneNode(true);
+      el.firstElementChild.removeAttribute('class');
+      el.firstElementChild.style.cssText = 'display:block;width:26px;height:26px';
+      el.style.opacity = '0';
+      rootEl.appendChild(el);
+      echoes.push({el, lag:i*.009, alpha:.32/i, x:0, y:0});
+    }
     rootEl.appendChild(ptrSvgWrap);
     rootEl.appendChild(tagEl);
 
@@ -148,6 +184,7 @@
   }
 
   function hideCursor(keepActive = false) {
+    resetTrail();
     sim.vis = false;
     if (!keepActive) document.documentElement.classList.remove('palla-glass-cursor-active');
     sim.lean = sim.angularSpeed = sim.lastTs = 0;
@@ -165,6 +202,15 @@
     const color = {theme:'var(--ex-accent,var(--pt-accent))', ink:'var(--sc-ink)', custom:prefs.arrowHex,
       tint:isLight ? t.dotLight : t.dotDark}[prefs.arrowColor];
     ptrSvgWrap.style.color = color;
+    resetTrail();
+    for (const {el} of echoes) {
+      el.style.display = prefs.echo && prefs.preset === 'framer-tag' && !isReduced() ? 'block' : 'none';
+      el.style.color = color;
+    }
+    if (isReduced()) {
+      clearMorph();
+      ptrSvgWrap.firstElementChild.getAnimations().forEach(a=>a.cancel());
+    }
     const preview = document.getElementById('pgc-sample');
     if (preview) {
       preview.style.color = color;
@@ -224,7 +270,7 @@
     const arrow = prefs.preset === 'framer-tag';
     const posA = quiet || (arrow && prefs.physics === 'tight') ? 1 : -Math.expm1(-ph.rate * dt);
     const dimA = quiet ? 1 : -Math.expm1(-30 * dt);
-    if (arrow && !quiet) {
+    if (arrow && prefs.tilt && !quiet) {
       // Exact damped spring step, independent of the display refresh rate.
       // Cap tilt, not frame rate, and rotate around the tip (3px, 2px).
       const speed = ((tgtX-sim.x) - .32*(tgtY-sim.y))*posA/dt;
@@ -234,6 +280,7 @@
       sim.lean = target + decay*(x*c+(v+24*x)*k);
       sim.angularSpeed = decay*(v*c-(865*x+24*v)*k);
     } else sim.lean = sim.angularSpeed = 0;
+    const previousX = sim.x, previousY = sim.y;
     sim.x += (tgtX - sim.x) * posA;
     sim.y += (tgtY - sim.y) * posA;
     sim.w += (sim.tw - sim.w) * dimA;
@@ -252,7 +299,8 @@
       shellEl.style.transform = `translate3d(${(-sim.w * 0.5).toFixed(1)}px, ${(-sim.h * 0.5).toFixed(1)}px, 0) scale(${sim.ps.toFixed(3)})`;
     }
 
-    const done = Math.abs(sim.lean)<.025 && Math.abs(sim.angularSpeed)<.6 && Math.abs(tgtX - sim.x) < 0.15 && Math.abs(tgtY - sim.y) < 0.15 &&
+    const trailing = arrow && prefs.echo && !quiet && paintTrail(sim.x-previousX,sim.y-previousY,dt);
+    const done = !trailing && Math.abs(sim.lean)<.025 && Math.abs(sim.angularSpeed)<.6 && Math.abs(tgtX - sim.x) < 0.15 && Math.abs(tgtY - sim.y) < 0.15 &&
                  Math.abs(sim.tw - sim.w) < 0.2 && Math.abs(sim.th - sim.h) < 0.2 &&
                  Math.abs(sim.tps - sim.ps) < 0.004;
     if (done) {
@@ -288,12 +336,16 @@
         const arrow = ptrSvgWrap.firstElementChild;
         arrow.getAnimations().forEach(a=>a.cancel());
         arrow.style.transformOrigin='3px 2px';
+        if (prefs.clickTint) {
+          arrow.animate([{color:'color-mix(in srgb, currentColor 65%, white)'},{color:'currentColor'}],
+            {duration:245,easing:'ease-out',id:'palla-cursor-tint'});
+        }
         arrow.animate([
           {transform:'scale(1)',easing:'ease-out'},
-          {transform:'scale(.86) rotate(-4deg)',offset:.24,easing:'cubic-bezier(.22,.72,.35,1)'},
-          {transform:'scale(1.045) rotate(1deg)',offset:.61,easing:'ease-in-out'},
+          {transform:'perspective(90px) rotateX(26deg) skewX(-6deg) scale(.96,.84)',offset:.24,easing:'cubic-bezier(.22,.72,.35,1)'},
+          {transform:'perspective(90px) rotateX(-5deg) skewX(1deg) scale(1.06,1.09)',offset:.61,easing:'ease-in-out'},
           {transform:'scale(1)'}
-        ],{duration:290,id:'palla-cursor-click'});
+        ],{duration:325,id:'palla-cursor-click'});
       } else { sim.tps = .9; wake(); }
     }
     if (prefs.clickStyle === 'ring' || prefs.clickStyle === 'double') {
@@ -320,9 +372,12 @@
   }
 
   function wire() {
+    const editable = 'input:not([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"]),textarea,[contenteditable]:not([contenteditable="false"])';
     // Keep pointer events free of layout reads. Paint the latest sample on each refresh.
     function movePointer(e) {
-      if (e.pointerType !== 'mouse' || !canShowCursor() || sim.overText) return;
+      if (e.pointerType !== 'mouse' || !canShowCursor()) return;
+      if (sim.overText && e.target?.closest?.(editable)) return;
+      sim.overText = false;
       sim.tx = e.clientX;
       sim.ty = e.clientY;
       if (prefs.preset !== 'framer-tag') dotEl.style.transform = `translate3d(${sim.tx}px, ${sim.ty}px, 0)`;
@@ -339,14 +394,14 @@
       }
       wake();
     }
-    document.addEventListener('pointermove', movePointer, {passive:true});
+    document.addEventListener('pointermove', movePointer, {passive:true,capture:true});
     document.addEventListener('pointerenter', movePointer, {passive:true});
 
     // Cache target rect ONLY on pointerover (never every frame!)
     document.addEventListener('pointerover', (e) => {
       if (e.pointerType !== 'mouse' || prefs.preset === 'native' || !isFine()) return;
       const t = e.target;
-      const isText = Boolean(t?.closest?.('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), textarea, [contenteditable="true"]'));
+      const isText = Boolean(t?.closest?.(editable));
       sim.overText = isText;
       // CSS supplies the native I-beam. Do not invalidate the cursor style
       // on thousands of math nodes each time a text field passes underneath.
@@ -364,7 +419,7 @@
         clearMorph();
         return;
       }
-      const el = prefs.hoverMorph ? t?.closest?.('button, a, [role="button"], .pqb-subj-pill, .pqb-facet-pill, .palla-link-chip, .palla-fex-badge, .pcs-preview-btn') : null;
+      const el = prefs.hoverMorph && !isReduced() ? t?.closest?.('button, a, [role="button"], .pqb-subj-pill, .pqb-facet-pill, .palla-link-chip, .palla-fex-badge, .pcs-preview-btn') : null;
       if (el && (prefs.preset === 'linear-ring' || prefs.preset === 'arc-pill' || prefs.preset === 'vision-glass' || prefs.preset === 'stripe-sheen')) {
         if (el !== sim.cachedEl) {
           const r = el.getBoundingClientRect();
@@ -382,7 +437,7 @@
         } else return;
       }
       if (sim.cachedMorph) { clearMorph(); wake(); }
-    }, { passive: true });
+    }, { passive: true, capture: true });
 
     const invalidate = () => { if (sim.cachedMorph) { clearMorph(); wake(); } };
     window.addEventListener('scroll', invalidate, { passive: true, capture: true });
@@ -391,8 +446,14 @@
     document.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch' || e.pointerType === 'pen') { if (sim.vis) hideCursor(); return; }
       if (e.pointerType !== 'mouse' || prefs.preset === 'native' || !isFine()) return;
-      spawnClick(e.clientX, e.clientY, false);
-    }, { passive: true });
+      if (e.target?.closest?.(editable)) {
+        sim.overText = true;
+        hideCursor(true);
+        return;
+      }
+      if (!sim.vis || sim.overText) movePointer(e);
+      if (sim.vis) spawnClick(e.clientX, e.clientY, false);
+    }, { passive: true, capture: true });
     document.addEventListener('click', e => {
       if (e.pointerType === 'touch' || e.pointerType === 'pen' || (!e.pointerType && e.detail && e.sourceCapabilities?.firesTouchEvents)) spawnClick(e.clientX,e.clientY,true);
     }, {passive:true,capture:true});
@@ -402,13 +463,8 @@
       clearMorph();
       hideCursor();
     };
-    // Keep the cursor policy across document edges. Flipping a universal
-    // selector on every re-entry re-styles the whole page under the wheel.
-    document.addEventListener('pointerleave', () => {
-      sim.overText = false;
-      clearMorph();
-      hideCursor(true);
-    });
+    document.addEventListener('pointerleave', restoreNative);
+    reduced.addEventListener('change', applyTokens);
     document.addEventListener('pointercancel', restoreNative);
     window.addEventListener('blur', restoreNative);
     document.addEventListener('visibilitychange', restoreNative);
@@ -416,7 +472,7 @@
     finePointer.addEventListener('change', () => { restoreNative(); applyTokens(); });
     let theme = '';
     new MutationObserver(() => {
-      const next = ['light-mode', 'shanto-mode'].map(key => document.documentElement.classList.contains(key)).join();
+      const next = ['light-mode', 'shanto-mode','canvas-quietMotion'].map(key => document.documentElement.classList.contains(key)).join();
       if (next === theme) return;
       theme = next;
       applyTokens();
@@ -483,6 +539,11 @@
           </div>
           <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>গ্লাস ফ্রস্ট</span></div><div class="pcs-seg">${seg('frost', [['clear', 'ক্রিস্টাল ক্লিয়ার'], ['frost', 'হালকা ফ্রস্ট'], ['lens', 'অপটিক্যাল লেন্স']])}</div></div>
           <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>সাইজ ও রং</span></div><div class="pcs-seg">${seg('size', [['sm', 'ছোট'], ['md', 'স্ট্যান্ডার্ড'], ['lg', 'বড়']])}${seg('tint', [['crystal', 'ক্রিস্টাল'], ['warm', 'ওয়ার্ম'], ['slate', 'স্লেট'], ['maroon', 'মেরুন এজ']])}</div></div>
+          <fieldset style="border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px 16px;font-size:13px">
+            <legend style="margin-bottom:8px;font-weight:700">কার্সরের গতি ও ক্লিক</legend>
+            ${[['motion','অ্যানিমেশন'],['tilt','চলার সময় হেলানো'],['echo','পেছনে ছাপ'],['clickTint','ক্লিকে রং বদল']].map(([key,label])=>
+              `<label style="display:flex;align-items:center;gap:6px;min-height:36px"><input type="checkbox" data-pcs-chk="${key}" ${prefs[key]?'checked':''} style="accent-color:var(--pt-accent)">${label}</label>`).join('')}
+          </fieldset>
           <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>ফিজিক্স / ইনর্শিয়া</span></div><div class="pcs-seg">${seg('physics', [['tight', 'Instant Snap'], ['fluid', 'Fluid Optical'], ['elastic', 'Elastic Wobble']])}</div></div>
           <div class="pcs-ctrl-row"><div class="pcs-ctrl-lbl"><span>ক্লিক অ্যানিমেশন (জিরো গ্লো)</span></div><div class="pcs-seg">${seg('clickStyle', [['tuck', 'টাক'], ['ring', 'হেয়ারলাইন রিং'], ['double', 'ডাবল রিং'], ['off', 'বন্ধ']])}</div></div>
           <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;">

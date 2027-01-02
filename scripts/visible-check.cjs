@@ -219,6 +219,18 @@ async function run(browser,url,width){
       const badge=page.locator('#qbank-questions-list .pqb-opt-key').first();
       await badge.waitFor({timeout:18000});
       await check('badges');
+      if (!m) {
+        await page.locator('#qbank-open-add-drawer-btn').evaluate(el=>el.click());
+        const input=page.locator('#pqb-drawer-bd textarea:visible').first();
+        await input.hover();
+        await input.click();
+        assert.equal(await input.evaluate(el=>getComputedStyle(el).cursor),'text');
+        await check('paste');
+        const close=page.locator('#pqb-drawer-bd [data-close]').first();
+        await close.hover();
+        await page.waitForSelector('#palla-glass-cursor.is-visible .pgc-pointer-svg');
+        await close.click();
+      }
       for(const [style,radius] of [['soft','40%'],['round','50%'],['expressive',null],['soft','40%']]){
         await page.evaluate(style=>{
           const s=document.querySelector('#answer-badge-style');

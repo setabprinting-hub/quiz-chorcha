@@ -69,7 +69,7 @@
   --z-toast: 9850;
   --z-sidebar-overlay: 9990;
   --z-sidebar: 9995;
-  --z-cursor: 99995;
+  --z-cursor: 2147483646;
 }
 
 html.light-mode {
@@ -455,11 +455,14 @@ html.formula-fullscreen-mode #palla-top-jumper {
   html.palla-glass-cursor-active:not(.shanto-mode) * {
     cursor: none !important;
   }
-  html.palla-glass-cursor-active input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]),
-  html.palla-glass-cursor-active textarea,
-  html.palla-glass-cursor-active [contenteditable="true"],
-  html.palla-glass-cursor-active [contenteditable="true"] * {
+  /* Must outrank the active pointer's :not(.shanto-mode) wildcard. */
+  html.palla-glass-cursor-active:not(.shanto-mode) :is(
+    input:not([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"]),
+    textarea, [contenteditable]:not([contenteditable="false"]),
+    [contenteditable]:not([contenteditable="false"]) *
+  ) {
     cursor: text !important;
+    caret-color: currentColor;
   }
 }
 
