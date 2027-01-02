@@ -304,3 +304,40 @@ html body #sidebar .palla-sb-util-btn.study-icon-action svg{width:22px!important
    }
  }
 }
+
+/* Entry springs settle once. Transitions reverse from the current position
+   so quick changes of scroll direction never restart a keyframe offscreen. */
+@layer materialSurfaces {
+ @media (prefers-reduced-motion:no-preference) {
+   html:not(.shanto-mode,.canvas-quietMotion) body :is(#palla-quick-dock,#mobile-top-header,#formula-chrome-stack,#palla-ico-tip,#palla-qp-card,#pqb-formula-peek,.atlas-preview) {
+     --enter-spring:cubic-bezier(.18,1.28,.35,1);
+     --enter-duration:355ms;
+   }
+   html[data-light-motion]:not(.shanto-mode,.canvas-quietMotion) body :is(#palla-quick-dock,#mobile-top-header,#formula-chrome-stack,#palla-ico-tip,#palla-qp-card,#pqb-formula-peek,.atlas-preview) {
+     --enter-spring:cubic-bezier(.2,1.12,.34,1);
+     --enter-duration:250ms;
+   }
+   html:not(.shanto-mode,.canvas-quietMotion) body :is(
+     #palla-quick-dock.is-shown,#mobile-top-header:not([data-scroll-away]),
+     #formula-chrome-stack.fcs-visible.fcs-auto-anim:not([data-scroll-away])
+   ) {
+     transition:transform var(--enter-duration) var(--enter-spring),opacity 130ms ease-out!important
+   }
+   html:not(.shanto-mode,.canvas-quietMotion) body #palla-quick-dock:not(.is-shown) {
+     transition:transform 165ms ease-out,opacity 130ms ease-out,visibility 0s linear 165ms!important
+   }
+   html:not(.shanto-mode,.canvas-quietMotion) body #palla-ico-tip.is-shown {
+     transition:scale var(--enter-duration) var(--enter-spring),opacity 130ms ease-out!important
+   }
+   html:not(.shanto-mode,.canvas-quietMotion) body #palla-qp-card.is-shown:not(.is-mobile-modal) {
+     transition:transform var(--enter-duration) var(--enter-spring),opacity 140ms ease-out!important
+   }
+   html:not(.shanto-mode,.canvas-quietMotion) body :is(#pqb-formula-peek:not(.is-mobile-modal),.atlas-preview:not([hidden])) {
+     animation:preview-arrive var(--enter-duration) var(--enter-spring) both!important
+   }
+ }
+ @keyframes preview-arrive {
+   from {opacity:0;transform:translateY(6px) scale(.94)}
+   to {opacity:1;transform:none}
+ }
+}

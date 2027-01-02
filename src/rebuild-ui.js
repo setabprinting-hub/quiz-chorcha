@@ -146,10 +146,7 @@
     }
     b.classList.toggle('study-show-count',hasCount);
   }
-  function refreshCompact() {
-    for(const [id,icon] of Object.entries(compactActions))iconize(document.getElementById(id),icon);
-    for(const [key,icon] of [['out','minus'],['in','plus'],['reset','refresh']])iconize(document.querySelector('#battle-q-zoom-slot [data-qpz="'+key+'"]'),icon);
-    document.querySelectorAll('#palla-liveroom-modal-bd .palla-peek-close[data-lr-close]').forEach(b=>iconize(b,'close'));
+  function refreshLists(scope = document) {
     for(const [sel,icon,primary] of [
       ['#saved-quizzes-grid [data-offline-play-quiz]','play',true],
       ['#saved-quizzes-grid [data-qbank-quiz]','qbank',false],
@@ -158,7 +155,13 @@
       ['#saved-quizzes-grid [data-delete-quiz]','trash',false],
       ['#full-open-rooms-list [data-join-code],#home-open-rooms-list [data-join-code]','next',true],
       ['#full-open-rooms-list [data-delete-room],#home-open-rooms-list [data-delete-room]','trash',false]
-    ])document.querySelectorAll(sel).forEach(b=>{iconize(b,icon);if(primary)b.classList.add('study-show-label');});
+    ])scope.querySelectorAll(sel).forEach(b=>{iconize(b,icon);if(primary)b.classList.add('study-show-label');});
+  }
+  function refreshCompact() {
+    for(const [id,icon] of Object.entries(compactActions))iconize(document.getElementById(id),icon);
+    for(const [key,icon] of [['out','minus'],['in','plus'],['reset','refresh']])iconize(document.querySelector('#battle-q-zoom-slot [data-qpz="'+key+'"]'),icon);
+    document.querySelectorAll('#palla-liveroom-modal-bd .palla-peek-close[data-lr-close]').forEach(b=>iconize(b,'close'));
+    refreshLists();
     for(const [key,icon] of Object.entries({showBattleTimer:'time',showBattlePlayers:'profiles',showProgressMeta:'graphs',reactionsEnabled:'home',showBattleChats:'chat',commentaryEnabled:'megaphone',hostPrevArrowEnabled:'swap'})){
       const b=document.querySelector('#layout-studio-modal [data-pref-key="'+key+'"]');if(b){iconize(b,icon);b.classList.add('study-show-label');}
     }
@@ -201,11 +204,12 @@
   function spring(icon, pressed) {
     if (!pressed && [...heldIcons.values()].includes(icon)) return;
     iconAnimations.get(icon)?.cancel();
-    const frames = !pressed ? [1,1.065,.995,1] :
-      icon.matches(controlSelector) ? [.94,1.06,.98,1] : [.85,1.22,.94,1];
+    // A single return from compression. Don't restart from a larger
+    // scale on pointerup or replay the hover pulse after a quick tap.
+    const frames = pressed ? [.945,1.035,1] : [1,1.035,1];
     const anim = icon.animate(frames.map((scale,i)=>({
-      scale:String(scale),offset:[0,.36,.68,1][i],easing:'cubic-bezier(.25,.75,.35,1)'
-    })), {duration:pressed?415:350,id:'palla-icon-spring'});
+      scale:String(scale),offset:[0,.42,1][i],easing:'cubic-bezier(.25,.72,.36,1)'
+    })), {duration:pressed?285:235,id:'palla-icon-spring'});
     iconAnimations.set(icon,anim);
   }
   // Read the small local group before any animation writes. Never walk an entire
@@ -251,8 +255,8 @@
   }
   // A directional compression, rebound and short settling tail. Independent
   // translate/scale channels preserve existing transforms and layout metrics.
-  const pulse=[0,1,-.46,.19,-.055,0];
-  const offsets=[0,.19,.42,.64,.83,1];
+  const pulse=[0,1,-.26,.045,0];
+  const offsets=[0,.22,.51,.76,1];
   function pressGroup(control) {
     const light=document.documentElement.hasAttribute('data-light-motion');
     const nearby=neighbours(control);
@@ -261,18 +265,19 @@
       impulses.get(part)?.cancel();
       const frames=pulse.map((strength,i)=>{
         const n=strength*(light ? .72 : 1);
-        const shift=direction*6*n+'px';
-        const compression=1-.115*n, stretch=1+.052*n;
+        const shift=direction*4*n+'px';
+        const compression=1-.062*n, stretch=1+.026*n;
         return {
           translate:axis==='x'?shift+' 0':'0 '+shift,
           scale:axis==='x'?compression+' '+stretch:stretch+' '+compression,
           offset:offsets[i],easing:'cubic-bezier(.22,.72,.32,1)'
         };
       });
-      impulses.set(part,part.animate(frames,{duration:light?360:475,id:'palla-neighbour'}));
+      impulses.set(part,part.animate(frames,{duration:light?305:395,id:'palla-neighbour'}));
     }
   }
   function pressIcon(event) {
+    if (event.type==='pointerdown' && event.pointerType==='touch') return;
     if (!motionAllowed() || event.repeat || event.button>0) return;
     if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
     const control=event.target.closest?.(controlSelector);
@@ -282,9 +287,13 @@
     const icon=controlIcon(control) || control;
     if (!icon || icon.closest('.math-render')) return;
     const id = event.pointerId ?? event.key;
+    if (event.type==='click') {
+      spring(icon,true);
+      return;
+    }
     heldIcons.set(id,icon);
     iconAnimations.get(icon)?.cancel();
-    iconAnimations.set(icon,icon.animate([{scale:'1'},{scale:icon===control?'.94':'.85'}],
+    iconAnimations.set(icon,icon.animate([{scale:'1'},{scale:'.945'}],
       {duration:75,easing:'ease-out',fill:'forwards',id:'palla-icon-hold'}));
   }
   function releaseIcon(event) {
@@ -428,6 +437,11 @@
     refresh();
     document.addEventListener('pointerover',traceIcon,{passive:true});
     document.addEventListener('focusin',traceIcon);
+    // Touch clicks arrive after the browser has resolved scrolling, pinch
+    // and cancellation. No timer, synthetic click or interference with PTT.
+    window.addEventListener('click',event=>{
+      if (event.pointerType==='touch' || (!event.pointerType && event.detail && event.sourceCapabilities?.firesTouchEvents)) pressIcon(event);
+    },{passive:true,capture:true});
     window.addEventListener('pointerdown',pressIcon,{passive:true,capture:true});
     window.addEventListener('keydown',pressIcon,{passive:true,capture:true});
     for (const type of ['pointerup','pointercancel','keyup']) {
@@ -442,8 +456,16 @@
     window.matchMedia('(min-width: 1024px)').addEventListener('change',schedule);
     if(battle)new MutationObserver(schedule).observe(battle,{attributes:true,attributeFilter:['class']});
     for(const id of ['sidebar','palla-bottom-nav','formula-hero-header','fl-top-chrome','gr-top-chrome','palla-qb-top-chrome','battle-top-hud','battle-stage-meta-right','battle-bottom-dock','battle-q-zoom-slot','battle-options-container','saved-quizzes-grid','full-open-rooms-list','home-open-rooms-list']){
-      const node=document.getElementById(id);if(node)new MutationObserver(records=>{
-        if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&!n.matches('.material-press,[data-ink-trace]')&&!n.closest?.('svg'))))schedule();
+      const node=document.getElementById(id);
+      if (!node) continue;
+      if (id==='saved-quizzes-grid' || id.endsWith('open-rooms-list')) {
+        // A cloud update replaces cards, not headers. Decorating the new
+        // buttons must not rescan all SVGs or recursively observe itself.
+        new MutationObserver(()=>refreshLists(node)).observe(node,{childList:true});
+        continue;
+      }
+      new MutationObserver(records=>{
+        if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&!n.matches('.material-press,[data-ink-trace],.study-action-caption')&&!n.closest?.('svg'))))schedule();
       }).observe(node,{childList:true,subtree:true});
     }
   }

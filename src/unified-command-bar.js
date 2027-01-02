@@ -370,12 +370,18 @@
   let overlayOpen = false;
   let sheetMode = false;
   let refreshLocks = true;
+  // Keep a small set of overlay references. Scanning every formula or
+  // question for a dialog on each click costs more than a frame on mobile.
+  const overlays = new Set();
+  const floating = '.pqb-popover,.pqb-ms-pop,#pqb-fs-backdrop,#palla-qp-card';
   function refreshContext() {
     refreshLocks = false;
-    overlayOpen = Boolean(document.querySelector(
-      '#sidebar.translate-x-0:not(.lg\\:translate-x-0),.pqb-popover,.pqb-ms-pop,#pqb-fs-backdrop,#palla-qp-card,' +
-      '[role=dialog]:not(#ft-fs-overlay):not(.hidden):not([aria-hidden=true]),.fixed[id$="-modal"]:not(.hidden),.puvf-backdrop:not(.hidden),#formula-fbc-popover:not(.hidden),#formula-fs-more-menu:not(.hidden)'
-    ));
+    overlayOpen = document.getElementById('sidebar')?.matches('.translate-x-0:not(.lg\\:translate-x-0)') || false;
+    for (const el of overlays) {
+      if (!el.isConnected) { overlays.delete(el); continue; }
+      if (el.matches(floating) || (!el.classList.contains('hidden') &&
+          (el.getAttribute('role') !== 'dialog' || el.getAttribute('aria-hidden') !== 'true'))) overlayOpen = true;
+    }
     sheetMode = activeVault === 'view-formulas' && isFormulaSheetOrFs();
   }
 
@@ -481,9 +487,30 @@
     });
     document.getElementById('palla-sb-autohide-btn')?.addEventListener('click', sync);
     for (const event of ['focusin','focusout','click','keydown']) document.addEventListener(event,onScroll,true);
-    const observer = new MutationObserver(onScroll);
-    document.querySelectorAll(dialogSelector + ',#sidebar').forEach(el =>
-      observer.observe(el,{attributes:true,attributeFilter:['class','aria-hidden']}));
+    const selector = dialogSelector + ',' + floating;
+    const observeDialog = el => {
+      overlays.add(el);
+      observer.observe(el,{attributes:true,attributeFilter:['class','aria-hidden']});
+    };
+    const observer = new MutationObserver(records => {
+      let changed = false;
+      for (const record of records) {
+        if (record.type === 'attributes' || record.target === grid) changed = true;
+        if (record.target !== document.body) continue;
+        for (const el of record.addedNodes) {
+          if (el.nodeType !== 1 || el.matches('.material-press,.pgc-ring,.pgc-touch-ripple')) continue;
+          if (el.matches(selector)) { observeDialog(el); changed = true; }
+          el.querySelectorAll(selector).forEach(node => { observeDialog(node); changed = true; });
+        }
+        if (record.removedNodes.length) {
+          for (const el of overlays) if (!el.isConnected) { overlays.delete(el); changed = true; }
+        }
+      }
+      if (changed) onScroll();
+    });
+    document.querySelectorAll(selector).forEach(observeDialog);
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar) observer.observe(sidebar,{attributes:true,attributeFilter:['class']});
     const grid = document.getElementById('formula-list-grid');
     if (grid) observer.observe(grid, {childList:true});
     observer.observe(document.body,{childList:true});
@@ -572,8 +599,6 @@
       if (el) el.style.transform = 'translate3d(0, 0, 0)';
     });
     window.addEventListener('scroll', onScroll, { passive: true });
-    document.addEventListener('focusin', onScroll);
-    document.addEventListener('focusout', onScroll);
     window.addEventListener('resize', () => {
       syncMobHeaderHeight();
       syncFormulaStackMode();

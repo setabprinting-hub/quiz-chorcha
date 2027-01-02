@@ -81,6 +81,28 @@ async function run(browser,url,width){
     }
     await page.evaluate(t=>document.documentElement.classList.toggle('light-mode',t==='light'),theme);
     if(await page.isVisible('#profile-modal'))await page.click('#close-profile-modal');
+    if (process.env.PALLA_TRACE==='all') {
+      // Keep one foreground renderer at a time. Continue after a strict
+      // miss to capture comparable evidence on every screen and viewport.
+      await wait(1200);
+      for (const view of ['formulas','dashboard','qbank','flow']) {
+        await nav(view);
+        await wait(850);
+        if (view==='formulas') await page.click('[data-formula-view=card]');
+        await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+        await wait(1400);
+        assert(await page.locator('#view-'+view).isVisible());
+        assert(await page.evaluate(()=>document.scrollingElement.scrollHeight>innerHeight));
+        try {
+          await require('./frame-check.cjs')(page,cdp,path.join(dir,prefix+'-'+view+'.json'));
+        } catch(error) {
+          if(error.message!=='Strict frame gate failed') throw error;
+          errors.push([prefix,view,error.message]);
+        }
+      }
+      await ctx.close();
+      return;
+    }
     await check('dashboard');
     if (!process.env.PALLA_TRACE && theme==='dark') {
       const range=page.locator('[data-db-range="30"]');
@@ -120,6 +142,38 @@ async function run(browser,url,width){
       }
     }
     if (!process.env.PALLA_TRACE) {
+      await nav('saved-quizzes');
+      await check('saved');
+      const tools=page.locator('#view-saved-quizzes .collection-tools');
+      const row=await tools.evaluate(el=>[...el.children].map(b=>{
+        const r=b.getBoundingClientRect();return [r.left,r.right,r.top,r.height];
+      }));
+      assert.equal(row.length,3);
+      assert(row.every(([x,right,y,h])=>x>=0 && right<=width && Math.abs(y-row[0][2])<1 && h>=44),'saved actions misaligned');
+      assert(await page.locator('#import-quizzes-json-input').evaluate(el=>el.offsetWidth<=1));
+      if(theme==='dark' && m){
+        // Scroll from an actual button. No transient press should start even
+        // when the browser takes ownership of the touch and cancels it.
+        const box=await page.locator('#go-create-new-quiz-btn').boundingBox();
+        const touch=(type,d)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:box.x+20,y:box.y+20-d}]});
+        await touch('touchStart',0);
+        await wait(32);
+        assert(await page.evaluate(()=>!document.querySelector('.material-press,.pgc-touch-ripple') &&
+          !document.getAnimations().some(a=>/^palla-(icon-hold|neighbour)$/.test(a.id))));
+        for(const d of [8,24,48,80])await touch('touchMove',d);
+        await touch('touchEnd');
+        await wait(400);
+        assert(await tools.isVisible());
+      }
+      if(theme==='dark' && !m){
+        const arrow=page.locator('#palla-glass-cursor .pgc-pointer-svg');
+        await page.mouse.move(450,300);
+        await page.mouse.move(680,315,{steps:10});
+        await page.waitForFunction(()=>document.querySelector('.pgc-pointer-svg')?.parentElement.style.transform.includes('rotate('),null,{timeout:2500});
+        await wait(750);
+        assert(!await arrow.evaluate(el=>el.parentElement.style.transform.includes('rotate(')));
+        await page.mouse.move(354,95);
+      }
       await nav('flow');
       await page.waitForSelector('.flow-head h3',{timeout:18000});
       await check('flow');

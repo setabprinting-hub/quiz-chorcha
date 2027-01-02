@@ -112,8 +112,8 @@
       for(const ev of events)window.removeEventListener(ev,reset);
     };
     for(const [i,b] of items.entries()){
-      b.addEventListener('pointerdown',()=>{
-        if(b.disabled||items.length<2||quiet())return;
+      b.addEventListener('pointerdown',event=>{
+        if(event.pointerType==='touch'||b.disabled||items.length<2||quiet())return;
         const near=[items[i-1],items[i+1]].filter(Boolean);
         b.style.setProperty('--share',1.15);
         near.forEach(n=>n.style.setProperty('--share',1-.15/near.length));

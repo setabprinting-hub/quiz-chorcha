@@ -61,3 +61,48 @@
 .saved-study-card h2 {flex:1;overflow-wrap:anywhere}
 .saved-study-card header {margin-bottom:0}
 .saved-study-card footer button {flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--soft)}
+
+/* Header actions are sized by the available column, not a file input's
+   platform-dependent intrinsic width. Keep the native control keyboard accessible. */
+.collection-bar > h1 {flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.collection-bar .collection-tools {min-width:0;max-width:100%;align-items:stretch}
+.collection-bar label:has(input[type=file]) {position:relative;cursor:pointer}
+@layer materialSurfaces {
+ html body label > input[type=file].sr-only {
+   position:absolute!important;inset:0 auto auto 0!important;opacity:0!important;
+   width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;
+   margin:0!important;padding:0!important;border:0!important;clip-path:inset(50%)!important
+ }
+ html body #view-saved-quizzes .collection-bar .collection-tools > :is(button,label) {
+   height:48px!important;min-height:48px!important;white-space:nowrap;
+   padding-inline:14px!important;gap:6px!important
+ }
+ html body #view-saved-quizzes .collection-bar #export-quizzes-json-btn {padding-inline:12px!important}
+ html body #view-saved-quizzes .collection-bar .collection-tools > :first-child {border-radius:28px 10px 10px 28px!important}
+ html body #view-saved-quizzes .collection-bar .collection-tools > :last-child {border-radius:10px 28px 28px 10px!important}
+ html body #view-saved-quizzes .saved-study-card footer button {padding:0 5px!important;min-width:0!important;min-height:48px!important}
+ html body #view-saved-quizzes .saved-study-card footer button:not(.study-show-label) {padding:0!important}
+ @media(max-width:1023px) {
+   html body .collection .collection-bar > .palla-inline-sb-btn {display:none!important}
+ }
+ @media(max-width:480px) {
+   html body #view-saved-quizzes .collection-list .saved-study-card {padding:16px!important}
+   html body #view-saved-quizzes .collection-bar .collection-tools > :is(button,label) {padding-inline:8px!important;font-size:14px!important}
+ }
+}
+#view-saved-quizzes .collection-tools {gap:4px}
+#view-saved-quizzes .saved-study-card {gap:10px;container-type:inline-size}
+#view-saved-quizzes .saved-study-card header {flex-wrap:nowrap}
+.saved-study-card h2 {min-width:0;font-size:clamp(18px,5vw,22px);line-height:1.45}
+.saved-study-card p {overflow-wrap:anywhere;line-height:1.55}
+.saved-study-card footer {display:grid;grid-template-columns:1fr 48px 48px 1fr;gap:6px;margin-top:6px}
+@container(max-width:264px) {
+ .saved-study-card footer {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+html[data-palla-labels=always-label] .saved-study-card footer {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:620px) {
+ #view-saved-quizzes .collection-bar {gap:14px}
+ #view-saved-quizzes .collection-bar .collection-tools {width:100%;display:grid;grid-template-columns:48px auto 1fr}
+ html[data-palla-labels=always-label] #view-saved-quizzes .collection-tools {grid-template-columns:1fr 1fr}
+ html[data-palla-labels=always-label] #go-create-new-quiz-btn {grid-column:1/-1}
+}
