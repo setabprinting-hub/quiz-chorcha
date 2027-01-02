@@ -18,7 +18,7 @@ DATA_FORMULAS = os.path.join(ROOT, 'data', 'formulas')
 KATEX_JS = os.path.join(ROOT, 'assets', 'vendor', 'katex', 'katex.min.js')
 JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc'
 
-CACHE_VERSION = 'palla-pwa-v122'
+CACHE_VERSION = 'palla-pwa-v123'
 
 def short_hash(data_bytes):
     return hashlib.sha256(data_bytes).hexdigest()[:8]
@@ -492,7 +492,7 @@ def main():
         './assets/vendor/katex/katex.min.css',
         './assets/vendor/katex/katex.min.js',
         './assets/vendor/katex/auto-render.min.js',
-    ] + [f'./assets/fonts/{fn}' for fn in local_fonts if fn.endswith('.woff2')] \
+    ] + [f'./assets/fonts/{fn}' for fn in local_fonts if fn.endswith(('.woff2', '.ttf'))] \
       + [f'./assets/vendor/katex/fonts/{fn}' for fn in katex_fonts if fn.endswith('.woff2')] \
       + precache_data
 

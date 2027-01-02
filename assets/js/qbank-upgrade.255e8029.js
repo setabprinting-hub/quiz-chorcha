@@ -54,6 +54,7 @@
   const LEGACY_FONT_KEY = 'palla_qb_font_prefs';
   const FONT_META = {
     hind:      { label: 'Hind Siliguri',       sub: 'ক্লিন ডিফল্ট',     family: 'Hind Siliguri',       stack: "'Hind Siliguri','Noto Sans Bengali',sans-serif",          nativeItalic: false },
+    tatsam:    { label: 'Tatsam Round',        sub: 'রাউন্ডেড বোল্ড বাংলা', family: 'Tatsam Round',       stack: "'Tatsam Round','Hind Siliguri','Noto Sans Bengali',sans-serif", nativeItalic: false },
     noto:      { label: 'Noto Sans Bengali',   sub: 'আধুনিক স্যান্স',   family: 'Noto Sans Bengali',   stack: "'Noto Sans Bengali','Hind Siliguri',sans-serif",          nativeItalic: false },
     anek:      { label: 'Anek Bangla',         sub: 'আধুনিক ভ্যারিয়েবল', family: 'Anek Bangla',        stack: "'Anek Bangla','Hind Siliguri',sans-serif",                nativeItalic: false },
     baloo:     { label: 'Baloo Da 2',          sub: 'স্মুথ রাউন্ডেড',    family: 'Baloo Da 2',          stack: "'Baloo Da 2','Hind Siliguri',sans-serif",                 nativeItalic: false },

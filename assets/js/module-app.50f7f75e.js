@@ -418,11 +418,11 @@
       explanationFontPx: 18,
       optionFontSize: 'auto',
       optionFontPx: 22,
-      questionFontId: 'tiro',
+      questionFontId: 'tatsam',
       fontScope: 'questions',
       optionBoxStyle: 'card',
       optionShrinkOnReveal: true,
-      optionPollStyle: 'line',
+      optionPollStyle: 'none',
       timerDialSize: 80,
       timerDialCorner: 'dock',
       timerDialCustomPos: null,
@@ -6294,10 +6294,10 @@
 
       document.documentElement.classList.toggle('hide-kbd-hints', !p.showShortcutHints);
       document.documentElement.classList.toggle('hide-voice-waves', !p.voiceWaveEnabled);
-      document.documentElement.classList.toggle('free-resize-active', p.freeResizeHandles !== false);
-      document.documentElement.classList.toggle('hide-resize-handles', p.freeResizeHandles === false);
+      document.documentElement.classList.toggle('free-resize-active', p.freeResizeHandles === true);
+      document.documentElement.classList.toggle('hide-resize-handles', p.freeResizeHandles !== true);
       if (typeof applyFontPrefs === 'function') applyFontPrefs();
-      const gripMode = p.dialResizeGripMode || 'always';
+      const gripMode = p.freeResizeHandles === true ? (p.dialResizeGripMode || 'hover') : 'off';
       document.documentElement.classList.toggle('dial-grip-always', gripMode === 'always');
       document.documentElement.classList.toggle('dial-grip-hover', gripMode === 'hover');
       document.documentElement.classList.toggle('dial-grip-off', gripMode === 'off');
@@ -6305,7 +6305,7 @@
       document.documentElement.classList.toggle('m3-expressive-motion', p.materialMotion !== 'calm');
       const sideResizeBtn = document.getElementById('side-resize-vis-btn');
       if (sideResizeBtn) {
-        const handlesOn = p.freeResizeHandles !== false;
+        const handlesOn = p.freeResizeHandles === true;
         sideResizeBtn.className = handlesOn
           ? 'game-pref-toggle-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-emerald-500/20 border border-emerald-400/55 text-emerald-200 flex items-center justify-center shadow-sm shadow-emerald-500/15'
           : 'game-pref-toggle-btn btn-fx w-8 h-8 shrink-0 rounded-xl bg-[#0D0F17] border border-[#252A3B] text-slate-400 hover:text-slate-200 flex items-center justify-center';
@@ -6741,7 +6741,7 @@
         optContainer.style.setProperty('--opt-exp-px', `${expPx}px`);
         optContainer.dataset.optShrink = shrinkOn ? '1' : '0';
         optContainer.dataset.optStyle = p.optionBoxStyle || 'card';
-        optContainer.dataset.optPollStyle = p.optionPollStyle || 'line';
+        optContainer.dataset.optPollStyle = p.optionPollStyle || 'none';
       }
 
       const readout = document.getElementById('studio-opt-font-readout');
@@ -10304,7 +10304,7 @@
       const shouldPopNow = isRevealedForMe && state.lastFeedbackKey !== feedbackKey;
       const aiSig = myAnswer?.aiFeedback ? `${myAnswer.aiFeedback.score}_${myAnswer.aiFeedback.checkedAt}` : 'noai';
       const boxStyleNow = state.gamePrefs.optionBoxStyle || 'card';
-      const pollStyleNow = state.gamePrefs.optionPollStyle || 'line';
+      const pollStyleNow = state.gamePrefs.optionPollStyle || 'none';
       const optMinNow = Number(state.gamePrefs.optionsMinHeightPx) || 0;
       const optionsStateKey = isWrittenQ
         ? `${qAnimKey}_written_${myAnswer ? `sub_${myAnswer.answeredAt}_${myAnswer.isCorrect}_${myAnswer.pointsEarned}_${aiSig}` : 'edit'}_${isCollectiveRevealed ? Object.entries(qAnswers).map(([k, v]) => `${k}:${v?.isCorrect}:${v?.pointsEarned}`).sort().join(',') : 'priv'}`
@@ -10533,9 +10533,12 @@
             }
 
             const pct = isCollectiveRevealed && totalVoters > 0 ? Math.round((voters.length / players.length) * 100) : 0;
+            const pollFillHtml = (isCollectiveRevealed && pct > 0 && pollStyle === 'fill')
+              ? `<div class="poll-bar-fill absolute inset-y-0 left-0 ${pollBarClass}" style="width: ${pct}%"></div>`
+              : '';
             const pollVisualHtml = (isCollectiveRevealed && pct > 0)
               ? (pollStyle === 'fill'
-                  ? `<div class="poll-bar-fill absolute inset-y-0 left-0 ${pollBarClass}" style="width: ${pct}%"></div>`
+                  ? pollFillHtml
                   : (pollStyle === 'line'
                       ? `<div class="poll-bar-fill poll-bar-line ${pollLineClass}" style="width: ${pct}%"></div>`
                       : ''))
@@ -10579,7 +10582,7 @@
                 ${isRevealedForMe ? 'disabled' : ''}
                 class="battle-option-btn ${isRevealedForMe ? 'is-opt-revealed' : 'is-opt-idle'} ${rowAnimClass} btn-fx ${staggerClass} ${popClass} ${spanOdd5thCls} relative w-full text-left px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border-2 overflow-hidden flex flex-col justify-center ${cardClass}"
               >
-                ${pollVisualHtml}
+                ${pollStyle === 'fill' ? pollFillHtml : ''}
                 <div class="option-main-row response-main">
                   <span class="option-letter-badge">${OPTION_LABELS[optIdx]}</span>
                   <div class="response-choice">
@@ -10588,6 +10591,7 @@
                   </div>
                 </div>
                 <div aria-live="polite" class="relative z-10 w-full option-feedback-slot">${feedbackBlockHtml}</div>
+                ${pollStyle === 'line' ? pollVisualHtml : ''}
               </button>`;
           }).join('');
 
@@ -19225,7 +19229,8 @@ function showView(viewId, opts) {
     }
 
     const FONT_PRESETS = [
-      { id: 'tiro', label: 'Tiro Bangla', tag: 'ডিফল্ট • বই সেরিফ', sample: 'অক্সাইড ও যুক্তাক্ষর', family: "'Tiro Bangla', 'Noto Serif Bengali', 'Inter', Georgia, serif", lh: '1.66', wq: '400', wo: '400', synth: 'none' },
+      { id: 'tatsam', label: 'Tatsam Round', tag: 'ডিফল্ট • রাউন্ডেড বোল্ড', sample: 'স্মার্ট ও পরিষ্কার বাংলা প্রশ্ন', family: "'Tatsam Round', 'Hind Siliguri', 'Noto Sans Bengali', sans-serif", lh: '1.62', wq: '700', wo: '600', synth: 'none' },
+      { id: 'tiro', label: 'Tiro Bangla', tag: 'বই সেরিফ (সূত্র ডিফল্ট)', sample: 'অক্সাইড ও যুক্তাক্ষর', family: "'Tiro Bangla', 'Noto Serif Bengali', 'Inter', Georgia, serif", lh: '1.66', wq: '400', wo: '400', synth: 'none' },
       { id: 'hind', label: 'Hind Siliguri', tag: 'মডার্ন ক্লিন স্যান্স', sample: 'স্মুথ ও পরিষ্কার লেখা', family: "'Hind Siliguri', 'Inter', 'Noto Sans Bengali', sans-serif", lh: '1.58', wq: '700', wo: '600', synth: 'weight style' },
       { id: 'noto-sans', label: 'Noto Sans Bengali', tag: 'ইউনিভার্সাল ও শার্প', sample: 'ক্লিয়ার স্ট্যান্ডার্ড ফন্ট', family: "'Inter', 'Noto Sans Bengali', system-ui, sans-serif", lh: '1.58', wq: '700', wo: '600', synth: 'weight style' },
       { id: 'noto-serif', label: 'Noto Serif Bengali', tag: 'বোল্ড একাডেমিক সেরিফ', sample: 'বোর্ড বইয়ের ধাঁচ', family: "'Noto Serif Bengali', 'Tiro Bangla', 'Inter', Georgia, serif", lh: '1.64', wq: '700', wo: '600', synth: 'weight style' },
@@ -19247,8 +19252,9 @@ function showView(viewId, opts) {
       root.style.setProperty('--q-font-weight-opt', preset.wo);
       root.style.setProperty('--q-font-synthesis', preset.synth);
       if (!state.formulaFontId || state.formulaFontId === 'default') {
-        root.style.setProperty('--formula-font-family', preset.family);
-        root.dataset.ffont = preset.id;
+        const formulaDefaultPreset = FONT_PRESETS.find((f) => f.id === 'tiro') || preset;
+        root.style.setProperty('--formula-font-family', formulaDefaultPreset.family);
+        root.dataset.ffont = formulaDefaultPreset.id;
       }
 
       const grid = document.getElementById('font-presets-grid');
@@ -19756,10 +19762,17 @@ function showView(viewId, opts) {
         .replace(/[\u20D0-\u20FF\u0300-\u036F]/g, '')
         .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿⁱ]+/g, (g) => `^{${g.split('').map((c) => UNICODE_SUP_MAP[c] || c).join('')}}`)
         .replace(/[₀₁₂₃₄₅₆₇₈₉₊₋]+/g, (g) => `_{${g.split('').map((c) => UNICODE_SUB_MAP[c] || c).join('')}}`)
+        .replace(/½/g, '\\frac{1}{2} ')
+        .replace(/¼/g, '\\frac{1}{4} ')
+        .replace(/¾/g, '\\frac{3}{4} ')
+        .replace(/⅓/g, '\\frac{1}{3} ')
+        .replace(/⅔/g, '\\frac{2}{3} ')
         .replace(/([\u0391-\u03C9])/g, (_, g) => (MATH_GREEK_TEX_MAP[g] ? `${MATH_GREEK_TEX_MAP[g]} ` : g))
         .replace(/−/g, '-')
         .replace(/×/g, ' \\times ')
+        .replace(/÷/g, ' \\div ')
         .replace(/[·•⋅]/g, ' \\cdot ')
+        .replace(/→/g, ' \\to ')
         .replace(/≤/g, ' \\le ')
         .replace(/≥/g, ' \\ge ')
         .replace(/≠/g, ' \\ne ')
@@ -23863,7 +23876,7 @@ let printGraphs;
 // Keep explicit TeX untouched. Group legacy runs as expressions so the
 // operator, its inverse exponent, and its argument share one math baseline.
 function graphCaption(text) {
-  const source = String(text || '');
+  const source = String(text || '').replace(/\s*\n+\s*:/g, ': ');
   const engine = window.PallaQBEngine;
   if (!engine) return escapeHtml(source);
   const parts = source.split(/(\$\$[^$]+\$\$|\$[^$]+\$|\\\(.+?\\\))/g);
@@ -23871,9 +23884,9 @@ function graphCaption(text) {
     if (i % 2) return part;
     return part.replace(/[^\u0980-\u09ff,;\n$]+/g, run => {
       const expr = run.trim();
-      if (!/[=√⇒→≤≥±⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀-₉α-ω]|[A-Za-z]_[A-Za-z0-9]|\b(?:sin|cos|tan|cot|log|ln)\b/.test(expr)) return run;
+      if (!/[=√⇒→≤≥±⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀-₉α-ω½¼¾∫]|[A-Za-z]_[A-Za-z0-9]|\b(?:sin|cos|tan|cot|log|ln)\b/.test(expr)) return run;
       // Keep prose, identifiers and existing commands outside auto-conversion.
-      if (/\\|\b(?!Area\b|sin\b|cos\b|tan\b|cot\b|log\b)[A-Za-z]{3,}\b/.test(expr)) return run;
+      if (/\\|\b(?!Area\b|sin\b|cos\b|tan\b|cot\b|log\b|ln\b|dy\b|dx\b)[A-Za-z]{3,}\b/.test(expr)) return run;
       const tex = asciiMathToTex(expr)
         .replace(/→/g, '\\to ')
         .replace(/\bArea(?=_|\b)/g, '\\mathrm{Area}')

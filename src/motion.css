@@ -42,26 +42,117 @@ html body #battle-timer-bar-wrap{height:16px!important;min-height:16px!important
 html body #battle-timer-bar{clip-path:none!important;transform:none!important;width:100%!important;height:16px!important}
 #battle-timer-bar svg{width:100%!important;height:16px!important;display:block!important}
 html body #battle-question-text,#live-scoreboard-strip{font-variation-settings:'wght' 680,'wdth' 104;font-variant-numeric:tabular-nums}
+/* Concentric Quiz Option geometry: badge curves match card curvature cleanly */
 html body #battle-options-container button[data-opt-idx]{
- outline:none!important;border-radius:var(--ex-r)!important;transform:none!important;animation:none!important;transition:background-color var(--m-fx),border-radius var(--m-fast)!important;
+ --opt-r:20px;--opt-pad:14px;
+ outline:none!important;
+ border-radius:var(--opt-r)!important;
+ padding:var(--opt-pad) 16px!important;
+ gap:10px!important;
+ transform:none!important;animation:none!important;
+ transition:background-color var(--m-fx),border-color var(--m-fx),border-radius var(--m-fast)!important;
 }
 html body #battle-options-container button[data-opt-idx]:focus-visible{outline:3px solid var(--ex-accent)!important;outline-offset:-4px}
-html body #battle-options-container button[aria-pressed=true]{border-radius:38px!important}
-html body #battle-options-container button[data-opt-idx]:active:not(:disabled){border-radius:12px!important}
-html body #battle-options-container button[data-result=right]{--status:var(--sc-mint);background:var(--sc-mint-wash)!important}
-html body #battle-options-container button[data-result=wrong]{--status:var(--sc-rose);background:color-mix(in srgb,var(--sc-rose) 19%,var(--sc-panel))!important}
-html body #battle-options-container button[data-shape] .option-letter-badge{
- --shape:50%;border-radius:var(--shape)!important;background:var(--status,var(--ex-accent))!important;color:var(--sc-panel)!important;
- clip-path:none!important;font:800 18px/1 'Noto Sans Bengali',sans-serif!important;flex:0 0 36px;zoom:1!important;
+html body #battle-options-container button[aria-pressed=true]{border-radius:var(--opt-r)!important}
+html body #battle-options-container button[data-opt-idx]:active:not(:disabled){border-radius:14px!important}
+html body #battle-options-container button[data-result=right]{
+ --status:var(--sc-mint);
+ background:var(--sc-mint-wash)!important;
+ border-color:color-mix(in srgb,var(--sc-mint) 68%,transparent)!important;
 }
-html body #battle-options-container button[data-shape="0"] .option-letter-badge{clip-path:path("M18 3C32 -5 41 8 33 18C41 30 29 40 18 33C5 40 -5 28 3 18C-4 6 6 -4 18 3Z")!important}
-html body #battle-options-container button[data-shape="1"] .option-letter-badge{--shape:50% 50% 28% 28%}
-html body #battle-options-container button[data-shape="2"] .option-letter-badge{--shape:50% 20%}
-html body #battle-options-container button[data-shape="3"] .option-letter-badge{--shape:26% 50%}
-html body #battle-options-container button[data-result=right][data-shape] .option-letter-badge{border-radius:30%!important;clip-path:none!important}
+html body #battle-options-container button[data-result=wrong]{
+ --status:var(--sc-rose);
+ background:color-mix(in srgb,var(--sc-rose) 18%,var(--sc-panel))!important;
+ border-color:color-mix(in srgb,var(--sc-rose) 65%,transparent)!important;
+}
+html body #battle-options-container button[data-shape] .option-letter-badge{
+ width:34px!important;height:34px!important;min-width:34px!important;flex:0 0 34px!important;
+ border-radius:calc(var(--opt-r,20px) - 9px)!important;
+ background:var(--status,var(--ex-accent))!important;color:var(--sc-panel)!important;
+ clip-path:none!important;
+ font:700 17px/1 'Tatsam Round','Hind Siliguri','Noto Sans Bengali',sans-serif!important;
+ zoom:1!important;
+}
+html:not([data-answer-badge="expressive"]) body #battle-options-container button[data-shape] .option-letter-badge{
+ border-radius:11px!important;clip-path:none!important;
+}
+html[data-answer-badge="round"] body #battle-options-container button[data-shape] .option-letter-badge{
+ border-radius:50%!important;clip-path:none!important;
+}
+html[data-answer-badge="expressive"] body #battle-options-container button[data-shape="0"] .option-letter-badge{
+ clip-path:path("M18 3C32 -5 41 8 33 18C41 30 29 40 18 33C5 40 -5 28 3 18C-4 6 6 -4 18 3Z")!important;
+}
+html[data-answer-badge="expressive"] body #battle-options-container button[data-shape="1"] .option-letter-badge{border-radius:50% 50% 28% 28%!important}
+html[data-answer-badge="expressive"] body #battle-options-container button[data-shape="2"] .option-letter-badge{border-radius:50% 20%!important}
+html[data-answer-badge="expressive"] body #battle-options-container button[data-shape="3"] .option-letter-badge{border-radius:26% 50%!important}
+html body #battle-options-container button[data-result=right][data-shape] .option-letter-badge,
+html body #battle-options-container button[data-result=wrong][data-shape] .option-letter-badge{
+ border-radius:11px!important;clip-path:none!important;
+}
 html body #battle-options-container .option-row-animate[data-result=right] .option-letter-badge{animation:m-pop var(--m-fast) both!important}
-html body #battle-options-container .option-feedback-slot>div{padding-inline:4px!important}
-html body #battle-options-container .option-exp-text{font-size:max(.88em,14px)!important;line-height:1.5!important;color:var(--sc-ink)!important}
+html body #battle-options-container .option-feedback-slot>div{
+ padding:10px 12px!important;
+ margin-top:2px!important;
+ border-radius:12px!important;
+ background:color-mix(in srgb,var(--status,var(--sc-ink)) 10%,var(--sc-panel))!important;
+ border:1px solid color-mix(in srgb,var(--status,var(--sc-line)) 26%,transparent)!important;
+ display:flex!important;flex-direction:column!important;gap:5px!important;
+}
+html body #battle-options-container .response-outcome{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+}
+html body #battle-options-container .response-label{
+ display:inline-flex!important;align-items:center!important;gap:5px!important;
+ font-family:var(--btn-font-family)!important;
+ font-size:12.5px!important;font-weight:700!important;line-height:1.2!important;
+ padding:4px 10px!important;border-radius:999px!important;
+ color:var(--sc-panel)!important;
+ background:var(--status,var(--ex-accent))!important;
+}
+html body #battle-options-container .option-exp-text{
+ font-size:max(.9em,13.5px)!important;line-height:1.58!important;
+ color:var(--sc-ink)!important;margin:0!important;padding:0!important;
+}
+html body #battle-options-container .battle-option-btn.is-opt-revealed[data-opt-idx]{
+ justify-content:flex-start!important;
+ align-items:stretch!important;
+ height:auto!important;
+ min-height:auto!important;
+ max-height:none!important;
+}
+html body #battle-options-container .battle-option-btn[data-opt-idx] .option-main-row{
+ width:100%!important;align-items:center!important;gap:12px!important;
+}
+/* Mobile strictly stacks all 4/5 options vertically (1 column) + rock-solid fixed bottom dock */
+@media(max-width:759px){
+ html body #view-battle{
+  transform:none!important;
+  filter:none!important;
+ }
+ html body #view-battle #battle-options-container,
+ html body #view-battle #battle-options-container[data-study-layout="grid"]{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+ }
+ html body #view-battle #battle-stage{
+  padding-bottom:148px!important;
+ }
+ html body #view-battle .ex-foot,
+ html body #view-battle .ex-foot[data-dock]{
+  position:fixed!important;bottom:0!important;left:0!important;right:0!important;
+  width:100%!important;margin:0!important;
+  padding:8px 10px max(10px,env(safe-area-inset-bottom))!important;
+  border-top:1px solid var(--sc-line)!important;
+  background:var(--sc-panel)!important;
+  box-shadow:0 -8px 24px rgba(0,0,0,.22)!important;
+  z-index:40!important;
+ }
+}
+/* Never let Formula Sheet breadcrumb header leak onto Battle or other views */
+html:not([data-workspace-view="formulas"]):not(.formula-fullscreen-mode) :is(#formula-docked-jump-header,#formula-fs-bar,#formula-fbc-popover){
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
 html body #battle-explanation-wrap{border-radius:var(--ex-r)!important;background:var(--material-low)!important;padding:8px!important}
 html body #battle-explanation-wrap :is(details,.rounded-xl){border:0!important;background:var(--material-high)!important;border-radius:16px!important}
 html.light-mode #view-formulas img[data-m-diagram=dark]{filter:invert(1) hue-rotate(180deg);mix-blend-mode:multiply}
@@ -582,4 +673,217 @@ html body #sidebar .palla-sb-util-btn.study-icon-action svg{width:22px!important
    from {opacity:0;transform:translateY(6px) scale(.94)}
    to {opacity:1;transform:none}
  }
+}
+
+/* =========================================================================
+   Material Expressive Redesign: Game Control + Layout Studio Modals
+   + Strict opt-in visibility for floating drag/resize handles (⋮⋮ সরাও)
+   ========================================================================= */
+html:not(.free-resize-active) body :is(.widget-drag-handle,.resize-corner-grip){
+  display:none!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+html body :is(#game-toggles-modal,#layout-studio-modal) > .modal-pop-in{
+  background:var(--sc-panel)!important;
+  color:var(--sc-ink)!important;
+  border:1px solid var(--sc-line)!important;
+  border-radius:28px!important;
+  box-shadow:0 24px 64px rgba(0,0,0,.42)!important;
+}
+html.light-mode body :is(#game-toggles-modal,#layout-studio-modal) > .modal-pop-in{
+  box-shadow:0 20px 48px rgba(15,23,42,.18)!important;
+}
+html body #game-toggles-modal > .modal-pop-in{
+  width:min(480px,calc(100vw - 20px))!important;
+  max-height:90dvh!important;
+}
+html body #game-toggles-modal .overflow-y-auto{
+  padding:14px 16px 24px!important;
+  display:flex!important;flex-direction:column!important;gap:12px!important;
+}
+html body #game-toggles-modal .overflow-y-auto > :is(div,fieldset){
+  background:var(--material-low)!important;
+  border:1px solid color-mix(in srgb,var(--sc-line) 70%,transparent)!important;
+  border-radius:20px!important;
+  padding:14px!important;
+  margin:0!important;
+}
+html body :is(#game-toggles-modal,#layout-studio-modal) button:not(.hidden,[hidden]){
+  font-family:var(--btn-font-family)!important;
+  font-weight:700!important;
+  border-radius:999px!important;
+  transition:background-color 160ms ease,border-color 160ms ease,transform 160ms ease!important;
+}
+html body :is(#game-toggles-modal,#layout-studio-modal) .game-pref-toggle-btn[aria-pressed="true"],
+html body :is(#game-toggles-modal,#layout-studio-modal) .layout-seg-btn.is-active,
+html body :is(#game-toggles-modal,#layout-studio-modal) .layout-seg-btn[aria-pressed="true"]{
+  background:var(--ex-accent)!important;
+  color:var(--sc-panel)!important;
+  border-color:transparent!important;
+}
+html body :is(#game-toggles-modal,#layout-studio-modal) .game-pref-toggle-btn[aria-pressed="false"],
+html body :is(#game-toggles-modal,#layout-studio-modal) .layout-seg-btn:not(.is-active,[aria-pressed="true"]){
+  background:var(--material-high)!important;
+  color:var(--sc-ink)!important;
+  border:1px solid color-mix(in srgb,var(--sc-line) 70%,transparent)!important;
+}
+html body #game-toggles-modal #toggles-qfont-select{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  min-height:42px!important;padding:0 12px!important;box-sizing:border-box!important;
+  border-radius:14px!important;
+  background:var(--material-high)!important;color:var(--sc-ink)!important;
+  border:1px solid color-mix(in srgb,var(--sc-line) 75%,transparent)!important;
+}
+html body #game-toggles-modal #material-settings,
+html body #game-toggles-modal #scrollinger-settings{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px 12px!important;
+  padding:16px 14px 14px!important;
+}
+html body #game-toggles-modal #material-settings > legend,
+html body #game-toggles-modal #scrollinger-settings > legend{
+  font-family:var(--btn-font-family)!important;
+  font-size:12px!important;font-weight:700!important;
+  color:var(--ex-accent)!important;
+  padding:2px 10px!important;border-radius:999px!important;
+  background:var(--ex-wash)!important;
+  border:0!important;
+}
+html body #game-toggles-modal #material-settings > label:has(select),
+html body #game-toggles-modal #material-settings > button{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:5px!important;
+  font-size:11.5px!important;color:var(--sc-sub)!important;font-weight:600!important;
+  min-width:0!important;
+}
+html body #game-toggles-modal #material-settings > select,
+html body #game-toggles-modal #material-settings label select{
+  width:100%!important;min-height:42px!important;
+  padding:0 12px!important;border-radius:14px!important;
+  background:var(--material-high)!important;color:var(--sc-ink)!important;
+  border:1px solid color-mix(in srgb,var(--sc-line) 75%,transparent)!important;
+  font-family:var(--btn-font-family)!important;font-size:12.5px!important;font-weight:600!important;
+}
+html body #game-toggles-modal #study-cursor-prefs{
+  display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  min-height:44px!important;padding:0 14px!important;
+  border-radius:999px!important;
+  background:var(--ex-accent)!important;color:var(--sc-panel)!important;
+  font-family:var(--btn-font-family)!important;font-size:12.5px!important;font-weight:700!important;
+  white-space:nowrap!important;align-self:end!important;
+}
+html body #game-toggles-modal #material-settings label:has(input[type="checkbox"]),
+html body #game-toggles-modal #scrollinger-settings label:has(input[type="checkbox"]){
+  display:flex!important;align-items:center!important;gap:8px!important;
+  min-height:38px!important;font-size:12px!important;color:var(--sc-ink)!important;font-weight:600!important;
+  min-width:0!important;cursor:pointer!important;
+}
+html body #game-toggles-modal :is(h3,.text-white),
+html body #layout-studio-modal :is(h3,.text-white){
+  color:var(--sc-ink)!important;
+}
+html body #game-toggles-modal .text-slate-400,
+html body #layout-studio-modal .text-slate-400{
+  color:var(--sc-sub)!important;
+}
+html body #game-toggles-modal button[data-open-layout-studio],
+html body #game-toggles-modal a[href*="layout"]{
+  display:inline-flex!important;align-items:center!important;gap:4px!important;
+  padding:5px 11px!important;border-radius:999px!important;
+  background:var(--ex-wash)!important;color:var(--ex-accent)!important;
+  font-size:11.5px!important;text-decoration:none!important;white-space:nowrap!important;
+}
+/* Layout Studio scrollable pill tab bar with right-edge fade (prevents clipped "কী") */
+html body #layout-studio-modal .m-sections{
+  display:flex!important;align-items:center!important;gap:6px!important;
+  padding:10px 28px 10px 14px!important;
+  background:var(--sc-panel)!important;
+  border-bottom:1px solid var(--sc-line)!important;
+  overflow-x:auto!important;scrollbar-width:none!important;
+  -webkit-mask-image:linear-gradient(to right,#000 0%,#000 88%,transparent 100%)!important;
+  mask-image:linear-gradient(to right,#000 0%,#000 88%,transparent 100%)!important;
+}
+html body #layout-studio-modal .m-sections::-webkit-scrollbar{display:none!important}
+html body #layout-studio-modal .m-sections button{
+  flex:0 0 auto!important;min-height:38px!important;padding:0 14px!important;
+  border-radius:999px!important;white-space:nowrap!important;
+}
+/* Keep segmented rows inside Layout Studio horizontal & clean (fixes vertical emoji stacks!) */
+html body #layout-studio-modal .m-panel :is(.grid,.flex),
+html body #layout-studio-modal .m-stack > div :is(.grid,.flex){
+  min-width:0!important;
+}
+html body #layout-studio-modal .layout-seg-btn{
+  min-height:40px!important;padding:6px 12px!important;
+  white-space:nowrap!important;font-size:12px!important;
+  border-radius:999px!important;
+}
+html body #layout-studio-modal [data-layout-opt="mKeyAction"],
+html body #layout-studio-modal [data-layout-opt="spacebarAction"],
+html body #layout-studio-modal [data-layout-opt="prevQuestionAutoTimer"]{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+}
+html body #layout-studio-modal .m-stack > div > div:has(> [data-layout-opt]){
+  display:flex!important;flex-wrap:wrap!important;flex-direction:row!important;gap:6px!important;justify-content:flex-end!important;
+}
+html body #layout-studio-modal .layout-edit-mode-btn{
+  grid-column:1/-1!important;
+  min-height:44px!important;padding:0 16px!important;
+  justify-content:center!important;border-radius:999px!important;
+}
+/* Formula Sheet Material Expressive header polish */
+html body #formula-fs-breadcrumb{
+  gap:4px!important;align-items:center!important;padding:4px 2px!important;
+}
+html body #formula-fbc-popover,
+html body #formula-col-popover{
+  background:var(--sc-panel)!important;
+  border:1px solid var(--sc-line)!important;
+  border-radius:20px!important;
+  box-shadow:0 18px 46px rgba(0,0,0,.34)!important;
+}
+html body #formula-fbc-popover .fbc-opt{
+  border-radius:12px!important;
+  font-family:var(--btn-font-family)!important;
+}
+html body #formula-fbc-popover .fbc-opt.is-active{
+  background:var(--ex-wash)!important;
+  color:var(--ex-accent)!important;
+}
+/* Ensure Tatsam Round Bold is crisp across all app buttons while respecting content fonts */
+html body #palla-bottom-nav .pbn-lbl,
+html body #formula-fs-bar button,
+html body #formula-docked-jump-header button,
+html body .pqb-pill,
+html body .pqb-btn{
+  font-family:var(--btn-font-family)!important;
+  font-weight:700!important;
+}
+/* Unlayered override: prevent leftover view-transition transform from trapping fixed mobile dock */
+@media(max-width:759px){
+  html body #view-battle,
+  html body #app-main{
+    animation:none!important;
+    transform:none!important;
+    filter:none!important;
+    perspective:none!important;
+  }
+  html body #view-battle .ex-foot,
+  html body #view-battle .ex-foot[data-dock]{
+    position:fixed!important;
+    bottom:0!important;
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    margin:0!important;
+    padding:8px 10px max(10px,env(safe-area-inset-bottom))!important;
+    border-top:1px solid var(--sc-line)!important;
+    background:var(--sc-panel)!important;
+    box-shadow:0 -8px 24px rgba(0,0,0,.22)!important;
+    z-index:40!important;
+  }
+  html body #view-battle #battle-stage{
+    padding-bottom:156px!important;
+  }
 }

@@ -1,5 +1,5 @@
-// Palla Local-First Service Worker palla-pwa-v122 — Full Precache + Cache-First Hashed Assets + Network-First HTML
-const CACHE_NAME = 'palla-pwa-v122';
+// Palla Local-First Service Worker palla-pwa-v123 — Full Precache + Cache-First Hashed Assets + Network-First HTML
+const CACHE_NAME = 'palla-pwa-v123';
 const PRECACHE_ASSETS = [
   "./index.html",
   "./codex-v2/index.html",
@@ -9,19 +9,19 @@ const PRECACHE_ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
-  "./assets/css/fonts.8fe0705d.css",
+  "./assets/css/fonts.716dad69.css",
   "./assets/css/tailwind.8dbd7fc6.css",
-  "./assets/css/app.7197e9f6.css",
+  "./assets/css/app.7e8af633.css",
   "./assets/css/design-tokens.8a389148.css",
   "./assets/css/minimal-theme-v85.e9752712.css",
   "./assets/css/v98-design-system.61b20b9b.css",
   "./assets/css/rebuild-ui.68429c49.css",
-  "./assets/css/quiz-canvas.eb522f2b.css",
+  "./assets/css/quiz-canvas.8fd23bf9.css",
   "./assets/js/qb-topic-classifier.513fe189.js",
   "./assets/js/qb-engine.b3b7fe03.js",
   "./assets/js/store.418d83f3.js",
   "./assets/js/compute-worker.3e47a3d0.js",
-  "./assets/js/module-app.9497bcfc.js",
+  "./assets/js/module-app.50f7f75e.js",
   "./assets/js/chrome-ui.ac0a3755.js",
   "./assets/js/glass-cursor.bfa575b4.js",
   "./assets/js/live-room-studio.6e3387d8.js",
@@ -37,7 +37,7 @@ const PRECACHE_ASSETS = [
   "./assets/js/icon-first-ui.9bd02748.js",
   "./assets/js/unified-command-bar.70187c77.js",
   "./assets/js/cross-vault.4859dcd4.js",
-  "./assets/js/qbank-upgrade.0f07a880.js",
+  "./assets/js/qbank-upgrade.255e8029.js",
   "./assets/js/rebuild-ui.65a44a2e.js",
   "./assets/vendor/katex/katex.min.css",
   "./assets/vendor/katex/katex.min.js",
@@ -59,6 +59,11 @@ const PRECACHE_ASSETS = [
   "./assets/fonts/noto-sans-bengali-600-bengali.woff2",
   "./assets/fonts/noto-serif-bengali-var-normal-bengali.woff2",
   "./assets/fonts/sora-800-latin.woff2",
+  "./assets/fonts/tatsam-round-300.ttf",
+  "./assets/fonts/tatsam-round-400.ttf",
+  "./assets/fonts/tatsam-round-500.ttf",
+  "./assets/fonts/tatsam-round-600.ttf",
+  "./assets/fonts/tatsam-round-700.ttf",
   "./assets/fonts/tiro-bangla-400-bengali.woff2",
   "./assets/fonts/tiro-bangla-400-italic-bengali.woff2",
   "./assets/vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
@@ -81,14 +86,14 @@ const PRECACHE_ASSETS = [
   "./assets/vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
   "./assets/vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
   "./assets/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
-  "./data/formulas/chemistry-1.bd3de92f.json",
-  "./data/formulas/chemistry-2.89abb66d.json",
-  "./data/formulas/math-1.523a3187.json",
-  "./data/formulas/math-2.b08dc136.json",
-  "./data/formulas/physics-1.0714a0f9.json",
-  "./data/formulas/physics-2.23926f1d.json",
-  "./data/default-qbank.6659d76a.json",
-  "./data/manifest.ef9ee429.json"
+  "./data/formulas/chemistry-1.5a13aacf.json",
+  "./data/formulas/chemistry-2.84bf0c5e.json",
+  "./data/formulas/math-1.fbc173b5.json",
+  "./data/formulas/math-2.88c37889.json",
+  "./data/formulas/physics-1.990e1cac.json",
+  "./data/formulas/physics-2.7a3efe24.json",
+  "./data/default-qbank.97a424f8.json",
+  "./data/manifest.6a4715d2.json"
 ];
 
 self.addEventListener('install', (event) => {

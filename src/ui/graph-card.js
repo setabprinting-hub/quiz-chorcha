@@ -5,7 +5,7 @@ let printGraphs;
 // Keep explicit TeX untouched. Group legacy runs as expressions so the
 // operator, its inverse exponent, and its argument share one math baseline.
 function graphCaption(text) {
-  const source = String(text || '');
+  const source = String(text || '').replace(/\s*\n+\s*:/g, ': ');
   const engine = window.PallaQBEngine;
   if (!engine) return escapeHtml(source);
   const parts = source.split(/(\$\$[^$]+\$\$|\$[^$]+\$|\\\(.+?\\\))/g);
@@ -13,9 +13,9 @@ function graphCaption(text) {
     if (i % 2) return part;
     return part.replace(/[^\u0980-\u09ff,;\n$]+/g, run => {
       const expr = run.trim();
-      if (!/[=√⇒→≤≥±⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀-₉α-ω]|[A-Za-z]_[A-Za-z0-9]|\b(?:sin|cos|tan|cot|log|ln)\b/.test(expr)) return run;
+      if (!/[=√⇒→≤≥±⁰¹²³⁴⁵⁶⁷⁸⁹⁻₀-₉α-ω½¼¾∫]|[A-Za-z]_[A-Za-z0-9]|\b(?:sin|cos|tan|cot|log|ln)\b/.test(expr)) return run;
       // Keep prose, identifiers and existing commands outside auto-conversion.
-      if (/\\|\b(?!Area\b|sin\b|cos\b|tan\b|cot\b|log\b)[A-Za-z]{3,}\b/.test(expr)) return run;
+      if (/\\|\b(?!Area\b|sin\b|cos\b|tan\b|cot\b|log\b|ln\b|dy\b|dx\b)[A-Za-z]{3,}\b/.test(expr)) return run;
       const tex = asciiMathToTex(expr)
         .replace(/→/g, '\\to ')
         .replace(/\bArea(?=_|\b)/g, '\\mathrm{Area}')
